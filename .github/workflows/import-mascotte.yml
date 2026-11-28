@@ -1,0 +1,52 @@
+name: Import mascotte media
+on:
+  push:
+    paths:
+      - '.github/workflows/import-mascotte.yml'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import and verify media
+        run: |
+          mkdir -p images/mascotte
+          curl --fail --location --retry 3 'https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/a7b6f2ee-3535-4885-8b87-2aa525217aff.jpg' -o 'images/mascotte/media-1.jpg'
+          curl --fail --location --retry 3 'https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/bc27cd2a-1933-4e53-87f0-2ce0dd81a82e.webp' -o 'images/mascotte/media-2.webp'
+          curl --fail --location --retry 3 'https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/7eae8901-f995-44fc-b842-f8ab88c970f5.jpg' -o 'images/mascotte/media-3.jpg'
+          curl --fail --location --retry 3 'https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/119a1b81-e0ec-44dc-adb9-e25f32b01fed.jpg' -o 'images/mascotte/media-4.jpg'
+          curl --fail --location --retry 3 'https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/bfe0ebdb-966c-4bf4-ad77-730f7990b540.jpg' -o 'images/mascotte/media-5.jpg'
+          curl --fail --location --retry 3 'https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/9570b7c3-ea96-4bdb-bdf5-324d0ff7deed.jpg' -o 'images/mascotte/media-6.jpg'
+          curl --fail --location --retry 3 'https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/2c6bc05d-64f6-4d6b-a9e7-aa4fe3894114.jpg' -o 'images/mascotte/media-7.jpg'
+          curl --fail --location --retry 3 'https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/e2fbd8a7-6155-4067-a79d-4b8829e31039.jpg' -o 'images/mascotte/media-8.jpg'
+          curl --fail --location --retry 3 'https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/4827e7d5-dfa6-4bb0-ae29-6077c7d4cce2.jpg' -o 'images/mascotte/media-9.jpg'
+          curl --fail --location --retry 3 'https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/7565468a-8118-4494-b74b-f19bc2e53e97.jpg' -o 'images/mascotte/media-10.jpg'
+          curl --fail --location --retry 3 'https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/24e24766-1258-44f1-9584-f1239eb36ffe.jpg' -o 'images/mascotte/media-11.jpg'
+          curl --fail --location --retry 3 'https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/bcb18dfe-9eca-44a1-9cdf-af6d7d6a4b9f.mp4' -o 'images/mascotte/media-12.mp4'
+          curl --fail --location --retry 3 'https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/dc8d0ffc-4e08-4f17-984d-85138aa2fc7a.mp4' -o 'images/mascotte/media-13.mp4'
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('process.html')
+          s=p.read_text()
+          s=s.replace('https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/a7b6f2ee-3535-4885-8b87-2aa525217aff.jpg','images/mascotte/media-1.jpg')
+          s=s.replace('https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/bc27cd2a-1933-4e53-87f0-2ce0dd81a82e.webp','images/mascotte/media-2.webp')
+          s=s.replace('https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/7eae8901-f995-44fc-b842-f8ab88c970f5.jpg','images/mascotte/media-3.jpg')
+          s=s.replace('https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/119a1b81-e0ec-44dc-adb9-e25f32b01fed.jpg','images/mascotte/media-4.jpg')
+          s=s.replace('https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/bfe0ebdb-966c-4bf4-ad77-730f7990b540.jpg','images/mascotte/media-5.jpg')
+          s=s.replace('https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/9570b7c3-ea96-4bdb-bdf5-324d0ff7deed.jpg','images/mascotte/media-6.jpg')
+          s=s.replace('https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/2c6bc05d-64f6-4d6b-a9e7-aa4fe3894114.jpg','images/mascotte/media-7.jpg')
+          s=s.replace('https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/e2fbd8a7-6155-4067-a79d-4b8829e31039.jpg','images/mascotte/media-8.jpg')
+          s=s.replace('https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/4827e7d5-dfa6-4bb0-ae29-6077c7d4cce2.jpg','images/mascotte/media-9.jpg')
+          s=s.replace('https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/7565468a-8118-4494-b74b-f19bc2e53e97.jpg','images/mascotte/media-10.jpg')
+          s=s.replace('https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/24e24766-1258-44f1-9584-f1239eb36ffe.jpg','images/mascotte/media-11.jpg')
+          s=s.replace('https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/bcb18dfe-9eca-44a1-9cdf-af6d7d6a4b9f.mp4','images/mascotte/media-12.mp4')
+          s=s.replace('https://d2ol7oe51mr4n9.cloudfront.net/user_3K8kCABbzJ4hYIh2Qgx0Q0S9xea/dc8d0ffc-4e08-4f17-984d-85138aa2fc7a.mp4','images/mascotte/media-13.mp4')
+          p.write_text(s)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add images/mascotte process.html
+          git commit -m 'Store original mascotte media locally'
+          git push
