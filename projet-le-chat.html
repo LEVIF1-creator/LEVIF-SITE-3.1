@@ -259,5 +259,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 </script>
-<style></style><style>#mascotte-chat .mc-mosaic>a:first-child{overflow:hidden!important}#mascotte-chat .mc-mosaic>a:first-child>img{height:100%!important;object-fit:fill!important;transform:scaleY(1.207)!important;transform-origin:center!important}</style></body>
+<style></style><style>#mascotte-chat .mc-mosaic>a:first-child{overflow:hidden!important}#mascotte-chat .mc-mosaic>a:first-child>img{height:100%!important;object-fit:fill!important;transform:scaleY(1.207)!important;transform-origin:center!important}</style><style id="chat-desktop-cover-fix">
+@media (min-width:681px){
+#mascotte-chat .mc-cover{grid-template-columns:minmax(0,320px) minmax(0,340px);justify-content:center;align-items:center;gap:clamp(20px,4vw,48px)}
+#mascotte-chat .mc-cover .mc-media a{width:100%!important;height:auto!important;aspect-ratio:auto!important;overflow:hidden!important}
+#mascotte-chat .mc-cover .mc-media img{position:static!important;inset:auto!important;width:100%!important;height:auto!important;max-width:100%!important;max-height:min(340px,48vh)!important;object-fit:contain!important;object-position:center!important;transform:none!important}
+}
+</style></body>
 </html>
