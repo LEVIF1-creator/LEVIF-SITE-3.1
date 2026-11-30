@@ -1,0 +1,73 @@
+{
+  "scope": "Repository file presence only; no HTTP, image, anchor or browser validation",
+  "results": [
+    {
+      "path": "index.html",
+      "pass": true
+    },
+    {
+      "path": "index-carickat.html",
+      "pass": true
+    },
+    {
+      "path": "galerie.html",
+      "pass": true
+    },
+    {
+      "path": "process.html",
+      "pass": true
+    },
+    {
+      "path": "projet-le-chat.html",
+      "pass": true
+    },
+    {
+      "path": "commande.html",
+      "pass": true
+    },
+    {
+      "path": "index-beb.html",
+      "pass": true
+    },
+    {
+      "path": "index-yossi.html",
+      "pass": true
+    },
+    {
+      "path": "catalogue-flux.html",
+      "pass": true
+    },
+    {
+      "path": "renaissance/refinement.css",
+      "pass": true
+    },
+    {
+      "path": "renaissance/site-config.mjs",
+      "pass": true
+    },
+    {
+      "path": "renaissance/admin-core.mjs",
+      "pass": true
+    },
+    {
+      "path": "renaissance/flux-explorer.html",
+      "pass": true
+    },
+    {
+      "path": "renaissance/discovery.html",
+      "pass": true
+    },
+    {
+      "path": "renaissance/orientation.html",
+      "pass": true
+    },
+    {
+      "path": "renaissance/prototype.html",
+      "pass": true
+    },
+    {
+      "path": "renaissance/admin-preview.html",
+      "pass": true
+    }
+  ]
+}
