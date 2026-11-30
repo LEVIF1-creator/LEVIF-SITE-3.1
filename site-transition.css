@@ -1,0 +1,15 @@
+#transition-signal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#020b0df2;opacity:0;visibility:hidden;pointer-events:none;overflow:hidden}
+#transition-signal.is-active{opacity:1;visibility:visible;pointer-events:all}
+#transition-signal .transition-static{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#70f8ec24 0 2px,transparent 2px 8px),repeating-linear-gradient(90deg,transparent 0 33px,#f8407a2e 34px 36px,transparent 37px 70px);opacity:.5;mix-blend-mode:screen}
+#transition-signal .transition-word{position:relative;z-index:1;color:#dffff9;font:950 clamp(2.1rem,10vw,8rem)/.9 system-ui,sans-serif;letter-spacing:-.07em;text-align:center;text-shadow:-9px 0 #f83b87,9px 0 #00ffeb}
+#transition-signal .transition-progress{position:absolute;left:10%;right:10%;bottom:20%;height:3px;background:#2d6060}
+#transition-signal .transition-progress:after{content:"";display:block;width:100%;height:100%;background:#a5fff1;transform:scaleX(0);transform-origin:left}
+#transition-signal.is-active .transition-progress:after{animation:transition-load .58s steps(8,end) forwards}
+#transition-signal.is-active .transition-word{animation:transition-shred .58s steps(1,end) both}
+#transition-signal.is-active .transition-static{animation:transition-noise .12s steps(2,end) infinite}
+@keyframes transition-load{to{transform:scaleX(1)}}
+@keyframes transition-shred{0%,100%{transform:none;filter:none}14%{transform:translate(15px,-8px) skewX(-7deg);filter:brightness(2)}28%{transform:translate(-22px,5px);clip-path:inset(15% 0 38%)}45%{transform:translate(9px,12px);clip-path:inset(50% 0 5%)}68%{transform:translate(-8px,-5px);filter:blur(2px)}82%{transform:translate(3px,0);filter:contrast(2)}}
+@keyframes transition-noise{0%{transform:translate(0,0)}50%{transform:translate(8px,-12px)}100%{transform:translate(-12px,8px)}}
+body.motion-off #transition-signal .transition-word,body.motion-off #transition-signal .transition-static,body.motion-off #transition-signal .transition-progress:after{animation:none!important}
+@media(prefers-reduced-motion:reduce){#transition-signal{display:none!important}}
+#transition-signal{z-index:2147483647} @media(max-width:690px){#transition-signal .transition-word{padding:0 10px}}
