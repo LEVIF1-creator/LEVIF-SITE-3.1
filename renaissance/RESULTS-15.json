@@ -1,0 +1,49 @@
+{
+  "method": "Direct JavaScript execution of fetched source; syntax compilation excluding module imports; not browser or full Node test suite",
+  "results": [
+    {
+      "name": "negative hours",
+      "pass": true
+    },
+    {
+      "name": "100% margin",
+      "pass": true
+    },
+    {
+      "name": "invalid deposit",
+      "pass": true
+    },
+    {
+      "name": "draft -> quoted",
+      "pass": true
+    },
+    {
+      "name": "draft -> delivered",
+      "pass": true
+    },
+    {
+      "name": "closed -> draft",
+      "pass": true
+    },
+    {
+      "name": "prototype.html syntax (imports excluded)",
+      "pass": true
+    },
+    {
+      "name": "orientation.html syntax (imports excluded)",
+      "pass": true
+    },
+    {
+      "name": "admin-preview.html syntax (imports excluded)",
+      "pass": true
+    },
+    {
+      "name": "flux-explorer.html syntax (imports excluded)",
+      "pass": true
+    },
+    {
+      "name": "discovery.html syntax (imports excluded)",
+      "pass": true
+    }
+  ]
+}
