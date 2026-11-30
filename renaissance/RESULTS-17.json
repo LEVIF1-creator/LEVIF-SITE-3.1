@@ -1,0 +1,35 @@
+{
+  "scope": "Static HTML IDs only; missing anchors replaced with page-level destinations",
+  "results": [
+    {
+      "page": "index-beb.html",
+      "anchor": "personnages",
+      "pass": true
+    },
+    {
+      "page": "index-beb.html",
+      "anchor": "episodes",
+      "pass": true
+    },
+    {
+      "page": "index-beb.html",
+      "anchor": "livres",
+      "pass": true
+    },
+    {
+      "page": "index-yossi.html",
+      "anchor": "modules",
+      "pass": true
+    },
+    {
+      "page": "index-yossi.html",
+      "anchor": "modules",
+      "pass": true
+    },
+    {
+      "page": "index-yossi.html",
+      "anchor": "modules",
+      "pass": true
+    }
+  ]
+}
