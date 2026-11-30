@@ -502,7 +502,7 @@
     </div>
   </section>
 
-</main>
+<section aria-labelledby="renaissance-art-title" style="max-width:1000px;margin:32px auto;padding:24px;border:1px solid currentColor;border-radius:16px"><h2 id="renaissance-art-title">Une idée à concrétiser ?</h2><p>Portrait, caricature ou projet artistique professionnel : choisissez le parcours adapté à votre besoin.</p><div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn" href="renaissance/orientation.html">Préparer mon projet</a><a class="btn" href="projet-le-chat.html">Découvrir un chantier réel</a><a class="btn" href="renaissance/discovery.html">Composer ma visite</a></div></section></main>
 
 <div class="social-orbit">
 
@@ -596,6 +596,7 @@ document.querySelectorAll("a[href]").forEach((link) => {
   if (!href || href.startsWith("#") || link.target === "_blank") return;
 
   link.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     event.preventDefault();
 
     document.body.classList.add("page-leave");
