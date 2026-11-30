@@ -91,7 +91,7 @@ footer{padding:36px 0 50px;color:var(--muted);font-size:.9rem;border-top:1px sol
 @media (max-width:600px){.grid{grid-template-columns:1fr}nav{display:none}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .ecosystem-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:12px}.ecosystem-nav a{display:inline-flex;align-items:center;min-height:35px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--muted);font-size:.82rem;font-weight:700;line-height:1.2}.ecosystem-nav a:hover,.ecosystem-nav a:focus-visible{border-color:var(--teal);color:var(--ink)}.ecosystem-nav a[aria-current=page]{background:var(--teal);color:white;border-color:var(--teal)}@media(max-width:680px){.ecosystem-nav{gap:6px}.ecosystem-nav a{padding:7px 10px;font-size:.76rem}}
-</style>
+.renaissance-flux{margin:24px 0;padding:24px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}.renaissance-actions{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.renaissance-flux small{color:var(--muted)}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style>
 
 <link rel="canonical" href="https://levif-art.fr/catalogue-flux.html">
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -122,7 +122,7 @@ footer{padding:36px 0 50px;color:var(--muted);font-size:.9rem;border-top:1px sol
 <section id="catalogue">
   <div class="wrap">
     <div class="head">
-      <div><h2>Catalogue : systèmes en Python</h2></div>
+      <div><h2>Catalogue : systèmes en Python</h2><div class="renaissance-flux"><p>Vous ne savez pas quel système choisir ? Explorez les besoins métiers, filtrez les solutions et comparez jusqu'à trois outils avant de préparer votre projet.</p><div class="renaissance-actions"><a class="btn" href="renaissance/flux-explorer.html">Comparer les systèmes</a><a class="btn ghost" href="renaissance/orientation.html">Identifier mon besoin</a></div><small>Comparaison indicative : tarifs, disponibilité commerciale et installation à confirmer.</small></div></div>
       <p>Chaque outil est autonome, testé, livré avec son guide d'installation et sa configuration d'exemple. Il tourne chez vous, vos données restent chez vous.</p>
     </div>
     <div class="filters" id="filters" role="group" aria-label="Filtrer par besoin"></div>
@@ -221,7 +221,7 @@ $("#filters").addEventListener("click", e => {
 $("#pack").innerHTML = `<div><h3>${esc(PACK.name)}</h3><p>Tous les outils, leurs guides et leurs configurations d'exemple, dans une seule archive.</p></div><div style="display:flex;gap:16px;align-items:center">${PACK.price?`<span class="price">${esc(PACK.price)}</span>`:`<small style="color:#a9c3d1">Tarif à venir</small>`}${buy(PACK)}</div>`;
 render("tous");
 
-/* Démonstration Ping : sorties réelles de l'outil */
+/* Démonstration Ping : exemples prédéfinis, sans exécution Python */
 const DEMOS = [
  {label:"Horaires", q:"Bonjour, vos horaires ?",
   a:"Nos horaires :\n- lundi : 9h-12h et 14h-18h\n- mardi : 9h-12h et 14h-18h\n- mercredi : 9h-12h\n- jeudi : 9h-12h et 14h-18h\n- vendredi : 9h-12h et 14h-17h\n- samedi : fermé"},
