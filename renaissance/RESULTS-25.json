@@ -1,0 +1,105 @@
+{
+  "scope": "Static syntax and shared navigation only",
+  "checks": [
+    {
+      "path": "index.html",
+      "test": "inline JS syntax",
+      "pass": true
+    },
+    {
+      "path": "index-carickat.html",
+      "test": "inline JS syntax",
+      "pass": true
+    },
+    {
+      "path": "index-carickat.html",
+      "test": "inline JS syntax",
+      "pass": true
+    },
+    {
+      "path": "index-carickat.html",
+      "test": "inline JS syntax",
+      "pass": true
+    },
+    {
+      "path": "index-carickat.html",
+      "test": "inline JS syntax",
+      "pass": true
+    },
+    {
+      "path": "index-carickat.html",
+      "test": "inline JS syntax",
+      "pass": true
+    },
+    {
+      "path": "index-carickat.html",
+      "test": "inline JS syntax",
+      "pass": true
+    },
+    {
+      "path": "index-carickat.html",
+      "test": "shared navigation",
+      "pass": true
+    },
+    {
+      "path": "index-carickat.html",
+      "test": "shared CSS",
+      "pass": true
+    },
+    {
+      "path": "index-beb.html",
+      "test": "shared navigation",
+      "pass": true
+    },
+    {
+      "path": "index-beb.html",
+      "test": "shared CSS",
+      "pass": true
+    },
+    {
+      "path": "index-yossi.html",
+      "test": "inline JS syntax",
+      "pass": true
+    },
+    {
+      "path": "index-yossi.html",
+      "test": "shared navigation",
+      "pass": true
+    },
+    {
+      "path": "index-yossi.html",
+      "test": "shared CSS",
+      "pass": true
+    },
+    {
+      "path": "catalogue-flux.html",
+      "test": "inline JS syntax",
+      "pass": true
+    },
+    {
+      "path": "catalogue-flux.html",
+      "test": "shared navigation",
+      "pass": true
+    },
+    {
+      "path": "catalogue-flux.html",
+      "test": "shared CSS",
+      "pass": true
+    },
+    {
+      "path": "renaissance/prototype.html",
+      "test": "inline JS syntax",
+      "pass": true
+    },
+    {
+      "path": "renaissance/orientation.html",
+      "test": "inline JS syntax",
+      "pass": true
+    },
+    {
+      "path": "renaissance/flux-explorer.html",
+      "test": "inline JS syntax",
+      "pass": true
+    }
+  ]
+}
