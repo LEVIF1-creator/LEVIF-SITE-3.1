@@ -1,0 +1,15 @@
+{
+  "tests": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "scope": "Synthetic ledger; no legal invoices, payment processing or persistent accounting"
+}
