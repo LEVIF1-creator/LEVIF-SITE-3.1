@@ -1,0 +1,14 @@
+{
+  "tests": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "scope": "In-memory event reducer; persistence, authentication and transactional concurrency not implemented"
+}
