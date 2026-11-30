@@ -1,0 +1,13 @@
+{
+  "tests": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "scope": "Synthetic data; commercial preview only; legal issuance and private storage not implemented"
+}
