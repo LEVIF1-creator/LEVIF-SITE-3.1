@@ -1,0 +1,38 @@
+{
+  "version": "0.1",
+  "status": "draft-not-connected",
+  "transport": "local validated import",
+  "required": [
+    "source",
+    "external_id",
+    "branch",
+    "status"
+  ],
+  "branches": [
+    "CariCkat",
+    "FLUX",
+    "YOSSI",
+    "BEB"
+  ],
+  "acceptedStatus": [
+    "A_VALIDER"
+  ],
+  "idempotency": [
+    "source",
+    "external_id"
+  ],
+  "rules": [
+    "Reject unknown branches",
+    "Require human approval before outreach",
+    "Keep personal data outside GitHub",
+    "Do not trigger Make or external requests",
+    "Store import audit and reject duplicate identifiers"
+  ],
+  "futureEvents": [
+    "lead.approved",
+    "quote.accepted",
+    "deposit.confirmed",
+    "project.delivered",
+    "invoice.paid"
+  ]
+}
