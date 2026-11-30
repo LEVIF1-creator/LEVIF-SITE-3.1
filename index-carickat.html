@@ -593,7 +593,7 @@ revealTargets.forEach((element) => {
 document.querySelectorAll("a[href]").forEach((link) => {
   const href = link.getAttribute("href");
 
-  if (!href || href.startsWith("#") || link.target === "_blank") return;
+  if (!href || href.startsWith("#") || link.target === "_blank" || link.hasAttribute("download") || /^(mailto:|tel:)/i.test(href) || new URL(link.href, location.href).origin !== location.origin) return;
 
   link.addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -617,7 +617,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let exploded = false;
 
   function randomShake() {
-    if (exploded) return;
+    if (exploded || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (Math.random() > 0.28) return;
 
     mascotte.classList.add("is-shaking");
@@ -739,39 +739,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 </script>
 
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-  const popup = document.getElementById("posterPopup");
-  if (!popup) return;
 
-  let shownOnScroll = false;
-
-  function showPopup() {
-    popup.classList.add("is-visible");
-    popup.setAttribute("aria-hidden", "false");
-  }
-
-  function hidePopup() {
-    popup.classList.remove("is-visible");
-    popup.setAttribute("aria-hidden", "true");
-  }
-
-  document.querySelectorAll("[data-close-popup]").forEach((button) => {
-    button.addEventListener("click", hidePopup);
-  });
-
-  setTimeout(showPopup, 800);
-
-  window.addEventListener("scroll", () => {
-    if (shownOnScroll) return;
-
-    if (window.scrollY > 600) {
-      shownOnScroll = true;
-      setTimeout(showPopup, 800);
-    }
-  }, { passive: true });
-});
-</script>
 
 <script>
 document.addEventListener("DOMContentLoaded", () => {
