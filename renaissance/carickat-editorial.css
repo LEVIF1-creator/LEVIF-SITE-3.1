@@ -1,0 +1,14 @@
+/* CariCkat — direction éditoriale, accueil uniquement */
+.hero-carnet{padding-block:clamp(28px,5vw,70px)}
+.hero-carnet .hero-grid{gap:clamp(22px,5vw,64px);grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}
+.hero-carnet .hero-content{min-width:0}
+.hero-carnet .hero-content h1{font-family:Georgia,'Times New Roman',serif;font-weight:500;letter-spacing:-.045em;line-height:1.04;text-wrap:balance}
+.hero-carnet .hero-visual{min-height:0;padding:24px;min-width:0}
+.hero-carnet .main-frame{width:min(100%,360px);max-width:100%;margin-inline:auto}
+.hero-carnet .main-frame img{display:block;width:100%;height:auto;max-height:340px;object-fit:contain}
+.section-portals .portal-card{border:1px solid #18283b35;box-shadow:0 12px 30px #18283b0d;padding:clamp(16px,2.4vw,28px)}
+.section-portals .portal-card h3{font-family:Georgia,serif;font-weight:500;letter-spacing:-.025em}
+.section-portals .portal-number{color:#79502f}
+a:focus-visible,button:focus-visible{outline:3px solid #173b79;outline-offset:4px}
+@media(max-width:760px){.hero-carnet .hero-grid{grid-template-columns:minmax(0,1fr);gap:20px}.hero-carnet .hero-visual{padding:12px}.hero-carnet .main-frame{width:min(72vw,260px)}.hero-carnet .main-frame img{max-height:240px}.hero-carnet .hero-content h1{font-size:clamp(2rem,8vw,3.4rem)}.section-portals .portal-grid{gap:12px}}
+@media(prefers-reduced-motion:reduce){.section-portals .portal-card{transition:none}.section-portals .portal-card:hover{transform:none}}
