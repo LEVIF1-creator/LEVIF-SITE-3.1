@@ -108,13 +108,7 @@ body.leaving .content{animation:portal-disperse .8s ease-out both}
   }
   raf=requestAnimationFrame(frame);
  }
- document.querySelectorAll('.choice').forEach(link=>link.addEventListener('click',e=>{
-  if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||navigating||reduced)return;
-  e.preventDefault();navigating=true;document.body.classList.add('leaving');
-  const destination=link.href;
-  if(ctx)renderParticles(performance.now());else overlay.style.background='#f0f8f7';
-  setTimeout(()=>location.assign(destination),940);
- }));
+ /* Navigation inter-pages : moteur LEVIF commun. */
  addEventListener('pageshow',()=>{navigating=false;cancelAnimationFrame(raf);document.body.classList.remove('leaving')});
  addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!navigating)document.body.classList.remove('leaving')});
 })();
