@@ -1,0 +1,15 @@
+{
+  "tests": {
+    "internal": true,
+    "external": true,
+    "anchor": true,
+    "modifier": true,
+    "download": true,
+    "image": true,
+    "mail": true,
+    "destination": true,
+    "reset": true,
+    "reduced": true
+  },
+  "scope": "Actual shared JS executed against simulated DOM, URL parser and timers, not a browser. Visual rendering, real event propagation, mobile and accessibility remain unverified."
+}
