@@ -1,0 +1,2 @@
+# Audit transitions
+18 pages contrôlées : chacune référence une seule fois les deux ressources communes. Les anciens gestionnaires restent présents ; le moteur commun intercepte les navigations éligibles en capture. Le déclencheur sonore du chantier est raccordé à levif:navigate. Les anciens gestionnaires sur liens exclus, notamment en mode mouvement réduit, doivent encore être vérifiés. Aucun test navigateur effectué. Les prototypes internes ne font pas partie des 18 pages.
