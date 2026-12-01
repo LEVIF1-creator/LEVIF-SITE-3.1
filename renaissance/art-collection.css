@@ -1,0 +1,13 @@
+/* Galerie et boutique : préserver les œuvres, sans recadrage ni filtre. */
+.section-gallery-preview .gallery-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:clamp(12px,2vw,24px)}
+.section-gallery-preview .art-card{min-width:0;padding:12px;border-radius:6px;border:1px solid #18283b29;background:#fffdf7;box-shadow:0 8px 24px #18283b0b}
+.section-gallery-preview .gallery-grid .art-card img{display:block;width:100%;aspect-ratio:4/5;object-fit:contain;background:#f3efe7;border:0;border-radius:2px;filter:none;transform:none}
+.section-gallery-preview .gallery-grid .art-card:hover img{filter:none;transform:none}
+.section-gallery-preview .art-card h3{font-family:Georgia,serif;font-weight:500;line-height:1.25;padding:12px 4px 0;overflow-wrap:anywhere}
+.section-gallery-preview .art-meta{padding-inline:4px;line-height:1.5;overflow-wrap:anywhere}
+.section-showcases .offer-card{border-radius:8px;box-shadow:0 8px 24px #18283b0b}
+.section-showcases .price{font-variant-numeric:tabular-nums;color:#79502f}
+@media(hover:hover) and (pointer:fine){.section-gallery-preview .art-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #18283b15}}
+@media(max-width:600px){.section-gallery-preview .gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.section-gallery-preview .art-card{padding:7px}.section-gallery-preview .art-card h3{font-size:1rem;padding-top:8px}.section-gallery-preview .art-meta{font-size:.8rem}}
+@media(max-width:340px){.section-gallery-preview .gallery-grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.section-gallery-preview .art-card,.section-gallery-preview .art-card img{transition:none!important;transform:none!important}}
