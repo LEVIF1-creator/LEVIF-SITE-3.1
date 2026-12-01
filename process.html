@@ -502,21 +502,7 @@ revealTargets.forEach((element) => {
   revealObserver.observe(element);
 });
 
-document.querySelectorAll("a[href]").forEach((link) => {
-  const href = link.getAttribute("href");
-
-  if (!href || href.startsWith("#") || link.target === "_blank") return;
-
-  link.addEventListener("click", (event) => {
-    event.preventDefault();
-
-    document.body.classList.add("page-leave");
-
-    setTimeout(() => {
-      window.location.href = href;
-    }, 260);
-  });
-});
+/* Navigation inter-pages : moteur LEVIF commun. */
 </script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
