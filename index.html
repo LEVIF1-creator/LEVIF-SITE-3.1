@@ -55,7 +55,18 @@ body.leaving .content{animation:portal-disperse .8s ease-out both}
 @media(max-height:590px) and (max-width:700px){.choice{min-height:135px;padding:14px}.choice strong{font-size:2rem}.eyebrow{display:none}h1{font-size:2rem;margin:4px 0 12px}header{padding:9px 15px}footer{padding:5px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}body.leaving .cloud-wipe{opacity:0}}
 .renaissance-entry{display:inline-block;color:#e0dce3;text-decoration:underline;text-underline-offset:4px;padding:8px 12px;line-height:1.4}.renaissance-entry:focus-visible{outline:2px solid white;outline-offset:3px}</style>
-<link rel="stylesheet" href="renaissance/transition.css"><script defer src="renaissance/transition.js"></script></head>
+<link rel="stylesheet" href="renaissance/transition.css"><script defer src="renaissance/transition.js"></script><style>/* Portail LEVIF : deux portes principales, quatre univers identifiables. */
+.content{max-width:1000px}
+.choice{min-height:clamp(180px,29vh,265px);border-radius:12px}
+.choice.artistic{background:linear-gradient(145deg,#493645,#24212e)}
+.choice.digital{background:linear-gradient(145deg,#203b43,#17242e)}
+.choice .worlds{display:block;font-size:.72rem;letter-spacing:.1em;color:var(--accent);font-weight:700;margin-top:8px}
+.choice .desc{max-width:290px}
+.choice .arrow svg{width:26px;height:26px}
+.choice strong{font-size:clamp(2rem,4.5vw,4.3rem)}
+@media(max-width:700px){.choice{min-height:150px;padding:15px 18px;gap:8px}.choice strong{font-size:clamp(2rem,8vw,3rem)}.choice .arrow{width:44px;height:44px}.choice .worlds{margin-top:4px}.choice .desc{font-size:.82rem}h1{margin-bottom:14px}.renaissance-entry{padding:5px}}
+@media(max-height:590px) and (max-width:700px){.choice{min-height:128px;padding:10px 14px;gap:4px}.choice strong{font-size:1.9rem}.choice .arrow{width:36px;height:36px}.choice .worlds{font-size:.64rem}}
+</style></head>
 <body>
 <header>LEVIF <span>·</span> CARICKAT</header>
 <main>
@@ -65,13 +76,13 @@ body.leaving .content{animation:portal-disperse .8s ease-out both}
 <nav class="choices" aria-label="Choisissez votre atelier">
 <a class="choice artistic" href="index-carickat.html" aria-label="Visiteur — Direction vers l’atelier artistique">
 <small>01 / L'art et ses univers</small>
-<strong>Visiteur</strong>
-<span class="bottom"><span class="desc">Direction vers l’atelier artistique</span><span class="arrow" aria-hidden="true">↗</span></span>
+<strong>Visiteur</strong><span class="worlds">CARICKAT · BÉB</span>
+<span class="bottom"><span class="desc">Direction vers l’atelier artistique</span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 26l3-9L23 2l7 7-15 15-10 2zM8 17l7 7M20 5l7 7M5 26l4-1"/></svg></span></span>
 </a>
 <a class="choice digital" href="index-yossi.html" aria-label="Créateur — Direction vers l’atelier digital">
 <small>02 / La création et ses outils</small>
-<strong>Créateur</strong>
-<span class="bottom"><span class="desc">Direction vers l’atelier digital</span><span class="arrow" aria-hidden="true">↗</span></span>
+<strong>Créateur</strong><span class="worlds">YOSSI · FLUX</span>
+<span class="bottom"><span class="desc">Direction vers l’atelier digital</span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 26l3-9L23 2l7 7-15 15-10 2zM8 17l7 7M20 5l7 7M5 26l4-1"/></svg></span></span>
 </a>
 </nav>
 </div>
