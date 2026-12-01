@@ -1,0 +1,15 @@
+/* FLUX — catalogue professionnel, compatible thème clair/sombre. */
+.hero{gap:clamp(20px,4vw,48px);padding-block:clamp(24px,4vw,52px)}
+.hero>div,.prod{min-width:0}
+.hero h1{font-size:clamp(2rem,4.6vw,3.8rem);text-wrap:balance}
+section{padding-block:clamp(32px,5vw,64px)}
+.prod{border-top-width:3px;border-radius:10px;box-shadow:0 6px 20px #10263a0a;padding:clamp(16px,2vw,24px)}
+.prod .foot{flex-wrap:wrap;border-top:1px solid var(--line)}
+.prod .btn{font-size:.85rem;padding:10px 14px}
+.prod .face{flex-shrink:0}
+.renaissance-flux{margin:0 0 24px;padding:clamp(16px,3vw,26px)}
+.renaissance-actions .btn{font-size:.9rem}
+.term pre{min-height:200px}
+.btn{background:var(--teal);color:#fff}
+@media(prefers-color-scheme:dark){.btn:not(.ghost):not([aria-disabled=true]){color:#071e1b}.btn:not(.ghost):not([aria-disabled=true]):hover{color:#071e1b}}
+@media(max-width:600px){.wrap{padding-inline:16px}.hero p.lead{font-size:1rem;margin:14px 0 20px}.hero .cta .btn{font-size:.9rem}.prod{gap:9px}.filters button{font-size:.85rem}.pack>div{flex-wrap:wrap}.term pre{font-size:12px;min-height:170px}.renaissance-actions{gap:8px}}
