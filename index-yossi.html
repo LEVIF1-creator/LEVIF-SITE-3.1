@@ -364,15 +364,7 @@ function runTransition(message,done){
 }
 function resetTransition(){clearTimeout(transitionTimeout);transition.classList.remove("is-active");navigationLocked=false}
 window.addEventListener("pageshow",resetTransition);
-document.addEventListener("click",event=>{
- const link=event.target.closest("a[href]");
- if(!link||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||link.target==="_blank"||link.hasAttribute("download"))return;
- const dest=new URL(link.href,location.href);
- if(dest.origin!==location.origin||dest.pathname===location.pathname&&dest.hash)return;
- if(!effectsOn||reduced.matches)return;
- event.preventDefault();
- runTransition(["REBOOTING","CONNECTING...","SIGNAL LOST","LOADING..."][Math.floor(Math.random()*4)],()=>{location.assign(dest.href)});
-});
+/* Navigation inter-pages : moteur LEVIF commun. */
 /* For module buttons, apply the selected content after a brief distortion. */
 $("modules").addEventListener("click",event=>{
  if(!effectsOn||reduced.matches)return;
