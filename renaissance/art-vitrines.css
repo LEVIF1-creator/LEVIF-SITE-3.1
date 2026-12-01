@@ -1,0 +1,13 @@
+/* Vitrines spécialisées : ne pas modifier les cartes d'acquisition Originaux. */
+.section-gallery-preview .gallery-grid:not(.source-linked-grid){grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:clamp(12px,2vw,24px)}
+.section-gallery-preview .art-card:not(.source-master-card){min-width:0;padding:10px;border-radius:6px;box-shadow:0 8px 24px #18283b0b;transform:none}
+.section-gallery-preview .art-card:not(.source-master-card)>img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;background:#f3efe7;filter:none;border-radius:2px;transform:none}
+.section-gallery-preview .art-card:not(.source-master-card):hover>img{filter:none;transform:none}
+.section-gallery-preview .art-card h3{font-family:Georgia,serif;font-weight:500;line-height:1.25;overflow-wrap:anywhere}
+.source-master-card .source-trigger:focus-visible{outline:3px solid #173b79;outline-offset:3px}
+.vitrine-hero .hero-visual{min-width:0;min-height:0}
+.vitrine-hero .main-frame{max-width:min(100%,380px)}
+.vitrine-hero .main-frame img{width:100%;height:auto;max-height:360px;object-fit:contain}
+@media(max-width:600px){.section-gallery-preview .gallery-grid:not(.source-linked-grid){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.section-gallery-preview .art-card:not(.source-master-card){padding:7px}.section-gallery-preview .art-card h3{font-size:1rem}.section-gallery-preview .art-meta{overflow-wrap:anywhere;font-size:.8rem}.vitrine-hero .main-frame{max-width:min(100%,260px)}}
+@media(max-width:340px){.section-gallery-preview .gallery-grid:not(.source-linked-grid){grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.section-gallery-preview .art-card:not(.source-master-card){transition:none!important;transform:none!important}}
