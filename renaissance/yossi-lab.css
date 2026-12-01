@@ -1,0 +1,14 @@
+/* YOSSI — hiérarchie du laboratoire, sans remplacer le média original. */
+:root{--glow:#90f8df;--dim:#b0c8cc;--line:#35535c}
+.workspace{padding-inline:clamp(18px,4vw,64px)}
+.stage video{width:min(100%,440px);height:clamp(250px,34vw,420px)}
+.stage{min-height:clamp(300px,38vw,460px)}
+.module{border-radius:4px;line-height:1.5}
+.module[aria-pressed=true]{background:linear-gradient(90deg,#153b40,#0c2028);box-shadow:inset 3px 0 var(--glow)}
+.future-feature{border-radius:8px;min-width:0}
+.future-feature h3{overflow-wrap:anywhere;letter-spacing:-.025em}
+.future-grid{gap:clamp(10px,1.5vw,20px)}
+.action{min-height:44px;border-radius:4px}
+@media(max-width:690px){.stage video{height:clamp(220px,65vw,320px)}.stage{min-height:280px}.workspace{padding-inline:18px}.future-grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.layout>.left,.layout>main,.layout>.right,.layout>.future-window{position:relative!important;top:auto!important;min-height:0!important}}
+body.motion-off .layout>.left,body.motion-off .layout>main,body.motion-off .layout>.right,body.motion-off .layout>.future-window{position:relative!important;top:auto!important;min-height:0!important}
