@@ -1,0 +1,25 @@
+/* BÉB — édition cinéma, sans remplacement des illustrations officielles. */
+:root{--pink:#f5a1bc;--gold:#ffdfad}
+.hero{min-height: min(900px,100svh)}
+.heroShade{background:linear-gradient(90deg,#090b16f5 0%,#090b16d9 35%,#090b1640 75%),linear-gradient(0deg,#0b0d18,transparent 35%)}
+.hero h1{font-size:clamp(56px,8vw,116px);text-wrap:balance}
+.section{padding-block:clamp(48px,7vw,105px)}
+.sectionhead{margin-bottom:clamp(24px,4vw,44px)}
+.sectionhead h2{font-size:clamp(36px,5.5vw,72px);text-wrap:balance}
+.worldgrid,.bookgrid,.castgrid{max-width:1180px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.castgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.worldcard{min-height:clamp(360px,43vw,510px);border-radius:14px}
+.worldcard:after{background:linear-gradient(0deg,#090912 4%,#090912e8 28%,#09091208 75%)}
+.worldtext{padding:clamp(18px,3vw,34px)}
+.worldtext h3{line-height:1.08}
+.bookcard{border-color:#ffdfad35;background:#211e2c;border-radius:12px}
+.bookcard img{height:clamp(220px,28vw,360px);object-fit:contain;background:#12131f}
+.bookcard>div{padding:clamp(16px,3vw,28px)}
+.person{border-radius:12px;min-width:0}
+.person img{height:auto;aspect-ratio:3/4;object-fit:cover}
+.person span{overflow-wrap:anywhere}
+.spotlight{margin-top:clamp(24px,5vw,60px)}
+.spotlight img{height:clamp(250px,36vw,430px)}
+@media(max-width:950px){.castgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.hero{min-height:100svh;padding-top:100px;padding-bottom:72px}.hero h1{font-size:clamp(46px,12vw,76px)}.heroShade{background:linear-gradient(0deg,#0b0d18 0%,#0b0d18d9 48%,#0b0d1840 100%)}.hero .lead{line-height:1.5}.hero .actions{margin-top:20px}.hero .btn{padding:12px 16px}.worldgrid,.bookgrid{grid-template-columns:minmax(0,1fr)}.worldcard{min-height:380px}.worldtext h3{font-size:29px}.section{padding-inline:16px}.spotlight img{height:280px}.person span{padding:10px}.supportpanel{padding:32px 16px}}
+@media(prefers-reduced-motion:reduce){.worldcard img,.person,.btn{transition:none!important;transform:none!important}}
