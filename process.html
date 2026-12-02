@@ -35,9 +35,11 @@
 <meta name="twitter:title" content="Une mascotte grandeur nature — LEVIF CariCkat">
 <meta name="twitter:description" content="Dans les coulisses du chantier artistique.">
 <meta name="twitter:image" content="https://levif-art.fr/images/mascotte/media-9.jpg">
-<link rel="stylesheet" href="renaissance/transition.css"><script defer src="renaissance/transition.js"></script></head>
+<link rel="stylesheet" href="renaissance/transition.css"><script defer src="renaissance/transition.js"></script><link rel="stylesheet" href="renaissance/accessibility.css">
+</head>
 
 <body>
+<a class="levif-skip" href="#levif-main">Aller au contenu principal</a>
   <img src="coin-levif.png" alt="Signature visuelle LEVIF" class="corner-levif" />
 
 <div class="page-transition-layer" aria-hidden="true"></div>
@@ -64,7 +66,7 @@
   </nav>
 </header>
 
-<main>
+<main id="levif-main" tabindex="-1">
 <section id="projets-en-cours" style="max-width:960px;margin:18px auto;padding:0 14px"><nav aria-label="Sous-navigation Process" style="display:flex;gap:18px;flex-wrap:wrap;border-bottom:1px solid #173b7940;padding:8px 0"><a href="#videos">Process art</a><a href="#projets-en-cours" aria-current="location">Projets en cours</a></nav><a href="projet-le-chat.html" id="mascotte-chat" style="display:grid;grid-template-columns:100px 1fr auto;align-items:center;gap:12px;padding:12px 0;text-decoration:none;color:inherit"><img src="images/mascotte/media-9.jpg" alt="Mascotte en cours de création" style="width:100px;height:85px;object-fit:cover;border-radius:4px"><span><strong style="font-size:23px;display:block">Le Chat</strong><small>Chantier artistique · Ouvrir le carnet</small></span><span aria-hidden="true">→</span></a></section><script>for(const type of ['click','levif:navigate'])document.getElementById('mascotte-chat').addEventListener(type,()=>{try{sessionStorage.setItem('chat-open-sound','1')}catch(e){}});</script>
 
 
