@@ -103,7 +103,8 @@ dialog::backdrop{background:rgba(7,18,28,.6)}
     </div>
   </section>
 
-  <section class="sec" style="margin-top:34px"><h2>Des sites prêts à compléter</h2><p>100 modèles de sites d'une page, un par métier : plombier, coiffeur, photographe, avocat… <a href="sites/">Voir les 100 modèles</a>.</p></section>
+  <section id="flux-modeles" class="sec" style="margin-top:34px"><h2>Des sites FLUX prêts à compléter</h2><p>100 modèles de sites d'une page, un par métier : plombier, coiffeur, photographe, avocat… <a href="sites/">Voir les 100 modèles</a>.</p></section>
+  <section id="yossi-modeles" class="sec" hidden><h2>Sites YOSSI pour créateurs</h2><p>Bio, portfolio, kit média et lancement de série. <a href="/yossi/sites/">Voir les 4 modèles YOSSI</a>.</p></section>
   <section class="sec" style="margin-top:34px">
     <h2>Questions fréquentes</h2>
     <details><summary>Faut-il savoir programmer ?</summary><p>Non pour l'usage courant : on remplit un fichier de configuration et on lance une commande ou une tâche planifiée. Chaque système a son guide pas à pas.</p></details>
@@ -133,9 +134,10 @@ const PRODUCTS = [{"id": "ping", "nom": "Ping", "categorie": "Essentiels FLUX", 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 $("#backlink").href = SITE_HOME;
-const CATS = ["Tous","Essentiels FLUX","Créateurs et médias","Contenu viral (boutique Yossi)","TPE et entreprises","Autodidactes et équipes"];
+const FLUX_CAT = "Tout FLUX", YOSSI_CAT = "Contenu viral (boutique Yossi)";
+const CATS = [FLUX_CAT,"Essentiels FLUX","Créateurs et médias","TPE et entreprises","Autodidactes et équipes",YOSSI_CAT];
 const STATES = [["tous","Tout"],["disponible","Disponibles"],["bientot","À venir"]];
-let cat = new URLSearchParams(location.search).get("univers") === "yossi" ? CATS[3] : "Tous", state = "tous", query = "";
+let cat = new URLSearchParams(location.search).get("univers") === "yossi" ? YOSSI_CAT : FLUX_CAT, state = "tous", query = "";
 
 function priceHtml(p){ return p.etat !== "disponible" ? `<span class="price"><small>À venir</small></span>` : p.prix ? `<span class="price">${esc(p.prix)} <small>licence · prix indicatif</small></span>` : `<span class="price"><small>Tarif à venir</small></span>`; }
 function buyBtn(p){
@@ -152,12 +154,17 @@ function card(p){
   </article>`;
 }
 function matches(p){
-  if(cat !== "Tous" && p.categorie !== cat) return false;
+  if(cat === FLUX_CAT ? p.categorie === YOSSI_CAT : p.categorie !== cat) return false;
   if(state !== "tous" && p.etat !== state) return false;
   if(query){ const t = (p.nom+" "+p.accroche+" "+p.resume+" "+p.pour_qui+" "+p.points.join(" ")).toLowerCase(); if(!query.split(/\s+/).every(w => t.includes(w))) return false; }
   return true;
 }
 function render(){
+  const yossi = cat === YOSSI_CAT;
+  $("#flux-modeles").hidden = yossi;
+  $("#yossi-modeles").hidden = !yossi;
+  const catalogCount = PRODUCTS.filter(p => (p.categorie === YOSSI_CAT) === yossi).length;
+  $("#counts").textContent = `${catalogCount} fiches ${yossi ? "YOSSI" : "FLUX"}`;
   const list = PRODUCTS.filter(matches);
   const order = ["Essentiels FLUX","Créateurs et médias","Contenu viral (boutique Yossi)","TPE et entreprises","Autodidactes et équipes"];
   const intro = {"Essentiels FLUX":"Les neuf systèmes de base : accueillir, ranger, relancer, livrer, mesurer, surveiller, retenir, produire, publier.","Créateurs et médias":"Pour ceux qui publient, filment, écrivent et créent.","TPE et entreprises":"Pour les indépendants, artisans et petites entreprises qui veulent gagner du temps sur l'administratif.","Autodidactes et équipes":"Pour s'organiser, apprendre et travailler à plusieurs."};
@@ -189,8 +196,6 @@ $("#states").innerHTML = STATES.map(([k,l],i)=>`<button class="chip" data-s="${k
 $("#tabs").addEventListener("click", e => { const b=e.target.closest("button"); if(!b) return; cat=b.dataset.c; document.querySelectorAll("#tabs .chip").forEach(x=>x.setAttribute("aria-pressed", x===b)); render(); });
 $("#states").addEventListener("click", e => { const b=e.target.closest("button"); if(!b) return; state=b.dataset.s; document.querySelectorAll("#states .chip").forEach(x=>x.setAttribute("aria-pressed", x===b)); render(); });
 $("#q").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); render(); });
-const nAv = PRODUCTS.filter(p=>p.etat==="disponible").length, nSoon = PRODUCTS.length - nAv;
-$("#counts").innerHTML = `<span>${nAv} systèmes disponibles</span><span>${nSoon} à venir</span><span>Python 3.10+, sans dépendance</span>`;
 render();
 </script>
 </body>
