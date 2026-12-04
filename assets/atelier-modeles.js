@@ -33,6 +33,72 @@ function normalized(raw){
  }
  return {brand,headline,intro,city,legal,cta,accent,index:!!raw.index,cards,...contacts};
 }
+const DRAFT_FORMAT="levif-atelier-brouillon";
+const DRAFT_VERSION=1;
+const DRAFT_BYTES=32768;
+const DRAFT_FIELDS={brand:85,headline:125,intro:370,city:72,email:144,phone:52,cta:48,accent:7,legal:1100};
+const CARD_FIELDS={title:83,desc:370,url:1000};
+function modelFromPath(path,family){
+ if(typeof path!=="string")return null;
+ const f=/^\/flux\/sites\/sites\/([0-9]{3}-[a-z0-9-]{1,93})(?:\/(?:index\.html)?)?$/.exec(path);
+ const y=/^\/yossi\/sites\/([a-z0-9-]{1,96})(?:\/(?:index\.html)?)?$/.exec(path);
+ if(family==="flux"&&f)return {family:"flux",id:f[1]};
+ if(family==="yossi"&&y)return {family:"yossi",id:y[1]};
+ return null;
+}
+function exactKeys(v,keys){
+ return !!v&&typeof v==="object"&&!Array.isArray(v)&&
+   Object.keys(v).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(v,k));
+}
+function draftText(v,limit){
+ // Newlines/tabs are valid in unfinished copy; reject controls and isolated surrogates.
+ if(typeof v!=="string"||v.length>limit||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\ud800-\udfff]/u.test(v)){
+  throw new Error("Un champ du brouillon est trop long ou invalide.");
+ }
+ return v;
+}
+function assertModel(model){
+ if(!exactKeys(model,["family","id"])||!(model.family==="flux"||model.family==="yossi")||
+   typeof model.id!=="string"||!/^[a-z0-9-]{1,96}$/.test(model.id)){
+  throw new Error("Le modèle d’origine du fichier n’est pas reconnu.");
+ }
+}
+function draftData(value,nCards){
+ if(!exactKeys(value,[...Object.keys(DRAFT_FIELDS),"index","cards"])||typeof value.index!=="boolean"||
+   !Number.isSafeInteger(nCards)||nCards<0||nCards>20||!Array.isArray(value.cards)||value.cards.length!==nCards){
+  throw new Error("La structure du brouillon est invalide pour ce modèle.");
+ }
+ const r={};
+ for(const k of Object.keys(DRAFT_FIELDS))r[k]=draftText(value[k],DRAFT_FIELDS[k]);
+ r.index=value.index;
+ r.cards=value.cards.map(card=>{
+  if(!exactKeys(card,Object.keys(CARD_FIELDS)))throw new Error("Un bloc du brouillon est invalide.");
+  const clean={};for(const k of Object.keys(CARD_FIELDS))clean[k]=draftText(card[k],CARD_FIELDS[k]);return clean;
+ });
+ return r;
+}
+function sizeOK(text){
+ if(typeof text!=="string"||text.length>DRAFT_BYTES||new TextEncoder().encode(text).length>DRAFT_BYTES)
+  throw new Error("Brouillon trop volumineux : limite de 32 Kio.");
+}
+function encodeDraft(model,values,nCards){
+ assertModel(model);
+ const draft={format:DRAFT_FORMAT,version:DRAFT_VERSION,model:{family:model.family,id:model.id},fields:draftData(values,nCards)};
+ const text=JSON.stringify(draft,null,2);
+ sizeOK(text);
+ return text;
+}
+function decodeDraft(text,model,nCards){
+ assertModel(model);sizeOK(text);
+ let d;
+ try{d=JSON.parse(text.replace(/^\uFEFF/,""));}catch{throw new Error("Ce fichier n’est pas un brouillon JSON lisible.");}
+ if(!exactKeys(d,["format","version","model","fields"])||d.format!==DRAFT_FORMAT||d.version!==DRAFT_VERSION)
+  throw new Error("Ce fichier n’est pas un brouillon Atelier compatible.");
+ assertModel(d.model);
+ if(d.model.family!==model.family||d.model.id!==model.id)
+  throw new Error("Brouillon prévu pour un autre modèle : "+d.model.id+". Ouvre d’abord ce modèle.");
+ return draftData(d.fields,nCards);
+}
 function element(doc,tag,txt,classes){
  const e=doc.createElement(tag);
  if(txt!==undefined)e.textContent=txt;
@@ -116,6 +182,7 @@ function init(doc){
  if(!family||doc.getElementById(uid))return;
  const yossiCSS=YOSSI_STYLE;
  const snapshot=doc.documentElement.outerHTML;
+ const model=modelFromPath(global.location?.pathname,family);
  const cards=[...doc.querySelectorAll(family==="yossi"?".samples .card":"#services li")];
  const initialCards=cards.map(n=>({title:n.querySelector("h3")?.textContent?.trim()||"",desc:"",url:""}));
  const e=(tag,txt,classes)=>element(doc,tag,txt,classes);
@@ -164,9 +231,62 @@ function init(doc){
  const actions=e("div",undefined,"la-actions la-span");
  const preview=e("button","Afficher l’aperçu","la-secondary");preview.type="button";
  const download=e("button","Télécharger le HTML","la-primary");download.type="submit";
- actions.append(preview,download);form.append(actions);wrap.append(form);
+ actions.append(preview,download);form.append(actions);
+ let bindDraft=()=>{};
+ if(model){
+  const drafting=e("details",undefined,"la-span la-disclosure la-drafts");
+  drafting.append(e("summary","Brouillon : sauvegarder ou reprendre"));
+  drafting.append(e("p","Télécharge tes saisies pour reprendre plus tard sur le même modèle. Le fichier contient tes coordonnées si tu les as saisies : garde-le en lieu sûr. Rien n’est envoyé."));
+  const draftActions=e("div",undefined,"la-actions");
+  const save=e("button","Télécharger le brouillon (.json)","la-secondary");save.type="button";
+  const apply=e("button","Reprendre ce brouillon","la-primary");apply.type="button";apply.hidden=true;
+  const pick=e("label",undefined,"la-field la-file");pick.append(e("span","Ouvrir un brouillon Atelier"));
+  const file=e("input");file.type="file";file.accept=".json,application/json";file.setAttribute("aria-describedby",uid+"-draft-status");pick.append(file);
+  const draftMsg=e("p",undefined,"la-status");draftMsg.id=uid+"-draft-status";draftMsg.setAttribute("role","status");draftMsg.setAttribute("aria-live","polite");
+  draftActions.append(save,apply);drafting.append(pick,draftActions,draftMsg);form.append(drafting);
+  bindDraft=(read,write)=>{
+   let ready=null, openSeq=0;
+   save.addEventListener("click",()=>{
+    try{
+     const content=encodeDraft(model,read(),cards.length);
+     const url=URL.createObjectURL(new Blob([content],{type:"application/json;charset=utf-8"}));
+     const a=e("a");a.href=url;a.download=model.family+"-"+model.id+".brouillon.json";a.hidden=true;doc.body.append(a);
+     try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);}
+     draftMsg.textContent="Brouillon téléchargé. Le HTML final est un fichier séparé.";
+    }catch(err){draftMsg.textContent=err.message;}
+   });
+   file.addEventListener("change",async()=>{
+    const seq=++openSeq;
+    ready=null;apply.hidden=true;
+    const candidate=file.files?.[0];
+    file.value="";
+    if(!candidate){draftMsg.textContent="Aucun fichier sélectionné.";return;}
+    if(candidate.size>DRAFT_BYTES){draftMsg.textContent="Brouillon trop volumineux : limite de 32 Kio.";return;}
+    draftMsg.textContent="Vérification du brouillon…";
+    try{
+     const data=decodeDraft(await candidate.text(),model,cards.length);
+     if(seq!==openSeq)return;
+     ready=data;
+     apply.hidden=false;
+     draftMsg.textContent="Brouillon compatible. Reprendre remplacera les champs actuels de ce formulaire.";
+    }catch(err){if(seq===openSeq)draftMsg.textContent=err.message||"Impossible de lire ce brouillon.";}
+   });
+   apply.addEventListener("click",()=>{
+    if(!ready)return;
+    write(ready);ready=null;apply.hidden=true;
+    draftMsg.textContent="Brouillon repris. Les champs sont remplis dans cet onglet seulement.";
+   });
+  };
+ }
+ wrap.append(form);
  const frame=e("iframe",undefined,"la-preview");frame.title="Aperçu de ton site personnalisé";frame.setAttribute("sandbox","");frame.hidden=true;wrap.append(frame);panel.append(wrap);
  const values=()=>({brand:refs.brand.value,headline:refs.headline.value,intro:refs.intro.value,city:refs.city.value,email:refs.email.value,phone:refs.phone.value,cta:refs.cta.value,accent:refs.accent.value,legal:refs.legal.value,index:ix.checked,cards:cards.map((_,i)=>({title:refs["card-title"+i].value,desc:refs["card-desc"+i].value,url:refs["card-url"+i].value}))});
+ bindDraft(values,v=>{
+  for(const key of Object.keys(DRAFT_FIELDS))refs[key].value=v[key];
+  ix.checked=v.index;
+  v.cards.forEach((card,i)=>{refs["card-title"+i].value=card.title;refs["card-desc"+i].value=card.desc;refs["card-url"+i].value=card.url;});
+  frame.hidden=true;frame.removeAttribute("srcdoc");status.textContent="";
+ });
  function publish(which){
   status.textContent="";
   try{
@@ -193,7 +313,7 @@ function init(doc){
  try{if(new URLSearchParams(global.location.search).get("atelier")==="1")open();}catch{}
 }
 const YOSSI_STYLE=":root{color-scheme:dark;--bg:#090e18;--panel:#131c2c;--text:#f2f5fc;--muted:#b7c2d8;--accent:#92ffe6;--line:#354258;font-family:system-ui,-apple-system,sans-serif}\n*,*:before,*:after{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 86% 0%,#182c43 0,transparent 52%),var(--bg);color:var(--text);line-height:1.55}.violet{--accent:#dbb9ff}.amber{--accent:#ffd592}.pink{--accent:#ffb5d3}a{color:inherit;text-underline-offset:.25em}a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}.skip{position:absolute;left:1rem;top:1rem;transform:translateY(-200px);padding:.8rem;background:var(--text);color:var(--bg);z-index:5}.skip:focus{transform:none}\n.bar,.footer,main{max-width:1160px;margin:auto;padding-inline:clamp(1.1rem,5vw,4rem)}.bar{min-height:75px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:1rem}.brand{font-weight:900;letter-spacing:.14em;text-decoration:none}.brand span,.over,.tag{color:var(--accent);font-family:ui-monospace,monospace;font-size:.82rem}.hero{padding-block:clamp(3.2rem,8vw,7.2rem);display:grid;grid-template-columns:1.35fr 1fr;gap:2.1rem;align-items:center}.hero.intro{grid-template-columns:1fr;padding-bottom:2.4rem}.over{letter-spacing:.13em;text-transform:uppercase}.hero h1{font-size:clamp(3rem,9vw,7rem);font-weight:900;letter-spacing:-.08em;line-height:.91;margin:.32em 0;overflow-wrap:anywhere;max-width:16ch}.lead{font-size:clamp(1.08rem,2.4vw,1.42rem);max-width:49ch;color:var(--muted)}.btn{display:inline-flex;justify-content:center;align-items:center;min-height:44px;background:var(--accent);color:#101321;padding:.65rem 1rem;border-radius:.65rem;font-weight:800;text-decoration:none}\n.signal{min-height:220px;aspect-ratio:4/3;display:grid;align-content:space-between;overflow:hidden;padding:1.1rem;border-radius:1.4rem;border:1px solid var(--line);background:repeating-linear-gradient(0deg,#172231 0px,#172231 2px,#111c2c 2px,#111c2c 7px)}.signal strong{font-family:ui-monospace,monospace;font-size:clamp(4rem,12vw,9rem);line-height:.85;color:var(--accent);letter-spacing:-.12em}.signal span{font-family:ui-monospace,monospace;color:var(--muted);font-size:.82rem;letter-spacing:.1em}\nsection{padding-bottom:4rem;scroll-margin-top:1rem}section h2{font-size:clamp(1.7rem,4vw,2.6rem);letter-spacing:-.04em}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.card{display:block;border:1px solid var(--line);background:var(--panel);border-radius:1rem;padding:clamp(1rem,3vw,2rem);overflow-wrap:anywhere}.card h3{margin:.35rem 0;font-size:1.34rem;line-height:1.25}.card p,.note,.footer{color:var(--muted)}a.card{text-decoration:none}a.card:hover{border-color:var(--accent)}.footer{border-top:1px solid var(--line);padding-block:1.5rem 2.4rem}.footer p{margin:0 0 .4rem}.violet .samples{max-width:620px}.violet .samples .grid,.pink .samples .grid{grid-template-columns:1fr}.pink .samples .card{border-left:4px solid var(--accent)}.amber .samples .card:first-child{grid-column:1/-1}.teal .samples .card{min-height:150px}.note{font-size:.94rem}\n@media(max-width:680px){.hero,.grid{grid-template-columns:1fr}.hero{padding-block:3rem}.amber .samples .card:first-child{grid-column:auto}.signal{min-height:150px;aspect-ratio:2/1}.bar{min-height:60px;font-size:.88rem}}\n@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}";
-const api={linkURL,contactValues,normalized,exportPage};
+const api={linkURL,contactValues,normalized,exportPage,modelFromPath,encodeDraft,decodeDraft};
 if(typeof module!=="undefined"&&module.exports){module.exports=api;return;}
 if(global.document)if(global.document.readyState==="loading")global.document.addEventListener("DOMContentLoaded",()=>init(global.document),{once:true});else init(global.document);
 })(typeof window==="undefined"?globalThis:window);
