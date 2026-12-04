@@ -18,9 +18,9 @@ a.b.p{background:var(--btn);color:var(--bg)}.off{opacity:.6;cursor:not-allowed}
 a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--btn);outline-offset:2px}
 .empty{padding:40px 0;color:var(--mid)}
 </style></head><body><div class="w">
-<header><p><a class="b" href="/flux/index.html">Retour aux automatisations FLUX</a></p><h1>Un site pour chaque métier</h1><p class="lead">100 modèles de sites d'une page, à compléter. Ouvrez l'aperçu de votre métier avant de décider.</p></header>
+<header><p><a class="b" href="/flux/index.html">Retour aux automatisations FLUX</a></p><h1>Un site pour chaque métier</h1><p class="lead">100 modèles de sites d'une page, à compléter. Ouvrez un modèle pour voir la page, l’adapter à votre activité et exporter votre version.</p></header>
 <div class="bar"><input id="q" type="search" placeholder="Chercher un métier (plombier, coiffeur…)" aria-label="Chercher un métier"><select id="f" aria-label="Famille de métiers"><option value="">Toutes les familles</option><option>Animaux</option><option>Beauté</option><option>Bien-être, sport et santé</option><option>Bâtiment et maison</option><option>Créatifs et événements</option><option>Indépendants du numérique et du conseil</option><option>Professions réglementées et finances</option><option>Restauration et produits</option><option>Services et transport</option><option>Éducation, famille et vie locale</option></select></div>
-<p class="note">Prix indicatifs et provisoires. Les textes des modèles sont des zones « À REMPLIR » : aucun avis ni résultat n'est inventé. <span id="n"></span></p>
+<p class="note">Les modifications se font dans votre navigateur, sans compte. Prix indicatifs. Les textes des modèles sont des zones « À REMPLIR » : aucun avis ni résultat n'est inventé. <span id="n"></span></p>
 <div class="g" id="g"></div><p class="empty" id="e" hidden>Aucun métier ne correspond. Essayez un autre mot.</p></div>
 <script src="/flux/stripe-links.js"></script>
 <script>
@@ -32,7 +32,7 @@ const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function draw(){const t=norm(q.value.trim()),fam=f.value;
  const L=SITES.filter(s=>(!fam||s.famille===fam)&&(!t||norm(s.nom+" "+s.accroche+" "+s.services.join(" ")).includes(t)));
  g.innerHTML=L.map(s=>{const pay=window.LEVIF_STRIPE?.("sites",s.slug)||""; return `<article class="c" style="--c:${esc(s.couleur)}"><h2>${esc(s.nom)}</h2><p>${esc(s.accroche)}</p><span class="f">${esc(s.famille)}</span>
- <div class="row"><span class="price">${esc(s.prix)}</span><a class="b" href="${esc(s.dossier)}/index.html">Voir l'aperçu</a>${pay?`<a class="b p" href="${esc(pay)}" rel="noopener">Acheter</a>`:`<a class="b p off" aria-disabled="true">Bientôt en vente</a>`}</div></article>`;}).join("");
+ <div class="row"><span class="price">${esc(s.prix)}</span><a class="b" href="${esc(s.dossier)}/index.html?atelier=1">Personnaliser</a> <a class="b" href="${esc(s.dossier)}/index.html">Aperçu</a>${pay?`<a class="b p" href="${esc(pay)}" rel="noopener">Acheter</a>`:`<a class="b p off" aria-disabled="true">Bientôt en vente</a>`}</div></article>`;}).join("");
  n.textContent=L.length+" modèle"+(L.length>1?"s":"")+" affiché"+(L.length>1?"s":"")+".";e.hidden=L.length>0;}
 q.addEventListener("input",draw);f.addEventListener("change",draw);draw();
 </script></body></html>

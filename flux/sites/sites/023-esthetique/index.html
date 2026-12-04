@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-atelier="flux">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -40,6 +40,9 @@ footer{border-top:1px solid var(--line);padding:28px 0;color:var(--mid);font-siz
 @media print{nav,form,.btn,header.top{display:none}body{background:#fff;color:#000}}
 .todo{background:#fff3b0;color:#3a2f00;padding:1px 4px;border-radius:3px}
 </style>
+
+<link rel="stylesheet" href="/assets/atelier-modeles.css" data-atelier-only>
+<script defer src="/assets/atelier-modeles.js" data-atelier-only></script>
 </head>
 <body class="lay2">
 <a href="#contact" class="sr" style="position:absolute;left:-999px">Aller au formulaire de contact</a>
@@ -60,7 +63,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;color:var(--mid);font-siz
 <label>Votre e-mail<input name="email" type="email" required autocomplete="email"></label>
 <label>Votre message<textarea name="message" rows="4" required></textarea></label>
 <label class="check"><input type="checkbox" name="consentement" required><span>J'accepte que ces informations soient utilisées pour répondre à ma demande. À REMPLIR : lien vers votre politique de confidentialité.</span></label>
-<button class="btn" type="submit">Envoyer ma demande</button></form></div></section>
+<button class="btn" type="submit" disabled>Envoyer ma demande</button></form></div></section>
 </main>
 <footer><div class="wrap"><p id="mentions">Mentions légales : À REMPLIR (nom ou raison sociale, adresse, SIRET, contact, hébergeur).</p></div></footer>
 </body>
