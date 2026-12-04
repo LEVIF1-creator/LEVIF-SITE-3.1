@@ -743,40 +743,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const popup = document.getElementById("posterPopup");
   if (!popup) return;
 
-  let shownOnScroll = false;
-
-  function showPopup() {
-    popup.classList.add("is-visible");
-    popup.setAttribute("aria-hidden", "false");
-  }
-
-  function hidePopup() {
-    popup.classList.remove("is-visible");
-    popup.setAttribute("aria-hidden", "true");
-  }
-
-  document.querySelectorAll("[data-close-popup]").forEach((button) => {
-    button.addEventListener("click", hidePopup);
-  });
-
-  setTimeout(showPopup, 800);
-
-  window.addEventListener("scroll", () => {
-    if (shownOnScroll) return;
-
-    if (window.scrollY > 600) {
-      shownOnScroll = true;
-      setTimeout(showPopup, 800);
-    }
-  }, { passive: true });
-});
-</script>
-
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-  const popup = document.getElementById("posterPopup");
-  if (!popup) return;
-
   let softClosedOnce = false;
   let secondPopupShown = false;
   let permanentlyClosed = false;
