@@ -1,4 +1,4 @@
-/* Liens de paiement FLUX / YOSSI
+/* Liens de paiement FLUX
    Colle le lien Stripe Payment Links (https://buy.stripe.com/...) entre les
    guillemets de la bonne ligne. Vide = pas d'achat. Ne colle jamais de clé API.
    F29 est un prototype et reste indisponible sur la vitrine principale. */
@@ -44,10 +44,6 @@
     "relais": "", // Relais
     "stash": "", // Stash
     "tally": "", // Tally
-    "v01": "", // Accroches pour contenus courts
-    "v02": "", // Plan de série de contenus
-    "v03": "", // Score avant publication
-    "v04": "", // Analyse des contenus gagnants
     "pack-essentiels": "", // Pack des neuf outils de base
   };
   const sites = {
