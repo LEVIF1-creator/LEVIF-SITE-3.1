@@ -1,0 +1,167 @@
+/* Liens de paiement FLUX / YOSSI
+   Colle le lien Stripe Payment Links (https://buy.stripe.com/...) entre les
+   guillemets de la bonne ligne. Vide = pas d'achat. Ne colle jamais de clé API.
+   F29 est un prototype et reste indisponible sur la vitrine principale. */
+(() => {
+  "use strict";
+  const produits = {
+    "atelier": "", // Atelier
+    "f01": "", // Calendrier multiréseaux
+    "f02": "", // Sélection de shorts
+    "f03": "", // Médiathèque anti-doublons
+    "f04": "", // Descriptions multiplateformes
+    "f05": "", // Veille de tendances
+    "f06": "", // Recyclage de contenus longs
+    "f07": "", // Tableau de bord créateur
+    "f08": "", // Tri des commentaires
+    "f09": "", // Kit de lancement créatif
+    "f10": "", // Collaborations et sponsors
+    "f11": "", // Capture et qualification de prospects
+    "f12": "", // Devis et suivi commercial
+    "f13": "", // Commandes boutique vers registre
+    "f14": "", // Facturation et rapprochement
+    "f15": "", // Relances de rendez-vous
+    "f16": "", // SAV et tri de demandes
+    "f17": "", // Demandes d'avis éthiques
+    "f18": "", // Alertes de stock
+    "f19": "", // Reporting dirigeant hebdomadaire
+    "f20": "", // Onboarding client
+    "f21": "", // Assistant de gestion de projet
+    "f22": "", // Base de connaissances locale
+    "f23": "", // Veille métier et digest
+    "f24": "", // Révisions espacées
+    "f25": "", // Événements et inscriptions
+    "f26": "", // Dossiers administratifs
+    "f27": "", // Sauvegarde et contrôle
+    "f28": "", // Validation d'équipe
+    "f29": "", // Parrainage (prototype interne)
+    "f30": "", // FLUX Control
+    "flux": "", // Flux
+    "memoire": "", // Mémoire
+    "nudge": "", // Nudge
+    "ping": "", // Ping
+    "radar": "", // Radar
+    "relais": "", // Relais
+    "stash": "", // Stash
+    "tally": "", // Tally
+    "v01": "", // Accroches pour contenus courts
+    "v02": "", // Plan de série de contenus
+    "v03": "", // Score avant publication
+    "v04": "", // Analyse des contenus gagnants
+    "pack-essentiels": "", // Pack des neuf outils de base
+  };
+  const sites = {
+    "plombier": "", // 1 · Plomberie
+    "electricien": "", // 2 · Électricité
+    "menuisier": "", // 3 · Menuiserie
+    "peintre": "", // 4 · Peinture en bâtiment
+    "macon": "", // 5 · Maçonnerie
+    "couvreur": "", // 6 · Couverture
+    "serrurier": "", // 7 · Serrurerie
+    "jardinier": "", // 8 · Jardinage
+    "paysagiste": "", // 9 · Paysagisme
+    "carreleur": "", // 10 · Carrelage
+    "plaquiste": "", // 11 · Plâtrerie
+    "chauffagiste": "", // 12 · Chauffage
+    "climatisation": "", // 13 · Climatisation
+    "demenageur": "", // 14 · Déménagement
+    "nettoyage": "", // 15 · Nettoyage professionnel
+    "pressing": "", // 16 · Pressing et blanchisserie
+    "mecanicien": "", // 17 · Garage automobile
+    "carrosserie": "", // 18 · Carrosserie
+    "auto-ecole": "", // 19 · Auto-école
+    "taxi": "", // 20 · Taxi et transport
+    "coiffeur": "", // 21 · Salon de coiffure
+    "barbier": "", // 22 · Barbier
+    "esthetique": "", // 23 · Institut de beauté
+    "onglerie": "", // 24 · Prothésiste ongulaire
+    "maquilleuse": "", // 25 · Maquillage
+    "tatoueur": "", // 26 · Studio de tatouage
+    "massage": "", // 27 · Massage bien-être
+    "yoga": "", // 28 · Cours de yoga
+    "pilates": "", // 29 · Studio de pilates
+    "coach-sportif": "", // 30 · Coaching sportif
+    "danse": "", // 31 · École de danse
+    "arts-martiaux": "", // 32 · Club d'arts martiaux
+    "kine": "", // 33 · Cabinet de kinésithérapie
+    "osteopathe": "", // 34 · Ostéopathie
+    "dentiste": "", // 35 · Cabinet dentaire
+    "opticien": "", // 36 · Opticien
+    "psychologue": "", // 37 · Cabinet de psychologie
+    "dieteticien": "", // 38 · Diététique et nutrition
+    "sophrologue": "", // 39 · Sophrologie
+    "infirmier": "", // 40 · Infirmier à domicile
+    "veterinaire": "", // 41 · Cabinet vétérinaire
+    "toiletteur": "", // 42 · Toilettage canin et félin
+    "educateur-canin": "", // 43 · Éducation canine
+    "pension-animaux": "", // 44 · Pension pour animaux
+    "boulanger": "", // 45 · Boulangerie
+    "patissier": "", // 46 · Pâtisserie
+    "traiteur": "", // 47 · Traiteur
+    "restaurant": "", // 48 · Restaurant
+    "pizzeria": "", // 49 · Pizzeria
+    "food-truck": "", // 50 · Food truck
+    "cafe": "", // 51 · Café et salon de thé
+    "epicerie-fine": "", // 52 · Épicerie fine et bio
+    "vigneron": "", // 53 · Domaine viticole
+    "fleuriste": "", // 54 · Fleuriste
+    "brasseur": "", // 55 · Brasserie artisanale
+    "photographe": "", // 56 · Photographe
+    "videaste": "", // 57 · Vidéaste
+    "dj": "", // 58 · DJ et animation
+    "musicien": "", // 59 · Musicien et groupe
+    "professeur-musique": "", // 60 · Cours de musique
+    "artiste-peintre": "", // 61 · Artiste peintre
+    "ceramiste": "", // 62 · Céramiste
+    "bijoutier": "", // 63 · Créateur de bijoux
+    "couturier": "", // 64 · Couture et retouches
+    "tapissier": "", // 65 · Tapissier
+    "graphiste": "", // 66 · Graphiste
+    "developpeur-web": "", // 67 · Développeur web freelance
+    "community-manager": "", // 68 · Community manager
+    "redacteur": "", // 69 · Rédacteur web
+    "traducteur": "", // 70 · Traducteur
+    "consultant": "", // 71 · Consultant indépendant
+    "coach-pro": "", // 72 · Coach professionnel
+    "comptable": "", // 73 · Cabinet comptable
+    "secretaire": "", // 74 · Assistante indépendante
+    "avocat": "", // 75 · Cabinet d'avocat
+    "notaire": "", // 76 · Étude notariale
+    "agent-immobilier": "", // 77 · Agence immobilière
+    "diagnostiqueur": "", // 78 · Diagnostics immobiliers
+    "architecte": "", // 79 · Architecte
+    "decorateur": "", // 80 · Décoration d'intérieur
+    "assureur": "", // 81 · Courtier en assurance
+    "formateur": "", // 82 · Organisme de formation
+    "cours-particuliers": "", // 83 · Cours particuliers
+    "cours-langues": "", // 84 · Cours de langues
+    "micro-creche": "", // 85 · Micro-crèche
+    "assistante-maternelle": "", // 86 · Assistante maternelle
+    "aide-domicile": "", // 87 · Aide à domicile
+    "babysitting": "", // 88 · Garde d'enfants
+    "location-velos": "", // 89 · Location de vélos
+    "guide": "", // 90 · Guide touristique
+    "gite": "", // 91 · Gîte et chambres d'hôtes
+    "camping": "", // 92 · Camping
+    "organisateur-mariage": "", // 93 · Organisation de mariage
+    "salle-reception": "", // 94 · Salle de réception
+    "location-materiel": "", // 95 · Location de matériel
+    "agriculteur": "", // 96 · Ferme et vente directe
+    "apiculteur": "", // 97 · Apiculteur
+    "association": "", // 98 · Association locale
+    "club-sport": "", // 99 · Club sportif
+    "maison-quartier": "", // 100 · Maison de quartier
+  };
+  window.LEVIF_STRIPE = (famille, id) => {
+    const groupe = famille === "produits" ? produits : famille === "sites" ? sites : null;
+    if (!groupe || !Object.hasOwn(groupe, id)) return "";
+    const value = groupe[id];
+    if (typeof value !== "string" || !value.trim()) return "";
+    try {
+      const url = new URL(value.trim());
+      return url.protocol === "https:" && url.hostname === "buy.stripe.com" &&
+        !url.username && !url.password && !url.port &&
+        /^\/[a-zA-Z0-9_-]+\/?$/.test(url.pathname) ? url.href : "";
+    } catch { return ""; }
+  };
+})();

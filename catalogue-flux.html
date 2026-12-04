@@ -109,7 +109,7 @@ footer{padding:36px 0 50px;color:var(--muted);font-size:.9rem;border-top:1px sol
     <div>
       <h1>Des petits systèmes qui font le travail à votre place.</h1>
       <p class="lead">Neuf outils d'automatisation prêts à brancher : ils répondent, rangent, relancent, livrent, surveillent. Un fichier de configuration, aucune dépendance, aucun abonnement à installer.</p>
-      <div class="cta"><a class="btn" href="#catalogue">Voir les neuf outils</a><a class="btn ghost" href="#faq">Comment ça marche</a></div>
+      <div class="cta"><a class="btn" href="flux/index.html">Voir les 43 outils</a><a class="btn ghost" href="#catalogue">Les 9 essentiels</a><a class="btn ghost" href="#faq">Comment ça marche</a> <a class="btn ghost" href="flux/sites/index.html">100 modèles de sites</a></div>
     </div>
     <div class="term" aria-label="Démonstration de Ping, la réceptionniste">
       <div class="bar"><b></b><b></b><b></b><span>ping.py — exemple réel</span></div>
@@ -168,6 +168,7 @@ footer{padding:36px 0 50px;color:var(--muted);font-size:.9rem;border-top:1px sol
 
 <footer><div class="wrap">FLUX. Chaque outil est fourni avec une licence d'utilisation et à valider dans votre environnement avant usage en production.</div></footer>
 
+<script src="/flux/stripe-links.js"></script>
 <script>
 /* ============ À MODIFIER ============
    price : prix affiché, par exemple "49 €" (laisser vide pour « Tarif à venir »)
@@ -200,7 +201,8 @@ const FILTERS = [["tous","Tous"],["clients","Clients"],["argent","Argent"],["org
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function buy(p){
-  return p.link ? `<a class="btn" href="${esc(p.link)}" rel="noopener">Acheter</a>`
+  const link = window.LEVIF_STRIPE?.("produits", p.id || "pack-essentiels") || "";
+  return link ? `<a class="btn" href="${esc(link)}" rel="noopener">Acheter</a>`
                 : `<a class="btn" aria-disabled="true" role="link" tabindex="-1">Bientôt disponible</a>`;
 }
 function priceHtml(p){ return p.price ? `<span class="price">${esc(p.price)} <small>licence</small></span>` : `<span class="price"><small>Tarif à venir</small></span>`; }
