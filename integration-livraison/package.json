@@ -2,6 +2,9 @@
   "name": "levif-livraison-recette",
   "private": true,
   "scripts": {
-    "test": "node --test test-direct.mjs"
+    "test": "node --test test-direct.mjs test-notices.mjs"
+  },
+  "dependencies": {
+    "@vercel/blob": "2.9.0"
   }
 }

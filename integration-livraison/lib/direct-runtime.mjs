@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import {direct} from './direct.mjs';
+import {createJournal} from './journal.mjs';
 import {maxBundle,parseBundle} from './bundle.mjs';
 
 // The bundle itself is private to the store. Only its immutable digest is in source.
@@ -12,7 +13,7 @@ export function setupDirect(env=process.env,http=fetch,hash=bundleHash,count=146
   const key=env.DELIVERY_STRIPE_KEY||'';
   const config={enabled:env.VERCEL_ENV==='preview'&&env.DELIVERY_TEST_ENABLED==='yes'&&!!blob&&!!origin&&
     /^rk_test_[A-Za-z0-9]{12,}$/.test(key)&&!!env.BLOB_READ_WRITE_TOKEN,
-    account:env.DELIVERY_STRIPE_ACCOUNT,origin,
+    account:env.DELIVERY_STRIPE_ACCOUNT,origin,webhookSecret:env.DELIVERY_WEBHOOK_SECRET,
     cookieKey:createHash('sha256').update('LEVIF direct return only\0').update(key).digest('hex')};
   let bound=false,pending;
   async function stripeGet(path){
@@ -31,7 +32,7 @@ export function setupDirect(env=process.env,http=fetch,hash=bundleHash,count=146
     return parseBundle(Buffer.concat(chunks),hash,count);
   }
   const catalogue=()=>pending??=(fetchBundle().catch(err=>{pending=undefined;throw err;}));
-  return direct({config,catalogue,stripe:{link:p=>stripeGet('payment_links/'+p),
+  return direct({config,catalogue,journal:createJournal(env.BLOB_READ_WRITE_TOKEN,blob),stripe:{link:p=>stripeGet('payment_links/'+p),
     session:s=>stripeGet('checkout/sessions/'+s+'?expand%5B%5D=line_items'),
     payment:p=>stripeGet('payment_intents/'+p+'?expand%5B%5D=latest_charge')}});
 }
