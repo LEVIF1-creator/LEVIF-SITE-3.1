@@ -1,17 +1,17 @@
-# Livraison directe FLUX / YOSSI · recette isolée
+# Livraison directe FLUX / YOSSI · catalogue de test
 
-Acheter sur le site → lien Stripe test existant → retour sur le site → vérification Stripe côté serveur → téléchargement du ZIP privé. Aucun compte client, aucun e-mail, aucun service d’envoi. La recette couvre un ZIP fictif et un Payment Link de test, pas tout le catalogue.
+Acheter sur le site → lien Stripe de test → retour → vérification Stripe côté serveur → téléchargement du ZIP privé. Aucun compte client, aucun e-mail et aucun Make ou Resend. Le module couvre 146 références existantes : 38 outils et 100 sites FLUX, 4 outils et 4 sites YOSSI. F29 est exclu. Les quatre tarifs des sites YOSSI restent de test.
 
-- Actif uniquement dans une préversion Vercel, et seulement après configuration. Toujours désactivé sur le site en production.
-- Un cookie d’achat temporaire rapproche la session Stripe du navigateur d’origine sans collecter d’adresse e-mail. Réutiliser le même navigateur. Une URL copiée sur un autre navigateur est insuffisante.
-- La route vérifie la session, le lien, le montant, la devise, le prix, le signal de paiement et l’absence de remboursement ou de contestation. Le fichier privé est revérifié avant le départ vers Stripe et avant le téléchargement.
-- Un paiement différé affiche une attente. Le client peut actualiser. Aucun ZIP n’est servi sans preuve de paiement. La recette ne couvre pas la récupération si le client ferme Stripe avant le retour, perd son cookie, ou change d’appareil.
+- Démarre uniquement sur une préversion Vercel configurée avec une clé Stripe restreinte test et le stockage privé. Refuse tout lien ou session réelle.
+- Au paiement, le produit est choisi côté serveur par correspondance unique lien/prix. Une signature lie ce paiement au navigateur d’origine, sans compte client. Durant sept jours, le retour Stripe peut être rouvert dans ce même navigateur. Aucun ZIP n’est servi sans preuve d’un paiement non remboursé.
+- Le coffre versionné `catalogue-direct-v1.levifpack` contient les 146 ZIP intacts. Le serveur lit l’objet privé, vérifie son empreinte et ne retourne que le fichier correspondant. Le coffre et son index interne ne doivent jamais être publiés. Le seul identifiant public est la référence de catalogue.
+- `npm test` : 10 vérifications du parcours, dont retour sans cookie, paiement en attente, remboursement et montant incorrect. `node check-146.mjs <coffre> <inventaire privé>` : 146 achats fictifs, 146 fichiers vérifiés et 146 mauvais prix refusés.
 
-## Brancher le test
+## Connexions à terminer
 
-1. Vérifier la préversion et son accès, sans toucher à la protection du site public. Le retour Stripe doit viser exactement cette URL.
-2. Pour FLUX Ping **de test uniquement**, régler le retour sur `<préversion>/api/retour-livraison?session_id={CHECKOUT_SESSION_ID}`. Le bouton refuse de partir si cette adresse n’est pas configurée dans Stripe.
-3. Enregistrer dans Vercel une clé Stripe restreinte test avec lecture du compte, des Payment Links, des Checkout Sessions et des paiements/charges, et l’accès à l’archive Blob privée. Limiter les secrets à la branche de recette. Ne jamais les partager dans le chat ni GitHub. Les identifiants du prix/lien/compte, le montant et l’empreinte sont les autres réglages. Laisser `DELIVERY_TEST_ENABLED=no` tant que le test complet n’est pas prêt.
-4. Tester avec une carte Stripe de test, vérifier retour, empreinte du ZIP, refus d’un lien copié sur un autre navigateur et blocage après remboursement. Les tests locaux : `node --test test-direct.mjs`.
+1. Déposer le coffre dans le Blob **privé** de recette, à la racine, sous le nom exact ci-dessus. Ne pas mettre les ZIP dans le dépôt GitHub ni dans les fichiers statiques.
+2. Configurer les Payment Links **de test** sur le retour exact `<préversion>/api/retour-livraison?session_id={CHECKOUT_SESSION_ID}`. Le bouton refuse de partir si le lien Stripe ne revient pas à cette adresse. Tester d’abord FLUX Ping et conserver les ventes réelles fermées.
+3. Enregistrer en secrets dans Vercel, sur la seule branche de recette, le jeton du stockage et une clé Stripe restreinte pour lire compte, Payment Links, Checkout Sessions et paiements/charges. Ne transmettre aucun secret dans le chat. Basculer `DELIVERY_TEST_ENABLED` uniquement une fois prêt.
+4. Tester avec une carte Stripe de test sur une préversion joignable sans authentification Vercel par le navigateur du client. Vérifier retour, empreinte du ZIP, refus d’un lien copié sur un autre navigateur et blocage après remboursement.
 
-Avant ouverture commerciale : réconcilier aussi les événements Stripe signés pour retrouver les commandes sans retour réussi, prévoir une récupération sans compte, charger et vérifier les vraies archives et les gros téléchargements, confirmer TVA et hébergement commercial. [Stripe : traitement après paiement](https://docs.stripe.com/checkout/fulfillment).
+Avant ouverture commerciale : réconcilier aussi les événements Stripe signés pour retrouver les commandes sans retour réussi, prévoir une récupération sans compte en cas de perte du navigateur, puis vérifier TVA et hébergement commercial. [Stripe : traitement après paiement](https://docs.stripe.com/checkout/fulfillment).

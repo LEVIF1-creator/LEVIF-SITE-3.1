@@ -5,7 +5,14 @@ import {createHash} from 'node:crypto';
 const base='https://recette.vercel.app', account='acct_dedicated_preview', link='plink_preview001', price='price_preview001', pid='pi_paidpilot01', sid='cs_test_checkout01';
 const key='rk_test_Fixture000000000';
 const bytes=Buffer.from('504b0304'+'00'.repeat(32),'hex');
+function pack(file,entries){
+  const header=Buffer.from(JSON.stringify(entries));const len=Buffer.alloc(4);len.writeUInt32BE(header.length);
+  return Buffer.concat([Buffer.from('LEVIFPK1'),len,header,file]);
+}
 const digest=createHash('sha256').update(bytes).digest('hex');
+const sku='flux-outil-ping';
+const bundle=pack(bytes,[{sku,link,price,amount:3900,offset:0,length:bytes.length,sha256:digest,provisional:false}]);
+const bundleSha=createHash('sha256').update(bundle).digest('hex');
 function system(extra={}){
   const env={VERCEL_ENV:'preview',DELIVERY_TEST_ENABLED:'yes',DELIVERY_BLOB_ORIGIN:'https://demo.private.blob.vercel-storage.com',
     DELIVERY_SITE_ORIGIN:base,DELIVERY_STRIPE_KEY:key,DELIVERY_STRIPE_ACCOUNT:account,DELIVERY_PRICE_ID:price,
@@ -17,7 +24,7 @@ function system(extra={}){
     line_items:{has_more:false,data:[{quantity:1,amount_total:3900,amount_subtotal:3900,price:{id:price,unit_amount:3900,currency:'eur'}}]}};
   const payment={id:pid,status:'succeeded',livemode:false,currency:'eur',amount_received:3900,
     latest_charge:{paid:true,captured:true,refunded:false,amount_refunded:0,disputed:false,payment_intent:pid}};
-  const data={session,payment,linkData,account,bytes};
+  const data={session,payment,linkData,account,bytes:bundle};
   const calls=[];
   const mock=async (req,o)=>{
     const u=new URL(req);calls.push(u);
@@ -28,14 +35,14 @@ function system(extra={}){
       if(u.pathname==='/v1/checkout/sessions/'+sid && u.searchParams.get('expand[]')==='line_items')return Response.json(session);
       if(u.pathname==='/v1/payment_intents/'+pid && u.searchParams.get('expand[]')==='latest_charge')return Response.json(payment);
     }
-    if(u.hostname==='demo.private.blob.vercel-storage.com'&&u.pathname==='/pilot/levif-recette.zip'){
+    if(u.hostname==='demo.private.blob.vercel-storage.com'&&u.pathname==='/catalogue-direct-v1.levifpack'){
       assert.equal(o.headers.authorization,'Bearer mock-storage');
       return new Response(data.bytes);
     }
     throw Error('Route externe inattendue');
   };
-  const app=setupDirect(env,mock);
-  const start=(origin=base)=>app.start(new Request(base+'/api/acheter-test',{method:'POST',headers:{origin}}));
+  const app=setupDirect(env,mock,bundleSha,1);
+  const start=(origin=base)=>app.start(new Request(base+'/api/acheter-test?sku='+sku,{method:'POST',headers:{origin}}));
   async function begin(){
     const a=await start(); assert.equal(a.status,303); const t=new URL(a.headers.get('location'));
     const h=a.headers.get('set-cookie'); assert.match(h,/HttpOnly; SameSite=Lax/);
@@ -94,7 +101,7 @@ test('Révoque après remboursement partiel, total ou contestation, même après
   assert.equal((await f.app.download(f.receipt(cookie))).status,404);
 });
 test('Fichier privé absent ou altéré : pas de départ, pas de téléchargement',async()=>{
-  const f=system();const [cookie]=await f.begin(); f.data.bytes=Buffer.concat([bytes,Buffer.from('altération')]);
+  const good=system();const [cookie]=await good.begin();const f=system();f.data.session.client_reference_id=good.data.session.client_reference_id; f.data.bytes=Buffer.concat([bundle,Buffer.from('altération')]);
   assert.equal((await f.start()).status,503);assert.equal((await f.app.download(f.receipt(cookie))).status,503);
 });
 test('Lien expiré, session ambiguë et origine étrangère refusés',async()=>{
