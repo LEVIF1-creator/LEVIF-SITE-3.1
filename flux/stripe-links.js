@@ -1,6 +1,7 @@
 /* Liens de paiement FLUX
    Colle le lien Stripe Payment Links (https://buy.stripe.com/...) entre les
    guillemets de la bonne ligne. Vide = pas d'achat. Ne colle jamais de clé API.
+   L’ouverture de la vitrine est indépendante : voir /assets/checkout-opening.js.
    F29 est un prototype et reste indisponible sur la vitrine principale. */
 (() => {
   "use strict";
@@ -149,6 +150,8 @@
     "maison-quartier": "", // 100 · Maison de quartier
   };
   window.LEVIF_STRIPE = (famille, id) => {
+    if (window.LEVIF_CHECKOUT_OPEN?.flux !== true) return "";
+    if (famille === "produits" && id === "f29") return "";
     const groupe = famille === "produits" ? produits : famille === "sites" ? sites : null;
     if (!groupe || !Object.hasOwn(groupe, id)) return "";
     const value = groupe[id];
@@ -157,7 +160,7 @@
       const url = new URL(value.trim());
       return url.protocol === "https:" && url.hostname === "buy.stripe.com" &&
         !url.username && !url.password && !url.port &&
-        /^\/[a-zA-Z0-9_-]+\/?$/.test(url.pathname) ? url.href : "";
+        !url.pathname.startsWith("/test_") && /^\/[a-zA-Z0-9_-]+\/?$/.test(url.pathname) ? url.href : "";
     } catch { return ""; }
   };
 })();
