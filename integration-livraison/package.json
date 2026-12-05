@@ -1,0 +1,6 @@
+{
+  "name":"levif-livraison-recette",
+  "private":true,
+  "scripts":{"test":"node --test test-delivery.mjs"},
+  "dependencies":{"nodemailer":"^8.0.0"}
+}
