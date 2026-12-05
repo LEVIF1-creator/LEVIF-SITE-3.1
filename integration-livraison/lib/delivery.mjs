@@ -76,14 +76,14 @@ export function application({config,state,stripe,storage,mailer,clock=()=>Math.f
       const token=randomBytes(32).toString('base64url');
       const rec={pid:p.id, sid:session.id, expires:clock()+days, state:'sending', price:entry.price, sha256:entry.sha256};
       // Single atomic writer. Keep the intent marker indefinitely. An ambiguous
-      // SMTP result requires reconciliation; never retry the send automatically.
+      // provider result requires reconciliation; never retry the send automatically.
       if(!await state.reserve(key,rec))return out(200,'Déjà pris en charge');
       try{
         await state.put(scope+'download:'+token,rec,days);
         const url=new URL('/api/telecharger',config.origin);url.searchParams.set('cle',token);
         await mailer.send({from:FROM,to:config.testTo,replyTo:'ateliers@levif-art.fr',
           subject:'[TEST] Ateliers LEVIF : votre téléchargement',
-          text:'Bonjour,\n\nVoici votre archive de recette FLUX / YOSSI :\n'+url.href+'\n\nCe lien de test expire après 7 jours. Aucun paiement réel.\n\nAteliers LEVIF'});
+          text:'Bonjour,\n\nVoici votre archive de recette FLUX / YOSSI :\n'+url.href+'\n\nCe lien de test expire après 7 jours. Aucun paiement réel.\n\nAteliers LEVIF'},p.id);
         await state.put(key,{...rec,state:'sent'});
       }catch{log('mail_reconciliation_required'); return out(503,'Envoi à vérifier');}
       return out(200,'Livraison prise en charge');

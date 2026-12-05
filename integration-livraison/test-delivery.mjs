@@ -15,7 +15,7 @@ function fixture(overrides={}) {
       UPSTASH_REDIS_REST_URL:'https://mylevif.upstash.io',
       DELIVERY_SITE_ORIGIN:'https://levif-recette.vercel.app', DELIVERY_WEBHOOK_SECRET:secret,
       DELIVERY_STRIPE_ACCOUNT:"acct_sandbox_mock_levif",DELIVERY_STRIPE_KEY:'rk_test_fixtureonly0000', BLOB_READ_WRITE_TOKEN:'fakeblob',
-      UPSTASH_REDIS_REST_TOKEN:'fakeredis',DELIVERY_OVH_SMTP_PASSWORD:'fakesmtp',DELIVERY_TEST_TO:inbox,
+      UPSTASH_REDIS_REST_TOKEN:'fakeredis',DELIVERY_RESEND_API_KEY:'re_fixtureonly0000',DELIVERY_TEST_TO:inbox,
       DELIVERY_PRICE_ID:price,DELIVERY_PAYMENT_LINK_ID:link,DELIVERY_ZIP_SHA256:sha,DELIVERY_PRICE_CENTS:'2900',...overrides};
   const calls={mail:[],fetch:[]}; const db=new Map();
   const data={session:{id:sid,object:'checkout.session',livemode:false,mode:'payment',status:'complete',payment_status:'paid',
@@ -23,7 +23,7 @@ function fixture(overrides={}) {
     line_items:{has_more:false,data:[{quantity:1,amount_total:2900,amount_subtotal:2900,price:{id:price,unit_amount:2900,currency:'eur'}}]}},
    payment:{id:pid,status:'succeeded',livemode:false,amount_received:2900,currency:'eur',
     latest_charge:{paid:true,captured:true,refunded:false,amount_refunded:0,disputed:false,payment_intent:pid}},
-    file:zip, account:'acct_sandbox_mock_levif', smtpFail:false};
+    file:zip, account:'acct_sandbox_mock_levif', providerFail:false};
   const http=async (target,options)=>{
     const u=new URL(target); calls.fetch.push(u.hostname);
     if(u.hostname==='api.stripe.com'){
@@ -44,13 +44,16 @@ function fixture(overrides={}) {
       assert.equal(options.headers.authorization,'Bearer fakeblob');
       return new Response(data.file);
     }
+    if(u.hostname==='api.resend.com'&&u.pathname==='/emails'){
+      assert.equal(options.headers.authorization,'Bearer re_fixtureonly0000');
+      assert.equal(options.headers['idempotency-key'],'levif-delivery-test/acct_sandbox_mock_levif/'+pid);
+      const msg=JSON.parse(options.body);calls.mail.push(msg);
+      if(data.providerFail)throw Error('Mail API result unknown');
+      return Response.json({id:'msg_resend_mock'});
+    }
     throw Error('Unexpected mocked route');
   };
-  const makeMailer=async()=>({default:{createTransport(options){
-    assert.equal(options.port,465);assert.equal(options.secure,true);assert.equal(options.auth.user,inbox);
-    return {async sendMail(msg){calls.mail.push(msg);if(data.smtpFail)throw Error('SMTP result unknown');return {accepted:[inbox]};}};
-  }}});
-  const app=setup(env,http,makeMailer);
+  const app=setup(env,http);
   function event({type='checkout.session.completed',eventid='evt_pilot',paid='paid',livemode=false,key=secret,delta=0}={}) {
     const raw=JSON.stringify({object:'event',id:eventid,livemode,type,data:{object:{id:sid,object:'checkout.session',livemode,payment_intent:pid,payment_status:paid}}});
     const t=Math.floor(Date.now()/1000)+delta;
@@ -62,7 +65,7 @@ function fixture(overrides={}) {
 test('achat test signé → e-mail Ateliers → téléchargement ZIP à la bonne empreinte',async()=>{
   const f=fixture();assert.equal((await f.event()).status,200);
   assert.equal(f.calls.mail.length,1);assert.equal(f.calls.mail[0].from,FROM);
-  assert.equal(f.calls.mail[0].to,inbox);assert.equal(f.calls.mail[0].replyTo,inbox);
+  assert.deepEqual(f.calls.mail[0].to,[inbox]);assert.equal(f.calls.mail[0].reply_to,inbox);
   const r=await f.download();assert.equal(r.status,200);assert.equal(r.headers.get('cache-control'),'private, no-store');
   assert.deepEqual(Buffer.from(await r.arrayBuffer()),zip);
 });
@@ -101,7 +104,14 @@ test('expiration, remboursement total ou partiel et contestation bloquent le té
   for(const [k,v] of f.db) if(k.includes(':download:'))f.db.set(k,JSON.stringify({...JSON.parse(v),expires:1}));
   assert.equal((await f.download()).status,404);
 });
-test('SMTP incertain : aucune relance automatique et pas de doublon',async()=>{
-  const f=fixture();f.data.smtpFail=true;assert.equal((await f.event()).status,503);
-  f.data.smtpFail=false;assert.equal((await f.event()).status,200);assert.equal(f.calls.mail.length,1);
+test('Envoi incertain : aucune relance automatique et pas de doublon',async()=>{
+  const f=fixture();f.data.providerFail=true;assert.equal((await f.event()).status,503);
+  f.data.providerFail=false;assert.equal((await f.event()).status,200);assert.equal(f.calls.mail.length,1);
+});
+
+test('ne démarre pas sans clé Resend de test configurée',async()=>{
+  for(const key of ['', 'mot-de-passe-de-boite']){
+    const f=fixture({DELIVERY_RESEND_API_KEY:key});
+    assert.equal((await f.event()).status,503);assert.equal(f.calls.fetch.length,0);
+  }
 });

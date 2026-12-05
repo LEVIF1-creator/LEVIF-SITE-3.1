@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
 import {application,FROM} from './delivery.mjs';
 
-export function setup(env=process.env, http=fetch, getMailer=()=>import('nodemailer')) {
+export function setup(env=process.env, http=fetch) {
   const account=env.DELIVERY_STRIPE_ACCOUNT || '';
   const base=(input, pattern)=>{try {const u=new URL(input); return u.protocol==='https:'&&pattern.test(u.hostname)&&
     !u.port&&!u.username&&!u.password&&u.pathname==='/'&&!u.search&&!u.hash?u.origin:'';}catch{return '';}};
@@ -10,7 +10,7 @@ export function setup(env=process.env, http=fetch, getMailer=()=>import('nodemai
   const origin=base(env.DELIVERY_SITE_ORIGIN,/^[a-z0-9-]+\.vercel\.app$/i);
   const config={enabled:env.VERCEL_ENV==='preview' && env.DELIVERY_TEST_ENABLED==='yes' && blob && redis && origin &&
       /^whsec_[a-zA-Z0-9_]{12,}$/.test(env.DELIVERY_WEBHOOK_SECRET||'') && /^rk_test_[a-zA-Z0-9]{12,}$/.test(env.DELIVERY_STRIPE_KEY||'') &&
-      !!env.BLOB_READ_WRITE_TOKEN && !!env.UPSTASH_REDIS_REST_TOKEN && !!env.DELIVERY_OVH_SMTP_PASSWORD ? true : false,
+      !!env.BLOB_READ_WRITE_TOKEN && !!env.UPSTASH_REDIS_REST_TOKEN && /^re_[a-zA-Z0-9_]{12,}$/.test(env.DELIVERY_RESEND_API_KEY||'') ? true : false,
     account, origin, testTo:env.DELIVERY_TEST_TO, secret:env.DELIVERY_WEBHOOK_SECRET,
     entry:{path:'pilot/levif-recette.zip',price:env.DELIVERY_PRICE_ID,link:env.DELIVERY_PAYMENT_LINK_ID,
       sha256:env.DELIVERY_ZIP_SHA256,amount:Number(env.DELIVERY_PRICE_CENTS)}};
@@ -51,13 +51,17 @@ export function setup(env=process.env, http=fetch, getMailer=()=>import('nodemai
       if(bytes.length<22||bytes.readUInt32LE(0)!==0x04034b50)throw Error('Not a ZIP');
       return {bytes,digest:createHash('sha256').update(bytes).digest('hex')};
     }},
-    mailer:{async send(message){
-      if(message.from!==FROM) throw Error('Wrong sender');
-      const {default:nodemailer}=await getMailer();
-      const smtp=nodemailer.createTransport({host:'ssl0.ovh.net',port:465,secure:true,
-        auth:{user:'ateliers@levif-art.fr',pass:env.DELIVERY_OVH_SMTP_PASSWORD},
-        connectionTimeout:6500,greetingTimeout:6500,socketTimeout:7500,disableFileAccess:true,disableUrlAccess:true});
-      const sent=await smtp.sendMail(message);
-      if(!sent.accepted?.some(v=>String(v).toLowerCase()===message.to.toLowerCase()))throw Error('Mail not accepted');
+    mailer:{async send(message, paymentId){
+      if(message.from!==FROM || message.to!==config.testTo || !/^pi_[a-zA-Z0-9_]{2,125}$/.test(paymentId))
+        throw Error('Wrong mail scope');
+      const r=await http('https://api.resend.com/emails',{
+        method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),
+        headers:{authorization:'Bearer '+env.DELIVERY_RESEND_API_KEY,'content-type':'application/json',
+          'idempotency-key':'levif-delivery-test/'+account+'/'+paymentId},
+        body:JSON.stringify({from:message.from,to:[message.to],reply_to:message.replyTo,subject:message.subject,text:message.text})
+      });
+      if(!r.ok)throw Error('Mail not accepted');
+      const reply=await r.json();
+      if(typeof reply.id!=='string'||!/^[a-zA-Z0-9_-]{9,100}$/.test(reply.id))throw Error('Mail status unavailable');
     }},log:msg=>console.warn(msg)});
 }
