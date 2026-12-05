@@ -1,14 +1,17 @@
-# Pilote livraison Stripe · Ateliers LEVIF
+# Livraison directe FLUX / YOSSI · recette isolée
 
-Prévu pour un **projet Vercel isolé**, racine `integration-livraison`. Pas de modification de la boutique ni de Stripe réel. Le pilote reste fermé sauf en Preview, sur un lien Stripe du bac à sable, une archive privée contrôlée et une seule adresse de recette autorisée.
+Acheter sur le site → lien Stripe test existant → retour sur le site → vérification Stripe côté serveur → téléchargement du ZIP privé. Aucun compte client, aucun e-mail, aucun service d’envoi. La recette couvre un ZIP fictif et un Payment Link de test, pas tout le catalogue.
 
-### Préparer les connexions
+- Actif uniquement dans une préversion Vercel, et seulement après configuration. Toujours désactivé sur le site en production.
+- Un cookie d’achat temporaire rapproche la session Stripe du navigateur d’origine sans collecter d’adresse e-mail. Réutiliser le même navigateur. Une URL copiée sur un autre navigateur est insuffisante.
+- La route vérifie la session, le lien, le montant, la devise, le prix, le signal de paiement et l’absence de remboursement ou de contestation. Le fichier privé est revérifié avant le départ vers Stripe et avant le téléchargement.
+- Un paiement différé affiche une attente. Le client peut actualiser. Aucun ZIP n’est servi sans preuve de paiement. La recette ne couvre pas la récupération si le client ferme Stripe avant le retour, perd son cookie, ou change d’appareil.
 
-1. Dans Vercel, ouvrir un projet de test et connecter le stockage Blob **privé**, une base Redis Upstash à conservation durable **sans éviction**, et limiter la configuration à cette Preview. Garder la protection des autres déploiements. Le webhook Stripe et le parcours de téléchargement doivent pouvoir joindre cette Preview; ne pas désactiver la protection du projet de production.
-2. Téléverser uniquement l'archive de recette dans le Blob, chemin `pilot/levif-recette.zip`, moins de 3 Mio. Renseigner son SHA-256. Un achat de test sur un autre lien ne donne accès à aucun produit.
-3. Configurer Resend en envoi uniquement pour `levif-art.fr`. Ajouter uniquement les enregistrements Resend d’envoi (DKIM et Return-Path isolé), sans remplacer les MX OVH ni le SPF racine. Avant d’ajouter des enregistrements, vérifier l’absence de conflit sur leurs noms exacts. Laisser la réception et le suivi d’ouverture/clic désactivés. Créer une clé « Sending access » limitée au domaine et conserver `ateliers@levif-art.fr` comme expéditeur et Reply-To. Aucun mot de passe de boîte n’est nécessaire. [Documentation Resend pour Cloudflare](https://resend.com/docs/guides/dns/cloudflare).
-4. Dans le bac à sable Stripe, créer une clé restreinte test lecture seule pour le compte, les sessions/paniers et les paiements/charges, et un endpoint Preview `/api/stripe-livraison` pour `checkout.session.completed` et `checkout.session.async_payment_succeeded`.
-5. Variables de Preview: `DELIVERY_SITE_ORIGIN`, `DELIVERY_BLOB_ORIGIN`, `DELIVERY_ZIP_SHA256`, `DELIVERY_STRIPE_ACCOUNT`, `DELIVERY_PRICE_ID`, `DELIVERY_PRICE_CENTS`, `DELIVERY_PAYMENT_LINK_ID`, `DELIVERY_TEST_TO`, `UPSTASH_REDIS_REST_URL`. Stocker `DELIVERY_WEBHOOK_SECRET`, `DELIVERY_STRIPE_KEY`, `BLOB_READ_WRITE_TOKEN`, `UPSTASH_REDIS_REST_TOKEN` et `DELIVERY_RESEND_API_KEY` comme valeurs sensibles dans Vercel, jamais dans le dépôt. Activer `DELIVERY_TEST_ENABLED=yes` seulement une fois ces branchements vérifiés.
-6. Effectuer un achat dans Stripe **test** avec l'adresse autorisée. Vérifier la réception, l'empreinte du ZIP téléchargé, un rejeu sans double e-mail et l'invalidation après remboursement. En cas d'incertitude du service d’envoi, le processus s'arrête pour rapprochement; il ne relance pas automatiquement l'envoi.
+## Brancher le test
 
-Aucune clé, archive de vente ni configuration produit dans le dépôt. La limite de 3 Mio est volontaire pour le pilote: les packs plus lourds requièrent une autorisation de téléchargement privée adaptée avant ouverture. Le déploiement, la réception du vrai e-mail et la validation Stripe restent à faire après les branchements.
+1. Vérifier la préversion et son accès, sans toucher à la protection du site public. Le retour Stripe doit viser exactement cette URL.
+2. Pour FLUX Ping **de test uniquement**, régler le retour sur `<préversion>/api/retour-livraison?session_id={CHECKOUT_SESSION_ID}`. Le bouton refuse de partir si cette adresse n’est pas configurée dans Stripe.
+3. Enregistrer dans Vercel une clé Stripe restreinte test avec lecture du compte, des Payment Links, des Checkout Sessions et des paiements/charges, et l’accès à l’archive Blob privée. Limiter les secrets à la branche de recette. Ne jamais les partager dans le chat ni GitHub. Les identifiants du prix/lien/compte, le montant et l’empreinte sont les autres réglages. Laisser `DELIVERY_TEST_ENABLED=no` tant que le test complet n’est pas prêt.
+4. Tester avec une carte Stripe de test, vérifier retour, empreinte du ZIP, refus d’un lien copié sur un autre navigateur et blocage après remboursement. Les tests locaux : `node --test test-direct.mjs`.
+
+Avant ouverture commerciale : réconcilier aussi les événements Stripe signés pour retrouver les commandes sans retour réussi, prévoir une récupération sans compte, charger et vérifier les vraies archives et les gros téléchargements, confirmer TVA et hébergement commercial. [Stripe : traitement après paiement](https://docs.stripe.com/checkout/fulfillment).

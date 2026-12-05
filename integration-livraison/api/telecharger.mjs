@@ -1,3 +1,3 @@
-import {setup} from '../lib/runtime.mjs';
-const app=setup();
+import {setupDirect} from '../lib/direct-runtime.mjs';
+const app=setupDirect();
 export default {fetch:request=>app.download(request)};

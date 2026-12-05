@@ -2,6 +2,6 @@
   "name": "levif-livraison-recette",
   "private": true,
   "scripts": {
-    "test": "node --test test-delivery.mjs"
+    "test": "node --test test-direct.mjs"
   }
 }
