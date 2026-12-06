@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="FLUX : une question avant d’acheter, une aide après installation, un retour ou un avis."><title>Relation client | FLUX</title><link rel="stylesheet" href="relation.css?v=1"></head>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="FLUX : une question avant d’acheter, une aide après installation, un retour ou un avis."><title>Assistance, retours et avis clients | FLUX</title><link rel="canonical" href="https://levif-art.fr/flux/relation-client/"><link rel="stylesheet" href="relation.css?v=1"></head>
 <body><main id="accueil">
 <nav aria-label="Navigation"><a class="wordmark" href="/flux/index.html"><b>F</b> FLUX</a><a href="/flux/index.html#catalog">← Retour aux systèmes</a></nav>
 <header><p class="kicker">LE SERVICE FLUX</p><h1>On t’aide à faire tourner ton système.</h1><p>Une question avant de choisir, un blocage à l’installation ou une idée après usage ? Dis-nous sur quel produit et à quelle étape.</p><div class="actions"><a class="button" href="#message">Contacter FLUX</a><a class="button ghost" href="#avis">Voir les avis</a></div></header>
@@ -9,7 +9,7 @@
   <article><span aria-hidden="true">03</span><h2>Donner un retour</h2><p>Dis ce qui fonctionne et ce qui te fait perdre du temps. Les retours privés ne deviennent pas des avis publics.</p></article>
 </div>
 <section id="message" aria-labelledby="titre-message"><p class="kicker">UN MESSAGE PRIVÉ</p><h2 id="titre-message">Écrire à FLUX</h2>
-<p id="mode-texte">Prépare ton message ici, puis envoie-le depuis ta messagerie. Tu peux y joindre une capture d’écran ou une photo.</p>
+<p id="mode-texte">Prépare ton message pour Nala, l’accueil de FLUX et CariCkat, puis envoie-le depuis ta messagerie. Tu peux y joindre une capture d’écran ou une photo.</p>
 <form id="retour" method="post" action="/api/flux-retour">
  <div class="pair"><label>Motif<select name="motif"><option value="Question avant achat">Question avant achat</option><option value="Besoin d’aide sur un produit">Besoin d’aide sur un produit</option><option value="Retour d’expérience">Retour d’expérience</option><option value="Demande de devis">Demande de devis</option></select></label>
  <label>Référence ou nom du produit <small>(facultatif)</small><input type="text" name="product" maxlength="64" autocomplete="off"></label></div>
@@ -18,7 +18,7 @@
  <div id="champ-photo" hidden><label>Capture ou photo <small>(facultatif, JPEG, PNG ou WebP, max. 2 Mo)</small><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" disabled></label><img id="apercu" hidden alt="Aperçu de la photo sélectionnée"></div>
  <div hidden aria-hidden="true"><label>Site web<input type="text" name="website" value="" tabindex="-1" autocomplete="off"></label></div>
  <p class="small">N’ajoute pas de mot de passe, de données de paiement ni de capture contenant des informations personnelles d’une autre personne.</p>
- <div class="actions"><button id="submit" class="button" type="submit" disabled>Préparer mon e-mail</button><a href="/contact.html">Page de contact du site</a></div>
+ <div class="actions"><button id="submit" class="button" type="submit" disabled>Préparer mon e-mail</button><a href="/contact.html#contact-form">Contacter Nala depuis le site</a></div>
  <p id="statut" class="small" role="status" aria-live="polite"></p>
  <noscript><p>Sans JavaScript, utilise la page de contact. Rien n'est envoyé automatiquement.</p></noscript>
 </form>
