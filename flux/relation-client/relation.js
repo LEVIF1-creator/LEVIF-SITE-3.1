@@ -74,7 +74,7 @@ form.addEventListener('submit',async e=>{
    if(r.status===201&&reply.ok===true&&typeof reply.reference==='string'){
      s.textContent='Retour privé reçu. Référence : '+reply.reference;form.reset();photo.dispatchEvent(new Event('change'));
      s.textContent='Retour privé reçu. Référence : '+reply.reference;
-   }else{s.textContent=r.status===503?'Le dépôt privé n’est pas activé. Aucun retour n’a été enregistré.':'Retour refusé. Vérifie le message et le format de la photo.';}
+   }else{s.textContent=r.status===503?'Le site n’a pas confirmé le dépôt. Réessaie plus tard.':'Retour refusé. Vérifie le message et le format de la photo.';}
  }catch{s.textContent='La réception du retour n’a pas pu être confirmée.';}finally{submit.disabled=false;}
 });
 })();
