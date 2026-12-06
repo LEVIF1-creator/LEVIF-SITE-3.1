@@ -5,7 +5,7 @@ const node=(tag,txt,cls)=>{const a=document.createElement(tag);if(txt)a.textCont
 const makeLink=(text,href,kind='')=>{const a=node('a',text,kind);a.href=href;return a;};
 const money=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:2});
 try{
- const res=await fetch('flux-offres.json?v=1',{redirect:'error'});if(!res.ok)throw Error('catalogue');
+ const res=await fetch('flux-offres.json?v=2',{redirect:'error'});if(!res.ok)throw Error('catalogue');
  const data=await res.json(), rows=data.products;
  if(!rows||Object.keys(rows).length!==39)throw Error('catalogue');
  const items=Object.entries(rows);if(items.some(([k,v])=>!/^[a-z0-9-]{1,48}$/.test(k)||typeof v.name!=='string'))throw Error('catalogue');
@@ -21,6 +21,7 @@ try{
    for(const [name,v] of [['Python',r.python],['Make',r.make]]){
      const x=node('article');
      x.append(node('h3',name),node('p',v?.label||'Non renseigné','signal'));
+     if(name==='Make'&&v?.demoScope)x.append(node('p',v.demoScope,'small'));
      if(name==='Make'&&v?.blueprints>0&&id!=='f29')x.append(node('p',v.blueprints+' modèle(s) de scénario dans le pack.','small'));
      versions.append(x);
    }

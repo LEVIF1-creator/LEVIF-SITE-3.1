@@ -16,7 +16,8 @@
     "fluxMakeValidatedInMake": 0,
     "allExistingStripeTestReferences": 146,
     "allPotentialReferencesBySplittingPresentFluxMakeVariants": 177,
-    "allPotentialReferencesWithBothVariantsForAllSellableFluxTools": 184
+    "allPotentialReferencesWithBothVariantsForAllSellableFluxTools": 184,
+    "fluxAdditionalLocalMakePreviews": 7
   },
   "tiers": [
     {
@@ -94,11 +95,12 @@
         "verifiedInProduction": false
       },
       "make": {
-        "status": "not_available",
-        "label": "Version Make à développer",
+        "status": "prototype_local_separe",
+        "label": "Version de recette locale, pas encore importée dans Make",
         "blueprints": 0,
         "hasArtifact": false,
-        "verifiedInMake": false
+        "verifiedInMake": false,
+        "demoScope": "Propose un plan de rangement à partir d’un inventaire. Ne déplace, n’écrase et ne supprime aucun fichier."
       },
       "testPriceCents": 2900,
       "currency": "EUR",
@@ -158,11 +160,12 @@
         "verifiedInProduction": false
       },
       "make": {
-        "status": "not_available",
-        "label": "Version Make à développer",
+        "status": "prototype_local_separe",
+        "label": "Version de recette locale, pas encore importée dans Make",
         "blueprints": 0,
         "hasArtifact": false,
-        "verifiedInMake": false
+        "verifiedInMake": false,
+        "demoScope": "Prépare une ligne de registre et une remise à partir d’un paiement fictif cohérent. Ne livre ni ne journalise en vrai."
       },
       "testPriceCents": 4900,
       "currency": "EUR",
@@ -190,11 +193,12 @@
         "verifiedInProduction": false
       },
       "make": {
-        "status": "not_available",
-        "label": "Version Make à développer",
+        "status": "prototype_local_separe",
+        "label": "Version de recette locale, pas encore importée dans Make",
         "blueprints": 0,
         "hasArtifact": false,
-        "verifiedInMake": false
+        "verifiedInMake": false,
+        "demoScope": "Produit un rapport hebdomadaire à partir d’un CSV : comparaison, regroupements et anomalies."
       },
       "testPriceCents": 2900,
       "currency": "EUR",
@@ -222,11 +226,12 @@
         "verifiedInProduction": false
       },
       "make": {
-        "status": "not_available",
-        "label": "Version Make à développer",
+        "status": "prototype_local_separe",
+        "label": "Version de recette locale, pas encore importée dans Make",
         "blueprints": 0,
         "hasArtifact": false,
-        "verifiedInMake": false
+        "verifiedInMake": false,
+        "demoScope": "Évalue des relevés de supervision fournis et propose les alertes et reprises. N’exécute aucun contrôle distant."
       },
       "testPriceCents": 3900,
       "currency": "EUR",
@@ -254,11 +259,12 @@
         "verifiedInProduction": false
       },
       "make": {
-        "status": "not_available",
-        "label": "Version Make à développer",
+        "status": "prototype_local_separe",
+        "label": "Version de recette locale, pas encore importée dans Make",
         "blueprints": 0,
         "hasArtifact": false,
-        "verifiedInMake": false
+        "verifiedInMake": false,
+        "demoScope": "Recherche des extraits sourcés dans les notes fournies, sans les conserver ni les transmettre."
       },
       "testPriceCents": 3900,
       "currency": "EUR",
@@ -286,11 +292,12 @@
         "verifiedInProduction": false
       },
       "make": {
-        "status": "not_available",
-        "label": "Version Make à développer",
+        "status": "prototype_local_separe",
+        "label": "Version de recette locale, pas encore importée dans Make",
         "blueprints": 0,
         "hasArtifact": false,
-        "verifiedInMake": false
+        "verifiedInMake": false,
+        "demoScope": "Prépare une file éditoriale et des idées d’images à partir de tes piliers, sans publication."
       },
       "testPriceCents": 3900,
       "currency": "EUR",
@@ -318,11 +325,12 @@
         "verifiedInProduction": false
       },
       "make": {
-        "status": "not_available",
-        "label": "Version Make à développer",
+        "status": "prototype_local_separe",
+        "label": "Version de recette locale, pas encore importée dans Make",
         "blueprints": 0,
         "hasArtifact": false,
-        "verifiedInMake": false
+        "verifiedInMake": false,
+        "demoScope": "Prépare une file de publication dédoublonnée. N’envoie et ne publie rien."
       },
       "testPriceCents": 3900,
       "currency": "EUR",
