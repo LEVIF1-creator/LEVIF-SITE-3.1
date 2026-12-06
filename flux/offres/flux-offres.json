@@ -1,0 +1,1303 @@
+{
+  "version": 1,
+  "currency": "EUR",
+  "checkout": "closed",
+  "priceNote": "Les montants en centimes sont les repères du bac à sable, pas des tarifs de vente. Aucun paiement ne peut être effectué.",
+  "offerRule": "Le niveau d’accompagnement ne rend pas une variante Make prête quand elle n’a pas passé sa recette.",
+  "counts": {
+    "fluxToolFamilies": 39,
+    "fluxToolSellableFamilies": 38,
+    "fluxInternalPrototypeFamilies": 1,
+    "fluxSites": 100,
+    "fluxPythonArchiveFamilies": 38,
+    "fluxMakeBlueprintFamilies": 31,
+    "fluxMakeMissingFamilies": 7,
+    "fluxSellableMakeBlueprintFiles": 77,
+    "fluxMakeValidatedInMake": 0,
+    "allExistingStripeTestReferences": 146,
+    "allPotentialReferencesBySplittingPresentFluxMakeVariants": 177,
+    "allPotentialReferencesWithBothVariantsForAllSellableFluxTools": 184
+  },
+  "tiers": [
+    {
+      "id": "autonome",
+      "label": "Autonome",
+      "priceLabel": "Repère de licence, indicatif",
+      "deliverables": [
+        "Version choisie déjà validée pour ce niveau : fichiers, guide et données d’essai.",
+        "Scénario de démonstration reproductible avec résultat attendu ; installation par le client.",
+        "Pas de branchement client, d’hébergement ou d’abonnement tiers inclus."
+      ]
+    },
+    {
+      "id": "accompagne",
+      "label": "Accompagné",
+      "priceLabel": "Forfait proposé après vérification des prérequis",
+      "deliverables": [
+        "Tout le contenu Autonome.",
+        "Installation d’une version dans un environnement client, réglage d’un flux et recette avec un exemple représentatif.",
+        "Compte rendu des contrôles et remise en main ; activation seulement après accord."
+      ]
+    },
+    {
+      "id": "sur-mesure",
+      "label": "Sur mesure",
+      "priceLabel": "Sur devis selon le périmètre et les connexions",
+      "deliverables": [
+        "Cadrage écrit du résultat métier et des critères de succès.",
+        "Adaptation aux données et outils retenus, essais d’erreur et de reprise, procédure d’arrêt et de maintenance.",
+        "Recette et transfert au client ; ce niveau n’est pas une promesse de compatibilité illimitée."
+      ]
+    }
+  ],
+  "products": {
+    "ping": {
+      "name": "Ping",
+      "category": "Essentiels FLUX",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèle Make simplifié, non validé dans Make",
+        "blueprints": 1,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 3900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Réceptionniste automatique",
+        "change": "Annulation sûre par contact et correspondance unique : référence, date et heure respectées, questions et reports sans annulation implicite ; champs du calendrier échappés.",
+        "proof": "14/14 tests Python dont régressions ciblées ; CLI --help vérifiée. Aucune opération réelle.",
+        "limit": "Pas de synchronisation avec un agenda externe ; vérifier le fuseau local avant l’usage."
+      }
+    },
+    "stash": {
+      "name": "Stash",
+      "category": "Essentiels FLUX",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "not_available",
+        "label": "Version Make à développer",
+        "blueprints": 0,
+        "hasArtifact": false,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 2900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Trieur de fichiers",
+        "change": "Vérification de la source, du dossier cible et du contenu au moment du rangement ; un plan périmé ou hors dossier est bloqué.",
+        "proof": "16/16 tests Python dont régressions ciblées ; CLI --help vérifiée. Aucune opération réelle.",
+        "limit": "Plan et exécution à refaire si les fichiers évoluent ; pas de garantie contre un autre processus modifiant simultanément les chemins."
+      }
+    },
+    "nudge": {
+      "name": "Nudge",
+      "category": "Essentiels FLUX",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèle Make simplifié, non validé dans Make",
+        "blueprints": 3,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 2900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Relances de factures",
+        "change": "Blocage des doublons d’identifiants, même casse différente ou ligne mal datée, et rejet des destinataires ou références invalides avant envoi.",
+        "proof": "14/14 tests Python dont régressions ciblées ; CLI --help vérifiée. Aucune opération réelle.",
+        "limit": "Aperçu par défaut ; SMTP réel non testé. Journal local, un seul processus à la fois."
+      }
+    },
+    "tally": {
+      "name": "Tally",
+      "category": "Essentiels FLUX",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "not_available",
+        "label": "Version Make à développer",
+        "blueprints": 0,
+        "hasArtifact": false,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 4900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Livraison automatique après paiement",
+        "change": "Simulation entièrement isolée des journaux de vente, boîte de sortie et alertes ; filtrage test/live optionnel, sans licence ni email dans le log serveur.",
+        "proof": "14/14 tests Python dont régressions ciblées ; CLI --help vérifiée. Aucune opération réelle.",
+        "limit": "Aucun webhook Stripe ni SMTP réel testé ; renseigner stripe_mode et clés dans son propre environnement."
+      }
+    },
+    "radar": {
+      "name": "Radar",
+      "category": "Essentiels FLUX",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "not_available",
+        "label": "Version Make à développer",
+        "blueprints": 0,
+        "hasArtifact": false,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 2900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Rapport hebdomadaire de performance",
+        "change": "Rapports partiels comparés à durée égale, import CSV robuste et valeurs non finies signalées puis comptées à zéro.",
+        "proof": "12/12 tests Python dont régressions ciblées ; CLI --help vérifiée. Aucune opération réelle.",
+        "limit": "Ne corrige pas les données sources ; les chiffres nécessitent un fichier correctement renseigné."
+      }
+    },
+    "flux": {
+      "name": "Flux",
+      "category": "Essentiels FLUX",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "not_available",
+        "label": "Version Make à développer",
+        "blueprints": 0,
+        "hasArtifact": false,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 3900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Supervision de vos systèmes",
+        "change": "Blocage par défaut des requêtes HTTP non passives, validation des noms de contrôles, aucun signal vert si aucun contrôle n’a été exécuté.",
+        "proof": "12/12 tests Python dont régressions ciblées ; CLI --help vérifiée. Aucune opération réelle.",
+        "limit": "Surveillance locale et serveurs simulés vérifiés ; les accès et alertes distantes demandent une configuration."
+      }
+    },
+    "memoire": {
+      "name": "Mémoire",
+      "category": "Essentiels FLUX",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "not_available",
+        "label": "Version Make à développer",
+        "blueprints": 0,
+        "hasArtifact": false,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 3900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Base de connaissances",
+        "change": "Import borné au dossier choisi, exclusion des liens symboliques, filtre de tags exact dans SQLite et FTS5.",
+        "proof": "33/33 tests Python dont régressions ciblées ; CLI --help vérifiée. Aucune opération réelle.",
+        "limit": "La recherche à distance est facultative et exige un service configuré ; pas de test IA fournisseur réel."
+      }
+    },
+    "atelier": {
+      "name": "Atelier",
+      "category": "Essentiels FLUX",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "not_available",
+        "label": "Version Make à développer",
+        "blueprints": 0,
+        "hasArtifact": false,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 3900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Fabrique de contenu en lot",
+        "change": "Refus des calendriers invalides, borne de taille du lot et saut des dates déjà occupées même avec une date de départ explicite.",
+        "proof": "13/13 tests Python dont régressions ciblées ; CLI --help vérifiée. Aucune opération réelle.",
+        "limit": "Ne crée ni image ni publication ; le contenu et l’éventuel fournisseur IA restent à valider."
+      }
+    },
+    "relais": {
+      "name": "Relais",
+      "category": "Essentiels FLUX",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "not_available",
+        "label": "Version Make à développer",
+        "blueprints": 0,
+        "hasArtifact": false,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 3900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Publication planifiée",
+        "change": "Arrêt avant requête si la file contient des identifiants absents, doublons ou résultats invalides ; destinations dédupliquées, clé d’idempotence optionnelle par compte.",
+        "proof": "17/17 tests Python dont régressions ciblées ; CLI --help vérifiée. Aucune opération réelle.",
+        "limit": "API réseau seulement simulée. La garantie d’idempotence dépend de l’API cible et du respect de sa clé."
+      }
+    },
+    "f03": {
+      "name": "Médiathèque anti-doublons",
+      "category": "Créateurs et médias",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 1,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 2900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Un média, une seule publication",
+        "change": "Le scan à blanc détecte les doublons créés par le lot lui-même ; lien symbolique ignoré et mutation du fichier détectée pendant le calcul du hash.",
+        "proof": "16 tests locaux réussis ; Deux médias identiques correspondent à un ajout et à un doublon en simulation ; fichier lié externe ignoré. Point d’entrée main.py --help vérifié.",
+        "limit": "Le scan à blanc ne remplit pas l’inventaire et ne supprime aucun média. Les identifiants des ajouts simulés restent vides. Blueprint Make inchangé, non importé et non exécuté dans ce lot."
+      }
+    },
+    "f11": {
+      "name": "Capture et qualification de prospects",
+      "category": "TPE et entreprises",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 1,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 3900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Chaque demande enregistrée, notée, attribuée",
+        "change": "File de qualification sans coordonnées, par score et responsable ; signale les dossiers non assignés.",
+        "proof": "12/12 tests unitaires existants et régression métier inclus ; CLI pilotage JSON local validée.",
+        "limit": "Pilotage Python local, aucun envoi ni intégration réelle depuis cette commande. Make inchangé/non testé."
+      }
+    },
+    "f13": {
+      "name": "Commandes boutique vers registre",
+      "category": "TPE et entreprises",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 2,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 3900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Chaque paiement devient une ligne de registre",
+        "change": "File d’expédition par ancienneté, actions par étape et montants séparés par devise.",
+        "proof": "14/14 tests unitaires existants et régression métier inclus ; CLI pilotage JSON local validée.",
+        "limit": "Pilotage Python local, aucun envoi ni intégration réelle depuis cette commande. Make inchangé/non testé."
+      }
+    },
+    "f04": {
+      "name": "Descriptions multiplateformes",
+      "category": "Créateurs et médias",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 2,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 2900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Une idée, un texte par plateforme",
+        "change": "Le brief valide les types et déduplique listes et plateformes ; l’option --send est indispensable pour passer des légendes à un modèle externe HTTPS.",
+        "proof": "21 tests locaux réussis ; Un faux brief ne crée rien ; une réécriture non autorisée n’invoque pas le client HTTP. Point d’entrée main.py --help vérifié.",
+        "limit": "La génération locale reste disponible sans fournisseur ; aucun fournisseur réel n’a été appelé. Blueprint Make inchangé, non importé et non exécuté dans ce lot."
+      }
+    },
+    "f09": {
+      "name": "Kit de lancement créatif",
+      "category": "Créateurs et médias",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 3,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 2900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Du teaser au bilan, jour par jour",
+        "change": "L’annulation d’une tâche est bloquée si des actions dépendantes sont déjà terminées ; SMTP réel requiert --send.",
+        "proof": "18 tests locaux réussis ; Dépendance transitive détectée et aucun appel au mailer sans accord explicite. Point d’entrée main.py --help vérifié.",
+        "limit": "Pour l’envoi réel, confirmer les destinataires et utiliser --send ; l’aperçu reste hors réseau lorsque mail.enabled est faux. Blueprint Make inchangé, non importé et non exécuté dans ce lot."
+      }
+    },
+    "f12": {
+      "name": "Devis et suivi commercial",
+      "category": "TPE et entreprises",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 3,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 3900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Du devis à la réponse du client",
+        "change": "File de devis imminents, expirés ou à relancer, sans marquer les relances ni cumuler des montants.",
+        "proof": "15/15 tests unitaires existants et régression métier inclus ; CLI pilotage JSON local validée.",
+        "limit": "Pilotage Python local, aucun envoi ni intégration réelle depuis cette commande. Make inchangé/non testé."
+      }
+    },
+    "f16": {
+      "name": "SAV et tri de demandes",
+      "category": "TPE et entreprises",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 3,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 3900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Chaque demande au bon endroit",
+        "change": "File SAV des tickets actionnables : urgence, échéance, responsable, doublons et brouillons à approuver.",
+        "proof": "17/17 tests unitaires existants et régression métier inclus ; CLI pilotage JSON local validée.",
+        "limit": "Pilotage Python local, aucun envoi ni intégration réelle depuis cette commande. Make inchangé/non testé."
+      }
+    },
+    "f21": {
+      "name": "Assistant de gestion de projet",
+      "category": "Autodidactes et équipes",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 3,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 2900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "De l'objectif au planning réaliste",
+        "change": "Commande next : état immédiatement exploitable des tâches prêtes ou bloquées, antécédents à finir, responsable, dates et chemin critique, sans écrire dans le projet.",
+        "proof": "14/14, dont subprocess main.py next et passage d'une tâche bloquée à prête après son antécédent.",
+        "limit": "Une tâche prête n'est pas forcément immédiatement planifiée ; la date tient compte de la capacité déclarée. Pas de connexion externe."
+      }
+    },
+    "f23": {
+      "name": "Veille métier et digest",
+      "category": "Autodidactes et équipes",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 2,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 2900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Votre secteur, résumé chaque semaine",
+        "change": "Le digest refuse --preview + --send, refuse les limites invalides et ne marque plus les articles avant qu'un envoi demandé ait réussi.",
+        "proof": "18/18, dont main.py digest --preview --send, contrôle d’absence d’outbox et échec d’envoi simulé sans consommation du digest.",
+        "limit": "Pas de SMTP réel testé. Après un incident à résultat incertain, contrôler le fournisseur avant un éventuel rejeu."
+      }
+    },
+    "f17": {
+      "name": "Demandes d'avis éthiques",
+      "category": "TPE et entreprises",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 4,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 2900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Des avis réels, demandés correctement",
+        "change": "Prépare une file neutre par adresse, sans envoi et sans propositions concurrentes par client.",
+        "proof": "12/12 tests unitaires existants et régression métier inclus ; CLI pilotage JSON local validée.",
+        "limit": "Pilotage Python local, aucun envoi ni intégration réelle depuis cette commande. Make inchangé/non testé."
+      }
+    },
+    "f18": {
+      "name": "Alertes de stock",
+      "category": "TPE et entreprises",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 3,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 3900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Jamais pris au dépourvu",
+        "change": "Priorise un réapprovisionnement par rupture et délai fournisseur, même avant le franchissement du seuil.",
+        "proof": "13/13 tests unitaires existants et régression métier inclus ; CLI pilotage JSON local validée.",
+        "limit": "Pilotage Python local, aucun envoi ni intégration réelle depuis cette commande. Make inchangé/non testé."
+      }
+    },
+    "f25": {
+      "name": "Événements et inscriptions",
+      "category": "Autodidactes et équipes",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 4,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 3900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Les bonnes personnes, dans la limite des places",
+        "change": "Rappels en aperçu détaillé sans envoi ni changement de statut, et interdiction de pointer sur un événement annulé.",
+        "proof": "12/12, dont main.py remind --preview, liste et état de l'outbox inchangés, pointage après annulation refusé.",
+        "limit": "Aucun SMTP réel testé et pas de billetterie/paiement intégré."
+      }
+    },
+    "f28": {
+      "name": "Validation d'équipe",
+      "category": "Autodidactes et équipes",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 3,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 3900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Chaque décision, tracée",
+        "change": "Aperçu de relance sans envoyer, ni marquer ; les demandes au-delà de leur échéance ne déclenchent plus de relance et sortent des tâches à examiner.",
+        "proof": "13/13, dont main.py remind --preview et aucune écriture ni sortie de messagerie.",
+        "limit": "Pas de SMTP réel testé ; le nom de l'approbateur déclaré n'est pas un système d'authentification."
+      }
+    },
+    "f01": {
+      "name": "Calendrier multiréseaux",
+      "category": "Créateurs et médias",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 3,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 5900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Un seul calendrier, des règles par réseau",
+        "change": "L’export ne récupère que les contenus validés dont le créneau est encore futur ; le statut est marqué après réussite de l’écriture.",
+        "proof": "22 tests locaux réussis ; Créneau expiré exclu ; un échec d’écriture conserve la publication planifiée. Point d’entrée main.py --help vérifié.",
+        "limit": "Agenda local, sans envoi réseau. Horaires locaux non convertis ; importer le fichier chez le programmateur cible. Blueprint Make inchangé, non importé et non exécuté dans ce lot."
+      }
+    },
+    "f06": {
+      "name": "Recyclage de contenus longs",
+      "category": "Créateurs et médias",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 2,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 3900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Un long contenu, plusieurs publications fidèles",
+        "change": "Un calendrier n’ajoute plus plusieurs extraits le même jour sur une même plateforme ; les lots réimportés sont identifiés, et les dates impossibles refusées.",
+        "proof": "19 tests locaux réussis ; Une date déjà occupée décale le nouvel extrait ; la répétition du même lot n’ajoute rien. Point d’entrée main.py --help vérifié.",
+        "limit": "Calendrier préparatoire, aucun post envoyé. Décalage calculé à cadence configurée. Blueprint Make inchangé, non importé et non exécuté dans ce lot."
+      }
+    },
+    "f07": {
+      "name": "Tableau de bord créateur",
+      "category": "Créateurs et médias",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 2,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 5900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Vos chiffres, en clair et sans exagérer",
+        "change": "Les CSV acceptent un identifiant de contenu stable par plateforme ; les colonnes alias en double sont refusées au lieu d’écraser des valeurs.",
+        "proof": "18 tests locaux réussis ; Un changement de titre met à jour le même contenu ; deux identifiants restent distincts ; en-tête ambigu rejeté. Point d’entrée main.py --help vérifié.",
+        "limit": "Les imports sans identifiant conservent l’ancienne clé date-plateforme-titre ; éviter de mélanger les deux conventions pour un même historique. Blueprint Make inchangé, non importé et non exécuté dans ce lot."
+      }
+    },
+    "f10": {
+      "name": "Collaborations et sponsors",
+      "category": "Créateurs et médias",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 3,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 3900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Le suivi de vos partenariats, du premier contact au paiement",
+        "change": "La référence facultative --reference rend les encaissements idempotents et empêche le réemploi incohérent ; SMTP requiert --send.",
+        "proof": "25 tests locaux réussis ; Deux saisies de même référence/valeur ne créent qu’un encaissement ; conflit rejeté et mailer jamais appelé sans --send. Point d’entrée main.py --help vérifié.",
+        "limit": "Registre local, aucun paiement initié et aucun SMTP réel testé. Blueprint Make inchangé, non importé et non exécuté dans ce lot."
+      }
+    },
+    "f15": {
+      "name": "Relances de rendez-vous",
+      "category": "TPE et entreprises",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 3,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 3900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Moins de rendez-vous manqués",
+        "change": "Vue agenda des sept prochains jours, déplacements, consentement et rappels déjà dus, sans envoyer ni marquer absent.",
+        "proof": "26/26 tests unitaires existants et régression métier inclus ; CLI pilotage JSON local validée.",
+        "limit": "Pilotage Python local, aucun envoi ni intégration réelle depuis cette commande. Make inchangé/non testé."
+      }
+    },
+    "f19": {
+      "name": "Reporting dirigeant hebdomadaire",
+      "category": "TPE et entreprises",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 2,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 3900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Votre semaine en une page",
+        "change": "Plan hebdomadaire : données manquantes avant anomalies et écarts aux objectifs ; n’interprète pas une absence comme zéro.",
+        "proof": "15/15 tests unitaires existants et régression métier inclus ; CLI pilotage JSON local validée.",
+        "limit": "Pilotage Python local, aucun envoi ni intégration réelle depuis cette commande. Make inchangé/non testé."
+      }
+    },
+    "f20": {
+      "name": "Onboarding client",
+      "category": "TPE et entreprises",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 4,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 3900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Une arrivée client sans oubli",
+        "change": "Vue de déblocage par responsable, ancienneté et pièces ou accès attendus ; aucune demande ni élévation de droits.",
+        "proof": "20/20 tests unitaires existants et régression métier inclus ; CLI pilotage JSON local validée.",
+        "limit": "Pilotage Python local, aucun envoi ni intégration réelle depuis cette commande. Make inchangé/non testé."
+      }
+    },
+    "f02": {
+      "name": "Sélection de shorts",
+      "category": "Créateurs et médias",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 2,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 5900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Les meilleurs passages, choisis par vous",
+        "change": "Ajustement des extraits : les timecodes NaN et infinis sont refusés avant mutation d’une décision de montage.",
+        "proof": "19 tests locaux réussis ; Trois valeurs non finies n’invalident ni le clip retenu ni son timecode enregistré. Point d’entrée main.py --help vérifié.",
+        "limit": "La liste de découpe ne lance pas FFmpeg et ne publie rien. Blueprint Make inchangé, non importé et non exécuté dans ce lot."
+      }
+    },
+    "f05": {
+      "name": "Veille de tendances",
+      "category": "Créateurs et médias",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 2,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 3900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Vos sources, en idées classées",
+        "change": "Les signaux futurs ne reçoivent plus le bonus de fraîcheur et les mots-clés sont reconnus comme termes et non sous-chaînes.",
+        "proof": "16 tests locaux réussis ; Une parution future de carterie ne marque ni un bonus d’actualité ni le mot-clé « art ». Point d’entrée main.py --help vérifié.",
+        "limit": "Classement sur sources importées seulement ; aucune veille web active. Blueprint Make inchangé, non importé et non exécuté dans ce lot."
+      }
+    },
+    "f08": {
+      "name": "Tri des commentaires",
+      "category": "Créateurs et médias",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 2,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 5900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Les messages importants d'abord",
+        "change": "Répétition de spam calculée séparément par réseau, intentions d’achat préservées et dates de commentaires invalides rejetées.",
+        "proof": "17 tests locaux réussis ; Un « Merci » fréquent sur un réseau n’entraîne plus le classement spam sur un autre ; date illisible remonte comme erreur. Point d’entrée main.py --help vérifié.",
+        "limit": "Tri et réponses préparatoires ; aucune réponse ou modération envoyée. Blueprint Make inchangé, non importé et non exécuté dans ce lot."
+      }
+    },
+    "f14": {
+      "name": "Facturation et rapprochement",
+      "category": "TPE et entreprises",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 3,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 5900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "De la commande au paiement pointé",
+        "change": "Ne sélectionne plus arbitrairement une facture en cas de rapprochement financier ambigu ; liste de revue avec motifs.",
+        "proof": "15/15 tests unitaires existants et régression métier inclus ; CLI pilotage JSON local validée.",
+        "limit": "Pilotage Python local, aucun envoi ni intégration réelle depuis cette commande. Make inchangé/non testé."
+      }
+    },
+    "f22": {
+      "name": "Base de connaissances locale",
+      "category": "Autodidactes et équipes",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 2,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 3900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Tout retrouver, sans rien déplacer",
+        "change": "Recherche --all de tous les mots significatifs, déduplication des termes et fréquence documentaire précalculée ; séparation des étiquettes entre deux racines.",
+        "proof": "14/14, dont main.py search --all et rescan de deux dossiers avec le même chemin relatif.",
+        "limit": "Index de fichiers UTF-8 pris en charge ; pas d’OCR, ni synchronisation. Les documents ne sont pas modifiés."
+      }
+    },
+    "f24": {
+      "name": "Révisions espacées",
+      "category": "Autodidactes et équipes",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 2,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 2900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Réviser au bon moment",
+        "change": "Commande due --limit pour préparer des séances courtes bornées, sans écrire ni afficher les réponses par défaut.",
+        "proof": "15/15, dont main.py due --limit 1, queue non modifiée et limite zéro refusée.",
+        "limit": "Pas de synchronisation d'apprentissage ; les réponses sont affichées seulement avec --answers."
+      }
+    },
+    "f26": {
+      "name": "Dossiers administratifs",
+      "category": "Autodidactes et équipes",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 2,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 3900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Chaque pièce suivie, jamais jugée",
+        "change": "Commande audit pour vérifier chaque empreinte de pièce reçue, chemin d’origine stable ; validation ou clôture bloquée si la pièce manque, change ou est périmée.",
+        "proof": "14/14, dont main.py audit, document approuvé manquant ou remplacé et clôture bloquée.",
+        "limit": "Aucune pièce copiée et aucune décision juridique ; conserver les fichiers d’origine accessibles."
+      }
+    },
+    "f27": {
+      "name": "Sauvegarde et contrôle",
+      "category": "Autodidactes et équipes",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 2,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 3900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Une copie dont on sait qu'elle se restaure",
+        "change": "Contrôle des métadonnées et de chaque empreinte avant création de la destination de restauration ; adresses d’objets et instantanés validés.",
+        "proof": "18/18, dont main.py restore depuis dépôt corrompu et aucune création de destination.",
+        "limit": "Mode dépôt local, non prévu pour des écritures concurrentes ; la sauvegarde doit être testée régulièrement en restauration."
+      }
+    },
+    "f30": {
+      "name": "FLUX Control",
+      "category": "Autodidactes et équipes",
+      "availability": "preview",
+      "python": {
+        "status": "local_verified",
+        "label": "Version Python testée en local",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "blueprint_unvalidated",
+        "label": "Modèles Make fournis, non validés dans Make",
+        "blueprints": 3,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": 5900,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "preview",
+        "accompagne": "on_request",
+        "sur-mesure": "on_request"
+      },
+      "readiness": {
+        "outcome": "Vos automatisations, d'un coup d'œil",
+        "change": "Identifiants d'exécution optionnels pour empêcher un rejeu de gonfler les échecs dans la fenêtre conservée ; doublon divergent et durée non finie refusés.",
+        "proof": "14/14, dont deux appels main.py beat identiques, un seul battement retenu, identifiant conflictuel refusé.",
+        "limit": "Protection limitée à l’historique retenu ; aucune connexion aux systèmes observés, ni alerte SMTP réelle testée."
+      }
+    },
+    "f29": {
+      "name": "Parrainage (prototype interne)",
+      "category": "Autodidactes et équipes",
+      "availability": "internal",
+      "python": {
+        "status": "internal_only",
+        "label": "Prototype Python interne, pas en vente",
+        "hasArtifact": true,
+        "verifiedInProduction": false
+      },
+      "make": {
+        "status": "internal_only",
+        "label": "Prototype interne, pas en vente",
+        "blueprints": 1,
+        "hasArtifact": true,
+        "verifiedInMake": false
+      },
+      "testPriceCents": null,
+      "currency": "EUR",
+      "readyForPayment": false,
+      "tierStatus": {
+        "autonome": "unavailable",
+        "accompagne": "unavailable",
+        "sur-mesure": "unavailable"
+      },
+      "readiness": {
+        "outcome": "Un prototype, pas encore un produit",
+        "change": "Normalisation des références pour détecter les doubles commandes, gel des conditions d’une proposition à sa qualification et devise figée au registre.",
+        "proof": "16/16, dont main.py qualify refusant une casse variante d'une commande déjà liée et maintien du montant/devise/délai après changement de configuration.",
+        "limit": "Prototype privé, non vendable, aucune récompense payée ni connexion Stripe."
+      }
+    }
+  }
+}

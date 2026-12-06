@@ -1,0 +1,1 @@
+#fiche{margin-top:1rem}.versions{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin:.75rem 0}.versions article{border:1px solid var(--line);border-radius:.7rem;padding:.7rem 1rem}.versions h3{margin:.25rem 0}.signal{font-weight:750;color:var(--accent)}.action-space{margin-top:1em}.price-note{margin-top:.7rem}@media(max-width:640px){.versions{grid-template-columns:1fr}}
