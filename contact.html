@@ -230,7 +230,12 @@
         Même une réponse incomplète suffit : le carnet clarifiera le reste.
       </p>
 
-      <form class="contact-form" id="contactForm">
+      <form class="contact-form" id="contactForm" method="post">
+        <label>
+          Marque concernée
+          <select name="brand" required><option value="carickat">CariCkat</option><option value="flux">FLUX</option><option value="yossi">YOSSI</option></select>
+        </label>
+        <noscript><p>Le formulaire nécessite JavaScript. Tu peux <a href="mailto:atelier@levif-art.fr">écrire à Nala</a> depuis ta messagerie.</p></noscript>
         <label>
           Nom
           <input type="text" name="name" placeholder="Ton nom">
@@ -248,10 +253,10 @@
 
         <label>
           Message
-          <textarea name="message" placeholder="Décris ta demande : type de dessin, ambiance, format, délai, références, usage prévu..." required></textarea>
+          <textarea name="message" placeholder="Décris ta demande : produit ou projet, étape, délai et références utiles…" required></textarea>
         </label>
 
-        <button type="submit" class="btn btn-primary" style="margin-top:18px;">
+        <button type="submit" disabled class="btn btn-primary" style="margin-top:18px;">
           Préparer mon e-mail
         </button>
         <p style="font-size:.85rem;margin-top:10px">Votre application de messagerie s’ouvrira pour envoyer le message. Aucun envoi automatique n’est effectué.</p>
@@ -555,13 +560,24 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 
 <script>
-document.getElementById("contactForm")?.addEventListener("submit", function (event) {
-  event.preventDefault();
-  const fields = new FormData(this);
-  const subject = String(fields.get("subject") || "Contact depuis le site CariCkat").trim();
-  const body = ["Nom : " + String(fields.get("name") || ""), "E-mail : " + String(fields.get("email") || ""), "", String(fields.get("message") || "")].join("\n");
-  window.location.href = "mailto:atelier@levif-art.fr?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-});
-</script>
-<script>document.getElementById("contactForm")?.addEventListener("submit",function(e){e.preventDefault();const f=new FormData(this);const s=String(f.get("subject")||"Contact CariCkat");const b=["Nom : "+String(f.get("name")||""),"E-mail : "+String(f.get("email")||""),"",String(f.get("message")||"")].join("\n");location.href="mailto:atelier@levif-art.fr?subject="+encodeURIComponent(s)+"&body="+encodeURIComponent(b);});</script></body>
+(() => {
+  const form = document.getElementById("contactForm");
+  if (!form) return;
+  const labels = Object.freeze({ carickat: "CariCkat", flux: "FLUX", yossi: "YOSSI" });
+  const pick = form.elements.brand;
+  const from = new URLSearchParams(location.search).get("marque");
+  if (Object.hasOwn(labels, from)) pick.value = from;
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const fields = new FormData(form);
+    const key = fields.get("brand");
+    const brand = Object.hasOwn(labels, key) ? labels[key] : labels.carickat;
+    const topic = String(fields.get("subject") || "").replace(/[\r\n]/g, " ").trim() || "Contact";
+    const subject = "[" + brand + "] " + topic;
+    const body = ["Marque : " + brand, "Nom : " + String(fields.get("name") || ""), "E-mail : " + String(fields.get("email") || ""), "", String(fields.get("message") || "")].join("\n");
+    location.href = "mailto:atelier@levif-art.fr?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  });
+  form.querySelector('button[type="submit"]').disabled = false;
+})();
+</script></body>
 </html>
