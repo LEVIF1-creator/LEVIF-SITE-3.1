@@ -1,20 +1,20 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="FLUX : une question avant d’acheter, une aide après installation, un retour ou un avis."><title>Assistance, retours et avis clients | FLUX</title><link rel="canonical" href="https://levif-art.fr/flux/relation-client/"><link rel="stylesheet" href="relation.css?v=1"></head>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="FLUX : une question avant d’acheter, un signalement de problème sur un produit, un retour ou un avis."><title>Assistance, retours et avis clients | FLUX</title><link rel="canonical" href="https://levif-art.fr/flux/relation-client/"><link rel="stylesheet" href="relation.css?v=1"></head>
 <body><main id="accueil">
 <nav aria-label="Navigation"><a class="wordmark" href="/flux/index.html"><b>F</b> FLUX</a><a href="/flux/index.html#catalog">← Retour aux systèmes</a></nav>
-<header><p class="kicker">LE SERVICE FLUX</p><h1>On t’aide à faire tourner ton système.</h1><p>Une question avant de choisir, un blocage à l’installation ou une idée après usage ? Dis-nous sur quel produit et à quelle étape.</p><div class="actions"><a class="button" href="#message">Contacter FLUX</a><a class="button ghost" href="#avis">Voir les avis</a></div></header>
+<header><p class="kicker">INFORMATIONS PRODUITS &amp; AVIS</p><h1>Tes produits numériques, tes retours.</h1><p>FLUX propose uniquement des produits numériques à installer soi-même. Consulte les guides fournis et utilise cet espace pour les questions commerciales, les problèmes de livraison, les défauts et les avis.</p><div class="actions"><a class="button" href="#message">Contacter FLUX</a><a class="button ghost" href="#avis">Voir les avis</a></div></header>
 <div class="three" aria-label="Motifs de contact">
-  <article><span aria-hidden="true">01</span><h2>Choisir une version</h2><p>Explique ce que tu veux automatiser et les outils que tu utilises déjà.</p></article>
-  <article><span aria-hidden="true">02</span><h2>Débloquer l’installation</h2><p>Indique l’étape, le message d’erreur et si tu utilises Make ou Python.</p></article>
+  <article><span aria-hidden="true">01</span><h2>Informations produit</h2><p>Consulte les versions, les prérequis et les limites dans le catalogue.</p></article>
+  <article><span aria-hidden="true">02</span><h2>Signaler un défaut</h2><p>Signale un défaut du produit ou un problème de téléchargement. Aucune prestation d’installation ou de configuration n’est proposée.</p></article>
   <article><span aria-hidden="true">03</span><h2>Donner un retour</h2><p>Dis ce qui fonctionne et ce qui te fait perdre du temps. Les retours privés ne deviennent pas des avis publics.</p></article>
 </div>
 <section id="message" aria-labelledby="titre-message"><p class="kicker">UN MESSAGE PRIVÉ</p><h2 id="titre-message">Écrire à FLUX</h2>
 <p id="mode-texte">Prépare ton message pour Nala, l’accueil de FLUX et CariCkat, puis envoie-le depuis ta messagerie. Tu peux y joindre une capture d’écran ou une photo.</p>
 <form id="retour" method="post" action="/api/flux-retour">
- <div class="pair"><label>Motif<select name="motif"><option value="Question avant achat">Question avant achat</option><option value="Besoin d’aide sur un produit">Besoin d’aide sur un produit</option><option value="Retour d’expérience">Retour d’expérience</option><option value="Demande de devis">Demande de devis</option></select></label>
+ <div class="pair"><label>Motif<select name="motif"><option value="Question avant achat">Question avant achat</option><option value="Défaut ou problème produit">Défaut ou problème produit</option><option value="Retour d’expérience">Retour d’expérience</option><option value="Problème de livraison">Problème de livraison</option></select></label>
  <label>Référence ou nom du produit <small>(facultatif)</small><input type="text" name="product" maxlength="64" autocomplete="off"></label></div>
  <label id="champ-email" hidden>Ton e-mail <small>(facultatif, si tu veux une réponse)</small><input type="email" name="email" maxlength="254" autocomplete="email" disabled></label>
- <label>Ton message<textarea name="comment" rows="5" required minlength="20" maxlength="2000" placeholder="Indique ton besoin ou l’étape qui bloque."></textarea></label>
+ <label>Ton message<textarea name="comment" rows="5" required minlength="20" maxlength="2000" placeholder="Indique la référence et les détails du problème."></textarea></label>
  <div id="champ-photo" hidden><label>Capture ou photo <small>(facultatif, JPEG, PNG ou WebP, max. 2 Mo)</small><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" disabled></label><img id="apercu" hidden alt="Aperçu de la photo sélectionnée"></div>
  <div hidden aria-hidden="true"><label>Site web<input type="text" name="website" value="" tabindex="-1" autocomplete="off"></label></div>
  <p class="small">N’ajoute pas de mot de passe, de données de paiement ni de capture contenant des informations personnelles d’une autre personne.</p>
@@ -29,4 +29,4 @@
 <p class="small">Un message privé ou une photo envoyée à l’assistance n’est jamais publié automatiquement.</p>
 </section>
 <footer><a href="/flux/index.html">Catalogue FLUX</a> · <a href="/flux/offres/">Comparer les offres</a></footer>
-</main><script src="relation-config.js?v=1"></script><script src="relation.js?v=1"></script></body></html>
+</main><script src="relation-config.js?v=1"></script><script src="relation.js?v=2"></script></body></html>
