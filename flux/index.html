@@ -65,6 +65,22 @@ dialog::backdrop{background:rgba(7,18,28,.6)}
 
 .repere{padding:14px 16px;margin:12px 0 20px;background:#fff9e9;border:1px solid #d5b869;border-radius:12px;color:#3c321d;font-size:.94rem}.pro-code{font-family:ui-monospace,monospace;font-size:.8rem;letter-spacing:.04em}.pro-check{font-size:.87rem;font-weight:650}.pro-links{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:8px}.pro-links a{color:inherit;text-underline-offset:.2em}.dlg dl{min-width:0}.dlg dd{overflow-wrap:anywhere}.result-count{min-height:1.55em;color:var(--muted)}
 @media(max-width:600px){.dlg dl{grid-template-columns:1fr;gap:2px}.dlg dd{margin-bottom:8px}.repere{padding:12px}}
+
+/* Catalogue compact : uniquement les cartes FLUX */
+#catalog .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#catalog .card{appearance:none;width:100%;min-width:0;text-align:left;color:var(--ink);font:inherit;cursor:pointer;padding:12px;gap:8px;border-top-width:4px;transition:transform .15s,border-color .15s}
+#catalog .card:hover{border-color:var(--c,var(--teal));transform:translateY(-2px)}
+#catalog .who{align-items:flex-start;flex-direction:column;gap:7px;min-width:0}
+#catalog .face{width:2.5rem;height:2.5rem;font-size:1.45rem}
+#catalog .card h3{font-size:1rem;overflow-wrap:anywhere}
+#catalog .tag{font-size:.8rem;line-height:1.3;overflow-wrap:anywhere}
+#catalog .foot{padding-top:2px;gap:4px;flex-wrap:nowrap;font-size:.88rem}
+#catalog .card .badge{font-size:.7rem}
+#catalog .card .arrow{color:var(--teal-d);font-size:1.1rem}
+@media(min-width:1200px){#catalog .grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:960px){#catalog .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){#catalog .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#catalog .card{padding:10px}#catalog .sec>p{font-size:.88rem;margin-bottom:10px}}
+@media(prefers-reduced-motion:reduce){#catalog .card{transition:none}#catalog .card:hover{transform:none}}
 </style>
 <script>(()=>{const q=new URLSearchParams(location.search), sku=(q.get("produit")||"").toLowerCase(), paths={"v01":"accroches","v02":"plan-de-serie","v03":"score-avant-publication","v04":"analyse-des-contenus"};if(Object.hasOwn(paths,sku)){location.replace("/yossi/outils/"+paths[sku]+"/");}else if(q.get("univers")==="yossi"){location.replace("/yossi/outils/");}})();</script>
 </head>
@@ -158,12 +174,11 @@ function productUrl(p){return "/flux/index.html?"+new URLSearchParams({produit:p
 const PRO=window.LEVIF_RECETTE||{};
 const norm=s=>String(s??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function card(p){
-  return `<article class="card" style="--c:${esc(p.couleur)}">
+  return `<button type="button" class="card more-card" data-id="${esc(p.id)}" style="--c:${esc(p.couleur)}" aria-label="Découvrir ${esc(p.nom)}">
     <div class="who"><div class="face" aria-hidden="true">${p.emoji}</div><div><h3>${esc(p.nom)}</h3><div class="tag">${esc(p.accroche)}</div></div></div>
-    <p class="res">${esc(p.resume)}</p><p class="pro-check"><span class="pro-code">${esc(p.id.toUpperCase())}</span> · ${esc(p.etat==="disponible" ? (PRO[p.id]?.demo ? "Aperçu Python vérifié hors ligne" : "Fiche produit") : "Prototype hors vente")}</p>
-    <div class="badges">${p.etat==="disponible" ? `<span class="badge">Python</span>`+(/préparation/.test(p.statut_make)?`<span class="badge off">Make en préparation</span>`:"") : `<span class="badge soon">À venir</span>`}</div>
-    <div class="foot">${priceHtml(p)}<span style="display:flex;gap:12px;align-items:center"><button class="more" data-id="${esc(p.id)}">Détails</button>${buyBtn(p)}</span></div>
-  </article>`;
+    <div class="badges">${p.etat==="disponible" ? '<span class="badge">Python</span>' : '<span class="badge soon">À venir</span>'}</div>
+    <div class="foot"><span class="price">${esc(p.etat==="disponible" ? (p.prix || "Tarif à venir") : "À venir")}</span><span class="arrow" aria-hidden="true">↗</span></div>
+  </button>`;
 }
 function matches(p){
   if(cat !== FLUX_CAT && p.categorie !== cat) return false;
@@ -200,7 +215,7 @@ function openDetail(id){
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">${priceHtml(p)}${buyBtn(p)}</div>`;
   const d = $("#dlg"); d.showModal(); $("#dlgclose").addEventListener("click", () => d.close());
 }
-$("#catalog").addEventListener("click", e => { const b = e.target.closest(".more"); if(b) openDetail(b.dataset.id); });
+$("#catalog").addEventListener("click", e => { const b = e.target.closest(".more-card"); if(b) openDetail(b.dataset.id); });
 $("#dlg").addEventListener("click", e => { if(e.target.id === "dlg") e.target.close(); });
 $("#tabs").innerHTML = CATS.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join("");
 $("#states").innerHTML = STATES.map(([k,l],i)=>`<button class="chip" data-s="${k}" aria-pressed="${i===0}">${l}</button>`).join("");
