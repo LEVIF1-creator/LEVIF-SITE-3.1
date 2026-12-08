@@ -109,7 +109,29 @@ function replace(node,txt){if(node)node.textContent=txt;}
 function appendLink(doc,parent,label,href){
  const a=element(doc,"a",label,"btn");a.setAttribute("href",href);if(href.startsWith("https:"))a.rel="noopener noreferrer";parent.append(a);return a;
 }
-function exportPage(snapshot,raw,family,yossiCSS){
+// Static site contact assistant: opens a draft only; nothing is sent by this site.
+const YOSSI_BRIEFS={
+ "bio-liens":["Prise de contact","Motif de la prise de contact","Lien vers ton profil ou projet","Date souhaitée"],
+ "kit-media":["Partenariat","Marque et campagne","Formats souhaités","Calendrier","Budget indicatif (facultatif)"],
+ "lancement-serie":["Projet autour de la série","Sujet ou épisode","Idée de contribution","Date souhaitée"],
+ "portfolio-video":["Projet vidéo","Objectif et livrables","Format, durée et diffusion","Date souhaitée","Budget indicatif (facultatif)"]
+};
+function contactBriefs(v,family,modelId){
+ if(!v.email)return [];
+ const make=(label,subject,lines)=>{
+  const body=["Bonjour,","","Je vous contacte pour "+v.brand+".","",...lines,"","Merci !"].join("\r\n");
+  return {label,href:"mailto:"+v.email+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body)};
+ };
+ if(family==="yossi"){
+  const [subject,...fields]=Object.prototype.hasOwnProperty.call(YOSSI_BRIEFS,modelId)?YOSSI_BRIEFS[modelId]:["Collaboration","Projet","Format et délai"];
+  return [make("Préparer un brief",subject,fields.map(field=>field+" : "))];
+ }
+ const topics=[...new Set(v.cards.map(card=>card.title?.trim()).filter(Boolean))].slice(0,5);
+ return (topics.length?topics:["Demande de renseignements"]).map(topic=>make(topic,"Demande : "+topic.replace(/[\r\n]+/g," "),[
+  "Service : "+topic.replace(/[\r\n]+/g," "),"Ville ou secteur : ","Besoin ou projet : ","Délai souhaité : "
+ ]));
+}
+function exportPage(snapshot,raw,family,yossiCSS,modelId){
  const v=normalized(raw);if(v.error)throw new Error(v.error);
  const d=new DOMParser().parseFromString(snapshot,"text/html");
  // Keep the visual template; omit draft placeholders, embedded scripts and Atelier UI.
@@ -123,7 +145,7 @@ function exportPage(snapshot,raw,family,yossiCSS){
  };
  meta("description",v.intro);meta("og:title",d.title,"property");meta("og:description",v.intro,"property");
  meta("robots",v.index?"index,follow":"noindex,nofollow");
- if(v.accent)d.documentElement.style.setProperty("--accent",v.accent);
+ if(v.accent)(family==="yossi"?d.body:d.documentElement).style.setProperty("--accent",v.accent);
  replace(d.querySelector(".brand"),v.brand);replace(d.querySelector(".hero h1"),v.headline);
  replace(d.querySelector(family==="yossi"?".hero .lead":".hero p"),v.intro);
  const hero=d.querySelector(".hero");
@@ -161,6 +183,24 @@ function exportPage(snapshot,raw,family,yossiCSS){
  wrapper.append(heading);
  if(v.email){const p=element(d,"p");appendLink(d,p,"Écrire à "+v.brand,"mailto:"+v.email);wrapper.append(p);}
  if(v.phone){const p=element(d,"p");appendLink(d,p,"Appeler le "+v.phone,"tel:"+v.tel);wrapper.append(p);}
+ if(modelId&&v.email){
+  const details=element(d,"details",undefined,"levif-contact-brief");
+  details.append(element(d,"summary",family==="yossi"?"Préparer une collaboration":"Préparer une demande par service"));
+  details.append(element(d,"p","Choisis un sujet pour ouvrir un brouillon dans ton application e-mail. Rien n’est envoyé automatiquement."));
+  const list=element(d,"ul");
+  for(const entry of contactBriefs(v,family,modelId)){
+   const li=element(d,"li");const a=element(d,"a",entry.label);a.setAttribute("href",entry.href);li.append(a);list.append(li);
+  }
+  details.append(list);wrapper.append(details);
+  d.head.append(element(d,"style",`
+.levif-contact-brief{margin-block:1.4rem 0;padding:1rem clamp(.8rem,3vw,1.35rem);border:1px solid currentColor;border-radius:1rem;max-width:48rem}
+.levif-contact-brief summary{font-weight:750;cursor:pointer;min-height:44px;align-content:center}
+.levif-contact-brief p{margin-block:.45rem .8rem}
+.levif-contact-brief ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.5rem;list-style:none;padding:0;margin:0}
+.levif-contact-brief a{display:flex;align-items:center;min-height:44px;padding:.35rem .65rem;border:1px solid currentColor;border-radius:.65rem;overflow-wrap:anywhere;text-decoration:underline}
+.levif-contact-brief a:focus-visible,.levif-contact-brief summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+`));
+ }
  if(wrapper!==contact)contact.append(wrapper);
  const heroLink=d.querySelector(".hero .btn");
  if(heroLink){heroLink.setAttribute("href","#contact");replace(heroLink,v.cta);}
@@ -290,7 +330,7 @@ function init(doc){
  function publish(which){
   status.textContent="";
   try{
-   const raw=values();const html=exportPage(snapshot,raw,family,yossiCSS);
+   const raw=values();const html=exportPage(snapshot,raw,family,yossiCSS,model?.id);
    if(which==="preview"){frame.srcdoc=html;frame.hidden=false;frame.scrollIntoView({block:"start"});status.textContent="Aperçu affiché. Tu peux modifier les champs et le mettre à jour.";}
    else{
     const blob=new Blob([html],{type:"text/html;charset=utf-8"});const url=URL.createObjectURL(blob);const a=e("a");
@@ -312,8 +352,8 @@ function init(doc){
   const note=e("p","Formulaire de démonstration inactif. Personnalise ce modèle pour ajouter ton propre contact.","la-demo-note");note.dataset.atelierOnly="";dummy.before(note);}
  try{if(new URLSearchParams(global.location.search).get("atelier")==="1")open();}catch{}
 }
-const YOSSI_STYLE=":root{color-scheme:dark;--bg:#090e18;--panel:#131c2c;--text:#f2f5fc;--muted:#b7c2d8;--accent:#92ffe6;--line:#354258;font-family:system-ui,-apple-system,sans-serif}\n*,*:before,*:after{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 86% 0%,#182c43 0,transparent 52%),var(--bg);color:var(--text);line-height:1.55}.violet{--accent:#dbb9ff}.amber{--accent:#ffd592}.pink{--accent:#ffb5d3}a{color:inherit;text-underline-offset:.25em}a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}.skip{position:absolute;left:1rem;top:1rem;transform:translateY(-200px);padding:.8rem;background:var(--text);color:var(--bg);z-index:5}.skip:focus{transform:none}\n.bar,.footer,main{max-width:1160px;margin:auto;padding-inline:clamp(1.1rem,5vw,4rem)}.bar{min-height:75px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:1rem}.brand{font-weight:900;letter-spacing:.14em;text-decoration:none}.brand span,.over,.tag{color:var(--accent);font-family:ui-monospace,monospace;font-size:.82rem}.hero{padding-block:clamp(3.2rem,8vw,7.2rem);display:grid;grid-template-columns:1.35fr 1fr;gap:2.1rem;align-items:center}.hero.intro{grid-template-columns:1fr;padding-bottom:2.4rem}.over{letter-spacing:.13em;text-transform:uppercase}.hero h1{font-size:clamp(3rem,9vw,7rem);font-weight:900;letter-spacing:-.08em;line-height:.91;margin:.32em 0;overflow-wrap:anywhere;max-width:16ch}.lead{font-size:clamp(1.08rem,2.4vw,1.42rem);max-width:49ch;color:var(--muted)}.btn{display:inline-flex;justify-content:center;align-items:center;min-height:44px;background:var(--accent);color:#101321;padding:.65rem 1rem;border-radius:.65rem;font-weight:800;text-decoration:none}\n.signal{min-height:220px;aspect-ratio:4/3;display:grid;align-content:space-between;overflow:hidden;padding:1.1rem;border-radius:1.4rem;border:1px solid var(--line);background:repeating-linear-gradient(0deg,#172231 0px,#172231 2px,#111c2c 2px,#111c2c 7px)}.signal strong{font-family:ui-monospace,monospace;font-size:clamp(4rem,12vw,9rem);line-height:.85;color:var(--accent);letter-spacing:-.12em}.signal span{font-family:ui-monospace,monospace;color:var(--muted);font-size:.82rem;letter-spacing:.1em}\nsection{padding-bottom:4rem;scroll-margin-top:1rem}section h2{font-size:clamp(1.7rem,4vw,2.6rem);letter-spacing:-.04em}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.card{display:block;border:1px solid var(--line);background:var(--panel);border-radius:1rem;padding:clamp(1rem,3vw,2rem);overflow-wrap:anywhere}.card h3{margin:.35rem 0;font-size:1.34rem;line-height:1.25}.card p,.note,.footer{color:var(--muted)}a.card{text-decoration:none}a.card:hover{border-color:var(--accent)}.footer{border-top:1px solid var(--line);padding-block:1.5rem 2.4rem}.footer p{margin:0 0 .4rem}.violet .samples{max-width:620px}.violet .samples .grid,.pink .samples .grid{grid-template-columns:1fr}.pink .samples .card{border-left:4px solid var(--accent)}.amber .samples .card:first-child{grid-column:1/-1}.teal .samples .card{min-height:150px}.note{font-size:.94rem}\n@media(max-width:680px){.hero,.grid{grid-template-columns:1fr}.hero{padding-block:3rem}.amber .samples .card:first-child{grid-column:auto}.signal{min-height:150px;aspect-ratio:2/1}.bar{min-height:60px;font-size:.88rem}}\n@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}";
-const api={linkURL,contactValues,normalized,exportPage,modelFromPath,encodeDraft,decodeDraft};
+const YOSSI_STYLE=":root{color-scheme:dark;--bg:#090e18;--panel:#131c2c;--text:#f2f5fc;--muted:#b7c2d8;--accent:#92ffe6;--line:#354258;font-family:system-ui,-apple-system,sans-serif}\n*,*:before,*:after{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 86% 0%,#182c43 0,transparent 52%),var(--bg);color:var(--text);line-height:1.55}.violet{--accent:#dbb9ff}.amber{--accent:#ffd592}.pink{--accent:#ffb5d3}a{color:inherit;text-underline-offset:.25em}a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}.skip{position:absolute;left:1rem;top:1rem;transform:translateY(-200px);padding:.8rem;background:var(--text);color:var(--bg);z-index:5}.skip:focus{transform:none}\n.bar,.footer,main{max-width:1160px;margin:auto;padding-inline:clamp(1.1rem,5vw,4rem)}.bar{min-height:75px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:1rem}.brand{font-weight:900;letter-spacing:.14em;text-decoration:none}.brand span,.over,.tag{color:var(--accent);font-family:ui-monospace,monospace;font-size:.82rem}.hero{padding-block:clamp(3.2rem,8vw,7.2rem);display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:2.1rem;align-items:center}.hero.intro{grid-template-columns:1fr;padding-bottom:2.4rem}.over{letter-spacing:.13em;text-transform:uppercase}.hero h1{font-size:clamp(3rem,9vw,7rem);font-weight:900;letter-spacing:-.08em;line-height:.91;margin:.32em 0;overflow-wrap:anywhere;max-width:16ch}.lead{font-size:clamp(1.08rem,2.4vw,1.42rem);max-width:49ch;color:var(--muted)}.btn{display:inline-flex;justify-content:center;align-items:center;min-height:44px;background:var(--accent);color:#101321;padding:.65rem 1rem;border-radius:.65rem;font-weight:800;text-decoration:none}\n.signal{width:100%;max-width:100%;min-width:0;min-height:220px;aspect-ratio:4/3;display:grid;align-content:space-between;overflow:hidden;padding:1.1rem;border-radius:1.4rem;border:1px solid var(--line);background:repeating-linear-gradient(0deg,#172231 0px,#172231 2px,#111c2c 2px,#111c2c 7px)}.signal strong{font-family:ui-monospace,monospace;font-size:clamp(4rem,12vw,9rem);line-height:.85;color:var(--accent);letter-spacing:-.12em}.signal span{font-family:ui-monospace,monospace;color:var(--muted);font-size:.82rem;letter-spacing:.1em}\nsection{padding-bottom:4rem;scroll-margin-top:1rem}section h2{font-size:clamp(1.7rem,4vw,2.6rem);letter-spacing:-.04em}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.card{display:block;border:1px solid var(--line);background:var(--panel);border-radius:1rem;padding:clamp(1rem,3vw,2rem);overflow-wrap:anywhere}.card h3{margin:.35rem 0;font-size:1.34rem;line-height:1.25}.card p,.note,.footer{color:var(--muted)}a.card{text-decoration:none}a.card:hover{border-color:var(--accent)}.footer{border-top:1px solid var(--line);padding-block:1.5rem 2.4rem}.footer p{margin:0 0 .4rem}.violet .samples{max-width:620px}.violet .samples .grid,.pink .samples .grid{grid-template-columns:1fr}.pink .samples .card{border-left:4px solid var(--accent)}.amber .samples .card:first-child{grid-column:1/-1}.teal .samples .card{min-height:150px}.note{font-size:.94rem}\n@media(max-width:680px){.hero,.grid{grid-template-columns:1fr}.hero{padding-block:3rem}.amber .samples .card:first-child{grid-column:auto}.signal{min-height:150px;aspect-ratio:2/1}.bar{min-height:60px;font-size:.88rem}}\n@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}";
+const api={linkURL,contactValues,normalized,exportPage,modelFromPath,encodeDraft,decodeDraft,contactBriefs};
 if(typeof module!=="undefined"&&module.exports){module.exports=api;return;}
 if(global.document)if(global.document.readyState==="loading")global.document.addEventListener("DOMContentLoaded",()=>init(global.document),{once:true});else init(global.document);
 })(typeof window==="undefined"?globalThis:window);
