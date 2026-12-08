@@ -31,9 +31,7 @@ try{
    if(id==='f29'){card.append(node('p','Prototype interne. Aucune version n’est proposée à la vente.','signal'));return;}
    if(Number.isInteger(r.testPriceCents)&&r.testPriceCents>0)card.append(node('p','Repère de prix de la licence actuelle : '+money.format(r.testPriceCents/100)+'. Tarif non définitif ; aucun paiement sur cette page.','small price-note'));
    const q=new URLSearchParams({produit:id}).toString(), group=node('div','','actions action-space');
-   group.append(makeLink('Lire la fiche','/flux/index.html?'+q+'#catalog','button ghost'),
-     makeLink('Demander une installation','/flux/relation-client/?'+q+'&offre=accompagne#message','button'),
-     makeLink('Demander une adaptation','/flux/relation-client/?'+q+'&offre=sur-mesure#message','button ghost'));
+   group.append(makeLink('Lire la fiche','/flux/index.html?'+q+'#catalog','button ghost'));
    card.append(group);
  }
  form.addEventListener('change',update);update();
