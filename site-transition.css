@@ -13,3 +13,17 @@
 body.motion-off #transition-signal .transition-word,body.motion-off #transition-signal .transition-static,body.motion-off #transition-signal .transition-progress:after{animation:none!important}
 @media(prefers-reduced-motion:reduce){#transition-signal{display:none!important}}
 #transition-signal{z-index:2147483647} @media(max-width:690px){#transition-signal .transition-word{padding:0 10px}}
+/* Internal branch signatures; default cross-branch loading stays unchanged. */
+#transition-signal[data-mode="carickat"]{background:#242424}
+#transition-signal[data-mode="carickat"] .transition-word,#transition-signal[data-mode="carickat"] .transition-progress{display:none}
+#transition-signal[data-mode="carickat"] .transition-static{inset:-10%;opacity:.8;mix-blend-mode:normal;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:180px 180px}
+#transition-signal.is-active[data-mode="carickat"] .transition-static{animation:tv-snow .22s steps(3,end) infinite}
+@keyframes tv-snow{0%{transform:translate(0,0)}50%{transform:translate(23px,-17px)}100%{transform:translate(-19px,11px)}}
+#transition-signal[data-mode="flux"]{background:#071722}
+#transition-signal[data-mode="flux"] .transition-static{opacity:.55;background:linear-gradient(transparent 40%,#4ee6ca44 50%,transparent 60%),repeating-linear-gradient(0deg,transparent 0 23px,#4ee6ca18 24px 25px),repeating-linear-gradient(90deg,transparent 0 39px,#4ee6ca18 40px 41px);mix-blend-mode:normal}
+#transition-signal[data-mode="flux"] .transition-word{font:600 clamp(1rem,4vw,2.4rem)/1.4 ui-monospace,monospace;letter-spacing:.12em;text-shadow:none;color:#a5fff1}
+#transition-signal[data-mode="flux"] .transition-word:before{content:"> FLUX / SYSTEM";display:block;font-size:.55em;opacity:.65;margin-bottom:12px}
+#transition-signal.is-active[data-mode="flux"] .transition-word{animation:flux-enter .5s ease-out both}
+#transition-signal.is-active[data-mode="flux"] .transition-static{animation:flux-scan .6s linear both}
+@keyframes flux-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes flux-scan{from{background-position:0 -80vh,0 0,0 0}to{background-position:0 80vh,0 0,0 0}}
