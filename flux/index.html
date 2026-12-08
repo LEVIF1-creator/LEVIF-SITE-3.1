@@ -94,8 +94,8 @@ dialog::backdrop{background:rgba(7,18,28,.6)}
   </header>
   <section class="hero">
     <h1>Des systèmes qui travaillent pendant que vous créez.</h1>
-    <p>Des outils d'automatisation prêts à brancher, pour créateurs, TPE et indépendants. Chacun est autonome, se règle par un simple fichier de configuration et reste en aperçu tant que vous ne l'activez pas.</p>
-    <div class="counts" id="counts"></div><div style="display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1rem"><a class="btn ghost" href="/flux/offres/">Comparer Make et Python</a><a class="btn ghost" href="/flux/relation-client/">Parler à FLUX</a></div>
+    <p>Des produits numériques d'automatisation à télécharger et configurer en autonomie, pour créateurs, TPE et indépendants. Chacun est autonome, se règle par un simple fichier de configuration et reste en aperçu tant que vous ne l'activez pas.</p>
+    <div class="counts" id="counts"></div><div style="display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1rem"><a class="btn ghost" href="/flux/offres/">Comparer Make et Python</a><a class="btn ghost" href="/flux/relation-client/">Informations et avis</a></div>
   </section>
 </div>
 
@@ -123,7 +123,7 @@ dialog::backdrop{background:rgba(7,18,28,.6)}
     <div class="steps">
       <div><b>1. Vous choisissez</b><span>Lisez la fiche : ce que le système fait, ses limites, ce qu'il faut de votre côté.</span></div>
       <div><b>2. Vous payez</b><span>Paiement sécurisé par Stripe, depuis le bouton de la fiche.</span></div>
-      <div><b>3. Vous recevez</b><span>Le produit, son guide d'installation et votre licence par email.</span></div>
+      <div><b>3. Vous recevez</b><span>Après ouverture des ventes et validation du paiement, livraison numérique prévue par email : produit, guide et licence.</span></div>
       <div><b>4. Vous branchez</b><span>Un fichier de configuration à remplir. Tout reste en aperçu tant que vous n'activez rien.</span></div>
     </div>
   </section>
@@ -139,7 +139,7 @@ dialog::backdrop{background:rgba(7,18,28,.6)}
     <details><summary>Que veut dire « à venir » ?</summary><p>Le système est prévu, ou n'existe qu'en prototype interne. Il n'est pas en vente et n'a pas de prix.</p></details>
     <details><summary>Les systèmes remplacent-ils un logiciel de facturation, un avocat ou un comptable ?</summary><p>Non. Ils automatisent des tâches répétitives ; les aspects légaux, comptables et le texte de vos messages restent sous votre responsabilité.</p></details>
   </section>
-<section class="band" aria-labelledby="flux-contact-title"><h2 id="flux-contact-title">Une question ou un retour ?</h2><p>Échange avec FLUX avant de choisir ou après avoir essayé un système.</p><div style="display:flex;gap:.65rem;flex-wrap:wrap;margin-top:.85rem"><a class="btn" href="/flux/relation-client/#message">Contacter FLUX</a><a class="btn" href="/flux/relation-client/#avis">Avis et retours</a></div></section>
+<section class="band" aria-labelledby="flux-contact-title"><h2 id="flux-contact-title">Une question ou un retour ?</h2><p>Consulte les fiches et les guides. Pour une question commerciale, un défaut ou un problème de livraison, utilise l’espace de contact. Aucun service d’installation ou de développement sur mesure n’est vendu.</p><div style="display:flex;gap:.65rem;flex-wrap:wrap;margin-top:.85rem"><a class="btn" href="/flux/relation-client/#message">Contacter FLUX</a><a class="btn" href="/flux/relation-client/#avis">Avis et retours</a></div></section>
 </main>
 <footer><div class="wrap">FLUX. Chaque système est fourni avec une licence d'utilisation et doit être validé dans votre environnement avant un usage en production.</div></footer>
 
@@ -216,7 +216,7 @@ function openDetail(id){
     <dl><dt>Pour qui</dt><dd>${esc(p.pour_qui)}</dd>${p.prerequis?`<dt>Il faut</dt><dd>${esc(p.prerequis)}</dd>`:""}
     <dt>Version Python</dt><dd>${esc(av ? (pro?.demo ? "Démonstration locale vérifiée ; installation guidée" : p.statut_python) : "Prototype interne, pas en vente")}</dd><dt>Version Make</dt><dd>${esc(av ? (pro?.make ? "Blueprint fourni ; connexion et recette client nécessaires" : p.statut_make) : "Pas en vente")}</dd></dl>
     ${pro?.change ? `<h4>Amélioration de cette version</h4><p>${esc(pro.change)}</p>` : ""}
-    <div class="pro-links"><a href="${esc(productUrl(p))}">Lien direct de cette fiche</a> · <a href="/flux/offres/?produit=${encodeURIComponent(p.id)}#comparer">Versions et formules</a> · <a href="/flux/relation-client/?produit=${encodeURIComponent(p.id)}#message">Une question sur ce système ?</a></div>
+    <div class="pro-links"><a href="${esc(productUrl(p))}">Lien direct de cette fiche</a> · <a href="/flux/offres/?produit=${encodeURIComponent(p.id)}#comparer">Versions et licences</a> · <a href="/flux/relation-client/?produit=${encodeURIComponent(p.id)}#message">Une question sur ce système ?</a></div>
     ${p.limites.length ? `<div><h4>Limites à connaître</h4><ul>${(Array.isArray(p.limites)?p.limites:[p.limites]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">${priceHtml(p)}${buyBtn(p)}</div>`;
   const d = $("#dlg"); d.showModal(); $("#dlgclose").addEventListener("click", () => d.close());
