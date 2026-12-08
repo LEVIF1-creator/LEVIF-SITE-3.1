@@ -70,3 +70,14 @@ html[data-vt="carickat"]::view-transition-new(root){animation:crt-new 1.05s ease
 @keyframes fx-out{0%{opacity:0}35%{opacity:.8}60%,100%{opacity:0}}
 @keyframes fx-in{0%,20%{opacity:0}45%{opacity:.8}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+
+#transition-signal .cinema-layer{position:absolute;inset:0;width:100%;height:100%;display:none}
+#transition-signal[data-mode="flux"] .cinema-layer,#transition-signal[data-mode="carickat"] .cinema-layer{display:block}
+#transition-signal[data-mode="flux"] .flux-binary{display:none}
+#transition-signal[data-mode="carickat"] .transition-static{display:none}
+#transition-signal[data-mode="carickat"]::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 12vw 3vw #0009;background:repeating-linear-gradient(0deg,transparent 0 3px,#0002 4px 5px);pointer-events:none}
+#transition-signal[data-mode="flux"]::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#9effe333 49%,#e0fff766 50%,transparent 55%);animation:cinema-beam .9s ease-in-out both;pointer-events:none}
+@keyframes cinema-beam{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.levif-fx-audio{position:fixed;right:12px;bottom:12px;z-index:90;border:1px solid #89999b66;border-radius:20px;padding:7px 11px;background:#102027e8;color:#e5fff7;font:11px system-ui;cursor:pointer}
+#transition-signal.native-fx .cinema-layer{opacity:.9}
+::view-transition-group(levif-fx){z-index:100}
