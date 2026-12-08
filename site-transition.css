@@ -38,3 +38,15 @@ body.motion-off #transition-signal .transition-word,body.motion-off #transition-
 @keyframes flux-break{0%{opacity:.15;clip-path:inset(40% 0 40%)}12%{opacity:.95;clip-path:inset(0);transform:translateX(5px)}23%{transform:translateX(-4px)}35%,100%{transform:none;opacity:1;clip-path:inset(0)}}
 @media(max-width:600px){#transition-signal[data-mode="flux"] .flux-binary{grid-template-columns:repeat(16,minmax(0,1fr))}#transition-signal .flux-binary span:nth-child(n+17){display:none}}
 body.motion-off #transition-signal .flux-binary span,body.motion-off #transition-signal[data-mode="flux"]{animation:none!important}
+
+/* Two-sided page transformation, with the destination revealed through the same signal. */
+html.branch-leaving body>*:not(#transition-signal){animation:branch-content-out .38s ease-in both}
+html.branch-arriving body>*:not(#transition-signal){animation:branch-content-in .42s ease-out both}
+#transition-signal.is-active[data-mode="carickat"]:not(.is-arriving){animation:branch-cover .38s ease-in both}
+#transition-signal.is-active.is-arriving[data-mode="carickat"],#transition-signal.is-active.is-arriving[data-mode="flux"]{animation:branch-reveal .42s ease-out both}
+#transition-signal.is-arriving[data-mode="flux"] .flux-binary span{animation:flux-cascade .42s ease-out reverse both;animation-delay:0ms}
+@keyframes branch-content-out{0%{filter:none;opacity:1}55%{filter:blur(2px) contrast(1.3);opacity:.65}100%{filter:blur(5px);opacity:0}}
+@keyframes branch-content-in{0%{filter:blur(5px);opacity:0}55%{filter:blur(1px);opacity:.75}100%{filter:none;opacity:1}}
+@keyframes branch-cover{from{opacity:0}to{opacity:1}}
+@keyframes branch-reveal{0%{opacity:1;clip-path:inset(0)}65%{opacity:.45}100%{opacity:0;clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){html.branch-leaving body>*,html.branch-arriving body>*{animation:none!important}}
