@@ -7,8 +7,7 @@ submit.disabled=false;
 const query=new URLSearchParams(location.search);
 const sku=query.get('produit');
 if(sku&&/^[a-z0-9-]{1,64}$/i.test(sku))p.value=sku;
-const offer=query.get('offre');
-if(offer==='accompagne'||offer==='sur-mesure')form.elements.motif.value='Demande de devis';
+
 const emailUrl=(subject,body)=>'mailto:atelier@levif-art.fr?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
 function googleSafe(raw,kind){
  try{
@@ -56,7 +55,7 @@ form.addEventListener('submit',async e=>{
  const motif=form.elements.motif.value, raw=form.elements.comment.value.trim(), prod=p.value.trim();
  if(raw.length<20){s.textContent='Ajoute quelques précisions : 20 caractères minimum.';return;}
  if(!preview){
-   const lines=[motif,prod?'Produit : '+prod:'',offer?'Formule : '+offer:'','',raw].filter((v,i)=>v||i===3);
+   const lines=[motif,prod?'Produit : '+prod:'','',raw].filter((v,i)=>v||i===3);
    s.textContent='Vérifie ton brouillon dans ta messagerie, joins une image si besoin, puis envoie-le. Rien n’a été envoyé par le site.';
    location.href=emailUrl('[FLUX] '+motif+(prod?' · '+prod:''),lines.join('\n'));return;
  }
