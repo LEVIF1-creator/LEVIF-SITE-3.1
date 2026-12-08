@@ -81,6 +81,8 @@ dialog::backdrop{background:rgba(7,18,28,.6)}
 @media(max-width:960px){#catalog .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){#catalog .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#catalog .card{padding:10px}#catalog .sec>p{font-size:.88rem;margin-bottom:10px}}
 @media(prefers-reduced-motion:reduce){#catalog .card{transition:none}#catalog .card:hover{transform:none}}
+
+#catalog .flux-benefit{font-size:.78rem;line-height:1.35;color:var(--teal-d);font-weight:700;overflow-wrap:anywhere} .flux-tech{font-size:.7rem;line-height:1.4;color:var(--muted);overflow-wrap:anywhere;letter-spacing:.015em} .flux-promise{border-inline-start:3px solid var(--teal);padding:8px 12px;display:grid;gap:4px;background:color-mix(in srgb,var(--teal) 8%,transparent)} .flux-promise strong{color:var(--teal-d)}
 </style>
 <script>(()=>{const q=new URLSearchParams(location.search), sku=(q.get("produit")||"").toLowerCase(), paths={"v01":"accroches","v02":"plan-de-serie","v03":"score-avant-publication","v04":"analyse-des-contenus"};if(Object.hasOwn(paths,sku)){location.replace("/yossi/outils/"+paths[sku]+"/");}else if(q.get("univers")==="yossi"){location.replace("/yossi/outils/");}})();</script>
 </head>
@@ -173,9 +175,12 @@ function buyBtn(p){
 function productUrl(p){return "/flux/index.html?"+new URLSearchParams({produit:p.id}).toString()+"#catalog";}
 const PRO=window.LEVIF_RECETTE||{};
 const norm=s=>String(s??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const FLUX_COPY = {"ping":["Workflow · Webhook · Routing","Libérez du temps pour vos clients."],"stash":["File automation · Deduplication","Retrouvez vos fichiers sans tri manuel."],"nudge":["Billing workflow · Scheduling","Relancez sans perdre le fil."],"tally":["Stripe webhook · Fulfillment","Fluidifiez la livraison après paiement."],"radar":["Data pipeline · Reporting","Transformez vos chiffres en décisions éclairées."],"flux":["Monitoring · Alerting","Repérez les incidents plus rapidement."],"memoire":["Knowledge base · Search","Retrouvez vos procédures en quelques instants."],"atelier":["Content workflow · Batch processing","Préparez vos publications en série."],"relais":["Scheduling · API · Retry","Réduisez les manipulations de publication."],"f03":["Asset management · Deduplication","Évitez les republications involontaires."],"f11":["Lead scoring · Routing","Priorisez vos demandes commerciales."],"f13":["Order workflow · Idempotency","Suivez chaque commande sans double saisie."],"f04":["Content pipeline · Approval","Adaptez vos textes sans repartir de zéro."],"f09":["Launch workflow · Scheduling","Structurez vos lancements sans dispersion."],"f12":["Sales pipeline · Follow-up","Gardez vos opportunités commerciales en vue."],"f16":["Ticket routing · SLA","Organisez vos demandes et leurs échéances."],"f21":["Task orchestration · Critical path","Planifiez selon vos capacités réelles."],"f23":["RSS pipeline · Digest","Concentrez votre veille sur l'essentiel."],"f17":["Review workflow · Consent","Sollicitez des avis authentiques et neutres."],"f18":["Inventory monitoring · Alerts","Anticipez vos besoins de réapprovisionnement."],"f25":["Registration workflow · Waitlist","Simplifiez la gestion de vos inscriptions."],"f28":["Approval workflow · Audit trail","Gardez une trace claire des décisions."],"f01":["Content scheduling · Approval","Centralisez votre planning multiréseaux."],"f06":["Content repurposing · Extraction","Valorisez davantage vos contenus existants."],"f07":["Analytics pipeline · Dashboard","Identifiez vos contenus les plus performants."],"f10":["CRM pipeline · Deliverables","Pilotez vos partenariats au même endroit."],"f15":["Reminder workflow · Scheduling","Réduisez les oublis de rendez-vous."],"f19":["KPI reporting · Data aggregation","Visualisez vos indicateurs chaque semaine."],"f20":["Onboarding workflow · Access control","Standardisez l'accueil de vos clients."],"f02":["Clip scoring · Cut list","Accélérez la sélection de vos extraits."],"f05":["Trend monitoring · Scoring","Priorisez les sujets issus de votre veille."],"f08":["Comment triage · Approval","Concentrez-vous sur les échanges importants."],"f14":["Billing pipeline · Reconciliation","Facilitez le suivi de vos factures et paiements."],"f22":["Local indexing · Search","Retrouvez vos documents sans les déplacer."],"f24":["Spaced repetition · Scheduling","Organisez vos révisions au bon rythme."],"f26":["Document workflow · Validation","Repérez les pièces manquantes plus facilement."],"f27":["Incremental backup · Integrity check","Contrôlez l'intégrité de vos sauvegardes."],"f30":["Observability · Monitoring","Supervisez vos automatisations au même endroit."],"f29":["Referral workflow · Prototype","Concept en étude, non commercialisé."]};
 function card(p){
   return `<button type="button" class="card more-card" data-id="${esc(p.id)}" style="--c:${esc(p.couleur)}" aria-label="Découvrir ${esc(p.nom)}">
     <div class="who"><div class="face" aria-hidden="true">${p.emoji}</div><div><h3>${esc(p.nom)}</h3><div class="tag">${esc(p.accroche)}</div></div></div>
+    <span class="flux-benefit">${esc(FLUX_COPY[p.id][1])}</span>
+    <span class="flux-tech">${esc(FLUX_COPY[p.id][0])}</span>
     <div class="badges">${p.etat==="disponible" ? '<span class="badge">Python</span>' : '<span class="badge soon">À venir</span>'}</div>
     <div class="foot"><span class="price">${esc(p.etat==="disponible" ? (p.prix || "Tarif à venir") : "À venir")}</span><span class="arrow" aria-hidden="true">↗</span></div>
   </button>`;
@@ -183,7 +188,7 @@ function card(p){
 function matches(p){
   if(cat !== FLUX_CAT && p.categorie !== cat) return false;
   if(state !== "tous" && p.etat !== state) return false;
-  if(query){ const t = norm([p.id,p.nom,p.accroche,p.resume,p.pour_qui,...p.points].join(" ")); if(!query.split(/\s+/).every(w => t.includes(w))) return false; }
+  if(query){ const t = norm([p.id,p.nom,p.accroche,p.resume,p.pour_qui,...FLUX_COPY[p.id],...p.points].join(" ")); if(!query.split(/\s+/).every(w => t.includes(w))) return false; }
   return true;
 }
 function render(){
@@ -205,6 +210,7 @@ function openDetail(id){
   const av = p.etat === "disponible"; const pro = PRO[p.id];
   $("#dlgbody").innerHTML = `<button class="x" id="dlgclose">Fermer</button>
     <div class="who" style="display:flex;gap:12px;align-items:center"><div class="face" style="--c:${esc(p.couleur)}" aria-hidden="true">${p.emoji}</div><div><h2 id="dlg-title">${esc(p.nom)}</h2><div class="tag" style="color:var(--muted)">${esc(p.accroche)}</div></div></div>
+    <div class="flux-promise"><span class="flux-tech">${esc(FLUX_COPY[p.id][0])}</span><strong>${esc(FLUX_COPY[p.id][1])}</strong></div>
     <p>${esc(p.resume)}</p>
     ${p.points.length ? `<div><h4>Ce que fait ce système</h4><ul>${p.points.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
     <dl><dt>Pour qui</dt><dd>${esc(p.pour_qui)}</dd>${p.prerequis?`<dt>Il faut</dt><dd>${esc(p.prerequis)}</dd>`:""}
