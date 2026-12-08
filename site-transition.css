@@ -81,3 +81,14 @@ html[data-vt="carickat"]::view-transition-new(root){animation:crt-new 1.05s ease
 .levif-fx-audio{position:fixed;right:12px;bottom:12px;z-index:90;border:1px solid #89999b66;border-radius:20px;padding:7px 11px;background:#102027e8;color:#e5fff7;font:11px system-ui;cursor:pointer}
 #transition-signal.native-fx .cinema-layer{opacity:.9}
 ::view-transition-group(levif-fx){z-index:100}
+
+/* Fragment choreography: keep the actual page pieces above the atmospheric layer. */
+@view-transition{navigation:none}
+html.branch-leaving body>*:not(#transition-signal):not(.levif-fragments),html.branch-arriving body>*:not(#transition-signal):not(.levif-fragments){animation:none}
+#transition-signal.is-active[data-mode="flux"],#transition-signal.is-active[data-mode="carickat"]{z-index:2147483640;background:transparent;animation:fragment-atmosphere .69s ease-in both;transform:none;clip-path:none}
+#transition-signal.is-active.is-arriving[data-mode="flux"],#transition-signal.is-active.is-arriving[data-mode="carickat"]{animation:fragment-atmosphere .74s ease-out reverse both}
+@keyframes fragment-atmosphere{0%{opacity:0}40%{opacity:.22}75%{opacity:.75}100%{opacity:1}}
+.levif-fragments{isolation:isolate;overflow:visible!important}
+.levif-fragments *{pointer-events:none!important}
+.levif-fragments>div{will-change:transform,opacity;transform-origin:center}
+@media(prefers-reduced-motion:reduce){.levif-fragments{display:none!important}}
