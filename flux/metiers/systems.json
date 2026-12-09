@@ -1,4 +1,86 @@
 {
+  "A1424": [
+    {
+      "benefit": "Compare références et décompte de fournitures.",
+      "title": "Comptage bureautique"
+    },
+    {
+      "benefit": "Calcule appoint simulé de fournitures au seuil saisi et multiple.",
+      "title": "Simulation appoint bureau"
+    },
+    {
+      "benefit": "Rapproche dates de prêt et retour d’articles de bureau.",
+      "title": "Prets accessoires bureau"
+    },
+    {
+      "benefit": "Compare bons et reçus fictifs, par référence, catégorie et unité.",
+      "title": "Rapprocher bons bureau"
+    },
+    {
+      "benefit": "Liste traces et dates de revue fournisseurs de bureau.",
+      "title": "Revue fournisseurs bureau"
+    },
+    {
+      "benefit": "Compare quantité, catégorie et devise de devis de bureau.",
+      "title": "Comparatif devis bureau"
+    },
+    {
+      "benefit": "Rapproche montants fictifs entre attendus et factures par catégorie, référence et devise.",
+      "title": "Ecarts factures bureau"
+    },
+    {
+      "benefit": "Calcule l’arithmétique quantité × prix × remise fictive.",
+      "title": "Simulation facturation bureau"
+    },
+    {
+      "benefit": "Compare références attendues et traces archivées.",
+      "title": "Traces archives"
+    },
+    {
+      "benefit": "Liste échéances internes proches et non clôturées.",
+      "title": "Agenda revues internes"
+    },
+    {
+      "benefit": "Remonte abonnements de bureau à revue interne échue.",
+      "title": "Revue abonnements bureau"
+    },
+    {
+      "benefit": "Compare montants fictifs engagés et enveloppe par catégorie de bureau.",
+      "title": "Enveloppes bureautiques"
+    },
+    {
+      "benefit": "Compare références, versions et trace de diffusion interne.",
+      "title": "Ecarts versions documentaires"
+    },
+    {
+      "benefit": "Signale références partageant une empreinte déjà fournie.",
+      "title": "Doublons empreintes"
+    },
+    {
+      "benefit": "Repère actions de bureau ouvertes sans trace ou relais.",
+      "title": "Releve bureau"
+    },
+    {
+      "benefit": "Calcule la durée déclarée de dossiers administratifs.",
+      "title": "Delais demandes bureau"
+    },
+    {
+      "benefit": "Compare durées administratives déclarées et minutes de bureau disponibles.",
+      "title": "Charge bureau periodes"
+    },
+    {
+      "benefit": "Vérifie concordance et ordre des dates de registre interne.",
+      "title": "Accuses courriers internes"
+    },
+    {
+      "benefit": "Contrôle les traces de relecture et de classement des dossiers de bureau.",
+      "title": "Cloture documentaire bureau"
+    },
+    {
+      "benefit": "Apprend tri administratif facturation/archives/fournitures à partir d’exemples étiquetés.",
+      "title": "Tri tickets ml"
+    }
+  ],
   "D1213": [
     {
       "benefit": "Comparer quantité à un minimum interne déclaré.",
@@ -79,6 +161,88 @@
     {
       "benefit": "Relever une promotion encore active au-delà de sa date de fin fournie.",
       "title": "Promotions de gamme encore ouvertes après la date"
+    }
+  ],
+  "D1220": [
+    {
+      "title": "Capacité fauteuil et créneaux réservés",
+      "benefit": "Comparer les minutes cumulées de fauteuil réservées et les minutes de capacité déclarées."
+    },
+    {
+      "title": "Minutes de coordination prévues en deçà du besoin",
+      "benefit": "Comparer besoin déclaré de couverture et temps agrégé prévu."
+    },
+    {
+      "title": "Rendez-vous imminent à confirmer dans le registre",
+      "benefit": "Relever un rendez-vous déjà déclaré proche et dont la confirmation manque."
+    },
+    {
+      "title": "Rendez-vous exportés et journal rapproché divergents",
+      "benefit": "Comparer nombres de rendez-vous sur même plage entre deux registres agrégés."
+    },
+    {
+      "title": "Temps cumulé d’interruption déclaré différent de l’export",
+      "benefit": "Comparer durée d’interruption agrégée saisie et relevée sur la même période."
+    },
+    {
+      "title": "Absences au rendez-vous au-dessus du seuil déclaré",
+      "benefit": "Comparer taux d’absence agrégé à la cible en points de base."
+    },
+    {
+      "title": "Annulation à revoir après échéance de traitement",
+      "benefit": "Lister dossiers annulés dont le traitement interne est encore sans trace après échéance."
+    },
+    {
+      "title": "Créneau marqué comme à proposer sans brouillon",
+      "benefit": "Identifier les créneaux déjà marqués à traiter sans brouillon local référencé."
+    },
+    {
+      "title": "Stock de consommables de bureau sous seuil",
+      "benefit": "Comparer stock non technique à son minimum déclaré."
+    },
+    {
+      "title": "Écart de réception des fournitures de bureau",
+      "benefit": "Comparer unités déclarées reçues et attendues."
+    },
+    {
+      "title": "Budget de fournitures générales au-delà du plafond",
+      "benefit": "Additionner coûts constatés et engagements restants distincts."
+    },
+    {
+      "title": "Devis fictif prêt sans référence de relecture",
+      "benefit": "Vérifier que le brouillon finalisé comporte une relecture déclarée."
+    },
+    {
+      "title": "Deux versions de montant de devis fictif discordantes",
+      "benefit": "Comparer montants saisis dans deux versions déclarées comparables."
+    },
+    {
+      "title": "Dossier de facture fictive sans preuve de classement",
+      "benefit": "Repérer une facture fictive active sans classement après échéance interne."
+    },
+    {
+      "title": "Écart de rapprochement d’un règlement simulé",
+      "benefit": "Comparer montant fictif attendu et règlement fictif rapproché."
+    },
+    {
+      "title": "Ticket moyen simulé sous l’objectif local",
+      "benefit": "Comparer recettes déclarées à l’objectif multiplié par le nombre de tickets."
+    },
+    {
+      "title": "Utilisation déclarée des créneaux sous l’objectif",
+      "benefit": "Comparer créneaux occupés à une proportion cible paramétrée."
+    },
+    {
+      "title": "Brouillon de rappel non revu",
+      "benefit": "Repérer un rappel déjà préparé dont la relecture humaine manque."
+    },
+    {
+      "title": "Comptage des prestations administratives par plage discordant",
+      "benefit": "Comparer volumes par catégorie administrative sur périmètre rapproché."
+    },
+    {
+      "title": "Action interne de passation restée sans trace",
+      "benefit": "Lister les actions internes échues sans référence de reprise."
     }
   ],
   "D1225": [
@@ -1885,6 +2049,88 @@
       "title": "Demande d’avis proposée après départ"
     }
   ],
+  "G1404": [
+    {
+      "title": "Effectifs de repas déclarés non rapprochés",
+      "benefit": "Comparer effectifs agrégés attendus et déclarés."
+    },
+    {
+      "title": "Fenêtre de service sans référence de planning",
+      "benefit": "Vérifier trace d’un planning sur les plages prévues dans les deux jours."
+    },
+    {
+      "title": "Besoin administratif de couverture en déficit",
+      "benefit": "Comparer temps agrégé prévu et besoin de service déclaré."
+    },
+    {
+      "title": "Version du programme de service discordante",
+      "benefit": "Comparer codes de programme local et de référence."
+    },
+    {
+      "title": "Commandes déclarées sans accusé tracé",
+      "benefit": "Repérer une commande déclarée transmise sans accusé après date interne."
+    },
+    {
+      "title": "Quantités réceptionnées et bordereau à rapprocher",
+      "benefit": "Comparer quantité portée sur le bordereau et quantité agrégée constatée."
+    },
+    {
+      "title": "Dépense constatée par service au-dessus du cadre",
+      "benefit": "Comparer constaté plus reste engagé au budget déclaré du service."
+    },
+    {
+      "title": "Coût déclaré par repas hors objectif",
+      "benefit": "Comparer montant global au nombre de repas multiplié par l’objectif interne."
+    },
+    {
+      "title": "Quantité déclarée différente du justificatif de facturation",
+      "benefit": "Comparer le volume porté sur une note et le justificatif déjà rapproché."
+    },
+    {
+      "title": "Absence de compte rendu de fin de service",
+      "benefit": "Repérer une plage déclarée close sans compte rendu interne référencé."
+    },
+    {
+      "title": "Commande administrative sans référence d’accord",
+      "benefit": "Repérer un dossier prêt sans l’accord prérequis indiqué par l’équipe."
+    },
+    {
+      "title": "Prestation déclarée sans bon associé",
+      "benefit": "Signaler une prestation déclarée finie dont le bon reste sans référence."
+    },
+    {
+      "title": "Convention de service à revoir prochainement",
+      "benefit": "Lister les revues internes sous trente jours sans décision référencée."
+    },
+    {
+      "title": "Point d’étape avec anomalie documentaire échue",
+      "benefit": "Repérer actions administratives ouvertes et en retard sans référence d’achèvement."
+    },
+    {
+      "title": "Décomptes de lots de dossiers divergents",
+      "benefit": "Comparer total attendu de pièces administratives et total indexé."
+    },
+    {
+      "title": "Retour d’équipement de réunion non tracé",
+      "benefit": "Comparer date interne de retour et état du registre pour un matériel non alimentaire."
+    },
+    {
+      "title": "Revue de service sans données agrégées suffisantes",
+      "benefit": "Comparer nombre de remontées et échantillon interne minimal."
+    },
+    {
+      "title": "Modification d’horaire annoncée sans trace de passation",
+      "benefit": "Repérer un changement approuvé de créneau sans référence de transmission."
+    },
+    {
+      "title": "Frais d’un service mutualisé non ventilés",
+      "benefit": "Comparer total à ventiler et somme ventilée sur le même agrégat."
+    },
+    {
+      "title": "Dossier d’information usagers arrivé à sa date de revue",
+      "benefit": "Repérer documents d’information administrative au-delà de leur date interne de revue sans nouvelle version tracée."
+    }
+  ],
   "G1410": [
     {
       "benefit": "Pointer un site attendu dont la remontée n’est pas trouvée.",
@@ -2211,6 +2457,88 @@
     {
       "benefit": "Comparer la proportion déclarée de délais hors cible au seuil choisi.",
       "title": "Part des prises en charge au-delà de la cible"
+    }
+  ],
+  "H1403": [
+    {
+      "benefit": "Vérifier référence, famille d’atelier et jalon déclarés.",
+      "title": "Ordre de fabrication sans en-tête complet"
+    },
+    {
+      "benefit": "Comparer indices déclarés pour la même famille et le même ordre.",
+      "title": "Indice de nomenclature divergent"
+    },
+    {
+      "benefit": "Ordre aval déclaré au calendrier et opération amont non signalée terminée.",
+      "title": "Dépendance amont non clôturée"
+    },
+    {
+      "benefit": "Additionner minutes déjà engagées, préparation déclarée et réserve, puis comparer à l’enveloppe.",
+      "title": "Charge déclarée au-dessus de la capacité"
+    },
+    {
+      "benefit": "Comparer le nombre d’ordres en cours au seuil administratif du même périmètre.",
+      "title": "Encours déclaré au-dessus de la limite"
+    },
+    {
+      "benefit": "Ordre ouvert, âge au-dessus de la cible et pas de prochaine revue tracée.",
+      "title": "Ordre ancien sans prochaine revue"
+    },
+    {
+      "benefit": "Nombre de lignes attendues et référencées ainsi qu’un indice déclaré.",
+      "title": "Bon de préparation incomplet"
+    },
+    {
+      "benefit": "Comparer statut de réception déclaré, trace de remise et même référence.",
+      "title": "Bon de transfert non rapproché"
+    },
+    {
+      "benefit": "Date cible proche ou dépassée et pas de preuve de préparation déclarée.",
+      "title": "Jalon d’expédition à examiner"
+    },
+    {
+      "benefit": "Quantité enregistrée et objectif portent sur la même période et unité.",
+      "title": "Cumul déclaré inférieur au plan de période"
+    },
+    {
+      "benefit": "Comparer total initial et cumuls déclarés affectés ou résiduels.",
+      "title": "Dossiers enfants non conciliés"
+    },
+    {
+      "benefit": "Comparer part de rebut déjà déclaré dans la quantité déclarée au seuil de revue.",
+      "title": "Part de rebut déclarée à examiner"
+    },
+    {
+      "benefit": "Pièce de revue déclarée attendue et preuve ou référence non tracée.",
+      "title": "Preuve de revue qualité absente"
+    },
+    {
+      "benefit": "Écart encore ouvert sans responsable ou prochaine revue.",
+      "title": "Écart déclaré sans responsable de suivi"
+    },
+    {
+      "benefit": "Total d’heures de reprise et trace du dossier comparés au relevé interne.",
+      "title": "Charge déclarée de reprise à rapprocher"
+    },
+    {
+      "benefit": "Comparer jalons dépassés et total observé au seuil de bilan saisi.",
+      "title": "Part de jalons documentaires hors délai"
+    },
+    {
+      "benefit": "Document de synthèse, prochaine revue et responsable déclarés.",
+      "title": "Passation interéquipe non tracée"
+    },
+    {
+      "benefit": "Comparer version désignée et version au registre sur un même périmètre.",
+      "title": "Écart entre plan transmis et plan de référence"
+    },
+    {
+      "benefit": "Comparer besoins documentés à quantité disponible déclarée plus arrivages confirmés de simulation.",
+      "title": "Couverture de fournitures déclarée sous cible"
+    },
+    {
+      "benefit": "Relevés d’ordres, synthèse et preuve de revue figurent sur l’inventaire.",
+      "title": "Pack d’archive d’ordre incomplet"
     }
   ],
   "I1206": [
@@ -2787,170 +3115,6 @@
       "title": "Actions de rétrospective non suivies"
     }
   ],
-  "N1209": [
-    {
-      "benefit": "À réception : comparer l’avis d’expédition et les scans distincts par ligne, référence, unité et lot ; lister écarts et inconnus.",
-      "title": "Rapprocher asn"
-    },
-    {
-      "benefit": "Avant la journée : ordonner les fenêtres par quai et identifier un rendez-vous témoin par chevauchement.",
-      "title": "Conflits quais"
-    },
-    {
-      "benefit": "Après comptage : comparer export théorique et scan à position, référence et unité égales ; sortir manquants et écarts.",
-      "title": "Ecarts inventaire"
-    },
-    {
-      "benefit": "Au lancement de la ronde : fréquence par classe A/B/C, date du dernier comptage, capacité déclarée.",
-      "title": "Comptages tournants"
-    },
-    {
-      "benefit": "Lors de la revue stock : consommation, délai, tampon, disponible, arrivages à temps, multiple.",
-      "title": "Seuils reappro"
-    },
-    {
-      "benefit": "Quand un site exprime un besoin : répartir sur sites éligibles, selon surplus et date de besoin.",
-      "title": "Proposer transferts"
-    },
-    {
-      "benefit": "À la préparation d'un lot : épuiser d'abord la date limite la plus proche après la date d’utilisation, pour lots déclarés libérés et unités identiques.",
-      "title": "Lots fefo"
-    },
-    {
-      "benefit": "À l'ouverture d’une recherche de lot : filtrer mouvements connus par lot et relever trous documentaires du lot de données.",
-      "title": "Retracer lot"
-    },
-    {
-      "benefit": "Avant une série de préparations : groupement des ordres par secteur et date, selon plafond de lignes/vagues.",
-      "title": "Vagues picking"
-    },
-    {
-      "benefit": "À la mise en colis : présélectionner au plus petit volume un contenant selon dimensions, catégorie, masse.",
-      "title": "Preselection cartons"
-    },
-    {
-      "benefit": "Avant contrôle des stocks disponibles : recalculer la réservation se rapportant exactement à la position et au SKU.",
-      "title": "Audit reservations"
-    },
-    {
-      "benefit": "À la revue périodique : produire les positions positives sans mouvement récent ou sans date fiable.",
-      "title": "Stocks dormants"
-    },
-    {
-      "benefit": "Avant départ : contrôler cases de quantité, destination, documents, identification, réservation et statut qualité.",
-      "title": "Revue expeditions"
-    },
-    {
-      "benefit": "Après import transport : vérifier l’ordre chronologique et repérer régressions/étapes incompatibles sur la même minute.",
-      "title": "Chronologie transport"
-    },
-    {
-      "benefit": "À la revue des expéditions échues : dénominateur et numérateurs à temps / complet / les deux, par transporteur.",
-      "title": "Bilan otif"
-    },
-    {
-      "benefit": "À lecture d’offres : filtrer délai, masse et service déclarés, puis comparer coût estimé par devise.",
-      "title": "Comparer fret"
-    },
-    {
-      "benefit": "À réception de retours : contrôler référence/unité et total retourné par ligne mono-article, puis orienter pour inspection.",
-      "title": "Tri retours"
-    },
-    {
-      "benefit": "À la revue des échanges palettes/supports : partir d’un solde par partenaire et appliquer les mouvements postérieurs.",
-      "title": "Soldes supports"
-    },
-    {
-      "benefit": "Revue de la fenêtre d’observation : compte des expéditions, des contrôles, puis de la fréquence d’avaries parmi les dossiers contrôlés.",
-      "title": "Bilan avaries"
-    },
-    {
-      "benefit": "Avant répartition : comparer la somme des minutes standard déclarées à la capacité diminuée de sa réserve.",
-      "title": "Charge par zone"
-    }
-  ],
-  "N1308": [
-    {
-      "benefit": "Signaler les commandes ouvertes, non expédiées, annoncées avant la date de revue.",
-      "title": "Départs promis en retard"
-    },
-    {
-      "benefit": "Comparer les unités affectées et préparées pour les vagues engagées.",
-      "title": "Vague de préparation incomplète"
-    },
-    {
-      "benefit": "Comparer, pour un colis préparé, les deux codes lus lors du contrôle.",
-      "title": "Étiquettes colis à réconcilier"
-    },
-    {
-      "benefit": "Pour un départ actif, vérifier le bon de livraison et les justificatifs signalés requis localement.",
-      "title": "Dossier de départ incomplet"
-    },
-    {
-      "benefit": "Identifier les enlèvements actifs prévus aujourd’hui ou demain et non confirmés.",
-      "title": "Créneau d’enlèvement sans confirmation"
-    },
-    {
-      "benefit": "Comparer minute d’arrivée et fenêtre du même jour site.",
-      "title": "Arrivées transporteur hors créneau"
-    },
-    {
-      "benefit": "Comparer le besoin cumulé d’heures au quai à la capacité renseignée après indisponibilités.",
-      "title": "Charge planifiée du quai à revoir"
-    },
-    {
-      "benefit": "Comparer le nombre de colis manifestés et scannés pour un rapprochement déclaré terminé.",
-      "title": "Scans chargement et manifeste divergents"
-    },
-    {
-      "benefit": "Comparer le poids mesuré et le poids déclaré en grammes avec tolérance interne.",
-      "title": "Poids mesuré et poids déclaré"
-    },
-    {
-      "benefit": "Pour un lot ayant besoin de suivi, contrôler code de lot et preuve de sortie référencés.",
-      "title": "Lots dont la traçabilité d’expédition manque"
-    },
-    {
-      "benefit": "Identifier un colis encore en transit dont le dernier événement est antérieur à la durée admise.",
-      "title": "Transit sans mise à jour de suivi"
-    },
-    {
-      "benefit": "Relever la livraison déclarée sans preuve et atteignant son délai interne.",
-      "title": "Livraison sans preuve archivée"
-    },
-    {
-      "benefit": "Détecter les reliquats ouverts sans nouvelle date validée quand la date initiale est atteinte.",
-      "title": "Reliquat à recaler"
-    },
-    {
-      "benefit": "Comparer le retour promis et sa date prévue avec le statut de réception.",
-      "title": "Retours annoncés non reçus"
-    },
-    {
-      "benefit": "Pointer les litiges ouverts, avec date de traitement imminente ou dossier incomplet après échéance.",
-      "title": "Litiges transport à instruire"
-    },
-    {
-      "benefit": "Comparer les montants rapprochés sur une base cohérente.",
-      "title": "Facture transport hors tolérance devis"
-    },
-    {
-      "benefit": "Comparer deux totaux de sortie agrégés sur la même fenêtre verrouillée.",
-      "title": "Écart encours ERP et WMS"
-    },
-    {
-      "benefit": "Comparer cartons ou films disponibles aux besoins et à la réserve de sécurité interne.",
-      "title": "Consommables d’expédition insuffisants"
-    },
-    {
-      "benefit": "Reprendre les drapeaux anonymisés d’adressage et les commandes toujours à préparer.",
-      "title": "Exceptions d’adressage signalées par l’ERP"
-    },
-    {
-      "benefit": "Comparer l’heure cible de réception d’une navette et son statut dans l’export.",
-      "title": "Transfert agence non réceptionné"
-    }
-  ],
   "M1867": [
     {
       "benefit": "Compter entrées attendues et entrées dont la fiche est documentée.",
@@ -3031,6 +3195,88 @@
     {
       "benefit": "Comparer agrégats en centimes sur la même base et période.",
       "title": "Écart budgétaire de période à revoir"
+    }
+  ],
+  "N1209": [
+    {
+      "benefit": "À réception : comparer l’avis d’expédition et les scans distincts par ligne, référence, unité et lot ; lister écarts et inconnus.",
+      "title": "Rapprocher asn"
+    },
+    {
+      "benefit": "Avant la journée : ordonner les fenêtres par quai et identifier un rendez-vous témoin par chevauchement.",
+      "title": "Conflits quais"
+    },
+    {
+      "benefit": "Après comptage : comparer export théorique et scan à position, référence et unité égales ; sortir manquants et écarts.",
+      "title": "Ecarts inventaire"
+    },
+    {
+      "benefit": "Au lancement de la ronde : fréquence par classe A/B/C, date du dernier comptage, capacité déclarée.",
+      "title": "Comptages tournants"
+    },
+    {
+      "benefit": "Lors de la revue stock : consommation, délai, tampon, disponible, arrivages à temps, multiple.",
+      "title": "Seuils reappro"
+    },
+    {
+      "benefit": "Quand un site exprime un besoin : répartir sur sites éligibles, selon surplus et date de besoin.",
+      "title": "Proposer transferts"
+    },
+    {
+      "benefit": "À la préparation d'un lot : épuiser d'abord la date limite la plus proche après la date d’utilisation, pour lots déclarés libérés et unités identiques.",
+      "title": "Lots fefo"
+    },
+    {
+      "benefit": "À l'ouverture d’une recherche de lot : filtrer mouvements connus par lot et relever trous documentaires du lot de données.",
+      "title": "Retracer lot"
+    },
+    {
+      "benefit": "Avant une série de préparations : groupement des ordres par secteur et date, selon plafond de lignes/vagues.",
+      "title": "Vagues picking"
+    },
+    {
+      "benefit": "À la mise en colis : présélectionner au plus petit volume un contenant selon dimensions, catégorie, masse.",
+      "title": "Preselection cartons"
+    },
+    {
+      "benefit": "Avant contrôle des stocks disponibles : recalculer la réservation se rapportant exactement à la position et au SKU.",
+      "title": "Audit reservations"
+    },
+    {
+      "benefit": "À la revue périodique : produire les positions positives sans mouvement récent ou sans date fiable.",
+      "title": "Stocks dormants"
+    },
+    {
+      "benefit": "Avant départ : contrôler cases de quantité, destination, documents, identification, réservation et statut qualité.",
+      "title": "Revue expeditions"
+    },
+    {
+      "benefit": "Après import transport : vérifier l’ordre chronologique et repérer régressions/étapes incompatibles sur la même minute.",
+      "title": "Chronologie transport"
+    },
+    {
+      "benefit": "À la revue des expéditions échues : dénominateur et numérateurs à temps / complet / les deux, par transporteur.",
+      "title": "Bilan otif"
+    },
+    {
+      "benefit": "À lecture d’offres : filtrer délai, masse et service déclarés, puis comparer coût estimé par devise.",
+      "title": "Comparer fret"
+    },
+    {
+      "benefit": "À réception de retours : contrôler référence/unité et total retourné par ligne mono-article, puis orienter pour inspection.",
+      "title": "Tri retours"
+    },
+    {
+      "benefit": "À la revue des échanges palettes/supports : partir d’un solde par partenaire et appliquer les mouvements postérieurs.",
+      "title": "Soldes supports"
+    },
+    {
+      "benefit": "Revue de la fenêtre d’observation : compte des expéditions, des contrôles, puis de la fréquence d’avaries parmi les dossiers contrôlés.",
+      "title": "Bilan avaries"
+    },
+    {
+      "benefit": "Avant répartition : comparer la somme des minutes standard déclarées à la capacité diminuée de sa réserve.",
+      "title": "Charge par zone"
     }
   ],
   "N1301": [
@@ -3197,6 +3443,88 @@
       "benefit": "Comparer agrégats d’éléments attendus et indexés avant réunion de revue."
     }
   ],
+  "N1308": [
+    {
+      "benefit": "Signaler les commandes ouvertes, non expédiées, annoncées avant la date de revue.",
+      "title": "Départs promis en retard"
+    },
+    {
+      "benefit": "Comparer les unités affectées et préparées pour les vagues engagées.",
+      "title": "Vague de préparation incomplète"
+    },
+    {
+      "benefit": "Comparer, pour un colis préparé, les deux codes lus lors du contrôle.",
+      "title": "Étiquettes colis à réconcilier"
+    },
+    {
+      "benefit": "Pour un départ actif, vérifier le bon de livraison et les justificatifs signalés requis localement.",
+      "title": "Dossier de départ incomplet"
+    },
+    {
+      "benefit": "Identifier les enlèvements actifs prévus aujourd’hui ou demain et non confirmés.",
+      "title": "Créneau d’enlèvement sans confirmation"
+    },
+    {
+      "benefit": "Comparer minute d’arrivée et fenêtre du même jour site.",
+      "title": "Arrivées transporteur hors créneau"
+    },
+    {
+      "benefit": "Comparer le besoin cumulé d’heures au quai à la capacité renseignée après indisponibilités.",
+      "title": "Charge planifiée du quai à revoir"
+    },
+    {
+      "benefit": "Comparer le nombre de colis manifestés et scannés pour un rapprochement déclaré terminé.",
+      "title": "Scans chargement et manifeste divergents"
+    },
+    {
+      "benefit": "Comparer le poids mesuré et le poids déclaré en grammes avec tolérance interne.",
+      "title": "Poids mesuré et poids déclaré"
+    },
+    {
+      "benefit": "Pour un lot ayant besoin de suivi, contrôler code de lot et preuve de sortie référencés.",
+      "title": "Lots dont la traçabilité d’expédition manque"
+    },
+    {
+      "benefit": "Identifier un colis encore en transit dont le dernier événement est antérieur à la durée admise.",
+      "title": "Transit sans mise à jour de suivi"
+    },
+    {
+      "benefit": "Relever la livraison déclarée sans preuve et atteignant son délai interne.",
+      "title": "Livraison sans preuve archivée"
+    },
+    {
+      "benefit": "Détecter les reliquats ouverts sans nouvelle date validée quand la date initiale est atteinte.",
+      "title": "Reliquat à recaler"
+    },
+    {
+      "benefit": "Comparer le retour promis et sa date prévue avec le statut de réception.",
+      "title": "Retours annoncés non reçus"
+    },
+    {
+      "benefit": "Pointer les litiges ouverts, avec date de traitement imminente ou dossier incomplet après échéance.",
+      "title": "Litiges transport à instruire"
+    },
+    {
+      "benefit": "Comparer les montants rapprochés sur une base cohérente.",
+      "title": "Facture transport hors tolérance devis"
+    },
+    {
+      "benefit": "Comparer deux totaux de sortie agrégés sur la même fenêtre verrouillée.",
+      "title": "Écart encours ERP et WMS"
+    },
+    {
+      "benefit": "Comparer cartons ou films disponibles aux besoins et à la réserve de sécurité interne.",
+      "title": "Consommables d’expédition insuffisants"
+    },
+    {
+      "benefit": "Reprendre les drapeaux anonymisés d’adressage et les commandes toujours à préparer.",
+      "title": "Exceptions d’adressage signalées par l’ERP"
+    },
+    {
+      "benefit": "Comparer l’heure cible de réception d’une navette et son statut dans l’export.",
+      "title": "Transfert agence non réceptionné"
+    }
+  ],
   "N4114": [
     {
       "benefit": "Référence, date et catégorie de document déclarées.",
@@ -3359,88 +3687,6 @@
     {
       "benefit": "Apprend tri administratif facturation/contrat/service à partir d’exemples étiquetés.",
       "title": "Tri tickets ml"
-    }
-  ],
-  "G1404": [
-    {
-      "title": "Effectifs de repas déclarés non rapprochés",
-      "benefit": "Comparer effectifs agrégés attendus et déclarés."
-    },
-    {
-      "title": "Fenêtre de service sans référence de planning",
-      "benefit": "Vérifier trace d’un planning sur les plages prévues dans les deux jours."
-    },
-    {
-      "title": "Besoin administratif de couverture en déficit",
-      "benefit": "Comparer temps agrégé prévu et besoin de service déclaré."
-    },
-    {
-      "title": "Version du programme de service discordante",
-      "benefit": "Comparer codes de programme local et de référence."
-    },
-    {
-      "title": "Commandes déclarées sans accusé tracé",
-      "benefit": "Repérer une commande déclarée transmise sans accusé après date interne."
-    },
-    {
-      "title": "Quantités réceptionnées et bordereau à rapprocher",
-      "benefit": "Comparer quantité portée sur le bordereau et quantité agrégée constatée."
-    },
-    {
-      "title": "Dépense constatée par service au-dessus du cadre",
-      "benefit": "Comparer constaté plus reste engagé au budget déclaré du service."
-    },
-    {
-      "title": "Coût déclaré par repas hors objectif",
-      "benefit": "Comparer montant global au nombre de repas multiplié par l’objectif interne."
-    },
-    {
-      "title": "Quantité déclarée différente du justificatif de facturation",
-      "benefit": "Comparer le volume porté sur une note et le justificatif déjà rapproché."
-    },
-    {
-      "title": "Absence de compte rendu de fin de service",
-      "benefit": "Repérer une plage déclarée close sans compte rendu interne référencé."
-    },
-    {
-      "title": "Commande administrative sans référence d’accord",
-      "benefit": "Repérer un dossier prêt sans l’accord prérequis indiqué par l’équipe."
-    },
-    {
-      "title": "Prestation déclarée sans bon associé",
-      "benefit": "Signaler une prestation déclarée finie dont le bon reste sans référence."
-    },
-    {
-      "title": "Convention de service à revoir prochainement",
-      "benefit": "Lister les revues internes sous trente jours sans décision référencée."
-    },
-    {
-      "title": "Point d’étape avec anomalie documentaire échue",
-      "benefit": "Repérer actions administratives ouvertes et en retard sans référence d’achèvement."
-    },
-    {
-      "title": "Décomptes de lots de dossiers divergents",
-      "benefit": "Comparer total attendu de pièces administratives et total indexé."
-    },
-    {
-      "title": "Retour d’équipement de réunion non tracé",
-      "benefit": "Comparer date interne de retour et état du registre pour un matériel non alimentaire."
-    },
-    {
-      "title": "Revue de service sans données agrégées suffisantes",
-      "benefit": "Comparer nombre de remontées et échantillon interne minimal."
-    },
-    {
-      "title": "Modification d’horaire annoncée sans trace de passation",
-      "benefit": "Repérer un changement approuvé de créneau sans référence de transmission."
-    },
-    {
-      "title": "Frais d’un service mutualisé non ventilés",
-      "benefit": "Comparer total à ventiler et somme ventilée sur le même agrégat."
-    },
-    {
-      "title": "Dossier d’information usagers arrivé à sa date de revue",
-      "benefit": "Repérer documents d’information administrative au-delà de leur date interne de revue sans nouvelle version tracée."
     }
   ]
 }

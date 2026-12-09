@@ -236,5 +236,22 @@
       "Gestion de restauration collective",
       "Planning, budgets et commandes déclarées. Aucune décision sanitaire."
     ]
+  ],
+  [
+    [
+      "H1403",
+      "Gestion des flux de production",
+      "Suivi documentaire des ordres, encours et jalons de production."
+    ],
+    [
+      "A1424",
+      "Bureautique en pisciculture",
+      "Gestion administrative fictive des dossiers, devis et fournitures de bureau."
+    ],
+    [
+      "D1220",
+      "Gérance de salon de coiffure",
+      "Capacité, planning en lecture et suivis administratifs."
+    ]
   ]
 ]
