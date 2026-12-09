@@ -2213,6 +2213,88 @@
       "benefit": "Lister les lots clôturés sans archive interne déclarée."
     }
   ],
+  "F1134": [
+    {
+      "benefit": "Besoin déclaré, livrable administratif et contact référencé par le service déjà documentés.",
+      "title": "Dossier de demande incomplet"
+    },
+    {
+      "benefit": "Indice de référence et indice des pièces présentées sur le même dossier.",
+      "title": "Version du dossier de synthèse divergente"
+    },
+    {
+      "benefit": "Comparer deux intervalles sur le même repère minute ; deux bornes jointives sont distinctes.",
+      "title": "Chevauchement possible de rendez-vous administratifs"
+    },
+    {
+      "benefit": "Date proche ou passée et confirmation administrative ou fiche de contexte absente.",
+      "title": "Point de préparation de visite sans trace"
+    },
+    {
+      "benefit": "Date reportée et trace de la décision ou motif administratif absent.",
+      "title": "Report sans motif et preuve de suivi"
+    },
+    {
+      "benefit": "Référence de l’accord de visite et créneau administratif déclarés ; aucun badge, secret, accès ou identifiant saisi.",
+      "title": "Document de rendez-vous non référencé"
+    },
+    {
+      "benefit": "Même périmètre et même nombre de rubriques chiffrées ; base de comparaison déclarée.",
+      "title": "Propositions non comparables"
+    },
+    {
+      "benefit": "Indice de référence et indice relu là où le périmètre est réputé identique.",
+      "title": "Devis fictif sous un ancien indice"
+    },
+    {
+      "benefit": "Jalon déclaré proche ou dépassé, et revue non formalisée.",
+      "title": "Devis de simulation à revoir avant son jalon"
+    },
+    {
+      "benefit": "Objet annoncé, version et référence de trace déclarés sur la même proposition.",
+      "title": "Accord documentaire de même portée non tracé"
+    },
+    {
+      "benefit": "Somme déclarée de prestations et frais moins réduction comparée au total fictif.",
+      "title": "Total de l’estimation fictive divergent"
+    },
+    {
+      "benefit": "Changement déclaré et absence de référence de décision ou résumé documentaire.",
+      "title": "Modification du périmètre sans trace"
+    },
+    {
+      "benefit": "Compter références textuelles de documents attendues et présentes, sans étudier les appareils.",
+      "title": "Inventaire documentaire d’équipements incomplet"
+    },
+    {
+      "benefit": "Trace d’envoi historique déclarée, version et inventaire à rapprocher ; le système n’envoie rien.",
+      "title": "Notice de dossier non remise selon le registre"
+    },
+    {
+      "benefit": "Visite déclarée close et référence de compte rendu ou prochaine revue absente.",
+      "title": "Compte rendu déclaré non référencé"
+    },
+    {
+      "benefit": "Dossier encore ouvert et délai de revue dépassé sans propriétaire déclaré.",
+      "title": "Demande SAV non reprise administrativement"
+    },
+    {
+      "benefit": "Mention et référence documentaire présentes ; aucune interprétation de garanties.",
+      "title": "Garantie annoncée sans pièce consultable"
+    },
+    {
+      "benefit": "Comparer minutes estimées pour dossiers, appels prévus et archives à l’enveloppe déclarée.",
+      "title": "Charge administrative au-dessus de l’enveloppe"
+    },
+    {
+      "benefit": "Comparer la proportion de dossiers hors délai administratif au seuil déclaré.",
+      "title": "Part de dossiers au-delà de la cible interne"
+    },
+    {
+      "benefit": "Version finale, index des pièces et preuve de relecture administrative présents.",
+      "title": "Passation finale du dossier à compléter"
+    }
+  ],
   "F1145": [
     {
       "benefit": "Liste les révisions échues, ouvertes ou clôturées sans preuve.",
@@ -2621,6 +2703,88 @@
     {
       "benefit": "Après une fenêtre déclarée, compter un retour par dossier et agréger par catégorie si le seuil est atteint.",
       "title": "Bilan satisfaction"
+    }
+  ],
+  "G1305": [
+    {
+      "title": "Chevauchements saisons",
+      "benefit": "Repère les intervalles en conflit par produit."
+    },
+    {
+      "title": "Jours sans offre pilote",
+      "benefit": "Compte les jours fictifs non couverts par la sélection de saisons étudiée."
+    },
+    {
+      "title": "Capacités hypothèses",
+      "benefit": "Mesure la marge entre places supposées et plafond déclaré."
+    },
+    {
+      "title": "Parité catalogue et maquette",
+      "benefit": "Rapproche identifiants présents et absents avant publication."
+    },
+    {
+      "title": "Termes catalogue",
+      "benefit": "Repère références absentes du lexique produit."
+    },
+    {
+      "title": "Dépendance fiche mère",
+      "benefit": "Signale parent absent ou révisé depuis préparation de la variante."
+    },
+    {
+      "title": "Enveloppes par devise",
+      "benefit": "Additionne uniquement au sein d’une devise."
+    },
+    {
+      "title": "Coût moyen pilote",
+      "benefit": "Agrège coûts fixes et variables sur participants fictifs."
+    },
+    {
+      "title": "Sensibilité coût pilote",
+      "benefit": "Simule une variation du coût, pas du tarif."
+    },
+    {
+      "title": "Intentions questionnaire",
+      "benefit": "Calcule la proportion intéressée et laisse vide si échantillon nul."
+    },
+    {
+      "title": "Concepts similaires",
+      "benefit": "Alerte sur une segmentation famille/saison/cible/format identique."
+    },
+    {
+      "title": "Traces justificatives",
+      "benefit": "Détecte les références de preuve non retrouvées."
+    },
+    {
+      "title": "Diversité sources déclarées",
+      "benefit": "Mesure le nombre de sources distinctes documentées par fiche."
+    },
+    {
+      "title": "Agenda revues",
+      "benefit": "Signale produits non archivés devant repasser en revue."
+    },
+    {
+      "title": "Durée fiche",
+      "benefit": "Rapproche jours affichés et durée calendaire saisie."
+    },
+    {
+      "title": "Complétude fiche produit",
+      "benefit": "Vérifie la présence déclarée de description et conditions de lecture."
+    },
+    {
+      "title": "Langues maquettes",
+      "benefit": "Vérifie les traces des versions et de la revue, pas la traduction."
+    },
+    {
+      "title": "Lignes inclus/exclus",
+      "benefit": "Repère une contradiction sur un même élément."
+    },
+    {
+      "title": "Écart jalons test",
+      "benefit": "Mesure en jours le retard de recette consigné."
+    },
+    {
+      "title": "Preuves visuelles",
+      "benefit": "Trace origine, description et crédit sans autorisation juridique."
     }
   ],
   "G1401": [
@@ -3113,6 +3277,88 @@
     {
       "benefit": "Signaler un avoir déclaré attendu au-delà du délai interne et sans référence de réception.",
       "title": "Avoir fournisseur attendu à échéance"
+    }
+  ],
+  "G1415": [
+    {
+      "title": "Chevauchement déclaré de deux séjours",
+      "benefit": "Comparer colonnes de périodes lors de la revue de planning, sans déplacer de séjour."
+    },
+    {
+      "title": "Durée déclarée différente du nombre de nuits",
+      "benefit": "Comparer la durée calendaire calculée et le nombre de nuits déjà déclaré."
+    },
+    {
+      "title": "Capacité de couchage déclarée dépassée",
+      "benefit": "Comparer personnes agrégées déclarées et capacité fictive de l’hébergement, sans arbitrer."
+    },
+    {
+      "title": "Arrivée proche sans revue d’accueil",
+      "benefit": "Repérer les préparatifs d’accueil non revus dont le délai fictif est dépassé."
+    },
+    {
+      "title": "Départ déclaré sans contrôle de clôture",
+      "benefit": "Relever la trace de clôture administrative manquante après départ déclaré."
+    },
+    {
+      "title": "Check-list ménage incomplète",
+      "benefit": "Comparer le nombre de points documentés et le nombre de points attendus, sans recommander de procédé."
+    },
+    {
+      "title": "Temps de remise en place non couvert",
+      "benefit": "Comparer les minutes de remise en place prévues au total estimé déjà saisi."
+    },
+    {
+      "title": "Oreillers ou linge déclarés sous seuil",
+      "benefit": "Comparer le seuil saisi au stock déclaré, en unités homogènes."
+    },
+    {
+      "title": "Écart de réception des fournitures",
+      "benefit": "Comparer les unités réceptionnées déclarées et le bordereau administratif."
+    },
+    {
+      "title": "Mobilisation simultanée d’un espace commun",
+      "benefit": "Repérer le dépassement du nombre de groupes compatible avec la configuration fictive déclarée."
+    },
+    {
+      "title": "Version du livret d’arrivée discordante",
+      "benefit": "Comparer les indices de version déclarés du livret préparé et celui relu."
+    },
+    {
+      "title": "Brouillon de message d’accueil absent",
+      "benefit": "Repérer les dossiers déclarés prêts sans référence de brouillon d’accueil."
+    },
+    {
+      "title": "Relecture du brouillon de départ échue",
+      "benefit": "Repérer les brouillons de départ non relus dont l’échéance interne est dépassée."
+    },
+    {
+      "title": "Brouillon de réponse sans trace de relecture",
+      "benefit": "Identifier les réponses locales préparées sans contrôle documenté."
+    },
+    {
+      "title": "Compteur d’occupation exporté discordant",
+      "benefit": "Comparer deux nombres de nuits occupées du même périmètre et de la même période."
+    },
+    {
+      "title": "Écart entre deux bordereaux de séjour fictifs",
+      "benefit": "Comparer des montants simulés saisis en centimes, sans émission ni remboursement."
+    },
+    {
+      "title": "Déclaratif des frais de fournitures au-dessus du seuil",
+      "benefit": "Comparer une dépense de fournitures fictive au plafond déjà configuré."
+    },
+    {
+      "title": "Check-lists d’accueil achevées sous objectif",
+      "benefit": "Comparer les check-lists déclarées complètes avec l’objectif en points de base."
+    },
+    {
+      "title": "Passation d’hébergement sans trace",
+      "benefit": "Repérer les passations marquées terminées sans référence administrative."
+    },
+    {
+      "title": "Dossier séjour déclaré sans archive",
+      "benefit": "Repérer les dossiers de séjour fictif clôturés sans archive référencée."
     }
   ],
   "G1808": [

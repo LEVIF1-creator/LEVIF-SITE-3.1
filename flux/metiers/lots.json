@@ -304,5 +304,22 @@
       "Économie de la construction",
       "Suivi administratif de budgets et estimations déclarés, sans décision technique."
     ]
+  ],
+  [
+    [
+      "F1134",
+      "Assistanat administratif en domotique",
+      "Suivi fictif des dossiers, devis et notices. Aucune intervention ou configuration technique."
+    ],
+    [
+      "G1305",
+      "Assistanat produit tourisme",
+      "Revue de saisons, maquettes de fiches produit et simulations fictives."
+    ],
+    [
+      "G1415",
+      "Gérance de gîte et chambres d’hôtes",
+      "Planning fictif, check-lists, fournitures et traces de brouillons, sans gérer de réservations."
+    ]
   ]
 ]
