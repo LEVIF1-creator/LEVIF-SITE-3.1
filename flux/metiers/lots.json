@@ -1103,5 +1103,22 @@
       "Dossiers administratifs de sertissage",
       "Contrôles administratifs de pièces et registres fictifs, sans fabrication ni expertise."
     ]
+  ],
+  [
+    [
+      "B1811",
+      "Suivi administratif de sellerie-garnissage",
+      "Contrôles de dossiers, révisions et références déclarées, sans opération technique."
+    ],
+    [
+      "D1201",
+      "Dossiers administratifs de brocante",
+      "Suivi d’inventaires et de provenances déclarées, sans estimation ni transaction."
+    ],
+    [
+      "D1426",
+      "Dossiers de véhicules de collection",
+      "Suivi des pièces, rendez-vous déclarés et remises, sans authentification ni transaction."
+    ]
   ]
 ]

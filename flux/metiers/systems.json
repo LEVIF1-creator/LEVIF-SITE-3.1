@@ -15988,5 +15988,251 @@
       "title": "Taux de comptes rendus de revue consignés",
       "benefit": "Mesurer la part des statuts de bilan consignés par groupe fictif"
     }
+  ],
+  "B1811": [
+    {
+      "benefit": "Signaler l’absence des références brief ou visa, sans valider le contenu.",
+      "title": "Brief signé"
+    },
+    {
+      "benefit": "Signaler l’absence des références variante ou gabarit, sans valider le contenu.",
+      "title": "Gabarit rattaché à la variante"
+    },
+    {
+      "benefit": "Signaler l’absence des références dossier ou indice_gabarit, sans valider le contenu.",
+      "title": "Indice du gabarit dans le dossier"
+    },
+    {
+      "benefit": "Signaler l’absence des références fiche ou echantillon, sans valider le contenu.",
+      "title": "Échantillon référencé dans la fiche"
+    },
+    {
+      "benefit": "Signaler l’absence des références echantillon ou accuse, sans valider le contenu.",
+      "title": "Accusé de réception de l’échantillon"
+    },
+    {
+      "benefit": "Signaler l’absence des références variante_obsolete ou successeur, sans valider le contenu.",
+      "title": "Variante remplacée reliée à la suivante"
+    },
+    {
+      "benefit": "Signaler l’absence des références declaration_teinte ou reference_nuancier, sans valider le contenu.",
+      "title": "Teinte déclarée rapprochée du nuancier documentaire"
+    },
+    {
+      "benefit": "Signaler l’absence des références devis ou annexe, sans valider le contenu.",
+      "title": "Annexe du devis présente"
+    },
+    {
+      "benefit": "Signaler l’absence des références modification ou accord, sans valider le contenu.",
+      "title": "Accord de modification documenté"
+    },
+    {
+      "benefit": "Signaler l’absence des références lot ou bordereau, sans valider le contenu.",
+      "title": "Bordereau de remise joint au lot"
+    },
+    {
+      "benefit": "Signaler l’absence des références bon ou dossier_atelier, sans valider le contenu.",
+      "title": "Bon rattaché au dossier atelier"
+    },
+    {
+      "benefit": "Signaler l’absence des références fiche_photo ou trace_usage, sans valider le contenu.",
+      "title": "Référence de photographie autorisée déclarée"
+    },
+    {
+      "benefit": "Signaler l’absence des références revue ou version, sans valider le contenu.",
+      "title": "Fiche de revue rattachée à sa version"
+    },
+    {
+      "benefit": "Comparer les deux valeurs déjà déclarées.",
+      "title": "Écart de libellé entre fiche et registre"
+    },
+    {
+      "benefit": "Signaler l’absence des références reserve ou referent_role, sans valider le contenu.",
+      "title": "Réserve documentaire assignée"
+    },
+    {
+      "benefit": "Signaler l’absence des références levee ou preuve, sans valider le contenu.",
+      "title": "Levée déclarée reliée à sa preuve"
+    },
+    {
+      "benefit": "Signaler l’absence des références passation ou compte_rendu, sans valider le contenu.",
+      "title": "Passation atelier reliée à son compte rendu"
+    },
+    {
+      "benefit": "Signaler l’absence des références retour ou ref_remise, sans valider le contenu.",
+      "title": "Dossier de retour rattaché à la remise"
+    },
+    {
+      "benefit": "Signaler l’absence des références archive ou manifeste, sans valider le contenu.",
+      "title": "Archive reliée à son manifeste"
+    },
+    {
+      "benefit": "Signaler l’absence des références cloture ou index_final, sans valider le contenu.",
+      "title": "Fiche de clôture rattachée au dossier"
+    }
+  ],
+  "D1201": [
+    {
+      "benefit": "Réconcilier quantité d’objets déclarée et comptage local.",
+      "title": "Réconcilier quantité d’objets déclarée et comptage local"
+    },
+    {
+      "benefit": "Signaler un dossier sans mention de provenance déclarée.",
+      "title": "Signaler un dossier sans mention de provenance déclarée"
+    },
+    {
+      "benefit": "Repérer les références de pièces administratives manquantes.",
+      "title": "Repérer les références de pièces administratives manquantes"
+    },
+    {
+      "benefit": "Repérer un identifiant interne réutilisé.",
+      "title": "Repérer un identifiant interne réutilisé"
+    },
+    {
+      "benefit": "Repérer un code de rangement non enregistré.",
+      "title": "Repérer un code de rangement non enregistré"
+    },
+    {
+      "benefit": "Vérifier que tous les objets attendus sont rattachés au lot.",
+      "title": "Vérifier que tous les objets attendus sont rattachés au lot"
+    },
+    {
+      "benefit": "Signaler une fiche qui n’est pas à la dernière version déclarée.",
+      "title": "Signaler une fiche qui n’est pas à la dernière version déclarée"
+    },
+    {
+      "benefit": "Repérer les fiches sans référence de visuel interne.",
+      "title": "Repérer les fiches sans référence de visuel interne"
+    },
+    {
+      "benefit": "Signaler une mention d’usage du visuel absente.",
+      "title": "Signaler une mention d’usage du visuel absente"
+    },
+    {
+      "benefit": "Repérer un état de présentation hors nomenclature interne.",
+      "title": "Repérer un état de présentation hors nomenclature interne"
+    },
+    {
+      "benefit": "Signaler la durée d’exposition qui dépasse le seuil interne.",
+      "title": "Signaler la durée d’exposition qui dépasse le seuil interne"
+    },
+    {
+      "benefit": "Repérer un bordereau de remise dont les références divergent.",
+      "title": "Repérer un bordereau de remise dont les références divergent"
+    },
+    {
+      "benefit": "Comparer le nombre d’objets en réserve au registre déclaré.",
+      "title": "Comparer le nombre d’objets en réserve au registre déclaré"
+    },
+    {
+      "benefit": "Signaler un retard de revue documentaire déclaré.",
+      "title": "Signaler un retard de revue documentaire déclaré"
+    },
+    {
+      "benefit": "Repérer les travaux documentaires encore à reprendre.",
+      "title": "Repérer les travaux documentaires encore à reprendre"
+    },
+    {
+      "benefit": "Vérifier les références de caisse rattachées au transfert interne.",
+      "title": "Vérifier les références de caisse rattachées au transfert interne"
+    },
+    {
+      "benefit": "Repérer des références d’événements d’archive dupliquées.",
+      "title": "Repérer des références d’événements d’archive dupliquées"
+    },
+    {
+      "benefit": "Vérifier que l’état documentaire autorise une revue de clôture.",
+      "title": "Vérifier que l’état documentaire autorise une revue de clôture"
+    },
+    {
+      "benefit": "Repérer une cote d’archive absente.",
+      "title": "Repérer une cote d’archive absente"
+    },
+    {
+      "benefit": "Comparer le total saisi au total d’objets reporté au bilan.",
+      "title": "Comparer le total saisi au total d’objets reporté au bilan"
+    }
+  ],
+  "D1426": [
+    {
+      "benefit": "Comparer le nombre de fiches de collection ouvertes au registre récapitulatif.",
+      "title": "Dossiers de collection non rapprochés"
+    },
+    {
+      "benefit": "Distinguer l’affirmation de provenance de sa pièce déclarée, sans l’authentifier.",
+      "title": "Provenance déclarée sans pièce indexée"
+    },
+    {
+      "benefit": "Comparer seulement les identifiants fictifs de série des deux fiches.",
+      "title": "Référence de série divergente entre fiches"
+    },
+    {
+      "benefit": "Compter les étapes citées dans l’historique puis celles accompagnées d’une référence.",
+      "title": "Chronologie documentaire incomplète"
+    },
+    {
+      "benefit": "Lister les fiches ouvertes dont les images déclarées n’ont pas d’index de remise.",
+      "title": "Fiche galerie sans index des visuels"
+    },
+    {
+      "benefit": "Comparer les indices administratifs sans interpréter le mandat.",
+      "title": "Version du mandat déclaratif incohérente"
+    },
+    {
+      "benefit": "Repérer les dossiers ouverts sans référence d’attestation, sans examen de validité.",
+      "title": "Attestation déclarée sans référence"
+    },
+    {
+      "benefit": "Comparer le nombre de créneaux saisis et le nombre repris en bilan, sans réservation.",
+      "title": "Rendez-vous déclarés omis du récapitulatif"
+    },
+    {
+      "benefit": "Signaler une échéance de revue interne, sans relancer personne.",
+      "title": "Date de revue du dossier de collection dépassée"
+    },
+    {
+      "benefit": "Rapprocher l’indice déclaré de la fiche maîtresse et celui du catalogue.",
+      "title": "Indice du descriptif collection incohérent"
+    },
+    {
+      "benefit": "Repérer un retour administratif ouvert dépourvu de trace d’accusé.",
+      "title": "Retour documentaire sans accusé déclaré"
+    },
+    {
+      "benefit": "Comparer les nombres de pièces déclarées, sans constater une remise réelle.",
+      "title": "Écart entre inventaire et bordereau de remise"
+    },
+    {
+      "benefit": "Comparer les indices de remise déjà déclarés et la référence interne.",
+      "title": "Révision de dossier transmise différente"
+    },
+    {
+      "benefit": "Signaler une rectification ouverte dont la justification documentaire est absente.",
+      "title": "Dossier rectifié sans note de changement"
+    },
+    {
+      "benefit": "Isoler les dossiers d’archive encore ouverts après leur date interne.",
+      "title": "Échéance d’archivage du mandat dépassée"
+    },
+    {
+      "benefit": "Comparer les descriptions déclarées aux fiches synthétisées sans évaluer leur contenu.",
+      "title": "Descriptions de série non reprises en synthèse"
+    },
+    {
+      "benefit": "Identifier les dossiers de collection à passer sans note de continuité.",
+      "title": "Passation sans fiche de continuité"
+    },
+    {
+      "benefit": "Faire ressortir les bilans administratifs ouverts après leur échéance.",
+      "title": "Bilan de collection à classer"
+    },
+    {
+      "benefit": "Repérer une discordance d’identifiants fictifs sans lire les pièces.",
+      "title": "Référence d’archive différente du dossier source"
+    },
+    {
+      "benefit": "Rapprocher le total des justificatifs déclarés et celui de l’index de remise.",
+      "title": "Quantité de justificatifs de remise divergente"
+    }
   ]
 }
