@@ -3443,6 +3443,88 @@
       "title": "Recul des ventes à expliquer"
     }
   ],
+  "E1104": [
+    {
+      "title": "Inventaire multimédia sans métadonnées référencées",
+      "benefit": "Comparer la part déclarée de médias avec fiche de métadonnées au seuil"
+    },
+    {
+      "title": "Textes ou éléments associés sans trace d’index",
+      "benefit": "Comparer le volume attendu d’éléments d’accompagnement au nombre de références déclarées"
+    },
+    {
+      "title": "Codes de médias déclarés en double",
+      "benefit": "Comparer les collisions déclarées au seuil d’exercice"
+    },
+    {
+      "title": "Déclinaison sans référence de média parent",
+      "benefit": "Vérifier la liaison au parent lorsque la déclinaison est déjà inscrite"
+    },
+    {
+      "title": "Révision d’index différente du bordereau média",
+      "benefit": "Comparer les versions administratives déclarées"
+    },
+    {
+      "title": "Plusieurs variantes courantes pour un livrable",
+      "benefit": "Comparer le nombre de variantes déclarées courantes et le plafond interne"
+    },
+    {
+      "title": "Correction d’indice sans version précédente référencée",
+      "benefit": "Vérifier que l’ancienne référence reste traçable"
+    },
+    {
+      "title": "Brief sans contexte administratif déclaré",
+      "benefit": "Vérifier la présence de la finalité déclarée, du périmètre et de l’index des éléments"
+    },
+    {
+      "title": "Livrable référencé à une ancienne version de brief",
+      "benefit": "Comparer l’indice courant du brief et celui référencé dans le livrable"
+    },
+    {
+      "title": "Texte d’accompagnement annoncé sans lien vers le média",
+      "benefit": "Vérifier la référence du média pour un texte annoncé"
+    },
+    {
+      "title": "Version d’un texte déclarée sur une autre déclinaison",
+      "benefit": "Comparer les révisions d’accompagnement déclarées dans les deux index"
+    },
+    {
+      "title": "Annexes de livrable non alignées avec le manifeste",
+      "benefit": "Comparer le nombre de références déclarées dans le manifeste et l’index"
+    },
+    {
+      "title": "Mention d’usage inscrite sans référence de trace",
+      "benefit": "Vérifier une référence de trace pour une mention déjà renseignée"
+    },
+    {
+      "title": "Mention d’usage sans périmètre déclaré",
+      "benefit": "Vérifier les déclarations de périmètre et de date lorsque la mention existe"
+    },
+    {
+      "title": "Mentions d’usage signalées contradictoires",
+      "benefit": "Comparer le nombre de contradictions déjà déclarées au seuil interne"
+    },
+    {
+      "title": "Jalon de revue de livrable administratif dépassé",
+      "benefit": "Vérifier si la date déclarée est passée sans trace de relecture"
+    },
+    {
+      "title": "Remise déclarée sans identifiant de preuve",
+      "benefit": "Vérifier la référence de preuve pour une remise déjà inscrite"
+    },
+    {
+      "title": "Archive fictive sans références de trace",
+      "benefit": "Contrôler la présence déclarée du manifeste, de la référence et du journal"
+    },
+    {
+      "title": "Index d’archive rattaché à une autre révision",
+      "benefit": "Comparer les versions déclarées du paquet et de son index"
+    },
+    {
+      "title": "Passation sans relevé de dossiers ouverts",
+      "benefit": "Si des dossiers restent ouverts, contrôler la présence du relevé et le prochain jalon"
+    }
+  ],
   "E1108": [
     {
       "title": "Segments vides",
@@ -4097,6 +4179,88 @@
     {
       "title": "Tri de tickets par apprentissage local",
       "benefit": "Suggérer un routage planning, mesure ou droits à partir d'exemples annotés"
+    }
+  ],
+  "E1208": [
+    {
+      "title": "Portefeuille agrégé des demandes studio non rapproché",
+      "benefit": "Comparer l’agrégat des dossiers déjà déclarés ouverts à la synthèse de bureau."
+    },
+    {
+      "title": "Demande de studio sans référence de brief",
+      "benefit": "Repérer les dossiers ouverts sans référence au brief déclaré."
+    },
+    {
+      "title": "Version d’épreuve divergente",
+      "benefit": "Comparer les références de révision entre la fiche d’épreuve déclarée et le registre, sans ouvrir de photo."
+    },
+    {
+      "title": "Annexes de revue studio manquantes",
+      "benefit": "Compter les annexes manquantes d’après le dossier documentaire déclaré."
+    },
+    {
+      "title": "Revue d’équipe close sans compte rendu",
+      "benefit": "Relever les dossiers sans référence interne au compte rendu de la revue."
+    },
+    {
+      "title": "Jalons administratifs non rapprochés entre studios",
+      "benefit": "Comparer le nombre de jalons consignés dans les exports agrégés de même périmètre, sans attribuer de studio."
+    },
+    {
+      "title": "Fiches agrégées de droits déclaratifs manquantes",
+      "benefit": "Calculer le nombre de fiches manquantes par rapport au repère de bureau fictif, sans trancher de droits."
+    },
+    {
+      "title": "Brouillon de retour d’épreuve sans périmètre déclaré",
+      "benefit": "Relever les brouillons sans note de périmètre, sans transmettre de dossier."
+    },
+    {
+      "title": "Revue des demandes déjà déclarées en retard",
+      "benefit": "Lister les revues non classées dont l’échéance interne est passée."
+    },
+    {
+      "title": "Bordereau administratif de versions : indice divergent",
+      "benefit": "Comparer la référence du bordereau à celle consignée sur la fiche."
+    },
+    {
+      "title": "Preuves de remise d’épreuves non rapprochées",
+      "benefit": "Comparer le nombre de pièces attendues et les remises consignées."
+    },
+    {
+      "title": "Relève de dossier d’équipe sans référence de remise",
+      "benefit": "Relever les demandes ouvertes sans trace documentaire, sans décider pour une personne."
+    },
+    {
+      "title": "Archive de dossier studio en retard",
+      "benefit": "Remonter les archives encore ouvertes dont la date de remise interne est dépassée."
+    },
+    {
+      "title": "Passation de revue inter-studios sans fiche de synthèse",
+      "benefit": "Repérer les dossiers actifs sans fiche de synthèse."
+    },
+    {
+      "title": "Comptes agrégés d’épreuves déclarées divergents",
+      "benefit": "Comparer deux agrégats fictifs portant sur la même période, sans ouvrir ni traiter d’image."
+    },
+    {
+      "title": "Écart de preuve de remise sans référence de relecture",
+      "benefit": "Relever un écart déjà consigné sans trace de relecture humaine, sans qualifier sa portée."
+    },
+    {
+      "title": "Retour d’épreuve en attente de relecture documentaire",
+      "benefit": "Relever les dossiers retournés et non classés dont la date de revue interne est passée."
+    },
+    {
+      "title": "Compte rendu mensuel des studios incomplet",
+      "benefit": "Comparer le nombre de dossiers couverts au périmètre documentaire déclaré."
+    },
+    {
+      "title": "Modification du registre de versions sans trace de révision",
+      "benefit": "Repérer un changement documentaire non clôturé sans trace de version révisée."
+    },
+    {
+      "title": "Portefeuille après retraits administratifs : synthèse divergente",
+      "benefit": "Comparer les dossiers nets après retraits au total déclaré, sans modifier le registre."
     }
   ],
   "E1209": [
@@ -4835,6 +4999,88 @@
     {
       "benefit": "Estimation des heures restant à traiter plus réserve, comparée au temps d’équipe déclaré.",
       "title": "Capacité de production documentaire"
+    }
+  ],
+  "F1102": [
+    {
+      "title": "Programme architectural sans référence de dossier",
+      "benefit": "Signale pour revue administrative : programme architectural sans référence de dossier."
+    },
+    {
+      "title": "Note de programme déclarée sur un indice obsolète",
+      "benefit": "Signale pour revue administrative : note de programme déclarée sur un indice obsolète."
+    },
+    {
+      "title": "Annexe administrative de programme sans code",
+      "benefit": "Signale pour revue administrative : annexe administrative de programme sans code."
+    },
+    {
+      "title": "Lot de coordination enregistré plusieurs fois",
+      "benefit": "Signale pour revue administrative : lot de coordination enregistré plusieurs fois."
+    },
+    {
+      "title": "Lots documentaires manquants au point de coordination",
+      "benefit": "Signale pour revue administrative : lots documentaires manquants au point de coordination."
+    },
+    {
+      "title": "Périodes de synthèse de coordination différentes",
+      "benefit": "Signale pour revue administrative : périodes de synthèse de coordination différentes."
+    },
+    {
+      "title": "Revue du dossier après sa date cible interne",
+      "benefit": "Signale pour revue administrative : revue du dossier après sa date cible interne."
+    },
+    {
+      "title": "Arbitrage humain déclaré sans trace référencée",
+      "benefit": "Signale pour revue administrative : arbitrage humain déclaré sans trace référencée."
+    },
+    {
+      "title": "Point intervenants déclaré sans référence de compte rendu",
+      "benefit": "Signale pour revue administrative : point intervenants déclaré sans référence de compte rendu."
+    },
+    {
+      "title": "Totaux de pièces de restitution et du registre divergents",
+      "benefit": "Signale pour revue administrative : totaux de pièces de restitution et du registre divergents."
+    },
+    {
+      "title": "Écart d’index de programme classé sans motif",
+      "benefit": "Signale pour revue administrative : écart d’index de programme classé sans motif."
+    },
+    {
+      "title": "Passation d’un dossier de coordination sans trace",
+      "benefit": "Signale pour revue administrative : passation d’un dossier de coordination sans trace."
+    },
+    {
+      "title": "Bordereau inter-lots déclaré transmis sans accusé",
+      "benefit": "Signale pour revue administrative : bordereau inter-lots déclaré transmis sans accusé."
+    },
+    {
+      "title": "Dossier clos alors que des actions de coordination restent ouvertes",
+      "benefit": "Signale pour revue administrative : dossier clos alors que des actions de coordination restent ouvertes."
+    },
+    {
+      "title": "Index des pièces rectifié sans changement d’indice",
+      "benefit": "Signale pour revue administrative : index des pièces rectifié sans changement d’indice."
+    },
+    {
+      "title": "Dossier d’arbitrage repris sans référence de note",
+      "benefit": "Signale pour revue administrative : dossier d’arbitrage repris sans référence de note."
+    },
+    {
+      "title": "Bordereau de restitution déclaré après la date cible interne",
+      "benefit": "Signale pour revue administrative : bordereau de restitution déclaré après la date cible interne."
+    },
+    {
+      "title": "Archive de programme sans repère de rangement",
+      "benefit": "Signale pour revue administrative : archive de programme sans repère de rangement."
+    },
+    {
+      "title": "Totaux anonymes des relevés de coordination divergents",
+      "benefit": "Signale pour revue administrative : totaux anonymes des relevés de coordination divergents."
+    },
+    {
+      "title": "Indice du dossier archivé différent de l’indice retenu",
+      "benefit": "Signale pour revue administrative : indice du dossier archivé différent de l’indice retenu."
     }
   ],
   "F1106": [

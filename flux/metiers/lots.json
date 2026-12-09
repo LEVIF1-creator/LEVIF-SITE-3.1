@@ -967,5 +967,22 @@
       "Pilotage des ventes",
       "Contrôles administratifs de suivis et indicateurs fictifs, sans vente ni contact."
     ]
+  ],
+  [
+    [
+      "E1104",
+      "Administration de contenus multimédias",
+      "Revue de briefs, versions et pièces fictives, sans génération ni publication."
+    ],
+    [
+      "E1208",
+      "Gestion de studio photographique",
+      "Suivi de dossiers et plannings fictifs, sans accès à des contenus réels."
+    ],
+    [
+      "F1102",
+      "Dossiers d’architecture intérieure",
+      "Contrôles administratifs de dossiers et versions fictifs, sans travaux ni prescription."
+    ]
   ]
 ]
