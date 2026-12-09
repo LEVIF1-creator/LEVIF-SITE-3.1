@@ -1,0 +1,53 @@
+{
+  "name": "CLIPPER — STORIES FACTORY V1 — préparation",
+  "flow": [
+    {
+      "id": 1,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "variables": [
+          {
+            "name": "mode",
+            "value": "PREVIEW_ONLY"
+          },
+          {
+            "name": "date",
+            "value": "{{formatDate(now; \"YYYY-MM-DD\"; \"Europe/Paris\")}}"
+          },
+          {
+            "name": "promotion",
+            "value": "{{switch(formatDate(now; \"E\"; \"Europe/Paris\"); \"1\"; \"YOSSY\"; \"2\"; \"FLUX — sites\"; \"3\"; \"FLUX — automatisation\"; \"4\"; \"Énigme\"; \"5\"; \"FLUX — systèmes\"; \"6\"; \"YOSSY\"; \"Énigme\")}}"
+          },
+          {
+            "name": "site",
+            "value": "https://levif-art.fr"
+          },
+          {
+            "name": "publication_enabled",
+            "value": false
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": true
+    },
+    "designer": {
+      "orphans": []
+    }
+  }
+}
