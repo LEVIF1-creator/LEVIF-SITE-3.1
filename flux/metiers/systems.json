@@ -1639,6 +1639,88 @@
       "title": "Version du devis archivée divergente"
     }
   ],
+  "D1421": [
+    {
+      "title": "Rubriques administratives des cahiers de besoins non renseignées",
+      "benefit": "Comparer la part déclarée de rubriques administratives renseignées à la cible"
+    },
+    {
+      "title": "Caractéristiques déclarées dont la source manque",
+      "benefit": "Comparer le nombre de lignes dont la source est déclarée au volume du tableau"
+    },
+    {
+      "title": "Brief transmis en interne sans périmètre référencé",
+      "benefit": "Vérifier la référence du périmètre si la transmission est déjà déclarée"
+    },
+    {
+      "title": "Version de cahier différente de celle du dossier",
+      "benefit": "Comparer la révision déclarée du cahier et celle référencée dans le dossier"
+    },
+    {
+      "title": "Références de dossiers déclarées en double",
+      "benefit": "Comparer collisions de références et tolérance interne"
+    },
+    {
+      "title": "Écart de libellé déclaré sans trace de correction",
+      "benefit": "Relever un écart de transcription déjà signalé s’il manque une référence de correction"
+    },
+    {
+      "title": "Révision de la liste de sources discordante",
+      "benefit": "Comparer les versions administratives de la source et de son index"
+    },
+    {
+      "title": "Comparatif de traçabilité sans base commune",
+      "benefit": "Vérifier si période et périmètre administratifs sont déclarés identiques"
+    },
+    {
+      "title": "Comparatif de dossiers incomplet",
+      "benefit": "Comparer le nombre de rubriques de référence à celles reprises dans le comparatif"
+    },
+    {
+      "title": "Plusieurs versions courantes déclarées pour un dossier",
+      "benefit": "Comparer les versions déclarées courantes et le maximum administratif"
+    },
+    {
+      "title": "Contrat simulé sans liste de pièces référencée",
+      "benefit": "Vérifier l’existence déclarée de l’index de pièces si un contrat simulé existe"
+    },
+    {
+      "title": "Annexe simulée sur une ancienne révision",
+      "benefit": "Comparer révision du dossier et révision référencée dans l’annexe"
+    },
+    {
+      "title": "Correction de saisie contractuelle sans version précédente",
+      "benefit": "Vérifier que la version antérieure reste référencée"
+    },
+    {
+      "title": "Revue de dossier hors jalon déclaré",
+      "benefit": "Détecter un jalon échu et sans revue administrative déclarée"
+    },
+    {
+      "title": "Transmission déjà déclarée sans identifiant de trace",
+      "benefit": "Contrôler l’identifiant de trace pour une transmission marquée effectuée"
+    },
+    {
+      "title": "Accusé déclaré sans dossier rattaché",
+      "benefit": "Vérifier une référence de dossier si un accusé est déjà déclaré"
+    },
+    {
+      "title": "Volumes de pièces divergents entre dossier et relevé",
+      "benefit": "Comparer les volumes de pièces pour le même lot administratif"
+    },
+    {
+      "title": "Clôture administrative déclarée sans synthèse",
+      "benefit": "Contrôler la présence déclarée de la synthèse de suivi"
+    },
+    {
+      "title": "Index d’archive rattaché à une autre révision",
+      "benefit": "Comparer les versions déclarées du paquet et de son index"
+    },
+    {
+      "title": "Passation sans relevé de dossiers ouverts",
+      "benefit": "Si des dossiers restent ouverts, contrôler la présence du relevé et le prochain jalon"
+    }
+  ],
   "D1424": [
     {
       "benefit": "Vérifie la date, état et traces de contact d'une visite proposée.",
@@ -2787,6 +2869,88 @@
       "title": "Taux d’adoption agrégé sous la cible"
     }
   ],
+  "E1115": [
+    {
+      "title": "Jalons par lot",
+      "benefit": "Compte les jalons administratifs déclarés ouverts par lot."
+    },
+    {
+      "title": "Budgets simules par devise",
+      "benefit": "Consolide les montants fictifs sans mélanger les devises."
+    },
+    {
+      "title": "Jalons documentaires manquants",
+      "benefit": "Identifie les codes de jalons attendus mais non déclarés."
+    },
+    {
+      "title": "Retard milestone fictif",
+      "benefit": "Calcule le retard de remise documentaire déclaré."
+    },
+    {
+      "title": "Echeance revue projet",
+      "benefit": "Calcule les jours jusqu’à la revue interne."
+    },
+    {
+      "title": "Revision build declaree",
+      "benefit": "Compare les indices déclarés du candidat et du registre."
+    },
+    {
+      "title": "Version apres revue qa",
+      "benefit": "Repère une nouvelle révision sans revue documentaire correspondante."
+    },
+    {
+      "title": "Preuve qa manquante",
+      "benefit": "Signale les traces de revue QA manquantes sans vérifier le logiciel."
+    },
+    {
+      "title": "Preuve incident orpheline",
+      "benefit": "Repère la référence de preuve absente du registre fictif."
+    },
+    {
+      "title": "Retest sans trace",
+      "benefit": "Repère les retests demandés sans trace administrative."
+    },
+    {
+      "title": "Couverture checklist",
+      "benefit": "Compte les éléments déclarés attendus et non documentés."
+    },
+    {
+      "title": "Certificats traces incompletes",
+      "benefit": "Repère les pièces de certificat déclaratif absentes."
+    },
+    {
+      "title": "Date revue certificat",
+      "benefit": "Signale une revue documentaire interne atteinte."
+    },
+    {
+      "title": "Manifestes entre lots",
+      "benefit": "Repère les références présentes à la passation mais non attendues."
+    },
+    {
+      "title": "Comparaison archives versions",
+      "benefit": "Rapproche deux codes déclarés d’empreinte documentaire."
+    },
+    {
+      "title": "Ecart enveloppe qa",
+      "benefit": "Mesure un écart de budget fictif en centimes dans une devise."
+    },
+    {
+      "title": "Charge passation",
+      "benefit": "Compare minutes de préparation fictives et cible de dossier."
+    },
+    {
+      "title": "Delai passation documentee",
+      "benefit": "Mesure le délai entre clôture interne et passation déclarée."
+    },
+    {
+      "title": "Paquet cloture incomplet",
+      "benefit": "Repère les pièces de clôture administrative à réunir."
+    },
+    {
+      "title": "Retour revue non cloture",
+      "benefit": "Repère un point documentaire réputé fermé sans pièce de clôture."
+    }
+  ],
   "E1117": [
     {
       "benefit": "Intention, périmètre et budget cible référencés.",
@@ -3359,6 +3523,88 @@
     {
       "benefit": "Brief, données agrégées de simulation et limites du rapport référencés.",
       "title": "Archive de bilan de campagne fictive incomplète"
+    }
+  ],
+  "E1410": [
+    {
+      "title": "Lots de reporting sans référence source",
+      "benefit": "Repérer les lots agrégés qui ne disposent pas de référence déclarée de l’export source"
+    },
+    {
+      "title": "Fenêtres d’export superposées",
+      "benefit": "Repérer les plages déclarées qui se chevauchent sur un même groupe d’export"
+    },
+    {
+      "title": "Impressions agrégées non rapprochées",
+      "benefit": "Comparer les totaux d’impressions de deux exports de même périmètre"
+    },
+    {
+      "title": "Références de campagne dupliquées",
+      "benefit": "Identifier les identifiants fictifs dupliqués dans le registre agrégé"
+    },
+    {
+      "title": "Remises de rapports hors délai interne",
+      "benefit": "Comparer les dates déclarées de remise au jalon administratif"
+    },
+    {
+      "title": "Pièces de reporting sans dossier maître",
+      "benefit": "Identifier les justificatifs fictifs sans rattachement documentaire"
+    },
+    {
+      "title": "Écarts déjà marqués pour contrôle",
+      "benefit": "Restituer les anomalies marquées par l’équipe sans décision ni action"
+    },
+    {
+      "title": "Lots par état administratif déclaré",
+      "benefit": "Compter les lots selon leur état dans l’export"
+    },
+    {
+      "title": "Taux de rapprochement clôturé par canal",
+      "benefit": "Calculer la part des statuts déclarés clos par canal fictif"
+    },
+    {
+      "title": "Charge de rapprochement en dépassement",
+      "benefit": "Comparer le nombre de lots prévus à la capacité de traitement documentaire"
+    },
+    {
+      "title": "Dépassements des enveloppes simulées",
+      "benefit": "Comparer les dépenses simulées déclarées et l’enveloppe par canal, à devise unique"
+    },
+    {
+      "title": "Dossiers de preuve sous l’objectif",
+      "benefit": "Comparer le nombre de dossiers référencés à la cible administrative"
+    },
+    {
+      "title": "Taux de lots rejetés au-dessus du seuil",
+      "benefit": "Comparer le ratio agrégé de rejets documentaires au seuil interne"
+    },
+    {
+      "title": "Taux de rapports documentés sous la cible",
+      "benefit": "Comparer la proportion de rapports documentés au seuil déclaré"
+    },
+    {
+      "title": "Relèves sans référence de rapprochement",
+      "benefit": "Repérer les passations non documentées dans le registre fictif"
+    },
+    {
+      "title": "Annexes de synthèse orphelines",
+      "benefit": "Repérer les annexes déclarées sans dossier de synthèse reconnu"
+    },
+    {
+      "title": "Révisions de tableaux de bord non alignées",
+      "benefit": "Comparer les indices de révision annoncés et archivés"
+    },
+    {
+      "title": "Dépôts en archive après la date cible",
+      "benefit": "Repérer les archives dont la remise déclarée dépasse le jalon"
+    },
+    {
+      "title": "Rapports par catégorie déclarée",
+      "benefit": "Compter les dossiers selon la catégorie administrative déjà renseignée"
+    },
+    {
+      "title": "Taux de lots relus par portefeuille",
+      "benefit": "Mesurer les statuts de revue déjà consignés par portefeuille fictif"
     }
   ],
   "F1101": [
