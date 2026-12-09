@@ -83,5 +83,22 @@
       "Gestion de rayon alimentaire",
       "Stocks, prix et opérations du rayon."
     ]
+  ],
+  [
+    [
+      "D1513",
+      "Gestion de rayon frais",
+      "Suivi des stocks et des quantités du rayon, sans décision sanitaire."
+    ],
+    [
+      "F1205",
+      "Direction de travaux",
+      "Coordination, suivi administratif et documents de projet."
+    ],
+    [
+      "G1401",
+      "Assistance de direction en hôtellerie-restauration",
+      "Passations, demandes de séjour et coordination réception-étages."
+    ]
   ]
 ]
