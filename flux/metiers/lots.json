@@ -1018,5 +1018,22 @@
       "Bureau administratif de finissage",
       "Contrôles administratifs de registres fictifs, sans procédé, produit ou recommandation technique."
     ]
+  ],
+  [
+    [
+      "H2209",
+      "Documentation de structures bois",
+      "Revue de dossiers et versions fictifs, sans dessin technique, calcul ni validation."
+    ],
+    [
+      "I1409",
+      "Bureau administratif bureautique",
+      "Suivi de dossiers et passations fictifs, sans accès, réglage ni maintenance technique."
+    ],
+    [
+      "J1405",
+      "Accueil administratif de bureau",
+      "Gabarits et planning fictifs, hors soins, ordonnance, produit et donnée personnelle."
+    ]
   ]
 ]
