@@ -491,6 +491,88 @@
       "benefit": "Si des dossiers restent ouverts, contrôler la présence du relevé et le prochain jalon"
     }
   ],
+  "B1401": [
+    {
+      "title": "Dossiers de collection sans notice référencée",
+      "benefit": "Repérer les dossiers anonymes sans référence de notice administrative"
+    },
+    {
+      "title": "Revues de dossiers d’exposition superposées",
+      "benefit": "Comparer les plages de revue fictives d’un même bureau"
+    },
+    {
+      "title": "Révisions des étiquettes administratives divergentes",
+      "benefit": "Comparer les indices déclarés du catalogue fictif et de l’archive, sans lire les étiquettes"
+    },
+    {
+      "title": "Codes de notice répétés",
+      "benefit": "Repérer les identifiants fictifs dupliqués dans le tableau de suivi"
+    },
+    {
+      "title": "Bilans d’exposition déposés après échéance",
+      "benefit": "Comparer le dépôt déclaré au jalon de revue administrative"
+    },
+    {
+      "title": "Preuves de remise sans dossier référencé",
+      "benefit": "Repérer les références anonymes de remise sans rattachement documentaire"
+    },
+    {
+      "title": "Corrections de registre signalées pour revue",
+      "benefit": "Lister les entrées signalées sans créer de tâche ni modifier leur état"
+    },
+    {
+      "title": "Commandes fictives par état documentaire déclaré",
+      "benefit": "Compter les dossiers de commandes déjà déclarées selon leur état bureautique"
+    },
+    {
+      "title": "Taux de passations d’exposition consignées",
+      "benefit": "Mesurer les statuts de relève documentée par groupe fictif"
+    },
+    {
+      "title": "Charge de classement au-dessus de la capacité déclarée",
+      "benefit": "Comparer le volume documentaire à la capacité de classement déclarée"
+    },
+    {
+      "title": "Lots d’étiquettes au-dessus de leur capacité d’archivage",
+      "benefit": "Comparer la taille déclarée des lots au volume de rangement documentaire"
+    },
+    {
+      "title": "Lots de notices documentées sous l’objectif",
+      "benefit": "Comparer le décompte de références documentées à la cible administrative"
+    },
+    {
+      "title": "Taux de reprises d’étiquettes au-dessus du seuil",
+      "benefit": "Comparer le ratio déclaré de corrections d’étiquettes au seuil interne"
+    },
+    {
+      "title": "Taux de dossiers de collection classés sous la cible",
+      "benefit": "Comparer la proportion de dossiers de bureau classés à la cible administrative"
+    },
+    {
+      "title": "Relèves de dossiers sans accusé interne",
+      "benefit": "Repérer les relèves fictives sans preuve de remise déclarée"
+    },
+    {
+      "title": "Annexes de compte rendu non rattachées",
+      "benefit": "Repérer les pièces administratives qui n’ont pas de dossier reconnu"
+    },
+    {
+      "title": "Décomptes d’étiquettes de remise divergents",
+      "benefit": "Comparer le nombre annoncé d’étiquettes au registre fictif de remise"
+    },
+    {
+      "title": "Remises en archive hors délai",
+      "benefit": "Repérer les remises d’archives postérieures à leur échéance interne"
+    },
+    {
+      "title": "Dossiers par type d’exposition déclaré",
+      "benefit": "Compter les dossiers par catégorie bureautique déjà renseignée"
+    },
+    {
+      "title": "Taux de bilans de collection consignés",
+      "benefit": "Mesurer la part des statuts de bilan consignés par groupe fictif"
+    }
+  ],
   "B1605": [
     {
       "title": "Dossiers de réparation déjà déclarés non rapprochés",
@@ -653,6 +735,88 @@
     {
       "title": "Indice du dossier archivé différent de l’indice retenu",
       "benefit": "Signale pour revue administrative : indice du dossier archivé différent de l’indice retenu."
+    }
+  ],
+  "B1610": [
+    {
+      "title": "Couverture dossiers travaux declares",
+      "benefit": "Dossiers spécialisés attendus mais absents."
+    },
+    {
+      "title": "Archives hors manifeste",
+      "benefit": "Références administratives non prévues au manifeste."
+    },
+    {
+      "title": "Preuves remise orphelines",
+      "benefit": "Référence de preuve indiquée mais absente de la liste de bureau."
+    },
+    {
+      "title": "Bordereaux incomplets",
+      "benefit": "Traces manquantes du bordereau interne."
+    },
+    {
+      "title": "Indice fiche divergent",
+      "benefit": "Indices de fiche de travaux et registre à rapprocher."
+    },
+    {
+      "title": "Revision dossier non relue",
+      "benefit": "Dernière révision de dossier sans trace de relecture."
+    },
+    {
+      "title": "Empreintes deux traces",
+      "benefit": "Compare les empreintes exactes déjà déclarées."
+    },
+    {
+      "title": "Jours avant revue",
+      "benefit": "Délai avant revue administrative."
+    },
+    {
+      "title": "Ecart jalon revision",
+      "benefit": "Date du dépôt administratif déclaré moins jalon de bureau."
+    },
+    {
+      "title": "Remise sans piece",
+      "benefit": "Remise déclarée sans pièce archivée."
+    },
+    {
+      "title": "Rattachement bordereau incoherent",
+      "benefit": "Rapproche deux codes déclaratifs de dossier spécialisé."
+    },
+    {
+      "title": "Reprise doc sans retour",
+      "benefit": "Demande de reprise documentaire sans trace de retour."
+    },
+    {
+      "title": "Delai remise archive",
+      "benefit": "Délai entre remise administrative déclarée et dépôt de l’archive."
+    },
+    {
+      "title": "Cloture sans note interne",
+      "benefit": "Clôture déclarée sans note administrative."
+    },
+    {
+      "title": "Etats dossiers divergents",
+      "benefit": "Compare deux statuts documentaires déclarés."
+    },
+    {
+      "title": "Anciennete document",
+      "benefit": "Compte les jours depuis la dernière mise à jour."
+    },
+    {
+      "title": "Supports passation manquants",
+      "benefit": "Supports de passation administrative non déclarés."
+    },
+    {
+      "title": "Revisions manquantes",
+      "benefit": "Numéros d’indices non retrouvés entre les versions administratives."
+    },
+    {
+      "title": "Reception documentaire agregee",
+      "benefit": "Additionne les seules pièces déclarées traçables par registre."
+    },
+    {
+      "title": "Doublons par revision",
+      "benefit": "Regroupe fiches et versions administratives déclarées en double."
     }
   ],
   "B1612": [
@@ -12707,6 +12871,88 @@
     {
       "title": "Empreinte compte rendu",
       "benefit": "Compare des références d’empreinte saisies sans ouvrir le document."
+    }
+  ],
+  "K2323": [
+    {
+      "title": "Inventaire sans référence de dossier administratif",
+      "benefit": "Comparer la part déclarée de dossiers référencés au seuil"
+    },
+    {
+      "title": "Remontées agrégées sans trace administrative indexée",
+      "benefit": "Comparer le nombre de traces administratives indexées au volume déclaré"
+    },
+    {
+      "title": "Codes de dossiers déclarés en double",
+      "benefit": "Comparer les collisions déclarées au seuil d’exercice"
+    },
+    {
+      "title": "Remontée agrégée déclarée sans lot administratif référencé",
+      "benefit": "Vérifier la référence du lot lorsqu’un total est inscrit"
+    },
+    {
+      "title": "Révision d’index différente du relevé de dossier",
+      "benefit": "Comparer les deux révisions déclarées, sans examiner les dossiers"
+    },
+    {
+      "title": "Synthèses de référence courantes concurrentes",
+      "benefit": "Comparer le nombre de copies marquées courantes au plafond de l’exercice"
+    },
+    {
+      "title": "Correction de saisie sans version précédente référencée",
+      "benefit": "Vérifier que l’ancienne référence reste traçable"
+    },
+    {
+      "title": "Nombre de remontées déclarées différent entre l’index et la synthèse",
+      "benefit": "Comparer deux totaux déjà déclarés sur le même lot"
+    },
+    {
+      "title": "Traitement administratif déclaré sans dossier de rattachement",
+      "benefit": "Vérifier le lien au dossier si un traitement de bureau est déjà inscrit"
+    },
+    {
+      "title": "Traitement de bureau déclaré antérieur à l’inscription",
+      "benefit": "Comparer les dates déclarées, sans calculer d’échéance réglementaire"
+    },
+    {
+      "title": "Justificatif déclaré rattaché à un autre indice documentaire",
+      "benefit": "Comparer la version de dossier à celle référencée dans la preuve déclarée"
+    },
+    {
+      "title": "Réouverture de dossier déclarée sans référence au statut antérieur",
+      "benefit": "Vérifier la trace du statut antérieur quand une réouverture est déjà déclarée"
+    },
+    {
+      "title": "Jalon interne de relecture documentaire dépassé",
+      "benefit": "Vérifier si la date déclarée est passée sans trace de relecture"
+    },
+    {
+      "title": "Comparaison d’agrégats sans base commune",
+      "benefit": "Vérifier période, unité de compte et périmètre déclarés comparables"
+    },
+    {
+      "title": "Dossiers déjà déclarés au-delà d’un repère documentaire",
+      "benefit": "Comparer le volume de dossiers marqués hors repère au seuil de revue déclaré"
+    },
+    {
+      "title": "Sous-totaux de remontées fictives différents du total déclaré",
+      "benefit": "Comparer la somme de deux sous-totaux au total agrégé déjà saisi"
+    },
+    {
+      "title": "Clôture administrative déclarée sans synthèse rattachée",
+      "benefit": "Contrôler le lien de synthèse lorsque le dossier est déjà marqué clos"
+    },
+    {
+      "title": "Archive fictive sans références de trace",
+      "benefit": "Contrôler la présence déclarée du manifeste, de la référence et du journal"
+    },
+    {
+      "title": "Index d’archive rattaché à une autre révision",
+      "benefit": "Comparer les versions déclarées du paquet et de son index"
+    },
+    {
+      "title": "Passation sans relevé de dossiers ouverts",
+      "benefit": "Si des dossiers restent ouverts, contrôler la présence du relevé et le prochain jalon"
     }
   ],
   "K2606": [
