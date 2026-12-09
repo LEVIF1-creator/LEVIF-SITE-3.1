@@ -6067,6 +6067,88 @@
       "title": "Affiche d’information administrative périmée"
     }
   ],
+  "K1419": [
+    {
+      "title": "Couverture des pièces du dossier de séance",
+      "benefit": "Comparer la part des pièces référencées au seuil interne déclaré"
+    },
+    {
+      "title": "Accusés déjà déclarés non rapprochés",
+      "benefit": "Comparer accusés consignés et ensemble attendu dans la maquette"
+    },
+    {
+      "title": "Clés d’ordre du jour en double",
+      "benefit": "Repérer les doublons déclarés dépassant la tolérance"
+    },
+    {
+      "title": "Brouillon d’ordre du jour incomplet",
+      "benefit": "Vérifier présence déclarée du libellé de séance, du créneau et d’une liste de points, sans rédiger de contenu"
+    },
+    {
+      "title": "Ordre du jour et synthèse sur des révisions différentes",
+      "benefit": "Comparer révisions déclarées du brouillon et du récapitulatif"
+    },
+    {
+      "title": "Annexes rattachées à une autre révision",
+      "benefit": "Comparer révision du dossier et celle référencée dans le jeu d’annexes"
+    },
+    {
+      "title": "Brouillons courants concurrents",
+      "benefit": "Comparer le nombre de brouillons courants au plafond interne déclaré"
+    },
+    {
+      "title": "Jalon interne de relecture dépassé",
+      "benefit": "Vérifier si un jalon de relecture est échu sans trace de relecture administrative"
+    },
+    {
+      "title": "Pièces déclarées sans point parent",
+      "benefit": "Compter les annexes déclarées sans référence de point"
+    },
+    {
+      "title": "Trace administrative déclarée sans référence",
+      "benefit": "Vérifier qu’un envoi déjà déclaré possède une référence interne de trace"
+    },
+    {
+      "title": "Publication déclarée sans référence ou date tracée",
+      "benefit": "Vérifier deux marqueurs du registre pour une publication déjà déclarée"
+    },
+    {
+      "title": "Version de publication déclarée différente du registre",
+      "benefit": "Comparer la version déclarée publiée et celle inscrite au registre"
+    },
+    {
+      "title": "Demande fictive de rectification mal rattachée",
+      "benefit": "Vérifier référence de pièce et date déclarée pour une demande inscrite"
+    },
+    {
+      "title": "Jalon interne de rectification dépassé",
+      "benefit": "Vérifier le dépassement du jalon déclaré lorsqu’une demande reste ouverte sans mise à jour"
+    },
+    {
+      "title": "Rectification déclarée close sans trace d’historique",
+      "benefit": "Vérifier la présence de l’ancienne référence et d’une note de clôture administrative"
+    },
+    {
+      "title": "Export du registre et inventaire non alignés",
+      "benefit": "Comparer sur le même périmètre le nombre d’entrées du registre et de l’export"
+    },
+    {
+      "title": "Archive fictive sans manifeste ou identifiant",
+      "benefit": "Vérifier les déclarations de manifeste, référence de lot et journal de dépôt"
+    },
+    {
+      "title": "Index d’archive rattaché à une autre révision",
+      "benefit": "Comparer numéros de révision du paquet déclaré et de son index"
+    },
+    {
+      "title": "Bilan documentaire sans périmètre identifiable",
+      "benefit": "Vérifier présence de la période, du périmètre et de l’origine des agrégats"
+    },
+    {
+      "title": "Passation sans relevé de dossiers ouverts",
+      "benefit": "Si des dossiers restent ouverts, contrôler la présence du relevé et le prochain jalon"
+    }
+  ],
   "K1601": [
     {
       "title": "Complétude des notices",
@@ -6723,6 +6805,88 @@
       "title": "Tri tickets ml"
     }
   ],
+  "M1840": [
+    {
+      "title": "Avancement portefeuille",
+      "benefit": "Taux de jalons réalisés sur le nombre déclaré, sans score d’équipe."
+    },
+    {
+      "title": "Couverture objectifs",
+      "benefit": "Identifie les objectifs déclarés sans lot rattaché."
+    },
+    {
+      "title": "Repartition enveloppes",
+      "benefit": "Sépare montants fictifs par axe et devise."
+    },
+    {
+      "title": "Ecart enveloppe tranche",
+      "benefit": "Écart simulé entre budget de référence et révision de tranche."
+    },
+    {
+      "title": "Dependances administratives",
+      "benefit": "Montre une dépendance déclarée absente du registre."
+    },
+    {
+      "title": "Jalon restitution",
+      "benefit": "Écart entre date interne de restitution et trace datée."
+    },
+    {
+      "title": "Echeance dossier instance",
+      "benefit": "Nombre de jours avant le dépôt documentaire prévu."
+    },
+    {
+      "title": "Ecarts registre lots",
+      "benefit": "Références attendues et non présentes au registre de synthèse."
+    },
+    {
+      "title": "Version note cadrage",
+      "benefit": "Compare la note inscrite au registre et celle utilisée au dossier."
+    },
+    {
+      "title": "Decision non tracee",
+      "benefit": "Repère un arbitrage déclaré sans compte rendu interne."
+    },
+    {
+      "title": "Revue comite documentaire",
+      "benefit": "Signale les pièces administratives préparatoires manquantes."
+    },
+    {
+      "title": "Age derniere revue",
+      "benefit": "Compte les jours révolus depuis la revue documentaire."
+    },
+    {
+      "title": "Ecart delai passation",
+      "benefit": "Mesure le délai entre préparation et passation déclarée."
+    },
+    {
+      "title": "Paquet passation incomplet",
+      "benefit": "Repère les éléments de passation interne non archivés."
+    },
+    {
+      "title": "Coherence entree restitution",
+      "benefit": "Compare identifiant de lot annoncé et restitué."
+    },
+    {
+      "title": "Trace demande arbitrage",
+      "benefit": "Repère une revue demandée sans réponse interne archivée."
+    },
+    {
+      "title": "Preuve lot orpheline",
+      "benefit": "Trouve les identifiants de preuve qui ne figurent pas dans le référentiel."
+    },
+    {
+      "title": "Coherence agregats",
+      "benefit": "Compare total déclaré à la somme des seuls compteurs fictifs."
+    },
+    {
+      "title": "Lots en attente cloture",
+      "benefit": "Repère un lot déclaré clos sans dossier d’archive attesté."
+    },
+    {
+      "title": "Doublons jalons portefeuille",
+      "benefit": "Regroupe les jalons déclarés par lot et référence."
+    }
+  ],
   "M1864": [
     {
       "benefit": "Problème, utilisateur concerné et preuve de besoin déclarés.",
@@ -7377,6 +7541,88 @@
     {
       "benefit": "Calculer le nombre et le taux en points de base des clôtures par catégorie",
       "title": "Taux de clôture par catégorie"
+    }
+  ],
+  "N4107": [
+    {
+      "title": "Bon de livraison sans référence",
+      "benefit": "Repère un dossier de livraison déclaré sans référence."
+    },
+    {
+      "title": "Ancienne édition du bon enregistrée",
+      "benefit": "Compare l’indice du bon saisi au dernier indice du registre."
+    },
+    {
+      "title": "Remise déclarée sans référence de preuve",
+      "benefit": "Vérifie la traçabilité documentaire d’une remise déjà déclarée."
+    },
+    {
+      "title": "Bon comptabilisé plusieurs fois",
+      "benefit": "Repère une référence répétée dans le journal."
+    },
+    {
+      "title": "Dossier de remise incomplet",
+      "benefit": "Compare le nombre des pièces présentes et attendues."
+    },
+    {
+      "title": "Totaux de volume déclaré incohérents",
+      "benefit": "Compare deux totaux administratifs pour le même lot et la même unité déclarée."
+    },
+    {
+      "title": "Unité déclarée différente entre les pièces",
+      "benefit": "Compare les codes d’unité déjà déclarés ; ne convertit ni ne contrôle la mesure."
+    },
+    {
+      "title": "Preuve enregistrée avant la date de dossier",
+      "benefit": "Compare les jours relatifs des deux traces documentaires."
+    },
+    {
+      "title": "Transmission du dossier hors délai",
+      "benefit": "Compare le jour de réception administrative à la date cible."
+    },
+    {
+      "title": "Facture fictive sans preuve liée",
+      "benefit": "Contrôle la référence de preuve d’une facture déjà déclarée fictive."
+    },
+    {
+      "title": "Écart de saisie sans identifiant",
+      "benefit": "Repère les écarts déjà signalés mais non référencés."
+    },
+    {
+      "title": "Indice de correction inchangé",
+      "benefit": "Vérifie la progression d’indice après correction déclarée."
+    },
+    {
+      "title": "Remise associée à un bon annulé",
+      "benefit": "Rapproche deux états déclarés pour revue."
+    },
+    {
+      "title": "Dossier repris sans preuve de passation",
+      "benefit": "Contrôle la référence de passation interne (sans coordonnées)."
+    },
+    {
+      "title": "Clôture déclarée sans code de motif",
+      "benefit": "Vérifie la présence d’un motif codé pour un dossier déjà clos."
+    },
+    {
+      "title": "Dossier clos alors que des pièces restent ouvertes",
+      "benefit": "Signale des pièces administratives encore ouvertes après clôture."
+    },
+    {
+      "title": "Document de retour sans justificatif",
+      "benefit": "Contrôle la preuve associée à un retour documentaire déclaré."
+    },
+    {
+      "title": "Dossier archivé sur un indice divergent",
+      "benefit": "Compare l’indice archivé et le dernier indice déclaré au registre."
+    },
+    {
+      "title": "Compte des bons du bilan divergent",
+      "benefit": "Rapproche deux comptes de bons sur le même lot fictif."
+    },
+    {
+      "title": "Bons non pointés dans le lot administratif",
+      "benefit": "Compare le nombre de bons pointés et déclarés."
     }
   ],
   "N4114": [

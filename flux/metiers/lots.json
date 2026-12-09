@@ -525,5 +525,22 @@
       "Documentation de datacenter",
       "Registres, versions et passations fictifs, sans accès ni intervention technique."
     ]
+  ],
+  [
+    [
+      "K1419",
+      "Service des assemblées",
+      "Vérification administrative de séances, pièces et registres fictifs."
+    ],
+    [
+      "M1840",
+      "Pilotage administratif des territoires connectés",
+      "Suivi de dossiers et jalons fictifs, sans accès ni intervention technique."
+    ],
+    [
+      "N4107",
+      "Dossiers de livraison de béton",
+      "Revue de bordereaux et preuves fictives, sans opération de transport ou intervention."
+    ]
   ]
 ]
