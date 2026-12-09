@@ -819,6 +819,88 @@
       "title": "Contenu de campagne non préparé"
     }
   ],
+  "D1231": [
+    {
+      "title": "Couverture déclarée des créneaux d’accueil",
+      "benefit": "Comparer la part déclarée de créneaux couverts à la cible administrative"
+    },
+    {
+      "title": "Fiches administratives du catalogue non renseignées",
+      "benefit": "Comparer les fiches avec référence, durée de créneau et version déjà renseignées au volume total"
+    },
+    {
+      "title": "Conflits de salles déclarés",
+      "benefit": "Comparer le nombre de conflits rapportés et le seuil administratif"
+    },
+    {
+      "title": "Créneau présent malgré une indisponibilité déclarée",
+      "benefit": "Vérifier si une salle a déjà été déclarée indisponible sur un créneau marqué ouvert"
+    },
+    {
+      "title": "Ouverture simulée sans trace de relais",
+      "benefit": "Si l’ouverture est déclarée, vérifier la présence de la feuille et du relais interne"
+    },
+    {
+      "title": "Report de créneau sans nouvelle date tracée",
+      "benefit": "Vérifier présence de date et motif administratif déclarés"
+    },
+    {
+      "title": "Écart d’inventaire de fournitures de bureau",
+      "benefit": "Comparer les quantités déclarées sur le même périmètre et avec la même unité"
+    },
+    {
+      "title": "Unité d’inventaire modifiée sans historique",
+      "benefit": "Vérifier la trace du rapprochement si l’unité a changé"
+    },
+    {
+      "title": "Ressource administrative déclarée rendue sans trace",
+      "benefit": "Contrôler la présence de la mention de retour lorsqu’un retour est déjà déclaré"
+    },
+    {
+      "title": "Ressources de bureau sans salle référencée",
+      "benefit": "Comparer le nombre déclaré de ressources sans salle de référence au seuil"
+    },
+    {
+      "title": "Fiche fournisseur fictive sans provenance documentaire",
+      "benefit": "Contrôler la présence déclarée de provenance de la fiche et de date de revue"
+    },
+    {
+      "title": "Annexe fictive rattachée à une ancienne fiche fournisseur",
+      "benefit": "Comparer la révision du dossier fournisseur et celle référencée dans l’annexe"
+    },
+    {
+      "title": "Nombre de pièces fournisseur divergent dans deux registres",
+      "benefit": "Comparer totaux de pièces référencées dans les deux exports fictifs"
+    },
+    {
+      "title": "Catalogue déclaré et affichage fictif désynchronisés",
+      "benefit": "Comparer versions administratives déclarées du registre et de l’affichage simulé"
+    },
+    {
+      "title": "Clés de catalogue déclarées en double",
+      "benefit": "Comparer le nombre de collisions de références déjà déclarées à la tolérance"
+    },
+    {
+      "title": "Fiche déclarée archivée toujours présente au catalogue fictif",
+      "benefit": "Relever la contradiction entre la présence déclarée au catalogue et le statut d’archive"
+    },
+    {
+      "title": "Revue de document de bureau hors jalon déclaré",
+      "benefit": "Vérifier si un jalon est passé sans trace de revue"
+    },
+    {
+      "title": "Archive fictive sans manifeste ou trace de dépôt",
+      "benefit": "Vérifier la présence déclarée du manifeste, de la référence et du journal"
+    },
+    {
+      "title": "Index d’archive rattaché à une autre révision",
+      "benefit": "Comparer les versions déclarées du paquet et de son index"
+    },
+    {
+      "title": "Passation sans relevé de dossiers ouverts",
+      "benefit": "Si des dossiers restent ouverts, contrôler la présence du relevé et le prochain jalon"
+    }
+  ],
   "D1234": [
     {
       "benefit": "Le stock de la catégorie doit couvrir immobilisations, réservations et demande additionnelle.",
@@ -1229,6 +1311,88 @@
       "title": "Hygiene pipeline"
     }
   ],
+  "D1410": [
+    {
+      "title": "Consolidation hebdo",
+      "benefit": "Compte les dossiers administratifs par état dans une fenêtre civile de sept jours."
+    },
+    {
+      "title": "Ventilation portefeuille",
+      "benefit": "Consolide l’enveloppe fictive distinctement par zone et devise."
+    },
+    {
+      "title": "Dossiers non couverts",
+      "benefit": "Repère les codes du portefeuille sans dossier de préparation."
+    },
+    {
+      "title": "Dossiers hors perimetre",
+      "benefit": "Repère les dossiers de la synthèse non inscrits au périmètre interne."
+    },
+    {
+      "title": "Revue dossier echeue",
+      "benefit": "Compte les jours avant la prochaine revue administrative."
+    },
+    {
+      "title": "Ecart jalon preparation",
+      "benefit": "Compare date de préparation constatée et objectif interne."
+    },
+    {
+      "title": "Fiches rendez vous",
+      "benefit": "Signale les pièces manquantes d’un rendez-vous déjà déclaré."
+    },
+    {
+      "title": "Rendez vous sans compte rendu",
+      "benefit": "Repère un rendez-vous déclaré tenu sans bilan interne archivé."
+    },
+    {
+      "title": "Rendez vous conflits",
+      "benefit": "Détecte les rendez-vous déclarés dont les plages se recouvrent dans un même agenda fictif."
+    },
+    {
+      "title": "Longueur preparation",
+      "benefit": "Délai entre la création du dossier et son retour pour revue."
+    },
+    {
+      "title": "Versions brouillon",
+      "benefit": "Rapproche la révision répertoriée et celle du brouillon figé."
+    },
+    {
+      "title": "Reprise brouillon modifie",
+      "benefit": "Repère une nouvelle révision du brouillon sans relecture."
+    },
+    {
+      "title": "Trace decision portefeuille",
+      "benefit": "Repère une décision administrative déclarée sans pièce."
+    },
+    {
+      "title": "Reference variante inconnue",
+      "benefit": "Signale une variante hors référentiel du dossier."
+    },
+    {
+      "title": "Couverture dossier maitre",
+      "benefit": "Compte les annexes manquantes par dossier."
+    },
+    {
+      "title": "Statuts deux releves",
+      "benefit": "Compare deux états déclarés du dossier fictif."
+    },
+    {
+      "title": "Empreinte synthese",
+      "benefit": "Compare les codes de deux extractions déclarées."
+    },
+    {
+      "title": "Bilan ecart cibles internes",
+      "benefit": "Mesure un écart de comptes agrégés entre prévu et déclaré."
+    },
+    {
+      "title": "Brouillons sans revue",
+      "benefit": "Retrouve les pièces de préparation sans retour relu."
+    },
+    {
+      "title": "Passation portefeuille",
+      "benefit": "Repère les pièces de passation interne absentes."
+    }
+  ],
   "D1414": [
     {
       "benefit": "Repérer les références régionales dont la revue de catalogue n’est pas documentée",
@@ -1309,6 +1473,88 @@
     {
       "benefit": "Calculer les taux sur les statuts déclarés par comité, sans décision automatique",
       "title": "Taux de clôture des actions de comité"
+    }
+  ],
+  "D1416": [
+    {
+      "title": "Comptes entreprises sans pièce de cadrage",
+      "benefit": "Repérer les dossiers anonymes sans référence de cadrage"
+    },
+    {
+      "title": "Créneaux de comité commercial superposés",
+      "benefit": "Comparer les plages de comités déclarées sur un même groupe fictif"
+    },
+    {
+      "title": "Indices de version des dossiers commerciaux divergents",
+      "benefit": "Comparer les révisions transmises et archivées"
+    },
+    {
+      "title": "Références d’opportunité dupliquées",
+      "benefit": "Identifier les codes d’opportunité répétés dans un export"
+    },
+    {
+      "title": "Dossiers de renouvellement déposés en retard",
+      "benefit": "Comparer le dépôt déclaré au jalon interne"
+    },
+    {
+      "title": "Preuves commerciales sans compte maître",
+      "benefit": "Repérer les pièces fictives non rattachées au registre des comptes"
+    },
+    {
+      "title": "Comptes déjà signalés pour revue",
+      "benefit": "Restituer les priorités déjà déclarées sans établir de classement ni contacter de tiers"
+    },
+    {
+      "title": "Comptes anonymes par étape commerciale déclarée",
+      "benefit": "Compter les comptes selon leur état interne actuel"
+    },
+    {
+      "title": "Taux de passations consignées par équipe",
+      "benefit": "Mesurer les statuts de reprise documentée avec les déclarations existantes"
+    },
+    {
+      "title": "Dossiers de suivi au-delà de la capacité déclarée",
+      "benefit": "Comparer le volume documentaire à la capacité de mise à jour fictive de l’équipe"
+    },
+    {
+      "title": "Enveloppes de suivi dépassées",
+      "benefit": "Comparer les dépenses simulées de bureau à leur plafond sur une seule devise"
+    },
+    {
+      "title": "Dossiers documentés sous l’objectif",
+      "benefit": "Comparer le nombre de dossiers préparés à la cible administrative"
+    },
+    {
+      "title": "Taux de dossiers retournés au-dessus du seuil",
+      "benefit": "Comparer le ratio déclaré des reprises documentaires au seuil interne"
+    },
+    {
+      "title": "Taux de contrats classés sous la cible",
+      "benefit": "Comparer la proportion classée à l’objectif administratif sans interpréter le contrat"
+    },
+    {
+      "title": "Copies de contrats sans référence d’archive",
+      "benefit": "Repérer les copies sans référence déclarée au registre documentaire"
+    },
+    {
+      "title": "Comptes rendus de comité sans opportunité liée",
+      "benefit": "Relever les références de compte rendu absentes du dossier d’opportunité maître"
+    },
+    {
+      "title": "Décomptes de pièces de renouvellement divergents",
+      "benefit": "Comparer le nombre annoncé de pièces au registre de dépôt fictif"
+    },
+    {
+      "title": "Remises en archive hors délai interne",
+      "benefit": "Repérer les dates d’archivage postérieures au jalon déclaré"
+    },
+    {
+      "title": "Dossiers par portefeuille déclaré",
+      "benefit": "Compter les dossiers par portefeuille fictif sans profilage ni enrichissement"
+    },
+    {
+      "title": "Taux de revues clôturées par comité",
+      "benefit": "Mesurer les statuts administratifs clos déjà déclarés"
     }
   ],
   "D1418": [
