@@ -1,0 +1,1006 @@
+{
+  "status": "PREPARATION",
+  "sourceBranch": "main",
+  "entries": [
+    {
+      "sku": "FLUX-SITE-001",
+      "slug": "plombier",
+      "name": "Plomberie",
+      "source": "flux/sites/sites/001-plombier/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-002",
+      "slug": "electricien",
+      "name": "Électricité",
+      "source": "flux/sites/sites/002-electricien/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-003",
+      "slug": "menuisier",
+      "name": "Menuiserie",
+      "source": "flux/sites/sites/003-menuisier/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-004",
+      "slug": "peintre",
+      "name": "Peinture en bâtiment",
+      "source": "flux/sites/sites/004-peintre/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-005",
+      "slug": "macon",
+      "name": "Maçonnerie",
+      "source": "flux/sites/sites/005-macon/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-006",
+      "slug": "couvreur",
+      "name": "Couverture",
+      "source": "flux/sites/sites/006-couvreur/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-007",
+      "slug": "serrurier",
+      "name": "Serrurerie",
+      "source": "flux/sites/sites/007-serrurier/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-008",
+      "slug": "jardinier",
+      "name": "Jardinage",
+      "source": "flux/sites/sites/008-jardinier/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-009",
+      "slug": "paysagiste",
+      "name": "Paysagisme",
+      "source": "flux/sites/sites/009-paysagiste/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-010",
+      "slug": "carreleur",
+      "name": "Carrelage",
+      "source": "flux/sites/sites/010-carreleur/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-011",
+      "slug": "plaquiste",
+      "name": "Plâtrerie",
+      "source": "flux/sites/sites/011-plaquiste/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-012",
+      "slug": "chauffagiste",
+      "name": "Chauffage",
+      "source": "flux/sites/sites/012-chauffagiste/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-013",
+      "slug": "climatisation",
+      "name": "Climatisation",
+      "source": "flux/sites/sites/013-climatisation/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-014",
+      "slug": "demenageur",
+      "name": "Déménagement",
+      "source": "flux/sites/sites/014-demenageur/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-015",
+      "slug": "nettoyage",
+      "name": "Nettoyage professionnel",
+      "source": "flux/sites/sites/015-nettoyage/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-016",
+      "slug": "pressing",
+      "name": "Pressing et blanchisserie",
+      "source": "flux/sites/sites/016-pressing/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-017",
+      "slug": "mecanicien",
+      "name": "Garage automobile",
+      "source": "flux/sites/sites/017-mecanicien/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-018",
+      "slug": "carrosserie",
+      "name": "Carrosserie",
+      "source": "flux/sites/sites/018-carrosserie/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-019",
+      "slug": "auto-ecole",
+      "name": "Auto-école",
+      "source": "flux/sites/sites/019-auto-ecole/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-020",
+      "slug": "taxi",
+      "name": "Taxi et transport",
+      "source": "flux/sites/sites/020-taxi/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-021",
+      "slug": "coiffeur",
+      "name": "Salon de coiffure",
+      "source": "flux/sites/sites/021-coiffeur/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-022",
+      "slug": "barbier",
+      "name": "Barbier",
+      "source": "flux/sites/sites/022-barbier/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-023",
+      "slug": "esthetique",
+      "name": "Institut de beauté",
+      "source": "flux/sites/sites/023-esthetique/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-024",
+      "slug": "onglerie",
+      "name": "Prothésiste ongulaire",
+      "source": "flux/sites/sites/024-onglerie/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-025",
+      "slug": "maquilleuse",
+      "name": "Maquillage",
+      "source": "flux/sites/sites/025-maquilleuse/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-026",
+      "slug": "tatoueur",
+      "name": "Studio de tatouage",
+      "source": "flux/sites/sites/026-tatoueur/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-027",
+      "slug": "massage",
+      "name": "Massage bien-être",
+      "source": "flux/sites/sites/027-massage/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-028",
+      "slug": "yoga",
+      "name": "Cours de yoga",
+      "source": "flux/sites/sites/028-yoga/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-029",
+      "slug": "pilates",
+      "name": "Studio de pilates",
+      "source": "flux/sites/sites/029-pilates/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-030",
+      "slug": "coach-sportif",
+      "name": "Coaching sportif",
+      "source": "flux/sites/sites/030-coach-sportif/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-031",
+      "slug": "danse",
+      "name": "École de danse",
+      "source": "flux/sites/sites/031-danse/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-032",
+      "slug": "arts-martiaux",
+      "name": "Club d'arts martiaux",
+      "source": "flux/sites/sites/032-arts-martiaux/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-033",
+      "slug": "kine",
+      "name": "Cabinet de kinésithérapie",
+      "source": "flux/sites/sites/033-kine/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-034",
+      "slug": "osteopathe",
+      "name": "Ostéopathie",
+      "source": "flux/sites/sites/034-osteopathe/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-035",
+      "slug": "dentiste",
+      "name": "Cabinet dentaire",
+      "source": "flux/sites/sites/035-dentiste/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-036",
+      "slug": "opticien",
+      "name": "Opticien",
+      "source": "flux/sites/sites/036-opticien/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-037",
+      "slug": "psychologue",
+      "name": "Cabinet de psychologie",
+      "source": "flux/sites/sites/037-psychologue/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-038",
+      "slug": "dieteticien",
+      "name": "Diététique et nutrition",
+      "source": "flux/sites/sites/038-dieteticien/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-039",
+      "slug": "sophrologue",
+      "name": "Sophrologie",
+      "source": "flux/sites/sites/039-sophrologue/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-040",
+      "slug": "infirmier",
+      "name": "Infirmier à domicile",
+      "source": "flux/sites/sites/040-infirmier/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-041",
+      "slug": "veterinaire",
+      "name": "Cabinet vétérinaire",
+      "source": "flux/sites/sites/041-veterinaire/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-042",
+      "slug": "toiletteur",
+      "name": "Toilettage canin et félin",
+      "source": "flux/sites/sites/042-toiletteur/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-043",
+      "slug": "educateur-canin",
+      "name": "Éducation canine",
+      "source": "flux/sites/sites/043-educateur-canin/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-044",
+      "slug": "pension-animaux",
+      "name": "Pension pour animaux",
+      "source": "flux/sites/sites/044-pension-animaux/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-045",
+      "slug": "boulanger",
+      "name": "Boulangerie",
+      "source": "flux/sites/sites/045-boulanger/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-046",
+      "slug": "patissier",
+      "name": "Pâtisserie",
+      "source": "flux/sites/sites/046-patissier/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-047",
+      "slug": "traiteur",
+      "name": "Traiteur",
+      "source": "flux/sites/sites/047-traiteur/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-048",
+      "slug": "restaurant",
+      "name": "Restaurant",
+      "source": "flux/sites/sites/048-restaurant/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-049",
+      "slug": "pizzeria",
+      "name": "Pizzeria",
+      "source": "flux/sites/sites/049-pizzeria/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-050",
+      "slug": "food-truck",
+      "name": "Food truck",
+      "source": "flux/sites/sites/050-food-truck/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-051",
+      "slug": "cafe",
+      "name": "Café et salon de thé",
+      "source": "flux/sites/sites/051-cafe/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-052",
+      "slug": "epicerie-fine",
+      "name": "Épicerie fine et bio",
+      "source": "flux/sites/sites/052-epicerie-fine/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-053",
+      "slug": "vigneron",
+      "name": "Domaine viticole",
+      "source": "flux/sites/sites/053-vigneron/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-054",
+      "slug": "fleuriste",
+      "name": "Fleuriste",
+      "source": "flux/sites/sites/054-fleuriste/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-055",
+      "slug": "brasseur",
+      "name": "Brasserie artisanale",
+      "source": "flux/sites/sites/055-brasseur/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-056",
+      "slug": "photographe",
+      "name": "Photographe",
+      "source": "flux/sites/sites/056-photographe/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-057",
+      "slug": "videaste",
+      "name": "Vidéaste",
+      "source": "flux/sites/sites/057-videaste/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-058",
+      "slug": "dj",
+      "name": "DJ et animation",
+      "source": "flux/sites/sites/058-dj/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-059",
+      "slug": "musicien",
+      "name": "Musicien et groupe",
+      "source": "flux/sites/sites/059-musicien/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-060",
+      "slug": "professeur-musique",
+      "name": "Cours de musique",
+      "source": "flux/sites/sites/060-professeur-musique/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-061",
+      "slug": "artiste-peintre",
+      "name": "Artiste peintre",
+      "source": "flux/sites/sites/061-artiste-peintre/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-062",
+      "slug": "ceramiste",
+      "name": "Céramiste",
+      "source": "flux/sites/sites/062-ceramiste/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-063",
+      "slug": "bijoutier",
+      "name": "Créateur de bijoux",
+      "source": "flux/sites/sites/063-bijoutier/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-064",
+      "slug": "couturier",
+      "name": "Couture et retouches",
+      "source": "flux/sites/sites/064-couturier/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-065",
+      "slug": "tapissier",
+      "name": "Tapissier",
+      "source": "flux/sites/sites/065-tapissier/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-066",
+      "slug": "graphiste",
+      "name": "Graphiste",
+      "source": "flux/sites/sites/066-graphiste/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-067",
+      "slug": "developpeur-web",
+      "name": "Développeur web freelance",
+      "source": "flux/sites/sites/067-developpeur-web/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-068",
+      "slug": "community-manager",
+      "name": "Community manager",
+      "source": "flux/sites/sites/068-community-manager/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-069",
+      "slug": "redacteur",
+      "name": "Rédacteur web",
+      "source": "flux/sites/sites/069-redacteur/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-070",
+      "slug": "traducteur",
+      "name": "Traducteur",
+      "source": "flux/sites/sites/070-traducteur/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-071",
+      "slug": "consultant",
+      "name": "Consultant indépendant",
+      "source": "flux/sites/sites/071-consultant/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-072",
+      "slug": "coach-pro",
+      "name": "Coach professionnel",
+      "source": "flux/sites/sites/072-coach-pro/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-073",
+      "slug": "comptable",
+      "name": "Cabinet comptable",
+      "source": "flux/sites/sites/073-comptable/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-074",
+      "slug": "secretaire",
+      "name": "Assistante indépendante",
+      "source": "flux/sites/sites/074-secretaire/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-075",
+      "slug": "avocat",
+      "name": "Cabinet d'avocat",
+      "source": "flux/sites/sites/075-avocat/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-076",
+      "slug": "notaire",
+      "name": "Étude notariale",
+      "source": "flux/sites/sites/076-notaire/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-077",
+      "slug": "agent-immobilier",
+      "name": "Agence immobilière",
+      "source": "flux/sites/sites/077-agent-immobilier/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-078",
+      "slug": "diagnostiqueur",
+      "name": "Diagnostics immobiliers",
+      "source": "flux/sites/sites/078-diagnostiqueur/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-079",
+      "slug": "architecte",
+      "name": "Architecte",
+      "source": "flux/sites/sites/079-architecte/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-080",
+      "slug": "decorateur",
+      "name": "Décoration d'intérieur",
+      "source": "flux/sites/sites/080-decorateur/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-081",
+      "slug": "assureur",
+      "name": "Courtier en assurance",
+      "source": "flux/sites/sites/081-assureur/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-082",
+      "slug": "formateur",
+      "name": "Organisme de formation",
+      "source": "flux/sites/sites/082-formateur/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-083",
+      "slug": "cours-particuliers",
+      "name": "Cours particuliers",
+      "source": "flux/sites/sites/083-cours-particuliers/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-084",
+      "slug": "cours-langues",
+      "name": "Cours de langues",
+      "source": "flux/sites/sites/084-cours-langues/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-085",
+      "slug": "micro-creche",
+      "name": "Micro-crèche",
+      "source": "flux/sites/sites/085-micro-creche/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-086",
+      "slug": "assistante-maternelle",
+      "name": "Assistante maternelle",
+      "source": "flux/sites/sites/086-assistante-maternelle/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-087",
+      "slug": "aide-domicile",
+      "name": "Aide à domicile",
+      "source": "flux/sites/sites/087-aide-domicile/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-088",
+      "slug": "babysitting",
+      "name": "Garde d'enfants",
+      "source": "flux/sites/sites/088-babysitting/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-089",
+      "slug": "location-velos",
+      "name": "Location de vélos",
+      "source": "flux/sites/sites/089-location-velos/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-090",
+      "slug": "guide",
+      "name": "Guide touristique",
+      "source": "flux/sites/sites/090-guide/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-091",
+      "slug": "gite",
+      "name": "Gîte et chambres d'hôtes",
+      "source": "flux/sites/sites/091-gite/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-092",
+      "slug": "camping",
+      "name": "Camping",
+      "source": "flux/sites/sites/092-camping/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-093",
+      "slug": "organisateur-mariage",
+      "name": "Organisation de mariage",
+      "source": "flux/sites/sites/093-organisateur-mariage/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-094",
+      "slug": "salle-reception",
+      "name": "Salle de réception",
+      "source": "flux/sites/sites/094-salle-reception/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-095",
+      "slug": "location-materiel",
+      "name": "Location de matériel",
+      "source": "flux/sites/sites/095-location-materiel/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-096",
+      "slug": "agriculteur",
+      "name": "Ferme et vente directe",
+      "source": "flux/sites/sites/096-agriculteur/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-097",
+      "slug": "apiculteur",
+      "name": "Apiculteur",
+      "source": "flux/sites/sites/097-apiculteur/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-098",
+      "slug": "association",
+      "name": "Association locale",
+      "source": "flux/sites/sites/098-association/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-099",
+      "slug": "club-sport",
+      "name": "Club sportif",
+      "source": "flux/sites/sites/099-club-sport/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    },
+    {
+      "sku": "FLUX-SITE-100",
+      "slug": "maison-quartier",
+      "name": "Maison de quartier",
+      "source": "flux/sites/sites/100-maison-quartier/index.html",
+      "sourcePresent": true,
+      "priceCents": null,
+      "deliveryVerified": false,
+      "stripeLink": null
+    }
+  ]
+}
