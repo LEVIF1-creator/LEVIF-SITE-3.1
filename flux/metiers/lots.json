@@ -185,5 +185,22 @@
       "Bureau d’officine",
       "Tâches administratives uniquement : passation, archivage et fournitures de bureau."
     ]
+  ],
+  [
+    [
+      "M1212",
+      "Gestion administrative des lits",
+      "Suivi documentaire et agrégats fictifs uniquement, sans attribution de lit."
+    ],
+    [
+      "M1616",
+      "Gestion d’école de conduite",
+      "Suivi des dossiers, créneaux, véhicules déclarés et échéances internes."
+    ],
+    [
+      "M1621",
+      "Assistanat administratif multilingue",
+      "Courriers, versions, rendez-vous et dossiers à rapprocher."
+    ]
   ]
 ]
