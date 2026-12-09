@@ -678,5 +678,22 @@
       "Documentation d’atelier papetier",
       "Suivi de versions et dossiers fictifs, sans conduite d’installation ni instruction de fabrication."
     ]
+  ],
+  [
+    [
+      "I1108",
+      "Administration d’atelier d’engins de chantier",
+      "Revue de dossiers fictifs, sans accès, diagnostic ni intervention."
+    ],
+    [
+      "I1628",
+      "Dossiers de conseil cycles",
+      "Suivi de demandes et fiches fictives, sans mécanique ni avis technique."
+    ],
+    [
+      "K1923",
+      "Administration d’étude de commissaire-priseur",
+      "Rapprochement de dossiers et registres fictifs, sans expertise, estimation ni action externe."
+    ]
   ]
 ]
