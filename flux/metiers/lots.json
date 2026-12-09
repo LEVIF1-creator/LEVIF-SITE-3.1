@@ -831,5 +831,22 @@
       "Administration en restauration ambulante",
       "Revue de registres, pièces et plannings fictifs, sans production, vente ni contrôle sanitaire."
     ]
+  ],
+  [
+    [
+      "G1807",
+      "Administration de bureau et local",
+      "Suivi de dossiers et dépenses fictifs, hors produits réglementés et vente."
+    ],
+    [
+      "H1211",
+      "Secrétariat de bureau",
+      "Revue de registres bureautiques fictifs, hors clinique, laboratoire et données de santé."
+    ],
+    [
+      "H1227",
+      "Documentation de maquettes électroniques civiles",
+      "Suivi administratif de versions et dossiers fictifs, sans conception, essai ou intervention technique."
+    ]
   ]
 ]
