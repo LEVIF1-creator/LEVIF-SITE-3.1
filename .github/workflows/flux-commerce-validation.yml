@@ -22,3 +22,5 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m compileall -q .
       - run: python -m unittest discover -v
+      - run: python build_packages.py dist
+      - run: python -c "import pathlib,zipfile,json,hashlib; p=list(pathlib.Path('dist').glob('*.zip')); assert len(p)==20; exec('for f in p:\n with zipfile.ZipFile(f) as z:\n  assert z.testzip() is None\n  m=json.loads(z.read(\"manifest.json\"))\n  assert all(hashlib.sha256(z.read(k)).hexdigest()==v for k,v in m[\"sha256\"].items())')"
