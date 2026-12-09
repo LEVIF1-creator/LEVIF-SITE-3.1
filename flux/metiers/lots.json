@@ -661,5 +661,22 @@
       "Gestion administrative de restauration rapide",
       "Suivi de planning et registres fictifs, sans opération de service ni décision sanitaire."
     ]
+  ],
+  [
+    [
+      "G1502",
+      "Administration de service hôtelier",
+      "Revue de dossiers et passations fictifs, sans action sur les clients ou réservations."
+    ],
+    [
+      "H1501",
+      "Bureautique industrielle",
+      "Contrôle de dossiers et registres de bureau fictifs, hors laboratoire et procédés techniques."
+    ],
+    [
+      "H3102",
+      "Documentation d’atelier papetier",
+      "Suivi de versions et dossiers fictifs, sans conduite d’installation ni instruction de fabrication."
+    ]
   ]
 ]
