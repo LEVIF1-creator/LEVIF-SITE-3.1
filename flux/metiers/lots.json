@@ -440,5 +440,22 @@
       "Direction de la communication",
       "Revue de briefs, validations, budgets et bilans fictifs, sans publication."
     ]
+  ],
+  [
+    [
+      "E1113",
+      "Pilotage e-commerce",
+      "Suivi administratif d’un catalogue et de données commerciales fictives, sans opération boutique."
+    ],
+    [
+      "F1139",
+      "Décoration d’intérieur",
+      "Revue de briefs, références et budgets fictifs, sans prescription technique."
+    ],
+    [
+      "F1140",
+      "Conception d’agencement",
+      "Contrôles administratifs de dossiers et versions déclarées, sans travaux ni décision technique."
+    ]
   ]
 ]

@@ -2131,6 +2131,88 @@
       "title": "Lot de communication : livrables non rapprochés"
     }
   ],
+  "E1113": [
+    {
+      "benefit": "Signaler les semaines où les dossiers prévus dépassent la capacité déclarée",
+      "title": "Capacité hebdomadaire en tension"
+    },
+    {
+      "benefit": "Lister les initiatives stratégiques sans preuve de validation interne",
+      "title": "Initiatives sans preuve de validation"
+    },
+    {
+      "benefit": "Repérer les cohortes dont les durées d’observation diffèrent",
+      "title": "Cohortes non comparables"
+    },
+    {
+      "benefit": "Signaler les marges agrégées déclarées sous le seuil en points de base",
+      "title": "Écart marge cible et marge constatée"
+    },
+    {
+      "benefit": "Comparer dépenses déclarées et budget agrégé par canal, dans une seule devise",
+      "title": "Dépassements du budget de canal"
+    },
+    {
+      "benefit": "Repérer les dates de revue postérieures à leur échéance interne",
+      "title": "Retard des revues de canal"
+    },
+    {
+      "benefit": "Comparer le ratio retours sur commandes au seuil en points de base",
+      "title": "Taux de retours au-dessus du seuil"
+    },
+    {
+      "benefit": "Repérer les références de preuves qui ne correspondent pas au registre maître",
+      "title": "Pièces déclaratives non rattachées"
+    },
+    {
+      "benefit": "Comparer les numéros de révision du tableau de bord et de son registre",
+      "title": "Révisions des KPI divergentes"
+    },
+    {
+      "benefit": "Identifier les chevauchements de créneaux déclarés pour un même comité",
+      "title": "Comités stratégiques en conflit"
+    },
+    {
+      "benefit": "Identifier les fiches de canal dépourvues de preuve de responsabilité",
+      "title": "Canaux sans référent documenté"
+    },
+    {
+      "benefit": "Comparer le ratio commandes sur visites au seuil de conversion déclaré",
+      "title": "Conversion agrégée sous la cible"
+    },
+    {
+      "benefit": "Identifier les codes de campagne répétés dans le rapport stratégique",
+      "title": "Références de campagne dupliquées"
+    },
+    {
+      "benefit": "Restituer les alertes agrégées déjà marquées par l’équipe",
+      "title": "Situations de stock signalées"
+    },
+    {
+      "benefit": "Calculer le taux de preuves archivées par canal",
+      "title": "Couverture des preuves déclarées"
+    },
+    {
+      "benefit": "Compter les incidents d’après leur étape déclarée",
+      "title": "Incidents administratifs par étape"
+    },
+    {
+      "benefit": "Repérer les jalons de lancement dépourvus de preuve de clôture",
+      "title": "Lancements sans référence de clôture"
+    },
+    {
+      "benefit": "Repérer les segments agrégés absents du registre de synthèse",
+      "title": "Segments sans référence de synthèse"
+    },
+    {
+      "benefit": "Comparer dates déclarées de reprise et échéances internes",
+      "title": "Retard des actions de reprise"
+    },
+    {
+      "benefit": "Comparer le ratio usages sur volume éligible au seuil déclaré",
+      "title": "Taux d’adoption agrégé sous la cible"
+    }
+  ],
   "E1117": [
     {
       "benefit": "Intention, périmètre et budget cible référencés.",
@@ -2949,6 +3031,170 @@
     {
       "benefit": "Version finale, index des pièces et preuve de relecture administrative présents.",
       "title": "Passation finale du dossier à compléter"
+    }
+  ],
+  "F1139": [
+    {
+      "benefit": "Repère un dossier sans code de brief.",
+      "title": "Brief esthétique non référencé"
+    },
+    {
+      "benefit": "Compare les indices du brief et du scénario.",
+      "title": "Scénario lié à une version ancienne"
+    },
+    {
+      "benefit": "Repère une variante déclarée présentée sans code de palette.",
+      "title": "Code de palette absent de la variante présentée"
+    },
+    {
+      "benefit": "Détecte un code de variante inscrit plusieurs fois.",
+      "title": "Variante dupliquée"
+    },
+    {
+      "benefit": "Repère un dossier prêt à présenter sans code de visuel.",
+      "title": "Visuel de présentation non référencé"
+    },
+    {
+      "benefit": "Compare la version de planche reprise en présentation et celle du registre.",
+      "title": "Planche esthétique sur un indice ancien"
+    },
+    {
+      "benefit": "Compare le nombre déclaré et le nombre prévu dans le dossier.",
+      "title": "Échantillons documentés insuffisants"
+    },
+    {
+      "benefit": "Contrôle la trace administrative pour un échantillon déclaré reçu.",
+      "title": "Réception d’échantillon sans trace"
+    },
+    {
+      "benefit": "Compare le jour déclaré de retour à la date prévue.",
+      "title": "Retour administratif d’échantillon après échéance"
+    },
+    {
+      "benefit": "Compare estimation et enveloppe déclarées en centimes pour une même devise.",
+      "title": "Enveloppe fictive dépassée"
+    },
+    {
+      "benefit": "Signale des codes devise divergents.",
+      "title": "Comparatif de scénarios de devises différentes"
+    },
+    {
+      "benefit": "Contrôle le code de l’option déclarée dans le comparatif de scénarios.",
+      "title": "Option budgétaire sans référence"
+    },
+    {
+      "benefit": "Relève le jour déclaré de présentation au-delà de sa date cible.",
+      "title": "Présentation enregistrée hors délai"
+    },
+    {
+      "benefit": "Repère les décisions déjà saisies sans référence de preuve.",
+      "title": "Accord humain déclaré sans justificatif"
+    },
+    {
+      "benefit": "Contrôle la présence du code variante après retour déclaré.",
+      "title": "Retour atelier non rattaché à une variante"
+    },
+    {
+      "benefit": "Vérifie que la version annoncée suit la précédente.",
+      "title": "Révision annoncée sans progression d’indice"
+    },
+    {
+      "benefit": "Contrôle la présence du code de remise déclarée.",
+      "title": "Dossier remis sans trace"
+    },
+    {
+      "benefit": "Signale les commentaires déclarés encore ouverts dans un dossier clos.",
+      "title": "Dossier clos alors que des commentaires restent ouverts"
+    },
+    {
+      "benefit": "Compare la version archivée à la version retenue par le responsable.",
+      "title": "Indice d’archive divergent"
+    },
+    {
+      "benefit": "Rapproche deux comptes déclarés, registre et bilan fictifs.",
+      "title": "Nombre de scénarios exposés divergent"
+    }
+  ],
+  "F1140": [
+    {
+      "benefit": "En revue de cadrage : rapprocher le périmètre du cahier des charges du nombre de dossiers référencés.",
+      "title": "Dossiers de périmètre : divergence de synthèse"
+    },
+    {
+      "benefit": "À l’ouverture : relever les exigences actives sans référence de cahier des charges.",
+      "title": "Exigence non rattachée au cahier des charges"
+    },
+    {
+      "benefit": "Avant revue : comparer les identifiants de révision du dossier et son registre.",
+      "title": "Révision de dossier divergente"
+    },
+    {
+      "benefit": "En comité : compter les avis enregistrés qui manquent par rapport au circuit déclaré, sans approuver ni valider une variante.",
+      "title": "Registre d’avis incomplet"
+    },
+    {
+      "benefit": "À la revue documentaire : signaler un relevé actif sans référence de fichier source, sans vérifier les mesures.",
+      "title": "Relevé déclaré sans fiche source"
+    },
+    {
+      "benefit": "En réunion documentaire : comparer le total d’interfaces déclarées au périmètre de la synthèse.",
+      "title": "Interfaces entre lots : inventaire contradictoire"
+    },
+    {
+      "benefit": "En rapprochement : calculer le reste de fiches documentaires, sans vérifier le matériel ni prescrire de choix.",
+      "title": "Fiches de matériels déclarés manquantes"
+    },
+    {
+      "benefit": "Avant relecture interne : relever les variantes ouvertes sans note de périmètre, sans en produire ni sélectionner.",
+      "title": "Variante sans note de périmètre"
+    },
+    {
+      "benefit": "Après point d’avancement : lister les revues non classées dont l’échéance interne est passée.",
+      "title": "Échéance de revue de périmètre dépassée"
+    },
+    {
+      "benefit": "Lors de la revue de remise : signaler les références déclarées dont l’indice diffère du bordereau.",
+      "title": "Liste de matériels : indice source divergent"
+    },
+    {
+      "benefit": "Au bordereau de remise : comparer le nombre de pièces attendues et déclarées reçues.",
+      "title": "Remise : pièces déclarées non rapprochées"
+    },
+    {
+      "benefit": "En revue inter-lots : relever une interface ouverte sans référence documentaire du lot associé.",
+      "title": "Interface active sans lot référencé"
+    },
+    {
+      "benefit": "Au bilan mensuel : remonter les archives encore ouvertes après la date de remise interne.",
+      "title": "Archive de dossier en retard"
+    },
+    {
+      "benefit": "À la relève : identifier les dossiers actifs sans fiche de synthèse, sans affecter de personne.",
+      "title": "Passation sans fiche de synthèse"
+    },
+    {
+      "benefit": "En consolidation : comparer les identifiants de révision d’une hypothèse déjà déclarée.",
+      "title": "Hypothèse reportée sous une autre révision"
+    },
+    {
+      "benefit": "En revue de dossier : signaler un écart ouvert sans trace de revue, sans évaluer la conformité.",
+      "title": "Écart documentaire sans trace de revue humaine"
+    },
+    {
+      "benefit": "En revue des exceptions : relever les cas dont la date de revue interne est passée, sans valider la variante.",
+      "title": "Variante en attente de relecture"
+    },
+    {
+      "benefit": "En consolidation : rapprocher le nombre de zones couvertes du périmètre documentaire déclaré.",
+      "title": "Suivi mensuel : périmètre des zones documentées divergent"
+    },
+    {
+      "benefit": "En revue des changements : repérer un changement non clôturé sans trace de version révisée.",
+      "title": "Modification de périmètre sans trace de révision"
+    },
+    {
+      "benefit": "En revue de passation : déterminer le reste de traces non référencées, sans envoyer de relance.",
+      "title": "Lots d’archives : accusés de réception non rapprochés"
     }
   ],
   "F1145": [
