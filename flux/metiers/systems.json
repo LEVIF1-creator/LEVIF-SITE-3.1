@@ -13611,6 +13611,88 @@
       "benefit": "Comparer les dossiers nets après retraits au total déclaré, sans modifier le registre."
     }
   ],
+  "M1824": [
+    {
+      "title": "Inventaire BI sans fiches de catalogue référencées",
+      "benefit": "Comparer la part déclarée de jeux référencés au seuil"
+    },
+    {
+      "title": "Colonnes déclarées sans entrée de dictionnaire",
+      "benefit": "Comparer le nombre de colonnes documentées au total déclaré"
+    },
+    {
+      "title": "Clés de catalogue déclarées en double",
+      "benefit": "Comparer les collisions déclarées au seuil d’exercice"
+    },
+    {
+      "title": "Entrée de dictionnaire sans jeu de rattachement",
+      "benefit": "Vérifier la référence du jeu lorsqu’une entrée est déclarée"
+    },
+    {
+      "title": "Révision du dictionnaire différente de la référence d’export",
+      "benefit": "Comparer les deux révisions déclarées, sans examiner les données"
+    },
+    {
+      "title": "Plusieurs schémas de référence déclarés courants",
+      "benefit": "Comparer le nombre de fiches de schéma marquées courantes au plafond de l’exercice"
+    },
+    {
+      "title": "Changement de dictionnaire sans version précédente référencée",
+      "benefit": "Vérifier que l’ancienne référence reste traçable"
+    },
+    {
+      "title": "Nombre de lignes exportées différent du lot attendu",
+      "benefit": "Comparer deux totaux déclarés sur le même lot"
+    },
+    {
+      "title": "Écart de recette déclaré sans lot de rattachement",
+      "benefit": "Vérifier le lien au lot si l’écart est déjà inscrit"
+    },
+    {
+      "title": "Preuve d’acceptation déclarée antérieure au dépôt fictif",
+      "benefit": "Comparer les dates déclarées, sans calculer d’échéance contractuelle"
+    },
+    {
+      "title": "Preuve d’acceptation référencée sur un autre indice documentaire",
+      "benefit": "Comparer la version de lot à celle référencée dans la preuve déclarée"
+    },
+    {
+      "title": "Reprise d’export déclarée sans référence au premier passage",
+      "benefit": "Vérifier la trace du premier passage pour une reprise déjà inscrite"
+    },
+    {
+      "title": "Jalon interne de relecture documentaire dépassé",
+      "benefit": "Vérifier si la date déclarée est passée sans trace de relecture"
+    },
+    {
+      "title": "Comparaison d’exports sans base commune",
+      "benefit": "Vérifier période, granularité et périmètre déclarés comparables"
+    },
+    {
+      "title": "Valeurs manquantes déclarées au-dessus du seuil fictif",
+      "benefit": "Comparer le nombre déjà déclaré de champs vides à la tolérance d’exercice"
+    },
+    {
+      "title": "Sous-totaux d’écarts simulés différents du total déclaré",
+      "benefit": "Comparer la somme de deux sous-totaux au total agrégé déjà saisi"
+    },
+    {
+      "title": "Nombre de colonnes différent après reprise déclarée",
+      "benefit": "Comparer les colonnes déclarées sur la même révision attendue"
+    },
+    {
+      "title": "Archive fictive sans références de trace",
+      "benefit": "Contrôler la présence déclarée du manifeste, de la référence et du journal"
+    },
+    {
+      "title": "Index d’archive rattaché à une autre révision",
+      "benefit": "Comparer les versions déclarées du paquet et de son index"
+    },
+    {
+      "title": "Passation sans relevé de dossiers ouverts",
+      "benefit": "Si des dossiers restent ouverts, contrôler la présence du relevé et le prochain jalon"
+    }
+  ],
   "M1826": [
     {
       "benefit": "Après export inventaire et télémétrie, comparer le périmètre et les sondes déclarées remontantes.",
@@ -13939,6 +14021,88 @@
       "title": "Écart budgétaire de période à revoir"
     }
   ],
+  "M1881": [
+    {
+      "title": "Portefeuille agrégé des dossiers MOA non rapproché",
+      "benefit": "Comparer les dossiers de maîtrise d’ouvrage déclarés ouverts à la synthèse de bureau."
+    },
+    {
+      "title": "Dossier d’exigence sans référence de mandat",
+      "benefit": "Repérer les dossiers ouverts sans référence au mandat déclaré de la maîtrise d’ouvrage."
+    },
+    {
+      "title": "Version du cahier des charges divergente",
+      "benefit": "Comparer les références de révision entre le cahier déclaré et le registre."
+    },
+    {
+      "title": "Annexes de recette métier manquantes",
+      "benefit": "Compter les annexes manquantes d’après le dossier documentaire déclaré."
+    },
+    {
+      "title": "Instance d’arbitrage clôturée sans compte rendu",
+      "benefit": "Relever les dossiers sans référence interne au compte rendu de la revue."
+    },
+    {
+      "title": "Jalons administratifs non rapprochés entre lots",
+      "benefit": "Comparer les jalons consignés dans les exports agrégés de même périmètre, sans réattribuer de travail."
+    },
+    {
+      "title": "Exigences reprises sans fiche de référence",
+      "benefit": "Calculer le nombre de fiches manquantes par rapport au repère documentaire fictif."
+    },
+    {
+      "title": "Brouillon de cahier des charges sans périmètre déclaré",
+      "benefit": "Relever les brouillons sans note de périmètre, sans transmettre de dossier."
+    },
+    {
+      "title": "Revue des changements métier déjà déclarés en retard",
+      "benefit": "Lister les revues non classées dont l’échéance interne est passée."
+    },
+    {
+      "title": "Bordereau administratif de recette métier : indice divergent",
+      "benefit": "Comparer la référence du bordereau à celle consignée sur la fiche."
+    },
+    {
+      "title": "Preuves de remise du cahier des charges non rapprochées",
+      "benefit": "Comparer le nombre de pièces attendues et les remises consignées."
+    },
+    {
+      "title": "Relève de dossier d’arbitrage sans référence de remise",
+      "benefit": "Relever les demandes ouvertes sans trace documentaire, sans décider pour une personne."
+    },
+    {
+      "title": "Archive de décision humaine en retard",
+      "benefit": "Remonter les archives encore ouvertes dont la date de remise interne est dépassée."
+    },
+    {
+      "title": "Passation de recette métier sans synthèse",
+      "benefit": "Repérer les dossiers actifs sans fiche de synthèse."
+    },
+    {
+      "title": "Comptes des procès-verbaux de recette métier divergents",
+      "benefit": "Comparer deux agrégats fictifs de procès-verbaux déclarés sur un même périmètre, sans accepter ni refuser la recette."
+    },
+    {
+      "title": "Écart métier sans référence de relecture",
+      "benefit": "Relever un écart déjà consigné sans trace de relecture humaine, sans qualifier sa portée."
+    },
+    {
+      "title": "Retour de dossier en attente de relecture documentaire",
+      "benefit": "Relever les dossiers retournés et non classés dont la date de revue interne est passée."
+    },
+    {
+      "title": "Compte rendu mensuel des avis humains incomplet",
+      "benefit": "Comparer le nombre de dossiers couverts au périmètre documentaire déclaré."
+    },
+    {
+      "title": "Modification du registre d’exigences sans trace de révision",
+      "benefit": "Repérer un changement documentaire non clôturé sans trace de version révisée."
+    },
+    {
+      "title": "Registre d’exigences après retraits administratifs : synthèse divergente",
+      "benefit": "Comparer les dossiers nets après retraits au total déclaré, sans modifier le registre."
+    }
+  ],
   "M1885": [
     {
       "title": "Pièces du dossier de coordination non référencées",
@@ -14101,6 +14265,88 @@
     {
       "title": "Index de pièce d’inventaire répété",
       "benefit": "Identifier les codes d’index de pièces documentaires en doublon"
+    }
+  ],
+  "N1203": [
+    {
+      "title": "Dossier documentaire sans référence opaque",
+      "benefit": "Signale pour revue administrative : dossier documentaire sans référence opaque."
+    },
+    {
+      "title": "Note de récapitulatif déclarée sur un indice obsolète",
+      "benefit": "Signale pour revue administrative : note de récapitulatif déclarée sur un indice obsolète."
+    },
+    {
+      "title": "Annexe administrative déclarée sans code",
+      "benefit": "Signale pour revue administrative : annexe administrative déclarée sans code."
+    },
+    {
+      "title": "Bordereau administratif enregistré plusieurs fois",
+      "benefit": "Signale pour revue administrative : bordereau administratif enregistré plusieurs fois."
+    },
+    {
+      "title": "Dossiers de pièces incomplets au bilan",
+      "benefit": "Signale pour revue administrative : dossiers de pièces incomplets au bilan."
+    },
+    {
+      "title": "Périodes de synthèse du bureau différentes",
+      "benefit": "Signale pour revue administrative : périodes de synthèse du bureau différentes."
+    },
+    {
+      "title": "Revue du dossier après sa date cible interne",
+      "benefit": "Signale pour revue administrative : revue du dossier après sa date cible interne."
+    },
+    {
+      "title": "Pièce déclarée liée sans numéro de liaison documentaire",
+      "benefit": "Signale pour revue administrative : pièce déclarée liée sans numéro de liaison documentaire."
+    },
+    {
+      "title": "Récapitulatif déclaré produit sans référence",
+      "benefit": "Signale pour revue administrative : récapitulatif déclaré produit sans référence."
+    },
+    {
+      "title": "Totaux de pièces dans deux registres divergents",
+      "benefit": "Signale pour revue administrative : totaux de pièces dans deux registres divergents."
+    },
+    {
+      "title": "Écart d’index de dossier classé sans motif",
+      "benefit": "Signale pour revue administrative : écart d’index de dossier classé sans motif."
+    },
+    {
+      "title": "Passation d’un dossier de pièces sans trace",
+      "benefit": "Signale pour revue administrative : passation d’un dossier de pièces sans trace."
+    },
+    {
+      "title": "Compte rendu administratif déclaré transmis sans accusé",
+      "benefit": "Signale pour revue administrative : compte rendu administratif déclaré transmis sans accusé."
+    },
+    {
+      "title": "Dossier clos alors que des pièces restent à rapprocher",
+      "benefit": "Signale pour revue administrative : dossier clos alors que des pièces restent à rapprocher."
+    },
+    {
+      "title": "Index des pièces rectifié sans changement d’indice",
+      "benefit": "Signale pour revue administrative : index des pièces rectifié sans changement d’indice."
+    },
+    {
+      "title": "Regroupement par codes opaques confirmé sans référence interne",
+      "benefit": "Signale pour revue administrative : regroupement par codes opaques confirmé sans référence interne."
+    },
+    {
+      "title": "Bordereau administratif déclaré après échéance interne",
+      "benefit": "Signale pour revue administrative : bordereau administratif déclaré après échéance interne."
+    },
+    {
+      "title": "Archive de dossier sans repère de rangement",
+      "benefit": "Signale pour revue administrative : archive de dossier sans repère de rangement."
+    },
+    {
+      "title": "Comptes agrégés de groupes opaques divergents",
+      "benefit": "Signale pour revue administrative : comptes agrégés de groupes opaques divergents."
+    },
+    {
+      "title": "Indice du dossier archivé différent de l’indice retenu",
+      "benefit": "Signale pour revue administrative : indice du dossier archivé différent de l’indice retenu."
     }
   ],
   "N1207": [

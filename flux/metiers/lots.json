@@ -1052,5 +1052,22 @@
       "Organisation administrative d’entreprise",
       "Revue de procédures, dossiers et indicateurs fictifs, sans action externe."
     ]
+  ],
+  [
+    [
+      "M1824",
+      "Documentation décisionnelle et BI",
+      "Revue de définitions, versions et indicateurs fictifs, sans accès ni données réelles."
+    ],
+    [
+      "M1881",
+      "Pilotage administratif de MOA SI",
+      "Suivi de demandes et décisions fictives, sans accès ni intervention sur les systèmes."
+    ],
+    [
+      "N1203",
+      "Dossiers documentaires de douane",
+      "Rapprochement de pièces fictives, sans déclaration ni conseil réglementaire."
+    ]
   ]
 ]
