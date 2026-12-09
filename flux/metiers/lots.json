@@ -984,5 +984,22 @@
       "Dossiers d’architecture intérieure",
       "Contrôles administratifs de dossiers et versions fictifs, sans travaux ni prescription."
     ]
+  ],
+  [
+    [
+      "F1132",
+      "Documentation d’acoustique du bâtiment",
+      "Suivi de dossiers et versions fictifs, sans mesure, conception ni avis technique."
+    ],
+    [
+      "F1401",
+      "Bureau administratif de forage",
+      "Revue de registres fictifs, sans instruction, équipement ni intervention."
+    ],
+    [
+      "G1803",
+      "Administration de service en restauration",
+      "Suivi de dossiers et passations fictifs, sans service, production ni décision sanitaire."
+    ]
   ]
 ]
