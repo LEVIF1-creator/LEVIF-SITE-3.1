@@ -1,0 +1,71 @@
+{
+  "environment": "isolated JS with simulated Web APIs; native Node suite not run",
+  "results": [
+    {
+      "name": "method",
+      "expected": 405,
+      "actual": 405,
+      "pass": true
+    },
+    {
+      "name": "origin",
+      "expected": 403,
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "name": "rate",
+      "expected": 429,
+      "actual": 429,
+      "pass": true
+    },
+    {
+      "name": "type",
+      "expected": 415,
+      "actual": 415,
+      "pass": true
+    },
+    {
+      "name": "oversize",
+      "expected": 413,
+      "actual": 413,
+      "pass": true
+    },
+    {
+      "name": "email",
+      "expected": 400,
+      "actual": 400,
+      "pass": true
+    },
+    {
+      "name": "name",
+      "expected": 400,
+      "actual": 400,
+      "pass": true
+    },
+    {
+      "name": "field",
+      "expected": 400,
+      "actual": 400,
+      "pass": true
+    },
+    {
+      "name": "array",
+      "expected": 400,
+      "actual": 400,
+      "pass": true
+    },
+    {
+      "name": "valid",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "upstream",
+      "expected": 502,
+      "actual": 502,
+      "pass": true
+    }
+  ]
+}
