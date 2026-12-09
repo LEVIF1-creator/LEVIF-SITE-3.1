@@ -865,5 +865,22 @@
       "Documentation de service des distributeurs",
       "Contrôles administratifs de dossiers fictifs, sans entretien, diagnostic ni intervention."
     ]
+  ],
+  [
+    [
+      "I1321",
+      "Dossiers administratifs d’éoliennes",
+      "Revue de registres fictifs, sans accès ni maintenance technique."
+    ],
+    [
+      "K2314",
+      "Documentation administrative d’irrigation",
+      "Suivi de dossiers et versions fictifs, sans réglage ou intervention."
+    ],
+    [
+      "K2606",
+      "Bureau administratif funéraire",
+      "Pièces, créneaux et archives fictifs anonymes, hors soins et actes."
+    ]
   ]
 ]
