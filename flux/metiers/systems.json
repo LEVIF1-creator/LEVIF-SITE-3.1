@@ -3197,6 +3197,88 @@
       "title": "Lots d’archives : accusés de réception non rapprochés"
     }
   ],
+  "F1141": [
+    {
+      "title": "Pièces manquantes au bordereau",
+      "benefit": "Comparer le nombre de pièces référencées au volume inscrit au bordereau"
+    },
+    {
+      "title": "Retours documentaires non consolidés",
+      "benefit": "Comparer le nombre de retours administratifs consignés à celui des retours attendus"
+    },
+    {
+      "title": "Références administratives en double",
+      "benefit": "Comparer les collisions déclarées au seuil d’exercice"
+    },
+    {
+      "title": "Révision du registre différente de la fiche maîtresse",
+      "benefit": "Comparer le numéro de révision de la fiche maîtresse à celui du registre"
+    },
+    {
+      "title": "Mauvais indice repris dans le cartouche administratif",
+      "benefit": "Comparer l’indice référencé à celui du bordereau"
+    },
+    {
+      "title": "Plusieurs révisions déclarées courantes",
+      "benefit": "Repérer un dossier dont plusieurs révisions sont marquées courantes"
+    },
+    {
+      "title": "Dépôt documentaire déclaré sans preuve de réception",
+      "benefit": "Comparer état de dépôt et trace de réception"
+    },
+    {
+      "title": "Statut de revue administrative non sourcé",
+      "benefit": "Si la revue est annoncée terminée, vérifier la référence du compte rendu"
+    },
+    {
+      "title": "Jalon documentaire dépassé",
+      "benefit": "Repérer un jalon échu et sans trace de remise documentaire"
+    },
+    {
+      "title": "Point d’étape interne non renseigné",
+      "benefit": "Pour un dossier actif, vérifier revue de suivi et date non échue"
+    },
+    {
+      "title": "Questions administratives sans responsable de suivi déclaré",
+      "benefit": "Lorsqu’il reste des questions, vérifier la présence d’une répartition déjà déclarée"
+    },
+    {
+      "title": "Décision consignée sans lien au dossier",
+      "benefit": "Vérifier la référence de dossier et du compte rendu pour une décision déjà notée"
+    },
+    {
+      "title": "Demande de changement documentaire sans historique",
+      "benefit": "Vérifier motif administratif et référence précédente déclarés"
+    },
+    {
+      "title": "Annexe administrative rattachée à un lot précédent",
+      "benefit": "Comparer les révisions déclarées au niveau du dossier et de l’annexe"
+    },
+    {
+      "title": "Registre et export administratif non alignés",
+      "benefit": "Comparer les totaux de lignes sur un périmètre commun"
+    },
+    {
+      "title": "Références sources sans dossier associé",
+      "benefit": "Vérifier combien de références sont déclarées sans dossier parent"
+    },
+    {
+      "title": "Périmètre administratif non rappelé après révision",
+      "benefit": "Comparer la révision du lot avec celle de la fiche de périmètre documentaire"
+    },
+    {
+      "title": "Consolidation annoncée malgré retours ouverts",
+      "benefit": "Comparer clôture déclarée et volume de retours administratifs non clos"
+    },
+    {
+      "title": "Paquet d’archives sans références de trace",
+      "benefit": "Vérifier la présence déclarée du manifeste, journal et numéro de paquet"
+    },
+    {
+      "title": "Passation sans relevé de pièces restantes",
+      "benefit": "Pour un lot avec pièces restantes, contrôler la présence du relevé et le prochain jalon"
+    }
+  ],
   "F1145": [
     {
       "benefit": "Liste les révisions échues, ouvertes ou clôturées sans preuve.",
@@ -3523,6 +3605,170 @@
     {
       "benefit": "Apprend tri administratif matériel/documentation/relève depuis exemples étiquetés.",
       "title": "Tri tickets ml"
+    }
+  ],
+  "F1504": [
+    {
+      "benefit": "Repère un dossier administratif sans code de bon atelier civil.",
+      "title": "Bon d’atelier sans référence"
+    },
+    {
+      "benefit": "Compare indice de bon au registre et indice cité dans la fiche administrative.",
+      "title": "Indice de bon repris trop ancien"
+    },
+    {
+      "benefit": "Repère un dossier déclaré en attente de remise qui n’a pas de référence de demande.",
+      "title": "Demande de remise sans référence"
+    },
+    {
+      "benefit": "Repère une référence de bordereau répétée au journal administratif.",
+      "title": "Bordereau présent plusieurs fois"
+    },
+    {
+      "benefit": "Repère un dossier déclaré illustré sans code documentaire de photo.",
+      "title": "Photo documentaire non référencée"
+    },
+    {
+      "benefit": "Compare l’indice présenté avec l’indice déclaré au registre documentaire.",
+      "title": "Indice du rapport de visite divergent"
+    },
+    {
+      "benefit": "Compare le nombre déclaré et le nombre prévu de pièces du dossier.",
+      "title": "Pièces administratives manquantes"
+    },
+    {
+      "benefit": "Contrôle la trace administrative pour un dépôt déclaré effectué.",
+      "title": "Dépôt documentaire sans trace"
+    },
+    {
+      "benefit": "Compare le jour déclaré de retour d’une fiche à sa date de revue prévue.",
+      "title": "Retour de fiche après échéance"
+    },
+    {
+      "benefit": "Compare frais de dossier estimés et enveloppe administrative, à devise identique.",
+      "title": "Enveloppe administrative fictive dépassée"
+    },
+    {
+      "benefit": "Signale deux écritures de suivi de frais avec codes devise divergents.",
+      "title": "Frais comparés dans des devises distinctes"
+    },
+    {
+      "benefit": "Contrôle la présence du code d’annexe déclaré dans le dossier.",
+      "title": "Annexe annoncée sans code"
+    },
+    {
+      "benefit": "Relève le jour déclaré de remise au-delà de sa date cible administrative.",
+      "title": "Remise de dossier après date cible"
+    },
+    {
+      "benefit": "Repère un visa administratif déjà saisi sans référence de preuve.",
+      "title": "Visa documentaire saisi sans trace"
+    },
+    {
+      "benefit": "Vérifie le code dossier pour un relevé déclaré disponible.",
+      "title": "Relevé de réunion non rattaché à un dossier"
+    },
+    {
+      "benefit": "Vérifie que la version annoncée suit la précédente.",
+      "title": "Avenant documentaire sans progression d’indice"
+    },
+    {
+      "benefit": "Contrôle la présence du code de passation déclarée entre bureaux.",
+      "title": "Passation administrative sans justificatif"
+    },
+    {
+      "benefit": "Signale les points déclarés encore ouverts dans un dossier archivé.",
+      "title": "Dossier archivé avec points administratifs ouverts"
+    },
+    {
+      "benefit": "Compare la version archivée à la version retenue administrativement.",
+      "title": "Indice d’archive différent de l’indice retenu"
+    },
+    {
+      "benefit": "Rapproche deux comptes déclarés, registre et bilan fictifs.",
+      "title": "Nombre de dossiers remis divergent"
+    }
+  ],
+  "F1610": [
+    {
+      "title": "Brief admin incomplet",
+      "benefit": "Repère les traces administratives de cadrage manquantes."
+    },
+    {
+      "title": "Delai demande devis",
+      "benefit": "Compte les jours entre la demande et le brouillon de devis déclaré."
+    },
+    {
+      "title": "Ecart devis fictif",
+      "benefit": "Compare enveloppe et montant fictifs dans la même devise."
+    },
+    {
+      "title": "Revision devis divergente",
+      "benefit": "Rapproche la révision du registre et celle du brouillon figé."
+    },
+    {
+      "title": "Devis sans relecture",
+      "benefit": "Alerte sur la nouvelle révision du devis sans revue administrative."
+    },
+    {
+      "title": "Trace devis expiree",
+      "benefit": "Signale la date déclarée d'un dossier de devis dépassée."
+    },
+    {
+      "title": "Visite sans compte rendu",
+      "benefit": "Repère une trace de visite sans compte rendu administratif."
+    },
+    {
+      "title": "Delai saisie rapport",
+      "benefit": "Mesure le délai de mise au registre après une visite déclarée."
+    },
+    {
+      "title": "Revue dossier echeue",
+      "benefit": "Compte les jours restants avant une revue administrative."
+    },
+    {
+      "title": "Delta jalon administratif",
+      "benefit": "Compare les dates de dépôt interne prévue et constatée."
+    },
+    {
+      "title": "Coherence code dossier",
+      "benefit": "Compare les codes anonymes du registre et du bordereau."
+    },
+    {
+      "title": "Dossiers hors referentiel",
+      "benefit": "Signale un dossier absent du référentiel de codes anonymes."
+    },
+    {
+      "title": "Pieces dossier manquantes",
+      "benefit": "Compare la liste attendue et la liste déclarée de pièces administratives."
+    },
+    {
+      "title": "Traces archives supplementaires",
+      "benefit": "Repère les références présentes à l’archive mais hors du dossier déclaré."
+    },
+    {
+      "title": "Etat archive contradictoire",
+      "benefit": "Alerte si le dossier est déclaré archivé sans preuve administrative."
+    },
+    {
+      "title": "Archive revision ancienne",
+      "benefit": "Repère une version d’archive antérieure à la fiche administrative."
+    },
+    {
+      "title": "Bordereau remise incomplet",
+      "benefit": "Vérifie présence déclarée de la référence et des pièces de remise."
+    },
+    {
+      "title": "Relance interne non traitee",
+      "benefit": "Repère un suivi interne ouvert sans trace de seconde revue."
+    },
+    {
+      "title": "Temps bureau fictif",
+      "benefit": "Calcule écart en minutes de gestion documentaire fictive."
+    },
+    {
+      "title": "Empreintes remise declarees",
+      "benefit": "Compare deux codes d’empreinte déclarés, sans lire les fichiers."
     }
   ],
   "G1304": [

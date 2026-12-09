@@ -457,5 +457,22 @@
       "Conception d’agencement",
       "Contrôles administratifs de dossiers et versions déclarées, sans travaux ni décision technique."
     ]
+  ],
+  [
+    [
+      "F1141",
+      "Administration d’études électriques civiles",
+      "Rapprochement de dossiers fictifs, sans étude, vérification ni prescription électrique."
+    ],
+    [
+      "F1504",
+      "Administration de charpente marine civile",
+      "Suivi documentaire fictif d’atelier, sans conception, dimensionnement ni fabrication."
+    ],
+    [
+      "F1610",
+      "Administration de dossiers solaires",
+      "Suivi de références et versions fictives, sans installation, maintenance ni diagnostic."
+    ]
   ]
 ]
