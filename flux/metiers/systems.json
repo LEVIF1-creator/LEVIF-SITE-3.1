@@ -81,6 +81,88 @@
       "title": "Tri tickets ml"
     }
   ],
+  "B1612": [
+    {
+      "title": "Brief incomplet",
+      "benefit": "Correspondance initiale du brief."
+    },
+    {
+      "title": "Indice fichier divergent",
+      "benefit": "Indice différent entre fiche et export."
+    },
+    {
+      "title": "Variante source ancienne",
+      "benefit": "Lien de la variante avec la version de référence."
+    },
+    {
+      "title": "Preuves revue manquantes",
+      "benefit": "Traces de revue préparatoire."
+    },
+    {
+      "title": "Formats livrables manquants",
+      "benefit": "Formats déclarés attendus non retrouvés."
+    },
+    {
+      "title": "Vues fiche manquantes",
+      "benefit": "Liste de vues déclarées non retrouvées."
+    },
+    {
+      "title": "Delai retour brief",
+      "benefit": "Nombre de jours entre brief et retour administratif."
+    },
+    {
+      "title": "Revision apres revue",
+      "benefit": "Version plus récente que la dernière version relue."
+    },
+    {
+      "title": "Cout variante simule",
+      "benefit": "Somme de l'étude et du dossier fictifs."
+    },
+    {
+      "title": "Ecart enveloppe simulee",
+      "benefit": "Dépassement d'une enveloppe fictive."
+    },
+    {
+      "title": "Temps retouche admin",
+      "benefit": "Écart entre temps administratif prévu et déclaré."
+    },
+    {
+      "title": "Grille codes coherence",
+      "benefit": "Code esthétique divergent sans jugement de style."
+    },
+    {
+      "title": "Lien reference fiche",
+      "benefit": "Référence fiche absente du registre."
+    },
+    {
+      "title": "Traces licence declarees",
+      "benefit": "Pièces déclaratives, jamais une autorisation juridique."
+    },
+    {
+      "title": "Dossier livraison incomplet",
+      "benefit": "Trace de remise annoncée sans manifeste archivé."
+    },
+    {
+      "title": "Ecart empreinte fichier",
+      "benefit": "Rapproche deux empreintes déclarées sans lire le fichier."
+    },
+    {
+      "title": "Fichiers hors manifeste",
+      "benefit": "Références déclarées de fichiers non prévues au manifeste."
+    },
+    {
+      "title": "Archives a relire",
+      "benefit": "Nombre de jours avant revue interne du dossier."
+    },
+    {
+      "title": "Ecart nombre variantes",
+      "benefit": "Écart entre variantes déclarées et hypothèse du brief."
+    },
+    {
+      "title": "Passation dossier manquante",
+      "benefit": "Pièces d'archive de transfert interne manquantes."
+    }
+  ],
   "D1213": [
     {
       "benefit": "Comparer quantité à un minimum interne déclaré.",
@@ -243,6 +325,88 @@
     {
       "title": "Action interne de passation restée sans trace",
       "benefit": "Lister les actions internes échues sans référence de reprise."
+    }
+  ],
+  "D1223": [
+    {
+      "title": "Demande comptoir sans référence",
+      "benefit": "Identifier une demande fictive déclarée prête sans référence de suivi."
+    },
+    {
+      "title": "Mauvaise version de fiche de demande",
+      "benefit": "Comparer les indices déclarés du registre de référence et de la copie administrative."
+    },
+    {
+      "title": "Quantité demandée et reprise dans la fiche",
+      "benefit": "Comparer la quantité déjà demandée et la quantité inscrite en brouillon."
+    },
+    {
+      "title": "Fiche produit présentée sans document associé",
+      "benefit": "Identifier une fiche déclarée visible sans document de référence, sans le lire ni le valider."
+    },
+    {
+      "title": "Demande de précision non clôturée à temps",
+      "benefit": "Lister les revues ouvertes pour des demandes fictives au-delà de leur date interne."
+    },
+    {
+      "title": "Quantité figurant sur demande au-delà du stock déclaré",
+      "benefit": "Comparer le besoin déclaré et le stock figurant dans l’export administratif du même article."
+    },
+    {
+      "title": "Écart de code de version dans le registre prix",
+      "benefit": "Comparer les indices des grilles fictives déjà saisis, sans recommander de prix."
+    },
+    {
+      "title": "Brouillon de devis en attente de relecture",
+      "benefit": "Repérer les brouillons fictifs préparés sans relecture documentée."
+    },
+    {
+      "title": "Deux montants de brouillon discordants",
+      "benefit": "Comparer deux montants fictifs de même devise, en centimes, sans émettre de devis."
+    },
+    {
+      "title": "Demande en retrait sans trace administrative",
+      "benefit": "Repérer les dossiers déclarés retirés sans preuve de clôture référencée."
+    },
+    {
+      "title": "Retour déclaré sans justificatif",
+      "benefit": "Repérer un dossier de retour préparé sans justificatif déclaré, sans accepter ni refuser le retour."
+    },
+    {
+      "title": "Relecture de justificatif de retour échue",
+      "benefit": "Signaler les demandes non revues dont le délai fictif est dépassé."
+    },
+    {
+      "title": "Échange fictif sans référence de dossier",
+      "benefit": "Repérer un échange fictif déclaré repris sans référence de dossier."
+    },
+    {
+      "title": "Dossier avec pièces administratives manquantes",
+      "benefit": "Comparer le nombre de pièces reçues avec le seuil saisi pour un dossier fictif."
+    },
+    {
+      "title": "Nombre de demandes comptoir ouvertes au-delà du seuil",
+      "benefit": "Comparer les dossiers de bureau ouverts au seuil administratif déjà configuré."
+    },
+    {
+      "title": "Écart de nombre de lignes entre registre et synthèse",
+      "benefit": "Comparer des nombres de dossiers fictifs de même période et périmètre."
+    },
+    {
+      "title": "Rapprochement de deux agrégats de devis fictifs",
+      "benefit": "Rapprocher sans modifier deux totaux de même période et devise fictifs en centimes."
+    },
+    {
+      "title": "Part des dossiers clos à temps sous l’objectif",
+      "benefit": "Comparer les dossiers déclarés clos à temps à l’objectif local fictif, en points de base."
+    },
+    {
+      "title": "Relève de comptoir sans trace administrative",
+      "benefit": "Repérer les relèves marquées terminées sans référence administrative."
+    },
+    {
+      "title": "Index d’archive différent de l’index de clôture",
+      "benefit": "Repérer un écart entre les deux index déjà déclarés pour une même période."
     }
   ],
   "D1224": [
@@ -4179,6 +4343,88 @@
     {
       "benefit": "Comparer la date interne de retrait d’une affiche d’horaires ou de fermeture à la date de revue.",
       "title": "Affiche d’information administrative périmée"
+    }
+  ],
+  "K1601": [
+    {
+      "title": "Complétude des notices",
+      "benefit": "Comparer la part de notices renseignées pour tous les champs obligatoires à la cible"
+    },
+    {
+      "title": "Collision d’identifiants",
+      "benefit": "Comparer le nombre de clés dupliquées déclaré au seuil de revue"
+    },
+    {
+      "title": "Documents sans notice",
+      "benefit": "Comparer les volumes du manifeste et des documents dotés d’une notice, à périmètre constant"
+    },
+    {
+      "title": "Couverture du thésaurus déclaré",
+      "benefit": "Comparer la part de notices dont tous les mots-clés sont déclarés dans le thésaurus"
+    },
+    {
+      "title": "Descripteurs retirés toujours utilisés",
+      "benefit": "Vérifier le nombre de notices utilisant un descripteur retiré"
+    },
+    {
+      "title": "Renvois sans cible déclarée",
+      "benefit": "Compter les renvois dont l’identifiant cible n’existe pas dans l’inventaire simulé"
+    },
+    {
+      "title": "Révision non reprise dans l’index",
+      "benefit": "Comparer révision du catalogue et révision indexée déclarées"
+    },
+    {
+      "title": "Plusieurs versions courantes",
+      "benefit": "Repérer un dossier présentant plus d’une version déclarée courante"
+    },
+    {
+      "title": "Date de revue dépassée",
+      "benefit": "Signaler une notice non archivée qui n’a pas été revue après son échéance déclarée"
+    },
+    {
+      "title": "Sources numériques manquantes",
+      "benefit": "Vérifier les absences de fichier source déclarées"
+    },
+    {
+      "title": "Pages attendues et déclarées différentes",
+      "benefit": "Comparer les totaux de pages du dossier inventé"
+    },
+    {
+      "title": "OCR simulé non relu",
+      "benefit": "Demander une relecture si le score OCR déclaré est inférieur au seuil et la relecture non tracée"
+    },
+    {
+      "title": "Écarts d’intégrité déclarés",
+      "benefit": "Signaler les divergences déjà déclarées, sans lire les originaux ni calculer leurs empreintes"
+    },
+    {
+      "title": "Schéma de diffusion décalé",
+      "benefit": "Comparer révision du format convenu et révision de l’export déclaré"
+    },
+    {
+      "title": "Restitution sans contexte",
+      "benefit": "Exiger période, périmètre et méthode de sélection déclarés"
+    },
+    {
+      "title": "Bibliographie sans provenance suffisante",
+      "benefit": "Contrôler la présence de provenance et version de référence dans le lot"
+    },
+    {
+      "title": "Cibles de restitution déclarées invalides",
+      "benefit": "Utiliser le nombre d’erreurs renseigné, sans ouvrir ni vérifier un lien"
+    },
+    {
+      "title": "Pièces exclues dans un lot de restitution",
+      "benefit": "Comparer le total déclaré des inclusions exclues au seuil nul"
+    },
+    {
+      "title": "Trace documentaire d’archivage incomplète",
+      "benefit": "Contrôler la présence de manifeste, référence de lot et journal de dépôt déclarés"
+    },
+    {
+      "title": "Passation sans dossiers restant à revoir",
+      "benefit": "Si des anomalies sont ouvertes, vérifier la présence de leur synthèse et du prochain jalon"
     }
   ],
   "K2302": [
