@@ -712,5 +712,22 @@
       "Dossiers logistiques",
       "Rapprochement de registres et quantités déclarés fictifs, sans opération logistique."
     ]
+  ],
+  [
+    [
+      "N4121",
+      "Dossiers d’aide à la livraison",
+      "Suivi de bordereaux et pièces fictives, sans opération de livraison."
+    ],
+    [
+      "B1605",
+      "Bureau de bijouterie",
+      "Contrôles administratifs de dossiers et versions fictifs, sans fabrication ni expertise."
+    ],
+    [
+      "F1138",
+      "Documentation de projets géothermiques",
+      "Suivi de jalons et registres fictifs, sans conception, réglage ou conseil technique."
+    ]
   ]
 ]

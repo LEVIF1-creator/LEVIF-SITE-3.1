@@ -163,6 +163,88 @@
       "title": "Tri tickets ml"
     }
   ],
+  "B1605": [
+    {
+      "title": "Dossiers de réparation déjà déclarés non rapprochés",
+      "benefit": "Au point de bureau : comparer les dossiers ouverts et la synthèse, sans désigner de personne."
+    },
+    {
+      "title": "Réception atelier déclarée sans récépissé référencé",
+      "benefit": "À l’ouverture : relever les dossiers actifs sans référence documentaire."
+    },
+    {
+      "title": "Récépissé fictif : révision divergente",
+      "benefit": "En revue de version : comparer les identifiants de révision déclarés, sans interpréter les pièces."
+    },
+    {
+      "title": "Dossier de remise fictive : pièces manquantes",
+      "benefit": "En revue documentaire : compter les annexes manquantes selon la liste de bureau déclarée."
+    },
+    {
+      "title": "Entretien de suivi achevé sans trace",
+      "benefit": "Après entretien fictif : repérer les dossiers clos sans référence au compte rendu."
+    },
+    {
+      "title": "Jalons administratifs du suivi atelier non rapprochés",
+      "benefit": "En consolidation : comparer les totaux de deux calendriers administratifs fictifs de même périmètre."
+    },
+    {
+      "title": "Pièces déclarées : fiches non référencées",
+      "benefit": "En rapprochement : calculer le nombre de fiches manquantes par rapport au repère fictif, sans acheter ni authentifier."
+    },
+    {
+      "title": "Brouillon de réponse sans note de périmètre",
+      "benefit": "Avant relecture interne : relever les brouillons sans note de périmètre, sans transmettre de dossier."
+    },
+    {
+      "title": "Échéance interne de reprise de dossier dépassée",
+      "benefit": "Après point d’avancement : lister les revues non classées dont l’échéance interne est passée, sans envoyer de relance."
+    },
+    {
+      "title": "Bordereau atelier fictif : indice documentaire divergent",
+      "benefit": "Lors de la revue de remise : signaler les références dont l’indice diffère du bordereau déclaré."
+    },
+    {
+      "title": "Remise déclarée : preuves non rapprochées",
+      "benefit": "Au suivi du dossier : rapprocher nombre de preuves attendues et traces déclarées reçues."
+    },
+    {
+      "title": "Demande de précision sur un dossier sans trace",
+      "benefit": "En revue interne : relever une demande ouverte sans trace documentaire, sans envoi."
+    },
+    {
+      "title": "Archive de dossier atelier en retard",
+      "benefit": "Au bilan mensuel : remonter les archives encore ouvertes après la date de remise interne."
+    },
+    {
+      "title": "Passation atelier sans fiche de synthèse",
+      "benefit": "À la relève : identifier les dossiers actifs sans fiche de synthèse, sans affecter de personne."
+    },
+    {
+      "title": "Renouvellements déclarés : divergence de totaux",
+      "benefit": "En fermeture de dossier : rapprocher les nombres de lignes consignées dans deux versions, sans renouveler."
+    },
+    {
+      "title": "Écart documentaire de remise sans trace de relecture",
+      "benefit": "En revue de dossier : signaler un écart ouvert sans trace de revue humaine, sans qualifier sa portée."
+    },
+    {
+      "title": "Retour de dossier en attente de relecture",
+      "benefit": "En revue des exceptions : relever les retours non classés dont la date de revue interne est passée."
+    },
+    {
+      "title": "Suivi mensuel : remises consignées non rapprochées",
+      "benefit": "En consolidation : rapprocher le nombre de dossiers couverts du périmètre documentaire déclaré."
+    },
+    {
+      "title": "Modification de registre atelier sans trace de révision",
+      "benefit": "En revue des changements : repérer un changement documentaire non clôturé sans trace de version révisée."
+    },
+    {
+      "title": "Registre actif après retraits administratifs",
+      "benefit": "En rapprochement : comparer les fiches nettes après retraits au total déclaré, sans modifier le registre."
+    }
+  ],
   "B1612": [
     {
       "title": "Brief incomplet",
@@ -4097,6 +4179,88 @@
     {
       "benefit": "Version finale, index des pièces et preuve de relecture administrative présents.",
       "title": "Passation finale du dossier à compléter"
+    }
+  ],
+  "F1138": [
+    {
+      "title": "Pièces administratives non référencées au bordereau",
+      "benefit": "Comparer la part déclarée de pièces référencées à la cible administrative"
+    },
+    {
+      "title": "Retours documentaires non consolidés",
+      "benefit": "Comparer les retours administratifs consignés à ceux attendus"
+    },
+    {
+      "title": "Codes de bordereau déclarés en double",
+      "benefit": "Comparer les collisions déclarées au seuil d’exercice"
+    },
+    {
+      "title": "Dossier civil sans périmètre administratif référencé",
+      "benefit": "Vérifier la référence du périmètre administratif quand le dossier est déclaré ouvert"
+    },
+    {
+      "title": "Révision d’index différente du bordereau maître",
+      "benefit": "Comparer révision du bordereau administratif et révision référencée dans l’index"
+    },
+    {
+      "title": "Jeu d’annexes lié à une autre version du dossier",
+      "benefit": "Comparer version administrative du dossier et version référencée dans les annexes"
+    },
+    {
+      "title": "Bordereaux de référence concurrents",
+      "benefit": "Comparer le nombre d’indices courants déclarés et le plafond interne"
+    },
+    {
+      "title": "Dépôt déjà déclaré sans identifiant de trace",
+      "benefit": "Vérifier la référence de dépôt si la remise est déjà inscrite"
+    },
+    {
+      "title": "Pièce de preuve déclarée sans dossier parent",
+      "benefit": "Vérifier que la pièce déclarée possède une référence de dossier"
+    },
+    {
+      "title": "Justificatif déclaré rattaché à une autre révision",
+      "benefit": "Comparer révision déclarée du dossier et révision mentionnée par la trace"
+    },
+    {
+      "title": "Jalon interne de relecture dépassé",
+      "benefit": "Vérifier si la date déclarée est passée sans trace de relecture"
+    },
+    {
+      "title": "Restitution déclarée en retard dans le suivi interne",
+      "benefit": "Comparer l’échéance interne et la trace d’une restitution déjà effectuée"
+    },
+    {
+      "title": "Report documentaire sans nouvelle date renseignée",
+      "benefit": "Vérifier présence déclarée du motif et de la nouvelle date"
+    },
+    {
+      "title": "Budget documentaire fictif hors enveloppe déclarée",
+      "benefit": "Comparer la somme des deux postes administratifs à l’enveloppe fictive"
+    },
+    {
+      "title": "Écart entre deux relevés de budget fictif",
+      "benefit": "Comparer les montants de bureau pour périmètre identique et tolérance déclarée"
+    },
+    {
+      "title": "Synthèse de restitution et registre non alignés",
+      "benefit": "Comparer les volumes de références pour la même période et le même périmètre"
+    },
+    {
+      "title": "Synthèse administrative sans périmètre traçable",
+      "benefit": "Vérifier présence de la période, du périmètre et de l’origine administrative dans le registre"
+    },
+    {
+      "title": "Archive fictive sans références de trace",
+      "benefit": "Contrôler présence déclarée du manifeste, de la référence et du journal"
+    },
+    {
+      "title": "Index d’archive rattaché à une autre révision",
+      "benefit": "Comparer les versions déclarées du paquet et de son index"
+    },
+    {
+      "title": "Passation sans relevé de dossiers ouverts",
+      "benefit": "Si des dossiers restent ouverts, contrôler la présence du relevé et le prochain jalon"
     }
   ],
   "F1139": [
@@ -10165,6 +10329,88 @@
     {
       "title": "Taux de clôture administrative par file",
       "benefit": "Mesurer les statuts clos par file déclarée sans modifier la commande"
+    }
+  ],
+  "N4121": [
+    {
+      "title": "Feuille d’aide sans référence",
+      "benefit": "Repère une feuille fictive de suivi sans code."
+    },
+    {
+      "title": "Liste remise d’indice ancien",
+      "benefit": "Compare l’indice de la liste préparatoire et celui du registre."
+    },
+    {
+      "title": "Annexe de la feuille annoncée non référencée",
+      "benefit": "Contrôle le code de l’annexe déjà annoncée."
+    },
+    {
+      "title": "Ticket d’aide recensé plusieurs fois",
+      "benefit": "Repère une référence répétée dans le registre fictif."
+    },
+    {
+      "title": "Pointage documentaire incomplet",
+      "benefit": "Compare les entrées de pointage documentées et attendues."
+    },
+    {
+      "title": "Quantité de contenants comptée divergente",
+      "benefit": "Compare deux totaux déjà déclarés sur un même lot de documents."
+    },
+    {
+      "title": "Remarque déclarée sans référence",
+      "benefit": "Contrôle la trace d’une remarque administrative déjà saisie."
+    },
+    {
+      "title": "Retour de feuille déclaré après date cible",
+      "benefit": "Compare les jours relatifs de suivi documentaire."
+    },
+    {
+      "title": "Remise de liste déclarée sans preuve",
+      "benefit": "Contrôle la référence d’une preuve déclarée sans remise effective."
+    },
+    {
+      "title": "Quantités de pointage et contrepointage divergentes",
+      "benefit": "Compare les agrégats déclarés sur un même périmètre, sans ajuster de stock."
+    },
+    {
+      "title": "Copie de feuille déclarée sans référence",
+      "benefit": "Vérifie le code d’une copie déclarée dans le dossier."
+    },
+    {
+      "title": "Justificatifs d’écart insuffisants au registre",
+      "benefit": "Rapproche justificatifs déclarés et justificatifs attendus."
+    },
+    {
+      "title": "Anomalie classée sans code de motif",
+      "benefit": "Vérifie la traçabilité d’un classement administratif déjà déclaré."
+    },
+    {
+      "title": "Passation avec annexe annoncée non référencée",
+      "benefit": "Vérifie le code d’annexe déjà annoncée dans une passation interne."
+    },
+    {
+      "title": "Décomptes de périodes différentes",
+      "benefit": "Repère deux totaux déclarés dont la période ne correspond pas."
+    },
+    {
+      "title": "Feuille rectifiée sans progression d’indice",
+      "benefit": "Vérifie que la version déclarée révisée suit la précédente."
+    },
+    {
+      "title": "Passation de feuille d’aide sans référence",
+      "benefit": "Vérifie la trace d’une passation interne déclarée."
+    },
+    {
+      "title": "Feuille close alors que des observations restent ouvertes",
+      "benefit": "Signale les observations internes encore déclarées ouvertes."
+    },
+    {
+      "title": "Indice archivé différent de l’indice retenu",
+      "benefit": "Compare la feuille archivée et la dernière version déclarée."
+    },
+    {
+      "title": "Nombre de feuilles de retour divergent",
+      "benefit": "Rapproche deux comptes agrégés déclarés pour un même lot fictif."
     }
   ],
   "N4123": [
