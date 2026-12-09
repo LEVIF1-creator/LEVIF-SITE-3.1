@@ -1120,5 +1120,1717 @@
       "Dossiers de véhicules de collection",
       "Suivi des pièces, rendez-vous déclarés et remises, sans authentification ni transaction."
     ]
+  ],
+  [
+    [
+      "F1126",
+      "Assistanat de maîtrise d’œuvre en architecture",
+      "Suivi documentaire fictif de la circulation des pièces, des échéances et des transmissions."
+    ],
+    [
+      "F1602",
+      "Dossiers administratifs d’électricité du bâtiment",
+      "Suivi fictif des ordres et remises documentaires, sans diagnostic ni opération électrique."
+    ],
+    [
+      "G1303",
+      "Dossiers de conseil voyages",
+      "Suivi de demandes et variantes fictives, sans réservation ni recommandation réelle."
+    ]
+  ],
+  [
+    [
+      "H1226",
+      "Coordination documentaire de bureau",
+      "Versions et pièces fictives, hors santé et rédaction médicale."
+    ],
+    [
+      "H1515",
+      "Dossiers administratifs d’audit industriel",
+      "Contrôle documentaire fictif, sans validation technique ou de conformité."
+    ],
+    [
+      "H2206",
+      "Dossiers administratifs de menuiserie",
+      "Suivi de dossiers et versions fictifs, sans fabrication ni opération technique."
+    ]
+  ],
+  [
+    [
+      "H2509",
+      "Bureau administratif de fonderie et forge",
+      "Suivi de dossiers fictifs, sans procédé ni opération technique."
+    ],
+    [
+      "I1320",
+      "Documentation bureautique d’équipements connectés",
+      "Contrôle de dossiers fictifs, sans accès ni intervention sur les équipements."
+    ],
+    [
+      "I1325",
+      "Dossiers de cuisines professionnelles",
+      "Revue de registres fictifs, sans technique ni décision de sécurité."
+    ]
+  ],
+  [
+    [
+      "I1402",
+      "Dossiers administratifs d’électroménager",
+      "Revue de pièces et versions fictives, sans diagnostic ni intervention."
+    ],
+    [
+      "J1202",
+      "Bureau administratif d’officine",
+      "Contrôles de bureau fictifs, hors santé, médicaments et patients."
+    ],
+    [
+      "J1502",
+      "Bureau administratif d’unité ou service",
+      "Contrôles de dossiers fictifs, hors soins, patients et affectation."
+    ]
+  ],
+  [
+    [
+      "J1512",
+      "Coordination de bureau hors soins",
+      "Organisation des pièces, plannings et transmissions administratives, sans données de patients ni décision de soins."
+    ],
+    [
+      "A1417",
+      "Bureau salicole",
+      "Suivi des dossiers, lots et expéditions d’une exploitation salicole, avec contrôles documentaires."
+    ],
+    [
+      "D1250",
+      "Librairie",
+      "Suivi des réservations, commandes, réceptions et retours, sans opération commerciale automatique."
+    ]
+  ],
+  [
+    [
+      "E1301",
+      "Impression · suivi administratif d’atelier",
+      "Suivre les dossiers, les pièces, les validations et les remises de l’atelier d’impression."
+    ],
+    [
+      "G1302",
+      "Yield manager · contrôle documentaire",
+      "Contrôler les sources, la fraîcheur, les périodes, les formats, les doublons et les lignes incomplètes des exports."
+    ],
+    [
+      "H3303",
+      "Secrétariat de bureau · industrie chimique",
+      "Organiser l’accueil, le papier et les dossiers internes, sans traitement ni intervention chimique."
+    ]
+  ],
+  [
+    [
+      "I1336",
+      "Bureau des interventions de froid embarqué",
+      "Rapprocher tickets, copies de devis, bons déjà délivrés, créneaux et preuves de remise, sans action technique."
+    ],
+    [
+      "M1720",
+      "Category manager · préparation de revue",
+      "Repérer les écarts de gamme, les fiches incomplètes et les ruptures déclarées avant revue."
+    ],
+    [
+      "A1318",
+      "Bureau des prestations · de la demande au bilan",
+      "Regrouper courrier et pièces, suivre les visas déclarés, les passations et les archives, sans activité de terrain."
+    ]
+  ],
+  [
+    [
+      "A1405",
+      "Arboriculture · secrétariat de bureau",
+      "Rapprocher tickets, dossiers, documents reçus et pièces manquantes, sans consigne agricole."
+    ],
+    [
+      "B1611",
+      "Tri de pierres et perles · suivi des lots",
+      "Contrôler les lots déclarés et repérer les écarts entre bons, étiquettes, registres et pièces d’archive."
+    ],
+    [
+      "D1241",
+      "Conseil en image · suivi des dossiers",
+      "Suivre les versions déposées, les références de séance et la validation documentaire, sans analyser les personnes."
+    ]
+  ],
+  [
+    [
+      "D1402",
+      "Grands comptes · suivi documentaire",
+      "Rapprocher les références de compte, préparer les dossiers et vérifier les pièces à faire relire."
+    ],
+    [
+      "D1406",
+      "Direction des ventes · préparation de revue",
+      "Consolider les dossiers de suivi commercial et repérer les écarts documentaires avant la revue."
+    ],
+    [
+      "D1425",
+      "Vente poids lourds · dossier commercial",
+      "Rapprocher les copies de vente, pièces, créneaux et justificatifs de remise, sans opération technique."
+    ]
+  ],
+  [
+    [
+      "D1511",
+      "Station-service · bureau des accessoires",
+      "Rapprocher références, étiquettes, bons et journaux fictifs du rayon accessoires, sans toucher aux carburants."
+    ],
+    [
+      "F1630",
+      "Désenfumage · dossiers de bureau",
+      "Repérer les dossiers, pièces, références et passations manquantes, hors intervention et décision de sécurité."
+    ],
+    [
+      "G1703",
+      "Réception d’entreprise · continuité administrative",
+      "Suivre les passations, dossiers, créneaux et justificatifs d’accueil, sans envoi ni ouverture d’accès."
+    ]
+  ],
+  [
+    [
+      "H1207",
+      "Rédaction technique · suivi documentaire",
+      "Préparer les revues de versions, lots de correction et remises, sans validation technique."
+    ],
+    [
+      "H2913",
+      "Soudure · dossiers d’atelier",
+      "Rapprocher les versions, pièces et traces de remise du bureau d’atelier, sans opération ni recommandation technique."
+    ],
+    [
+      "I1408",
+      "Réparation photo · suivi administratif SAV",
+      "Suivre les demandes, pièces justificatives, créneaux et preuves de retour, sans intervention de réparation."
+    ]
+  ],
+  [
+    [
+      "I1611",
+      "Préparation automobile · dossier de bureau",
+      "Suivre les pièces, créneaux, versions et justificatifs de remise des dossiers, sans intervenir sur les véhicules."
+    ],
+    [
+      "K2317",
+      "Service d’eau potable · tickets administratifs",
+      "Rapprocher tickets, pièces et registres de bureau, sans activité de terrain, traitement de l’eau ni décision de sécurité."
+    ],
+    [
+      "M1218",
+      "Environnement de travail · suivi documentaire",
+      "Organiser les dossiers de bureau, versions et passations d’équipe avant revue."
+    ]
+  ],
+  [
+    [
+      "C1302",
+      "Office documentaire · dossiers fictifs",
+      "Rapprocher pièces, versions, registres et traces de remise fictifs, sans transaction ni recommandation financière."
+    ],
+    [
+      "G1249",
+      "Accueil de cinéma · dossiers de hall",
+      "Suivre les pièces de passation, les demandes et les preuves de remise du bureau d’accueil."
+    ],
+    [
+      "A1314",
+      "Secrétariat de service · suivi administratif",
+      "Organiser les courriers, dossiers, inventaires de bureau et archives administratives, sans données terrain ni activité sur le vivant."
+    ]
+  ],
+  [
+    [
+      "D1433",
+      "Commercial export · suivi administratif",
+      "Rapprocher pièces, versions, références et passations de dossiers export, sans décision ni formalité externe."
+    ],
+    [
+      "E1126",
+      "Création de jeux de société · dossier éditorial",
+      "Organiser les versions de jeu, les remontées de test et les livrables éditoriaux à relire."
+    ],
+    [
+      "E1203",
+      "Laboratoire photo · bureau administratif",
+      "Suivre les demandes, justificatifs et remises de dossiers du laboratoire, sans opération technique."
+    ]
+  ],
+  [
+    [
+      "G1235",
+      "Séjours · dossiers de bureau",
+      "Suivre les pièces, références et passations de dossiers de séjour, sans donnée de mineur ni donnée personnelle."
+    ],
+    [
+      "H2106",
+      "Agroalimentaire · suivi documentaire",
+      "Organiser les documents de bureau, preuves de remise et versions à relire, sans opération technique."
+    ],
+    [
+      "I1636",
+      "Cabine · dossiers de bureau",
+      "Classer les copies, versions et pièces administratives, hors maintenance, opération ou contrôle aéronautique."
+    ]
+  ],
+  [
+    [
+      "K1732",
+      "Parc de communication · bureau administratif",
+      "Inventorier les références et rapprocher les copies des justificatifs, sans configurer ni opérer de communication."
+    ],
+    [
+      "M1505",
+      "Formation en entreprise · coordination documentaire",
+      "Préparer les dossiers de session, suivre les pièces et organiser les passations."
+    ],
+    [
+      "C1210",
+      "Guichet de change · documentation fictive",
+      "Rapprocher pièces, versions et archives d’un bureau fictif, sans prix, conseil ni opération de change."
+    ]
+  ],
+  [
+    [
+      "D1442",
+      "Courtage nautique · suivi administratif",
+      "Rapprocher pièces, versions, références et passations de dossiers fictifs, sans transaction."
+    ],
+    [
+      "F1605",
+      "Électricité · bureau administratif",
+      "Organiser les documents et justificatifs de bureau, sans conseil, opération ni contrôle électrique."
+    ],
+    [
+      "G1202",
+      "Ateliers ludiques · coordination de bureau",
+      "Préparer les dossiers d’activité et suivre les supports, les pièces et leurs remises."
+    ]
+  ],
+  [
+    [
+      "M1830",
+      "Parc informatique · inventaire bureautique",
+      "Rapprocher références de mobilier et d’équipements bureautiques déclarés et justificatifs fictifs, sans accès ni analyse de systèmes."
+    ],
+    [
+      "M1203",
+      "Comptabilité · dossiers documentaires fictifs",
+      "Repérer les pièces administratives manquantes ou en double et préparer les dossiers à relire, sans écriture comptable ni conseil."
+    ],
+    [
+      "B1613",
+      "Orfèvrerie · suivi administratif d’atelier",
+      "Suivre les pièces de dossier, versions, passations et preuves de remise, sans opération d’atelier."
+    ]
+  ],
+  [
+    [
+      "B1614",
+      "Montage en orfèvrerie · dossier de montage",
+      "Suivre les pièces, versions, passations et clôtures de dossiers de montage, sans opération d’atelier."
+    ],
+    [
+      "I1201",
+      "Campagnes d’affichage · suivi documentaire",
+      "Organiser les documents et justificatifs de campagnes d’affichage, sans intervention de terrain."
+    ],
+    [
+      "E1404",
+      "Assistant publicité · dossier de campagne",
+      "Préparer les dossiers, versions de supports et remises de campagnes fictives avant revue."
+    ]
+  ],
+  [
+    [
+      "M1404",
+      "Enquêtes · suivi de bureau agrégé",
+      "Rapprocher les versions, justificatifs et tableaux agrégés de dossiers fictifs, sans suivi de personne."
+    ],
+    [
+      "E1103",
+      "Relations publiques · bureau de coordination",
+      "Organiser les dossiers de bureau, pièces, versions et passations avant revue, sans prise de contact."
+    ],
+    [
+      "E1119",
+      "Conception-rédaction · dossiers éditoriaux",
+      "Suivre les briefs, versions de textes, retours et remises avant publication, sans diffusion automatique."
+    ]
+  ],
+  [
+    [
+      "M1853",
+      "Projets informatiques · pilotage de bureau",
+      "Suivre les pièces, versions, passations et jalons de dossiers, sans accès informatique ni modification de systèmes."
+    ],
+    [
+      "I1606",
+      "Carrosserie-peinture · suivi administratif",
+      "Rapprocher pièces, versions et créneaux de dossiers de bureau, sans conseil ni opération d’atelier."
+    ],
+    [
+      "I1305",
+      "SAV électronique · suivi administratif",
+      "Suivre les demandes, justificatifs et remises de dossiers SAV, sans test de matériel ni intervention technique."
+    ]
+  ],
+  [
+    [
+      "G1416",
+      "Hôtellerie de plein air · gestion de bureau",
+      "Suivre les pièces et passations administratives de dossiers de séjour et de service, sans opération terrain."
+    ],
+    [
+      "E1412",
+      "Direction média · coordination documentaire",
+      "Rapprocher versions, validations et justificatifs de remises des dossiers, sans diffusion automatique."
+    ],
+    [
+      "D1403",
+      "Demandes commerciales des particuliers · suivi de bureau",
+      "Vérifier la complétude, le suivi et la passation des dossiers de demande, sans contact ni vente automatique."
+    ]
+  ],
+  [
+    [
+      "M1859",
+      "Maîtrise d’œuvre informatique · recette documentaire",
+      "Suivre les pièces, versions, passations et preuves de remise des dossiers de recette, sans accéder aux systèmes."
+    ],
+    [
+      "M1416",
+      "Qualité de service · suivi administratif",
+      "Rapprocher pièces, versions, jalons et justificatifs de dossiers de qualité déclarés avant revue."
+    ],
+    [
+      "F1108",
+      "Métrage de construction · dossiers de bureau",
+      "Organiser références, pièces et versions des dossiers administratifs, sans métrage ni décision technique."
+    ]
+  ],
+  [
+    [
+      "K2116",
+      "Direction d’auto-école · gestion de bureau",
+      "Suivre pièces, versions, passations et preuves de remise des dossiers, sans évaluation de conduite."
+    ],
+    [
+      "M1813",
+      "Intégration de logiciels · recette locale sur données fictives",
+      "Contrôler la complétude documentaire et les rapports déclarés, sans connexion ni action sur un système."
+    ],
+    [
+      "M1820",
+      "Qualité informatique · revue non intrusive",
+      "Organiser les dossiers de recette et les preuves locales, sans connexion, analyse offensive ni modification de systèmes."
+    ]
+  ],
+  [
+    [
+      "M1860",
+      "Architecture cloud · gouvernance documentaire",
+      "Suivre pièces, versions, passations et preuves de revue déclarées, sans accès ni configuration cloud."
+    ],
+    [
+      "M1886",
+      "Pilotage web · coordination documentaire",
+      "Suivre les dossiers, versions, jalons et preuves de remise des projets web, sans publication automatique."
+    ],
+    [
+      "H3406",
+      "Orfèvrerie · secrétariat de bureau",
+      "Organiser les documents administratifs, pièces et remises de dossiers, sans intervention d’atelier ni traitement de matière."
+    ]
+  ],
+  [
+    [
+      "D1506",
+      "Merchandising · suivi documentaire",
+      "Rapprocher pièces, versions et preuves de remise des dossiers de présentation et de gamme."
+    ],
+    [
+      "E1116",
+      "Édition presse · coordination documentaire",
+      "Suivre dossiers, versions, passations et preuves de validation déclarée, sans publication automatique."
+    ],
+    [
+      "E1121",
+      "Secrétariat de rédaction · dossiers éditoriaux",
+      "Organiser les manuscrits, retours, corrections et justificatifs de remise avant bouclage."
+    ]
+  ],
+  [
+    [
+      "I1610",
+      "Atelier de carrosserie · consolidation administrative",
+      "Consolider dossiers, tableaux de suivi et passations d’atelier, sans intervenir sur les véhicules."
+    ],
+    [
+      "G1406",
+      "Équipement sportif · direction de bureau",
+      "Suivre pièces, versions, passations et preuves de remise des dossiers, sans action terrain."
+    ],
+    [
+      "G1239",
+      "Animation · portefeuille de programmes",
+      "Organiser les dossiers de programmes, versions et remises, sans donnée de mineur ni suivi individuel."
+    ]
+  ],
+  [
+    [
+      "H1101",
+      "Ingénierie support · suivi documentaire",
+      "Organiser les références, pièces, versions et restitutions administratives des dossiers support, sans intervention technique."
+    ],
+    [
+      "H1107",
+      "Direction de l’assistance · portefeuille de dossiers",
+      "Consolider dossiers, tableaux de suivi et passations d’équipe, sans action externe."
+    ],
+    [
+      "K1902",
+      "Clerc de notaire · archives fictives",
+      "Repérer les pièces administratives manquantes ou en double et organiser les remises, sans acte ni avis juridique."
+    ]
+  ],
+  [
+    [
+      "M1701",
+      "Administration des ventes · pilotage documentaire",
+      "Rapprocher pièces, versions, passations et preuves de remise des dossiers, sans vente automatique."
+    ],
+    [
+      "M1874",
+      "Support informatique · suivi documentaire",
+      "Organiser les tickets déclarés, les pièces, versions et remises de dossiers, sans accès ni intervention sur les systèmes."
+    ],
+    [
+      "E1312",
+      "Lecture-correction · dossier éditorial",
+      "Suivre jeux d’épreuves, versions, retours de correction et justificatifs de remise."
+    ]
+  ],
+  [
+    [
+      "D1429",
+      "Assistanat import-export · dossier administratif",
+      "Suivre pièces, versions, passations et preuves de remise des dossiers, sans formalité ni action externe."
+    ],
+    [
+      "E1411",
+      "Patrimoine publicitaire · suivi documentaire",
+      "Organiser références, inventaires, versions et remises de dossiers de patrimoine."
+    ],
+    [
+      "H1204",
+      "Design · suivi des dossiers de création",
+      "Suivre les briefs, versions, pièces de présentation et remises des dossiers de design."
+    ]
+  ],
+  [
+    [
+      "F1125",
+      "Coordination BIM · dossiers documentaires",
+      "Suivre pièces, indices, passations et preuves de remise des dossiers, sans plan, calcul ni décision technique."
+    ],
+    [
+      "F1208",
+      "Travaux publics · suivi de bureau",
+      "Organiser références, versions et remises de dossiers administratifs, sans action terrain ni conduite de travaux."
+    ],
+    [
+      "M1511",
+      "Qualité de vie au travail · dossiers anonymes",
+      "Organiser les documents agrégés et leurs passations, sans données personnelles ou suivi individuel."
+    ]
+  ],
+  [
+    [
+      "M1703",
+      "Chef de produit · suivi de dossiers",
+      "Suivre pièces, indices, passations et preuves de remise des dossiers de produit avant revue."
+    ],
+    [
+      "M1806",
+      "Consultant fonctionnel SI · dossiers fictifs",
+      "Organiser références, versions et remises de dossiers fictifs, sans accès ni intervention sur les systèmes."
+    ],
+    [
+      "N1210",
+      "Logistique · stocks de papeterie",
+      "Rapprocher références de fournitures, justificatifs et stocks déclarés du bureau, sans opération logistique externe."
+    ]
+  ],
+  [
+    [
+      "D1229",
+      "Pressing · bureau administratif",
+      "Suivre pièces, indices, passations et preuves de remise des dossiers, sans intervention ni procédé de nettoyage."
+    ],
+    [
+      "D1302",
+      "Responsable de boutique · suivi des dossiers",
+      "Organiser références, versions et remises de dossiers du commerce avant revue."
+    ],
+    [
+      "D1304",
+      "Station de lavage · secrétariat de bureau",
+      "Rapprocher tickets de bureau, justificatifs et archives, sans opération sur l’eau ou les équipements."
+    ]
+  ],
+  [
+    [
+      "M1811",
+      "Données synthétiques · qualité locale",
+      "Vérifier formats, versions et complétude de jeux fictifs, sans accès ni réseau."
+    ],
+    [
+      "E1129",
+      "Direction artistique de communication · dossiers de création",
+      "Suivre briefs, versions de maquettes, validations déclarées et remises de dossiers créatifs."
+    ],
+    [
+      "E1407",
+      "Traffic management · audit fictif local",
+      "Rapprocher exports de campagnes fictives et justificatifs, sans compte, collecte, dépense ni action."
+    ]
+  ],
+  [
+    [
+      "M1612",
+      "Secrétariat juridique · dossiers neutres",
+      "Organiser les documents fictifs et leurs remises, sans donnée de personne, acte, conseil ni décision."
+    ],
+    [
+      "N1204",
+      "Transit · bureau administratif",
+      "Suivre pièces, indices, versions et remises de dossiers fictifs, sans opération de transit ni décision de conformité."
+    ],
+    [
+      "D1409",
+      "Assistanat ADV · dossiers unitaires",
+      "Vérifier pièces, versions, passations et preuves de remise de chaque dossier individuel de vente, sans action externe."
+    ]
+  ],
+  [
+    [
+      "I1115",
+      "Réseau d’ateliers cycles · gestion administrative multisite",
+      "Suivre pièces, indices, versions et remises de dossiers par site, sans conseil ni intervention sur les vélos."
+    ],
+    [
+      "I1406",
+      "Hotline informatique · supervision agrégée",
+      "Rapprocher rapports agrégés, pièces et preuves de revue déclarées, sans accès ni intervention informatique."
+    ],
+    [
+      "G1403",
+      "Établissement touristique · bureau de service",
+      "Organiser les documents administratifs, pièces et passations d’équipe, sans action externe."
+    ]
+  ],
+  [
+    [
+      "M1405",
+      "Séries et expériences synthétiques · qualité locale",
+      "Vérifier formats, versions et complétude du registre de jeux synthétiques, sans réseau ni donnée réelle."
+    ],
+    [
+      "M1872",
+      "Informatique décisionnelle · rapports comparables",
+      "Rapprocher métriques et rapports de données fictives pour repérer les comparaisons incohérentes."
+    ],
+    [
+      "M1704",
+      "Service clients · qualité et passations agrégées",
+      "Organiser les indicateurs anonymes, pièces et passations d’équipe, sans suivi individuel ni contact."
+    ]
+  ],
+  [
+    [
+      "K1422",
+      "Établissement public · pilotage administratif",
+      "Repérer les documents manquants, versions incohérentes et écarts de coordination interservices, sans traiter de dossiers personnels ni prendre de décision."
+    ],
+    [
+      "K2103",
+      "Établissement d’enseignement · gestion de bureau",
+      "Rapprocher références de salles, créneaux, papeterie et documents fictifs, sans gérer de personnes ni réserver de salles."
+    ],
+    [
+      "H2504",
+      "Équipe industrielle · coordination administrative",
+      "Préparer revues et passations d’équipe sur des documents fictifs, sans toucher à la production, aux équipements ni à la sécurité."
+    ]
+  ],
+  [
+    [
+      "M1225",
+      "Aide-comptable · suivi documentaire",
+      "Vérifier la traçabilité des justificatifs, bordereaux et retours de revue fictifs, sans conseil ni transaction."
+    ],
+    [
+      "M1715",
+      "Direction commerciale · gouvernance documentaire",
+      "Contrôler la cohérence des mandats, chartes, procès-verbaux et documents d’arbitrage fictifs, sans prendre de décision commerciale."
+    ],
+    [
+      "M1803",
+      "DSI · gouvernance documentaire",
+      "Rapprocher ordres du jour, annexes, feuilles de route et dossiers indexés, sans accès informatique ni modification de systèmes."
+    ]
+  ],
+  [
+    [
+      "B1503",
+      "Instruments à vent · suivi documentaire d’atelier",
+      "Suivre références anonymes, remises, pièces déclarées et archives de l’atelier, sans intervenir sur les instruments."
+    ],
+    [
+      "D1305",
+      "Magasin de cycles · suivi documentaire",
+      "Rapprocher références de vitrine, dossiers de commande fictifs et retours, sans atelier, commande réelle ni paiement."
+    ],
+    [
+      "E1303",
+      "Imprimerie · éditions, folios et traces de BAT",
+      "Rapprocher éditions, folios, comptages et remises déclarées, sans vérifier le graphisme ni intervenir en production."
+    ]
+  ],
+  [
+    [
+      "E1210",
+      "Web design · maquettes et système de design",
+      "Vérifier variantes, états, variables de présentation et exports déclarés, sans prétendre valider visuellement les maquettes."
+    ],
+    [
+      "M1406",
+      "RSE · comparabilité et preuves internes",
+      "Rapprocher périmètres, périodes, unités et pièces fictives, sans certification ni calcul d’émissions."
+    ],
+    [
+      "G1704",
+      "Réservations hôtelières · contrôle des dossiers",
+      "Repérer les incohérences dans les dossiers anonymes, options et pièces fictives, sans réserver ni contacter de voyageurs."
+    ]
+  ],
+  [
+    [
+      "A1221",
+      "Travaux paysagers · suivi administratif",
+      "Rapprocher pièces, inventaires et réserves documentaires des phases, sans consigne ni action sur le chantier."
+    ],
+    [
+      "E1310",
+      "Imprimerie · traçabilité du contrôle qualité",
+      "Tenir le registre fictif des écarts, preuves, révisions et recontrôles, sans inspection ni certification."
+    ],
+    [
+      "D1508",
+      "Responsable de caisses · suivi des feuilles de poste",
+      "Comparer feuilles de relève, références de postes et lots de tickets fictifs, sans paiement ni lecture de montants."
+    ]
+  ],
+  [
+    [
+      "G1503",
+      "Hôtellerie · gouvernance documentaire d’étage",
+      "Rapprocher relevés anonymes, bordereaux et versions pour préparer les revues et les remises de dossiers."
+    ],
+    [
+      "F1131",
+      "Géomètre du cadastre · registre de pièces",
+      "Vérifier index, références et passations sur des dossiers fictifs, sans consulter de cadastre réel ni prendre de mesures."
+    ],
+    [
+      "H1406",
+      "Supply chain industrielle · dossiers fournisseurs",
+      "Rapprocher périodes, références de catalogues et pièces synthétiques, sans décision d’achat ni ordre logistique."
+    ]
+  ],
+  [
+    [
+      "H1524",
+      "Projet qualité · dossier et preuves documentaires",
+      "Rapprocher versions des critères internes et références des pièces de preuve, sans certification ni contrôle technique."
+    ],
+    [
+      "K1218",
+      "Maison de quartier · gestion documentaire",
+      "Comparer pièces de programme, créneaux et inventaires de papeterie, sans données personnelles ni action réelle."
+    ],
+    [
+      "M1718",
+      "Marketing digital · préparation de campagnes",
+      "Rapprocher briefs, créations, canaux et variantes fictives avant revue interne, sans publicité ni suivi individuel."
+    ]
+  ],
+  [
+    [
+      "M1852",
+      "Étude informatique · dossier fonctionnel",
+      "Clarifier références entre hypothèses, critères, glossaire et variantes fictives, sans accès informatique."
+    ],
+    [
+      "F1616",
+      "Menuiseries extérieures · suivi documentaire",
+      "Comparer références, éditions et remises de dossiers fictifs, sans mesure, dimensionnement ni intervention."
+    ],
+    [
+      "A1323",
+      "Ornithologie · contrôle de séries synthétiques",
+      "Comparer des totaux et classer des séries d’observations inventées, sans coordonnées, suivi de terrain ni intervention."
+    ]
+  ],
+  [
+    [
+      "A1436",
+      "Travaux agricoles · bons de service et annexes",
+      "Repérer les incohérences entre bons, pièces et dossiers de remise fictifs, sans consigne ni intervention."
+    ],
+    [
+      "D1509",
+      "Grande distribution · suivi des gammes et ruptures",
+      "Comparer gammes, références de substitution et relevés fictifs, sans achat, prix ou décision."
+    ],
+    [
+      "M1607",
+      "Assistanat administratif · remises interservices",
+      "Repérer les pièces manquantes, substitutions non tracées et écarts de remise dans des dossiers fictifs."
+    ]
+  ],
+  [
+    [
+      "C1506",
+      "Projet immobilier · suivi des dossiers",
+      "Rapprocher jalons documentaires, annexes et remises de dossiers fictifs, sans estimation ni décision immobilière."
+    ],
+    [
+      "E1127",
+      "Contenus de marque · suivi éditorial",
+      "Vérifier extraits, déclinaisons, références et crédits déclarés dans un corpus fictif, sans diffuser ni trancher les droits."
+    ],
+    [
+      "B1301",
+      "Étalagiste · préparation documentaire des vitrines",
+      "Rapprocher compositions, accessoires, rotations de visuels et remises d’inventaire avant revue interne, sans monter de vitrine."
+    ]
+  ],
+  [
+    [
+      "F1608",
+      "Carreleur · réception des fiches et échantillons",
+      "Rapprocher références de fiches, échantillons et bordereaux fictifs, sans mesure, examen technique ni pose."
+    ],
+    [
+      "K1602",
+      "Conservation du patrimoine · registres et notices",
+      "Vérifier inventaires et remises de notices fictives, sans localiser, évaluer ni traiter des biens réels."
+    ],
+    [
+      "M1426",
+      "Transformation digitale · dossiers d’adoption",
+      "Vérifier versions de processus, supports et retours internes fictifs, sans intervenir sur des systèmes."
+    ]
+  ],
+  [
+    [
+      "I1407",
+      "Télécom et multimédia · tickets et restitutions",
+      "Comparer références des tickets, bordereaux et restitutions fictives, sans accès ni intervention sur les appareils."
+    ],
+    [
+      "K2148",
+      "Direction pédagogique · programmes et ressources",
+      "Vérifier versions des programmes, périmètres déclarés des parcours et inventaires de ressources fictifs, sans évaluer une personne."
+    ],
+    [
+      "M1869",
+      "Parc informatique · inventaires documentaires",
+      "Rapprocher références d’inventaire et bordereaux fictifs, sans accès aux appareils ni aux réseaux."
+    ]
+  ],
+  [
+    [
+      "F1123",
+      "Glaciologie · registres de séries synthétiques",
+      "Rapprocher notices et registres de séries entièrement inventées, sans mesure, coordonnée ni suivi de terrain."
+    ],
+    [
+      "D1407",
+      "Technico-commercial · dossiers de référence",
+      "Repérer des écarts entre références et échanges documentaires fictifs, sans recommandation, conseil technique ni devis réel."
+    ],
+    [
+      "E1118",
+      "Présentation journalistique · dossiers d’émission",
+      "Vérifier conducteurs, références d’extraits et séquences fictives avant revue interne, sans contenu réel ni diffusion."
+    ]
+  ],
+  [
+    [
+      "M1711",
+      "Direction marketing · dossiers d’orientation",
+      "Rapprocher mandats, remarques de comité et versions de dossiers fictifs, sans arbitrer ni publier de campagne."
+    ],
+    [
+      "M1619",
+      "Approvisionnement de points de distribution · dossiers de remise",
+      "Vérifier bordereaux et références de remise fictifs, sans commander ni modifier le stock."
+    ],
+    [
+      "B1404",
+      "Atelier de rempaillage · accueil et remises",
+      "Rapprocher fiches de réception, bordereaux et références de pièces fictives, sans examiner ni intervenir sur un objet."
+    ]
+  ],
+  [
+    [
+      "N1303",
+      "Approvisionnement logistique · index et concordance",
+      "Repérer les références et versions discordantes dans les dossiers fournisseurs fictifs, sans achat ni expédition."
+    ],
+    [
+      "D1503",
+      "Rayon non alimentaire · dossier des présentoirs",
+      "Rapprocher inventaires, compositions déclarées et pièces de revue des présentoirs fictifs, sans prix ni opération."
+    ],
+    [
+      "H1237",
+      "Énergies renouvelables · provenance documentaire",
+      "Vérifier versions, sources et annexes de synthèses fictives, sans calcul ni conseil technique."
+    ]
+  ],
+  [
+    [
+      "M1414",
+      "Statistique · unités et tables agrégées",
+      "Rapprocher dictionnaires d’unités, tables agrégées et populations synthétiques, sans analyse de personnes."
+    ],
+    [
+      "K2310",
+      "Ambassadeur du tri · suivi des supports pédagogiques",
+      "Vérifier références, versions et retours documentaires de supports fictifs, sans collecte ni intervention."
+    ],
+    [
+      "M1602",
+      "Secrétariat de collectivité · registre des pièces",
+      "Vérifier index, références et remises de dossiers publics fictifs, sans décision ni procédure réelle."
+    ]
+  ],
+  [
+    [
+      "M1217",
+      "Intendance scolaire · inventaires et mise à disposition",
+      "Rapprocher fournitures, fiches et références fictives sans traiter de dossier individuel ni de budget."
+    ],
+    [
+      "N1307",
+      "Logistique ferroviaire · archives documentaires de bureau",
+      "Vérifier dossiers et bordereaux bureautiques fictifs, sans horaire, opération ni intervention sur l’infrastructure."
+    ],
+    [
+      "M1223",
+      "Direction administrative et financière · dossiers de preuves",
+      "Vérifier registres de pièces, versions et procès-verbaux fictifs, sans conseil, opération financière ni décision."
+    ]
+  ],
+  [
+    [
+      "D1210",
+      "Animalerie · dossiers d’accessoires de rayon",
+      "Comparer les références et dossiers de rayon d’accessoires fictifs, sans inclure d’animaux, de soins ni de vente."
+    ],
+    [
+      "M1805",
+      "Développement logiciel · dossiers de livraison",
+      "Vérifier inventaires de livrables, versions, notes de changement et dossiers de recette fictifs, sans exécuter ni déployer de code."
+    ],
+    [
+      "D1303",
+      "Station-service · dossiers de la boutique",
+      "Rapprocher inventaires papier et passations d’une boutique fictive, hors carburant, sûreté, paiement ou opération."
+    ]
+  ],
+  [
+    [
+      "K2419",
+      "Botanique · notices et illustrations synthétiques",
+      "Vérifier les références de notices et d’illustrations fictives, sans espèce réelle, collecte ni expérimentation."
+    ],
+    [
+      "A1412",
+      "Fromager-affineur · dossiers de présentation",
+      "Rapprocher les codes et étiquettes de présentation fictifs, sans fabrication, affinage ni examen réel."
+    ],
+    [
+      "G1504",
+      "Hôtellerie · dossiers qualité interéquipes",
+      "Rapprocher revues et lots documentaires fictifs entre équipes, sans décision ni suivi individuel."
+    ]
+  ],
+  [
+    [
+      "M1413",
+      "Mission RSE · collecte documentaire interne",
+      "Vérifier pièces, versions et dossiers de collecte fictifs pour des actions déjà déclarées, sans certification ni calcul d’émissions."
+    ],
+    [
+      "H1410",
+      "Gestion de production · registre documentaire",
+      "Comparer nomenclatures, versions et comptes de documents fictifs, sans ordre, équipement ni décision."
+    ],
+    [
+      "I1110",
+      "Atelier de machines agricoles · dossiers d’entrée et de sortie",
+      "Rapprocher références de dossiers et documents de passation fictifs, sans suivre ni intervenir sur une machine réelle."
+    ]
+  ],
+  [
+    [
+      "H2502",
+      "Unité industrielle · revues interservices",
+      "Vérifier la cohérence des dossiers de revue et des remises interservices fictifs, sans agir sur la production ni prendre de décision."
+    ],
+    [
+      "M1801",
+      "Administration de SI · notices et fiches de services",
+      "Rapprocher versions, éditions et remises de notices fictives, sans accès informatique ni modification de systèmes."
+    ],
+    [
+      "K1229",
+      "Médiation administrative · registre des pièces",
+      "Vérifier références, remises et compléments de pièces dans des dossiers fictifs, sans litige, conseil ni décision."
+    ]
+  ],
+  [
+    [
+      "A1306",
+      "Études naturalistes · dossiers de revue",
+      "Vérifier sommaires, versions et remises de dossiers fictifs, sans organisme réel, localisation ni intervention."
+    ],
+    [
+      "I1634",
+      "Accastillage · dossiers de réception",
+      "Rapprocher références de conditionnement et pièces de réception fictives, sans consigne ni caractéristique technique."
+    ],
+    [
+      "M1876",
+      "Cloud · suivi documentaire des passations",
+      "Rapprocher versions de bordereaux et chronologies documentaires fictives, sans réseau, accès, configuration ni déploiement."
+    ]
+  ],
+  [
+    [
+      "A1211",
+      "Équipe paysagiste · dossiers de remise",
+      "Comparer bordereaux et suivis de passation anonymes et fictifs, sans consigne ni action sur un chantier."
+    ],
+    [
+      "H2217",
+      "Scierie · dossiers de revue et archives",
+      "Vérifier les versions de fiches et les lots de bordereaux fictifs, sans traitement de matière ni intervention sur machine."
+    ],
+    [
+      "N4204",
+      "Transport routier de personnes · archives de bureau",
+      "Rapprocher index et pièces administratives fictives, sans traiter de dossier voyageur, itinéraire ou horaire."
+    ]
+  ],
+  [
+    [
+      "B1615",
+      "Orfèvrerie · séries décoratives et remises",
+      "Comparer variantes, références d’étuis et registres de remise fictifs, sans procédé ni opération d’atelier."
+    ],
+    [
+      "D1435",
+      "Centre d’appels · dossiers de revue de plateau",
+      "Comparer versions de supports et synthèses agrégées fictives, sans appeler ni évaluer de personne."
+    ],
+    [
+      "G1214",
+      "Direction sportive · registres de saison",
+      "Vérifier pièces, références et passations d’organisations fictives, sans traiter de sportif, compétition ou inscription."
+    ]
+  ],
+  [
+    [
+      "F1124",
+      "Hydrologie · tables et unités synthétiques",
+      "Rapprocher unités, colonnes et décomptes de tables inventées, sans lieu ni ressource réelle."
+    ],
+    [
+      "K2410",
+      "Astrophysique · catalogue de figures fictives",
+      "Vérifier références de figures, légendes, unités et provenance documentaire de séries inventées, sans observation ni calcul."
+    ],
+    [
+      "H1232",
+      "Études de matériaux souples · index documentaire",
+      "Rapprocher fiches et références d’échantillons virtuels, éditions et archives fictives, sans matériau ni procédé réel."
+    ]
+  ],
+  [
+    [
+      "F1104",
+      "Dessinateur-projeteur · index documentaire des plans",
+      "Comparer références, éditions et bordereaux de remise fictifs, sans créer ni analyser de plan technique."
+    ],
+    [
+      "A1313",
+      "Mission environnement · corpus et preuves de revue",
+      "Vérifier l’index de synthèses et les pièces de revue fictives, sans intervention ni avis réglementaire."
+    ],
+    [
+      "N1202",
+      "Transit · pièces et bordereaux documentaires",
+      "Rapprocher références de pièces et bordereaux anonymes fictifs, sans flux réel ni déclaration douanière."
+    ]
+  ],
+  [
+    [
+      "K2408",
+      "Mathématiques · notes et renvois documentaires",
+      "Vérifier éditions, identifiants de renvoi et références d’annexes fictifs, sans preuve ni calcul."
+    ],
+    [
+      "M1401",
+      "Enquêtes · versions des canevas et notices",
+      "Rapprocher versions de questionnaires, notices et codes d’options fictifs, sans répondant ni diffusion."
+    ],
+    [
+      "I1307",
+      "Antenniste · dossiers administratifs de remise",
+      "Vérifier les références de bordereaux anonymes fictifs, sans matériel, réseau ni installation."
+    ]
+  ],
+  [
+    [
+      "F1142",
+      "Océanographie · notices et séries synthétiques",
+      "Vérifier index, renvois et références de notices entièrement fictives, sans mesure, coordonnée ni intervention."
+    ],
+    [
+      "C1505",
+      "Agence immobilière · inventaires éditoriaux",
+      "Rapprocher versions et annexes de fiches fictives avant revue interne, sans adresse, prix, vente ni publication."
+    ],
+    [
+      "H1106",
+      "Support technique · guides et archives de FAQ",
+      "Vérifier versions, titres et index de guides fictifs, sans accès ni recommandation technique."
+    ]
+  ],
+  [
+    [
+      "F1143",
+      "Géophysique · index documentaire de figures",
+      "Rapprocher légendes, renvois et références de figures entièrement inventées, sans mesure, coordonnée ni technique de terrain."
+    ],
+    [
+      "M1848",
+      "Analyse-conception informatique · dossiers de variantes",
+      "Comparer versions et références d’options fictives avant revue documentaire, sans accès ni exécuter de code."
+    ],
+    [
+      "K1222",
+      "Coordination de médiation · synthèses d’équipes",
+      "Vérifier références, regroupements et pièces de revue anonymes fictives, sans litige, jugement ni décision."
+    ]
+  ],
+  [
+    [
+      "H1534",
+      "Analyse industrielle · dossiers de revue",
+      "Rapprocher versions, transcriptions et pièces de synthèses fictives, sans analyse technique ni expérience."
+    ],
+    [
+      "K2402",
+      "Recherche scientifique · registre de citations fictives",
+      "Vérifier index, éditions et renvois dans un corpus de démonstration, sans publication, données ni expérimentation."
+    ],
+    [
+      "N4203",
+      "Transport de marchandises · registre documentaire des bordereaux",
+      "Rapprocher feuillets et références de pièces fictives, sans opération logistique ni itinéraire."
+    ]
+  ],
+  [
+    [
+      "I1332",
+      "Atelier de maintenance · dossiers de revue interne",
+      "Vérifier index de pièces et remises administratives fictives, sans intervention ni diagnostic."
+    ],
+    [
+      "K2106",
+      "École · rangement des ressources pédagogiques",
+      "Rapprocher versions, assemblages et dossiers de supports synthétiques, sans personne, notation ni enseignement réel."
+    ],
+    [
+      "M1879",
+      "Ingénierie cloud · index et glossaires documentaires",
+      "Rapprocher éditions d’index, glossaires et dossiers fictifs, sans accès, configuration ni opération."
+    ]
+  ],
+  [
+    [
+      "F1144",
+      "Architecture navale · index des versions de recueils",
+      "Vérifier éditions, index et traces documentaires fictives, sans examiner de plan ni donner de conseil technique."
+    ],
+    [
+      "N4205",
+      "Transport de marchandises · dossiers de revue interservices",
+      "Rapprocher synthèses et bordereaux anonymes fictifs, sans opération, horaire ni itinéraire."
+    ],
+    [
+      "H2216",
+      "Parc à grumes · index administratif",
+      "Comparer versions de bordereaux et références d’archives fictives, sans traiter de matière, stock ni équipement."
+    ]
+  ],
+  [
+    [
+      "F1117",
+      "Études CVC · index d’annexes éditoriales",
+      "Rapprocher références et versions d’annexes fictives avant remise documentaire, sans dimensionnement ni conseil."
+    ],
+    [
+      "M1818",
+      "Étude informatique · journal documentaire des hypothèses",
+      "Vérifier l’origine, les références et les versions d’hypothèses fictives, sans accès ni analyse de compatibilité technique."
+    ],
+    [
+      "N1201",
+      "Affrètement · index et éditions de dossiers",
+      "Comparer codes de pièces et versions d’offres fictives, sans montant, itinéraire, négociation ni ordre de transport."
+    ]
+  ],
+  [
+    [
+      "F1209",
+      "Chantier de travaux publics · registre de transmission",
+      "Rapprocher feuillets et références de transmission fictifs, sans planification de travaux, équipement ni intervention."
+    ],
+    [
+      "H1206",
+      "R&D industrielle · dossiers éditoriaux",
+      "Vérifier sommaires, éditions et pièces de revue de rapports fictifs, sans expérience ni résultat réel."
+    ],
+    [
+      "M1804",
+      "Télécoms et environnement · archives de notices",
+      "Comparer références, versions et provenance de notices de synthèse fictives, sans analyse technique ni accès réseau."
+    ]
+  ],
+  [
+    [
+      "F1133",
+      "Affaires foncières · index et remises d’annexes",
+      "Rapprocher références de pièces et traces de remise fictives, sans parcelle réelle, métrage ni décision."
+    ],
+    [
+      "A1218",
+      "Milieux naturels · dossiers de revue",
+      "Vérifier références et synthèses anonymes fictives, sans intervention, lieu réel ni consigne de chantier."
+    ],
+    [
+      "M1836",
+      "Conception informatique · dossiers de revue",
+      "Vérifier rubriques et traces de revue de dossiers fictifs, sans code, accès ni configuration."
+    ]
+  ],
+  [
+    [
+      "F1202",
+      "Chantier bâtiment · index des dossiers de remise",
+      "Vérifier annexes et références de passation fictives, sans planning opérationnel, équipement ni intervention."
+    ],
+    [
+      "I1312",
+      "Réseaux mobiles · registres de copies archivées",
+      "Comparer éditions, justificatifs et références de classement fictifs, sans accès ni analyse d’un réseau."
+    ],
+    [
+      "A1322",
+      "Suivi de rivière · dossiers de relecture fictifs",
+      "Rapprocher références de remise et états d’annexes inventés, sans lieu réel, relevé ni intervention."
+    ]
+  ],
+  [
+    [
+      "M1862",
+      "Fibre · index des dossiers archivés",
+      "Vérifier l’index, les regroupements et la présence déclarée de pièces fictives, sans adresse, réseau ni accès."
+    ],
+    [
+      "F1207",
+      "Équipe de travaux publics · passations interéquipes",
+      "Rapprocher pièces, périmètres et synthèses fictives de passation, sans consigne ni action sur un chantier."
+    ],
+    [
+      "A1416",
+      "Exploitation agricole · dossiers de reprise",
+      "Comparer index, éditions et remises de dossiers fictifs, sans activité agricole ni procédure de travail."
+    ]
+  ],
+  [
+    [
+      "H2202",
+      "Industrie du bois · corpus documentaire d’édition",
+      "Vérifier références, éditions et remplacements de notices fictives, sans matière, machine ni procédé."
+    ],
+    [
+      "C1211",
+      "Guichet · index et archives documentaires",
+      "Rapprocher registres de notices et pièces de guichet fictives, sans personne, montant, paiement ni action."
+    ],
+    [
+      "F1210",
+      "Direction travaux publics · revues interservices",
+      "Vérifier synthèses et versions de pièces fictives de revue, sans planning, technique ou intervention."
+    ]
+  ],
+  [
+    [
+      "H3306",
+      "Silo · bordereaux bureautiques",
+      "Rapprocher références de bordereaux et versions fictives, sans manipuler de matière ni intervenir sur un équipement."
+    ],
+    [
+      "N4202",
+      "Direction du transport routier de personnes · revues agrégées",
+      "Contrôler références et pièces de revue agrégées fictives, sans personne, horaire, itinéraire ni opération."
+    ],
+    [
+      "K2128",
+      "Formation en sécurité routière · notices et dossiers de revue",
+      "Vérifier éditions, légendes et références de supports fictifs, sans leçon, évaluation ni conseil de conduite."
+    ]
+  ],
+  [
+    [
+      "N4106",
+      "Douane · index des dossiers de revue internes",
+      "Vérifier index et pièces de revue fictives, sans déclaration, marchandises, décision ni avis réglementaire."
+    ],
+    [
+      "M1802",
+      "Expertise SI · nomenclatures documentaires",
+      "Rapprocher versions et références de répertoires documentaires fictifs, sans accès informatique, code ni configuration."
+    ],
+    [
+      "H1301",
+      "Inspection de conformité · références d’annexes",
+      "Vérifier présence déclarée et références de pièces fictives, sans lire leur contenu ni conclure à une conformité."
+    ]
+  ],
+  [
+    [
+      "F1302",
+      "Engins de chantier · registres de remise documentaire",
+      "Rapprocher versions, reprises et index fictifs, sans machine ni conduite réelle."
+    ],
+    [
+      "I1112",
+      "Atelier de levage · dossiers de revue interservices",
+      "Vérifier présence et versions de pièces fictives, sans examiner, dimensionner ni intervenir sur un équipement."
+    ],
+    [
+      "H1522",
+      "Essais non destructifs · index de dossiers fictifs",
+      "Rapprocher fiches, renvois et références déclarées, sans mesure, protocole ni verdict."
+    ]
+  ],
+  [
+    [
+      "M1835",
+      "Territoires connectés · index de gouvernance",
+      "Rapprocher versions, index et annexes de dossiers fictifs, sans accès, adresse ni configuration."
+    ],
+    [
+      "A1301",
+      "Agriculture · index des dossiers de revue",
+      "Vérifier références et traces de revues fictives, sans terrain, organisme ni intervention."
+    ],
+    [
+      "K2313",
+      "Suivi des eaux · index administratif des pièces",
+      "Vérifier registres et annexes fictifs, sans analyse d’eau, opération de terrain ni décision."
+    ]
+  ],
+  [
+    [
+      "C1401",
+      "Banque et assurance · classement de pièces administratives",
+      "Vérifier sommaires, éditions et regroupements fictifs, sans client, montant ni avis de conformité."
+    ],
+    [
+      "E1133",
+      "Secrétariat de publications · recueils et dépôt",
+      "Rapprocher versions, index et références de dépôt fictifs, sans publication, personne ni communication réelle."
+    ],
+    [
+      "I1310",
+      "Maintenance industrielle · dossiers de reprise",
+      "Comparer index, rattachements et références de versions fictives, sans diagnostic ni intervention."
+    ]
+  ],
+  [
+    [
+      "H1305",
+      "Conformité industrielle · manifestes de revue",
+      "Rapprocher versions, bordereaux et traces de réouverture fictives, sans mesure, décision ni certification."
+    ],
+    [
+      "C1130",
+      "Protection sociale · registres d’archives anonymes",
+      "Vérifier éditions et correspondances de pièces d’archive fictives, sans bénéficiaire, droit, montant ni opération."
+    ],
+    [
+      "A1442",
+      "Élevage cunicole · classement des registres de bureau",
+      "Rapprocher feuillets et dossiers d’archives anonymes fictifs, sans animal, soin ni procédure d’élevage."
+    ]
+  ],
+  [
+    [
+      "N1205",
+      "Direction du transit · synthèses de revue interservice",
+      "Vérifier versions et pièces de synthèses fictives, sans déclaration, décision, itinéraire ni opération de transit."
+    ],
+    [
+      "K1813",
+      "Eaux pluviales · archives de fiches administratives",
+      "Rapprocher éditions, index et rattachements de fiches synthétiques, sans hydraulique, terrain ni équipement."
+    ],
+    [
+      "F1619",
+      "Couverture · registres de bordereaux",
+      "Vérifier éditions et références de bordereaux fictifs, sans toiture réelle, mesure ni conseil technique."
+    ]
+  ],
+  [
+    [
+      "A1220",
+      "Terrain de sport · ressources et dossiers de bureau",
+      "Comparer références, feuillets et retours anonymes fictifs, sans entretien ni terrain réel."
+    ],
+    [
+      "F1105",
+      "Géologie · éditions de corpus et renvois",
+      "Rapprocher références de notices et d’annexes entièrement inventées, sans lieu, terrain ni résultat réel."
+    ],
+    [
+      "A1317",
+      "Aires marines · dossiers de synthèse éditoriale",
+      "Vérifier index, éditions et renvois de classeurs fictifs anonymes, sans lieu, organisme ni intervention."
+    ]
+  ],
+  [
+    [
+      "K2412",
+      "Recherche aquatique · index de rapports fictifs",
+      "Rapprocher références de synthèses, éditions et annexes inventées, sans organisme, expérimentation ni lieu réel."
+    ],
+    [
+      "H1210",
+      "R&D · notices de dépôt et archives fictives",
+      "Vérifier éditions, références de classement et bordereaux de dépôts fictifs, sans procédé, expérience ni données réelles."
+    ],
+    [
+      "M1892",
+      "Informatique embarquée · revue de notes éditoriales",
+      "Rapprocher versions et annexes fictives de mise en forme, sans architecture, dispositif ni code applicatif."
+    ]
+  ],
+  [
+    [
+      "K1603",
+      "Bibliothèque · notices et inventaires",
+      "Rapprocher notices et éditions fictives, sans lecteur ni opération de prêt."
+    ],
+    [
+      "B1807",
+      "Assistanat de stylisme · planches et variantes",
+      "Vérifier références de planches, listes et variantes fictives, sans personne, fabrication ni diffusion."
+    ],
+    [
+      "M1825",
+      "Production web · préparation de lots éditoriaux",
+      "Rapprocher calendriers fictifs, références de pages et pièces de revue, sans accès ni publication réelle."
+    ]
+  ],
+  [
+    [
+      "L1315",
+      "Documentaire · inventaires de séquences et provenance",
+      "Rapprocher sources opaques, séquences fictives et fiches de provenance, sans analyse d’œuvre ni diffusion."
+    ],
+    [
+      "K1613",
+      "Archives · cotes et inventaires de boîtes",
+      "Comparer cotes, inventaires et groupes de notices fictifs, sans véritable dossier ni suppression."
+    ],
+    [
+      "M1894",
+      "Base de données · dictionnaires et contrats d’export",
+      "Vérifier références de colonnes et règles de nommage fictives, sans requête, accès ni intégration réelle."
+    ]
+  ],
+  [
+    [
+      "K2102",
+      "Coordination pédagogique · revues de parcours",
+      "Rapprocher périmètres, supports et pistes de revue fictifs, sans contenu réel ni évaluation de personne."
+    ],
+    [
+      "L1304",
+      "Assistanat réalisation · feuilles et annexes éditoriales",
+      "Vérifier références d’enchaînement, feuilles de préparation et annexes fictives, sans tournage ni diffusion."
+    ],
+    [
+      "M1620",
+      "Assistanat marketing · briefs et exports",
+      "Rapprocher révisions de briefs, retours et exports fictifs, sans publicité, suivi individuel ni publication."
+    ]
+  ],
+  [
+    [
+      "K1206",
+      "Coordination socioculturelle · supports de programme",
+      "Vérifier références et éditions de supports fictifs, sans personne, événement réel ni programmation."
+    ],
+    [
+      "C1508",
+      "Syndic · index des bordereaux anonymes",
+      "Rapprocher versions, annexes et retours de revue fictifs, sans personne, adresse ni décision."
+    ],
+    [
+      "M1604",
+      "Assistanat de direction · dossiers de comité",
+      "Vérifier versions de synthèses, agendas fictifs et pièces attendues, sans agenda réel, personne ni envoi."
+    ]
+  ],
+  [
+    [
+      "K2142",
+      "Coordination de formation · dossiers de séance",
+      "Vérifier références et dépendances de supports synthétiques, sans personne, notation ni enseignement réel."
+    ],
+    [
+      "M1875",
+      "Maîtrise d’ouvrage SI · critères et cas d’usage",
+      "Rapprocher besoins, critères et références fictives, sans accès ni mise en service réelle."
+    ],
+    [
+      "L1307",
+      "Assistanat de mise en scène · repères d’accessoires",
+      "Comparer registres et versions de références fictives, sans scène, geste ni diffusion réelle."
+    ]
+  ],
+  [
+    [
+      "K1612",
+      "Conservation d’archives · dossiers de revue de séries",
+      "Rapprocher versions de notices et pièces de revue fictives, sans document réel, traitement ni destruction."
+    ],
+    [
+      "M1871",
+      "Gestion d’applications · éditions de fiches de services",
+      "Vérifier correspondances de fiches, mises à jour éditoriales et pièces de revue fictives, sans accès ni déploiement."
+    ],
+    [
+      "K2129",
+      "Documentation pédagogique · catalogue de ressources",
+      "Rapprocher références de ressources et versions de dossiers inventés, sans personne, notation ni contenu réel."
+    ]
+  ],
+  [
+    [
+      "M1227",
+      "Droits et redevances · inventaires formels de pièces",
+      "Rapprocher éditions d’index et bordereaux anonymes fictifs, sans interpréter de droits ni calculer de redevance."
+    ],
+    [
+      "D1507",
+      "Rayon libre-service · dossiers de rangement",
+      "Vérifier index, références et éditions de dossiers fictifs, sans stock réel, prix ni intervention."
+    ],
+    [
+      "N3205",
+      "Secrétariat fluvial · archives et registres de bureau",
+      "Rapprocher feuilles, bordereaux et renvois d’archives fictifs, sans navigation, itinéraire ni opération."
+    ]
+  ],
+  [
+    [
+      "B1402",
+      "Reliure d’art · inventaire des notes de remise",
+      "Vérifier références de volumes, éditions et notes fictives, sans matière, œuvre réelle ni procédé."
+    ],
+    [
+      "G1238",
+      "Atelier multimédia · médiathèque de supports",
+      "Comparer références de séances, supports et crédits déclarés fictifs, sans captation, diffusion ni contenu réel."
+    ],
+    [
+      "H1234",
+      "Rédaction technique · index de versions et états de revue",
+      "Rapprocher pièces, versions et rôles anonymes de dossiers fictifs, sans traiter de contenu technique."
+    ]
+  ],
+  [
+    [
+      "L1510",
+      "Animation 2D et 3D · catalogue de production",
+      "Rapprocher références d’épisodes, scènes et livrables fictifs, sans média, personne ni diffusion."
+    ],
+    [
+      "M1427",
+      "Réseau d’entreprises · dossiers de rencontres",
+      "Vérifier thèmes, trames et lignes de dossier fictives, sans entreprise, contact ni événement réel."
+    ],
+    [
+      "I1410",
+      "SAV électroménager · revues de retours agrégés",
+      "Comparer références et versions de synthèses fictives, sans appareil, réparation ni diagnostic."
+    ]
+  ],
+  [
+    [
+      "L1502",
+      "Costumes · inventaire des variantes et accessoires",
+      "Vérifier références, variantes et traces d’édition fictives, sans vêtement, personne ni fabrication réelle."
+    ],
+    [
+      "M1428",
+      "Direction qualité services · omissions et reprises",
+      "Repérer les pièces manquantes et vérifier les reprises dans des revues fictives, sans jugement ni certification."
+    ],
+    [
+      "D1439",
+      "Représentation B2B · dossiers de démonstration",
+      "Rapprocher versions de pièces et annexes de présentation fictives, sans client, prix ni sollicitation."
+    ]
+  ],
+  [
+    [
+      "E1101",
+      "Gestion de communauté · briefs et calendriers fictifs",
+      "Rapprocher noms de fichiers, types de séries et gabarits de revue fictifs, sans accès ni publication."
+    ],
+    [
+      "E1134",
+      "Scénario · références de scènes et versions",
+      "Vérifier renumérotations et renvois dans des projets fictifs, sans générer ni traiter de scène réelle."
+    ],
+    [
+      "B1101",
+      "Arts plastiques · inventaires d’exposition",
+      "Vérifier références d’inventaire, éditions de cartels et traces de remise fictives, sans œuvre ni prêt réel."
+    ]
+  ],
+  [
+    [
+      "E1405",
+      "Référencement éditorial · contrôle des brouillons",
+      "Rapprocher titres, résumés, alias et liens déclarés de pages fictives, sans explorer ni modifier de site."
+    ],
+    [
+      "E1206",
+      "UX et UI · registres de parcours et d’états",
+      "Comparer références d’états et couverture déclarée de parcours fictifs, sans site ni test de personnes."
+    ],
+    [
+      "L1507",
+      "Montage vidéo · listes de plans et variantes d’export",
+      "Vérifier versions, repères et références de revue fictives, sans média, montage ni diffusion réelle."
+    ]
+  ],
+  [
+    [
+      "E1105",
+      "Édition · catalogue et versions des titres",
+      "Rapprocher titres, versions, manifestes et corrections fictifs, sans œuvre, vente ni publication."
+    ],
+    [
+      "E1207",
+      "Motion design · repères et versions de planches",
+      "Comparer références de repères et déclinaisons fictives, sans média, création ni diffusion réelle."
+    ],
+    [
+      "L1318",
+      "Script de fiction · registres de continuité",
+      "Rapprocher annotations, versions et écarts déclarés fictifs, sans tournage ni contenu réel."
+    ]
+  ],
+  [
+    [
+      "M1887",
+      "No-code · registre de formulaires et dossiers de recette",
+      "Vérifier références de champs, versions et pièces fictives, sans connexion ni automatisation réelle."
+    ],
+    [
+      "M1419",
+      "Analyse de données · catalogues et métriques déclarées",
+      "Vérifier noms, alias et fiches d’export fictives, sans accès ni analyse de données réelles."
+    ],
+    [
+      "E1201",
+      "Photographie · séries et manifestes de planches-contact",
+      "Rapprocher références de séries, variantes déclarées et pièces de livraison fictives, sans accéder à une image."
+    ]
+  ],
+  [
+    [
+      "B1814",
+      "Direction de collection · variantes et dossiers de présentation",
+      "Rapprocher catalogues, éditions et références de passation fictives, sans vêtement, fabrication ni personne."
+    ],
+    [
+      "L1320",
+      "Direction de label · inventaires de pistes fictives",
+      "Vérifier références, éditions et dossiers de lancement simulés, sans audio, artiste ni diffusion réelle."
+    ],
+    [
+      "E1413",
+      "Projet publicitaire · lots de livrables et dépendances",
+      "Comparer versions, périmètres et références de briefs fictifs, sans publicité, achat ni suivi."
+    ]
+  ],
+  [
+    [
+      "M1814",
+      "Scrum · dossiers de sprint et de revue",
+      "Rapprocher dépendances, critères et traces de rétro fictifs, sans suivre ni évaluer de personne."
+    ],
+    [
+      "L1313",
+      "Programmation cinéma · dossiers de grille éditoriale",
+      "Vérifier références de titres, copies et légendes fictives, sans film, séance réelle ni diffusion."
+    ],
+    [
+      "E1125",
+      "Conception de jeu vidéo · catalogues et dossiers de revue",
+      "Comparer versions de fiches et références de fonctions fictives, sans code opérationnel ni médias réels."
+    ]
+  ],
+  [
+    [
+      "E1102",
+      "Auteur · versions de manuscrit et retours de relecture",
+      "Vérifier références de chapitres, annexes et états fictifs, sans lire de texte ni envoyer de manuscrit."
+    ],
+    [
+      "B1104",
+      "Peinture · notices et versions de portfolio",
+      "Vérifier références d’éditions, notices et épreuves symboliques, sans image, œuvre réelle ni diffusion."
+    ]
   ]
 ]
