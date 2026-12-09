@@ -1,4 +1,86 @@
 {
+  "A1206": [
+    {
+      "title": "Complétude des briefs paysagers fictifs",
+      "benefit": "Comparer la part de briefs renseignés à la cible administrative déclarée"
+    },
+    {
+      "title": "Photos fictives sans mention au registre d’usage",
+      "benefit": "Comparer le nombre de mentions d’usage déclarées et le volume de photos déclaré"
+    },
+    {
+      "title": "Brief sans contexte d’usage déclaré",
+      "benefit": "Vérifier présence déclarée du périmètre, de la fenêtre et des usages attendus"
+    },
+    {
+      "title": "Brief et synthèse sur des révisions différentes",
+      "benefit": "Comparer la révision du brief et celle reprise dans la synthèse"
+    },
+    {
+      "title": "Scénario fictif au-dessus de l’enveloppe",
+      "benefit": "Comparer les montants simulés des postes déclarés et l’enveloppe totale"
+    },
+    {
+      "title": "Suivi fictif éloigné du budget de référence",
+      "benefit": "Comparer les montants sur un périmètre identique et selon une tolérance déclarée"
+    },
+    {
+      "title": "Lignes d’options absentes de la synthèse simulée",
+      "benefit": "Comparer les nombres de lignes du registre et de la synthèse"
+    },
+    {
+      "title": "Variantes déclarées courantes en concurrence",
+      "benefit": "Vérifier le nombre de versions de référence selon le plafond interne déclaré"
+    },
+    {
+      "title": "Option rattachée à une ancienne version de budget",
+      "benefit": "Comparer la version de budget référencée dans le registre d’options"
+    },
+    {
+      "title": "Conflits déclarés dans le planning fictif",
+      "benefit": "Comparer le nombre de conflits rapportés et le seuil interne"
+    },
+    {
+      "title": "Jalon de revue de brief dépassé",
+      "benefit": "Comparer le jalon déclaré et la trace de revue"
+    },
+    {
+      "title": "Report de créneau sans nouvelle date tracée",
+      "benefit": "Vérifier présence de date et motif administratif déclarés"
+    },
+    {
+      "title": "Jalon de restitution avec synthèse non référencée",
+      "benefit": "Contrôler la présence de la synthèse quand un jalon de restitution est échu"
+    },
+    {
+      "title": "Mention photo sans périmètre d’usage déclaré",
+      "benefit": "Vérifier qu’une mention inscrite comporte périmètre et référence de trace déclarés"
+    },
+    {
+      "title": "Registre d’usage sur une autre version du lot photo",
+      "benefit": "Comparer uniquement la révision déclarée du lot et du registre"
+    },
+    {
+      "title": "Mentions d’usage déclarées contradictoires",
+      "benefit": "Faire remonter une contradiction déclarée dans les mentions d’usage"
+    },
+    {
+      "title": "Dossier déclaré clos sans récapitulatif",
+      "benefit": "Contrôler la référence du récapitulatif lorsque la clôture est déjà inscrite"
+    },
+    {
+      "title": "Archive fictive sans références de trace",
+      "benefit": "Contrôler les déclarations de manifeste, référence du lot et journal de dépôt"
+    },
+    {
+      "title": "Index d’archive rattaché à une autre révision",
+      "benefit": "Comparer les versions déclarées du paquet et de son index"
+    },
+    {
+      "title": "Passation sans relevé de dossiers ouverts",
+      "benefit": "Si des dossiers restent ouverts, contrôler la présence du relevé et le prochain jalon"
+    }
+  ],
   "A1424": [
     {
       "benefit": "Compare références et décompte de fournitures.",
@@ -161,6 +243,170 @@
     {
       "title": "Passation dossier manquante",
       "benefit": "Pièces d'archive de transfert interne manquantes."
+    }
+  ],
+  "B1805": [
+    {
+      "title": "Collection sans identifiant",
+      "benefit": "Repère un dossier de collection fictif sans code."
+    },
+    {
+      "title": "Brief repris sur un indice ancien",
+      "benefit": "Compare la version de brief citée et celle du registre."
+    },
+    {
+      "title": "Croquis présenté sans référence",
+      "benefit": "Contrôle le code de croquis déclaré présenté."
+    },
+    {
+      "title": "Silhouette listée plusieurs fois",
+      "benefit": "Repère une référence répétée dans le registre fictif."
+    },
+    {
+      "title": "Variantes de présentation incomplètes",
+      "benefit": "Compare le nombre de variantes documentées et annoncé."
+    },
+    {
+      "title": "Prototype documentaire sans fiche",
+      "benefit": "Contrôle l’association d’une fiche à un prototype déclaré sans juger sa conception."
+    },
+    {
+      "title": "Versions de fiche prototype divergentes",
+      "benefit": "Compare les indices déclarés dans deux registres."
+    },
+    {
+      "title": "Dossier d’échantillons incomplet",
+      "benefit": "Rapproche quantités attendues et pièces documentaires reçues."
+    },
+    {
+      "title": "Échantillon reçu sans trace",
+      "benefit": "Contrôle le code de réception documentaire déclaré."
+    },
+    {
+      "title": "Retour d’échantillon après échéance",
+      "benefit": "Compare le jour déclaré de retour à la cible administrative."
+    },
+    {
+      "title": "Code de palette absent de la planche présentée",
+      "benefit": "Repère une planche déclarée présentée sans code de palette."
+    },
+    {
+      "title": "Indices de bibliothèque de visuels divergents",
+      "benefit": "Compare version citée et version au registre."
+    },
+    {
+      "title": "Source déclarée sans référence",
+      "benefit": "Vérifie la traçabilité documentaire d’une source déclarée."
+    },
+    {
+      "title": "Autorisation déclarée sans trace",
+      "benefit": "Signale une autorisation déclarée sans preuve référencée, sans qualifier les droits."
+    },
+    {
+      "title": "Revue de collection après date cible",
+      "benefit": "Compare les dates de calendrier déclarées."
+    },
+    {
+      "title": "Version annoncée sans progression d’indice",
+      "benefit": "Vérifie que la version annoncée suit la précédente."
+    },
+    {
+      "title": "Passation de dossier sans référence",
+      "benefit": "Vérifie la trace d’une passation interne déclarée."
+    },
+    {
+      "title": "Dossier clos alors que des commentaires restent ouverts",
+      "benefit": "Signale les commentaires déclarés encore ouverts dans un dossier clos."
+    },
+    {
+      "title": "Indice archivé différent de l’indice retenu",
+      "benefit": "Compare la version archivée à la version retenue administrativement."
+    },
+    {
+      "title": "Nombre de silhouettes présentées divergent",
+      "benefit": "Rapproche deux comptes déclarés, registre et bilan fictifs."
+    }
+  ],
+  "D1113": [
+    {
+      "title": "Portefeuille anonyme : écart de périmètre",
+      "benefit": "En revue de bureau : comparer les dossiers ouverts et la synthèse, sans identifier de client."
+    },
+    {
+      "title": "Dossier reçu sans référence interne",
+      "benefit": "À l’ouverture : relever les dossiers actifs sans référence documentaire."
+    },
+    {
+      "title": "Conditions commerciales enregistrées : révision divergente",
+      "benefit": "En revue de version : comparer les identifiants de révision déclarés, sans interpréter les conditions."
+    },
+    {
+      "title": "Objectif de synthèses déclarées non atteint",
+      "benefit": "En revue agrégée : compter les synthèses restantes par rapport à l’objectif interne déclaré."
+    },
+    {
+      "title": "Visite déjà achevée sans compte rendu référencé",
+      "benefit": "Après retour de visite : repérer les dossiers de visites passées sans référence interne."
+    },
+    {
+      "title": "Jalons administratifs du portefeuille non rapprochés",
+      "benefit": "En consolidation : comparer les totaux de deux documents déclaratifs de même périmètre."
+    },
+    {
+      "title": "Lots d’offres fictives : pièces restant à classer",
+      "benefit": "En rapprochement : calculer le nombre de pièces référencées non encore classées."
+    },
+    {
+      "title": "Brouillon administratif sans note de périmètre",
+      "benefit": "Avant relecture interne : relever les brouillons sans note de périmètre, sans transmettre de dossier."
+    },
+    {
+      "title": "Échéance interne de revue dépassée",
+      "benefit": "Après point d’avancement : lister les revues non classées dont l’échéance interne est passée, sans envoyer de relance."
+    },
+    {
+      "title": "Bordereau commercial de bureau : indice documentaire divergent",
+      "benefit": "Lors de la revue de remise : signaler les références dont l’indice diffère du bordereau déclaré."
+    },
+    {
+      "title": "Passation : pièces de synthèse non rapprochées",
+      "benefit": "Au suivi du dossier : rapprocher nombre de pièces attendues et traces déclarées reçues."
+    },
+    {
+      "title": "Demande de précision sans référence de transmission",
+      "benefit": "En revue interne : relever une demande ouverte sans trace documentaire, sans envoi."
+    },
+    {
+      "title": "Archive de dossier commercial en retard",
+      "benefit": "Au bilan mensuel : remonter les archives encore ouvertes après la date de remise interne."
+    },
+    {
+      "title": "Passation sans fiche de synthèse",
+      "benefit": "À la relève : identifier les dossiers actifs sans fiche de synthèse, sans affecter de personne."
+    },
+    {
+      "title": "Enveloppes fictives : divergence entre deux versions",
+      "benefit": "En fermeture de dossier : rapprocher les montants simulés exprimés en centimes dans une même devise."
+    },
+    {
+      "title": "Écart commercial déjà déclaré sans trace de relecture",
+      "benefit": "En revue de dossier : signaler un écart ouvert sans trace de revue humaine, sans qualifier sa portée."
+    },
+    {
+      "title": "Retour de dossier en attente de relecture",
+      "benefit": "En revue des exceptions : relever les retours non classés dont la date de revue interne est passée."
+    },
+    {
+      "title": "Suivi mensuel : synthèses de portefeuille non rapprochées",
+      "benefit": "En consolidation : rapprocher le nombre de dossiers couverts du périmètre documentaire déclaré."
+    },
+    {
+      "title": "Modification de périmètre sans trace de révision",
+      "benefit": "En revue des changements : repérer un changement documentaire non clôturé sans trace de version révisée."
+    },
+    {
+      "title": "Registre actif après retraits administratifs : écart de synthèse",
+      "benefit": "En rapprochement : comparer les dossiers nets après retraits au total déclaré, sans modifier le registre."
     }
   ],
   "D1213": [

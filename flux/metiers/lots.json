@@ -593,5 +593,22 @@
       "Office manager",
       "Suivi d’agendas, dossiers internes et dépenses fictives, sans contact ni achat."
     ]
+  ],
+  [
+    [
+      "A1206",
+      "Dossiers de conception paysagère",
+      "Briefs, versions et estimations fictives, sans travaux ni prescription."
+    ],
+    [
+      "B1805",
+      "Stylisme",
+      "Suivi de collections, briefs et versions fictifs, sans action externe."
+    ],
+    [
+      "D1113",
+      "Commerce de gros itinérant",
+      "Revue de dossiers commerciaux fictifs, sans contact, commande ni optimisation de trajets."
+    ]
   ]
 ]
