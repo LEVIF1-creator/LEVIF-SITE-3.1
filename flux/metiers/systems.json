@@ -1393,6 +1393,88 @@
       "title": "Enquête de satisfaction préparée"
     }
   ],
+  "D1434": [
+    {
+      "title": "Couverture des pièces du dossier véhicule",
+      "benefit": "Comparer les pièces inventoriées au nombre prévu par la liste interne fictive"
+    },
+    {
+      "title": "Couverture des accessoires dans les offres",
+      "benefit": "Comparer lignes d’accessoires avec configuration confirmée et volume déclaré"
+    },
+    {
+      "title": "Créneau d’essai fictif sans passation",
+      "benefit": "Vérifier que le dossier a été transmis au binôme dans la maquette"
+    },
+    {
+      "title": "Statut d’essai fictif non clôturé",
+      "benefit": "Signaler un créneau passé n’ayant ni résultat ni annulation déclarés"
+    },
+    {
+      "title": "Créneaux déclarés en double",
+      "benefit": "Comparer le nombre de doublons déclarés au seuil de revue"
+    },
+    {
+      "title": "Fiche et dossier véhicule sur des versions différentes",
+      "benefit": "Comparer révisions déclarées de la fiche et du dossier"
+    },
+    {
+      "title": "Provenance administrative non référencée",
+      "benefit": "Vérifier inventaire de provenance et présence de la référence de reprise lorsqu’elle s’applique"
+    },
+    {
+      "title": "Écart entre accessoires demandés et repris",
+      "benefit": "Comparer les nombres de lignes au même périmètre et avec même unité"
+    },
+    {
+      "title": "Promotion fictive non rejouée sur une offre révisée",
+      "benefit": "Vérifier l’écart entre révision de référence et révision au moment de la promotion déclarée"
+    },
+    {
+      "title": "Reprise fictive sans état des pièces",
+      "benefit": "Rechercher la présence déclarée de l’inventaire et de l’historique de revue"
+    },
+    {
+      "title": "Estimation fictive rattachée à une ancienne offre",
+      "benefit": "Comparer révision de l’offre et révision référencée dans la reprise simulée"
+    },
+    {
+      "title": "Simulation fictive sans hypothèses archivées",
+      "benefit": "Détecter une simulation déclarée sans trace de sa date de référence ni de ses hypothèses"
+    },
+    {
+      "title": "Annexe fictive sur ancienne révision",
+      "benefit": "Comparer le numéro d’offre référencé par l’annexe simulée"
+    },
+    {
+      "title": "Plusieurs offres fictives courantes",
+      "benefit": "Comparer le nombre de variantes déclarées courantes au plafond de l’exercice"
+    },
+    {
+      "title": "Jalon de revue de l’offre dépassé",
+      "benefit": "Comparer la date du jour au jalon déclaré si l’offre est encore ouverte et sans revue tracée"
+    },
+    {
+      "title": "Retrait fictif sans dossier raccordé",
+      "benefit": "Vérifier qu’un statut de retrait déclaré a un dossier véhicule ou vente de référence"
+    },
+    {
+      "title": "Check-list administrative de remise incomplète",
+      "benefit": "Vérifier rapprochement de l’offre, annexes et présence du récapitulatif déclarés"
+    },
+    {
+      "title": "Dossier SAV fictif non transmis",
+      "benefit": "Rechercher une catégorie déclarée et une trace de passation"
+    },
+    {
+      "title": "Point d’étape SAV fictif en retard",
+      "benefit": "Vérifier le dépassement du jalon déclaré si aucune mise à jour n’est tracée"
+    },
+    {
+      "title": "Dossier SAV fictif clos sans récapitulatif",
+      "benefit": "Vérifier que tout dossier marqué clos possède une note de synthèse administrative"
+    }
+  ],
   "D1437": [
     {
       "benefit": "Comparer l’âge du stock disponible au seuil local du véhicule.",
@@ -1883,6 +1965,170 @@
     {
       "benefit": "Quantités vendues et même liste de références vérifiée ; écart en unités.",
       "title": "Recul des ventes à expliquer"
+    }
+  ],
+  "E1108": [
+    {
+      "title": "Segments vides",
+      "benefit": "Signale la cible laissée vide."
+    },
+    {
+      "title": "Segment memoire exact",
+      "benefit": "Cherche une correspondance source exacte et compte les cibles approuvées distinctes."
+    },
+    {
+      "title": "Conflits memoire",
+      "benefit": "Repère plusieurs cibles approuvées pour une même source exacte."
+    },
+    {
+      "title": "Glossaire termes traces",
+      "benefit": "Vérifie un terme attendu comme suite de mots exacte sans juger le contexte."
+    },
+    {
+      "title": "Terme a revoir",
+      "benefit": "Repère les codes d’une liste de veille présents dans une cible, sans remplacement automatique."
+    },
+    {
+      "title": "Nombres signatures",
+      "benefit": "Compare les chiffres et occurrences déclarés, sans convertir les formats."
+    },
+    {
+      "title": "Balises inventaire",
+      "benefit": "Compare les balises ANA déclarées par ID et leur multiplicité."
+    },
+    {
+      "title": "Balises ordre",
+      "benefit": "Alerte si les balises sont présentes mais réordonnées."
+    },
+    {
+      "title": "Variables accolades",
+      "benefit": "Compare les jetons de variable au format {{identifiant}}."
+    },
+    {
+      "title": "Cible identique source",
+      "benefit": "Repère identité après normalisation Unicode et espaces en bordure, sans juger le besoin de traduction."
+    },
+    {
+      "title": "Ponctuation finale",
+      "benefit": "Compare la ponctuation finale stricte, écart à relire."
+    },
+    {
+      "title": "Sauts de ligne",
+      "benefit": "Compare le nombre de sauts de ligne source et cible."
+    },
+    {
+      "title": "Longueur segment",
+      "benefit": "Signale une cible plus longue que la limite saisie."
+    },
+    {
+      "title": "Relecture apres revision",
+      "benefit": "Repère une révision cible non relue."
+    },
+    {
+      "title": "Lots segments non exportes",
+      "benefit": "Compare segments attendus et export fictif."
+    },
+    {
+      "title": "Lots segments hors export",
+      "benefit": "Repère les segments exportés qui ne figurent pas dans le lot."
+    },
+    {
+      "title": "Formats export declares",
+      "benefit": "Compare les traces de formats d’export avec la demande."
+    },
+    {
+      "title": "Preuve relecture lot",
+      "benefit": "Vérifie que la note de relecture et la référence de lot existent."
+    },
+    {
+      "title": "Version export divergente",
+      "benefit": "Rapproche la révision confirmée et celle portée par l’export."
+    },
+    {
+      "title": "Segmentation en reprise",
+      "benefit": "Repère les segments marqués à reprendre et sans seconde revue."
+    }
+  ],
+  "E1109": [
+    {
+      "benefit": "Au comité éditorial : rapprocher les campagnes ouvertes de la synthèse de direction.",
+      "title": "Portefeuille des campagnes : écart de périmètre"
+    },
+    {
+      "benefit": "À l’ouverture : relever les dossiers sans trace de mandat ou de brief de direction.",
+      "title": "Campagne sans référence de mandat éditorial"
+    },
+    {
+      "benefit": "Avant revue : comparer la version de charte déclarée dans le dossier à la version retenue.",
+      "title": "Référence de charte divergente"
+    },
+    {
+      "benefit": "En comité : compter les avis enregistrés qui manquent par rapport au circuit déclaré, sans approuver ni bloquer une diffusion.",
+      "title": "Circuit de validation incomplet"
+    },
+    {
+      "benefit": "À la revue documentaire : signaler un dossier ouvert sans référence de preuve, sans évaluer une autorisation.",
+      "title": "Usage d’un contenu sans preuve de droits référencée"
+    },
+    {
+      "benefit": "En revue de dispositif : comparer le total ventilé par support et le périmètre du plan déclaré.",
+      "title": "Supports de communication : ventilation incomplète"
+    },
+    {
+      "benefit": "Après consolidation : mesurer le dépassement sur une enveloppe fictive homogène exprimée en centimes.",
+      "title": "Enveloppe fictive dépassée"
+    },
+    {
+      "benefit": "Avant relecture interne : relever les brouillons ouverts sans source de contexte, sans générer ni envoyer le message.",
+      "title": "Message en brouillon sans note de contexte"
+    },
+    {
+      "benefit": "Après point d’avancement : lister les revues non classées dont l’échéance interne est passée.",
+      "title": "Échéance de revue de campagne dépassée"
+    },
+    {
+      "benefit": "En rapprochement fictif : comparer la somme de deux enveloppes à l’agrégat déclaré en centimes dans une même devise.",
+      "title": "Budget fictif : ventilation des engagements contradictoire"
+    },
+    {
+      "benefit": "Au bilan de visibilité : rapprocher le nombre de canaux couverts au périmètre déclaré sans additionner des audiences uniques.",
+      "title": "Visibilité agrégée : périmètre de remontée divergent"
+    },
+    {
+      "benefit": "En revue de dossier : relever une affirmation ouverte sans référence documentaire, sans juger de sa véracité.",
+      "title": "Affirmation éditoriale sans référence de source"
+    },
+    {
+      "benefit": "Au bilan mensuel : remonter les archives encore ouvertes après la date de remise interne.",
+      "title": "Archive de campagne en retard"
+    },
+    {
+      "benefit": "À la relève : identifier les dossiers actifs sans fiche de synthèse, sans affecter de personne.",
+      "title": "Coordination interservices sans compte rendu"
+    },
+    {
+      "benefit": "En consolidation : comparer les identifiants de méthode déclarés avant de rapprocher des indicateurs.",
+      "title": "Indicateur agrégé : version méthodologique divergente"
+    },
+    {
+      "benefit": "En revue de portefeuille : signaler un dossier ouvert sans trace de revue, sans classer le risque ni intervenir.",
+      "title": "Risque éditorial déclaré sans trace de revue humaine"
+    },
+    {
+      "benefit": "En revue des exceptions : relever les cas dont la date de revue interne est passée, sans valider la dérogation.",
+      "title": "Dérogation de charte en attente de relecture"
+    },
+    {
+      "benefit": "En consolidation : rapprocher le nombre de dossiers couverts du périmètre déclaré.",
+      "title": "Suivi mensuel : campagnes couvertes manquantes"
+    },
+    {
+      "benefit": "En revue de changements : repérer un changement non clôturé sans trace de version révisée.",
+      "title": "Modification de campagne sans trace de révision"
+    },
+    {
+      "benefit": "En revue de livraison : déterminer le reste de livrables non référencés, sans informer de prestataire.",
+      "title": "Lot de communication : livrables non rapprochés"
     }
   ],
   "E1117": [

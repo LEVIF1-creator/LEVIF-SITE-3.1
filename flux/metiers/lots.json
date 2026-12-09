@@ -423,5 +423,22 @@
       "Vente de véhicules de loisirs",
       "Suivi fictif des demandes, dossiers de vente et fiches, sans recommandation technique ni vente."
     ]
+  ],
+  [
+    [
+      "D1434",
+      "Conseil commercial motocycles",
+      "Contrôles administratifs de dossiers et offres fictives, sans avis technique ni financement."
+    ],
+    [
+      "E1108",
+      "Traduction et relecture",
+      "Contrôles locaux de segments, glossaires, balises et exports fictifs."
+    ],
+    [
+      "E1109",
+      "Direction de la communication",
+      "Revue de briefs, validations, budgets et bilans fictifs, sans publication."
+    ]
   ]
 ]
