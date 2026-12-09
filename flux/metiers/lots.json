@@ -134,5 +134,22 @@
       "Vente en gros d’équipement du foyer",
       "Minima de commande, colisage, tarifs revendeurs et retours."
     ]
+  ],
+  [
+    [
+      "D1225",
+      "Gestion d’institut de beauté",
+      "Rendez-vous, suivi du planning et dossiers du quotidien."
+    ],
+    [
+      "D1424",
+      "Conseil et vente à domicile",
+      "Préparation des visites, suivi des commandes et livraisons."
+    ],
+    [
+      "D1431",
+      "Assistanat achat",
+      "Consultations, devis, confirmations, réceptions et avoirs."
+    ]
   ]
 ]
