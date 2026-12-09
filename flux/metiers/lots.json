@@ -1,0 +1,87 @@
+[
+  [
+    [
+      "D1438",
+      "Gestion e-commerce",
+      "Commandes, stock et écarts de catalogue."
+    ],
+    [
+      "D1301",
+      "Gérance d’épicerie",
+      "Dates de lots, écarts de caisse et réapprovisionnement."
+    ],
+    [
+      "D1401",
+      "Assistanat commercial",
+      "Dossiers ouverts, devis en attente et pièces manquantes."
+    ]
+  ],
+  [
+    [
+      "G1402",
+      "Direction hôtellerie-restauration",
+      "Réservations, préparation et suivi d’exploitation."
+    ],
+    [
+      "N1209",
+      "Technicien logistique",
+      "Stocks, inventaires et écarts de mouvements."
+    ],
+    [
+      "N1308",
+      "Responsable expédition-distribution",
+      "Vagues de préparation, colis et preuves de livraison."
+    ]
+  ],
+  [
+    [
+      "D1432",
+      "Service client",
+      "Demandes ouvertes, délais et suivi des dossiers."
+    ],
+    [
+      "D1437",
+      "Gérance de négoce automobile",
+      "Parc, reprises, annonces et dossiers de livraison."
+    ],
+    [
+      "E1120",
+      "Coordination de projets de traduction",
+      "Délais, révisions et dossiers de livraison."
+    ]
+  ],
+  [
+    [
+      "F1101",
+      "Architecture",
+      "Suivi administratif des versions, livrables et dossiers."
+    ],
+    [
+      "F1201",
+      "Conduite de travaux bâtiment",
+      "Jalons, avenants, réception et réserves."
+    ],
+    [
+      "G1304",
+      "Agence de voyages",
+      "Dossiers de réservation, échéances et pièces à vérifier."
+    ]
+  ],
+  [
+    [
+      "D1234",
+      "Location",
+      "Réservations, restitutions et écarts à vérifier."
+    ],
+    [
+      "D1441",
+      "Technico-commercial nautique",
+      "Consultations, approvisionnements et suivi après-vente."
+    ],
+    [
+      "D1502",
+      "Gestion de rayon alimentaire",
+      "Stocks, prix et opérations du rayon."
+    ]
+  ]
+]
