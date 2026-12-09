@@ -3196,5 +3196,251 @@
       "title": "Registre indicatif de compilation de documents",
       "benefit": "Comparer agrégats d’éléments attendus et indexés avant réunion de revue."
     }
+  ],
+  "N4114": [
+    {
+      "benefit": "Référence, date et catégorie de document déclarées.",
+      "title": "Enregistrement administratif incomplet"
+    },
+    {
+      "benefit": "Comparer le nombre de pièces attendues et de pièces référencées.",
+      "title": "Pièces du dossier non rapprochées"
+    },
+    {
+      "benefit": "Comparer l’indice déclaré à l’indice attendu pour la même famille de formulaire.",
+      "title": "Formulaire ancien indice"
+    },
+    {
+      "benefit": "Transmission déclarée, pas de trace d’accusé et échéance dépassée.",
+      "title": "Accusé documentaire manquant"
+    },
+    {
+      "benefit": "Présence déclarée d’une trace de relecture et d’une pièce sur la même version ; aucune vérification d’identité.",
+      "title": "Trace de relecture non référencée"
+    },
+    {
+      "benefit": "Identifiant documentaire déclaré identique et relation de rattachement contrôlée.",
+      "title": "Référence de pièce rattachée au mauvais dossier"
+    },
+    {
+      "benefit": "Dossier de classement toujours actif et date interne dépassée.",
+      "title": "Classement prévu en retard"
+    },
+    {
+      "benefit": "Nombre de lignes et clés documentaires distinctes comparés.",
+      "title": "Références administratives répétées"
+    },
+    {
+      "benefit": "Comparer révisions déclarées et entrées d’historique correspondantes.",
+      "title": "Changements de dossier non tracés"
+    },
+    {
+      "benefit": "Dossier ouvert avec manque de responsable administratif ou de prochaine revue.",
+      "title": "Passation de dossier à compléter"
+    },
+    {
+      "benefit": "Période, périmètre et état de clôture déclarés comparables.",
+      "title": "Périmètre du relevé mensuel incohérent"
+    },
+    {
+      "benefit": "Les dossiers traités, en attente et écartés doivent correspondre au total déclaré.",
+      "title": "Totaux de statut documentaire incohérents"
+    },
+    {
+      "benefit": "Comparer la proportion de lignes sans statut au seuil de qualité administrative.",
+      "title": "Lignes exportées sans statut exploitable"
+    },
+    {
+      "benefit": "Comparer total annoncé et agrégat additionné dans une base de calcul déclarée identique.",
+      "title": "Total d’une facture fictive à rapprocher"
+    },
+    {
+      "benefit": "Comparer montant de référence et avoirs cumulés simulés.",
+      "title": "Avoir simulé au-delà du montant de référence"
+    },
+    {
+      "benefit": "Période, devise et famille de pièce doivent être identiques.",
+      "title": "Mêmes bases documentaires non confirmées"
+    },
+    {
+      "benefit": "Présence des justificatifs internes et d’une version désignée.",
+      "title": "Brouillon de facture sans pièce de référence"
+    },
+    {
+      "benefit": "Comparer nombre de dossiers clôturés dans les deux exports de même période.",
+      "title": "Écart entre journaux de documents clos"
+    },
+    {
+      "benefit": "Examiner références, classification et version d’index déclarées.",
+      "title": "Index d’archive incomplet"
+    },
+    {
+      "benefit": "Cas acceptés, refus et sorties d’export doivent être documentés.",
+      "title": "Preuves de recette documentaire incomplètes"
+    }
+  ],
+  "N4201": [
+    {
+      "benefit": "Retranche dépenses tracées et engagements non payés du budget d’un centre.",
+      "title": "Enveloppes agence"
+    },
+    {
+      "benefit": "Compare vente saisie et coûts directs déclarés à contrat égal.",
+      "title": "Contribution contrats"
+    },
+    {
+      "benefit": "Agrège les ventes dont la clôture est tracée par offre et devise.",
+      "title": "Mix ventes offres"
+    },
+    {
+      "benefit": "Compare les volumes commerciaux par client opaque et devise à un seuil saisi.",
+      "title": "Concentration clients"
+    },
+    {
+      "benefit": "Recense les dates internes de revue des contrats actifs.",
+      "title": "Revue renouvellements"
+    },
+    {
+      "benefit": "Compare versions, devise, unité et conditions avant de calculer l’écart de tarif.",
+      "title": "Delta grilles tarifs"
+    },
+    {
+      "benefit": "Remonte les références non présentes et revues administratives non tracées.",
+      "title": "Traces registres agence"
+    },
+    {
+      "benefit": "Compare prix déclarés validés et factures par référence exacte et devise.",
+      "title": "Rapprochement factures"
+    },
+    {
+      "benefit": "Agrège reçus saisis à référence/devise égales et calcule les écarts.",
+      "title": "Suivi recus declares"
+    },
+    {
+      "benefit": "Compare la part de coûts déclarée en sous-traitance par famille/monnaie.",
+      "title": "Part sous traitance"
+    },
+    {
+      "benefit": "Calcule jours de suivi et retard sur échéance interne pour dossiers non clos.",
+      "title": "Dossiers litiges age"
+    },
+    {
+      "benefit": "Oriente selon catégories et équipes d’agence déclarées, et relève les dossiers sans file.",
+      "title": "File support interne"
+    },
+    {
+      "benefit": "Affiche l'écart de coûts/ventes par dossier clos si taille minimale.",
+      "title": "Contribution par dossier"
+    },
+    {
+      "benefit": "Agrège montants en retard non contestés par devise et tranche de jours.",
+      "title": "Anciennete soldes"
+    },
+    {
+      "benefit": "Compare durées administratives déclarées aux minutes nettes par période.",
+      "title": "Charge admin periodes"
+    },
+    {
+      "benefit": "Compte offres ouvertes, acceptées et refusées par segment sur fenêtre.",
+      "title": "Bilan offres declarees"
+    },
+    {
+      "benefit": "Compare indices de prestations internes et traces communiquées déjà présentes.",
+      "title": "Versions prestations"
+    },
+    {
+      "benefit": "Compare catégories de pièces attendues et traces archivées.",
+      "title": "Preuves par dossier"
+    },
+    {
+      "benefit": "Liste engagements ouverts, échéances et relais documentés.",
+      "title": "Revue engagements"
+    },
+    {
+      "benefit": "Apprend tri administratif facturation/contrat/service à partir d’exemples étiquetés.",
+      "title": "Tri tickets ml"
+    }
+  ],
+  "G1404": [
+    {
+      "title": "Effectifs de repas déclarés non rapprochés",
+      "benefit": "Comparer effectifs agrégés attendus et déclarés."
+    },
+    {
+      "title": "Fenêtre de service sans référence de planning",
+      "benefit": "Vérifier trace d’un planning sur les plages prévues dans les deux jours."
+    },
+    {
+      "title": "Besoin administratif de couverture en déficit",
+      "benefit": "Comparer temps agrégé prévu et besoin de service déclaré."
+    },
+    {
+      "title": "Version du programme de service discordante",
+      "benefit": "Comparer codes de programme local et de référence."
+    },
+    {
+      "title": "Commandes déclarées sans accusé tracé",
+      "benefit": "Repérer une commande déclarée transmise sans accusé après date interne."
+    },
+    {
+      "title": "Quantités réceptionnées et bordereau à rapprocher",
+      "benefit": "Comparer quantité portée sur le bordereau et quantité agrégée constatée."
+    },
+    {
+      "title": "Dépense constatée par service au-dessus du cadre",
+      "benefit": "Comparer constaté plus reste engagé au budget déclaré du service."
+    },
+    {
+      "title": "Coût déclaré par repas hors objectif",
+      "benefit": "Comparer montant global au nombre de repas multiplié par l’objectif interne."
+    },
+    {
+      "title": "Quantité déclarée différente du justificatif de facturation",
+      "benefit": "Comparer le volume porté sur une note et le justificatif déjà rapproché."
+    },
+    {
+      "title": "Absence de compte rendu de fin de service",
+      "benefit": "Repérer une plage déclarée close sans compte rendu interne référencé."
+    },
+    {
+      "title": "Commande administrative sans référence d’accord",
+      "benefit": "Repérer un dossier prêt sans l’accord prérequis indiqué par l’équipe."
+    },
+    {
+      "title": "Prestation déclarée sans bon associé",
+      "benefit": "Signaler une prestation déclarée finie dont le bon reste sans référence."
+    },
+    {
+      "title": "Convention de service à revoir prochainement",
+      "benefit": "Lister les revues internes sous trente jours sans décision référencée."
+    },
+    {
+      "title": "Point d’étape avec anomalie documentaire échue",
+      "benefit": "Repérer actions administratives ouvertes et en retard sans référence d’achèvement."
+    },
+    {
+      "title": "Décomptes de lots de dossiers divergents",
+      "benefit": "Comparer total attendu de pièces administratives et total indexé."
+    },
+    {
+      "title": "Retour d’équipement de réunion non tracé",
+      "benefit": "Comparer date interne de retour et état du registre pour un matériel non alimentaire."
+    },
+    {
+      "title": "Revue de service sans données agrégées suffisantes",
+      "benefit": "Comparer nombre de remontées et échantillon interne minimal."
+    },
+    {
+      "title": "Modification d’horaire annoncée sans trace de passation",
+      "benefit": "Repérer un changement approuvé de créneau sans référence de transmission."
+    },
+    {
+      "title": "Frais d’un service mutualisé non ventilés",
+      "benefit": "Comparer total à ventiler et somme ventilée sur le même agrégat."
+    },
+    {
+      "title": "Dossier d’information usagers arrivé à sa date de revue",
+      "benefit": "Repérer documents d’information administrative au-delà de leur date interne de revue sans nouvelle version tracée."
+    }
   ]
 }
