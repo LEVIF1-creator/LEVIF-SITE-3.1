@@ -1885,6 +1885,88 @@
       "title": "Pack d’archives incomplet"
     }
   ],
+  "E1402": [
+    {
+      "benefit": "Objectif, métrique de réussite et fenêtre d’observation déclarés.",
+      "title": "Brief média non mesurable"
+    },
+    {
+      "benefit": "Comparer la métrique déclarée à l’objectif et vérifier sa définition.",
+      "title": "Mauvaise métrique dans le scénario"
+    },
+    {
+      "benefit": "Comparer personnes agrégées distinctes et univers déclaré à la cible de scénario.",
+      "title": "Couverture agrégée sous la cible"
+    },
+    {
+      "benefit": "Comparer ratio impressions sur couverture dédupliquée, avec cible exprimée en centièmes.",
+      "title": "Fréquence moyenne au-dessus de la cible"
+    },
+    {
+      "benefit": "Ne comparer qu’un total déjà dédupliqué et un périmètre documenté.",
+      "title": "Couverture non dédupliquée entre canaux"
+    },
+    {
+      "benefit": "Capacité déclarée et estimation de volume comparées pour la même fenêtre.",
+      "title": "Inventaire d’espaces déclaré sous le besoin"
+    },
+    {
+      "benefit": "Nombre de formats attendus, référencés et testés dans la recette documentaire.",
+      "title": "Dossier de formats incomplet"
+    },
+    {
+      "benefit": "Comparer coût estimé pour mille impressions agrégées à une cible en centimes.",
+      "title": "CPM théorique au-dessus de l’hypothèse"
+    },
+    {
+      "benefit": "Comparer coût fictif divisé par clics au seuil interne déclaré.",
+      "title": "CPC simulé hors seuil"
+    },
+    {
+      "benefit": "Média, production et marge de simulation ne doivent pas dépasser le plafond déclaré.",
+      "title": "Plan dépassant l’enveloppe fictive"
+    },
+    {
+      "benefit": "Même période, objectif, devise et définition des métriques vérifiés au préalable.",
+      "title": "Comparaison de deux scénarios invalide"
+    },
+    {
+      "benefit": "Date proche ou dépassée et un des livrables non référencé.",
+      "title": "Jalon de préparation média à risque"
+    },
+    {
+      "benefit": "Comparer dépense simulée et part attendue du budget à date, avec tolérance en centimes.",
+      "title": "Écart de rythme sur enveloppe fictive"
+    },
+    {
+      "benefit": "Comparer impressions prévues et agrégat observé sur même période et unité.",
+      "title": "Écart d’impressions sur une période fictive"
+    },
+    {
+      "benefit": "Sommer les impressions agrégées non dédupliquées, sur canaux non redondants déclarés.",
+      "title": "Sous-totaux d’impressions inexpliqués"
+    },
+    {
+      "benefit": "Compter références de marquage prévues, documentées et vérifiées en simulation.",
+      "title": "Plan de marquage incomplet"
+    },
+    {
+      "benefit": "Vérifier qu’existent une référence conforme au brief interne déclaré et une trace de revue humaine.",
+      "title": "Trace de revue d’un contexte de diffusion absente"
+    },
+    {
+      "benefit": "Comparer indice attendu et relu pour le même dossier.",
+      "title": "Plan média sous un ancien indice"
+    },
+    {
+      "benefit": "Écart toujours ouvert sans propriétaire ou prochaine revue.",
+      "title": "Écart de reporting sans responsable"
+    },
+    {
+      "benefit": "Brief, données agrégées de simulation et limites du rapport référencés.",
+      "title": "Archive de bilan de campagne fictive incomplète"
+    }
+  ],
   "F1101": [
     {
       "benefit": "Usage, surfaces cibles et interlocuteur décisionnaire déclarés.",
@@ -1965,6 +2047,170 @@
     {
       "benefit": "Estimation des heures restant à traiter plus réserve, comparée au temps d’équipe déclaré.",
       "title": "Capacité de production documentaire"
+    }
+  ],
+  "F1106": [
+    {
+      "title": "Complétude bordereau",
+      "benefit": "Repère les identifiants absents ou qui débordent de la liste de référence."
+    },
+    {
+      "title": "Écarts révisions prix",
+      "benefit": "Écart sur poste commun quand la devise correspond, sinon ne calcule pas."
+    },
+    {
+      "title": "Unités déclarées",
+      "benefit": "Signale des libellés différents, sans conversion."
+    },
+    {
+      "title": "Totaux par lot",
+      "benefit": "Multiplie quantité administrative fournie par montant unitaire, sépare les devises."
+    },
+    {
+      "title": "Trace périmètre",
+      "benefit": "Alerte si un poste de base est absent ou une option/exclusion dans la base."
+    },
+    {
+      "title": "Simulation option",
+      "benefit": "Affiche base et scénario activé sans modifier un document commercial."
+    },
+    {
+      "title": "Sensibilité coût",
+      "benefit": "Affiche l’effet d’un ajustement saisi en points de base."
+    },
+    {
+      "title": "Marge vente simulée",
+      "benefit": "Différence prix/coût et ratio sur prix, indéterminé si prix nul."
+    },
+    {
+      "title": "Frais répartis",
+      "benefit": "Calcule la quote-part déclarée sur un coût fourni."
+    },
+    {
+      "title": "Délais offres fournisseurs",
+      "benefit": "Compte les jours jusqu’à l’expiration déclarative."
+    },
+    {
+      "title": "Pièces chiffrage",
+      "benefit": "Vérifie la présence d’un identifiant de preuve."
+    },
+    {
+      "title": "Retours relecture",
+      "benefit": "Retrouve les points ouverts ou sans trace de décision interne."
+    },
+    {
+      "title": "Couverture consultations",
+      "benefit": "Compte les sources de prix documentées par poste, sans sélectionner de fournisseur."
+    },
+    {
+      "title": "Journal révisions",
+      "benefit": "Affiche les trous entre première et dernière révision enregistrées."
+    },
+    {
+      "title": "Fourchette interne",
+      "benefit": "Signale les valeurs hors des bornes fictives fournies."
+    },
+    {
+      "title": "Report sous-total",
+      "benefit": "Mesure la différence entre le report et le sous-total saisis."
+    },
+    {
+      "title": "Écriture de ligne",
+      "benefit": "Compare total déclaré et multiplication de nombres déjà saisis."
+    },
+    {
+      "title": "Date dépôt interne",
+      "benefit": "Indique le tampon restant jusqu’à la date de travail, pas une échéance réglementaire."
+    },
+    {
+      "title": "Hypothèses non documentées",
+      "benefit": "Liste les traces fournies manquantes."
+    },
+    {
+      "title": "Variantes non justifiées",
+      "benefit": "Signale une variation saisie sans trace d’explication."
+    }
+  ],
+  "F1120": [
+    {
+      "title": "Écart budget initial et estimation",
+      "benefit": "Comparer les centimes fictifs de l’enveloppe et de l’estimation récente."
+    },
+    {
+      "title": "Écart de détail et total d’un lot",
+      "benefit": "Comparer la somme déjà déclarée des lignes et le total figurant dans le bordereau."
+    },
+    {
+      "title": "Devis fournisseur sans référence",
+      "benefit": "Repérer les devis déclarés reçus sans référence documentaire."
+    },
+    {
+      "title": "Versions bordereau et archive différentes",
+      "benefit": "Comparer les indices déclarés du bordereau actif et de son archive."
+    },
+    {
+      "title": "Poste déclaré sans quantité renseignée",
+      "benefit": "Repérer un poste actif sans preuve de quantité renseignée, sans mesurer le chantier."
+    },
+    {
+      "title": "Écart entre quantités déclarées",
+      "benefit": "Rapprocher deux quantités déclarées, dans la même unité définie en amont."
+    },
+    {
+      "title": "Échéance de chiffrage non pointée",
+      "benefit": "Signaler une échéance de chiffrage dépassée et non pointée."
+    },
+    {
+      "title": "Somme des variantes supérieure à l’enveloppe",
+      "benefit": "Comparer le cumul fictif des variantes étudiées avec le plafond transmis."
+    },
+    {
+      "title": "Avenant fictif sans dossier",
+      "benefit": "Repérer une entrée d’avenant fictif déclarée prête sans dossier référencé."
+    },
+    {
+      "title": "Prévision révisée et suivi discordants",
+      "benefit": "Comparer deux montants fictifs de même périmètre et période, sans prévision automatique."
+    },
+    {
+      "title": "Demande de revue interne échue",
+      "benefit": "Lister les revues documentaires ouvertes au-delà de leur échéance."
+    },
+    {
+      "title": "Écart des versions d’une grille comparative",
+      "benefit": "Comparer deux versions déclarées de la grille sans sélectionner d’offre."
+    },
+    {
+      "title": "Montant de facturation fictif et journal",
+      "benefit": "Comparer le total déclaré et le journal fictif en centimes, sans émettre de facture."
+    },
+    {
+      "title": "Pièce annexe annoncée mais absente",
+      "benefit": "Identifier les dossiers déclarés prêts sans annexe référencée."
+    },
+    {
+      "title": "Budget d’étude dépassé",
+      "benefit": "Comparer les heures administratives cumulées au seuil d’étude fictif."
+    },
+    {
+      "title": "Écart de provision entre deux rapports",
+      "benefit": "Comparer deux valeurs fictives déclarées pour la même provision, sans recommandation."
+    },
+    {
+      "title": "Observation de consultation sans relecture",
+      "benefit": "Repérer les observations préparées sans relecture interne déclarée."
+    },
+    {
+      "title": "Pièces retournées après leur échéance de revue",
+      "benefit": "Repérer une revue de pièce retournée encore ouverte après son échéance."
+    },
+    {
+      "title": "Contrôles administratifs achevés sous objectif",
+      "benefit": "Comparer les contrôles déclarés achevés avec l’objectif en points de base."
+    },
+    {
+      "title": "Archivage d’un lot clôturé incomplet",
+      "benefit": "Lister les lots clôturés sans archive interne déclarée."
     }
   ],
   "F1145": [

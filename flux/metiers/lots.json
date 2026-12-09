@@ -287,5 +287,22 @@
       "Gestion de laboratoire photographique",
       "Suivi administratif de commandes, tirages et versions déclarés, sans traitement de photo."
     ]
+  ],
+  [
+    [
+      "E1402",
+      "Planification média",
+      "Revue de plans, métriques et enveloppes fictives, sans lancement de campagne."
+    ],
+    [
+      "F1106",
+      "Études de prix BTP",
+      "Comparaison de bordereaux, totaux et versions sur données déclarées fictives."
+    ],
+    [
+      "F1120",
+      "Économie de la construction",
+      "Suivi administratif de budgets et estimations déclarés, sans décision technique."
+    ]
   ]
 ]
