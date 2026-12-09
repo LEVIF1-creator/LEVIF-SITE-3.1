@@ -950,5 +950,22 @@
       "Bureau administratif horticole",
       "Gabarits, dossiers et fournitures de bureau fictifs, hors plantation, culture et technique."
     ]
+  ],
+  [
+    [
+      "A1440",
+      "Bureau de partenariats",
+      "Revue de dossiers et passations fictifs, sans culture ni activité de terrain."
+    ],
+    [
+      "B1606",
+      "Bureau de joaillerie",
+      "Suivi administratif de dossiers et versions fictifs, sans fabrication ni expertise."
+    ],
+    [
+      "D1417",
+      "Pilotage des ventes",
+      "Contrôles administratifs de suivis et indicateurs fictifs, sans vente ni contact."
+    ]
   ]
 ]
