@@ -1475,6 +1475,88 @@
       "title": "Recul des ventes à expliquer"
     }
   ],
+  "E1117": [
+    {
+      "benefit": "Intention, périmètre et budget cible référencés.",
+      "title": "Brief client à compléter"
+    },
+    {
+      "benefit": "Version du dossier et version référencée en proposition identiques.",
+      "title": "Mauvaise version de brief"
+    },
+    {
+      "benefit": "Comparer effectif prévisionnel et capacité déjà déclarée de l’option.",
+      "title": "Écart entre effectif et capacité déclarés"
+    },
+    {
+      "benefit": "Comparer le nombre d’options évaluées aux options annoncées et vérifier les critères identiques.",
+      "title": "Nombre d’options comparables à expliquer"
+    },
+    {
+      "benefit": "Comparer indice attendu et classé pour le même prestataire et périmètre déclarés.",
+      "title": "Devis prestataire sous un ancien indice"
+    },
+    {
+      "benefit": "Date de suivi proche ou passée et devis encore sans revue tracée.",
+      "title": "Validité déclarée d’un devis proche ou échue"
+    },
+    {
+      "benefit": "Même périmètre et même nombre de postes couverts sur une base déclarée identique.",
+      "title": "Offres de prestation non comparables"
+    },
+    {
+      "benefit": "Pièces attendues et référencées sur même version du dossier.",
+      "title": "Pièces prestataire non référencées"
+    },
+    {
+      "benefit": "Comparer prestations, frais et provision déclarée à l’enveloppe saisie.",
+      "title": "Scénario au-dessus de l’enveloppe fictive"
+    },
+    {
+      "benefit": "Les montants des deux versions doivent être comparables, puis l’écart est mesuré.",
+      "title": "Écart de budget entre deux versions"
+    },
+    {
+      "benefit": "Additionner les montants simulés des étapes et comparer au total saisi.",
+      "title": "Échéancier fictif mal rapproché"
+    },
+    {
+      "benefit": "Clause annoncée dans la fiche et référence documentaire ou revue absente.",
+      "title": "Condition déclarée non référencée"
+    },
+    {
+      "benefit": "Comparer réponses agrégées et invitations déclarées au seuil choisi.",
+      "title": "Taux de réponse déclaré sous cible"
+    },
+    {
+      "benefit": "Adultes, accompagnants et autres catégories disjointes déclarées totalisent l’effectif annoncé.",
+      "title": "Sous-totaux de participation incohérents"
+    },
+    {
+      "benefit": "Vérifier la déclaration d’autorisation couvrant la destination ; ne pas traiter l’image.",
+      "title": "Diffusion d’une image non revue"
+    },
+    {
+      "benefit": "Question non résolue, date interne dépassée et pas de décision référencée.",
+      "title": "Arbitrage client déclaré en retard"
+    },
+    {
+      "benefit": "Vérifier durée séparant deux étapes déclarées sur le même repère minute.",
+      "title": "Marge de temps administrative insuffisante"
+    },
+    {
+      "benefit": "Option repérée et hypothèses, budget, interlocuteur interne non tous documentés.",
+      "title": "Option de repli dépourvue de revue"
+    },
+    {
+      "benefit": "Actions ouvertes mais rôle, prochain jalon ou synthèse manquant.",
+      "title": "Passation événementielle sans responsable"
+    },
+    {
+      "benefit": "Exports budgétaires, décisions et suivi de retours référencés.",
+      "title": "Bilan documentaire incomplet"
+    }
+  ],
   "E1120": [
     {
       "benefit": "Avant lancement, vérifier audience, style, format, glossaire, relecteur, dates et langues.",
@@ -1555,6 +1637,170 @@
     {
       "benefit": "Après bilan : simuler vente moins traduction, relecture et suivi interne dans une devise déclarée.",
       "title": "Marge projet"
+    }
+  ],
+  "E1124": [
+    {
+      "title": "Collisions du planning",
+      "benefit": "Repérer les créneaux doublés au sein d’une destination"
+    },
+    {
+      "title": "Échéances de brouillons",
+      "benefit": "Alerter sur l’édition en retard par rapport à la date de revue"
+    },
+    {
+      "title": "Jours sans contenu",
+      "benefit": "Lister les dates sans entrée de calendrier sur une destination"
+    },
+    {
+      "title": "Parité des cohortes",
+      "benefit": "Comparer seulement de même canal, unité, durée et segment ; dates calendaires possiblement distinctes"
+    },
+    {
+      "title": "Taux de clics",
+      "benefit": "Exporter clics divisés par impressions, en points de base"
+    },
+    {
+      "title": "Garde-fou du test A/B",
+      "benefit": "Vérifier seuil et identifiant de protocole avant écart descriptif"
+    },
+    {
+      "title": "Traces de droits",
+      "benefit": "Signaler trace manquante ou date déclarée dépassée ; revue humaine"
+    },
+    {
+      "title": "Dossier média",
+      "benefit": "Identifier les preuves source, crédit et visuel manquantes"
+    },
+    {
+      "title": "Reprise du stock",
+      "benefit": "Rapprocher références attendues et export simulé sans republier"
+    },
+    {
+      "title": "Versions éditoriales",
+      "benefit": "Repérer une révision qui recule sur une même référence"
+    },
+    {
+      "title": "Temps de production",
+      "benefit": "Calculer écart entre temps prévu et constaté"
+    },
+    {
+      "title": "Brouillon par canal",
+      "benefit": "Assembler angle et appel à action dans un brouillon local"
+    },
+    {
+      "title": "Brouillons dormants",
+      "benefit": "Repérer un brouillon sans édition depuis le seuil fixé"
+    },
+    {
+      "title": "Écart entre rapport et export",
+      "benefit": "Rapprocher deux compteurs déjà alignés en unité/période"
+    },
+    {
+      "title": "Contrôle d’accessibilité",
+      "benefit": "Repérer les traces de sous-titres ou texte alternatif manquantes"
+    },
+    {
+      "title": "File de validation",
+      "benefit": "Mettre en file les éléments sans preuve de relecture ou appui factuel"
+    },
+    {
+      "title": "Budget de caractères",
+      "benefit": "Vérifier un plafond de caractères saisi, pas une règle de réseau"
+    },
+    {
+      "title": "Couverture des piliers éditoriaux",
+      "benefit": "Suivre les pièces prévues face à l'objectif éditorial"
+    },
+    {
+      "title": "Journal des incidents",
+      "benefit": "Lister les dossiers dont la reprise n’a pas été tracée"
+    },
+    {
+      "title": "Tri de tickets par apprentissage local",
+      "benefit": "Suggérer un routage planning, mesure ou droits à partir d'exemples annotés"
+    }
+  ],
+  "E1209": [
+    {
+      "title": "Écart tirages commandés et quantité déclarée",
+      "benefit": "Rapprocher les quantités du bon et du lot déclaré."
+    },
+    {
+      "title": "Fichier image sans empreinte de référence",
+      "benefit": "Repérer les fichiers déclarés prêts sans empreinte notée."
+    },
+    {
+      "title": "Versions de fichier préparé et validé divergentes",
+      "benefit": "Comparer les indices déclarés du fichier préparé et du fichier validé."
+    },
+    {
+      "title": "Largeur du fichier différente du bon",
+      "benefit": "Rapprocher les largeurs déclarées en millimètres."
+    },
+    {
+      "title": "Hauteur du fichier différente du bon",
+      "benefit": "Rapprocher les hauteurs déclarées en millimètres."
+    },
+    {
+      "title": "Autorisation de publication interne absente",
+      "benefit": "Lister les dossiers de diffusion interne sans mention documentaire, sans interpréter de droits."
+    },
+    {
+      "title": "Révision interne de bon en retard",
+      "benefit": "Repérer les revues non clôturées après échéance."
+    },
+    {
+      "title": "Fin de délai de réception fichier dépassée",
+      "benefit": "Repérer les fichiers non déclarés reçus à l’échéance."
+    },
+    {
+      "title": "Préparation d’expédition non pointée",
+      "benefit": "Établir la liste des lots dont la préparation administrative n’est pas déclarée à la date prévue."
+    },
+    {
+      "title": "Livraison déclarée sans justificatif",
+      "benefit": "Contrôler l’existence d’une référence de livraison au registre."
+    },
+    {
+      "title": "Dossier de retour photo sans trace d’ouverture",
+      "benefit": "Signaler les retours fictifs entrés sans trace documentaire d’ouverture."
+    },
+    {
+      "title": "Quantité d’emballages déclarée sous le seuil",
+      "benefit": "Comparer le seuil local aux quantités de fournitures d’emballage déclarées."
+    },
+    {
+      "title": "Montant de brouillon différent du lot tarifaire",
+      "benefit": "Rapprocher les centimes fictifs du brouillon et le total déjà déclaré."
+    },
+    {
+      "title": "Numéro de version de maquette non archivé",
+      "benefit": "Comparer les indices déjà déclarés des versions diffusée et archivée."
+    },
+    {
+      "title": "Lots remis différents des lots déclarés au registre",
+      "benefit": "Mesurer l’écart entre comptage de remise et registre, en lots."
+    },
+    {
+      "title": "Clôture administrative d’une réimpression échue",
+      "benefit": "Repérer les dossiers de reprise non clôturés, sans créer de tâche de production."
+    },
+    {
+      "title": "Couverture de la preuve de contrôle documentaire",
+      "benefit": "Signaler un lot marqué contrôlé sans preuve de revue enregistrée."
+    },
+    {
+      "title": "Documents de lot archivés en nombre insuffisant",
+      "benefit": "Comparer le nombre de documents requis et enregistrés."
+    },
+    {
+      "title": "Écart volumes chronologiques entre deux exports",
+      "benefit": "Comparer deux totaux de lots déclarés sur une même période."
+    },
+    {
+      "title": "Dossiers traités à temps sous l’objectif local",
+      "benefit": "Comparer les dossiers à temps avec les dossiers évalués et un seuil déclaré en points de base."
     }
   ],
   "E1308": [
