@@ -1,0 +1,395 @@
+{
+  "currency": "EUR",
+  "entries": [
+    {
+      "sku": "FLUX-PING",
+      "key": "ping",
+      "name": "Ping",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-STASH",
+      "key": "stash",
+      "name": "Stash",
+      "python": "local_verified",
+      "make": "prototype_local_separe",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-NUDGE",
+      "key": "nudge",
+      "name": "Nudge",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-TALLY",
+      "key": "tally",
+      "name": "Tally",
+      "python": "local_verified",
+      "make": "prototype_local_separe",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-RADAR",
+      "key": "radar",
+      "name": "Radar",
+      "python": "local_verified",
+      "make": "prototype_local_separe",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-FLUX",
+      "key": "flux",
+      "name": "Flux",
+      "python": "local_verified",
+      "make": "prototype_local_separe",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-MEMOIRE",
+      "key": "memoire",
+      "name": "Mémoire",
+      "python": "local_verified",
+      "make": "prototype_local_separe",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-ATELIER",
+      "key": "atelier",
+      "name": "Atelier",
+      "python": "local_verified",
+      "make": "prototype_local_separe",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-RELAIS",
+      "key": "relais",
+      "name": "Relais",
+      "python": "local_verified",
+      "make": "prototype_local_separe",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F03",
+      "key": "f03",
+      "name": "Médiathèque anti-doublons",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F11",
+      "key": "f11",
+      "name": "Capture et qualification de prospects",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F13",
+      "key": "f13",
+      "name": "Commandes boutique vers registre",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F04",
+      "key": "f04",
+      "name": "Descriptions multiplateformes",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F09",
+      "key": "f09",
+      "name": "Kit de lancement créatif",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F12",
+      "key": "f12",
+      "name": "Devis et suivi commercial",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F16",
+      "key": "f16",
+      "name": "SAV et tri de demandes",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F21",
+      "key": "f21",
+      "name": "Assistant de gestion de projet",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F23",
+      "key": "f23",
+      "name": "Veille métier et digest",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F17",
+      "key": "f17",
+      "name": "Demandes d'avis éthiques",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F18",
+      "key": "f18",
+      "name": "Alertes de stock",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F25",
+      "key": "f25",
+      "name": "Événements et inscriptions",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F28",
+      "key": "f28",
+      "name": "Validation d'équipe",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F01",
+      "key": "f01",
+      "name": "Calendrier multiréseaux",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F06",
+      "key": "f06",
+      "name": "Recyclage de contenus longs",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F07",
+      "key": "f07",
+      "name": "Tableau de bord créateur",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F10",
+      "key": "f10",
+      "name": "Collaborations et sponsors",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F15",
+      "key": "f15",
+      "name": "Relances de rendez-vous",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F19",
+      "key": "f19",
+      "name": "Reporting dirigeant hebdomadaire",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F20",
+      "key": "f20",
+      "name": "Onboarding client",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F02",
+      "key": "f02",
+      "name": "Sélection de shorts",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F05",
+      "key": "f05",
+      "name": "Veille de tendances",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F08",
+      "key": "f08",
+      "name": "Tri des commentaires",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F14",
+      "key": "f14",
+      "name": "Facturation et rapprochement",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F22",
+      "key": "f22",
+      "name": "Base de connaissances locale",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F24",
+      "key": "f24",
+      "name": "Révisions espacées",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F26",
+      "key": "f26",
+      "name": "Dossiers administratifs",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F27",
+      "key": "f27",
+      "name": "Sauvegarde et contrôle",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F30",
+      "key": "f30",
+      "name": "FLUX Control",
+      "python": "local_verified",
+      "make": "blueprint_unvalidated",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    },
+    {
+      "sku": "FLUX-F29",
+      "key": "f29",
+      "name": "Parrainage (prototype interne)",
+      "python": "internal_only",
+      "make": "internal_only",
+      "ready": false,
+      "priceCents": null,
+      "paymentLink": null
+    }
+  ]
+}
