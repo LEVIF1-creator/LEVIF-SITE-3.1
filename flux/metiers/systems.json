@@ -901,6 +901,88 @@
       "benefit": "Compare deux situations de revue documentaire déclarées."
     }
   ],
+  "C1105": [
+    {
+      "title": "Couverture gabarits",
+      "benefit": "Dossiers de gabarits attendus mais absents."
+    },
+    {
+      "title": "Archives hors manifeste",
+      "benefit": "Références administratives non prévues au manifeste."
+    },
+    {
+      "title": "Preuves revue orphelines",
+      "benefit": "Référence de preuve indiquée mais absente de la liste de bureau."
+    },
+    {
+      "title": "Bordereaux incomplets",
+      "benefit": "Traces manquantes du bordereau interne."
+    },
+    {
+      "title": "Indice gabarit divergent",
+      "benefit": "Indices de gabarit et registre à rapprocher."
+    },
+    {
+      "title": "Revision gabarit non relue",
+      "benefit": "Dernière révision de gabarit sans trace de relecture."
+    },
+    {
+      "title": "Delai reception saisie",
+      "benefit": "Délai de transcription au registre d’un relevé fictif."
+    },
+    {
+      "title": "Jours avant revue",
+      "benefit": "Délai avant revue administrative."
+    },
+    {
+      "title": "Ecart jalon documentaire",
+      "benefit": "Date du dépôt administratif déclaré moins jalon de bureau."
+    },
+    {
+      "title": "Remise sans piece",
+      "benefit": "Remise déclarée sans pièce archivée."
+    },
+    {
+      "title": "Rattachement meta divergent",
+      "benefit": "Rapproche deux codes déclaratifs de lot documentaire."
+    },
+    {
+      "title": "Revue interne sans retour",
+      "benefit": "Demande de revue documentaire sans trace de retour."
+    },
+    {
+      "title": "Delai remise archive",
+      "benefit": "Délai entre remise administrative déclarée et dépôt de l’archive."
+    },
+    {
+      "title": "Cloture sans note interne",
+      "benefit": "Clôture déclarée sans note administrative."
+    },
+    {
+      "title": "Etats lots divergents",
+      "benefit": "Compare deux statuts documentaires déclarés."
+    },
+    {
+      "title": "Anciennete document",
+      "benefit": "Compte les jours depuis la dernière mise à jour."
+    },
+    {
+      "title": "Supports passation manquants",
+      "benefit": "Supports de passation administrative non déclarés."
+    },
+    {
+      "title": "Revisions manquantes",
+      "benefit": "Numéros d’indices non retrouvés entre les versions administratives."
+    },
+    {
+      "title": "Completude documentaire agregee",
+      "benefit": "Additionne les seules pièces déclarées traçables par registre."
+    },
+    {
+      "title": "Doublons par revision",
+      "benefit": "Regroupe fiches et versions administratives déclarées en double."
+    }
+  ],
   "C1112": [
     {
       "title": "Dossier de bureau sans référence",
@@ -6639,6 +6721,88 @@
     {
       "benefit": "Rapproche deux comptes déclarés, registre et bilan fictifs.",
       "title": "Nombre de dossiers remis divergent"
+    }
+  ],
+  "F1607": [
+    {
+      "title": "Portefeuille agrégé des dossiers non rapproché",
+      "benefit": "Comparer les dossiers de bureau ouverts au total de la synthèse."
+    },
+    {
+      "title": "Dossier reçu sans référence de bordereau",
+      "benefit": "Repérer les dossiers ouverts sans référence au bordereau déjà déclaré."
+    },
+    {
+      "title": "Version de fiche de suivi divergente",
+      "benefit": "Comparer les références de révision entre la fiche déclarée et le registre."
+    },
+    {
+      "title": "Annexes de réception documentaire manquantes",
+      "benefit": "Compter les annexes manquantes d’après le dossier documentaire déclaré."
+    },
+    {
+      "title": "Revue administrative clôturée sans compte rendu",
+      "benefit": "Relever les dossiers sans référence interne au compte rendu de la revue."
+    },
+    {
+      "title": "Jalons administratifs non rapprochés entre dossiers",
+      "benefit": "Comparer les jalons consignés dans les exports agrégés de même périmètre, sans réattribuer de travail."
+    },
+    {
+      "title": "Pièces de réception reprises sans fiche de référence",
+      "benefit": "Calculer le nombre de fiches manquantes par rapport au repère documentaire fictif."
+    },
+    {
+      "title": "Brouillon de suivi sans périmètre déclaré",
+      "benefit": "Relever les brouillons sans note de périmètre, sans transmettre de dossier."
+    },
+    {
+      "title": "Revue des dossiers déclarés en retard",
+      "benefit": "Lister les revues non classées dont l’échéance interne est passée."
+    },
+    {
+      "title": "Bordereau administratif de réception : indice divergent",
+      "benefit": "Comparer la référence du bordereau à celle consignée sur la fiche."
+    },
+    {
+      "title": "Preuves de remise du dossier de réception non rapprochées",
+      "benefit": "Comparer le nombre de pièces attendues et les remises consignées."
+    },
+    {
+      "title": "Relève de dossier sans référence de remise",
+      "benefit": "Relever les demandes ouvertes sans trace documentaire, sans décider pour une personne."
+    },
+    {
+      "title": "Archive de décision administrative en retard",
+      "benefit": "Remonter les archives encore ouvertes dont la date de remise interne est dépassée."
+    },
+    {
+      "title": "Passation de dossier de réception sans synthèse",
+      "benefit": "Repérer les dossiers actifs sans fiche de synthèse."
+    },
+    {
+      "title": "Comptes des récépissés déclarés divergents",
+      "benefit": "Comparer deux agrégats fictifs de récépissés déclarés sur un même périmètre, sans accepter ni refuser une réception réelle."
+    },
+    {
+      "title": "Écart documentaire sans référence de relecture",
+      "benefit": "Relever un écart déjà consigné sans trace de relecture humaine, sans qualifier sa portée."
+    },
+    {
+      "title": "Retour de dossier en attente de relecture documentaire",
+      "benefit": "Relever les dossiers retournés et non classés dont la date de revue interne est passée."
+    },
+    {
+      "title": "Compte rendu mensuel des preuves papier incomplet",
+      "benefit": "Comparer le nombre de dossiers couverts au périmètre documentaire déclaré."
+    },
+    {
+      "title": "Modification du registre de suivi sans trace de révision",
+      "benefit": "Repérer un changement documentaire non clôturé sans trace de version révisée."
+    },
+    {
+      "title": "Registre après retraits administratifs : synthèse divergente",
+      "benefit": "Comparer les dossiers nets après retraits au total déclaré, sans modifier le registre."
     }
   ],
   "F1610": [
@@ -15495,6 +15659,88 @@
     {
       "benefit": "Apprend tri administratif facturation/contrat/service à partir d’exemples étiquetés.",
       "title": "Tri tickets ml"
+    }
+  ],
+  "N4207": [
+    {
+      "title": "Gabarits de bureau sans référence d’archive",
+      "benefit": "Repérer les gabarits anonymes dont la référence d’archive manque au registre"
+    },
+    {
+      "title": "Revues de gabarits de bureau superposées",
+      "benefit": "Comparer les plages de revue fictives d’un même bureau"
+    },
+    {
+      "title": "Révisions des gabarits non alignées",
+      "benefit": "Comparer les indices déclarés du catalogue fictif et de l’archive, sans lire les gabarits"
+    },
+    {
+      "title": "Codes de gabarit répétés",
+      "benefit": "Repérer les identifiants fictifs dupliqués dans le tableau de suivi"
+    },
+    {
+      "title": "Bilans d’inventaire bureautique en retard",
+      "benefit": "Comparer le dépôt déclaré au jalon de revue administrative"
+    },
+    {
+      "title": "Preuves de remise de fournitures sans dossier référencé",
+      "benefit": "Repérer les références anonymes de remise sans rattachement documentaire"
+    },
+    {
+      "title": "Corrections de registre signalées pour revue",
+      "benefit": "Lister les entrées signalées sans créer de tâche ni modifier leur état"
+    },
+    {
+      "title": "Gabarits par état administratif déclaré",
+      "benefit": "Compter les gabarits selon l’état bureautique déjà déclaré"
+    },
+    {
+      "title": "Taux de passations de dossiers de bureau consignées",
+      "benefit": "Mesurer les statuts de relève documentée par groupe fictif"
+    },
+    {
+      "title": "Charge de classement au-dessus de la capacité déclarée",
+      "benefit": "Comparer le volume documentaire à la capacité de classement déclarée"
+    },
+    {
+      "title": "Lots de documents au-dessus de leur capacité d’archivage",
+      "benefit": "Comparer la taille déclarée des lots au volume de rangement documentaire"
+    },
+    {
+      "title": "Exemplaires de papeterie sous l’objectif",
+      "benefit": "Comparer le décompte de fournitures fictives à la cible administrative"
+    },
+    {
+      "title": "Taux de reprises de gabarits au-dessus du seuil",
+      "benefit": "Comparer le ratio déclaré de corrections de gabarits de bureau au seuil interne"
+    },
+    {
+      "title": "Taux de dossiers de bureau classés sous la cible",
+      "benefit": "Comparer la proportion de dossiers de bureau classés à la cible administrative"
+    },
+    {
+      "title": "Relèves de dossiers sans accusé interne",
+      "benefit": "Repérer les relèves fictives sans preuve de remise déclarée"
+    },
+    {
+      "title": "Annexes de compte rendu non rattachées",
+      "benefit": "Repérer les pièces administratives qui n’ont pas de dossier reconnu"
+    },
+    {
+      "title": "Décomptes de fournitures divergents",
+      "benefit": "Comparer le nombre annoncé de fournitures de bureau au registre fictif de remise"
+    },
+    {
+      "title": "Remises en archive hors délai",
+      "benefit": "Repérer les remises d’archives postérieures à leur échéance interne"
+    },
+    {
+      "title": "Dossiers par type de registre de bureau",
+      "benefit": "Compter les dossiers par catégorie bureautique déclarée"
+    },
+    {
+      "title": "Taux de comptes rendus de revue consignés",
+      "benefit": "Mesurer la part des statuts de bilan consignés par groupe fictif"
     }
   ]
 }
