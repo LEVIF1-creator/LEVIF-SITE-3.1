@@ -491,5 +491,22 @@
       "Maîtrise d’hôtel",
       "Suivi administratif de service et preuves fictives, sans action sur la clientèle ni décision sanitaire."
     ]
+  ],
+  [
+    [
+      "G1805",
+      "Gérance de café",
+      "Revue de créneaux, relevés et passations fictifs, sans action sur le service."
+    ],
+    [
+      "H1228",
+      "Coordination documentaire d’études électriques",
+      "Suivi fictif des registres, indices et passations, sans étude technique."
+    ],
+    [
+      "I1104",
+      "Administration de dossiers télécoms civils",
+      "Vérification administrative de jalons, transferts et livrables fictifs, sans accès ni intervention réseau."
+    ]
   ]
 ]
