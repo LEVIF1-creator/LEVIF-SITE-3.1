@@ -5001,6 +5001,88 @@
       "title": "Passation finale du dossier à compléter"
     }
   ],
+  "F1136": [
+    {
+      "title": "Pièces du dossier civil non référencées",
+      "benefit": "Comparer la part déclarée de références présentes à la cible administrative"
+    },
+    {
+      "title": "Retours documentaires non inscrits",
+      "benefit": "Comparer la part de retours déjà consignés à la cible"
+    },
+    {
+      "title": "Codes de livrables de coordination en collision",
+      "benefit": "Comparer les collisions déclarées au seuil d’exercice"
+    },
+    {
+      "title": "Livrable inscrit sans lot de coordination référencé",
+      "benefit": "Vérifier la liaison au lot lorsque le livrable est déjà enregistré"
+    },
+    {
+      "title": "Révision d’index différente du bordereau",
+      "benefit": "Comparer les deux révisions déclarées, sans examiner les pièces"
+    },
+    {
+      "title": "Jeu d’annexes lié à une autre copie de travail",
+      "benefit": "Comparer l’indice référencé par les annexes avec celui du lot"
+    },
+    {
+      "title": "Copies de travail courantes concurrentes",
+      "benefit": "Comparer le nombre de copies marquées courantes au plafond de l’exercice"
+    },
+    {
+      "title": "Correction d’indice sans version précédente référencée",
+      "benefit": "Vérifier que l’ancienne référence reste traçable"
+    },
+    {
+      "title": "Consultation déclarée sans référence de registre",
+      "benefit": "Vérifier la référence de trace si une consultation est déjà déclarée"
+    },
+    {
+      "title": "Clôture déclarée antérieure à l’ouverture déclarée",
+      "benefit": "Comparer les deux dates déclarées, sans calculer d’échéance réglementaire"
+    },
+    {
+      "title": "Totaux de remontées agrégées divergents entre registres",
+      "benefit": "Comparer deux totaux déclarés sur périmètre commun, sans lire d’observations"
+    },
+    {
+      "title": "Jalon interne de relecture dépassé",
+      "benefit": "Vérifier si la date déclarée est passée sans trace de relecture administrative"
+    },
+    {
+      "title": "Bilan documentaire de consultation sans statut déclaré après jalon",
+      "benefit": "Vérifier le dépassement du jalon interne lorsqu’aucun état documentaire n’est saisi"
+    },
+    {
+      "title": "Report documentaire sans nouvelle date renseignée",
+      "benefit": "Vérifier présence déclarée du motif et de la nouvelle date"
+    },
+    {
+      "title": "Revue clôturée sans compte rendu référencé",
+      "benefit": "Vérifier le lien au compte rendu administratif si la clôture est déclarée"
+    },
+    {
+      "title": "Synthèse des retours sans périmètre traçable",
+      "benefit": "Vérifier la période, le périmètre et le registre source déclarés"
+    },
+    {
+      "title": "Consultation déclarée close sans bilan documentaire référencé",
+      "benefit": "Vérifier une référence de bilan pour une clôture déjà déclarée"
+    },
+    {
+      "title": "Archive fictive sans références de trace",
+      "benefit": "Contrôler présence déclarée du manifeste, de la référence et du journal"
+    },
+    {
+      "title": "Index d’archive rattaché à une autre révision",
+      "benefit": "Comparer les versions déclarées du paquet et de son index"
+    },
+    {
+      "title": "Passation sans relevé de dossiers ouverts",
+      "benefit": "Si des dossiers restent ouverts, contrôler la présence du relevé et le prochain jalon"
+    }
+  ],
   "F1138": [
     {
       "title": "Pièces administratives non référencées au bordereau",
@@ -6149,6 +6231,88 @@
       "title": "Nombre de partenaires actifs incohérent"
     }
   ],
+  "G1204": [
+    {
+      "title": "Volumes inscriptions par statut",
+      "benefit": "Somme de volumes déjà agrégés par statut administratif fictif."
+    },
+    {
+      "title": "Capacite administrative espace",
+      "benefit": "Écart entre volume déclaré et plafond purement administratif."
+    },
+    {
+      "title": "Conflits espace declare",
+      "benefit": "Repère un conflit horaire entre créneaux déclarés d’un espace fictif."
+    },
+    {
+      "title": "Seances hors registre",
+      "benefit": "Identifiants de séances fictives annoncées mais non indexées."
+    },
+    {
+      "title": "Espace code inconnu",
+      "benefit": "Vérifie si un code espace figure dans le référentiel administratif."
+    },
+    {
+      "title": "Seance sans trace administrative",
+      "benefit": "Repère les traces manquantes d’une séance déclarée."
+    },
+    {
+      "title": "Delai saisie seance",
+      "benefit": "Délai entre séance déclarée et saisie documentaire."
+    },
+    {
+      "title": "Versions formulaire inscription",
+      "benefit": "Rapproche deux indices de gabarits d’inscription non remplis."
+    },
+    {
+      "title": "Couverture gabarits",
+      "benefit": "Repère les seuls modèles administratifs absents."
+    },
+    {
+      "title": "Relecture notice incomplete",
+      "benefit": "Repère une notice générique sans copie et revue archivées."
+    },
+    {
+      "title": "Echeance revue documentaire",
+      "benefit": "Nombre de jours avant la prochaine revue interne."
+    },
+    {
+      "title": "Ecart jalon documentaire",
+      "benefit": "Compare la date de remise administrative à la cible interne."
+    },
+    {
+      "title": "Bordereaux passation",
+      "benefit": "Signale passation déclarée sans bordereau archivé."
+    },
+    {
+      "title": "Charges bureau par activite",
+      "benefit": "Écart entre deux volumes agrégés de dossiers administratifs."
+    },
+    {
+      "title": "Compteurs index divergents",
+      "benefit": "Rapproche deux comptages agrégés de sessions fictives."
+    },
+    {
+      "title": "Dates de revue espace",
+      "benefit": "Signale une échéance de revue de fiche espace atteinte."
+    },
+    {
+      "title": "Rattachement espace declare",
+      "benefit": "Compare les codes espace notés dans deux registres."
+    },
+    {
+      "title": "Cloture sans note admin",
+      "benefit": "Repère une clôture administrative sans note archivée."
+    },
+    {
+      "title": "Archives hors manifeste",
+      "benefit": "Codes documentaires archivés non prévus au manifeste interne."
+    },
+    {
+      "title": "Etats administratifs divergents",
+      "benefit": "Compare deux états documentaires déclarés, sans dossier individuel."
+    }
+  ],
   "G1304": [
     {
       "benefit": "À réception, vérifier dates, personnes, budget, destination, prestation et souhaits.",
@@ -6311,6 +6475,88 @@
     {
       "title": "Preuves visuelles",
       "benefit": "Trace origine, description et crédit sans autorisation juridique."
+    }
+  ],
+  "G1308": [
+    {
+      "title": "Portefeuilles sans mandat interne référencé",
+      "benefit": "Repérer les ensembles de produits fictifs sans preuve de mandat documentaire"
+    },
+    {
+      "title": "Comités d’arbitrage aux créneaux superposés",
+      "benefit": "Comparer les plages de comités déclarées sur un même groupe fictif"
+    },
+    {
+      "title": "Révisions de la feuille de route non alignées",
+      "benefit": "Comparer les indices de révision annoncés et archivés pour le portefeuille"
+    },
+    {
+      "title": "Références d’arbitrage dupliquées",
+      "benefit": "Identifier les codes d’arbitrages déjà déclarés répétés dans le registre fictif"
+    },
+    {
+      "title": "Remises d’études documentaires hors jalon",
+      "benefit": "Comparer les dates déclarées de remise d’étude au jalon administratif"
+    },
+    {
+      "title": "Pièces d’arbitrage sans dossier de portefeuille",
+      "benefit": "Identifier les justificatifs fictifs sans rattachement documentaire connu"
+    },
+    {
+      "title": "Écarts de scénarios déjà marqués pour revue",
+      "benefit": "Restituer les divergences signalées sans produire de recommandation"
+    },
+    {
+      "title": "Projets du portefeuille par état déclaré",
+      "benefit": "Compter les projets selon leur état de gouvernance déjà déclaré"
+    },
+    {
+      "title": "Taux de décisions documentaires closes par comité",
+      "benefit": "Calculer la part des statuts déclarés clos par comité fictif"
+    },
+    {
+      "title": "Dossiers d’étude au-delà de la capacité déclarée",
+      "benefit": "Comparer le nombre de dossiers à la capacité de revue documentaire"
+    },
+    {
+      "title": "Enveloppes de bureau dépassées",
+      "benefit": "Comparer les dépenses simulées déclarées et l’enveloppe documentaire dans une seule devise"
+    },
+    {
+      "title": "Dossiers d’évaluation complets sous l’objectif",
+      "benefit": "Comparer le nombre de dossiers déclarés complets à la cible administrative"
+    },
+    {
+      "title": "Proportion d’écarts de scénario au-dessus du seuil",
+      "benefit": "Comparer le ratio agrégé de dossiers en écart au seuil interne déclaré"
+    },
+    {
+      "title": "Taux de retours agrégés dépouillés sous la cible",
+      "benefit": "Comparer la proportion agrégée déclarée au seuil de revue documentaire"
+    },
+    {
+      "title": "Relèves de portefeuille sans preuve de remise",
+      "benefit": "Repérer les passations non documentées dans le registre fictif"
+    },
+    {
+      "title": "Synthèses de retours sans dossier d’étude",
+      "benefit": "Repérer les annexes déclarées sans rattachement à une étude documentaire"
+    },
+    {
+      "title": "Décomptes de scénarios entre comités divergents",
+      "benefit": "Comparer le nombre de scénarios déclarés entre le compte rendu et le registre"
+    },
+    {
+      "title": "Arbitrages déposés en archive après la date cible",
+      "benefit": "Repérer les archives dont la remise déclarée dépasse le jalon"
+    },
+    {
+      "title": "Études par catégorie de gouvernance déclarée",
+      "benefit": "Compter les dossiers selon le thème administratif déjà renseigné"
+    },
+    {
+      "title": "Taux de révisions relues par portefeuille",
+      "benefit": "Mesurer les statuts de revue déjà consignés par portefeuille fictif"
     }
   ],
   "G1401": [

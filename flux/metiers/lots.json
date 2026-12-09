@@ -797,5 +797,22 @@
       "Suivi administratif de dossiers d’étude",
       "Vérification de jalons et registres fictifs, sans opération, calcul ni intervention réservoir."
     ]
+  ],
+  [
+    [
+      "F1136",
+      "Administration de projets éoliens",
+      "Revue de pièces et jalons fictifs, sans projet technique ni opération."
+    ],
+    [
+      "G1204",
+      "Administration d’activités sportives",
+      "Suivi de plannings et dossiers fictifs, sans conseil sportif ni action sur les participants."
+    ],
+    [
+      "G1308",
+      "Gestion de produits touristiques",
+      "Suivi administratif de fiches produit, dossiers et budgets fictifs, sans réservation ni publication."
+    ]
   ]
 ]
