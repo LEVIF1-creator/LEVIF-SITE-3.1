@@ -8609,6 +8609,88 @@
       "benefit": "En rapprochement : comparer les dossiers nets après retraits au total déclaré, sans modifier le registre."
     }
   ],
+  "H1502": [
+    {
+      "title": "Pièces du dossier administratif non référencées",
+      "benefit": "Comparer la part déclarée de références présentes à la cible administrative"
+    },
+    {
+      "title": "Retours de revue de saisie non inscrits",
+      "benefit": "Comparer la part des retours de bureau déjà consignés à la cible"
+    },
+    {
+      "title": "Codes de pièces en collision",
+      "benefit": "Comparer les collisions déclarées au seuil d’exercice"
+    },
+    {
+      "title": "Écart de saisie sans dossier administratif référencé",
+      "benefit": "Vérifier la liaison au dossier lorsque l’écart de saisie est déclaré"
+    },
+    {
+      "title": "Révision d’index différente du bordereau",
+      "benefit": "Comparer les deux révisions déclarées, sans examiner les pièces"
+    },
+    {
+      "title": "Jeu d’annexes lié à une autre copie de travail",
+      "benefit": "Comparer l’indice référencé par les annexes avec celui du lot"
+    },
+    {
+      "title": "Copies de travail courantes concurrentes",
+      "benefit": "Comparer le nombre de copies marquées courantes au plafond de l’exercice"
+    },
+    {
+      "title": "Correction d’indice sans version précédente référencée",
+      "benefit": "Vérifier que l’ancienne référence reste traçable"
+    },
+    {
+      "title": "Reprise de saisie déclarée sans identifiant de trace",
+      "benefit": "Vérifier la référence de trace si une reprise bureautique est déjà inscrite"
+    },
+    {
+      "title": "Clôture déclarée antérieure à l’ouverture de l’écart",
+      "benefit": "Comparer les deux dates déclarées, sans calculer d’échéance réglementaire"
+    },
+    {
+      "title": "Écarts de saisie agrégés divergents entre registres",
+      "benefit": "Comparer deux totaux déclarés sur périmètre commun"
+    },
+    {
+      "title": "Jalon interne de relecture dépassé",
+      "benefit": "Vérifier si la date déclarée est passée sans trace de relecture administrative"
+    },
+    {
+      "title": "Jalon de reprise bureautique dépassé sans état de suivi",
+      "benefit": "Vérifier le dépassement du jalon interne lorsqu’aucun état documentaire n’est saisi"
+    },
+    {
+      "title": "Report documentaire sans nouvelle date renseignée",
+      "benefit": "Vérifier présence déclarée du motif et de la nouvelle date"
+    },
+    {
+      "title": "Revue clôturée sans compte rendu référencé",
+      "benefit": "Vérifier le lien au compte rendu administratif si la clôture est déclarée"
+    },
+    {
+      "title": "Synthèse des écarts administratifs sans périmètre traçable",
+      "benefit": "Vérifier la période, le périmètre et le registre source déclarés"
+    },
+    {
+      "title": "Justificatif déclaratif sans référence de dossier administratif",
+      "benefit": "Vérifier une référence de dossier pour une trace déjà déclarée"
+    },
+    {
+      "title": "Archive fictive sans références de trace",
+      "benefit": "Contrôler présence déclarée du manifeste, de la référence et du journal"
+    },
+    {
+      "title": "Index d’archive rattaché à une autre révision",
+      "benefit": "Comparer les versions déclarées du paquet et de son index"
+    },
+    {
+      "title": "Passation sans relevé de dossiers ouverts",
+      "benefit": "Si des dossiers restent ouverts, contrôler la présence du relevé et le prochain jalon"
+    }
+  ],
   "H2210": [
     {
       "title": "Commande d’atelier sans référence",
@@ -9101,6 +9183,88 @@
       "benefit": "Repérer un écart entre les deux index déjà déclarés pour une même période."
     }
   ],
+  "I1106": [
+    {
+      "title": "Entrees rapprochement",
+      "benefit": "Comparer les dossiers reçus au registre, sans attribuer de statut."
+    },
+    {
+      "title": "Doublons bordereaux",
+      "benefit": "Repère les bordereaux annoncés plusieurs fois pour un dossier."
+    },
+    {
+      "title": "Couverture index admin",
+      "benefit": "Liste les pièces bureautiques attendues mais absentes de l’index."
+    },
+    {
+      "title": "Reference dossier inconnue",
+      "benefit": "Vérifie si une référence administrative figure dans le référentiel fictif."
+    },
+    {
+      "title": "Attestation trace incomplete",
+      "benefit": "Repère des traces administratives manquantes d’une attestation déjà déclarée."
+    },
+    {
+      "title": "Indice attestation divergent",
+      "benefit": "Rapproche deux indices de pièces administratives."
+    },
+    {
+      "title": "Revision dossier sans relecture",
+      "benefit": "Repère une révision administrative sans revue correspondante."
+    },
+    {
+      "title": "Delai saisie registre",
+      "benefit": "Délai entre réception du dossier et saisie documentaire."
+    },
+    {
+      "title": "Echeance revue documentaire",
+      "benefit": "Nombre de jours avant la prochaine revue interne."
+    },
+    {
+      "title": "Ecart jalon documentaire",
+      "benefit": "Compare la date de remise administrative à la cible interne."
+    },
+    {
+      "title": "Bordereaux passation",
+      "benefit": "Signale passation déclarée sans bordereau archivé."
+    },
+    {
+      "title": "Preuve rattachement",
+      "benefit": "Compare deux références de dossiers portant une même preuve."
+    },
+    {
+      "title": "Ecart comptage boites",
+      "benefit": "Rapproche deux comptages agrégés de boîtes documentaires fictives."
+    },
+    {
+      "title": "Dossiers depot archive",
+      "benefit": "Nombre de jours entre passation et dépôt administratif."
+    },
+    {
+      "title": "Cloture sans note admin",
+      "benefit": "Repère une clôture administrative sans note archivée."
+    },
+    {
+      "title": "Archives hors manifeste",
+      "benefit": "Codes archivés non prévus au manifeste interne."
+    },
+    {
+      "title": "Etats administratifs divergents",
+      "benefit": "Compare deux états documentaires déclarés, sans diagnostic."
+    },
+    {
+      "title": "Age demande reprise",
+      "benefit": "Ancienneté d’une demande de reprise purement documentaire."
+    },
+    {
+      "title": "Passation liste incomplete",
+      "benefit": "Identifie les pièces manquantes de la passation de bureau."
+    },
+    {
+      "title": "Demande revue sans retour",
+      "benefit": "Repère une demande administrative sans trace de réponse interne."
+    }
+  ],
   "I1108": [
     {
       "title": "Ordres déjà déclarés sans pièce jointe référencée",
@@ -9427,6 +9591,88 @@
     {
       "benefit": "Apprend tri administratif affichage, stocks, documentation depuis exemples étiquetés.",
       "title": "Tri tickets ml"
+    }
+  ],
+  "I1303": [
+    {
+      "title": "Portefeuille administratif non rapproché",
+      "benefit": "Comparer le registre de dossiers d’entretien déclarés ouverts avec la synthèse de bureau."
+    },
+    {
+      "title": "Dossier reçu sans bordereau",
+      "benefit": "Repérer les dossiers ouverts sans référence au bordereau de remise."
+    },
+    {
+      "title": "Version de fiche documentaire divergente",
+      "benefit": "Comparer les références de révision entre la fiche et le registre."
+    },
+    {
+      "title": "Annexes de contrat simulé manquantes",
+      "benefit": "Compter les annexes manquantes d’après le dossier documentaire déclaré."
+    },
+    {
+      "title": "Échange clos sans compte rendu",
+      "benefit": "Relever les dossiers sans référence interne au compte rendu de l’échange."
+    },
+    {
+      "title": "Jalons du planning déclaré non rapprochés",
+      "benefit": "Comparer le nombre de jalons consignés dans les exports de bureau de même périmètre."
+    },
+    {
+      "title": "Fiches d’inventaire documentaire manquantes",
+      "benefit": "Calculer le nombre de fiches manquantes par rapport au repère de bureau fictif."
+    },
+    {
+      "title": "Brouillon de synthèse sans périmètre",
+      "benefit": "Relever les brouillons sans note de périmètre, sans transmettre de dossier."
+    },
+    {
+      "title": "Revue de dossier en retard",
+      "benefit": "Lister les revues non classées dont l’échéance interne est passée."
+    },
+    {
+      "title": "Bordereau de revue : indice divergent",
+      "benefit": "Comparer la référence du bordereau à celle consignée sur la fiche."
+    },
+    {
+      "title": "Pièces de passation non rapprochées",
+      "benefit": "Comparer le nombre de pièces attendues et les remises consignées."
+    },
+    {
+      "title": "Demande de précision sans référence de transmission",
+      "benefit": "Relever les demandes ouvertes sans trace documentaire."
+    },
+    {
+      "title": "Archive de contrat fictif en retard",
+      "benefit": "Remonter les archives encore ouvertes dont la date de remise interne est dépassée."
+    },
+    {
+      "title": "Passation sans fiche de synthèse",
+      "benefit": "Repérer les dossiers actifs sans fiche de synthèse."
+    },
+    {
+      "title": "Totaux d’inventaire documentaire : divergence de versions",
+      "benefit": "Rapprocher le nombre de fiches déclarées dans deux versions de l’inventaire fictif."
+    },
+    {
+      "title": "Écart documentaire sans référence de relecture",
+      "benefit": "Relever un écart ouvert sans trace de relecture humaine, sans qualifier sa portée."
+    },
+    {
+      "title": "Retour de dossier en attente de relecture",
+      "benefit": "Relever les dossiers retournés et non classés dont la date de revue interne est passée."
+    },
+    {
+      "title": "Compte rendu mensuel incomplet",
+      "benefit": "Comparer le nombre de dossiers couverts au périmètre documentaire déclaré."
+    },
+    {
+      "title": "Modification de registre sans trace de révision",
+      "benefit": "Repérer un changement documentaire non clôturé sans trace de version révisée."
+    },
+    {
+      "title": "Registre après retraits : synthèse divergente",
+      "benefit": "Comparer les dossiers nets après retraits au total déclaré, sans modifier le registre."
     }
   ],
   "I1327": [

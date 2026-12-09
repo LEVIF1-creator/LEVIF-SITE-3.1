@@ -848,5 +848,22 @@
       "Documentation de maquettes électroniques civiles",
       "Suivi administratif de versions et dossiers fictifs, sans conception, essai ou intervention technique."
     ]
+  ],
+  [
+    [
+      "H1502",
+      "Documentation qualité industrielle",
+      "Rapprochement de pièces et registres fictifs, sans contrôle technique ni certification."
+    ],
+    [
+      "I1106",
+      "Administration des dossiers de territoires connectés",
+      "Revue de versions, jalons et passations fictifs, sans accès ni diagnostic réseau."
+    ],
+    [
+      "I1303",
+      "Documentation de service des distributeurs",
+      "Contrôles administratifs de dossiers fictifs, sans entretien, diagnostic ni intervention."
+    ]
   ]
 ]
