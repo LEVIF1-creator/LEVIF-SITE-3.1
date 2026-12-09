@@ -81,6 +81,88 @@
       "benefit": "Si des dossiers restent ouverts, contrôler la présence du relevé et le prochain jalon"
     }
   ],
+  "A1414": [
+    {
+      "title": "Gabarit prêt sans identifiant d’index",
+      "benefit": "Repérer un gabarit fictif prêt sans référence administrative."
+    },
+    {
+      "title": "Copie de formulaire sur ancien indice",
+      "benefit": "Comparer les versions déclarées d’un formulaire administratif et de sa copie."
+    },
+    {
+      "title": "Inventaire papier incomplet",
+      "benefit": "Comparer le nombre de fiches papier inventoriées et le nombre prévu."
+    },
+    {
+      "title": "Dossier fermé sans bordereau papier",
+      "benefit": "Repérer un dossier fictif clos sans bordereau référencé."
+    },
+    {
+      "title": "Échéance de revue de gabarit dépassée",
+      "benefit": "Lister les revues ouvertes pour des gabarits fictifs au-delà de leur date interne."
+    },
+    {
+      "title": "Relevés d’heures de bureau discordants",
+      "benefit": "Comparer deux nombres d’heures administratives déclarées au même périmètre."
+    },
+    {
+      "title": "Version de registre papier divergente",
+      "benefit": "Comparer les indices administratifs déclarés sans interpréter le contenu."
+    },
+    {
+      "title": "Brouillon de note sans relecture",
+      "benefit": "Repérer les brouillons fictifs préparés sans relecture documentée."
+    },
+    {
+      "title": "Justificatif de dépense différent du total inscrit",
+      "benefit": "Comparer deux montants fictifs de même devise, en centimes."
+    },
+    {
+      "title": "Passation déclarée sans preuve de reprise",
+      "benefit": "Repérer les dossiers déclarés transférés sans preuve de reprise."
+    },
+    {
+      "title": "Dossier de réunion sans trace de préparation",
+      "benefit": "Repérer un dossier de réunion interne préparé sans pièce de référence."
+    },
+    {
+      "title": "Relecture du registre de dépenses échue",
+      "benefit": "Signaler les demandes fictives non revues au-delà du délai déclaré."
+    },
+    {
+      "title": "Dossier d’indexation sans référence d’archive",
+      "benefit": "Repérer les dossiers déclarés documentés sans référence au registre."
+    },
+    {
+      "title": "Paquets de papier déclarés sous seuil",
+      "benefit": "Comparer seuil et quantité de papeterie déclarée, sans générer d’achat."
+    },
+    {
+      "title": "Charge de dossiers en revue au-dessus du seuil local",
+      "benefit": "Comparer les dossiers de bureau ouverts au seuil administratif déjà configuré."
+    },
+    {
+      "title": "Écart de lignes entre registre et synthèse",
+      "benefit": "Comparer des nombres de dossiers fictifs de même période et périmètre."
+    },
+    {
+      "title": "Écart entre deux agrégats de dépenses de bureau fictives",
+      "benefit": "Rapprocher sans modifier deux totaux fictifs hors transaction."
+    },
+    {
+      "title": "Part des dossiers clos à temps sous l’objectif",
+      "benefit": "Comparer les dossiers déclarés clos à temps à l’objectif local fictif, en points de base."
+    },
+    {
+      "title": "Passation close sans compte rendu",
+      "benefit": "Repérer les passations marquées terminées sans référence administrative."
+    },
+    {
+      "title": "Version archivée et version de clôture divergentes",
+      "benefit": "Repérer un écart entre les deux index déjà déclarés pour une même période."
+    }
+  ],
   "A1423": [
     {
       "title": "Demandes de dossier sans référence de cadrage",
@@ -9757,6 +9839,88 @@
       "benefit": "Agréger la part des dossiers marqués complets par registre"
     }
   ],
+  "I1120": [
+    {
+      "title": "Pièces du dossier de secteur non référencées",
+      "benefit": "Comparer la part déclarée de références présentes à la cible administrative"
+    },
+    {
+      "title": "Visites déclarées sans compte rendu administratif indexé",
+      "benefit": "Comparer les comptes rendus dont une référence d’index est fournie au volume des visites déclarées"
+    },
+    {
+      "title": "Codes de pièces en collision",
+      "benefit": "Comparer collisions de références et seuil d’exercice"
+    },
+    {
+      "title": "Visite déclarée sans dossier de secteur référencé",
+      "benefit": "Vérifier la liaison au dossier lorsque la visite est déjà inscrite"
+    },
+    {
+      "title": "Révision d’index différente du bordereau",
+      "benefit": "Comparer les deux révisions déclarées, sans examiner les pièces"
+    },
+    {
+      "title": "Copies de bureau courantes concurrentes",
+      "benefit": "Comparer le nombre de copies marquées courantes au plafond de l’exercice"
+    },
+    {
+      "title": "Correction d’indice sans version précédente référencée",
+      "benefit": "Vérifier que l’ancienne référence reste traçable"
+    },
+    {
+      "title": "Nombre de visites différent entre deux registres",
+      "benefit": "Comparer les deux totaux déclarés sur la même période"
+    },
+    {
+      "title": "Priorité déjà saisie sans source de rattachement",
+      "benefit": "Vérifier le lien au registre d’origine de la priorité déjà saisie"
+    },
+    {
+      "title": "Date de revue saisie antérieure à la saisie de priorité déclarée",
+      "benefit": "Comparer les dates déclarées, sans apprécier le niveau de priorité"
+    },
+    {
+      "title": "Note de priorité saisie rattachée à un autre indice",
+      "benefit": "Comparer la version de dossier à celle référencée dans la note déclarée"
+    },
+    {
+      "title": "Compte rendu déclaré sans identifiant de preuve administrative",
+      "benefit": "Vérifier la référence de preuve pour un compte rendu déjà inscrit"
+    },
+    {
+      "title": "Jalon interne de relecture documentaire dépassé",
+      "benefit": "Vérifier si la date déclarée est passée sans trace de relecture"
+    },
+    {
+      "title": "Jalon d’indexation administrative sans état de suivi",
+      "benefit": "Vérifier si la date est passée sans état de suivi renseigné"
+    },
+    {
+      "title": "Visite déclarée clôturée sans note administrative référencée",
+      "benefit": "Vérifier le lien vers la note si la clôture est déjà déclarée"
+    },
+    {
+      "title": "Note de visite sans date ou dossier référencé",
+      "benefit": "Vérifier les deux références administratives si une note est inscrite"
+    },
+    {
+      "title": "Nombre d’annexes de compte rendu différent de l’index",
+      "benefit": "Comparer seulement les nombres de lignes déclarées dans le compte rendu et l’index"
+    },
+    {
+      "title": "Archive fictive sans références de trace",
+      "benefit": "Contrôler la présence déclarée du manifeste, de la référence et du journal"
+    },
+    {
+      "title": "Index d’archive rattaché à une autre révision",
+      "benefit": "Comparer les versions déclarées du paquet et de son index"
+    },
+    {
+      "title": "Passation sans relevé de dossiers ouverts",
+      "benefit": "Si des dossiers restent ouverts, contrôler la présence du relevé et le prochain jalon"
+    }
+  ],
   "I1206": [
     {
       "benefit": "Compare références, secteurs et types déclarés entre inventaire et export.",
@@ -10493,6 +10657,88 @@
     {
       "benefit": "Comparer la date interne de retrait d’une affiche d’horaires ou de fermeture à la date de revue.",
       "title": "Affiche d’information administrative périmée"
+    }
+  ],
+  "J1410": [
+    {
+      "title": "Couverture modeles",
+      "benefit": "Modèles de bureau attendus absents du registre."
+    },
+    {
+      "title": "Modeles hors liste",
+      "benefit": "Modèles indexés hors catalogue administratif."
+    },
+    {
+      "title": "Fiche bureautique non referencee",
+      "benefit": "Référence de fiche bureautique inconnue."
+    },
+    {
+      "title": "Bordereau traces manquantes",
+      "benefit": "Traces manquantes du bordereau interne."
+    },
+    {
+      "title": "Indice gabarit ecart",
+      "benefit": "Écart entre indices déclarés du gabarit et de son registre."
+    },
+    {
+      "title": "Revision non relue",
+      "benefit": "Dernière révision de gabarit non relue."
+    },
+    {
+      "title": "Delai reception index",
+      "benefit": "Délai de transcription au registre documentaire."
+    },
+    {
+      "title": "Jours avant revue",
+      "benefit": "Délai avant revue administrative."
+    },
+    {
+      "title": "Ecart jalon bureau",
+      "benefit": "Retard du dépôt documentaire déclaré."
+    },
+    {
+      "title": "Preuve remise interne absente",
+      "benefit": "Remise déclarée sans pièce archivée."
+    },
+    {
+      "title": "Preuve dossier divergente",
+      "benefit": "Rapproche deux codes de rattachement documentaire."
+    },
+    {
+      "title": "Stock bureautique declare",
+      "benefit": "Écart de comptage de fournitures de bureau fictives."
+    },
+    {
+      "title": "Delai remise archive",
+      "benefit": "Délai entre remise déclarée et dépôt de l’archive."
+    },
+    {
+      "title": "Cloture sans note interne",
+      "benefit": "Clôture déclarée sans note administrative."
+    },
+    {
+      "title": "Annexes hors manifeste",
+      "benefit": "Annexes absentes du manifeste interne."
+    },
+    {
+      "title": "Etats administratifs ecart",
+      "benefit": "Compare deux statuts documentaires déclarés."
+    },
+    {
+      "title": "Anciennete document",
+      "benefit": "Compte les jours depuis la dernière mise à jour."
+    },
+    {
+      "title": "Supports revue manquants",
+      "benefit": "Identifie les supports de revue documentaire non déclarés."
+    },
+    {
+      "title": "Revue sans retour",
+      "benefit": "Point de relecture sans suite interne documentée."
+    },
+    {
+      "title": "Conflit planning bureau",
+      "benefit": "Repère un chevauchement entre deux créneaux d’une salle administrative."
     }
   ],
   "K1419": [

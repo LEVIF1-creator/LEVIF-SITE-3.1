@@ -933,5 +933,22 @@
       "Passation documentaire civile",
       "Suivi de dossiers et registres fictifs, sans conception, système technique ni opération."
     ]
+  ],
+  [
+    [
+      "I1120",
+      "Administration de camping",
+      "Suivi de dossiers et preuves fictifs, sans accès ni intervention technique."
+    ],
+    [
+      "J1410",
+      "Bureau administratif dentaire",
+      "Registres de bureau fictifs, hors clinique, matériel et données de santé."
+    ],
+    [
+      "A1414",
+      "Bureau administratif horticole",
+      "Gabarits, dossiers et fournitures de bureau fictifs, hors plantation, culture et technique."
+    ]
   ]
 ]
