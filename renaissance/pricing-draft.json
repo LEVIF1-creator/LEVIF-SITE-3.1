@@ -1,0 +1,120 @@
+{
+  "currency": "EUR",
+  "status": "DRAFT_NOT_FOR_SALE",
+  "taxStatus": "UNCONFIRMED",
+  "tiers": [
+    {
+      "id": "essentiel",
+      "scope": "Version autonome et documentation de démarrage, sous réserve de disponibilité"
+    },
+    {
+      "id": "signature",
+      "scope": "Version autonome et configurations supplémentaires, à produire et valider"
+    },
+    {
+      "id": "prestige",
+      "scope": "Version autonome enrichie et ressources avancées, à produire et valider"
+    }
+  ],
+  "products": [
+    {
+      "id": "ping",
+      "pricesCents": [
+        7900,
+        14900,
+        24900
+      ],
+      "checkoutEnabled": false,
+      "deliverablesVerified": false
+    },
+    {
+      "id": "stash",
+      "pricesCents": [
+        3900,
+        7900,
+        12900
+      ],
+      "checkoutEnabled": false,
+      "deliverablesVerified": false
+    },
+    {
+      "id": "nudge",
+      "pricesCents": [
+        5900,
+        11900,
+        19900
+      ],
+      "checkoutEnabled": false,
+      "deliverablesVerified": false
+    },
+    {
+      "id": "tally",
+      "pricesCents": [
+        9900,
+        17900,
+        29900
+      ],
+      "checkoutEnabled": false,
+      "deliverablesVerified": false
+    },
+    {
+      "id": "radar",
+      "pricesCents": [
+        5900,
+        11900,
+        19900
+      ],
+      "checkoutEnabled": false,
+      "deliverablesVerified": false
+    },
+    {
+      "id": "flux",
+      "pricesCents": [
+        7900,
+        14900,
+        24900
+      ],
+      "checkoutEnabled": false,
+      "deliverablesVerified": false
+    },
+    {
+      "id": "memoire",
+      "pricesCents": [
+        7900,
+        14900,
+        24900
+      ],
+      "checkoutEnabled": false,
+      "deliverablesVerified": false
+    },
+    {
+      "id": "atelier",
+      "pricesCents": [
+        5900,
+        11900,
+        19900
+      ],
+      "checkoutEnabled": false,
+      "deliverablesVerified": false
+    },
+    {
+      "id": "relais",
+      "pricesCents": [
+        9900,
+        17900,
+        29900
+      ],
+      "checkoutEnabled": false,
+      "deliverablesVerified": false
+    }
+  ],
+  "siteTemplates": {
+    "proposedPricesCents": [
+      10000,
+      15000,
+      24900
+    ],
+    "checkoutEnabled": false
+  },
+  "notes": "Propositions internes, ni prix publics ni qualification HT/TTC. Aucun service humain inclus par défaut."
+}
