@@ -1,0 +1,5 @@
+# Protection administrative
+
+Politique serveur à refus par défaut. Les rôles owner, operator, accountant et viewer sont proposés, avec périmètre explicite par branche. La session doit provenir exclusivement d'un fournisseur d'identité vérifié côté serveur ; ne jamais accepter verified, role ou branches depuis le navigateur. Prévoir MFA, cookies Secure HttpOnly SameSite, expiration et révocation, protection CSRF, journalisation et contrôle de chaque accès aux objets. Les prototypes publics ne contiennent pas de données réelles et ne constituent pas une administration protégée. Déployer le module hors répertoire public. Aucun fournisseur d'identité ni serveur connecté.
+
+Contrôles unitaires synthétiques : [{"name":"owner","pass":true},{"name":"anonymous","pass":true},{"name":"expired","pass":true},{"name":"unverified","pass":true},{"name":"cross branch","pass":true},{"name":"viewer write","pass":true},{"name":"operator finance","pass":true},{"name":"accountant export","pass":true},{"name":"unknown role","pass":true},{"name":"unknown action","pass":true}]
