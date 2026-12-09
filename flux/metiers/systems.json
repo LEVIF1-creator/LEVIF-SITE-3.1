@@ -655,6 +655,88 @@
       "title": "Coût de rotation à analyser"
     }
   ],
+  "D1249": [
+    {
+      "title": "Ligne de catalogue sans référence",
+      "benefit": "Repère un produit fictif dont le code catalogue est absent."
+    },
+    {
+      "title": "Ancien barème repris dans le devis",
+      "benefit": "Compare les éditions du devis et du barème déclaré."
+    },
+    {
+      "title": "Demande de rendez-vous sans trace",
+      "benefit": "Contrôle la trace d’une demande de rendez-vous déjà consignée."
+    },
+    {
+      "title": "Rendez-vous déclaré confirmé sans preuve",
+      "benefit": "Contrôle la référence de confirmation déclarée, sans modifier le calendrier."
+    },
+    {
+      "title": "Brouillon de suivi non rattaché",
+      "benefit": "Vérifie l’existence d’un code dossier pour un brouillon déclaré."
+    },
+    {
+      "title": "Variante commerciale référencée deux fois",
+      "benefit": "Repère une variante déclarée plusieurs fois."
+    },
+    {
+      "title": "Comparatif incomplet en variantes",
+      "benefit": "Compare le nombre de variantes documentées et attendues."
+    },
+    {
+      "title": "Option de finition non référencée",
+      "benefit": "Repère une finition déclarée sans code correspondant, sans la recommander."
+    },
+    {
+      "title": "Annexe de la liste d’accessoires absente",
+      "benefit": "Contrôle la trace administrative d’une annexe annoncée."
+    },
+    {
+      "title": "Quantité de panneaux saisie divergente",
+      "benefit": "Rapproche deux quantités déclarées, sans dimensionnement."
+    },
+    {
+      "title": "Remise fictive sans motif",
+      "benefit": "Repère une remise simulée déjà inscrite sans motif codé."
+    },
+    {
+      "title": "Enveloppe fictive du dossier dépassée",
+      "benefit": "Compare total et enveloppe déclarés en centimes et même devise."
+    },
+    {
+      "title": "Devis comparés dans des devises différentes",
+      "benefit": "Signale deux codes devise divergents."
+    },
+    {
+      "title": "Frais annexes différents du récapitulatif",
+      "benefit": "Rapproche deux totaux fictifs en cents ; aucune modification de prix."
+    },
+    {
+      "title": "Devis administratif à revoir après échéance",
+      "benefit": "Compare le jour de revue à la fin de validité déclarée."
+    },
+    {
+      "title": "Nouvelle variante sans progression d’indice",
+      "benefit": "Vérifie que la version annoncée suit la précédente."
+    },
+    {
+      "title": "Variante déclarée retenue sans trace humaine",
+      "benefit": "Vérifie la référence d’un choix déjà déclaré, sans approuver ni commander."
+    },
+    {
+      "title": "Passation commerciale sans référence",
+      "benefit": "Repère une passation déclarée sans code justificatif."
+    },
+    {
+      "title": "Dossier commercial clos avec demandes ouvertes",
+      "benefit": "Signale les demandes déjà déclarées encore ouvertes dans le dossier."
+    },
+    {
+      "title": "Indice du devis archivé divergent",
+      "benefit": "Compare la version archivée et la dernière version déclarée."
+    }
+  ],
   "D1252": [
     {
       "benefit": "Compare fiches actives déclarées et listes de canal.",
@@ -2539,6 +2621,88 @@
     {
       "title": "Dossiers traités à temps sous l’objectif local",
       "benefit": "Comparer les dossiers à temps avec les dossiers évalués et un seuil déclaré en points de base."
+    }
+  ],
+  "E1213": [
+    {
+      "title": "Dossiers de séances reçus : écart de synthèse",
+      "benefit": "En revue de bureau : comparer les dossiers réceptionnés aux dossiers recensés dans la synthèse."
+    },
+    {
+      "title": "Dossier de séance sans bordereau de remise",
+      "benefit": "À l’ouverture : relever les dossiers actifs sans référence de bordereau."
+    },
+    {
+      "title": "Révision de fiche de séance divergente",
+      "benefit": "En revue de version : comparer les identifiants de révision de fiche et de registre."
+    },
+    {
+      "title": "Justificatifs déclarés manquants",
+      "benefit": "En revue documentaire : compter les pièces restantes, sans interpréter leur contenu."
+    },
+    {
+      "title": "Licence déclarative sans référence de preuve",
+      "benefit": "À la revue documentaire : signaler une fiche ouverte sans référence de preuve, sans évaluer une autorisation."
+    },
+    {
+      "title": "Supports déclarés : divergence au registre",
+      "benefit": "En consolidation : comparer les totaux de deux documents déclaratifs de même périmètre."
+    },
+    {
+      "title": "Pièces du dossier séance : reste à classer",
+      "benefit": "En rapprochement : calculer le nombre de pièces référencées non encore classées."
+    },
+    {
+      "title": "Brouillon de passation sans note de périmètre",
+      "benefit": "Avant relecture interne : relever les brouillons sans note de périmètre, sans transmettre de dossier."
+    },
+    {
+      "title": "Échéance de revue de séance dépassée",
+      "benefit": "Après point d’avancement : lister les revues non classées dont l’échéance interne est passée."
+    },
+    {
+      "title": "Liste des supports : indice documentaire divergent",
+      "benefit": "Lors de la revue de remise : signaler les références dont l’indice diffère du bordereau déclaré."
+    },
+    {
+      "title": "Passation : bordereaux non rapprochés",
+      "benefit": "Au suivi du dossier : rapprocher nombre de bordereaux attendus et traces déclarées reçues."
+    },
+    {
+      "title": "Demande de précision sans référence de transmission",
+      "benefit": "En revue interne : relever une demande ouverte sans trace documentaire, sans envoi."
+    },
+    {
+      "title": "Archive de séance en retard",
+      "benefit": "Au bilan mensuel : remonter les archives encore ouvertes après la date de remise interne."
+    },
+    {
+      "title": "Passation sans fiche de synthèse",
+      "benefit": "À la relève : identifier les dossiers actifs sans fiche de synthèse, sans affecter de personne."
+    },
+    {
+      "title": "Copies documentaires : volumes déclarés divergents",
+      "benefit": "En fermeture de dossier : comparer les totaux avant et après copie déclarée, sans faire d’écriture."
+    },
+    {
+      "title": "Écart documentaire sans référence de relecture",
+      "benefit": "En revue de dossier : signaler un écart ouvert sans trace de revue humaine, sans qualifier sa portée."
+    },
+    {
+      "title": "Retour de dossier en attente de relecture",
+      "benefit": "En revue des exceptions : relever les retours non classés dont la date de revue interne est passée."
+    },
+    {
+      "title": "Suivi mensuel : séances documentées non rapprochées",
+      "benefit": "En consolidation : rapprocher le nombre de séances couvertes du périmètre documentaire déclaré."
+    },
+    {
+      "title": "Modification de registre sans trace de révision",
+      "benefit": "En revue des changements : repérer un changement documentaire non clôturé sans trace de version révisée."
+    },
+    {
+      "title": "Registre actif après retraits administratifs : écart de synthèse",
+      "benefit": "En rapprochement : comparer les dossiers nets après retraits au total déclaré, sans modifier le registre."
     }
   ],
   "E1308": [
@@ -7705,6 +7869,88 @@
     {
       "benefit": "Cas acceptés, refus et sorties d’export doivent être documentés.",
       "title": "Preuves de recette documentaire incomplètes"
+    }
+  ],
+  "N4120": [
+    {
+      "title": "Lots de préparation hors capacité",
+      "benefit": "Comparer les positions de picking prévues à la capacité déclarée par vague"
+    },
+    {
+      "title": "Accusés de remise manquants",
+      "benefit": "Repérer les commandes sans référence d’accusé de remise"
+    },
+    {
+      "title": "Volumes prélevés non rapprochés",
+      "benefit": "Comparer les unités déclarées préparées aux unités demandées"
+    },
+    {
+      "title": "Pièces de remise sans commande",
+      "benefit": "Identifier les justificatifs non rattachés au registre maître"
+    },
+    {
+      "title": "Codes de colis dupliqués",
+      "benefit": "Repérer les références répétées dans un export de rapprochement"
+    },
+    {
+      "title": "Remises déclarées tardives",
+      "benefit": "Comparer l’heure déclarée de remise au jalon administratif"
+    },
+    {
+      "title": "Anomalies déjà signalées à revoir",
+      "benefit": "Lister les exceptions d’emballage marquées par l’équipe"
+    },
+    {
+      "title": "Commandes par étape de préparation",
+      "benefit": "Compter les dossiers par étape déclarée"
+    },
+    {
+      "title": "Taux de preuves jointes par vague",
+      "benefit": "Calculer la part des dossiers marqués complets par vague déclarée"
+    },
+    {
+      "title": "Papeterie sous le seuil déclaré",
+      "benefit": "Comparer le décompte de fournitures de bureau à son seuil administratif"
+    },
+    {
+      "title": "Proportion d’écarts au-dessus du seuil",
+      "benefit": "Comparer le ratio agrégé des écarts sur contrôles au seuil déclaré"
+    },
+    {
+      "title": "Taux de complétude sous la cible",
+      "benefit": "Comparer la proportion de dossiers complets à la cible administrative"
+    },
+    {
+      "title": "Créneaux de contrôle administratif superposés",
+      "benefit": "Comparer les plages déclarées du même poste de documentation"
+    },
+    {
+      "title": "Versions de listes de préparation divergentes",
+      "benefit": "Comparer les numéros de révision annoncés et archivés"
+    },
+    {
+      "title": "Écart entre décomptes de pièces",
+      "benefit": "Comparer les totaux d’objets déclarés sur deux exports"
+    },
+    {
+      "title": "Relèves sans référence de feuille de lot",
+      "benefit": "Repérer les passations non documentées dans le registre fictif"
+    },
+    {
+      "title": "Pièces de retour orphelines",
+      "benefit": "Repérer les accusés de retour absents du registre de dossiers"
+    },
+    {
+      "title": "Dépôts en archive après la date cible",
+      "benefit": "Repérer les archives dont la remise déclarée dépasse le jalon"
+    },
+    {
+      "title": "Volumes documentaires par type de préparation",
+      "benefit": "Compter les dossiers selon le conditionnement déjà déclaré"
+    },
+    {
+      "title": "Taux de clôture administrative par file",
+      "benefit": "Mesurer les statuts clos par file déclarée sans modifier la commande"
     }
   ],
   "N4123": [

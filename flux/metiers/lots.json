@@ -542,5 +542,22 @@
       "Dossiers de livraison de béton",
       "Revue de bordereaux et preuves fictives, sans opération de transport ou intervention."
     ]
+  ],
+  [
+    [
+      "N4120",
+      "Dossiers de livraison et préparation de commandes",
+      "Suivi administratif de commandes, bordereaux et preuves fictifs, sans livraison ni préparation réelle."
+    ],
+    [
+      "D1249",
+      "Vente de cuisines",
+      "Suivi administratif de demandes, devis et variantes fictifs, sans prescription ni action externe."
+    ],
+    [
+      "E1213",
+      "Documentation de projection",
+      "Registres, pièces et passations fictifs, sans exploitation ni réglage technique."
+    ]
   ]
 ]
