@@ -3279,6 +3279,88 @@
       "title": "Avoir fournisseur attendu à échéance"
     }
   ],
+  "G1414": [
+    {
+      "benefit": "Après clôture : rapprocher deux totaux de fréquentation avec le même périmètre, sans estimer la capacité.",
+      "title": "Écart entre visites déclarées et rapport consolidé"
+    },
+    {
+      "benefit": "Après export : comparer le total ventilé par canal au registre des billets émis.",
+      "title": "Billets par canal : total de clôture"
+    },
+    {
+      "benefit": "Après revue : vérifier que le total des billets nets tient compte des annulations déclarées.",
+      "title": "Billets nets après annulations"
+    },
+    {
+      "benefit": "Chaque semaine : vérifier la ventilation des invitations par événement, sans identifier les invités.",
+      "title": "Invitations : ventilation contre registre"
+    },
+    {
+      "benefit": "En revue de portefeuille : confronter les dossiers groupe déclarés au récapitulatif du site.",
+      "title": "Groupes : dossiers ouverts contre récapitulatif"
+    },
+    {
+      "benefit": "En revue de programme : relever les séances ouvertes sans référence de fiche éditoriale.",
+      "title": "Séance programmée sans référence éditoriale"
+    },
+    {
+      "benefit": "Au point des espaces : signaler les dossiers ouverts sans fiche de mise à disposition administrative, sans statuer sur l’aptitude des locaux.",
+      "title": "Mise à disposition sans trace administrative"
+    },
+    {
+      "benefit": "Avant remise interne : comparer deux références de version sans publier ni remplacer le programme.",
+      "title": "Version de programme divergente"
+    },
+    {
+      "benefit": "Après point d’avancement : lister les dossiers de groupe non classés dont l’échéance interne est passée.",
+      "title": "Échéance de dossier groupe dépassée"
+    },
+    {
+      "benefit": "À la clôture documentaire : repérer les dossiers ouverts dont le bordereau de remise manque.",
+      "title": "Dossier de prestation sans bordereau"
+    },
+    {
+      "benefit": "En rapprochement fictif : comparer les centimes d’avoirs sur une seule devise et un même périmètre.",
+      "title": "Avoirs simulés : écart entre journal et synthèse"
+    },
+    {
+      "benefit": "En fin de période : comparer le nombre de clôtures attendues au nombre de traces reçues.",
+      "title": "Clôtures billetterie manquantes"
+    },
+    {
+      "benefit": "Au bilan mensuel : remonter les archives encore ouvertes après la date de remise interne.",
+      "title": "Archive de séance en retard"
+    },
+    {
+      "benefit": "À la relève : identifier les dossiers actifs sans fiche de synthèse, sans affecter de personne.",
+      "title": "Passation sans fiche de relève"
+    },
+    {
+      "benefit": "À la réconciliation : comparer le manifeste d’archives aux versions documentaires effectivement déclarées.",
+      "title": "Archives : nombre de versions contradictoire"
+    },
+    {
+      "benefit": "À la revue éditoriale : signaler une fiche d’information ouverte sans référence documentaire, sans certifier l’accessibilité.",
+      "title": "Fiche descriptive sans source déclarée"
+    },
+    {
+      "benefit": "En revue agrégée : signaler les dossiers administratifs sans classement dont la date de revue interne est passée.",
+      "title": "Dossier retour public à classer"
+    },
+    {
+      "benefit": "En consolidation : contrôler que le nombre de séances couvertes correspond au périmètre déclaré.",
+      "title": "Bilans d’événement : périmètre du reporting"
+    },
+    {
+      "benefit": "En revue de changements : repérer un changement non clôturé sans trace de la version révisée.",
+      "title": "Modification de programme sans trace de révision"
+    },
+    {
+      "benefit": "En revue de prévision : mesurer le dépassement sur une enveloppe fictive homogène exprimée en centimes.",
+      "title": "Écart de budget fictif sur les productions"
+    }
+  ],
   "G1415": [
     {
       "title": "Chevauchement déclaré de deux séjours",
@@ -5247,6 +5329,88 @@
       "title": "Transfert agence non réceptionné"
     }
   ],
+  "N3201": [
+    {
+      "benefit": "Repérer les références déclaratives sans preuve de dépôt",
+      "title": "Dossiers de manifeste incomplets"
+    },
+    {
+      "benefit": "Comparer les plages déclarées du même dossier par terminal fictif",
+      "title": "Créneaux d’escale déclarés qui se chevauchent"
+    },
+    {
+      "benefit": "Comparer les totaux de deux exports de dossiers",
+      "title": "Quantités réservation et dossier divergentes"
+    },
+    {
+      "benefit": "Identifier les références répétées dans un registre de démonstration",
+      "title": "Références de connaissement dupliquées"
+    },
+    {
+      "benefit": "Comparer l’indice courant et celui archivé",
+      "title": "Révision documentaire non alignée"
+    },
+    {
+      "benefit": "Lister les dossiers dont le retour interne n’est pas enregistré",
+      "title": "Dossiers agence sans accusé"
+    },
+    {
+      "benefit": "Comparer date de réception et échéance de dépôt déclarée",
+      "title": "Demandes documentaires hors délai"
+    },
+    {
+      "benefit": "Repérer les références de preuve absentes du registre maître",
+      "title": "Preuves de remise orphelines"
+    },
+    {
+      "benefit": "Lister les clôtures administratives qui gardent des pièces ouvertes",
+      "title": "Dossiers clos avec pièces ouvertes"
+    },
+    {
+      "benefit": "Comparer totaux agrégés déclarés par terminal fictif",
+      "title": "Écarts de volumes administratifs"
+    },
+    {
+      "benefit": "Repérer les revues internes réalisées après leur échéance",
+      "title": "Exceptions non réexaminées"
+    },
+    {
+      "benefit": "Lister les transferts pour lesquels la référence d’accusé manque",
+      "title": "Transferts de dossiers sans accusé"
+    },
+    {
+      "benefit": "Repérer les doublons d’identifiants de preuve déclarés",
+      "title": "Empreintes de dépôt répétées"
+    },
+    {
+      "benefit": "Comparer totaux factures simulées et rapprochements internes sans paiement",
+      "title": "Écarts de pièces de facturation fictive"
+    },
+    {
+      "benefit": "Calculer le volume de dossiers fictifs par état déclaré",
+      "title": "Dossiers entrants par état"
+    },
+    {
+      "benefit": "Repérer les actions de relève sans preuve référencée",
+      "title": "Éléments de relève sans référence"
+    },
+    {
+      "benefit": "Identifier les références de dossier inconnues dans l’export d’audit",
+      "title": "Traces d’audit sans dossier maître"
+    },
+    {
+      "benefit": "Comparer date d’archivage déclarée et date cible administrative",
+      "title": "Délai de dépôt en archive"
+    },
+    {
+      "benefit": "Retourner les lignes explicitement signalées incomplètes",
+      "title": "Dossiers marqués incomplets"
+    },
+    {
+      "benefit": "Calculer le nombre et le taux en points de base des clôtures par catégorie",
+      "title": "Taux de clôture par catégorie"
+    }
+  ],
   "N4114": [
     {
       "benefit": "Référence, date et catégorie de document déclarées.",
@@ -5327,6 +5491,88 @@
     {
       "benefit": "Cas acceptés, refus et sorties d’export doivent être documentés.",
       "title": "Preuves de recette documentaire incomplètes"
+    }
+  ],
+  "N4123": [
+    {
+      "benefit": "Repérer les dossiers dont la référence d’ordre est absente.",
+      "title": "Ordre sans référence"
+    },
+    {
+      "benefit": "Comparer les indices de l’ordre et du dossier.",
+      "title": "Version de l’ordre incohérente"
+    },
+    {
+      "benefit": "Contrôler la présence de la preuve pour une remise déclarée.",
+      "title": "Preuve de remise absente"
+    },
+    {
+      "benefit": "Repérer une preuve comptée plusieurs fois dans le registre.",
+      "title": "Preuve référencée plusieurs fois"
+    },
+    {
+      "benefit": "Comparer le nombre de pièces reçues et attendues.",
+      "title": "Dossier de remise incomplet"
+    },
+    {
+      "benefit": "Rapprocher le nombre de colis remis du nombre déclaré.",
+      "title": "Quantités remises insuffisantes"
+    },
+    {
+      "benefit": "Identifier une quantité de colis supérieure à l’ordre.",
+      "title": "Excédent de colis référencés"
+    },
+    {
+      "benefit": "Comparer les jours de référence dans le journal.",
+      "title": "Date de preuve antérieure à l’ordre"
+    },
+    {
+      "benefit": "Repérer une preuve reçue après son échéance administrative.",
+      "title": "Délai de transmission dépassé"
+    },
+    {
+      "benefit": "Contrôler la pièce attachée à une facture simulée.",
+      "title": "Facture fictive sans preuve"
+    },
+    {
+      "benefit": "Vérifier la trace du retour de dossier.",
+      "title": "Retour déclaré sans justificatif"
+    },
+    {
+      "benefit": "Repérer les écarts déjà ouverts sans identifiant de suivi.",
+      "title": "Écart sans référence de suivi"
+    },
+    {
+      "benefit": "Signaler la clôture dépourvue de code de motif.",
+      "title": "Clôture sans motif déclaré"
+    },
+    {
+      "benefit": "Vérifier qu’une reprise cite un indice plus récent.",
+      "title": "Reprise sur dossier inchangé"
+    },
+    {
+      "benefit": "Rapprocher deux indicateurs déclarés pour revue.",
+      "title": "Remise associée à un ordre annulé"
+    },
+    {
+      "benefit": "Vérifier le justificatif du relais de dossier.",
+      "title": "Dossier repris sans trace de passation"
+    },
+    {
+      "benefit": "Signaler des éléments administratifs restant ouverts après clôture.",
+      "title": "Clôture avec éléments ouverts"
+    },
+    {
+      "benefit": "Comparer l’indice archivé et le dernier indice validé localement.",
+      "title": "Indice d’archive divergent"
+    },
+    {
+      "benefit": "Réconcilier deux totaux de colis sur un même lot.",
+      "title": "Total de remise et rapport divergents"
+    },
+    {
+      "benefit": "Comparer dossiers pointés et dossiers déclarés pour préparer une revue.",
+      "title": "Couverture du lot incomplète"
     }
   ],
   "N4201": [

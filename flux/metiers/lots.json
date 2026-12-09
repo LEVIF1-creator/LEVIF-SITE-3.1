@@ -372,5 +372,22 @@
       "Pilotage de groupe affrètement",
       "Revue de demandes, enveloppes et preuves fictives, sans engagement ni action de transport."
     ]
+  ],
+  [
+    [
+      "N3201",
+      "Exploitation maritime administrative",
+      "Vérification de dossiers déclaratifs, d’échéances et de preuves fictives, sans opération maritime."
+    ],
+    [
+      "N4123",
+      "Dossiers de livraison et d’installation",
+      "Rapprochement d’ordres, de versions et de preuves fictives, sans livraison ni installation."
+    ],
+    [
+      "G1414",
+      "Direction administrative de site de divertissement",
+      "Revue de fréquentation et d’activité déclarées, sans décision de sécurité ni action sur le public."
+    ]
   ]
 ]
