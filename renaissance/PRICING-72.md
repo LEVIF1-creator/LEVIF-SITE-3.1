@@ -1,0 +1,3 @@
+# Grille commerciale proposée
+
+Les montants du JSON sont des hypothèses internes en euros, non publiées dans le catalogue. Trois niveaux de livrables autonomes, sans intervention humaine incluse. Chaque différence de niveau doit correspondre à un fichier ou une fonctionnalité réellement livré et testé. Ne pas créer de prix Stripe avant validation des livrables, licence, TVA, affichage du prix final et conditions de vente. Les neuf outils existants représentent 27 variantes proposées, non 27 produits finis. Les modèles de sites ont une grille indicative distincte. Aucun abonnement ni renouvellement automatique présumé.
