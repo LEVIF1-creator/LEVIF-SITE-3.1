@@ -763,5 +763,22 @@
       "Bureau d’assurance",
       "Contrôles administratifs de dossiers et registres fictifs, sans assurance, souscription ni conseil."
     ]
+  ],
+  [
+    [
+      "E1110",
+      "Direction de la rédaction",
+      "Revue de dossiers, versions et calendriers fictifs, sans publication."
+    ],
+    [
+      "E1314",
+      "Suivi administratif de pelliculage",
+      "Contrôles de lots et bordereaux fictifs, sans réglage ni conduite de machine."
+    ],
+    [
+      "E1409",
+      "Administration d’achat média",
+      "Simulation administrative de dossiers, offres et budgets, sans réservation ni dépense."
+    ]
   ]
 ]

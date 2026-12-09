@@ -3197,6 +3197,88 @@
       "title": "Lot de communication : livrables non rapprochés"
     }
   ],
+  "E1110": [
+    {
+      "title": "Éditions sans référence de brief",
+      "benefit": "Repérer les dossiers d’édition fictifs dont la pièce de cadrage manque"
+    },
+    {
+      "title": "Revues de rédaction superposées",
+      "benefit": "Comparer les plages de revue déclarées sur un même groupe éditorial"
+    },
+    {
+      "title": "Révisions de dossier éditorial non alignées",
+      "benefit": "Comparer l’indice courant à celui du registre de révision interne"
+    },
+    {
+      "title": "Codes de sujets répétés",
+      "benefit": "Repérer les identifiants fictifs dupliqués dans le tableau de suivi éditorial"
+    },
+    {
+      "title": "Comptes rendus d’édition déposés en retard",
+      "benefit": "Comparer le dépôt déclaré au jalon de revue de l’édition"
+    },
+    {
+      "title": "Traces de vérification de sources sans sujet maître",
+      "benefit": "Repérer les références de vérification déjà déclarées sans rattachement documentaire"
+    },
+    {
+      "title": "Corrections éditoriales signalées pour coordination",
+      "benefit": "Restituer les entrées signalées par l’équipe sans modifier leur contenu"
+    },
+    {
+      "title": "Sujets par état administratif déclaré",
+      "benefit": "Compter les dossiers selon leur étape de rédaction déclarée"
+    },
+    {
+      "title": "Taux de revues de sujets closes par édition",
+      "benefit": "Mesurer les statuts clos exclusivement selon les déclarations existantes"
+    },
+    {
+      "title": "Charge de mise en cohérence supérieure à sa capacité",
+      "benefit": "Comparer le nombre de dossiers à la capacité de mise à jour fictive de l’équipe"
+    },
+    {
+      "title": "Périmètres suivis sous le nombre cible",
+      "benefit": "Comparer le décompte de périmètres déclarés couverts à la cible de l’édition"
+    },
+    {
+      "title": "Taux de reprises éditoriales au-dessus du seuil",
+      "benefit": "Comparer le ratio déclaré de corrections d’édition au seuil interne"
+    },
+    {
+      "title": "Taux de dossiers avec preuve de revue sous la cible",
+      "benefit": "Comparer la proportion documentée à la cible administrative"
+    },
+    {
+      "title": "Relèves de rédaction non documentées",
+      "benefit": "Repérer les passations sans référence d’accusé interne"
+    },
+    {
+      "title": "Annexes de synthèse éditoriale non rattachées",
+      "benefit": "Repérer les pièces administratives qui n’ont pas de dossier reconnu"
+    },
+    {
+      "title": "Décomptes de sujets entre rapports divergents",
+      "benefit": "Comparer le nombre annoncé de sujets au registre d’édition"
+    },
+    {
+      "title": "Remises en archive hors délai",
+      "benefit": "Repérer les remises d’archives postérieures à leur échéance interne"
+    },
+    {
+      "title": "Dossiers par rubrique déclarée",
+      "benefit": "Compter les dossiers par rubrique déjà renseignée"
+    },
+    {
+      "title": "Taux de bilans éditoriaux consignés par groupe",
+      "benefit": "Mesurer la part des statuts de bilan consignés par lot fictif"
+    },
+    {
+      "title": "Références de jalon répétées dans une édition",
+      "benefit": "Repérer les références fictives de jalon dupliquées"
+    }
+  ],
   "E1113": [
     {
       "benefit": "Signaler les semaines où les dossiers prévus dépassent la capacité déclarée",
@@ -3853,6 +3935,88 @@
       "title": "Pack d’archives incomplet"
     }
   ],
+  "E1314": [
+    {
+      "title": "Bons de lots ouverts non rapprochés",
+      "benefit": "Au point de bureau : comparer les dossiers ouverts et la synthèse, d’après deux exports fictifs."
+    },
+    {
+      "title": "Bon de lot reçu sans référence de bordereau",
+      "benefit": "À l’ouverture : relever les dossiers actifs sans référence documentaire."
+    },
+    {
+      "title": "Pièce de lot : révision divergente",
+      "benefit": "En revue de version : comparer les identifiants de révision déclarés, sans interpréter les pièces."
+    },
+    {
+      "title": "Dossier de lot : annexes administratives manquantes",
+      "benefit": "En revue documentaire : compter les annexes manquantes d’après la liste de bureau déclarée."
+    },
+    {
+      "title": "Demande de précision clôturée sans compte rendu",
+      "benefit": "Après réunion fictive : repérer les dossiers clos sans référence au compte rendu."
+    },
+    {
+      "title": "Jalons administratifs du lot non rapprochés",
+      "benefit": "En consolidation : comparer les totaux de deux calendriers administratifs fictifs de même périmètre."
+    },
+    {
+      "title": "Bordereau historique : fiches déclarées non référencées",
+      "benefit": "En rapprochement : calculer le nombre de fiches manquantes par rapport au repère fictif."
+    },
+    {
+      "title": "Brouillon de remontée sans note de périmètre",
+      "benefit": "Avant relecture interne : relever les brouillons sans note de périmètre, sans transmettre de dossier."
+    },
+    {
+      "title": "Échéance interne de coordination documentaire dépassée",
+      "benefit": "Après point d’avancement : lister les revues non classées dont l’échéance interne est passée, sans envoyer de relance."
+    },
+    {
+      "title": "Bordereau de remise fictif : indice documentaire divergent",
+      "benefit": "Lors de la revue de remise : signaler les références dont l’indice diffère du bordereau déclaré."
+    },
+    {
+      "title": "Remise de dossier lot : pièces non rapprochées",
+      "benefit": "Au suivi du dossier : rapprocher nombre de preuves attendues et traces déclarées reçues."
+    },
+    {
+      "title": "Demande interservices sans trace de transmission",
+      "benefit": "En revue interne : relever une demande ouverte sans trace documentaire, sans envoi."
+    },
+    {
+      "title": "Archive de lot en retard",
+      "benefit": "Au bilan mensuel : remonter les archives encore ouvertes après la date de remise interne."
+    },
+    {
+      "title": "Passation documentaire sans fiche de synthèse",
+      "benefit": "À la relève : identifier les dossiers actifs sans fiche de synthèse, sans affecter de personne."
+    },
+    {
+      "title": "Corrections documentaires déclarées : divergence entre deux historiques",
+      "benefit": "En fermeture de dossier : rapprocher les nombres de lignes consignées dans deux versions, sans modifier les dossiers."
+    },
+    {
+      "title": "Écart documentaire de lot sans trace de relecture",
+      "benefit": "En revue de dossier : signaler un écart ouvert sans trace de revue humaine, sans qualifier sa portée."
+    },
+    {
+      "title": "Retour de dossier administratif en attente de relecture",
+      "benefit": "En revue des exceptions : relever les retours non classés dont la date de revue interne est passée."
+    },
+    {
+      "title": "Suivi mensuel : lots recensés non rapprochés",
+      "benefit": "En consolidation : rapprocher le nombre de dossiers couverts du périmètre documentaire déclaré."
+    },
+    {
+      "title": "Modification de registre des lots sans trace de révision",
+      "benefit": "En revue des changements : repérer un changement documentaire non clôturé sans trace de version révisée."
+    },
+    {
+      "title": "Registre actif après retraits administratifs",
+      "benefit": "En rapprochement : comparer les fiches nettes après retraits au total déclaré, sans modifier le registre."
+    }
+  ],
   "E1402": [
     {
       "benefit": "Objectif, métrique de réussite et fenêtre d’observation déclarés.",
@@ -3933,6 +4097,88 @@
     {
       "benefit": "Brief, données agrégées de simulation et limites du rapport référencés.",
       "title": "Archive de bilan de campagne fictive incomplète"
+    }
+  ],
+  "E1409": [
+    {
+      "title": "Pièces administratives non référencées au dossier média",
+      "benefit": "Comparer la part déclarée de pièces référencées à la cible administrative"
+    },
+    {
+      "title": "Retours documentaires non consolidés",
+      "benefit": "Comparer les retours administratifs consignés à ceux attendus"
+    },
+    {
+      "title": "Codes de lignes média déclarés en double",
+      "benefit": "Comparer les collisions déclarées au seuil d’exercice"
+    },
+    {
+      "title": "Tarif fictif sans référence de provenance",
+      "benefit": "Repérer une ligne déjà déclarée mais sans référence de source"
+    },
+    {
+      "title": "Révision d’index différente de la grille fictive",
+      "benefit": "Comparer révision de la grille et révision référencée dans l’index"
+    },
+    {
+      "title": "Annexe tarifaire liée à une autre version du dossier",
+      "benefit": "Comparer version du dossier et version référencée dans l’annexe tarifaire"
+    },
+    {
+      "title": "Grilles tarifaires de référence concurrentes",
+      "benefit": "Comparer le nombre d’indices courants déclarés et le plafond interne"
+    },
+    {
+      "title": "Révision tarifaire sans indice antérieur",
+      "benefit": "Contrôler la référence de la version précédente si une correction est déclarée"
+    },
+    {
+      "title": "Grille déclarée hors de la période du dossier simulé",
+      "benefit": "Comparer la date du lot à la date de fin de validité déclarée"
+    },
+    {
+      "title": "Export de dossier et bordereau non alignés",
+      "benefit": "Comparer le nombre de lignes déclarées à périmètre commun"
+    },
+    {
+      "title": "Comparaison de synthèses sans périmètre commun",
+      "benefit": "Vérifier période et familles documentaires déclarées comparables"
+    },
+    {
+      "title": "Somme déclarée différente du total d’exercice",
+      "benefit": "Comparer deux sous-totaux inventés au total agrégé déjà déclaré"
+    },
+    {
+      "title": "Écart entre deux relevés fictifs de montants agrégés",
+      "benefit": "Comparer les montants agrégés sur périmètre identique et tolérance déclarée"
+    },
+    {
+      "title": "Revue documentaire déclarée sans référence",
+      "benefit": "Vérifier la référence de trace lorsque la revue est déjà marquée terminée"
+    },
+    {
+      "title": "Jalon interne de relecture dépassé",
+      "benefit": "Vérifier si la date déclarée est passée sans trace de relecture"
+    },
+    {
+      "title": "Synthèse agrégée sans origine administrative tracée",
+      "benefit": "Vérifier la référence documentaire du relevé quand une synthèse est présente"
+    },
+    {
+      "title": "Transmission déjà déclarée sans identifiant de trace",
+      "benefit": "Vérifier la référence de transmission si elle est déjà inscrite"
+    },
+    {
+      "title": "Archive fictive sans références de trace",
+      "benefit": "Contrôler présence déclarée du manifeste, de la référence et du journal"
+    },
+    {
+      "title": "Index d’archive rattaché à une autre révision",
+      "benefit": "Comparer les versions déclarées du paquet et de son index"
+    },
+    {
+      "title": "Passation sans relevé de dossiers ouverts",
+      "benefit": "Si des dossiers restent ouverts, contrôler la présence du relevé et le prochain jalon"
     }
   ],
   "E1410": [
