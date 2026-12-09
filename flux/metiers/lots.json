@@ -916,5 +916,22 @@
       "Dossiers de convoyage",
       "Suivi de pièces et preuves fictives, sans déplacement de véhicule ou de matériel."
     ]
+  ],
+  [
+    [
+      "C1201",
+      "Bureau d’accueil bancaire",
+      "Contrôles administratifs de dossiers fictifs, sans accès bancaire, transaction ni conseil financier."
+    ],
+    [
+      "H1208",
+      "Documentation de bureau d’études",
+      "Revue de pièces et versions fictives, sans conception, programmation ni intervention."
+    ],
+    [
+      "H1241",
+      "Passation documentaire civile",
+      "Suivi de dossiers et registres fictifs, sans conception, système technique ni opération."
+    ]
   ]
 ]
