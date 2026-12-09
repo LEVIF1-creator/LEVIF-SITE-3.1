@@ -780,5 +780,22 @@
       "Administration d’achat média",
       "Simulation administrative de dossiers, offres et budgets, sans réservation ni dépense."
     ]
+  ],
+  [
+    [
+      "F1112",
+      "Documentation d’études de structure",
+      "Contrôles administratifs de dossiers fictifs, sans calcul, dimensionnement ni validation technique."
+    ],
+    [
+      "F1127",
+      "Dossiers d’urbanisme",
+      "Rapprochement de pièces et versions fictives, sans décision ni conseil réglementaire ou technique."
+    ],
+    [
+      "F1129",
+      "Suivi administratif de dossiers d’étude",
+      "Vérification de jalons et registres fictifs, sans opération, calcul ni intervention réservoir."
+    ]
   ]
 ]
