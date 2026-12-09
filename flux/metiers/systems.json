@@ -4263,6 +4263,88 @@
       "title": "Basculer d’une version à l’autre dans un historique fictif"
     }
   ],
+  "M1302": [
+    {
+      "benefit": "Additionner charges, projets et provision de simulation puis comparer au plafond déclaré.",
+      "title": "Budget fictif hors enveloppe déclarée"
+    },
+    {
+      "benefit": "Comparer totaux récurrents sur la même période et base déclarées.",
+      "title": "Dépenses simulées récurrentes en hausse"
+    },
+    {
+      "benefit": "Comparer prévision et valeur simulée sur base identique, tolérance déclarée.",
+      "title": "Écart entre prévision et exercice de suivi"
+    },
+    {
+      "benefit": "Comparer lignes du registre et traces de rapprochement déclarées.",
+      "title": "Factures du registre fictif non rapprochées"
+    },
+    {
+      "benefit": "Dossier encore ouvert et jalon fictif passé, sans revue tracée.",
+      "title": "Dossier fictif dépassant sa date de revue"
+    },
+    {
+      "benefit": "Comparer base plus frais déclarés moins avoir simulé au montant global du brouillon.",
+      "title": "Total des rubriques simulées divergent"
+    },
+    {
+      "benefit": "Compter pièces attendues et références documentaires présentes.",
+      "title": "Justificatifs d’exercice incomplets"
+    },
+    {
+      "benefit": "Comparer total simulé et répartition de montants par étape.",
+      "title": "Échéancier d’exercice non concilié"
+    },
+    {
+      "benefit": "Additionner nouveaux dossiers, dossiers en étude et dossiers clos déclarés disjoints.",
+      "title": "Statuts d’un carnet fictif non conciliés"
+    },
+    {
+      "benefit": "Comparer part des dossiers déclarés transformés au seuil choisi pour le même périmètre.",
+      "title": "Conversion de dossiers sous la cible de simulation"
+    },
+    {
+      "benefit": "Dossier encore ouvert, échéance interne atteinte et prochaine revue absente.",
+      "title": "Dossiers commerciaux sans prochaine revue"
+    },
+    {
+      "benefit": "Additionner les minutes estimées pour dossiers, projets et revue de pièces.",
+      "title": "Charge de suivi administratif supérieure au plan"
+    },
+    {
+      "benefit": "Vérifier déclaration de périmètre, rôle destinataire et date de revue.",
+      "title": "Trace de délégation interne manquante"
+    },
+    {
+      "benefit": "Question ouverte sans rôle de décision déclaré ou revue planifiée.",
+      "title": "Décision interne sans responsable ou échéance"
+    },
+    {
+      "benefit": "Date proche ou dépassée et pas de trace de revue de fiche.",
+      "title": "Fiche de prestataire fictif non revue"
+    },
+    {
+      "benefit": "Comparer version attendue et indexée pour la même famille de documents.",
+      "title": "Version de document de référence divergente"
+    },
+    {
+      "benefit": "Comparer quantités agrégées déclarées de présences et traces documentaires.",
+      "title": "Dossier de formation de groupe incomplet"
+    },
+    {
+      "benefit": "Comparer la proportion de KPI documentés au seuil de complétude déclaré.",
+      "title": "Tableau de bord sous couverture de documentation"
+    },
+    {
+      "benefit": "Charge, période, devise et définition agrégée comparables déclarées.",
+      "title": "Périodes de bilan non comparables"
+    },
+    {
+      "benefit": "Synthèse, limites et révisions référencées dans l’index.",
+      "title": "Archive d’exercice non prête pour revue"
+    }
+  ],
   "M1616": [
     {
       "benefit": "Vérifie agence, date et traces de formule et demande.",
@@ -4343,6 +4425,88 @@
     {
       "benefit": "Apprend tri administratif planning/dossier/facturation depuis exemples étiquetés.",
       "title": "Tri tickets ml"
+    }
+  ],
+  "M1618": [
+    {
+      "title": "Écarts journal réception",
+      "benefit": "Liste les références présentes d'un seul côté d'un rapprochement."
+    },
+    {
+      "title": "Dernière trace colis",
+      "benefit": "Trouve dernière étape déclarée par jour et séquence, et absences notables."
+    },
+    {
+      "title": "Preuve remise interne",
+      "benefit": "Vérifie que le lot est rattaché au bon poste et porte une trace archivée."
+    },
+    {
+      "title": "File retours internes",
+      "benefit": "Classe une cause déclarée et signale sa revue échue."
+    },
+    {
+      "title": "Charge par poste",
+      "benefit": "Somme les unités ouvertes par poste, compare à un seuil."
+    },
+    {
+      "title": "Reprise après interruption",
+      "benefit": "Compare les identifiants de réception et ceux de reprise, sans réacheminer."
+    },
+    {
+      "title": "Doublons par lot",
+      "benefit": "Regroupe les lignes dont lot et empreinte saisie concordent."
+    },
+    {
+      "title": "Échéances bannette",
+      "benefit": "Indique délai restant jusqu’à la date de revue."
+    },
+    {
+      "title": "Temps réception saisie",
+      "benefit": "Mesure le délai de transcription d'une pièce reçue."
+    },
+    {
+      "title": "Poste code inconnu",
+      "benefit": "Indique un poste absent du référentiel."
+    },
+    {
+      "title": "Parité états déclarés",
+      "benefit": "Montre les situations divergentes entre exports."
+    },
+    {
+      "title": "Dossiers sans trace récente",
+      "benefit": "Repère le seuil d’ancienneté atteint."
+    },
+    {
+      "title": "Pièces jointes manquantes",
+      "benefit": "Retrouve les témoins documentaires non archivés."
+    },
+    {
+      "title": "Écart comptage lot",
+      "benefit": "Calcule la différence entre unités constatées et annoncées."
+    },
+    {
+      "title": "Clôtures incomplètes",
+      "benefit": "Relève la preuve d'archive non retrouvée."
+    },
+    {
+      "title": "Conflits route déclarée",
+      "benefit": "Vérifie l'alignement d’identifiants de zone, sans recalculer la route."
+    },
+    {
+      "title": "Échéances archives",
+      "benefit": "Signale les dossiers à revoir selon leurs dates internes."
+    },
+    {
+      "title": "Références étiquettes fictives",
+      "benefit": "Alerte sur un code qui ne correspond pas au registre."
+    },
+    {
+      "title": "Contre-vérification à reprendre",
+      "benefit": "Retrouve les écarts déclarés sans trace de seconde revue."
+    },
+    {
+      "title": "Pièces passation manquantes",
+      "benefit": "Signale les documents manquants de la passation de poste."
     }
   ],
   "M1621": [
@@ -4671,6 +4835,88 @@
     {
       "benefit": "Comparer agrégats en centimes sur la même base et période.",
       "title": "Écart budgétaire de période à revoir"
+    }
+  ],
+  "N1207": [
+    {
+      "title": "Demande d’affrètement sans référence interne",
+      "benefit": "Identifier une demande déclarée prête sans référence de suivi."
+    },
+    {
+      "title": "Mauvaise version de demande présentée au groupe",
+      "benefit": "Comparer les indices déclarés du registre de référence et de la copie administrative."
+    },
+    {
+      "title": "Demandes en file discordantes entre deux exports",
+      "benefit": "Comparer deux nombres de dossiers fictifs de même période et périmètre."
+    },
+    {
+      "title": "Dossier de consultation sans tableau comparatif",
+      "benefit": "Identifier une revue annoncée sans tableau comparatif référencé."
+    },
+    {
+      "title": "Date de revue d’un dossier dépassée",
+      "benefit": "Signaler les demandes non revues dont le délai fictif est dépassé."
+    },
+    {
+      "title": "Reste d’enveloppe fictive inférieur à la demande saisie",
+      "benefit": "Comparer montant de la demande et reste d’enveloppe déjà déclarés en centimes et même devise."
+    },
+    {
+      "title": "Écart entre synthèse d’un groupe et bordereau",
+      "benefit": "Comparer les lignes du bordereau et celles de l’export administratif."
+    },
+    {
+      "title": "Versions de dossier contractuel fictif discordantes",
+      "benefit": "Comparer le numéro écrit sur le dossier fictif et sur la version archivée."
+    },
+    {
+      "title": "Proposition fictive en attente de relecture",
+      "benefit": "Repérer les propositions simulées préparées sans relecture documentée."
+    },
+    {
+      "title": "Synthèse des enveloppes divergente",
+      "benefit": "Comparer montants simulés de même devise, en centimes, entre deux rapports."
+    },
+    {
+      "title": "Preuve documentaire absente du dossier déclaré complet",
+      "benefit": "Repérer les dossiers marqués complets sans preuve référencée."
+    },
+    {
+      "title": "Relecture de justificatif non clôturée à temps",
+      "benefit": "Lister les revues ouvertes pour des demandes fictives au-delà de leur date interne."
+    },
+    {
+      "title": "Dossier arbitrage sans transmission à la revue",
+      "benefit": "Identifier les dossiers déclarés ouverts sans trace de passation administrative."
+    },
+    {
+      "title": "Justificatifs d’écart présents en nombre insuffisant",
+      "benefit": "Comparer le nombre de pièces reçues avec le seuil saisi pour un dossier fictif."
+    },
+    {
+      "title": "Charge hebdomadaire du groupe au-dessus du seuil déclaré",
+      "benefit": "Comparer les dossiers de bureau étudiés au plafond administratif déjà configuré."
+    },
+    {
+      "title": "Clôture administrative d’une demande non documentée",
+      "benefit": "Repérer les demandes clôturées sans preuve de clôture référencée."
+    },
+    {
+      "title": "Écart entre deux agrégats d’engagements fictifs",
+      "benefit": "Rapprocher sans modifier deux totaux de même période et devise fictifs en centimes."
+    },
+    {
+      "title": "Part des dossiers clos à temps sous l’objectif",
+      "benefit": "Comparer les dossiers déclarés clos à temps à l’objectif local fictif, en points de base."
+    },
+    {
+      "title": "Passation de dossier entre équipes sans trace",
+      "benefit": "Repérer les passations marquées terminées sans référence administrative."
+    },
+    {
+      "title": "Index d’archive différent de l’index de clôture",
+      "benefit": "Repérer un écart entre les deux index déjà déclarés pour une même période."
     }
   ],
   "N1209": [

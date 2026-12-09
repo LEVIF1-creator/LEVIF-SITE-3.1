@@ -355,5 +355,22 @@
       "Gestion administrative de collecte de déchets",
       "Revue de plannings déclarés, bordereaux et volumes agrégés fictifs, sans opération de collecte."
     ]
+  ],
+  [
+    [
+      "M1302",
+      "Pilotage de PME",
+      "Revue de budget, dossiers et délégations sur données fictives."
+    ],
+    [
+      "M1618",
+      "Service courrier et liaison interne",
+      "Rapprochement de journaux et preuves administratives fictifs, sans réacheminement."
+    ],
+    [
+      "N1207",
+      "Pilotage de groupe affrètement",
+      "Revue de demandes, enveloppes et preuves fictives, sans engagement ni action de transport."
+    ]
   ]
 ]
