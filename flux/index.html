@@ -160,7 +160,7 @@ const PRODUCTS = [{"id":"ping","nom":"Ping","categorie":"Essentiels FLUX","emoji
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-$("#backlink").href = SITE_HOME;
+
 const FLUX_CAT = "Tout FLUX";
 const CATS = [FLUX_CAT,"Essentiels FLUX","Créateurs et médias","TPE et entreprises","Autodidactes et équipes"];
 const STATES = [["tous","Tout"],["disponible","Disponibles"],["bientot","À venir"]];
