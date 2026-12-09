@@ -16,13 +16,13 @@ function render(lots){
    return '<li data-rome="'+esc(row[0])+'"><span class="rome">'+esc(row[0])+'</span><h4>'+esc(row[1])+'</h4><p>'+esc(row[2])+'</p><p class="lot-status">20 systèmes · Python et Make</p></li>';
   }).join("\n");
   return '<details class="lot"'+(i===newestIndex?" open":"")+'><summary>Lot '+(i+1)+(i===newestIndex?' · Dernier ajout':'')+' <span>'+rows.length+' métiers</span></summary><ul>'+html+'</ul></details>';
- }).reverse().join("\n");
+ }).reverse();
  if(all.size>500)throw Error("Capacité du registre dépassée");
  const n=new Intl.NumberFormat("fr-FR");
  return START+'\n<section class="milestone lots-progress" aria-labelledby="lots-flux" data-metiers="'+all.size+'" data-systemes="'+all.size*20+'" data-variantes="'+all.size*40+'">\n<p class="eyebrow">Catalogue métier · Suivi des lots</p><h2 id="lots-flux">Les systèmes en développement</h2>\n'
  +'<p>Chaque métier a 20 systèmes adaptés à ses tâches. Chaque système a deux versions de recette : Python et Make.</p>\n<dl class="lots-totaux"><div><dt>Métiers couverts</dt><dd>'+n.format(all.size)+'</dd></div><div><dt>Systèmes distincts</dt><dd>'+n.format(all.size*20)+'</dd></div><div><dt>Versions de recette</dt><dd>'+n.format(all.size*40)+'</dd></div></dl>\n'
- +'<p class="muted"><strong>État :</strong> les règles Python et les scripts préparés pour Make ont été testés localement sur données fictives. Les scénarios Make restent à monter ou importer puis valider sur la plateforme. Les packs ne sont pas proposés au téléchargement ni à l’achat ici.</p>\n'
- +blocks+'\n</section>\n'+END;
+ +blocks[0]+'\n<p class="muted"><strong>État :</strong> les règles Python et les scripts préparés pour Make ont été testés localement sur données fictives. Les scénarios Make restent à monter ou importer puis valider sur la plateforme. Les packs ne sont pas proposés au téléchargement ni à l’achat ici.</p>\n'
+ +blocks.slice(1).join('\n')+'\n</section>\n'+END;
 }
 function patch(page,lots){
  const start=page.indexOf(START),end=page.indexOf(END);
