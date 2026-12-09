@@ -12135,6 +12135,88 @@
       "benefit": "Si des anomalies sont ouvertes, vérifier la présence de leur synthèse et du prochain jalon"
     }
   ],
+  "K1606": [
+    {
+      "title": "Dossiers de collections sans notice référencée",
+      "benefit": "Repérer les dossiers anonymes sans référence de notice administrative"
+    },
+    {
+      "title": "Revues de métadonnées superposées",
+      "benefit": "Comparer les plages de revue fictives d’un même bureau"
+    },
+    {
+      "title": "Révisions des notices administratives divergentes",
+      "benefit": "Comparer les indices déclarés du catalogue fictif et de l’archive, sans lire les notices"
+    },
+    {
+      "title": "Codes de notice répétés",
+      "benefit": "Repérer les identifiants fictifs dupliqués dans le tableau de suivi"
+    },
+    {
+      "title": "Bilans d’inventaire documentaire en retard",
+      "benefit": "Comparer le dépôt déclaré au jalon de revue administrative"
+    },
+    {
+      "title": "Preuves de remise sans dossier référencé",
+      "benefit": "Repérer les références anonymes de remise sans rattachement documentaire"
+    },
+    {
+      "title": "Corrections de registre signalées pour revue",
+      "benefit": "Lister les entrées signalées sans créer de tâche ni modifier leur état"
+    },
+    {
+      "title": "Notices par état administratif déclaré",
+      "benefit": "Compter les notices selon l’état bureautique déjà déclaré"
+    },
+    {
+      "title": "Taux de passations consignées par registre",
+      "benefit": "Mesurer les statuts de relève documentée par groupe fictif"
+    },
+    {
+      "title": "Charge de classement au-dessus de la capacité déclarée",
+      "benefit": "Comparer le volume documentaire à la capacité de classement déclarée"
+    },
+    {
+      "title": "Lots de documents au-dessus de leur capacité d’archivage",
+      "benefit": "Comparer la taille déclarée des lots au volume de rangement documentaire"
+    },
+    {
+      "title": "Lots de notices documentées sous l’objectif",
+      "benefit": "Comparer le décompte de références documentées à la cible administrative"
+    },
+    {
+      "title": "Taux de reprises de notices au-dessus du seuil",
+      "benefit": "Comparer le ratio déclaré de corrections de notices au seuil interne"
+    },
+    {
+      "title": "Taux de dossiers classés sous la cible",
+      "benefit": "Comparer la proportion de dossiers de bureau classés à la cible administrative"
+    },
+    {
+      "title": "Relèves de dossiers sans accusé interne",
+      "benefit": "Repérer les relèves fictives sans preuve de remise déclarée"
+    },
+    {
+      "title": "Annexes de compte rendu non rattachées",
+      "benefit": "Repérer les pièces administratives qui n’ont pas de dossier reconnu"
+    },
+    {
+      "title": "Décomptes de références de notice divergents",
+      "benefit": "Comparer le nombre annoncé de références au registre de remise"
+    },
+    {
+      "title": "Remises en archive hors délai",
+      "benefit": "Repérer les remises d’archives postérieures à leur échéance interne"
+    },
+    {
+      "title": "Dossiers par type de registre de métadonnées",
+      "benefit": "Compter les dossiers par catégorie bureautique déjà renseignée"
+    },
+    {
+      "title": "Taux de comptes rendus de revue consignés",
+      "benefit": "Mesurer la part des statuts de bilan consignés par groupe fictif"
+    }
+  ],
   "K1923": [
     {
       "title": "Complétude des fiches d’objets fictives",
@@ -12789,6 +12871,170 @@
     {
       "benefit": "Synthèse, limites et révisions référencées dans l’index.",
       "title": "Archive d’exercice non prête pour revue"
+    }
+  ],
+  "M1305": [
+    {
+      "title": "Dossier de projet associatif sans référence",
+      "benefit": "Signale pour revue administrative : dossier de projet associatif sans référence."
+    },
+    {
+      "title": "Note de projet déclarée sur un indice obsolète",
+      "benefit": "Signale pour revue administrative : note de projet déclarée sur un indice obsolète."
+    },
+    {
+      "title": "Annexe administrative de projet sans code",
+      "benefit": "Signale pour revue administrative : annexe administrative de projet sans code."
+    },
+    {
+      "title": "Salle administrative enregistrée plusieurs fois",
+      "benefit": "Signale pour revue administrative : salle administrative enregistrée plusieurs fois."
+    },
+    {
+      "title": "Dossiers de projets incomplets au bilan",
+      "benefit": "Signale pour revue administrative : dossiers de projets incomplets au bilan."
+    },
+    {
+      "title": "Périodes de synthèse du bureau différentes",
+      "benefit": "Signale pour revue administrative : périodes de synthèse du bureau différentes."
+    },
+    {
+      "title": "Revue du dossier après sa date cible interne",
+      "benefit": "Signale pour revue administrative : revue du dossier après sa date cible interne."
+    },
+    {
+      "title": "Arbitrage humain de gouvernance déclaré sans trace",
+      "benefit": "Signale pour revue administrative : arbitrage humain de gouvernance déclaré sans trace."
+    },
+    {
+      "title": "Comité de gouvernance déclaré sans compte rendu",
+      "benefit": "Signale pour revue administrative : comité de gouvernance déclaré sans compte rendu."
+    },
+    {
+      "title": "Totaux de fournitures de bureau déclarés divergents",
+      "benefit": "Signale pour revue administrative : totaux de fournitures de bureau déclarés divergents."
+    },
+    {
+      "title": "Écart d’index de projet classé sans motif",
+      "benefit": "Signale pour revue administrative : écart d’index de projet classé sans motif."
+    },
+    {
+      "title": "Passation d’un dossier de projet sans trace",
+      "benefit": "Signale pour revue administrative : passation d’un dossier de projet sans trace."
+    },
+    {
+      "title": "Compte rendu administratif déclaré transmis sans accusé",
+      "benefit": "Signale pour revue administrative : compte rendu administratif déclaré transmis sans accusé."
+    },
+    {
+      "title": "Dossier clos alors que des actions de bureau restent ouvertes",
+      "benefit": "Signale pour revue administrative : dossier clos alors que des actions de bureau restent ouvertes."
+    },
+    {
+      "title": "Index des pièces rectifié sans changement d’indice",
+      "benefit": "Signale pour revue administrative : index des pièces rectifié sans changement d’indice."
+    },
+    {
+      "title": "Point de calendrier déclaré confirmé sans référence de salle",
+      "benefit": "Signale pour revue administrative : point de calendrier déclaré confirmé sans référence de salle."
+    },
+    {
+      "title": "Bordereau administratif déclaré après échéance interne",
+      "benefit": "Signale pour revue administrative : bordereau administratif déclaré après échéance interne."
+    },
+    {
+      "title": "Archive de projet sans repère de rangement",
+      "benefit": "Signale pour revue administrative : archive de projet sans repère de rangement."
+    },
+    {
+      "title": "Comptes agrégés de créneaux de bureau divergents",
+      "benefit": "Signale pour revue administrative : comptes agrégés de créneaux de bureau divergents."
+    },
+    {
+      "title": "Indice du dossier archivé différent de l’indice retenu",
+      "benefit": "Signale pour revue administrative : indice du dossier archivé différent de l’indice retenu."
+    }
+  ],
+  "M1402": [
+    {
+      "title": "Portefeuille agrégé des dossiers de transformation non rapproché",
+      "benefit": "Comparer les dossiers de changement déclarés ouverts à la synthèse de la cartographie."
+    },
+    {
+      "title": "Dossier d’organisation sans référence de mandat",
+      "benefit": "Repérer les dossiers ouverts sans référence au mandat de revue déclaré."
+    },
+    {
+      "title": "Version de cartographie divergente",
+      "benefit": "Comparer les références de révision entre la cartographie déclarée et le registre."
+    },
+    {
+      "title": "Annexes de gouvernance manquantes",
+      "benefit": "Compter les annexes manquantes d’après le dossier documentaire déclaré."
+    },
+    {
+      "title": "Atelier de revue clos sans compte rendu",
+      "benefit": "Relever les dossiers sans référence interne au compte rendu de la revue."
+    },
+    {
+      "title": "Jalons administratifs non rapprochés entre processus",
+      "benefit": "Comparer les jalons consignés dans les exports agrégés de même périmètre, sans réattribuer de travail."
+    },
+    {
+      "title": "Dépendances déclarées sans fiche de référence",
+      "benefit": "Calculer le nombre de fiches manquantes par rapport au repère documentaire fictif."
+    },
+    {
+      "title": "Brouillon de cartographie sans périmètre déclaré",
+      "benefit": "Relever les brouillons sans note de périmètre, sans transmettre de dossier."
+    },
+    {
+      "title": "Revue des changements déjà déclarés en retard",
+      "benefit": "Lister les revues non classées dont l’échéance interne est passée."
+    },
+    {
+      "title": "Bordereau administratif des versions : indice divergent",
+      "benefit": "Comparer la référence du bordereau à celle consignée sur la fiche."
+    },
+    {
+      "title": "Preuves de remise de cartographie non rapprochées",
+      "benefit": "Comparer le nombre de pièces attendues et les remises consignées."
+    },
+    {
+      "title": "Relève de dossier de gouvernance sans référence de remise",
+      "benefit": "Relever les demandes ouvertes sans trace documentaire, sans décider pour une personne."
+    },
+    {
+      "title": "Archive de décision organisationnelle en retard",
+      "benefit": "Remonter les archives encore ouvertes dont la date de remise interne est dépassée."
+    },
+    {
+      "title": "Passation de revue interprocessus sans synthèse",
+      "benefit": "Repérer les dossiers actifs sans fiche de synthèse."
+    },
+    {
+      "title": "Bénéfices fictifs déclarés : totaux différents",
+      "benefit": "Comparer deux agrégats fictifs d’heures estimées sur un même périmètre, sans valider le gain."
+    },
+    {
+      "title": "Écart de processus sans référence de relecture",
+      "benefit": "Relever un écart déjà consigné sans trace de relecture humaine, sans qualifier sa portée."
+    },
+    {
+      "title": "Retour de dossier en attente de relecture documentaire",
+      "benefit": "Relever les dossiers retournés et non classés dont la date de revue interne est passée."
+    },
+    {
+      "title": "Compte rendu mensuel des dépendances incomplet",
+      "benefit": "Comparer le nombre de dossiers couverts au périmètre documentaire déclaré."
+    },
+    {
+      "title": "Modification du registre de gouvernance sans trace de révision",
+      "benefit": "Repérer un changement documentaire non clôturé sans trace de version révisée."
+    },
+    {
+      "title": "Cartographie après retraits administratifs : synthèse divergente",
+      "benefit": "Comparer les dossiers nets après retraits au total déclaré, sans modifier le registre."
     }
   ],
   "M1432": [

@@ -1035,5 +1035,22 @@
       "Accueil administratif de bureau",
       "Gabarits et planning fictifs, hors soins, ordonnance, produit et donnée personnelle."
     ]
+  ],
+  [
+    [
+      "K1606",
+      "Dossiers de conservation préventive",
+      "Revue de registres et pièces fictifs, sans intervention, analyse ni prescription."
+    ],
+    [
+      "M1305",
+      "Administration de fablab",
+      "Suivi fictif de dossiers, créneaux et passations, sans équipement ni fabrication."
+    ],
+    [
+      "M1402",
+      "Organisation administrative d’entreprise",
+      "Revue de procédures, dossiers et indicateurs fictifs, sans action externe."
+    ]
   ]
 ]
