@@ -338,5 +338,22 @@
       "Gestion d’atelier de tonnellerie",
       "Suivi administratif de commandes, délais et inventaire déclarés, sans procédé de fabrication."
     ]
+  ],
+  [
+    [
+      "I1116",
+      "Gestion d’exploitation de stationnement",
+      "Suivi de l’occupation historique agrégée, abonnements et dossiers fictifs."
+    ],
+    [
+      "I1633",
+      "Gestion administrative d’atelier nautique",
+      "Rapprochement de dossiers, inventaire déclaré et échéances, sans intervention technique."
+    ],
+    [
+      "K2302",
+      "Gestion administrative de collecte de déchets",
+      "Revue de plannings déclarés, bordereaux et volumes agrégés fictifs, sans opération de collecte."
+    ]
   ]
 ]
