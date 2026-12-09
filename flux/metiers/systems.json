@@ -3771,6 +3771,170 @@
       "benefit": "Compare deux codes d’empreinte déclarés, sans lire les fichiers."
     }
   ],
+  "G1102": [
+    {
+      "benefit": "Repérer les visuels fictifs sans référence de provenance déclarée",
+      "title": "Visuels sans preuve d’origine"
+    },
+    {
+      "benefit": "Repérer les justificatifs fictifs sans visuel dans le référentiel maître",
+      "title": "Autorisations déclarées sans visuel rattaché"
+    },
+    {
+      "benefit": "Comparer les plages déclarées pour un même espace de communication fictif",
+      "title": "Événements locaux aux créneaux superposés"
+    },
+    {
+      "benefit": "Comparer les révisions transmises et archivées",
+      "title": "Versions de brochures divergentes"
+    },
+    {
+      "benefit": "Comparer le jalon de remise et la date réellement déclarée",
+      "title": "Retard des remises de dossiers événementiels"
+    },
+    {
+      "benefit": "Repérer les fiches partenaires dont le relai interne n’est pas référencé",
+      "title": "Partenaires fictifs sans relai documenté"
+    },
+    {
+      "benefit": "Comparer le taux de couverture des entrées au seuil déclaré en points de base",
+      "title": "Couverture agrégée sous la cible"
+    },
+    {
+      "benefit": "Identifier les références répétées dans une liste d’événements",
+      "title": "Codes d’événements en doublon"
+    },
+    {
+      "benefit": "Comparer les montants simulés à l’enveloppe par canal et par devise",
+      "title": "Dépassements des enveloppes de communication"
+    },
+    {
+      "benefit": "Comparer le nombre de variantes attendues au nombre déclaré",
+      "title": "Divergences de quantités de déclinaisons"
+    },
+    {
+      "benefit": "Lister les éléments déjà marqués pour revue, sans envoi ni modification",
+      "title": "Demandes internes signalées à revoir"
+    },
+    {
+      "benefit": "Calculer le taux de dossiers dont la preuve a été enregistrée par canal",
+      "title": "Couverture des preuves par canal"
+    },
+    {
+      "benefit": "Compter les dossiers par zone déclarée",
+      "title": "Volumes de dossiers par zone fictive"
+    },
+    {
+      "benefit": "Identifier les références de visuel absentes du registre des séries",
+      "title": "Contrôle de rattachement à une série"
+    },
+    {
+      "benefit": "Comparer les volumes agrégés d’impressions aux cibles déclarées",
+      "title": "Repérage des impressions sous la cible interne"
+    },
+    {
+      "benefit": "Repérer les revues déclarées après le jalon fixé",
+      "title": "Délai de revue des corrections"
+    },
+    {
+      "benefit": "Repérer les plages qui se superposent dans une même file fictive, sans publier",
+      "title": "Superpositions de fenêtres de diffusion simulées"
+    },
+    {
+      "benefit": "Compter les dossiers selon leur phase interne déclarée",
+      "title": "Dossiers par phase de campagne"
+    },
+    {
+      "benefit": "Calculer la part des dossiers marqués documentés par thème",
+      "title": "Taux de pages documentées par thème"
+    },
+    {
+      "benefit": "Comparer les rebonds agrégés au seuil défini en points de base",
+      "title": "Taux de rebonds au-dessus de la cible"
+    }
+  ],
+  "G1108": [
+    {
+      "benefit": "Repère un dossier de coopération sans code partenaire.",
+      "title": "Dossier partenaire sans référence"
+    },
+    {
+      "benefit": "Contrôle la trace administrative d’une convention déjà déclarée.",
+      "title": "Référence de convention absente"
+    },
+    {
+      "benefit": "Compare version présentée et version au registre.",
+      "title": "Indices de rapport territorial divergents"
+    },
+    {
+      "benefit": "Repère un rapport agrégé sans code de secteur.",
+      "title": "Secteur territorial absent du rapport"
+    },
+    {
+      "benefit": "Compare le total de points d’accueil remontés et le total attendu.",
+      "title": "Points d’accueil sans remontée"
+    },
+    {
+      "benefit": "Compare statistiques agrégées déclarées et bilan de la même période.",
+      "title": "Totaux de fréquentation divergents"
+    },
+    {
+      "benefit": "Repère deux codes de période différents dans le comparatif.",
+      "title": "Période statistique comparée non alignée"
+    },
+    {
+      "benefit": "Compare le jour déclaré de la remontée à la date cible.",
+      "title": "Transmission d’indicateurs hors délai"
+    },
+    {
+      "benefit": "Repère une référence recensée plusieurs fois.",
+      "title": "Remontée partenaire dupliquée"
+    },
+    {
+      "benefit": "Compare total de coordination et enveloppe simulée en centimes et même devise.",
+      "title": "Enveloppe fictive de coordination dépassée"
+    },
+    {
+      "benefit": "Signale deux écritures de gouvernance avec des codes devise divergents.",
+      "title": "Devises budgétaires différentes"
+    },
+    {
+      "benefit": "Vérifie la trace d’une validation interne déclarée, sans émettre d’acte.",
+      "title": "Validation déclarée sans justificatif"
+    },
+    {
+      "benefit": "Vérifie que la réunion déclarée tenue est associée à un code de compte rendu.",
+      "title": "Compte rendu de comité absent"
+    },
+    {
+      "benefit": "Compare le nombre agrégé de retours à la cible déclarée.",
+      "title": "Retours de partenaires sous le nombre attendu"
+    },
+    {
+      "benefit": "Repère un arbitrage déjà déclaré qui n’a pas de référence de suivi.",
+      "title": "Arbitrage interne déclaré sans trace"
+    },
+    {
+      "benefit": "Compare le nouvel indice de la note à l’indice précédent.",
+      "title": "Note de coordination non révisée"
+    },
+    {
+      "benefit": "Vérifie la trace d’une passation interne déclarée.",
+      "title": "Passation territoriale sans preuve documentaire"
+    },
+    {
+      "benefit": "Identifie les actions de gouvernance restant ouvertes dans un dossier clos.",
+      "title": "Dossier partenaire clos avec actions ouvertes"
+    },
+    {
+      "benefit": "Compare l’indice archivé et celui retenu administrativement.",
+      "title": "Indice d’archive différent du registre territorial"
+    },
+    {
+      "benefit": "Rapproche deux comptes agrégés déclarés pour la même période.",
+      "title": "Nombre de partenaires actifs incohérent"
+    }
+  ],
   "G1304": [
     {
       "benefit": "À réception, vérifier dates, personnes, budget, destination, prestation et souhaits.",
@@ -4671,6 +4835,88 @@
     {
       "benefit": "Synthèse d’arrivées et départs, référence de relève et écarts de service classés.",
       "title": "Archive de service sans synthèse complète"
+    }
+  ],
+  "G1802": [
+    {
+      "benefit": "En revue de salle : rapprocher le périmètre du relevé de séances du total de la synthèse.",
+      "title": "Services déclarés : divergence de synthèse"
+    },
+    {
+      "benefit": "À l’ouverture : relever les dossiers actifs sans référence de consigne de salle déclarée.",
+      "title": "Dossier de service sans référence de consigne"
+    },
+    {
+      "benefit": "Avant relève : comparer les identifiants de révision de la feuille et son registre.",
+      "title": "Révision de feuille de service divergente"
+    },
+    {
+      "benefit": "En clôture : compter les traces de fin de service manquantes, sans affecter de personnel.",
+      "title": "Traces de fin de service manquantes"
+    },
+    {
+      "benefit": "À la revue documentaire : signaler un dossier ouvert sans référence de registre déclaré, sans accéder à la réservation.",
+      "title": "Dossier de réservation déclaré sans registre source"
+    },
+    {
+      "benefit": "En remise de service : comparer le total consigné de couverts au total de la synthèse interne.",
+      "title": "Couverts déclarés : écart au registre agrégé"
+    },
+    {
+      "benefit": "En rapprochement : calculer le reste de demandes sans trace documentaire, sans interpréter leur contenu.",
+      "title": "Demandes de salle : traces manquantes"
+    },
+    {
+      "benefit": "Avant relecture interne : relever les brouillons sans note de contexte, sans envoyer ni modifier de réservation.",
+      "title": "Brouillon de passation sans note de contexte"
+    },
+    {
+      "benefit": "Après point d’avancement : lister les revues non classées dont l’échéance interne est passée.",
+      "title": "Échéance de revue de salle dépassée"
+    },
+    {
+      "benefit": "Lors de la revue de remise : signaler les références déclarées dont l’indice diffère du bordereau.",
+      "title": "Liste des supports de service : indice source divergent"
+    },
+    {
+      "benefit": "Au bordereau de remise : comparer le nombre de pièces attendues et déclarées reçues.",
+      "title": "Passation : pièces déclarées non rapprochées"
+    },
+    {
+      "benefit": "En revue salle et accueil : relever une demande ouverte sans référence documentaire de transmission.",
+      "title": "Demande interservice sans référence de transmission"
+    },
+    {
+      "benefit": "Au bilan mensuel : remonter les archives encore ouvertes après la date de remise interne.",
+      "title": "Archive de séance en retard"
+    },
+    {
+      "benefit": "À la relève : identifier les dossiers actifs sans fiche de synthèse, sans affecter de personne.",
+      "title": "Passation sans fiche de synthèse"
+    },
+    {
+      "benefit": "En consolidation : comparer le nombre de supports de présentation consignés avant et après service.",
+      "title": "Matériel de présentation : inventaire déclaré divergent"
+    },
+    {
+      "benefit": "En revue de dossier : signaler un écart ouvert sans trace de revue, sans interpréter l’incident.",
+      "title": "Écart de salle sans trace de revue humaine"
+    },
+    {
+      "benefit": "En revue des exceptions : relever les retours non classés dont la date de revue interne est passée.",
+      "title": "Retour de service en attente de relecture"
+    },
+    {
+      "benefit": "En consolidation : rapprocher le nombre de plages couvertes du périmètre documentaire déclaré.",
+      "title": "Suivi mensuel : plages de service non rapprochées"
+    },
+    {
+      "benefit": "En revue des changements : repérer un changement non clôturé sans trace de version révisée.",
+      "title": "Modification de registre sans trace de révision"
+    },
+    {
+      "benefit": "En rapprochement : comparer la différence entre le total déclaré et le nombre annulé à la synthèse, sans modifier les réservations.",
+      "title": "Réservations déclarées nettes : synthèse incohérente"
     }
   ],
   "G1806": [

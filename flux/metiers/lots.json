@@ -474,5 +474,22 @@
       "Administration de dossiers solaires",
       "Suivi de références et versions fictives, sans installation, maintenance ni diagnostic."
     ]
+  ],
+  [
+    [
+      "G1102",
+      "Promotion touristique",
+      "Revue de fiches, campagnes et données promotionnelles fictives, sans diffusion."
+    ],
+    [
+      "G1108",
+      "Direction de pays d’accueil touristique",
+      "Suivi de dossiers partenaires et d’indicateurs fictifs, sans opération externe."
+    ],
+    [
+      "G1802",
+      "Maîtrise d’hôtel",
+      "Suivi administratif de service et preuves fictives, sans action sur la clientèle ni décision sanitaire."
+    ]
   ]
 ]
