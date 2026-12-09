@@ -8281,6 +8281,88 @@
       "benefit": "Si des dossiers restent ouverts, contrôler la présence du relevé et le prochain jalon"
     }
   ],
+  "K1924": [
+    {
+      "title": "Dossier de bureau sans référence",
+      "benefit": "Repère un dossier administratif fictif sans référence."
+    },
+    {
+      "title": "Indice de bordereau trop ancien",
+      "benefit": "Compare les indices du bordereau et de son registre documentaire."
+    },
+    {
+      "title": "Annexe annoncée sans référence",
+      "benefit": "Contrôle le code d’une annexe administrative déjà annoncée."
+    },
+    {
+      "title": "Pièce comptée plusieurs fois",
+      "benefit": "Repère une référence répétée dans le registre fictif."
+    },
+    {
+      "title": "Inventaire de pièces incomplètement renseigné",
+      "benefit": "Compare le nombre fictif d’entrées documentées et attendues, sans apprécier de recevabilité."
+    },
+    {
+      "title": "Quantité de pièces déclarée divergente",
+      "benefit": "Compare les totaux de pièces saisis sur un même lot documentaire."
+    },
+    {
+      "title": "Accusé interne déclaré sans référence",
+      "benefit": "Contrôle la trace d’un accusé de réception interne déjà déclaré."
+    },
+    {
+      "title": "Revue interne saisie après date cible",
+      "benefit": "Compare le jour déclaré de la revue au jour cible déjà renseigné, sans calcul de délai de procédure."
+    },
+    {
+      "title": "Remise de dossier interne sans preuve",
+      "benefit": "Contrôle le code de preuve déclaré, sans remise ou signification."
+    },
+    {
+      "title": "Restitution de dossier après date cible interne",
+      "benefit": "Compare les jours relatifs de suivi d’une restitution déclarée."
+    },
+    {
+      "title": "Brouillon de courrier interne non référencé",
+      "benefit": "Repère un brouillon déclaré non rattaché à un dossier, sans rédiger ni envoyer de courrier."
+    },
+    {
+      "title": "Revue documentaire avec pièces non pointées",
+      "benefit": "Rapproche pièces internes pointées et pièces à pointer."
+    },
+    {
+      "title": "Écart documentaire classé sans code de motif",
+      "benefit": "Vérifie la traçabilité d’un classement interne déjà déclaré."
+    },
+    {
+      "title": "Brouillon annoncé avec annexe non référencée",
+      "benefit": "Vérifie la référence d’annexe déjà annoncée dans un brouillon interne."
+    },
+    {
+      "title": "Registre quotidien repris après date prévue",
+      "benefit": "Compare les jours déclarés d’une revue du registre de bureau."
+    },
+    {
+      "title": "Note interne sans progression d’indice",
+      "benefit": "Vérifie que la version déclarée révisée suit la précédente."
+    },
+    {
+      "title": "Passation de dossier sans référence",
+      "benefit": "Vérifie la trace d’une passation interne déclarée."
+    },
+    {
+      "title": "Dossier de bureau clos avec demandes internes ouvertes",
+      "benefit": "Signale les demandes internes déclarées ouvertes dans un dossier clos administrativement."
+    },
+    {
+      "title": "Indice archivé différent de l’indice retenu",
+      "benefit": "Compare la note archivée et la dernière version déclarée."
+    },
+    {
+      "title": "Nombre de dossiers archivés divergent",
+      "benefit": "Rapproche deux comptes agrégés déclarés, registre et bilan fictifs."
+    }
+  ],
   "K2302": [
     {
       "title": "Planning déclaré sans pièce de référence",
@@ -8607,6 +8689,88 @@
     {
       "title": "Index d’archive différent de l’index de clôture",
       "benefit": "Repérer un écart entre les deux index déjà déclarés pour une même période."
+    }
+  ],
+  "M1501": [
+    {
+      "title": "Volumes arrivees departs",
+      "benefit": "Rapproche deux tableaux agrégés par mois."
+    },
+    {
+      "title": "Solde mensuel fictif",
+      "benefit": "Calcule la différence agrégée entre arrivées et départs."
+    },
+    {
+      "title": "Resultat volumes mensuels",
+      "benefit": "Repère un total mensuel déclaré différent de la somme des deux flux."
+    },
+    {
+      "title": "Couverture mois",
+      "benefit": "Liste les mois sans bilan anonyme parmi ceux attendus."
+    },
+    {
+      "title": "Couverture ressources",
+      "benefit": "Codes de ressources générales attendues mais absentes de l’index."
+    },
+    {
+      "title": "Reference ressource orpheline",
+      "benefit": "Référence documentaire non retrouvée."
+    },
+    {
+      "title": "Copies portail hors index",
+      "benefit": "Ressources fictives du brouillon de portail non listées dans le référentiel."
+    },
+    {
+      "title": "Versions formulaire divergentes",
+      "benefit": "Indice référence et indice du brouillon de formulaire différents."
+    },
+    {
+      "title": "Revision formulaire non relue",
+      "benefit": "Révision récente sans nouvelle trace de revue."
+    },
+    {
+      "title": "Sections formulaire manquantes",
+      "benefit": "Signale des rubriques de modèle non retrouvées sans données de réponse."
+    },
+    {
+      "title": "Elements notice generale",
+      "benefit": "Signale les traces manquantes de relecture d’une notice générale."
+    },
+    {
+      "title": "Date revue document",
+      "benefit": "Nombre de jours jusqu’à la revue interne d’une ressource."
+    },
+    {
+      "title": "Age version ressource",
+      "benefit": "Ancienneté de la version documentaire depuis sa mise à jour."
+    },
+    {
+      "title": "Brouillon a relire",
+      "benefit": "Marque un brouillon de ressource commune sans note de revue."
+    },
+    {
+      "title": "Pieces passation ressources",
+      "benefit": "Signale les pièces administratives d’une passation anonyme."
+    },
+    {
+      "title": "Archive sans bordereau",
+      "benefit": "Archivage déclaré sans bordereau administratif."
+    },
+    {
+      "title": "Empreintes deux index",
+      "benefit": "Deux codes d’empreinte déclarés différents."
+    },
+    {
+      "title": "Etat document confronte",
+      "benefit": "Compare deux états de publication interne déclarés sans publication réelle."
+    },
+    {
+      "title": "Ecart volumes de formulaires",
+      "benefit": "Compare nombres de modèles documentaires, sans fiches individuelles."
+    },
+    {
+      "title": "Delai archive gabarits",
+      "benefit": "Délai entre document consolidé et archive déclarée."
     }
   ],
   "M1616": [
@@ -9181,6 +9345,88 @@
     {
       "benefit": "Comparer agrégats en centimes sur la même base et période.",
       "title": "Écart budgétaire de période à revoir"
+    }
+  ],
+  "N1115": [
+    {
+      "title": "Ordres de réception sans preuve de saisie",
+      "benefit": "Repérer les ordres fictifs dont la preuve administrative manque au registre"
+    },
+    {
+      "title": "Fenêtres d’export de réception superposées",
+      "benefit": "Repérer les plages de rapprochement qui se chevauchent sur un même groupe de fichiers"
+    },
+    {
+      "title": "Scans de réception non rapprochés",
+      "benefit": "Comparer le décompte agrégé de scans simulés au décompte attendu"
+    },
+    {
+      "title": "Références administratives de réception dupliquées",
+      "benefit": "Identifier les codes d’ordre répétés dans un registre fictif"
+    },
+    {
+      "title": "Retard de rapprochement des ordres reçus",
+      "benefit": "Comparer les dates déclarées de rapprochement au jalon administratif"
+    },
+    {
+      "title": "Justificatifs d’écart sans ordre maître",
+      "benefit": "Identifier les justificatifs fictifs sans rattachement documentaire connu"
+    },
+    {
+      "title": "Reprises déjà marquées à revoir",
+      "benefit": "Restituer les reprises explicitement signalées sans changer leur statut"
+    },
+    {
+      "title": "Ordres par état administratif de réception",
+      "benefit": "Compter les ordres selon le statut de leur dossier de réception"
+    },
+    {
+      "title": "Taux de reliquats rapprochés par registre",
+      "benefit": "Calculer la part des statuts déclarés clos pour chaque registre d’écarts"
+    },
+    {
+      "title": "Charge de rapprochement en dépassement",
+      "benefit": "Comparer le nombre d’ordres à pointer à la capacité de traitement documentaire"
+    },
+    {
+      "title": "Dossiers d’inventaire sous l’objectif",
+      "benefit": "Comparer le nombre de dossiers référencés à la cible administrative"
+    },
+    {
+      "title": "Proportion de reprises au-dessus du seuil",
+      "benefit": "Comparer le ratio agrégé de reprises sur dossiers vérifiés au seuil interne"
+    },
+    {
+      "title": "Taux de scans simulés rapprochés sous la cible",
+      "benefit": "Comparer la proportion agrégée de scans rapprochés au seuil fictif"
+    },
+    {
+      "title": "Relèves sans référence de reliquat",
+      "benefit": "Repérer les passations non documentées dans le registre fictif"
+    },
+    {
+      "title": "Exports de préparation sans fiche de rattachement",
+      "benefit": "Repérer les pièces administratives d’ordre sans dossier reconnu"
+    },
+    {
+      "title": "Révisions des synthèses de réception non alignées",
+      "benefit": "Comparer les indices de révision annoncés et archivés"
+    },
+    {
+      "title": "Dépôts en archive après la date cible",
+      "benefit": "Repérer les dossiers de réception archivés après l’échéance interne"
+    },
+    {
+      "title": "Reliquats par motif administratif déclaré",
+      "benefit": "Compter les entrées par motif déclaré, sans modifier les quantités ni l’inventaire"
+    },
+    {
+      "title": "Taux de preuves de reprise consignées",
+      "benefit": "Mesurer les statuts de reprise déjà documentés par lot fictif"
+    },
+    {
+      "title": "Index de pièce d’inventaire répété",
+      "benefit": "Identifier les codes d’index de pièces documentaires en doublon"
     }
   ],
   "N1207": [

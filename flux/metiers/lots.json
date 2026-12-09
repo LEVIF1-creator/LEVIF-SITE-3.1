@@ -695,5 +695,22 @@
       "Administration d’étude de commissaire-priseur",
       "Rapprochement de dossiers et registres fictifs, sans expertise, estimation ni action externe."
     ]
+  ],
+  [
+    [
+      "K1924",
+      "Administration d’étude de commissaire de justice",
+      "Revue de pièces et registres fictifs, sans acte ni avis juridique."
+    ],
+    [
+      "M1501",
+      "Assistanat RH",
+      "Vérification administrative de dossiers et suivis fictifs, sans décision ni contact."
+    ],
+    [
+      "N1115",
+      "Dossiers logistiques",
+      "Rapprochement de registres et quantités déclarés fictifs, sans opération logistique."
+    ]
   ]
 ]
