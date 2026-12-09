@@ -746,5 +746,22 @@
       "Secrétariat d’œnologie",
       "Contrôles administratifs de dossiers fictifs, sans production, analyse ni conseil œnologique."
     ]
+  ],
+  [
+    [
+      "A1501",
+      "Administration de bureau vétérinaire",
+      "Revue de dossiers et registres de bureau fictifs, sans accès à des données animales et hors soins."
+    ],
+    [
+      "B1808",
+      "Coordination administrative d’atelier",
+      "Suivi de dossiers, pièces et passations fictifs, sans opération de fabrication."
+    ],
+    [
+      "C1112",
+      "Bureau d’assurance",
+      "Contrôles administratifs de dossiers et registres fictifs, sans assurance, souscription ni conseil."
+    ]
   ]
 ]

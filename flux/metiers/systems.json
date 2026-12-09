@@ -245,6 +245,88 @@
       "title": "Tri tickets ml"
     }
   ],
+  "A1501": [
+    {
+      "title": "Modèles de note interne non référencés",
+      "benefit": "Comparer la part déclarée de modèles référencés dans l’index à la cible"
+    },
+    {
+      "title": "Complétude des relevés des réunions de bureau",
+      "benefit": "Comparer les créneaux administratifs avec relevé et le volume attendu"
+    },
+    {
+      "title": "Clés de modèles internes déclarées en double",
+      "benefit": "Comparer collisions déclarées et tolérance d’exercice"
+    },
+    {
+      "title": "Modèle de bureau actif sans indice de revue",
+      "benefit": "Vérifier la référence de revue quand le modèle est déclaré actif"
+    },
+    {
+      "title": "Révision du modèle différente de l’index",
+      "benefit": "Comparer la version déclarée du modèle et celle référencée dans l’index"
+    },
+    {
+      "title": "Brouillon de note interne sans annexe administrative référencée",
+      "benefit": "Si annexe annoncée, vérifier la référence déclarée de cette annexe"
+    },
+    {
+      "title": "Plusieurs variantes courantes de note interne",
+      "benefit": "Comparer le nombre de brouillons courants et le plafond interne"
+    },
+    {
+      "title": "Brouillon corrigé sans version précédente référencée",
+      "benefit": "Contrôler la trace de version précédente si une correction est déclarée"
+    },
+    {
+      "title": "Écart de comptage des fournitures papier",
+      "benefit": "Comparer deux nombres d’unités déclarées pour le même lot et la même unité"
+    },
+    {
+      "title": "Clôture du registre papier non rapprochée",
+      "benefit": "Comparer la quantité d’ouverture plus entrées moins sorties à la clôture déclarée"
+    },
+    {
+      "title": "Unité papier changée sans correspondance documentée",
+      "benefit": "Vérifier la présence d’une trace de rapprochement quand l’unité a changé"
+    },
+    {
+      "title": "Conflits déclarés de réunions de bureau",
+      "benefit": "Comparer les conflits rapportés et la tolérance administrative"
+    },
+    {
+      "title": "Report de réunion interne sans nouvelle date renseignée",
+      "benefit": "Vérifier la présence déclarée du motif et de la nouvelle date"
+    },
+    {
+      "title": "Revue de document de bureau hors jalon déclaré",
+      "benefit": "Vérifier si un jalon est passé sans trace de revue"
+    },
+    {
+      "title": "Note de fonctionnement sans périmètre administratif tracé",
+      "benefit": "Vérifier la période, le périmètre et le registre source déclarés"
+    },
+    {
+      "title": "Export de l’index documentaire et registre non alignés",
+      "benefit": "Comparer les volumes de références pour la même période et le même périmètre"
+    },
+    {
+      "title": "Dossier de fonctionnement clos sans récapitulatif",
+      "benefit": "Vérifier la présence déclarée de la synthèse si la clôture est déjà inscrite"
+    },
+    {
+      "title": "Archive de modèles sans références de trace",
+      "benefit": "Contrôler la présence déclarée du manifeste, de la référence et du journal"
+    },
+    {
+      "title": "Index d’archive rattaché à une autre révision",
+      "benefit": "Comparer les versions déclarées du paquet et de son index"
+    },
+    {
+      "title": "Passation sans relevé de dossiers de bureau ouverts",
+      "benefit": "Si des dossiers restent ouverts, contrôler la présence du relevé et le prochain jalon"
+    }
+  ],
   "B1605": [
     {
       "title": "Dossiers de réparation déjà déclarés non rapprochés",
@@ -489,6 +571,170 @@
     {
       "title": "Nombre de silhouettes présentées divergent",
       "benefit": "Rapproche deux comptes déclarés, registre et bilan fictifs."
+    }
+  ],
+  "B1808": [
+    {
+      "title": "Charge collection",
+      "benefit": "Additionne les heures administratives ouvertes par collection anonyme."
+    },
+    {
+      "title": "Capacite agregee declaree",
+      "benefit": "Écart entre charge agrégée et capacité de bureau déclarée."
+    },
+    {
+      "title": "Priorites a confirmer",
+      "benefit": "Priorité déjà déclarée mais sans trace de relecture."
+    },
+    {
+      "title": "Revision fiche collection",
+      "benefit": "Compare indice enregistré et indice porté sur une fiche."
+    },
+    {
+      "title": "Variantes dossier absentes",
+      "benefit": "Identifiants de variantes absents du dossier de collection."
+    },
+    {
+      "title": "Couverture dossiers collection",
+      "benefit": "Références attendues non présentes dans le journal de collection."
+    },
+    {
+      "title": "Revisions sans relecture",
+      "benefit": "Repère une nouvelle révision non relue."
+    },
+    {
+      "title": "Date revue dossier",
+      "benefit": "Nombre de jours jusqu’à l’échéance interne."
+    },
+    {
+      "title": "Ecart jalon collection",
+      "benefit": "Écart de date d’un jalon administratif constaté."
+    },
+    {
+      "title": "Jalons par collection",
+      "benefit": "Regroupe les jalons déclarés par collection et identifie les codes répétés."
+    },
+    {
+      "title": "Pieces passation atelier",
+      "benefit": "Détecte les éléments manquants de la passation documentaire."
+    },
+    {
+      "title": "Delai passation documentaire",
+      "benefit": "Délai entre dossier prêt et remise documentaire déclarée."
+    },
+    {
+      "title": "Remise sans preuve",
+      "benefit": "Passation déclarée sans référence de bordereau archivée."
+    },
+    {
+      "title": "Preuves droits declares",
+      "benefit": "Signale des traces de droits déclaratifs manquantes sans statuer sur leur validité."
+    },
+    {
+      "title": "Revue trace droits echue",
+      "benefit": "Signale l’échéance de revue interne d’une trace déclarative."
+    },
+    {
+      "title": "Coherence rattachement",
+      "benefit": "Compare deux codes de rattachement à une même collection."
+    },
+    {
+      "title": "Note reprise orpheline",
+      "benefit": "Signale une note dont la référence n’est pas trouvée dans l’index."
+    },
+    {
+      "title": "Cloture sans compte rendu",
+      "benefit": "Repère une clôture administrative sans note archivée."
+    },
+    {
+      "title": "Archives hors manifeste",
+      "benefit": "Codes archivés non prévus au manifeste interne."
+    },
+    {
+      "title": "Suivi documentaire compare",
+      "benefit": "Compare deux situations de revue documentaire déclarées."
+    }
+  ],
+  "C1112": [
+    {
+      "title": "Dossier de bureau sans référence",
+      "benefit": "Repère un dossier administratif fictif sans code."
+    },
+    {
+      "title": "Indice du gabarit antérieur au registre",
+      "benefit": "Compare deux indices documentaires déjà déclarés de gabarits de bureau."
+    },
+    {
+      "title": "Annexe de dossier annoncée non référencée",
+      "benefit": "Contrôle le code de l’annexe déjà annoncée."
+    },
+    {
+      "title": "Bordereau de pièces recensé plusieurs fois",
+      "benefit": "Repère une référence répétée dans le registre fictif."
+    },
+    {
+      "title": "Dossier sans toutes ses pièces déclarées",
+      "benefit": "Compare le nombre de pièces pointées et celui prévu au bordereau, sans apprécier de recevabilité."
+    },
+    {
+      "title": "Total déclaré différent du registre",
+      "benefit": "Compare deux totaux de pièces déjà déclarés sur un même dossier fictif."
+    },
+    {
+      "title": "Libellés d’ensemble documentaire différents entre deux relevés",
+      "benefit": "Compare les codes d’ensembles agrégés avant rapprochement."
+    },
+    {
+      "title": "Retour de fiche déclaré après date cible de bureau",
+      "benefit": "Compare les jours relatifs de suivi déjà saisis sans calcul de délai contractuel."
+    },
+    {
+      "title": "Bordereau déclaré transmis sans trace",
+      "benefit": "Contrôle la référence d’une transmission déclarée sans la réaliser."
+    },
+    {
+      "title": "Quantités de rapprochement et de bilan divergentes",
+      "benefit": "Compare les comptes de pièces déclarés sur un même périmètre."
+    },
+    {
+      "title": "Relevé de dossiers annoncé sans référence",
+      "benefit": "Vérifie le code d’un relevé déjà déclaré au registre documentaire."
+    },
+    {
+      "title": "Dossiers sans retour documentaire",
+      "benefit": "Rapproche les quantités de retours déclarés et attendus."
+    },
+    {
+      "title": "Écart administratif classé sans code de motif",
+      "benefit": "Vérifie la traçabilité d’un classement documentaire déjà saisi."
+    },
+    {
+      "title": "Avis humain interne déclaré sans référence",
+      "benefit": "Vérifie la trace d’un avis déclaré, sans lire son contenu ni influencer une décision."
+    },
+    {
+      "title": "Décomptes de périodes différentes",
+      "benefit": "Repère deux totaux déclarés dont la période ne correspond pas."
+    },
+    {
+      "title": "Note rectifiée sans progression d’indice",
+      "benefit": "Vérifie que la version déclarée révisée suit la précédente."
+    },
+    {
+      "title": "Passation administrative de dossier sans référence",
+      "benefit": "Vérifie la trace d’une passation interne déclarée."
+    },
+    {
+      "title": "Dossier documentaire archivé avec des écarts encore ouverts",
+      "benefit": "Signale les observations administratives encore déclarées ouvertes."
+    },
+    {
+      "title": "Indice archivé différent de l’indice retenu",
+      "benefit": "Compare le document archivé et la dernière version déclarée."
+    },
+    {
+      "title": "Nombre de dossiers documentés divergent",
+      "benefit": "Rapproche deux comptes agrégés déclarés pour une même période fictive."
     }
   ],
   "D1113": [
