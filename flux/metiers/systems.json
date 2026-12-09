@@ -901,6 +901,170 @@
       "title": "Hygiene pipeline"
     }
   ],
+  "D1414": [
+    {
+      "benefit": "Repérer les références régionales dont la revue de catalogue n’est pas documentée",
+      "title": "Fiches catalogue sans preuve de revue"
+    },
+    {
+      "benefit": "Comparer les périodes déclarées sur un même canal fictif",
+      "title": "Canaux dont les fenêtres de campagne se chevauchent"
+    },
+    {
+      "benefit": "Comparer le numéro de révision annoncé et le numéro archivé",
+      "title": "Versions régionales non synchronisées"
+    },
+    {
+      "benefit": "Repérer les doublons dans un export de répertoire régional",
+      "title": "Références de canaux répétées"
+    },
+    {
+      "benefit": "Comparer la date de remise au jalon interne",
+      "title": "Retard de remise du catalogue localisé"
+    },
+    {
+      "benefit": "Identifier les annexes signalées sans correspondance au dossier régional",
+      "title": "Annexes de zone sans dossier parent"
+    },
+    {
+      "benefit": "Lister les dépendances signalées pour lecture en comité",
+      "title": "Dépendances marquées ouvertes avant le comité"
+    },
+    {
+      "benefit": "Compter les dossiers par canal déclaré",
+      "title": "Dossiers de zone par canal"
+    },
+    {
+      "benefit": "Calculer le taux de clôture des dossiers de revue par zone",
+      "title": "Taux de revues clôturées par zone"
+    },
+    {
+      "benefit": "Vérifier le nombre de comptes rendus déclaré face au registre",
+      "title": "Écart entre volumes de comptes rendus"
+    },
+    {
+      "benefit": "Vérifier la remise interne des dossiers anonymes par référence",
+      "title": "Fiches anonymes sans preuve de reprise"
+    },
+    {
+      "benefit": "Repérer les pièces administratives qui ne sont pas rattachées à un dossier connu",
+      "title": "Pièces d’expansion sans dossier maître"
+    },
+    {
+      "benefit": "Comparer en unités mineures deux agrégats d’une même devise, exécution séparée pour chaque devise",
+      "title": "Totaux simulés divergents dans une devise"
+    },
+    {
+      "benefit": "Repérer les chevauchements au sein du même comité fictif",
+      "title": "Plages déclarées des comités redondantes"
+    },
+    {
+      "benefit": "Identifier les codes d’indicateur répétés dans le registre de rapport",
+      "title": "Références d’indicateurs dupliquées"
+    },
+    {
+      "benefit": "Repérer les bilans dont la remise déclarée dépasse le jalon",
+      "title": "Bilans remis après échéance interne"
+    },
+    {
+      "benefit": "Lister les points de pilotage déjà marqués, sans envoyer de message",
+      "title": "Points ouverts signalés pour suivi interne"
+    },
+    {
+      "benefit": "Compter les dossiers selon l’étape déclarée par l’équipe",
+      "title": "Dossiers d’expansion par étape"
+    },
+    {
+      "benefit": "Repérer les remises qui n’ont pas de référence de preuve",
+      "title": "Passations de zone sans preuve consignée"
+    },
+    {
+      "benefit": "Calculer les taux sur les statuts déclarés par comité, sans décision automatique",
+      "title": "Taux de clôture des actions de comité"
+    }
+  ],
+  "D1418": [
+    {
+      "benefit": "Identifie les offres sans code catalogue déclaré.",
+      "title": "Référence produit absente"
+    },
+    {
+      "benefit": "Signale deux offres dont les codes devise divergent.",
+      "title": "Devis de devises différentes"
+    },
+    {
+      "benefit": "Repère un prix au panneau comparé à un prix au lot.",
+      "title": "Unités de prix différentes"
+    },
+    {
+      "benefit": "Compare les éditions du barème et du devis.",
+      "title": "Barème obsolète dans le devis"
+    },
+    {
+      "benefit": "Relève une proposition inférieure au minimum fournisseur déclaré.",
+      "title": "Quantité sous le minimum déclaré"
+    },
+    {
+      "benefit": "Compare la longueur déclarée au catalogue, en millimètres ; contrôle de transcription uniquement.",
+      "title": "Longueur figurant au devis divergente"
+    },
+    {
+      "benefit": "Identifie les lignes qui omettent une largeur catalogue déclarée.",
+      "title": "Largeur non renseignée"
+    },
+    {
+      "benefit": "Compare le total fictif et l’enveloppe déclarée, en centimes et même devise.",
+      "title": "Estimation au-dessus de l’enveloppe"
+    },
+    {
+      "benefit": "Repère une option de finition déclarée sans code catalogue.",
+      "title": "Option commerciale non référencée"
+    },
+    {
+      "benefit": "Repère une ligne déclarée avec frais annexes mais sans référence correspondante.",
+      "title": "Frais annexes absents"
+    },
+    {
+      "benefit": "Compare les quantités disponibles dans l’export administratif et demandées.",
+      "title": "Disponibilité insuffisante déclarée"
+    },
+    {
+      "benefit": "Compare les deux jours saisis, sans programmation ni engagement.",
+      "title": "Délai fournisseur au-delà de la date cible"
+    },
+    {
+      "benefit": "Alerte si le jour de revue suit la fin de validité du devis.",
+      "title": "Période de validité déclarée dépassée"
+    },
+    {
+      "benefit": "Repère une référence recensée plusieurs fois.",
+      "title": "Devis dupliqué au registre"
+    },
+    {
+      "benefit": "Rapproche deux quantités déclarées, sans valider la réception physique.",
+      "title": "Quantité réceptionnée déclarée divergente"
+    },
+    {
+      "benefit": "Compare montant courant et historique de la même référence, unité et devise.",
+      "title": "Variation à la hausse du montant déclaré"
+    },
+    {
+      "benefit": "Vérifie la traçabilité d’un fournisseur de substitution déclaré.",
+      "title": "Remplacement sans code fournisseur"
+    },
+    {
+      "benefit": "Repère une transmission déclarée sans code de preuve.",
+      "title": "Devis transmis sans trace"
+    },
+    {
+      "benefit": "Identifie les reprises de dossier nécessaires pour revue humaine.",
+      "title": "Dossier commercial clos avec actions ouvertes"
+    },
+    {
+      "benefit": "Compare version archivée et dernier indice déclaré au registre.",
+      "title": "Version du devis archivée divergente"
+    }
+  ],
   "D1424": [
     {
       "benefit": "Vérifie la date, état et traces de contact d'une visite proposée.",
@@ -981,6 +1145,88 @@
     {
       "benefit": "Apprend tri administratif préparation/livraison/service depuis exemples étiquetés.",
       "title": "Tri tickets ml"
+    }
+  ],
+  "D1430": [
+    {
+      "benefit": "Au bilan : rapprocher total dossiers déclarés et agrégat de synthèse.",
+      "title": "Dossiers ouverts : écart de portefeuille"
+    },
+    {
+      "benefit": "À la revue catalogue : repérer les dossiers ouverts sans fiche de référence, sans valider une caractéristique technique.",
+      "title": "Caractéristiques déclarées sans fiche de référence"
+    },
+    {
+      "benefit": "À la remise du dossier : comparer les références de configuration déclarées.",
+      "title": "Version de configuration contradictoire"
+    },
+    {
+      "benefit": "En revue de stock : comparer deux totaux administratifs au même instant, sans promettre de disponibilité.",
+      "title": "Disponibilités déclarées : synthèse incohérente"
+    },
+    {
+      "benefit": "Au suivi des brouillons : signaler les dossiers ouverts sans fiche de préparation, sans confirmer de rendez-vous.",
+      "title": "Démonstration en brouillon sans fiche de préparation"
+    },
+    {
+      "benefit": "À la revue d’agenda : comparer les créneaux déclarés au total repris dans le tableau de brouillons.",
+      "title": "Créneaux démo déjà déclarés non repris"
+    },
+    {
+      "benefit": "En revue de portefeuille : mesurer le nombre de fiches alternatives manquantes, sans recommander de modèle.",
+      "title": "Alternatives documentées sous le seuil interne"
+    },
+    {
+      "benefit": "Avant relecture interne : relever les offres ouvertes sans référentiel déclaré, sans produire de prix réel.",
+      "title": "Brouillon d’offre sans référence de source"
+    },
+    {
+      "benefit": "Après point d’avancement : lister les dossiers de suivi non classés dont l’échéance interne est passée.",
+      "title": "Échéance interne de suivi dépassée"
+    },
+    {
+      "benefit": "En rapprochement fictif : comparer somme véhicule et options au total déclaré, en centimes et même devise.",
+      "title": "Offre fictive : total hors rapprochement"
+    },
+    {
+      "benefit": "Lors de la relecture : rapprocher le nombre d’options retenues en brouillon de celles consignées au dossier.",
+      "title": "Options reportées : nombre inattendu"
+    },
+    {
+      "benefit": "En revue de complétude : repérer un dossier ouvert sans référence de pièce récapitulative.",
+      "title": "Pièce récapitulative absente du dossier"
+    },
+    {
+      "benefit": "Au bilan mensuel : remonter les archives encore ouvertes après la date de remise interne.",
+      "title": "Archive de dossier en retard"
+    },
+    {
+      "benefit": "À la relève : identifier les dossiers actifs sans fiche de synthèse, sans affecter de personne.",
+      "title": "Relève sans trace de synthèse"
+    },
+    {
+      "benefit": "À la consolidation : comparer le nombre de démonstrations déjà déclarées à l’agrégat hebdomadaire.",
+      "title": "Démonstrations déclarées : bilan non rapproché"
+    },
+    {
+      "benefit": "Au suivi des disponibilités : signaler les dossiers ouverts traités en file indisponible sans trace d’alternative.",
+      "title": "Alternative non documentée dans un dossier ouvert"
+    },
+    {
+      "benefit": "En revue des brouillons : relever les dossiers non classés après l’échéance de relecture, sans relance externe.",
+      "title": "Offre en attente de relecture interne"
+    },
+    {
+      "benefit": "En consolidation : contrôler que le nombre de dossiers couverts correspond au périmètre déclaré.",
+      "title": "Suivi mensuel : périmètre divergent"
+    },
+    {
+      "benefit": "En revue de changements : repérer un changement non clôturé sans trace de la version révisée.",
+      "title": "Modification de dossier sans trace de révision"
+    },
+    {
+      "benefit": "En revue de simulation : mesurer un écart au plafond fictif dans une seule devise, sans recommandation ni engagement.",
+      "title": "Comparatif de brouillons : écart au plafond fictif"
     }
   ],
   "D1431": [

@@ -406,5 +406,22 @@
       "Vente de pièces auto au comptoir",
       "Revue de demandes, fiches et brouillons fictifs, sans avis technique ni commande."
     ]
+  ],
+  [
+    [
+      "D1414",
+      "Gestion de zone internationale",
+      "Pilotage administratif des dossiers de zone et des revues commerciales simulées."
+    ],
+    [
+      "D1418",
+      "Technico-commercial produits bois",
+      "Dossiers, devis et références déclarés, sans prescription technique."
+    ],
+    [
+      "D1430",
+      "Vente de véhicules de loisirs",
+      "Suivi fictif des demandes, dossiers de vente et fiches, sans recommandation technique ni vente."
+    ]
   ]
 ]
