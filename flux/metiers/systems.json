@@ -5575,6 +5575,88 @@
       "title": "Archive de bilan de site incomplète"
     }
   ],
+  "I1117": [
+    {
+      "title": "Réceptions sans justificatif",
+      "benefit": "Repérer les dossiers anonymes sans référence de réception"
+    },
+    {
+      "title": "Créneaux d’accueil superposés",
+      "benefit": "Comparer les plages déclarées du même poste d’accueil"
+    },
+    {
+      "title": "Révisions de dossiers divergentes",
+      "benefit": "Comparer les indices déclarés entre accueil et archivage"
+    },
+    {
+      "title": "Références de retour répétées",
+      "benefit": "Repérer les codes de retour dupliqués"
+    },
+    {
+      "title": "Retours administratifs hors délai",
+      "benefit": "Comparer le jalon de suivi et la réception déclarée"
+    },
+    {
+      "title": "Justificatifs de garantie non rattachés",
+      "benefit": "Lister les pièces absentes du dossier maître sans statuer sur la garantie"
+    },
+    {
+      "title": "Demandes déjà marquées pour revue",
+      "benefit": "Restituer les dossiers signalés par l’équipe"
+    },
+    {
+      "title": "Dossiers par étape administrative",
+      "benefit": "Compter les dossiers par étape déclarée"
+    },
+    {
+      "title": "Taux de clôture par catégorie",
+      "benefit": "Calculer la part des statuts administratifs clos"
+    },
+    {
+      "title": "Fournitures de bureau sous le minimum",
+      "benefit": "Comparer la quantité de papeterie déclarée au seuil"
+    },
+    {
+      "title": "File d’accueil en dépassement",
+      "benefit": "Comparer le volume à la capacité de traitement administratif"
+    },
+    {
+      "title": "Taux de pièces archivées sous la cible",
+      "benefit": "Comparer la part agrégée archivée au seuil"
+    },
+    {
+      "title": "Taux d’écarts au-dessus du seuil",
+      "benefit": "Comparer le ratio d’écarts de dossier à la limite interne"
+    },
+    {
+      "title": "Relèves sans référence de preuve",
+      "benefit": "Lister les passations non documentées"
+    },
+    {
+      "title": "Accusés de retour absents du registre",
+      "benefit": "Repérer les accusés non rattachés à un dossier connu"
+    },
+    {
+      "title": "Totaux de rapport non rapprochés",
+      "benefit": "Comparer nombres de dossiers clôturés déclaré et archivé"
+    },
+    {
+      "title": "Remises en archive tardives",
+      "benefit": "Repérer les archivages après l’échéance interne"
+    },
+    {
+      "title": "Références de papeterie répétées",
+      "benefit": "Repérer les références de fourniture de bureau dupliquées"
+    },
+    {
+      "title": "Demandes de retour par motif déclaré",
+      "benefit": "Compter les motifs administratifs sans interprétation technique"
+    },
+    {
+      "title": "Taux de dossiers complets par registre",
+      "benefit": "Agréger la part des dossiers marqués complets par registre"
+    }
+  ],
   "I1206": [
     {
       "benefit": "Compare références, secteurs et types déclarés entre inventaire et export.",
@@ -5655,6 +5737,170 @@
     {
       "benefit": "Apprend tri administratif affichage, stocks, documentation depuis exemples étiquetés.",
       "title": "Tri tickets ml"
+    }
+  ],
+  "I1327": [
+    {
+      "title": "Courrier interne sans code",
+      "benefit": "Vérifie la référence abstraite d’un courrier fictif de bureau."
+    },
+    {
+      "title": "Modèle de compte rendu dépassé",
+      "benefit": "Compare l’indice du document de bureau à l’indice administratif de référence."
+    },
+    {
+      "title": "Accusé de réception interne absent",
+      "benefit": "Repère un document de bureau transmis sans code d’accusé."
+    },
+    {
+      "title": "Référence de papeterie répétée",
+      "benefit": "Signale deux lignes qui portent le même identifiant de papeterie."
+    },
+    {
+      "title": "Stock de fournitures de bureau sous le minimum déclaré",
+      "benefit": "Compare les quantités d’enveloppes déclarées au seuil fictif."
+    },
+    {
+      "title": "Inventaire de classeurs incohérent",
+      "benefit": "Compare le total déclaré et la feuille fictive de comptage."
+    },
+    {
+      "title": "Sorties papier au-dessus de l’enveloppe fictive",
+      "benefit": "Compare nombre de feuilles sorties et quota documentaire fictif."
+    },
+    {
+      "title": "Passation de secrétariat non référencée",
+      "benefit": "Identifie la trace absente pour une passation administrative déclarée."
+    },
+    {
+      "title": "Revue de la corbeille administrative en retard",
+      "benefit": "Compare le jour déclaré de revue du courrier à la date cible."
+    },
+    {
+      "title": "Bordereau interne avec annexes manquantes",
+      "benefit": "Compare nombre d’annexes remises et attendues."
+    },
+    {
+      "title": "Visa interne saisi sans trace",
+      "benefit": "Contrôle la trace d’un visa de classement déjà déclaré."
+    },
+    {
+      "title": "Réunion de secrétariat sans compte rendu",
+      "benefit": "Vérifie l’existence d’une référence de synthèse pour une réunion déclarée tenue."
+    },
+    {
+      "title": "Rapprochement de boîtes d’archives",
+      "benefit": "Compare le nombre fictif d’unités au bordereau et à l’inventaire."
+    },
+    {
+      "title": "Mise à jour de l’index sans changement d’indice",
+      "benefit": "Vérifie la progression de l’indice de l’index de classement."
+    },
+    {
+      "title": "Dossier de bureau clos avec tâches ouvertes",
+      "benefit": "Signale les tâches documentaires déclarées encore ouvertes après clôture."
+    },
+    {
+      "title": "Prêt de classeur non rendu à l’échéance déclarée",
+      "benefit": "Compare jour de suivi et jour cible pour les classeurs déclarés en prêt."
+    },
+    {
+      "title": "Archive déclarée sans repère de rangement",
+      "benefit": "Repère les archives de secrétariat dépourvues de code de rangement."
+    },
+    {
+      "title": "Pochettes de classement déposées en quantité excessive",
+      "benefit": "Compare deux quantités fictives, sans créer d’écriture ni de commande."
+    },
+    {
+      "title": "Copie de bureau non rattachée au registre",
+      "benefit": "Repère une copie déclarée sans code du registre administratif."
+    },
+    {
+      "title": "Périodes de bilan administratif différentes",
+      "benefit": "Signale deux comptes de secrétariat dont les codes de période ne concordent pas."
+    }
+  ],
+  "I1403": [
+    {
+      "title": "Dossiers de lot reçus : total de synthèse divergent",
+      "benefit": "En revue de bureau : confronter le total réceptionné au nombre de dossiers référencés dans la synthèse."
+    },
+    {
+      "title": "Dossier reçu sans bordereau de transmission",
+      "benefit": "À l’ouverture : relever les dossiers actifs sans référence de bordereau."
+    },
+    {
+      "title": "Indice de pièce différent du registre",
+      "benefit": "En revue de version : comparer les identifiants de révision de pièce et de registre."
+    },
+    {
+      "title": "Justificatifs d’inventaire déclarés manquants",
+      "benefit": "En revue documentaire : compter les pièces restantes, sans examiner aucun équipement."
+    },
+    {
+      "title": "Dossier d’inventaire sans référence source",
+      "benefit": "À la revue documentaire : signaler un relevé actif sans référence d’export bureautique."
+    },
+    {
+      "title": "Comptages déclarés : divergence au registre",
+      "benefit": "En consolidation : comparer les totaux de deux documents déclaratifs de même périmètre."
+    },
+    {
+      "title": "Lot de pièces documentaires : reste à classer",
+      "benefit": "En rapprochement : calculer le nombre de pièces référencées non encore classées."
+    },
+    {
+      "title": "Brouillon de passation sans note de périmètre",
+      "benefit": "Avant relecture interne : relever les brouillons sans note de périmètre, sans transmettre de dossier."
+    },
+    {
+      "title": "Échéance bureautique de revue dépassée",
+      "benefit": "Après point d’avancement : lister les revues non classées dont l’échéance interne est passée."
+    },
+    {
+      "title": "Liste des pièces du lot : indice source divergent",
+      "benefit": "Lors de la revue de remise : signaler les références dont l’indice diffère du bordereau déclaré."
+    },
+    {
+      "title": "Passation : bordereaux non rapprochés",
+      "benefit": "Au suivi du lot : rapprocher nombre de bordereaux attendus et traces déclarées reçues."
+    },
+    {
+      "title": "Demande de précision sans référence de transmission",
+      "benefit": "En revue des échanges internes : relever une demande ouverte sans trace documentaire, sans envoi."
+    },
+    {
+      "title": "Archive de lot en retard",
+      "benefit": "Au bilan mensuel : remonter les archives encore ouvertes après la date de remise interne."
+    },
+    {
+      "title": "Passation sans fiche de synthèse",
+      "benefit": "À la relève : identifier les dossiers actifs sans fiche de synthèse, sans affecter de personne."
+    },
+    {
+      "title": "Copies documentaires : volumes déclarés divergents",
+      "benefit": "En fermeture de dossier : comparer les totaux avant et après copie déclarée, sans faire d’écriture."
+    },
+    {
+      "title": "Écart documentaire sans référence de relecture",
+      "benefit": "En revue de dossier : signaler un écart ouvert sans trace de revue humaine, sans qualifier sa portée."
+    },
+    {
+      "title": "Retour de dossier en attente de relecture",
+      "benefit": "En revue des exceptions : relever les retours non classés dont la date de revue interne est passée."
+    },
+    {
+      "title": "Suivi mensuel : dossiers couverts non rapprochés",
+      "benefit": "En consolidation : rapprocher le nombre de dossiers couverts du périmètre documentaire déclaré."
+    },
+    {
+      "title": "Modification de registre sans trace de révision",
+      "benefit": "En revue des changements : repérer un changement documentaire non clôturé sans trace de version révisée."
+    },
+    {
+      "title": "Registre actif après retraits administratifs : écart de synthèse",
+      "benefit": "En rapprochement : comparer les dossiers nets après retraits au total déclaré, sans modifier le registre."
     }
   ],
   "I1633": [

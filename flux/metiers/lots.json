@@ -508,5 +508,22 @@
       "Administration de dossiers télécoms civils",
       "Vérification administrative de jalons, transferts et livrables fictifs, sans accès ni intervention réseau."
     ]
+  ],
+  [
+    [
+      "I1117",
+      "Gestion administrative d’atelier SAV cycles",
+      "Suivi documentaire fictif d’atelier et de demandes SAV, sans intervention ni diagnostic."
+    ],
+    [
+      "I1327",
+      "Secrétariat d’atelier",
+      "Contrôles administratifs de dossiers et documents fictifs, hors soins, matériel et maintenance."
+    ],
+    [
+      "I1403",
+      "Documentation de datacenter",
+      "Registres, versions et passations fictifs, sans accès ni intervention technique."
+    ]
   ]
 ]
