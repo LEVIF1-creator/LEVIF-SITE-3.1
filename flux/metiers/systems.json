@@ -245,6 +245,88 @@
       "benefit": "Lister les actions internes échues sans référence de reprise."
     }
   ],
+  "D1224": [
+    {
+      "benefit": "Comparer indice attendu et indice classé pour le même dossier chantier.",
+      "title": "Devis chantier sous un ancien indice"
+    },
+    {
+      "benefit": "Comparer projet, référence de bon et dossier déjà contrôlés.",
+      "title": "Bon administratif rattaché à un autre projet"
+    },
+    {
+      "benefit": "Vérifier trace du formulaire et version de la confirmation déclarée.",
+      "title": "Réservation fictive sans preuve référencée"
+    },
+    {
+      "benefit": "Conditions déclarées présentes et accord saisi sur même révision.",
+      "title": "Accord commercial non tracé"
+    },
+    {
+      "benefit": "Pièce marquée comme attendue et absence d’identifiant documentaire déclaré.",
+      "title": "Pièce administrative annoncée sans référence"
+    },
+    {
+      "benefit": "Statut indisponible et date ou propriétaire de la revue manquant.",
+      "title": "Indisponibilité déclarée sans date de revue"
+    },
+    {
+      "benefit": "Comparer nombres de statuts indisponibles déclarés à une même date fictive.",
+      "title": "Écart historique entre deux registres"
+    },
+    {
+      "benefit": "Échéance reportée sans version de l’avenant ni trace d’accord.",
+      "title": "Extension de dossier non documentée"
+    },
+    {
+      "benefit": "Date interne déjà passée et pointage documentaire non saisi.",
+      "title": "Échéance de retour sans pointage"
+    },
+    {
+      "benefit": "Comparer deux horodatages déjà normalisés via écart absolu en minutes.",
+      "title": "Pointage de retour hors relevé de dossier"
+    },
+    {
+      "benefit": "Réception déclarée et rapport ou annexe attendue non référencés.",
+      "title": "Rapport de retour non joint au dossier"
+    },
+    {
+      "benefit": "Réserve déclarée encore ouverte ou relevé final non joint.",
+      "title": "Clôture administrative à retenir"
+    },
+    {
+      "benefit": "Comparer nombre de jours déclarés et jours du brouillon sur base identique.",
+      "title": "Durée facturée simulée à rapprocher"
+    },
+    {
+      "benefit": "Comparer version de grille et unité déclarées ; ne pas calculer de tarif réel.",
+      "title": "Tarif fictif attaché à une autre version"
+    },
+    {
+      "benefit": "Frais simulés présents et justificatif ou base déclaré manquant.",
+      "title": "Mention de frais fictifs non justifiée"
+    },
+    {
+      "benefit": "Base fictive plus frais moins avoir comparés au total sur même devise.",
+      "title": "Total d’un brouillon de facture divergent"
+    },
+    {
+      "benefit": "Dépôt attendu et relevé du registre avec référence documentaire.",
+      "title": "Trace de dépôt fictif à rapprocher"
+    },
+    {
+      "benefit": "Proportion de dossiers dépassant leur délai interne de revue.",
+      "title": "Taux de rappels internes hors délai"
+    },
+    {
+      "benefit": "Comparer nombre de révisions et références consignées.",
+      "title": "Modifications d’un dossier non consignées"
+    },
+    {
+      "benefit": "Index, version de clôture et trace de contrôle d’accès présents.",
+      "title": "Dossier chantier non archivable selon le bordereau interne"
+    }
+  ],
   "D1225": [
     {
       "benefit": "Comparer deux intervalles sur un même repère minute ; deux bornes identiques sont jointives.",
@@ -407,6 +489,88 @@
     {
       "benefit": "Comparer frais de transport, remise en état et temps interne à un plafond déclaré.",
       "title": "Coût de rotation à analyser"
+    }
+  ],
+  "D1252": [
+    {
+      "benefit": "Compare fiches actives déclarées et listes de canal.",
+      "title": "Presence catalogue"
+    },
+    {
+      "benefit": "Compare prix de référence et prix exposé par devise et référence.",
+      "title": "Ecarts prix exposes"
+    },
+    {
+      "benefit": "Revoit présence des traces de source, de notice et de version.",
+      "title": "Traces notices catalogue"
+    },
+    {
+      "benefit": "Compare libellés de référence et indices sur deux exports.",
+      "title": "Delta versions fiches"
+    },
+    {
+      "benefit": "Compare mouvements ouverts et quantités de réserve déclarées à référence égale.",
+      "title": "Stock reservations declarees"
+    },
+    {
+      "benefit": "Recoupe lignes déclarées et bordereaux par SKU et unité de déclaration.",
+      "title": "Ecart bordereau expedition"
+    },
+    {
+      "benefit": "Compare départ annoncé et trace datée ou bilan.",
+      "title": "Delais expeditions declares"
+    },
+    {
+      "benefit": "Compare référence de série opaque et quantité par ligne.",
+      "title": "Ecarts lignes fournisseurs"
+    },
+    {
+      "benefit": "Compare la somme des demandes associées à la même référence et la quantité livrée déclarée.",
+      "title": "Cumul demandes retours"
+    },
+    {
+      "benefit": "Compare valeur saisie et remboursement déjà tracé, par devise.",
+      "title": "Traces remboursements"
+    },
+    {
+      "benefit": "Agrège les montants de vente moins coûts et frais déclarés, par canal/devise.",
+      "title": "Contribution canaux"
+    },
+    {
+      "benefit": "Agrège montants déclarés vendus par catégorie et devise.",
+      "title": "Ventes par categorie"
+    },
+    {
+      "benefit": "Liste traces manquantes de titre, photo, prix source et identifiant canal.",
+      "title": "Couverture fiches exposees"
+    },
+    {
+      "benefit": "Calcule clics/impressions par ligne d'exposition au-delà du minimum saisi.",
+      "title": "Taux clics"
+    },
+    {
+      "benefit": "Calcule proportion de visites avec commande si périmètre et taille permettent la comparaison.",
+      "title": "Taux visites commande"
+    },
+    {
+      "benefit": "Compte observations et états déclarés indisponibles par canal/SKU.",
+      "title": "Ruptures par canal"
+    },
+    {
+      "benefit": "Compare volumes par jour de deux périodes déclarées comparables.",
+      "title": "Ecart operation promo"
+    },
+    {
+      "benefit": "À réception, associe demande ouverte à file interne déclarée et calcule âge.",
+      "title": "File demandes equipe"
+    },
+    {
+      "benefit": "Recense actions de suivi sans trace de clôture et absence de relais.",
+      "title": "Releve suivi vente"
+    },
+    {
+      "benefit": "Apprend tri administratif catalogue/expédition/retour à partir d’exemples étiquetés.",
+      "title": "Tri tickets ml"
     }
   ],
   "D1301": [
@@ -1145,6 +1309,88 @@
     {
       "benefit": "En pré-tri local, entraîne un modèle sur des exemples étiquetés pour suggérer prix/disponibilité/implantation.",
       "title": "Tri tickets ml"
+    }
+  ],
+  "D1510": [
+    {
+      "title": "Écarts de ventes par rayon par rapport au plan",
+      "benefit": "Comparer ventes déclarées et plan du même rayon et de la même période."
+    },
+    {
+      "title": "Pression sur les marges déclarées",
+      "benefit": "Comparer la marge brute déclarée à l’objectif budgété du rayon, sans corriger son calcul."
+    },
+    {
+      "title": "Écart inventaire physique et registre",
+      "benefit": "Calculer l’écart signé entre comptage déclaratif et registre, en unités homogènes."
+    },
+    {
+      "title": "Stock disponible sous le seuil local",
+      "benefit": "Afficher les écarts sous le seuil configuré, sans générer de commande."
+    },
+    {
+      "title": "Livraisons déclarées sans bordereau",
+      "benefit": "Identifier une réception annoncée comme terminée sans preuve documentaire déclarée."
+    },
+    {
+      "title": "Dépassement du budget de mise en rayon",
+      "benefit": "Comparer dépense de mise en rayon déclarée et plafond fictif en centimes."
+    },
+    {
+      "title": "Couverture du planning agrégé",
+      "benefit": "Comparer les heures à couvrir et les heures déjà planifiées par rayon, sans personne identifiable."
+    },
+    {
+      "title": "Suivi des retours non rapprochés",
+      "benefit": "Rapprocher le nombre de retours déclarés et le nombre de justificatifs correspondants."
+    },
+    {
+      "title": "Revue d’une opération promotionnelle échue",
+      "benefit": "Lister les revues internes de promotion échues et non clôturées, sans déclencher de modification tarifaire."
+    },
+    {
+      "title": "Brief de campagne multi-rayon manquant",
+      "benefit": "Repérer une campagne déclarée prête sans brief signé ou versionné dans le registre."
+    },
+    {
+      "title": "Passation de secteur sans preuve",
+      "benefit": "Identifier les passations marquées terminées qui ne référencent aucun document validé."
+    },
+    {
+      "title": "Actions correctives sans revue dans les délais",
+      "benefit": "Lister les actions déclarées encore ouvertes dont la date de revue est dépassée."
+    },
+    {
+      "title": "Versions de registre de prix discordantes",
+      "benefit": "Comparer deux numéros de version déclarés du même registre, sans vérifier ni changer les prix."
+    },
+    {
+      "title": "Délai de revue des réclamations agrégées",
+      "benefit": "Vérifier si la revue agrégée des réclamations reste ouverte au-delà de son échéance."
+    },
+    {
+      "title": "Hors-cible sur le taux de disponibilité",
+      "benefit": "Comparer les références disponibles aux références actives avec un seuil entier en points de base, sans division."
+    },
+    {
+      "title": "Écart d’agrégat caisse et rapport secteur",
+      "benefit": "Comparer uniquement deux agrégats fictifs en centimes, sans action comptable."
+    },
+    {
+      "title": "Part des abandons signalés au-dessus du seuil",
+      "benefit": "Comparer en points de base un agrégat d’abandons à un seuil local, sans dossier individuel."
+    },
+    {
+      "title": "Surface commerciale déclarée au-delà du plan",
+      "benefit": "Comparer les surfaces cumulées déclarées et planifiées en décimètres carrés, sans aucun arbitrage d’implantation."
+    },
+    {
+      "title": "Contrôles administratifs de secteur en retard",
+      "benefit": "Lister les dossiers dont la prochaine revue administrative interne est échue et non clôturée."
+    },
+    {
+      "title": "Dossier de pilotage clôturé mais archive manquante",
+      "benefit": "Repérer les dossiers de pilotage clôturés sans archive locale déclarée."
     }
   ],
   "D1513": [

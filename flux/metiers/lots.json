@@ -253,5 +253,22 @@
       "Gérance de salon de coiffure",
       "Capacité, planning en lecture et suivis administratifs."
     ]
+  ],
+  [
+    [
+      "D1224",
+      "Location d’engins et de matériel de chantier",
+      "Suivi administratif de dossiers de location fictifs, sans opération sur des engins."
+    ],
+    [
+      "D1252",
+      "Équipe de vente de pièces et accessoires automobiles",
+      "Suivi du catalogue, des stocks déclarés et de la vente agrégée."
+    ],
+    [
+      "D1510",
+      "Pilotage de secteur magasin",
+      "Revue des ventes, stocks, plannings agrégés et dossiers multi-rayons."
+    ]
   ]
 ]
