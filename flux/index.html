@@ -90,7 +90,7 @@ dialog::backdrop{background:rgba(7,18,28,.6)}
 <div class="wrap">
   <header class="top">
     <a class="logo" href="#" aria-label="FLUX, boutique"><i>F</i>FLUX</a>
-    <nav aria-label="Autres pages FLUX" style="display:flex;flex-wrap:wrap;gap:.8rem"><a class="back" href="/flux/offres/">Versions et offres</a><a class="back" href="/flux/metiers/">FLUX Métiers</a><a class="back" href="/flux/relation-client/">Assistance et avis</a></nav>
+    <nav aria-label="Autres pages FLUX" style="display:flex;flex-wrap:wrap;gap:.8rem"><a class="back" href="/flux/offres/">Versions et offres</a><a class="back" href="/flux/metiers/#lots-flux">FLUX Métiers · Nouveautés</a><a class="back" href="/flux/relation-client/">Assistance et avis</a></nav>
   </header>
   <section class="hero">
     <h1>Des systèmes qui travaillent pendant que vous créez.</h1>
@@ -216,7 +216,7 @@ function openDetail(id){
     <dl><dt>Pour qui</dt><dd>${esc(p.pour_qui)}</dd>${p.prerequis?`<dt>Il faut</dt><dd>${esc(p.prerequis)}</dd>`:""}
     <dt>Version Python</dt><dd>${esc(av ? (pro?.demo ? "Démonstration locale vérifiée ; installation guidée" : p.statut_python) : "Prototype interne, pas en vente")}</dd><dt>Version Make</dt><dd>${esc(av ? (pro?.make ? "Blueprint fourni ; connexion et recette client nécessaires" : p.statut_make) : "Pas en vente")}</dd></dl>
     ${pro?.change ? `<h4>Amélioration de cette version</h4><p>${esc(pro.change)}</p>` : ""}
-    <div class="pro-links">${p.id==="radar" ? '<a href="/flux/metiers/">Essayer l’aperçu Radar commercial V2</a> · ' : ''}<a href="${esc(productUrl(p))}">Lien direct de cette fiche</a> · <a href="/flux/offres/?produit=${encodeURIComponent(p.id)}#comparer">Versions et licences</a> · <a href="/flux/relation-client/?produit=${encodeURIComponent(p.id)}#message">Une question sur ce système ?</a></div>
+    <div class="pro-links">${p.id==="radar" ? '<a href="/flux/metiers/#explorer">Essayer l’aperçu Radar commercial V2</a> · ' : ''}<a href="${esc(productUrl(p))}">Lien direct de cette fiche</a> · <a href="/flux/offres/?produit=${encodeURIComponent(p.id)}#comparer">Versions et licences</a> · <a href="/flux/relation-client/?produit=${encodeURIComponent(p.id)}#message">Une question sur ce système ?</a></div>
     ${p.limites.length ? `<div><h4>Limites à connaître</h4><ul>${(Array.isArray(p.limites)?p.limites:[p.limites]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">${priceHtml(p)}${buyBtn(p)}</div>`;
   const d = $("#dlg"); d.showModal(); $("#dlgclose").addEventListener("click", () => d.close());
