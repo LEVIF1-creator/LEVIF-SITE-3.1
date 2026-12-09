@@ -81,6 +81,88 @@
       "benefit": "Si des dossiers restent ouverts, contrôler la présence du relevé et le prochain jalon"
     }
   ],
+  "A1423": [
+    {
+      "title": "Demandes de dossier sans référence de cadrage",
+      "benefit": "Repérer les demandes administratives fictives dont la pièce de cadrage manque"
+    },
+    {
+      "title": "Rendez-vous de bureau superposés",
+      "benefit": "Comparer les plages déclarées sur un même agenda administratif"
+    },
+    {
+      "title": "Révisions de brochure non alignées",
+      "benefit": "Comparer l’indice courant à celui du registre de diffusion interne, sans ouvrir la brochure"
+    },
+    {
+      "title": "Codes de dossiers répétés",
+      "benefit": "Repérer les identifiants fictifs dupliqués dans le tableau de suivi"
+    },
+    {
+      "title": "Comptes rendus administratifs déposés en retard",
+      "benefit": "Comparer le dépôt déclaré au jalon de revue interne"
+    },
+    {
+      "title": "Preuves de remise sans dossier maître",
+      "benefit": "Repérer les références de remise déjà déclarées sans rattachement documentaire"
+    },
+    {
+      "title": "Corrections de mise en page signalées pour revue",
+      "benefit": "Restituer les entrées signalées par l’équipe sans modifier leur contenu"
+    },
+    {
+      "title": "Demandes par état administratif déclaré",
+      "benefit": "Compter les dossiers selon leur état de traitement bureautique déclaré"
+    },
+    {
+      "title": "Taux de rendez-vous consignés par registre",
+      "benefit": "Mesurer les statuts clos exclusivement selon les déclarations existantes"
+    },
+    {
+      "title": "Charge de classement supérieure à sa capacité",
+      "benefit": "Comparer le volume documentaire à la capacité de classement déclarée"
+    },
+    {
+      "title": "Dépassements d’enveloppes fictives de papeterie",
+      "benefit": "Comparer les dépenses simulées au plafond de bureau sur une seule devise"
+    },
+    {
+      "title": "Livrables bureautiques sous l’objectif",
+      "benefit": "Comparer le décompte de livrables non techniques à sa cible de bureau"
+    },
+    {
+      "title": "Taux de reprises de brochures au-dessus du seuil",
+      "benefit": "Comparer le ratio déclaré de corrections de fichiers au seuil interne"
+    },
+    {
+      "title": "Taux de dossiers classés sous la cible",
+      "benefit": "Comparer la proportion de dossiers classés à la cible administrative"
+    },
+    {
+      "title": "Passations de dossier non documentées",
+      "benefit": "Repérer les passations sans référence d’accusé interne"
+    },
+    {
+      "title": "Annexes de compte rendu non rattachées",
+      "benefit": "Repérer les pièces administratives qui n’ont pas de dossier connu"
+    },
+    {
+      "title": "Décomptes de pièces de remise divergents",
+      "benefit": "Comparer le nombre annoncé de pièces au registre de remise"
+    },
+    {
+      "title": "Remises en archive hors délai",
+      "benefit": "Repérer les remises d’archives postérieures à leur échéance interne"
+    },
+    {
+      "title": "Dossiers par type de brochure non technique",
+      "benefit": "Compter les dossiers par catégorie bureautique déclarée"
+    },
+    {
+      "title": "Taux de bilans de bureau consignés",
+      "benefit": "Mesurer la part des statuts de bilan consignés par lot fictif"
+    }
+  ],
   "A1424": [
     {
       "benefit": "Compare références et décompte de fournitures.",
@@ -7131,6 +7213,170 @@
     {
       "title": "Index d’archive différent du bordereau",
       "benefit": "Repérer un écart entre les deux index déjà déclarés pour un même lot."
+    }
+  ],
+  "H2218": [
+    {
+      "title": "Lot de production sans référence de registre",
+      "benefit": "Repère un lot administratif fictif sans code."
+    },
+    {
+      "title": "Indice du bon de lot antérieur au registre",
+      "benefit": "Compare deux indices documentaires déjà déclarés."
+    },
+    {
+      "title": "Annexe de lot annoncée non référencée",
+      "benefit": "Contrôle le code de l’annexe déjà annoncée."
+    },
+    {
+      "title": "Bon de lot recensé plusieurs fois",
+      "benefit": "Repère une référence répétée dans le registre fictif."
+    },
+    {
+      "title": "Dossier de lot sans toutes ses pièces déclarées",
+      "benefit": "Compare le nombre de pièces pointées et celui prévu au bordereau."
+    },
+    {
+      "title": "Quantité déclarée différente du registre",
+      "benefit": "Compare deux totaux déjà déclarés sur un même lot et une même unité."
+    },
+    {
+      "title": "Unité déclarée différente entre deux relevés",
+      "benefit": "Compare les codes d’unité documentaire sans convertir de mesure."
+    },
+    {
+      "title": "Retour de fiche déclaré après date cible",
+      "benefit": "Compare les jours relatifs de suivi documentaire."
+    },
+    {
+      "title": "Bordereau déclaré transmis sans trace",
+      "benefit": "Contrôle la référence d’une transmission déclarée sans la réaliser."
+    },
+    {
+      "title": "Quantités de rapprochement et de bilan divergentes",
+      "benefit": "Compare les agrégats déclarés sur un même périmètre, sans ajuster de stock."
+    },
+    {
+      "title": "Relevé de lots annoncé sans référence",
+      "benefit": "Vérifie le code d’un relevé déjà déclaré dans le dossier."
+    },
+    {
+      "title": "Dossiers de lots sans retour administratif",
+      "benefit": "Rapproche les quantités de retours déclarés et attendus."
+    },
+    {
+      "title": "Écart administratif classé sans code de motif",
+      "benefit": "Vérifie la traçabilité d’un classement documentaire déjà saisi."
+    },
+    {
+      "title": "Passation avec annexe annoncée non référencée",
+      "benefit": "Vérifie le code d’annexe déjà annoncée dans une passation interne."
+    },
+    {
+      "title": "Décomptes de périodes différentes",
+      "benefit": "Repère deux totaux déclarés dont la période ne correspond pas."
+    },
+    {
+      "title": "Bon rectifié sans progression d’indice",
+      "benefit": "Vérifie que la version déclarée révisée suit la précédente."
+    },
+    {
+      "title": "Passation administrative de lot sans référence",
+      "benefit": "Vérifie la trace d’une passation interne déclarée."
+    },
+    {
+      "title": "Dossier de lot clos avec des écarts encore ouverts",
+      "benefit": "Signale les observations administratives encore déclarées ouvertes."
+    },
+    {
+      "title": "Indice archivé différent de l’indice retenu",
+      "benefit": "Compare le bon archivé et la dernière version déclarée."
+    },
+    {
+      "title": "Nombre de lots documentés divergent",
+      "benefit": "Rapproche deux comptes agrégés déclarés pour une même période fictive."
+    }
+  ],
+  "H2219": [
+    {
+      "title": "Portefeuille des collections ouvert non rapproché",
+      "benefit": "Au comité de collection : comparer les dossiers ouverts et la synthèse, sans désigner de personne."
+    },
+    {
+      "title": "Dossier de collection reçu sans bordereau",
+      "benefit": "À l’ouverture : relever les dossiers actifs sans référence documentaire."
+    },
+    {
+      "title": "Fiche variante : révision divergente",
+      "benefit": "En revue de version : comparer les identifiants de révision déclarés, sans interpréter les pièces."
+    },
+    {
+      "title": "Variante déclarée : pièces référencées manquantes",
+      "benefit": "En revue documentaire : compter les annexes manquantes selon la liste de bureau déclarée."
+    },
+    {
+      "title": "Comité de collection passé sans compte rendu",
+      "benefit": "Après réunion fictive : repérer les dossiers clos sans référence au compte rendu."
+    },
+    {
+      "title": "Jalons du planning de bureau non rapprochés",
+      "benefit": "En consolidation : comparer les totaux de deux calendriers administratifs fictifs de même périmètre."
+    },
+    {
+      "title": "Variantes déclarées : fiches non référencées",
+      "benefit": "En rapprochement : calculer le nombre de fiches manquantes par rapport au repère fictif, sans créer ni valider de variante."
+    },
+    {
+      "title": "Brouillon de gamme sans note de périmètre",
+      "benefit": "Avant relecture interne : relever les brouillons sans note de périmètre, sans transmettre de dossier."
+    },
+    {
+      "title": "Échéance interne de coordination dépassée",
+      "benefit": "Après point d’avancement : lister les revues non classées dont l’échéance interne est passée, sans envoyer de relance."
+    },
+    {
+      "title": "Bordereau de collection fictif : indice documentaire divergent",
+      "benefit": "Lors de la revue de remise : signaler les références dont l’indice diffère du bordereau déclaré."
+    },
+    {
+      "title": "Passation de collection : pièces non rapprochées",
+      "benefit": "Au suivi du dossier : rapprocher nombre de preuves attendues et traces déclarées reçues."
+    },
+    {
+      "title": "Demande de précision entre services sans trace",
+      "benefit": "En revue interne : relever une demande ouverte sans trace documentaire, sans envoi."
+    },
+    {
+      "title": "Archive de variante en retard",
+      "benefit": "Au bilan mensuel : remonter les archives encore ouvertes après la date de remise interne."
+    },
+    {
+      "title": "Passation de gamme sans fiche de synthèse",
+      "benefit": "À la relève : identifier les dossiers actifs sans fiche de synthèse, sans affecter de personne."
+    },
+    {
+      "title": "Reprises déclarées : divergence entre deux historiques",
+      "benefit": "En fermeture de dossier : rapprocher les nombres de lignes consignées dans deux versions, sans ordonner de reprise."
+    },
+    {
+      "title": "Écart documentaire de collection sans trace de relecture",
+      "benefit": "En revue de dossier : signaler un écart ouvert sans trace de revue humaine, sans qualifier sa portée."
+    },
+    {
+      "title": "Retour de dossier variante en attente de relecture",
+      "benefit": "En revue des exceptions : relever les retours non classés dont la date de revue interne est passée."
+    },
+    {
+      "title": "Suivi mensuel : gammes consignées non rapprochées",
+      "benefit": "En consolidation : rapprocher le nombre de dossiers couverts du périmètre documentaire déclaré."
+    },
+    {
+      "title": "Modification de registre variantes sans trace de révision",
+      "benefit": "En revue des changements : repérer un changement documentaire non clôturé sans trace de version révisée."
+    },
+    {
+      "title": "Registre des variantes après retraits administratifs",
+      "benefit": "En rapprochement : comparer les fiches nettes après retraits au total déclaré, sans modifier le registre."
     }
   ],
   "H3102": [
