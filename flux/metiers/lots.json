@@ -1001,5 +1001,22 @@
       "Administration de service en restauration",
       "Suivi de dossiers et passations fictifs, sans service, production ni décision sanitaire."
     ]
+  ],
+  [
+    [
+      "H1108",
+      "Bureau de support client industriel",
+      "Suivi de demandes et passations fictives, sans accès ni intervention technique."
+    ],
+    [
+      "H1238",
+      "Bureau de projets mécaniques",
+      "Revue de dossiers et versions fictifs, sans conception, calcul ni intervention."
+    ],
+    [
+      "H1240",
+      "Bureau administratif de finissage",
+      "Contrôles administratifs de registres fictifs, sans procédé, produit ou recommandation technique."
+    ]
   ]
 ]
