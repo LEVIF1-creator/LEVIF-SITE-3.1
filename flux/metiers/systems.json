@@ -7297,6 +7297,170 @@
       "benefit": "Repérer les dossiers de séjour fictif clôturés sans archive référencée."
     }
   ],
+  "G1417": [
+    {
+      "title": "Modèles de coordination de salles non référencés",
+      "benefit": "Comparer la part déclarée de modèles référencés dans l’index à la cible"
+    },
+    {
+      "title": "Complétude des relevés des réunions de coordination",
+      "benefit": "Comparer les créneaux administratifs avec relevé et le volume attendu"
+    },
+    {
+      "title": "Codes de dossiers d’événements hors jeu en double",
+      "benefit": "Comparer collisions déclarées et tolérance d’exercice"
+    },
+    {
+      "title": "Dossier culturel déclaré ouvert sans référence de salle",
+      "benefit": "Vérifier la référence de salle lorsque le dossier culturel est déjà inscrit"
+    },
+    {
+      "title": "Révision du modèle différente de l’index",
+      "benefit": "Comparer la version déclarée du modèle et celle référencée dans l’index"
+    },
+    {
+      "title": "Relevé de réunion interne sans annexe administrative référencée",
+      "benefit": "Si annexe annoncée, vérifier la référence déclarée de cette annexe"
+    },
+    {
+      "title": "Plusieurs variantes courantes de programme culturel",
+      "benefit": "Comparer le nombre de brouillons courants et le plafond interne"
+    },
+    {
+      "title": "Brouillon de programme rectifié sans version précédente référencée",
+      "benefit": "Contrôler la trace de version précédente si une correction est déclarée"
+    },
+    {
+      "title": "Écart de comptage des fournitures papier",
+      "benefit": "Comparer deux nombres d’unités déclarées pour le même lot et la même unité"
+    },
+    {
+      "title": "Clôture du registre papier non rapprochée",
+      "benefit": "Comparer la quantité d’ouverture plus entrées moins sorties à la clôture déclarée"
+    },
+    {
+      "title": "Unité papier changée sans correspondance documentée",
+      "benefit": "Vérifier la présence d’une trace de rapprochement quand l’unité a changé"
+    },
+    {
+      "title": "Conflits déclarés de créneaux documentaires",
+      "benefit": "Comparer les conflits rapportés et la tolérance administrative"
+    },
+    {
+      "title": "Report de réunion interne sans nouvelle date renseignée",
+      "benefit": "Vérifier la présence déclarée du motif et de la nouvelle date"
+    },
+    {
+      "title": "Revue de document de bureau hors jalon déclaré",
+      "benefit": "Vérifier si un jalon est passé sans trace de revue"
+    },
+    {
+      "title": "Réunion interne sans liste de points référencée",
+      "benefit": "Vérifier la référence du créneau, du groupe fonctionnel anonyme et de la liste de points"
+    },
+    {
+      "title": "Export des événements culturels non aligné avec l’index",
+      "benefit": "Comparer les volumes de références pour la même période et le même périmètre hors jeu"
+    },
+    {
+      "title": "Dossier d’événement culturel clos sans récapitulatif",
+      "benefit": "Vérifier la présence déclarée de la synthèse si la clôture est déjà inscrite"
+    },
+    {
+      "title": "Archive de modèles sans références de trace",
+      "benefit": "Contrôler la présence déclarée du manifeste, de la référence et du journal"
+    },
+    {
+      "title": "Index d’archive rattaché à une autre révision",
+      "benefit": "Comparer les versions déclarées du paquet et de son index"
+    },
+    {
+      "title": "Passation sans relevé de dossiers de bureau ouverts",
+      "benefit": "Si des dossiers restent ouverts, contrôler la présence du relevé et le prochain jalon"
+    }
+  ],
+  "G1418": [
+    {
+      "title": "Séance déclarée sans référence",
+      "benefit": "Repère un dossier administratif fictif de séance sans code."
+    },
+    {
+      "title": "Version de programmation déclarée périmée",
+      "benefit": "Compare la version de tableau citée et celle du registre, sans publier ni planifier."
+    },
+    {
+      "title": "Périodes de séances non comparables",
+      "benefit": "Compare les codes de périodes figurant dans deux synthèses."
+    },
+    {
+      "title": "Séance référencée plusieurs fois",
+      "benefit": "Repère une référence répétée dans le registre fictif."
+    },
+    {
+      "title": "Dossiers de séances incomplets au bilan",
+      "benefit": "Compare les dossiers pointés à ceux attendus dans le bilan administratif."
+    },
+    {
+      "title": "Totaux d’entrées déclarées divergents",
+      "benefit": "Compare deux totaux déjà déclarés sur une même période fictive."
+    },
+    {
+      "title": "Comptages agrégés du public incohérents",
+      "benefit": "Compare le total des catégories agrégées déclarées et le total du bilan ; aucun individu."
+    },
+    {
+      "title": "Retour de synthèse guichet après date cible",
+      "benefit": "Compare les jours relatifs de suivi administratif."
+    },
+    {
+      "title": "Clôture guichet déclarée sans référence",
+      "benefit": "Contrôle la trace déclarée sans changer un encaissement."
+    },
+    {
+      "title": "Recettes fictives du guichet et du bilan divergentes",
+      "benefit": "Compare les totaux en centimes déjà déclarés, sur même devise et périmètre."
+    },
+    {
+      "title": "Écritures de guichet en devises différentes",
+      "benefit": "Compare deux identifiants de devise sans convertir ni transmettre."
+    },
+    {
+      "title": "Dossier de contrat déclaré sans référence",
+      "benefit": "Contrôle l’existence d’un code pour un contrat fictif déclaré, sans en examiner les termes."
+    },
+    {
+      "title": "Licence déclarée sans justificatif référencé",
+      "benefit": "Vérifie la traçabilité documentaire, sans interpréter une licence ni autoriser une exploitation."
+    },
+    {
+      "title": "Indices de contrat divergents",
+      "benefit": "Compare l’indice fictif cité et celui du registre."
+    },
+    {
+      "title": "Compte rendu de comité non référencé",
+      "benefit": "Vérifie la référence documentaire après un comité de gouvernance déclaré tenu."
+    },
+    {
+      "title": "Note de gouvernance rectifiée sans progression d’indice",
+      "benefit": "Vérifie que la version déclarée révisée suit la précédente."
+    },
+    {
+      "title": "Passation administrative de salle sans référence",
+      "benefit": "Vérifie la trace d’une passation interne déclarée."
+    },
+    {
+      "title": "Dossier clos alors que des écarts de reporting restent ouverts",
+      "benefit": "Signale les observations administratives encore déclarées ouvertes."
+    },
+    {
+      "title": "Indice archivé différent de l’indice retenu",
+      "benefit": "Compare le rapport archivé et la dernière version déclarée."
+    },
+    {
+      "title": "Nombre de séances au bilan différent du registre",
+      "benefit": "Rapproche deux comptes agrégés déclarés pour une même période fictive."
+    }
+  ],
   "G1502": [
     {
       "title": "Poste de service sans référence",
@@ -7377,6 +7541,88 @@
     {
       "title": "Nombre de transmissions déclaré divergent",
       "benefit": "Rapproche deux comptes déclarés de transmissions, registre et bilan fictifs."
+    }
+  ],
+  "G1613": [
+    {
+      "title": "Événements déclarés non rapprochés",
+      "benefit": "Au point de bureau : comparer les dossiers ouverts et la synthèse, d’après deux exports fictifs."
+    },
+    {
+      "title": "Dossier d’événement sans référence de brief",
+      "benefit": "À l’ouverture : relever les dossiers actifs sans référence documentaire."
+    },
+    {
+      "title": "Brief fictif : révision divergente",
+      "benefit": "En revue de version : comparer les identifiants de révision déclarés, sans interpréter les pièces."
+    },
+    {
+      "title": "Dossier d’événement : annexes administratives manquantes",
+      "benefit": "En revue documentaire : compter les annexes manquantes d’après la liste de bureau déclarée."
+    },
+    {
+      "title": "Demande de précision clôturée sans compte rendu",
+      "benefit": "Après réunion fictive : repérer les dossiers clos sans référence au compte rendu."
+    },
+    {
+      "title": "Présences déjà déclarées : bilan non rapproché",
+      "benefit": "En consolidation : comparer les totaux de deux registres agrégés fictifs de même périmètre, sans planifier de présence."
+    },
+    {
+      "title": "Bordereau historique : fiches déclarées non référencées",
+      "benefit": "En rapprochement : calculer le nombre de fiches manquantes par rapport au repère fictif."
+    },
+    {
+      "title": "Brouillon de compte rendu sans note de périmètre",
+      "benefit": "Avant relecture interne : relever les brouillons sans note de périmètre, sans transmettre de dossier."
+    },
+    {
+      "title": "Échéance interne de coordination documentaire dépassée",
+      "benefit": "Après point d’avancement : lister les revues non classées dont l’échéance interne est passée, sans envoyer de relance."
+    },
+    {
+      "title": "Facture fictive : indice documentaire divergent",
+      "benefit": "Lors de la revue de remise : signaler les références dont l’indice diffère du bordereau déclaré, sans émettre de facture."
+    },
+    {
+      "title": "Remise de dossier événement : pièces non rapprochées",
+      "benefit": "Au suivi du dossier : rapprocher nombre de preuves attendues et traces déclarées reçues."
+    },
+    {
+      "title": "Demande de précision sans trace de transmission",
+      "benefit": "En revue interne : relever une demande ouverte sans trace documentaire, sans envoi."
+    },
+    {
+      "title": "Archive d’événement en retard",
+      "benefit": "Au bilan mensuel : remonter les archives encore ouvertes après la date de remise interne."
+    },
+    {
+      "title": "Reprise documentaire sans fiche de synthèse",
+      "benefit": "À la relève : identifier les dossiers actifs sans fiche de synthèse, sans affecter de personne."
+    },
+    {
+      "title": "Enveloppes fictives : divergence entre deux versions",
+      "benefit": "En fermeture de dossier : rapprocher les montants simulés exprimés en centimes dans une même devise."
+    },
+    {
+      "title": "Écart documentaire d’événement sans trace de relecture",
+      "benefit": "En revue de dossier : signaler un écart ouvert sans trace de revue humaine, sans qualifier sa portée."
+    },
+    {
+      "title": "Retour de dossier administratif en attente de relecture",
+      "benefit": "En revue des exceptions : relever les retours non classés dont la date de revue interne est passée."
+    },
+    {
+      "title": "Suivi mensuel : événements recensés non rapprochés",
+      "benefit": "En consolidation : rapprocher le nombre de dossiers couverts du périmètre documentaire déclaré."
+    },
+    {
+      "title": "Modification de registre des événements sans trace de révision",
+      "benefit": "En revue des changements : repérer un changement documentaire non clôturé sans trace de version révisée."
+    },
+    {
+      "title": "Registre actif après retraits administratifs",
+      "benefit": "En rapprochement : comparer les fiches nettes après retraits au total déclaré, sans modifier le registre."
     }
   ],
   "G1706": [

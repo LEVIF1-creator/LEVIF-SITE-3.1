@@ -814,5 +814,22 @@
       "Gestion de produits touristiques",
       "Suivi administratif de fiches produit, dossiers et budgets fictifs, sans réservation ni publication."
     ]
+  ],
+  [
+    [
+      "G1417",
+      "Administration de lieu public",
+      "Revue de registres de bureau et événements fictifs, sans jeu, pari ni exploitation réglementée."
+    ],
+    [
+      "G1418",
+      "Direction de salle de cinéma",
+      "Suivi administratif d’activité, dossiers et plannings fictifs, sans projection ni action externe."
+    ],
+    [
+      "G1613",
+      "Administration en restauration ambulante",
+      "Revue de registres, pièces et plannings fictifs, sans production, vente ni contrôle sanitaire."
+    ]
   ]
 ]
