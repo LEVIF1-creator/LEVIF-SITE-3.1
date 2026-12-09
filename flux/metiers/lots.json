@@ -644,5 +644,22 @@
       "Administration de campagnes programmatiques",
       "Revue de dossiers et métriques fictives, sans lancement ni changement de campagne."
     ]
+  ],
+  [
+    [
+      "E1415",
+      "Direction de production publicitaire",
+      "Suivi de briefs, validations et dossiers de production fictifs, sans diffusion."
+    ],
+    [
+      "F1107",
+      "Dossiers administratifs de géomètre",
+      "Rapprochement de pièces et versions fictives, sans mesurage ni décision technique ou foncière."
+    ],
+    [
+      "G1409",
+      "Gestion administrative de restauration rapide",
+      "Suivi de planning et registres fictifs, sans opération de service ni décision sanitaire."
+    ]
   ]
 ]
