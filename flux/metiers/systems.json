@@ -5821,6 +5821,88 @@
       "benefit": "Repérer un écart entre les deux index déjà déclarés pour un même lot."
     }
   ],
+  "I1102": [
+    {
+      "title": "Dossier de bureau sans référence",
+      "benefit": "Repère un dossier administratif fictif dont le code est absent."
+    },
+    {
+      "title": "Référence de document à réviser",
+      "benefit": "Compare les éditions du registre administratif et de la fiche déclarée."
+    },
+    {
+      "title": "Demande de revue documentaire sans trace",
+      "benefit": "Contrôle la trace d’une demande de revue déjà consignée."
+    },
+    {
+      "title": "Point de coordination déclaré confirmé sans preuve",
+      "benefit": "Contrôle la référence de confirmation déclarée, sans modifier le calendrier."
+    },
+    {
+      "title": "Brouillon de compte rendu non rattaché",
+      "benefit": "Vérifie l’existence d’un code dossier pour un brouillon déclaré."
+    },
+    {
+      "title": "Bordereau administratif compté deux fois",
+      "benefit": "Repère une référence répétée dans le registre fictif."
+    },
+    {
+      "title": "Dossier de revue incomplet",
+      "benefit": "Compare le nombre de pièces documentaires reçues et attendues."
+    },
+    {
+      "title": "Annexe de contrat fictif non référencée",
+      "benefit": "Repère une annexe déclarée sans code, sans examiner son contenu."
+    },
+    {
+      "title": "Indices de référence d’annexe divergents",
+      "benefit": "Compare les deux références déclarées par le secrétariat."
+    },
+    {
+      "title": "Compte agrégé de réunions divergent",
+      "benefit": "Rapproche deux comptes administratifs déclarés sans planifier une intervention."
+    },
+    {
+      "title": "Avenant fictif sans motif référencé",
+      "benefit": "Repère un avenant simulé déjà inscrit sans motif codé ; aucun engagement."
+    },
+    {
+      "title": "Enveloppe fictive du dossier dépassée",
+      "benefit": "Compare total documentaire simulé et enveloppe déclarée en centimes et même devise."
+    },
+    {
+      "title": "Écritures de dossier en devises différentes",
+      "benefit": "Signale deux codes devise divergents."
+    },
+    {
+      "title": "Frais administratifs différents du bilan",
+      "benefit": "Rapproche deux totaux fictifs sans calcul ou modification de prix."
+    },
+    {
+      "title": "Dossier à relire après sa date de revue",
+      "benefit": "Compare le jour de revue déclaré à la date cible documentaire."
+    },
+    {
+      "title": "Diffusion interne déclarée sans nouvel indice",
+      "benefit": "Contrôle la progression de l’indice déjà déclaré, sans envoi."
+    },
+    {
+      "title": "Visa de classement déclaré sans trace humaine",
+      "benefit": "Vérifie la référence d’un visa déjà déclaré, sans approuver ni décider."
+    },
+    {
+      "title": "Passation documentaire sans référence",
+      "benefit": "Repère une passation déclarée sans code justificatif."
+    },
+    {
+      "title": "Dossier clos avec demandes administratives ouvertes",
+      "benefit": "Signale les demandes documentaires déclarées ouvertes dans un dossier clos."
+    },
+    {
+      "title": "Indice du contrat fictif archivé divergent",
+      "benefit": "Compare la version archivée et la dernière version déclarée."
+    }
+  ],
   "I1104": [
     {
       "title": "Dossier de jalon sans référence",
@@ -6395,6 +6477,88 @@
       "benefit": "Écart entre minutes constatées et budget administratif fictif."
     }
   ],
+  "I1637": [
+    {
+      "title": "Dossiers de demandes d’aménagement : écart de synthèse",
+      "benefit": "En revue de bureau : comparer les dossiers réceptionnés aux dossiers recensés dans la synthèse."
+    },
+    {
+      "title": "Dossier de demande sans bordereau de remise",
+      "benefit": "À l’ouverture : relever les dossiers actifs sans référence de bordereau."
+    },
+    {
+      "title": "Révision de dossier divergente",
+      "benefit": "En revue de version : comparer les identifiants de révision de fiche et de registre."
+    },
+    {
+      "title": "Justificatifs administratifs déclarés manquants",
+      "benefit": "En revue documentaire : compter les pièces restantes, sans interpréter leur contenu."
+    },
+    {
+      "title": "Brouillon de contrat simulé sans référence",
+      "benefit": "À la revue documentaire : signaler une fiche ouverte sans référence du brouillon fictif, sans interpréter l’accord."
+    },
+    {
+      "title": "Jalons administratifs déclarés : divergence au registre",
+      "benefit": "En consolidation : comparer les totaux de deux documents déclaratifs de même périmètre."
+    },
+    {
+      "title": "Pièces du dossier : reste à classer",
+      "benefit": "En rapprochement : calculer le nombre de pièces référencées non encore classées."
+    },
+    {
+      "title": "Brouillon de passation sans note de périmètre",
+      "benefit": "Avant relecture interne : relever les brouillons sans note de périmètre, sans transmettre de dossier."
+    },
+    {
+      "title": "Échéance de revue du calendrier déclaré dépassée",
+      "benefit": "Après point d’avancement : lister les revues non classées dont l’échéance interne est passée."
+    },
+    {
+      "title": "Liste des pièces jointes : indice documentaire divergent",
+      "benefit": "Lors de la revue de remise : signaler les références dont l’indice diffère du bordereau déclaré."
+    },
+    {
+      "title": "Passation : bordereaux non rapprochés",
+      "benefit": "Au suivi du dossier : rapprocher nombre de bordereaux attendus et traces déclarées reçues."
+    },
+    {
+      "title": "Demande de précision sans référence de transmission",
+      "benefit": "En revue interne : relever une demande ouverte sans trace documentaire, sans envoi."
+    },
+    {
+      "title": "Archive de dossier en retard",
+      "benefit": "Au bilan mensuel : remonter les archives encore ouvertes après la date de remise interne."
+    },
+    {
+      "title": "Passation sans fiche de synthèse",
+      "benefit": "À la relève : identifier les dossiers actifs sans fiche de synthèse, sans affecter de personne."
+    },
+    {
+      "title": "Enveloppes fictives : divergence entre deux versions",
+      "benefit": "En fermeture de dossier : rapprocher les montants simulés exprimés en centimes dans une même devise."
+    },
+    {
+      "title": "Écart documentaire sans référence de relecture",
+      "benefit": "En revue de dossier : signaler un écart ouvert sans trace de revue humaine, sans qualifier sa portée."
+    },
+    {
+      "title": "Retour de dossier en attente de relecture",
+      "benefit": "En revue des exceptions : relever les retours non classés dont la date de revue interne est passée."
+    },
+    {
+      "title": "Suivi mensuel : dossiers documentés non rapprochés",
+      "benefit": "En consolidation : rapprocher le nombre de dossiers couverts du périmètre documentaire déclaré."
+    },
+    {
+      "title": "Modification de périmètre sans trace de révision",
+      "benefit": "En revue des changements : repérer un changement documentaire non clôturé sans trace de version révisée."
+    },
+    {
+      "title": "Registre actif après retraits administratifs : écart de synthèse",
+      "benefit": "En rapprochement : comparer les dossiers nets après retraits au total déclaré, sans modifier le registre."
+    }
+  ],
   "J1307": [
     {
       "benefit": "Repérer les tâches internes ouvertes sans responsable désigné.",
@@ -6885,6 +7049,88 @@
     {
       "benefit": "Synthèse, limites et révisions référencées dans l’index.",
       "title": "Archive d’exercice non prête pour revue"
+    }
+  ],
+  "M1432": [
+    {
+      "title": "Agenda déclaré sans référence",
+      "benefit": "Repérer un point d’agenda fictif prêt sans référence administrative."
+    },
+    {
+      "title": "Version de l’agenda collectif divergente",
+      "benefit": "Comparer les indices déclarés du calendrier et de sa copie."
+    },
+    {
+      "title": "Ressources déclarées insuffisantes pour une réunion",
+      "benefit": "Comparer la liste attendue et le nombre de ressources documentées."
+    },
+    {
+      "title": "Départ fictif clôturé sans inventaire administratif",
+      "benefit": "Repérer un dossier déclaré clos sans inventaire référencé."
+    },
+    {
+      "title": "Revue de dossier d’arrivée échue",
+      "benefit": "Lister les revues ouvertes pour des dossiers fictifs au-delà de leur date interne."
+    },
+    {
+      "title": "Réservations de salle et relevé d’occupation divergents",
+      "benefit": "Comparer deux nombres déclarés de créneaux au même périmètre, sans réserver."
+    },
+    {
+      "title": "Bordereau de fournitures sur un ancien indice",
+      "benefit": "Comparer les versions fictives de bordereau déjà saisies."
+    },
+    {
+      "title": "Compte rendu de bureau en attente de relecture",
+      "benefit": "Repérer les brouillons fictifs préparés sans relecture documentée."
+    },
+    {
+      "title": "Deux états de dépenses fictives discordants",
+      "benefit": "Comparer deux montants fictifs de même devise, en centimes."
+    },
+    {
+      "title": "Demande de locaux sans trace de reprise",
+      "benefit": "Repérer les demandes déclarées transférées sans preuve de reprise."
+    },
+    {
+      "title": "Arrivée fictive sans preuve documentaire",
+      "benefit": "Repérer un dossier d’arrivée préparé sans justificatif déclaré."
+    },
+    {
+      "title": "Relecture de justificatif de dépense échue",
+      "benefit": "Signaler les demandes non revues dont le délai fictif est dépassé."
+    },
+    {
+      "title": "Demande interne au statut documenté sans référence",
+      "benefit": "Repérer les dossiers déclarés documentés sans référence au registre."
+    },
+    {
+      "title": "Nombre de fournitures déclaré sous le seuil",
+      "benefit": "Comparer seuil et quantité disponible déclarée, sans générer d’achat."
+    },
+    {
+      "title": "Nombre de demandes en revue au-dessus du seuil local",
+      "benefit": "Comparer les dossiers de bureau ouverts au seuil administratif déjà configuré."
+    },
+    {
+      "title": "Écart de nombre de demandes entre registre et synthèse",
+      "benefit": "Comparer des nombres de dossiers fictifs de même période et périmètre."
+    },
+    {
+      "title": "Écart entre deux agrégats de dépenses fictives",
+      "benefit": "Rapprocher sans modifier deux totaux de même période et devise fictifs en centimes."
+    },
+    {
+      "title": "Part des dossiers clos à temps sous l’objectif",
+      "benefit": "Comparer les dossiers déclarés clos à temps à l’objectif local fictif, en points de base."
+    },
+    {
+      "title": "Passation de bureau sans trace",
+      "benefit": "Repérer les passations marquées terminées sans référence administrative."
+    },
+    {
+      "title": "Index d’archive différent de l’index de clôture",
+      "benefit": "Repérer un écart entre les deux index déjà déclarés pour une même période."
     }
   ],
   "M1616": [

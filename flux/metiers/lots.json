@@ -576,5 +576,22 @@
       "Administration de dossiers de projet",
       "Rapprochement de registres fictifs, hors formulation, essais, production et santé."
     ]
+  ],
+  [
+    [
+      "I1102",
+      "Dossiers administratifs de maintenance industrielle",
+      "Revue de bordereaux et versions fictifs, sans accès, diagnostic ni intervention."
+    ],
+    [
+      "I1637",
+      "Dossiers d’aménagement de véhicules",
+      "Contrôles administratifs de demandes, versions et pièces fictives, sans aménagement ni prescription."
+    ],
+    [
+      "M1432",
+      "Office manager",
+      "Suivi d’agendas, dossiers internes et dépenses fictives, sans contact ni achat."
+    ]
   ]
 ]
