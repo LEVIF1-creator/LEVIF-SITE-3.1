@@ -13,7 +13,7 @@ function render(lots){
   const html=rows.map(row=>{
    if(!Array.isArray(row)||row.length!==3||!row.every(x=>typeof x==="string"&&x.trim()===x&&x.length>0&&x.length<=180)||!(/^[A-Z][0-9]{4}$/).test(row[0]))throw Error("Fiche métier invalide");
    if(all.has(row[0]))throw Error("Métier déjà présent : "+row[0]);all.add(row[0]);
-   return '<li data-rome="'+esc(row[0])+'"><span class="rome">'+esc(row[0])+'</span><h4>'+esc(row[1])+'</h4><p>'+esc(row[2])+'</p><p class="lot-status">20 systèmes · Python et Make</p></li>';
+   return '<li data-rome="'+esc(row[0])+'"><span class="rome">'+esc(row[0])+'</span><h4><a href="/flux/metiers/fiches/'+row[0].toLowerCase()+'/">'+esc(row[1])+'</a></h4><p>'+esc(row[2])+'</p><p class="lot-status">20 systèmes · Python et Make</p></li>';
   }).join("\n");
   return '<details class="lot"'+(i===newestIndex?" open":"")+'><summary>Lot '+(i+1)+(i===newestIndex?' · Dernier ajout':'')+' <span>'+rows.length+' métiers</span></summary><ul>'+html+'</ul></details>';
  }).reverse();
