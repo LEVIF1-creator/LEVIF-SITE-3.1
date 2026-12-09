@@ -100,5 +100,22 @@
       "Assistance de direction en hôtellerie-restauration",
       "Passations, demandes de séjour et coordination réception-étages."
     ]
+  ],
+  [
+    [
+      "G1411",
+      "Direction d’hôtel",
+      "Pilotage des nuitées, performance et rapprochements de direction."
+    ],
+    [
+      "G1413",
+      "Direction de restaurant",
+      "Rentabilité de service, menu et approvisionnements à suivre."
+    ],
+    [
+      "M1826",
+      "Supervision informatique en datacenter",
+      "Suivi interne des événements, alertes et passages de relais."
+    ]
   ]
 ]
