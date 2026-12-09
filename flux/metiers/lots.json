@@ -559,5 +559,22 @@
       "Documentation de projection",
       "Registres, pièces et passations fictifs, sans exploitation ni réglage technique."
     ]
+  ],
+  [
+    [
+      "F1614",
+      "Dossiers de fermetures de bâtiment",
+      "Vérification administrative de documents fictifs, sans pose ni choix technique."
+    ],
+    [
+      "F1617",
+      "Dossiers de véranda",
+      "Revue de versions, pièces et jalons fictifs, sans installation ni prescription."
+    ],
+    [
+      "H1244",
+      "Administration de dossiers de projet",
+      "Rapprochement de registres fictifs, hors formulation, essais, production et santé."
+    ]
   ]
 ]
