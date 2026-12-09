@@ -2950,5 +2950,251 @@
       "benefit": "Comparer l’heure cible de réception d’une navette et son statut dans l’export.",
       "title": "Transfert agence non réceptionné"
     }
+  ],
+  "M1867": [
+    {
+      "benefit": "Compter entrées attendues et entrées dont la fiche est documentée.",
+      "title": "Parc déclaré incomplet"
+    },
+    {
+      "benefit": "Comparer exports de tâches attendues et relevés archivés, sans toucher aux sauvegardes.",
+      "title": "Preuves de sauvegarde manquantes"
+    },
+    {
+      "benefit": "Identifier l’absence de date, de référent ou de preuve d’exercice.",
+      "title": "Compte rendu d’exercice de restauration incomplet"
+    },
+    {
+      "benefit": "Licences comptées comparées au volume référencé, à contrat déclaré identique.",
+      "title": "Écart de licences déclarées"
+    },
+    {
+      "benefit": "Nom d’équipe, criticité interne et fenêtre de support déclarés.",
+      "title": "Fiche de service à compléter"
+    },
+    {
+      "benefit": "Comparer la proportion de dossiers hors cible au seuil déclaré.",
+      "title": "Délais support au-dessus de la cible interne"
+    },
+    {
+      "benefit": "Comparer minutes estimées et disponibilité déclarée pour le même périmètre.",
+      "title": "Charge d’équipe au-dessus du plan"
+    },
+    {
+      "benefit": "Date interne échue et compte rendu de revue absent.",
+      "title": "Revue des habilitations non tracée"
+    },
+    {
+      "benefit": "Tracer l’inventaire, la transmission et une revue d’accès déclarée.",
+      "title": "Checklist administrative de départ incomplète"
+    },
+    {
+      "benefit": "Comparer nombre d’entrées du lot et nombre de fiches revues ; ne pas juger la configuration.",
+      "title": "Couverture de revue d’authentification interne"
+    },
+    {
+      "benefit": "Résumé, chronologie et prochaine revue référencés.",
+      "title": "Dossier d’incident de démonstration incomplet"
+    },
+    {
+      "benefit": "Comparer la durée saisie à la fenêtre et vérifier trace du retour arrière.",
+      "title": "Fenêtre de changement à rapprocher"
+    },
+    {
+      "benefit": "Preuves d’approbation et d’environnement de recette attendues pour le dossier en attente.",
+      "title": "Approbation d’un changement non documentée"
+    },
+    {
+      "benefit": "Date proche ou dépassée et absence de trace de revue.",
+      "title": "Échéance fournisseur non revue"
+    },
+    {
+      "benefit": "Comparer indisponibilité déclarée à la période mesurée et au seuil documentaire.",
+      "title": "Temps déclaré de disponibilité sous cible d’analyse"
+    },
+    {
+      "benefit": "Comparer fiches versionnées à l’inventaire attendu et au seuil de couverture.",
+      "title": "Versions documentées sous couverture cible"
+    },
+    {
+      "benefit": "Version rapprochée et date de revue future ou actuelle.",
+      "title": "Inventaire des consignes internes anciennes"
+    },
+    {
+      "benefit": "Compter preuves attendues, reçues et rattachées à une référence.",
+      "title": "Preuves d’audit interne non conciliées"
+    },
+    {
+      "benefit": "Comparer présences et attestations sur la même session, sans noms.",
+      "title": "Attestations de formation à rapprocher"
+    },
+    {
+      "benefit": "Comparer agrégats en centimes sur la même base et période.",
+      "title": "Écart budgétaire de période à revoir"
+    }
+  ],
+  "N1301": [
+    {
+      "benefit": "Compare capacité et volume prévisionnel par flux et unité déclarée.",
+      "title": "Capacite par flux"
+    },
+    {
+      "benefit": "Analyse surplus et manques agrégés par zone, famille et unité.",
+      "title": "Mutualisation tampons"
+    },
+    {
+      "benefit": "Cumule achats, transport, stockage et autres coûts déclarés par scénario.",
+      "title": "Cout complet scenario"
+    },
+    {
+      "benefit": "Compare les coûts fixes et unitaires à un volume donné, et résout l’égalité exacte.",
+      "title": "Seuil egalite scenarios"
+    },
+    {
+      "benefit": "Affiche couverture de mesure et ratio déclaré si échantillon suffisant.",
+      "title": "Qualite prestataires"
+    },
+    {
+      "benefit": "Vérifie conditions de comparaison de lot, délai et devise.",
+      "title": "Comparer offres par lot"
+    },
+    {
+      "benefit": "Calcule la somme des carrés de parts de volume par région et unité.",
+      "title": "Concentration prestataires"
+    },
+    {
+      "benefit": "Agrège prévision/réel par famille et unité et distingue biais signé et erreur absolue.",
+      "title": "Biais previsions"
+    },
+    {
+      "benefit": "Rapproche budget et projection sur références et devises exactes.",
+      "title": "Ecarts budget reseau"
+    },
+    {
+      "benefit": "Compare coût et jours de corridor à unité, volume et devise constants.",
+      "title": "Comparatif corridors"
+    },
+    {
+      "benefit": "Recense options de relais administrativement documentées hors prestataire titulaire.",
+      "title": "Relais prestataires"
+    },
+    {
+      "benefit": "Identifie le plus grand rapport demande/capacité déclarées par site.",
+      "title": "Goulots declares"
+    },
+    {
+      "benefit": "Calcule coût moyen déclaré par segment et devise.",
+      "title": "Cout servir commande"
+    },
+    {
+      "benefit": "Affiche minimum et p90 de délais déclarés si taille minimale.",
+      "title": "Dispersion delais"
+    },
+    {
+      "benefit": "Liste les prestataires sans traces attendues ou à échéance de revue.",
+      "title": "Revue pieces prestataires"
+    },
+    {
+      "benefit": "Compare périmètres et références de rapports formellement revus.",
+      "title": "Couverture rapports service"
+    },
+    {
+      "benefit": "Calcule la somme d’unités-kilomètres par réseau et unité, uniquement si distance tracée.",
+      "title": "Activite distance"
+    },
+    {
+      "benefit": "Regroupe les motifs déjà saisis par corridor dans une fenêtre bornée.",
+      "title": "Recurrence exceptions"
+    },
+    {
+      "benefit": "Vérifie présence de périmètre, hypothèses, accord et avis avant une revue.",
+      "title": "Traces decisions reseau"
+    },
+    {
+      "benefit": "Apprend tri administratif capacité/coût/fournisseur à partir d'exemples étiquetés.",
+      "title": "Tri tickets ml"
+    }
+  ],
+  "N1306": [
+    {
+      "title": "Note de passation sans attribution",
+      "benefit": "Repérer les tâches internes ouvertes sans rôle de suivi référencé."
+    },
+    {
+      "title": "Versions de calendrier de comité divergentes",
+      "benefit": "Comparer versions de calendrier administratif entre deux registres rapprochés."
+    },
+    {
+      "title": "Rapport agrégé non déposé",
+      "benefit": "Lister rapports fictifs finalisés sans référence d’archivage."
+    },
+    {
+      "title": "Soumission administrative au comité imminente",
+      "benefit": "Lister dossiers de comité ouverts et incomplets à deux jours ou moins de la date interne."
+    },
+    {
+      "title": "Tableau d’indicateurs administratifs non réconcilié",
+      "benefit": "Comparer nombres de lignes agrégées entre deux sources fictives de reporting."
+    },
+    {
+      "title": "Enveloppe de services administratifs dépassée",
+      "benefit": "Comparer coûts de bureau constatés plus restes engagés à plafond déclaré."
+    },
+    {
+      "title": "Abonnements bureautiques non ventilés",
+      "benefit": "Comparer le total de facture de bureau au total ventilé déclaré."
+    },
+    {
+      "title": "Contrat de services généraux à revoir",
+      "benefit": "Identifier les revues proches sans décision tracée."
+    },
+    {
+      "title": "Feuilles de présence d’atelier administratif non totalisées",
+      "benefit": "Comparer total agrégé attendu au total anonyme saisi."
+    },
+    {
+      "title": "Justificatif de frais de bureau absent",
+      "benefit": "Repérer les notes identifiées comme prêtes sans référence de pièce requise."
+    },
+    {
+      "title": "Index d’archivage du projet incomplet",
+      "benefit": "Vérifier références d’index et d’emplacement, sans ouvrir de pièces."
+    },
+    {
+      "title": "Réunion après exercice fictif sans compte rendu",
+      "benefit": "Relever la date de remise d’un compte rendu fictif dépassée sans référence."
+    },
+    {
+      "title": "Cartons d’archivage de bureau sous seuil",
+      "benefit": "Comparer stock de cartons d’archives au seuil interne déclaré."
+    },
+    {
+      "title": "Matériel informatique de salle sans référence d’inventaire",
+      "benefit": "Repérer du matériel de réunion déclaré actif non indexé."
+    },
+    {
+      "title": "Références de retour de prêt de salle ou de matériel",
+      "benefit": "Repérer un retour administratif déclaré en retard et sans référence de réception."
+    },
+    {
+      "title": "Rapprochement de versions des formulaires d’exercice",
+      "benefit": "Comparer code de version à l’indice interne attendu."
+    },
+    {
+      "title": "Validation interne manquante sur courrier de bureau",
+      "benefit": "Lister brouillons fictifs prêts nécessitant visa non référencé."
+    },
+    {
+      "title": "Jalon de formation bureautique échue",
+      "benefit": "Comparer date interne avant exercice et statut déclaré de préparation."
+    },
+    {
+      "title": "Fiche de leçon apprises sans preuve de classement",
+      "benefit": "Repérer les fiches documentaires actives sans preuve de classement."
+    },
+    {
+      "title": "Registre indicatif de compilation de documents",
+      "benefit": "Comparer agrégats d’éléments attendus et indexés avant réunion de revue."
+    }
   ]
 }
