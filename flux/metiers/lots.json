@@ -321,5 +321,22 @@
       "Gérance de gîte et chambres d’hôtes",
       "Planning fictif, check-lists, fournitures et traces de brouillons, sans gérer de réservations."
     ]
+  ],
+  [
+    [
+      "G1706",
+      "Chef de réception hôtelière",
+      "Revue de l’accueil, des arrivées et du suivi administratif des services, sans changer de réservation."
+    ],
+    [
+      "G1806",
+      "Sommellerie administrative",
+      "Rapprochements fictifs de registre, budget et pièces de passation."
+    ],
+    [
+      "H2210",
+      "Gestion d’atelier de tonnellerie",
+      "Suivi administratif de commandes, délais et inventaire déclarés, sans procédé de fabrication."
+    ]
   ]
 ]

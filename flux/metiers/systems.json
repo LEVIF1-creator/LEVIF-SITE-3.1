@@ -3361,6 +3361,170 @@
       "benefit": "Repérer les dossiers de séjour fictif clôturés sans archive référencée."
     }
   ],
+  "G1706": [
+    {
+      "benefit": "Comparer arrivées déclarées et lignes de dossier distinctes dans l’export administratif.",
+      "title": "Synthèse des arrivées non rapprochée"
+    },
+    {
+      "benefit": "Comparer lignes de dossiers et décompte de références distinctes déjà obtenu.",
+      "title": "Références administratives répétées"
+    },
+    {
+      "benefit": "Dates administratives différentes et absence de référence de nouvelle version.",
+      "title": "Changement de dates sans version de confirmation"
+    },
+    {
+      "benefit": "Arrivée hors plage déclarée sans entrée de relève ou personne de suivi.",
+      "title": "Exception horaire d’arrivée non transmise"
+    },
+    {
+      "benefit": "Comparer langues demandées en agrégat et variantes de livret référencées.",
+      "title": "Documents d’accueil manquants par langue choisie"
+    },
+    {
+      "benefit": "Référence de reçu et d’entrée de registre doivent être rapprochées par l’équipe.",
+      "title": "Trace documentaire de bagage non retrouvée"
+    },
+    {
+      "benefit": "Même catégorie et date déclarées, comparer les comptages d’états déjà saisis.",
+      "title": "Statuts d’exploitation déclarés divergents"
+    },
+    {
+      "benefit": "Changement déjà déclaré et référence de version ou justification documentaire manquante.",
+      "title": "Mouvement de chambre non tracé dans le dossier"
+    },
+    {
+      "benefit": "Demande administrative encore ouverte, sans propriétaire et délai interne franchi.",
+      "title": "Demande d’un service en attente de reprise"
+    },
+    {
+      "benefit": "Délai interne atteint et aucune preuve de traitement ni d’annulation.",
+      "title": "Promesse de rappel sans preuve de traitement"
+    },
+    {
+      "benefit": "Comparer départs prévus et statuts classés comme rattachés ou en revue.",
+      "title": "Comptages de départs non rapprochés"
+    },
+    {
+      "benefit": "Exception déjà déclarée mais prochaine revue ou note introuvable.",
+      "title": "Départ différé non repris en relève"
+    },
+    {
+      "benefit": "Brouillon fictif, relevé de référence et version doivent être rapprochés.",
+      "title": "Brouillon de facture sans pièce de référence"
+    },
+    {
+      "benefit": "Comparer montant de rubriques saisies à leur total déclaré, sans interpréter de règles fiscales.",
+      "title": "Total de rubriques fictives différent du relevé"
+    },
+    {
+      "benefit": "Référence, équipe destinataire interne et revue d’exception déclarées.",
+      "title": "Pièce de relève non visée administrativement"
+    },
+    {
+      "benefit": "Le nombre d’actions ouvertes avec responsable et jalon déclarés doit concorder.",
+      "title": "Tâches ouvertes sans attribution de suivi"
+    },
+    {
+      "benefit": "Clôture administrative proposée et absence de trace de résolution ou de réexamen.",
+      "title": "Réclamation de service sans fin de suivi"
+    },
+    {
+      "benefit": "Vérifier preuve de classement, prochain jalon interne et statut de suivi.",
+      "title": "Dossier d’objet trouvé à documenter"
+    },
+    {
+      "benefit": "Comparer la proportion de dossiers d’exception hors délai au seuil déclaré.",
+      "title": "Part d’exceptions d’accueil hors délai"
+    },
+    {
+      "benefit": "Synthèse d’arrivées et départs, référence de relève et écarts de service classés.",
+      "title": "Archive de service sans synthèse complète"
+    }
+  ],
+  "G1806": [
+    {
+      "title": "Écarts inventaire déclaré",
+      "benefit": "Compare registre et comptage ; identifie valeurs manquantes."
+    },
+    {
+      "title": "Conflits emplacements",
+      "benefit": "Signale plusieurs références déclarées dans la même case."
+    },
+    {
+      "title": "Rapprochement mouvements",
+      "benefit": "Compare entrées et sorties déclarées à la variation de solde constatée."
+    },
+    {
+      "title": "Rapprochement catalogue",
+      "benefit": "Repère les références présentes d'un seul côté, sans rien ajouter ni retirer."
+    },
+    {
+      "title": "Références documents",
+      "benefit": "Signale un identifiant sans pièce associée."
+    },
+    {
+      "title": "Budget par devise",
+      "benefit": "Calcule l’écart entre enveloppe et simulation par devise."
+    },
+    {
+      "title": "Échéances dossiers fournisseurs",
+      "benefit": "Signale une date de revue interne proche."
+    },
+    {
+      "title": "Conflits planning service",
+      "benefit": "Détecte des plages en conflit pour le même poste anonyme."
+    },
+    {
+      "title": "Postes sans consigne",
+      "benefit": "Mesure la différence entre postes prévus et postes documentés."
+    },
+    {
+      "title": "Révisions carte brouillon",
+      "benefit": "Alerte si un brouillon modifié a conservé ou reculé son indice."
+    },
+    {
+      "title": "Écarts pièces centimes",
+      "benefit": "Compare totaux d'un bordereau et de sa pièce fictive."
+    },
+    {
+      "title": "Traces fournisseurs",
+      "benefit": "Alerte sur un code fournisseur sans entrée de référentiel."
+    },
+    {
+      "title": "Comptages à revoir",
+      "benefit": "Identifie les références dont le dernier contrôle déclaré est ancien."
+    },
+    {
+      "title": "Montants lignes fictifs",
+      "benefit": "Calcule quantité saisie × coût fictif sans décision."
+    },
+    {
+      "title": "Incidents à documenter",
+      "benefit": "Repère les incidents non archivés ou sans compte rendu."
+    },
+    {
+      "title": "Traces fiche interne",
+      "benefit": "Vérifie la présence déclarée de référence, version et source."
+    },
+    {
+      "title": "Remise de service",
+      "benefit": "Indique pièces manquantes de la passation administrative."
+    },
+    {
+      "title": "Archives périodes",
+      "benefit": "Signale les dossiers à revoir selon leurs dates internes."
+    },
+    {
+      "title": "Bordereau réception",
+      "benefit": "Calcule l'écart de quantité constatée, sans accepter ni refuser le document."
+    },
+    {
+      "title": "Fiches partielles",
+      "benefit": "Met en évidence une demande d'archive au dossier incomplet."
+    }
+  ],
   "G1808": [
     {
       "benefit": "Comparer quantités théoriques et comptées sur même unité et instant.",
@@ -3523,6 +3687,88 @@
     {
       "benefit": "Relevés d’ordres, synthèse et preuve de revue figurent sur l’inventaire.",
       "title": "Pack d’archive d’ordre incomplet"
+    }
+  ],
+  "H2210": [
+    {
+      "title": "Commande d’atelier sans référence",
+      "benefit": "Repérer les commandes fictives déclarées reçues sans identifiant de trace."
+    },
+    {
+      "title": "Version de fiche de suivi divergente",
+      "benefit": "Comparer les indices déclarés de la fiche en cours et de celle approuvée."
+    },
+    {
+      "title": "Quantité d’articles au registre et sur le bon",
+      "benefit": "Comparer les nombres de pièces déjà saisis dans les deux documents sans valider le bon."
+    },
+    {
+      "title": "Capacité administrative du planning dépassée",
+      "benefit": "Comparer le nombre de dossiers affectés à un créneau et le seuil administratif déclaré."
+    },
+    {
+      "title": "Date de revue d’un dossier dépassée",
+      "benefit": "Signaler les dossiers non revus dont le délai fictif est dépassé."
+    },
+    {
+      "title": "Quantité d’emballages déclarée sous seuil",
+      "benefit": "Comparer le seuil saisi au stock déclaré en unités homogènes."
+    },
+    {
+      "title": "Écart de réception des fournitures de bureau",
+      "benefit": "Comparer les unités réceptionnées déclarées et le bordereau administratif."
+    },
+    {
+      "title": "Stock déclaré associé à deux versions de registre",
+      "benefit": "Comparer le numéro de version des deux exports du même stock."
+    },
+    {
+      "title": "Offre fictive en attente de relecture",
+      "benefit": "Repérer les offres de démonstration préparées sans relecture documentée."
+    },
+    {
+      "title": "Montant de bordereau et de devis fictif discordants",
+      "benefit": "Comparer les montants simulés en centimes sans recommander de prix."
+    },
+    {
+      "title": "Bordereau de départ absent",
+      "benefit": "Repérer une expédition fictive annoncée sans bordereau référencé."
+    },
+    {
+      "title": "Pointage de retour non revu",
+      "benefit": "Lister les revues ouvertes pour des retours fictifs dont la date de suivi est dépassée."
+    },
+    {
+      "title": "Dossier de SAV fictif non transféré",
+      "benefit": "Identifier les dossiers déclarés ouverts sans trace de passation administrative."
+    },
+    {
+      "title": "Nombre de pièces d’archive insuffisant",
+      "benefit": "Comparer le nombre de pièces documentaires reçues avec le seuil saisi pour le dossier."
+    },
+    {
+      "title": "Dépense de papeterie au-delà du budget fictif",
+      "benefit": "Comparer une dépense déclarée en centimes au budget fictif déjà configuré."
+    },
+    {
+      "title": "Clôture du lot non documentée",
+      "benefit": "Repérer les lots administrativement clôturés sans preuve de clôture référencée."
+    },
+    {
+      "title": "Écart entre deux agrégats de factures simulées",
+      "benefit": "Rapprocher sans modifier deux totaux de même période et devise, fictifs, en centimes."
+    },
+    {
+      "title": "Part des dossiers clos à temps sous l’objectif",
+      "benefit": "Comparer les dossiers déclarés clos à temps à l’objectif local fictif, en points de base."
+    },
+    {
+      "title": "Passation d’atelier sans trace",
+      "benefit": "Repérer les passations marquées terminées sans référence administrative."
+    },
+    {
+      "title": "Index d’archive différent du bordereau",
+      "benefit": "Repérer un écart entre les deux index déjà déclarés pour un même lot."
     }
   ],
   "I1206": [
