@@ -1,0 +1,22 @@
+name: FLUX YOSSY catalogue validation
+on:
+  push:
+    paths:
+      - 'scripts/stripe-catalogue-complet.cjs'
+      - 'docs/stripe-catalogue-preparation.json'
+      - 'flux/metiers/systems.json'
+      - '.github/workflows/stripe-catalogue-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/stripe-catalogue-complet.cjs /tmp/stripe-catalogue.json
+      - run: |
+          node -e 'const d=require("/tmp/stripe-catalogue.json"); if(d.items.length!==20151 || d.checkout_open!==false || d.items.some(x=>!x.name||!x.price||x.stripe_link!==null)) process.exit(1); console.log("Catalogue validated:",d.items.length)'
