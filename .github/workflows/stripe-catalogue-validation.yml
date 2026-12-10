@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'scripts/stripe-catalogue-complet.cjs'
+      - 'scripts/stripe-validate-links*.cjs'
       - 'docs/stripe-catalogue-preparation.json'
       - 'flux/metiers/systems.json'
       - '.github/workflows/stripe-catalogue-validation.yml'
@@ -20,3 +21,4 @@ jobs:
       - run: node scripts/stripe-catalogue-complet.cjs /tmp/stripe-catalogue.json
       - run: |
           node -e 'const d=require("/tmp/stripe-catalogue.json"); if(d.items.length!==20151 || d.checkout_open!==false || d.items.some(x=>!x.name||!x.price||x.stripe_link!==null)) process.exit(1); console.log("Catalogue validated:",d.items.length)'
+      - run: node --test scripts/stripe-validate-links.test.cjs
