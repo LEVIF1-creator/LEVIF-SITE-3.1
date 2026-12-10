@@ -170,7 +170,7 @@ function priceHtml(p){ return p.etat !== "disponible" ? `<span class="price"><sm
 function buyBtn(p){
   if(p.etat !== "disponible") return `<span class="badge soon">À venir</span>`;
   const link = window.LEVIF_STRIPE?.("produits", p.id) || "";
-  return link ? `<a class="btn" href="${esc(link)}" rel="noopener">Acheter</a>` : `<span class="btn" aria-disabled="true">Bientôt en vente</span>`;
+  return link ? `<a class="btn" href="${esc(link)}" rel="noopener">Acheter</a>` : `<a class="btn" href="mailto:atelier@levif-art.fr?subject=${encodeURIComponent("FLUX - Intérêt pour "+p.nom+" ("+p.id+")")}">M’avertir de la sortie</a>`;
 }
 function productUrl(p){return "/flux/index.html?"+new URLSearchParams({produit:p.id}).toString()+"#catalog";}
 const PRO=window.LEVIF_RECETTE||{};
