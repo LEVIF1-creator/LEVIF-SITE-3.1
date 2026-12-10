@@ -34,7 +34,7 @@ const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function draw(){const t=norm(q.value.trim()),fam=f.value;
  const L=SITES.filter(s=>(!fam||s.famille===fam)&&(!t||norm(s.nom+" "+s.accroche+" "+s.services.join(" ")).includes(t)));
  g.innerHTML=L.map(s=>{const pay=window.LEVIF_STRIPE?.("sites",s.slug)||""; return `<article class="c" style="--c:${esc(s.couleur)}"><h2>${esc(s.nom)}</h2><p>${esc(s.accroche)}</p><span class="f">${esc(s.famille)}</span>
- <div class="row"><span class="price">${esc(s.prix)}</span><a class="b" href="${esc(s.dossier)}/index.html?atelier=1">Personnaliser</a> <a class="b" href="${esc(s.dossier)}/index.html">Aperçu</a>${pay?`<a class="b p" href="${esc(pay)}" rel="noopener">Acheter</a>`:`<a class="b p off" aria-disabled="true">Bientôt en vente</a>`}</div></article>`;}).join("");
+ <div class="row"><span class="price">${esc(s.prix)}</span><a class="b" href="${esc(s.dossier)}/index.html?atelier=1">Personnaliser</a> <a class="b" href="${esc(s.dossier)}/index.html">Aperçu</a>${pay?`<a class="b p" href="${esc(pay)}" rel="noopener">Acheter</a>`:`<a class="b p" href="mailto:atelier@levif-art.fr?subject=${encodeURIComponent("FLUX - Intérêt pour le site "+s.nom+" ("+s.slug+")")}">M’avertir de la sortie</a>`}</div></article>`;}).join("");
  n.textContent=L.length+" modèle"+(L.length>1?"s":"")+" affiché"+(L.length>1?"s":"")+".";e.hidden=L.length>0;}
 q.addEventListener("input",draw);f.addEventListener("change",draw);draw();
 </script></body></html>
