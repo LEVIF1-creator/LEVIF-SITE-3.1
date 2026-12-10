@@ -34,7 +34,26 @@ export function setupDirect(env=process.env,http=fetch,hash=bundleHash,count=146
     return parseBundle(Buffer.concat(chunks),hash,count);
   }
   const catalogue=()=>pending??=(fetchBundle().catch(err=>{pending=undefined;throw err;}));
-  return direct({config,catalogue,journal:createJournal(env.BLOB_READ_WRITE_TOKEN,blob),stripe:{link:p=>stripeGet('payment_links/'+p),
+  // Compare the Stripe link with the private, versioned catalogue before redirect.
+  async function verifiedLink(id){
+    const product=(await catalogue()).link(id);
+    if(!product)return null;
+    const link=await stripeGet('payment_links/'+id);
+    if(link?.id!==id||link.livemode!==false||link.active!==true||link.currency!=='eur'||
+       link.allow_promotion_codes!==false||link.automatic_tax?.enabled!==false||
+       !Array.isArray(link.shipping_options)||link.shipping_options.length!==0||
+       (link.optional_items!=null&&(!Array.isArray(link.optional_items)||link.optional_items.length)))return null;
+    const lines=await stripeGet('payment_links/'+id+'/line_items?limit=2');
+    if(lines?.has_more!==false||!Array.isArray(lines.data)||lines.data.length!==1)return null;
+    const x=lines.data[0], price=x?.price;
+    if(x?.quantity!==1||x.currency!=='eur'||(x.adjustable_quantity!=null&&x.adjustable_quantity.enabled!==false)||
+       x.amount_total!==product.amount||x.amount_subtotal!==product.amount||x.amount_discount!==0||x.amount_tax!==0||
+       price?.id!==product.price||price.currency!=='eur'||price.unit_amount!==product.amount||
+       price.active!==true||price.livemode!==false||price.type!=='one_time'||price.billing_scheme!=='per_unit'||
+       price.custom_unit_amount!=null||price.transform_quantity!=null)return null;
+    return link;
+  }
+  return direct({config,catalogue,journal:createJournal(env.BLOB_READ_WRITE_TOKEN,blob),stripe:{link:verifiedLink,
     session:s=>stripeGet('checkout/sessions/'+s+'?expand%5B%5D=line_items'),
     payment:p=>stripeGet('payment_intents/'+p+'?expand%5B%5D=latest_charge')}});
 }

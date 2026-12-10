@@ -17,14 +17,16 @@ function system(extra={}){
   const env={VERCEL_ENV:'preview',DELIVERY_TEST_ENABLED:'yes',DELIVERY_BLOB_ORIGIN:'https://demo.private.blob.vercel-storage.com',
     DELIVERY_SITE_ORIGIN:base,DELIVERY_STRIPE_KEY:key,DELIVERY_STRIPE_ACCOUNT:account,DELIVERY_PRICE_ID:price,
     DELIVERY_PAYMENT_LINK_ID:link,DELIVERY_ZIP_SHA256:digest,DELIVERY_PRICE_CENTS:'3900',BLOB_READ_WRITE_TOKEN:'mock-storage',...extra};
-  const linkData={id:link,livemode:false,active:true,url:'https://buy.stripe.com/test_testId000',
+  const linkData={id:link,livemode:false,active:true,currency:'eur',allow_promotion_codes:false,automatic_tax:{enabled:false},shipping_options:[],url:'https://buy.stripe.com/test_testId000',
     after_completion:{type:'redirect',redirect:{url:base+'/api/retour-livraison?session_id={CHECKOUT_SESSION_ID}'}}};
   const session={id:sid,object:'checkout.session',status:'complete',payment_status:'paid',livemode:false,payment_link:link,
     mode:'payment',created:Math.floor(Date.now()/1000),payment_intent:pid,currency:'eur',amount_total:3900,amount_subtotal:3900,
     line_items:{has_more:false,data:[{quantity:1,amount_total:3900,amount_subtotal:3900,price:{id:price,unit_amount:3900,currency:'eur'}}]}};
   const payment={id:pid,status:'succeeded',livemode:false,currency:'eur',amount_received:3900,
     latest_charge:{paid:true,captured:true,refunded:false,amount_refunded:0,disputed:false,payment_intent:pid}};
-  const data={session,payment,linkData,account,bytes:bundle};
+  const stripeLines={has_more:false,data:[{quantity:1,adjustable_quantity:null,currency:'eur',amount_total:3900,amount_subtotal:3900,amount_discount:0,amount_tax:0,
+    price:{id:price,currency:'eur',unit_amount:3900,active:true,livemode:false,type:'one_time',billing_scheme:'per_unit',custom_unit_amount:null,transform_quantity:null}}]};
+  const data={session,payment,linkData,stripeLines,account,bytes:bundle};
   const calls=[];
   const mock=async (req,o)=>{
     const u=new URL(req);calls.push(u);
@@ -32,6 +34,7 @@ function system(extra={}){
       assert.equal(o.headers.authorization,'Bearer '+key);
       if(u.pathname==='/v1/account')return Response.json({id:data.account});
       if(u.pathname==='/v1/payment_links/'+link)return Response.json(linkData);
+      if(u.pathname==='/v1/payment_links/'+link+'/line_items' && u.searchParams.get('limit')==='2')return Response.json(data.stripeLines);
       if(u.pathname==='/v1/checkout/sessions/'+sid && u.searchParams.get('expand[]')==='line_items')return Response.json(session);
       if(u.pathname==='/v1/payment_intents/'+pid && u.searchParams.get('expand[]')==='latest_charge')return Response.json(payment);
     }
@@ -109,4 +112,30 @@ test('Lien expiré, session ambiguë et origine étrangère refusés',async()=>{
   assert.equal((await f.app.download(f.receipt(cookie))).status,404);
   assert.equal((await f.app.download(f.receipt(cookie,sid+'&session_id='+sid))).status,404);
   assert.equal((await f.start('https://faux.example')).status,403);
+});
+test('Stripe : aucun départ si le produit ou le prix du lien dévie du catalogue',async()=>{
+  for(const edit of [
+    d=>{d.stripeLines.data[0].price.id='price_other';},
+    d=>{d.stripeLines.data[0].price.unit_amount=3899;},
+    d=>{d.stripeLines.data[0].price.type='recurring';},
+    d=>{d.stripeLines.data[0].price.active=false;},
+    d=>{d.stripeLines.data[0].price.livemode=true;},
+    d=>{d.stripeLines.data[0].price.custom_unit_amount={};},
+    d=>{d.stripeLines.data[0].currency='usd';},
+    d=>{d.stripeLines.data[0].quantity=2;},
+    d=>{d.stripeLines.data[0].adjustable_quantity={enabled:true};},
+    d=>{d.stripeLines.data[0].amount_total=3800;},
+    d=>{d.stripeLines.has_more=true;},
+    d=>{d.stripeLines.data.push(d.stripeLines.data[0]);},
+    d=>{d.stripeLines.data=[];},
+    d=>{d.stripeLines=null;},
+    d=>{d.linkData.allow_promotion_codes=true;},
+    d=>{d.linkData.automatic_tax.enabled=true;},
+    d=>{d.linkData.optional_items=[{}];},
+    d=>{d.linkData.shipping_options=[{}];},
+  ]){
+    const f=system();edit(f.data);
+    const r=await f.start();
+    assert.equal(r.status,503);assert.equal(r.headers.get('location'),null);assert.equal(r.headers.get('set-cookie'),null);
+  }
 });
