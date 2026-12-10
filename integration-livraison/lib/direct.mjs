@@ -27,8 +27,10 @@ export function direct({config:c,stripe,catalogue,journal,clock=()=>Math.floor(D
     const v=values.length===1?values[0].slice(cookie.length+1):null;return valid(v,nonceRe)?v:null;};
   const mac=(type,data)=>createHmac('sha256',c.cookieKey).update(type+'|'+c.account+'|'+data).digest('base64url');
   const browser=n=>mac('levif-handle-v3',n);
-  const reference=(handle,product)=>'l3_'+handle+'_'+mac('levif-proof-v3',product.link+'|'+handle);
-  const refRe=/^l3_([a-zA-Z0-9_-]{43})_[a-zA-Z0-9_-]{43}$/;
+  // Preview only: bind the sold archive as well as the payment link.
+  const reference=(handle,product)=>'l4_'+handle+'_'+mac('levif-proof-v4',
+    JSON.stringify([handle,product.sku,product.link,product.price,product.amount,product.sha256]));
+  const refRe=/^l4_([a-zA-Z0-9_-]{43})_[a-zA-Z0-9_-]{43}$/;
   const canRecover=isReady&&!!journal&&valid(c.webhookSecret,/^whsec_[A-Za-z0-9_]{12,}$/);
   const prefix=handle=>'achats-test/v3/'+handle+'/';
 
