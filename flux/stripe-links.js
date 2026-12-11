@@ -68,11 +68,11 @@
     "carrosserie": "https://buy.stripe.com/4gM28q9dB3nh3ieeIa0RG1n", // 18 · Carrosserie
     "auto-ecole": "https://buy.stripe.com/aFa4gy1L9cXR9GCcA20RG1o", // 19 · Auto-école
     "taxi": "https://buy.stripe.com/8x23cugG3f5Z3iecA20RG1p", // 20 · Taxi et transport
-    "coiffeur": "", // 21 · Salon de coiffure
-    "barbier": "", // 22 · Barbier
-    "esthetique": "", // 23 · Institut de beauté
-    "onglerie": "", // 24 · Prothésiste ongulaire
-    "maquilleuse": "", // 25 · Maquillage
+    "coiffeur": "https://buy.stripe.com/00w00i4Xle1V9GC7fI0RG1q", // 21 · Salon de coiffure
+    "barbier": "https://buy.stripe.com/4gM6oG61p2jd6uq0Rk0RG1r", // 22 · Barbier
+    "esthetique": "https://buy.stripe.com/8x2aEWfBZ2jd8Cy7fI0RG1s", // 23 · Institut de beauté
+    "onglerie": "https://buy.stripe.com/00wcN41L94rl8Cy8jM0RG1t", // 24 · Prothésiste ongulaire
+    "maquilleuse": "https://buy.stripe.com/6oUcN4exVf5ZaKG0Rk0RG1u", // 25 · Maquillage
     "tatoueur": "", // 26 · Studio de tatouage
     "massage": "", // 27 · Massage bien-être
     "yoga": "", // 28 · Cours de yoga
