@@ -108,11 +108,11 @@
     "dj": "https://buy.stripe.com/3cI3cu75t7Dxg50arU0RG21", // 58 · DJ et animation
     "musicien": "https://buy.stripe.com/dRm3cu89xf5Z6uqarU0RG22", // 59 · Musicien et groupe
     "professeur-musique": "https://buy.stripe.com/fZu00iexVe1VbOK2Zs0RG23", // 60 · Cours de musique
-    "artiste-peintre": "", // 61 · Artiste peintre
-    "ceramiste": "", // 62 · Céramiste
-    "bijoutier": "", // 63 · Créateur de bijoux
-    "couturier": "", // 64 · Couture et retouches
-    "tapissier": "", // 65 · Tapissier
+    "artiste-peintre": "https://buy.stripe.com/9B65kC61pf5Z8Cy6bE0RG24", // 61 · Artiste peintre
+    "ceramiste": "https://buy.stripe.com/6oUfZgexV1f9aKGfMe0RG25", // 62 · Céramiste
+    "bijoutier": "https://buy.stripe.com/5kQfZg4Xl1f96uqarU0RG26", // 63 · Créateur de bijoux
+    "couturier": "https://buy.stripe.com/3cI6oG0H50b5dWSeIa0RG27", // 64 · Couture et retouches
+    "tapissier": "https://buy.stripe.com/8x27sKblJ0b59GC57A0RG28", // 65 · Tapissier
     "graphiste": "", // 66 · Graphiste
     "developpeur-web": "", // 67 · Développeur web freelance
     "community-manager": "", // 68 · Community manager
