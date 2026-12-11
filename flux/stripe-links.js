@@ -6,7 +6,7 @@
 (() => {
   "use strict";
   const produits = {
-    "atelier": "", // Atelier
+    "atelier": "https://buy.stripe.com/bJebJ089x6ztg509nQ0RG0B", // Atelier
     "f01": "", // Calendrier multiréseaux
     "f02": "", // Sélection de shorts
     "f03": "", // Médiathèque anti-doublons
