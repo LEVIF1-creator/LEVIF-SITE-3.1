@@ -83,11 +83,11 @@
     "kine": "https://buy.stripe.com/28EfZg2Pd9LF0628jM0RG1C", // 33 · Cabinet de kinésithérapie
     "osteopathe": "https://buy.stripe.com/aFa9ASfBZ8HB7yubvY0RG1D", // 34 · Ostéopathie
     "dentiste": "https://buy.stripe.com/eVqfZg75tf5Z9GCgQi0RG1E", // 35 · Cabinet dentaire
-    "opticien": "", // 36 · Opticien
-    "psychologue": "", // 37 · Cabinet de psychologie
-    "dieteticien": "", // 38 · Diététique et nutrition
-    "sophrologue": "", // 39 · Sophrologie
-    "infirmier": "", // 40 · Infirmier à domicile
+    "opticien": "https://buy.stripe.com/bJe28q1L90b56uq43w0RG1F", // 36 · Opticien
+    "psychologue": "https://buy.stripe.com/9B65kC2Pd8HB6uqarU0RG1G", // 37 · Cabinet de psychologie
+    "dieteticien": "https://buy.stripe.com/7sYcN42Pd1f9bOK43w0RG1H", // 38 · Diététique et nutrition
+    "sophrologue": "https://buy.stripe.com/fZubJ0exVe1V2ea9nQ0RG1I", // 39 · Sophrologie
+    "infirmier": "https://buy.stripe.com/6oU14mdtR4rlcSO9nQ0RG1J", // 40 · Infirmier à domicile
     "veterinaire": "", // 41 · Cabinet vétérinaire
     "toiletteur": "", // 42 · Toilettage canin et félin
     "educateur-canin": "", // 43 · Éducation canine
