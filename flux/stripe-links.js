@@ -78,11 +78,11 @@
     "yoga": "https://buy.stripe.com/14AeVc2Pdga3062gQi0RG1x", // 28 · Cours de yoga
     "pilates": "https://buy.stripe.com/4gMbJ0exV7DxcSO43w0RG1y", // 29 · Studio de pilates
     "coach-sportif": "https://buy.stripe.com/00weVcahF2jd8CycA20RG1z", // 30 · Coaching sportif
-    "danse": "", // 31 · École de danse
-    "arts-martiaux": "", // 32 · Club d'arts martiaux
-    "kine": "", // 33 · Cabinet de kinésithérapie
-    "osteopathe": "", // 34 · Ostéopathie
-    "dentiste": "", // 35 · Cabinet dentaire
+    "danse": "https://buy.stripe.com/dRm14m4Xle1V4mi0Rk0RG1A", // 31 · École de danse
+    "arts-martiaux": "https://buy.stripe.com/bJecN4ahF7Dxf0WfMe0RG1B", // 32 · Club d'arts martiaux
+    "kine": "https://buy.stripe.com/28EfZg2Pd9LF0628jM0RG1C", // 33 · Cabinet de kinésithérapie
+    "osteopathe": "https://buy.stripe.com/aFa9ASfBZ8HB7yubvY0RG1D", // 34 · Ostéopathie
+    "dentiste": "https://buy.stripe.com/eVqfZg75tf5Z9GCgQi0RG1E", // 35 · Cabinet dentaire
     "opticien": "", // 36 · Opticien
     "psychologue": "", // 37 · Cabinet de psychologie
     "dieteticien": "", // 38 · Diététique et nutrition
