@@ -32,11 +32,11 @@
     "f23": "https://buy.stripe.com/bJe5kCgG3aPJg50arU0RG0Z", // Veille métier et digest
     "f24": "https://buy.stripe.com/bJe14m0H54rl5qmcA20RG10", // Révisions espacées
     "f25": "https://buy.stripe.com/dRm6oG2Pd2jd8CyeIa0RG11", // Événements et inscriptions
-    "f26": "", // Dossiers administratifs
-    "f27": "", // Sauvegarde et contrôle
-    "f28": "", // Validation d'équipe
+    "f26": "https://buy.stripe.com/14AdR8fBZ1f9dWSeIa0RG12", // Dossiers administratifs
+    "f27": "https://buy.stripe.com/6oUcN40H5aPJ4mi7fI0RG13", // Sauvegarde et contrôle
+    "f28": "https://buy.stripe.com/6oU3cu89x8HBg501Vo0RG14", // Validation d'équipe
     "f29": "", // Parrainage (prototype interne)
-    "f30": "", // FLUX Control
+    "f30": "https://buy.stripe.com/aFadR81L92jd5qm2Zs0RG15", // FLUX Control
     "flux": "https://buy.stripe.com/9B63cu75tga3g50eIa0RG0z", // Flux
     "memoire": "https://buy.stripe.com/14A7sKahF0b59GC0Rk0RG0A", // Mémoire
     "nudge": "https://buy.stripe.com/00waEW75tf5ZdWSbvY0RG0w", // Nudge
