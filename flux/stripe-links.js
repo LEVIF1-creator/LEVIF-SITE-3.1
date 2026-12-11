@@ -55,7 +55,7 @@
     "macon": "https://buy.stripe.com/bJe00i89x3nh9GCarU0RG1a", // 5 · Maçonnerie
     "couvreur": "https://buy.stripe.com/bJedR8blJ6ztaKG6bE0RG1b", // 6 · Couverture
     "serrurier": "https://buy.stripe.com/aFacN4cpN6zt1a643w0RG1c", // 7 · Serrurerie
-    "jardinier": "", // 8 · Jardinage
+    "jardinier": "https://buy.stripe.com/6oUcN4dtRga36uq57A0RG1d", // 8 · Jardinage
     "paysagiste": "", // 9 · Paysagisme
     "carreleur": "", // 10 · Carrelage
     "plaquiste": "", // 11 · Plâtrerie
