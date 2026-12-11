@@ -56,8 +56,8 @@
     "couvreur": "https://buy.stripe.com/bJedR8blJ6ztaKG6bE0RG1b", // 6 · Couverture
     "serrurier": "https://buy.stripe.com/aFacN4cpN6zt1a643w0RG1c", // 7 · Serrurerie
     "jardinier": "https://buy.stripe.com/6oUcN4dtRga36uq57A0RG1d", // 8 · Jardinage
-    "paysagiste": "", // 9 · Paysagisme
-    "carreleur": "", // 10 · Carrelage
+    "paysagiste": "https://buy.stripe.com/6oUfZg61p8HB1a6fMe0RG1e", // 9 · Paysagisme
+    "carreleur": "https://buy.stripe.com/4gM3cublJ6zt3iebvY0RG1f", // 10 · Carrelage
     "plaquiste": "", // 11 · Plâtrerie
     "chauffagiste": "", // 12 · Chauffage
     "climatisation": "", // 13 · Climatisation
