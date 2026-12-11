@@ -22,11 +22,11 @@
     "f13": "https://buy.stripe.com/5kQbJ09dBga3g506bE0RG0P", // Commandes boutique vers registre
     "f14": "https://buy.stripe.com/8x23cu75tbTN8Cy57A0RG0Q", // Facturation et rapprochement
     "f15": "https://buy.stripe.com/28E8wO0H56ztdWS7fI0RG0R", // Relances de rendez-vous
-    "f16": "", // SAV et tri de demandes
-    "f17": "", // Demandes d'avis éthiques
-    "f18": "", // Alertes de stock
-    "f19": "", // Reporting dirigeant hebdomadaire
-    "f20": "", // Onboarding client
+    "f16": "https://buy.stripe.com/eVq28qdtR9LF5qm1Vo0RG0S", // SAV et tri de demandes
+    "f17": "https://buy.stripe.com/00w5kC2Pd2jdg500Rk0RG0T", // Demandes d'avis éthiques
+    "f18": "https://buy.stripe.com/cNieVcblJbTN7yu1Vo0RG0U", // Alertes de stock
+    "f19": "https://buy.stripe.com/4gMdR889xbTNg507fI0RG0V", // Reporting dirigeant hebdomadaire
+    "f20": "https://buy.stripe.com/7sYaEW61p2jd7yuarU0RG0W", // Onboarding client
     "f21": "", // Assistant de gestion de projet
     "f22": "", // Base de connaissances locale
     "f23": "", // Veille métier et digest
