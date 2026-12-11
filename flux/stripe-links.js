@@ -58,11 +58,11 @@
     "jardinier": "https://buy.stripe.com/6oUcN4dtRga36uq57A0RG1d", // 8 · Jardinage
     "paysagiste": "https://buy.stripe.com/6oUfZg61p8HB1a6fMe0RG1e", // 9 · Paysagisme
     "carreleur": "https://buy.stripe.com/4gM3cublJ6zt3iebvY0RG1f", // 10 · Carrelage
-    "plaquiste": "", // 11 · Plâtrerie
-    "chauffagiste": "", // 12 · Chauffage
-    "climatisation": "", // 13 · Climatisation
-    "demenageur": "", // 14 · Déménagement
-    "nettoyage": "", // 15 · Nettoyage professionnel
+    "plaquiste": "https://buy.stripe.com/7sYcN4blJ9LF2ea7fI0RG1g", // 11 · Plâtrerie
+    "chauffagiste": "https://buy.stripe.com/4gMdR82Pde1V6uqbvY0RG1h", // 12 · Chauffage
+    "climatisation": "https://buy.stripe.com/cNi9AS4Xl6zt9GCarU0RG1i", // 13 · Climatisation
+    "demenageur": "https://buy.stripe.com/7sY28qgG3aPJ6uq1Vo0RG1j", // 14 · Déménagement
+    "nettoyage": "https://buy.stripe.com/aFacN42Pd0b51a6dE60RG1k", // 15 · Nettoyage professionnel
     "pressing": "", // 16 · Pressing et blanchisserie
     "mecanicien": "", // 17 · Garage automobile
     "carrosserie": "", // 18 · Carrosserie
