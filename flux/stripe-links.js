@@ -98,11 +98,11 @@
     "restaurant": "https://buy.stripe.com/5kQbJ01L91f9dWSgQi0RG1R", // 48 · Restaurant
     "pizzeria": "https://buy.stripe.com/4gMeVc0H57Dx0628jM0RG1S", // 49 · Pizzeria
     "food-truck": "https://buy.stripe.com/00w6oGblJcXR3ieeIa0RG1T", // 50 · Food truck
-    "cafe": "", // 51 · Café et salon de thé
-    "epicerie-fine": "", // 52 · Épicerie fine et bio
-    "vigneron": "", // 53 · Domaine viticole
-    "fleuriste": "", // 54 · Fleuriste
-    "brasseur": "", // 55 · Brasserie artisanale
+    "cafe": "https://buy.stripe.com/14A9AScpNbTN2ea1Vo0RG1U", // 51 · Café et salon de thé
+    "epicerie-fine": "https://buy.stripe.com/7sYfZgdtRaPJaKG43w0RG1V", // 52 · Épicerie fine et bio
+    "vigneron": "https://buy.stripe.com/cNi6oGahFga31a67fI0RG1W", // 53 · Domaine viticole
+    "fleuriste": "https://buy.stripe.com/fZufZgexVe1VaKG9nQ0RG1X", // 54 · Fleuriste
+    "brasseur": "https://buy.stripe.com/fZu5kC89xcXR1a67fI0RG1Y", // 55 · Brasserie artisanale
     "photographe": "", // 56 · Photographe
     "videaste": "", // 57 · Vidéaste
     "dj": "", // 58 · DJ et animation
