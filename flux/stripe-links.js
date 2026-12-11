@@ -17,11 +17,11 @@
     "f08": "https://buy.stripe.com/00w00i3Th6zt9GCeIa0RG0K", // Tri des commentaires
     "f09": "https://buy.stripe.com/aFa4gy9dB1f91a643w0RG0L", // Kit de lancement créatif
     "f10": "https://buy.stripe.com/eVq7sK2Pd6zt3ie1Vo0RG0M", // Collaborations et sponsors
-    "f11": "", // Capture et qualification de prospects
-    "f12": "", // Devis et suivi commercial
-    "f13": "", // Commandes boutique vers registre
-    "f14": "", // Facturation et rapprochement
-    "f15": "", // Relances de rendez-vous
+    "f11": "https://buy.stripe.com/bJe7sKcpNf5Z4miarU0RG0N", // Capture et qualification de prospects
+    "f12": "https://buy.stripe.com/7sYbJ09dBaPJbOKbvY0RG0O", // Devis et suivi commercial
+    "f13": "https://buy.stripe.com/5kQbJ09dBga3g506bE0RG0P", // Commandes boutique vers registre
+    "f14": "https://buy.stripe.com/8x23cu75tbTN8Cy57A0RG0Q", // Facturation et rapprochement
+    "f15": "https://buy.stripe.com/28E8wO0H56ztdWS7fI0RG0R", // Relances de rendez-vous
     "f16": "", // SAV et tri de demandes
     "f17": "", // Demandes d'avis éthiques
     "f18": "", // Alertes de stock
