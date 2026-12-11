@@ -53,7 +53,7 @@
     "menuisier": "https://buy.stripe.com/eVqaEWgG38HB8Cy1Vo0RG18", // 3 · Menuiserie
     "peintre": "https://buy.stripe.com/fZu00i4Xl0b5dWSgQi0RG19", // 4 · Peinture en bâtiment
     "macon": "https://buy.stripe.com/bJe00i89x3nh9GCarU0RG1a", // 5 · Maçonnerie
-    "couvreur": "", // 6 · Couverture
+    "couvreur": "https://buy.stripe.com/bJedR8blJ6ztaKG6bE0RG1b", // 6 · Couverture
     "serrurier": "", // 7 · Serrurerie
     "jardinier": "", // 8 · Jardinage
     "paysagiste": "", // 9 · Paysagisme
