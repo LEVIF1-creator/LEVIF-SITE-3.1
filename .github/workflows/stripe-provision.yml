@@ -1,0 +1,49 @@
+name: Stripe provisioning
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Create inactive products in live Stripe
+        type: boolean
+        default: false
+      batch:
+        description: Batch size (1-100)
+        type: string
+        default: '10'
+permissions:
+  contents: write
+concurrency:
+  group: stripe-provision
+  cancel-in-progress: false
+jobs:
+  provision:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/stripe-catalogue-complet.cjs /tmp/stripe-catalogue.json
+      - name: Provision
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_BATCH_SIZE: ${{ inputs.batch }}
+          APPLY: ${{ inputs.apply }}
+        run: |
+          node --check scripts/stripe-provision.cjs
+          if [ "$APPLY" = true ]; then
+            node scripts/stripe-provision.cjs /tmp/stripe-catalogue.json docs/stripe-provision-registry.json --apply
+          else
+            node scripts/stripe-provision.cjs /tmp/stripe-catalogue.json docs/stripe-provision-registry.json
+          fi
+      - name: Persist checkpoint
+        if: always() && inputs.apply
+        run: |
+          if [ -f docs/stripe-provision-registry.json ]; then
+            git config user.name "LEVIF provisioning"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add docs/stripe-provision-registry.json
+            git diff --cached --quiet || git commit -m "Checkpoint Stripe provisioning"
+            git push
+          fi
