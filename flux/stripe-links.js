@@ -40,7 +40,7 @@
     "flux": "", // Flux
     "memoire": "", // Mémoire
     "nudge": "", // Nudge
-    "ping": "", // Ping
+    "ping": "https://buy.stripe.com/8x26oGcpN9LF9GC7fI0RG0u", // Ping
     "radar": "", // Radar
     "relais": "", // Relais
     "stash": "", // Stash
