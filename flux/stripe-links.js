@@ -93,11 +93,11 @@
     "educateur-canin": "https://buy.stripe.com/dRm4gy0H57Dx4mi0Rk0RG1M", // 43 · Éducation canine
     "pension-animaux": "https://buy.stripe.com/fZuaEW75t4rl9GC6bE0RG1N", // 44 · Pension pour animaux
     "boulanger": "https://buy.stripe.com/8x228qahF0b59GC2Zs0RG1O", // 45 · Boulangerie
-    "patissier": "", // 46 · Pâtisserie
-    "traiteur": "", // 47 · Traiteur
-    "restaurant": "", // 48 · Restaurant
-    "pizzeria": "", // 49 · Pizzeria
-    "food-truck": "", // 50 · Food truck
+    "patissier": "https://buy.stripe.com/7sY3cu3Th1f95qmeIa0RG1P", // 46 · Pâtisserie
+    "traiteur": "https://buy.stripe.com/3cIdR8exVe1VdWS1Vo0RG1Q", // 47 · Traiteur
+    "restaurant": "https://buy.stripe.com/5kQbJ01L91f9dWSgQi0RG1R", // 48 · Restaurant
+    "pizzeria": "https://buy.stripe.com/4gMeVc0H57Dx0628jM0RG1S", // 49 · Pizzeria
+    "food-truck": "https://buy.stripe.com/00w6oGblJcXR3ieeIa0RG1T", // 50 · Food truck
     "cafe": "", // 51 · Café et salon de thé
     "epicerie-fine": "", // 52 · Épicerie fine et bio
     "vigneron": "", // 53 · Domaine viticole
