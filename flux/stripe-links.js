@@ -27,11 +27,11 @@
     "f18": "https://buy.stripe.com/cNieVcblJbTN7yu1Vo0RG0U", // Alertes de stock
     "f19": "https://buy.stripe.com/4gMdR889xbTNg507fI0RG0V", // Reporting dirigeant hebdomadaire
     "f20": "https://buy.stripe.com/7sYaEW61p2jd7yuarU0RG0W", // Onboarding client
-    "f21": "", // Assistant de gestion de projet
-    "f22": "", // Base de connaissances locale
-    "f23": "", // Veille métier et digest
-    "f24": "", // Révisions espacées
-    "f25": "", // Événements et inscriptions
+    "f21": "https://buy.stripe.com/4gM4gy9dBcXR5qmfMe0RG0X", // Assistant de gestion de projet
+    "f22": "https://buy.stripe.com/fZu5kC4Xlga36uqarU0RG0Y", // Base de connaissances locale
+    "f23": "https://buy.stripe.com/bJe5kCgG3aPJg50arU0RG0Z", // Veille métier et digest
+    "f24": "https://buy.stripe.com/bJe14m0H54rl5qmcA20RG10", // Révisions espacées
+    "f25": "https://buy.stripe.com/dRm6oG2Pd2jd8CyeIa0RG11", // Événements et inscriptions
     "f26": "", // Dossiers administratifs
     "f27": "", // Sauvegarde et contrôle
     "f28": "", // Validation d'équipe
