@@ -41,7 +41,7 @@
     "memoire": "", // Mémoire
     "nudge": "https://buy.stripe.com/00waEW75tf5ZdWSbvY0RG0w", // Nudge
     "ping": "https://buy.stripe.com/8x26oGcpN9LF9GC7fI0RG0u", // Ping
-    "radar": "", // Radar
+    "radar": "https://buy.stripe.com/dRmaEWdtRbTN5qmfMe0RG0y", // Radar
     "relais": "", // Relais
     "stash": "https://buy.stripe.com/eVq7sK89x9LFg508jM0RG0v", // Stash
     "tally": "https://buy.stripe.com/cNidR875t8HBdWSeIa0RG0x", // Tally
