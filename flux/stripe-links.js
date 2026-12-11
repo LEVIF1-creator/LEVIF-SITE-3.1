@@ -73,11 +73,11 @@
     "esthetique": "https://buy.stripe.com/8x2aEWfBZ2jd8Cy7fI0RG1s", // 23 · Institut de beauté
     "onglerie": "https://buy.stripe.com/00wcN41L94rl8Cy8jM0RG1t", // 24 · Prothésiste ongulaire
     "maquilleuse": "https://buy.stripe.com/6oUcN4exVf5ZaKG0Rk0RG1u", // 25 · Maquillage
-    "tatoueur": "", // 26 · Studio de tatouage
-    "massage": "", // 27 · Massage bien-être
-    "yoga": "", // 28 · Cours de yoga
-    "pilates": "", // 29 · Studio de pilates
-    "coach-sportif": "", // 30 · Coaching sportif
+    "tatoueur": "https://buy.stripe.com/bJeaEW0H55vp5qm8jM0RG1v", // 26 · Studio de tatouage
+    "massage": "https://buy.stripe.com/8x2eVc89x2jdf0W7fI0RG1w", // 27 · Massage bien-être
+    "yoga": "https://buy.stripe.com/14AeVc2Pdga3062gQi0RG1x", // 28 · Cours de yoga
+    "pilates": "https://buy.stripe.com/4gMbJ0exV7DxcSO43w0RG1y", // 29 · Studio de pilates
+    "coach-sportif": "https://buy.stripe.com/00weVcahF2jd8CycA20RG1z", // 30 · Coaching sportif
     "danse": "", // 31 · École de danse
     "arts-martiaux": "", // 32 · Club d'arts martiaux
     "kine": "", // 33 · Cabinet de kinésithérapie
