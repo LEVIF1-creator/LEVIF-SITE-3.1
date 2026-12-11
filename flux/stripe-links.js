@@ -37,7 +37,7 @@
     "f28": "", // Validation d'équipe
     "f29": "", // Parrainage (prototype interne)
     "f30": "", // FLUX Control
-    "flux": "", // Flux
+    "flux": "https://buy.stripe.com/9B63cu75tga3g50eIa0RG0z", // Flux
     "memoire": "", // Mémoire
     "nudge": "https://buy.stripe.com/00waEW75tf5ZdWSbvY0RG0w", // Nudge
     "ping": "https://buy.stripe.com/8x26oGcpN9LF9GC7fI0RG0u", // Ping
