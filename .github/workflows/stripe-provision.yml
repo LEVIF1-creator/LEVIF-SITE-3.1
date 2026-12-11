@@ -37,6 +37,22 @@ jobs:
           else
             node scripts/stripe-provision.cjs /tmp/stripe-catalogue.json docs/stripe-provision-registry.json
           fi
+      - name: Stage qualified payment links
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_BATCH_SIZE: ${{ inputs.batch }}
+          APPLY: ${{ inputs.apply }}
+        run: |
+          node --check scripts/stripe-link-provision.cjs
+          if [ -f docs/stripe-qualified-skus.json ] && [ -f docs/stripe-provision-registry.json ]; then
+            if [ "$APPLY" = true ]; then
+              node scripts/stripe-link-provision.cjs docs/stripe-provision-registry.json docs/stripe-qualified-skus.json --apply
+            else
+              node scripts/stripe-link-provision.cjs docs/stripe-provision-registry.json docs/stripe-qualified-skus.json
+            fi
+          else
+            echo "No qualified registry available; skipping links"
+          fi
       - name: Persist checkpoint
         if: always() && inputs.apply
         run: |
