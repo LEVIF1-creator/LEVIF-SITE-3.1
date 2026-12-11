@@ -88,11 +88,11 @@
     "dieteticien": "https://buy.stripe.com/7sYcN42Pd1f9bOK43w0RG1H", // 38 · Diététique et nutrition
     "sophrologue": "https://buy.stripe.com/fZubJ0exVe1V2ea9nQ0RG1I", // 39 · Sophrologie
     "infirmier": "https://buy.stripe.com/6oU14mdtR4rlcSO9nQ0RG1J", // 40 · Infirmier à domicile
-    "veterinaire": "", // 41 · Cabinet vétérinaire
-    "toiletteur": "", // 42 · Toilettage canin et félin
-    "educateur-canin": "", // 43 · Éducation canine
-    "pension-animaux": "", // 44 · Pension pour animaux
-    "boulanger": "", // 45 · Boulangerie
+    "veterinaire": "https://buy.stripe.com/bJeeVcdtR5vp062bvY0RG1K", // 41 · Cabinet vétérinaire
+    "toiletteur": "https://buy.stripe.com/7sYdR8dtR1f94mi43w0RG1L", // 42 · Toilettage canin et félin
+    "educateur-canin": "https://buy.stripe.com/dRm4gy0H57Dx4mi0Rk0RG1M", // 43 · Éducation canine
+    "pension-animaux": "https://buy.stripe.com/fZuaEW75t4rl9GC6bE0RG1N", // 44 · Pension pour animaux
+    "boulanger": "https://buy.stripe.com/8x228qahF0b59GC2Zs0RG1O", // 45 · Boulangerie
     "patissier": "", // 46 · Pâtisserie
     "traiteur": "", // 47 · Traiteur
     "restaurant": "", // 48 · Restaurant
