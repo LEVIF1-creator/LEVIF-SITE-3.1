@@ -7,11 +7,11 @@
   "use strict";
   const produits = {
     "atelier": "https://buy.stripe.com/bJebJ089x6ztg509nQ0RG0B", // Atelier
-    "f01": "", // Calendrier multiréseaux
-    "f02": "", // Sélection de shorts
-    "f03": "", // Médiathèque anti-doublons
-    "f04": "", // Descriptions multiplateformes
-    "f05": "", // Veille de tendances
+    "f01": "https://buy.stripe.com/eVq3cu2PdaPJ6uqeIa0RG0D", // Calendrier multiréseaux
+    "f02": "https://buy.stripe.com/8x2dR8cpNaPJcSOdE60RG0E", // Sélection de shorts
+    "f03": "https://buy.stripe.com/00w28q89x0b55qmgQi0RG0F", // Médiathèque anti-doublons
+    "f04": "https://buy.stripe.com/aFacN489xe1VaKGdE60RG0G", // Descriptions multiplateformes
+    "f05": "https://buy.stripe.com/aFa6oG4Xl2jd9GC9nQ0RG0H", // Veille de tendances
     "f06": "", // Recyclage de contenus longs
     "f07": "", // Tableau de bord créateur
     "f08": "", // Tri des commentaires
