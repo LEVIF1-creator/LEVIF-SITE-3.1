@@ -48,11 +48,11 @@
     "pack-essentiels": "", // Pack des neuf outils de base
   };
   const sites = {
-    "plombier": "", // 1 · Plomberie
-    "electricien": "", // 2 · Électricité
-    "menuisier": "", // 3 · Menuiserie
-    "peintre": "", // 4 · Peinture en bâtiment
-    "macon": "", // 5 · Maçonnerie
+    "plombier": "https://buy.stripe.com/5kQbJ0dtRf5Z4mi43w0RG16", // 1 · Plomberie
+    "electricien": "https://buy.stripe.com/dRmdR82Pd5vp2ea8jM0RG17", // 2 · Électricité
+    "menuisier": "https://buy.stripe.com/eVqaEWgG38HB8Cy1Vo0RG18", // 3 · Menuiserie
+    "peintre": "https://buy.stripe.com/fZu00i4Xl0b5dWSgQi0RG19", // 4 · Peinture en bâtiment
+    "macon": "https://buy.stripe.com/bJe00i89x3nh9GCarU0RG1a", // 5 · Maçonnerie
     "couvreur": "", // 6 · Couverture
     "serrurier": "", // 7 · Serrurerie
     "jardinier": "", // 8 · Jardinage
