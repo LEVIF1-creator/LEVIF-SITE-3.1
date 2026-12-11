@@ -103,11 +103,11 @@
     "vigneron": "https://buy.stripe.com/cNi6oGahFga31a67fI0RG1W", // 53 · Domaine viticole
     "fleuriste": "https://buy.stripe.com/fZufZgexVe1VaKG9nQ0RG1X", // 54 · Fleuriste
     "brasseur": "https://buy.stripe.com/fZu5kC89xcXR1a67fI0RG1Y", // 55 · Brasserie artisanale
-    "photographe": "", // 56 · Photographe
-    "videaste": "", // 57 · Vidéaste
-    "dj": "", // 58 · DJ et animation
-    "musicien": "", // 59 · Musicien et groupe
-    "professeur-musique": "", // 60 · Cours de musique
+    "photographe": "https://buy.stripe.com/fZu00iblJ5vpf0WeIa0RG1Z", // 56 · Photographe
+    "videaste": "https://buy.stripe.com/bJe4gy4Xle1VcSO7fI0RG20", // 57 · Vidéaste
+    "dj": "https://buy.stripe.com/3cI3cu75t7Dxg50arU0RG21", // 58 · DJ et animation
+    "musicien": "https://buy.stripe.com/dRm3cu89xf5Z6uqarU0RG22", // 59 · Musicien et groupe
+    "professeur-musique": "https://buy.stripe.com/fZu00iexVe1VbOK2Zs0RG23", // 60 · Cours de musique
     "artiste-peintre": "", // 61 · Artiste peintre
     "ceramiste": "", // 62 · Céramiste
     "bijoutier": "", // 63 · Créateur de bijoux
