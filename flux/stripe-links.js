@@ -12,11 +12,11 @@
     "f03": "https://buy.stripe.com/00w28q89x0b55qmgQi0RG0F", // Médiathèque anti-doublons
     "f04": "https://buy.stripe.com/aFacN489xe1VaKGdE60RG0G", // Descriptions multiplateformes
     "f05": "https://buy.stripe.com/aFa6oG4Xl2jd9GC9nQ0RG0H", // Veille de tendances
-    "f06": "", // Recyclage de contenus longs
-    "f07": "", // Tableau de bord créateur
-    "f08": "", // Tri des commentaires
-    "f09": "", // Kit de lancement créatif
-    "f10": "", // Collaborations et sponsors
+    "f06": "https://buy.stripe.com/5kQdR81L9f5Z4mi7fI0RG0I", // Recyclage de contenus longs
+    "f07": "https://buy.stripe.com/28E5kC3Th7DxaKGfMe0RG0J", // Tableau de bord créateur
+    "f08": "https://buy.stripe.com/00w00i3Th6zt9GCeIa0RG0K", // Tri des commentaires
+    "f09": "https://buy.stripe.com/aFa4gy9dB1f91a643w0RG0L", // Kit de lancement créatif
+    "f10": "https://buy.stripe.com/eVq7sK2Pd6zt3ie1Vo0RG0M", // Collaborations et sponsors
     "f11": "", // Capture et qualification de prospects
     "f12": "", // Devis et suivi commercial
     "f13": "", // Commandes boutique vers registre
