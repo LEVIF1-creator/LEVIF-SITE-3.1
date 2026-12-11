@@ -63,11 +63,11 @@
     "climatisation": "https://buy.stripe.com/cNi9AS4Xl6zt9GCarU0RG1i", // 13 · Climatisation
     "demenageur": "https://buy.stripe.com/7sY28qgG3aPJ6uq1Vo0RG1j", // 14 · Déménagement
     "nettoyage": "https://buy.stripe.com/aFacN42Pd0b51a6dE60RG1k", // 15 · Nettoyage professionnel
-    "pressing": "", // 16 · Pressing et blanchisserie
-    "mecanicien": "", // 17 · Garage automobile
-    "carrosserie": "", // 18 · Carrosserie
-    "auto-ecole": "", // 19 · Auto-école
-    "taxi": "", // 20 · Taxi et transport
+    "pressing": "https://buy.stripe.com/cNi4gy3ThaPJ2ea9nQ0RG1l", // 16 · Pressing et blanchisserie
+    "mecanicien": "https://buy.stripe.com/8x24gyfBZ7Dx9GC6bE0RG1m", // 17 · Garage automobile
+    "carrosserie": "https://buy.stripe.com/4gM28q9dB3nh3ieeIa0RG1n", // 18 · Carrosserie
+    "auto-ecole": "https://buy.stripe.com/aFa4gy1L9cXR9GCcA20RG1o", // 19 · Auto-école
+    "taxi": "https://buy.stripe.com/8x23cugG3f5Z3iecA20RG1p", // 20 · Taxi et transport
     "coiffeur": "", // 21 · Salon de coiffure
     "barbier": "", // 22 · Barbier
     "esthetique": "", // 23 · Institut de beauté
