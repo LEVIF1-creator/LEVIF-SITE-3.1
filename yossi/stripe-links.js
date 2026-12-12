@@ -2,10 +2,10 @@
 (() => {
   "use strict";
   const produits = {
-    "v01": "", // Accroches pour contenus courts
-    "v02": "", // Plan de série de contenus
-    "v03": "", // Score avant publication
-    "v04": "", // Analyse des contenus gagnants
+    "v01": "https://buy.stripe.com/6oUdR80H5bTNaKG8jM0RG2I", // Accroches pour contenus courts
+    "v02": "https://buy.stripe.com/4gM00i0H54rl8Cy0Rk0RG2J", // Plan de série de contenus
+    "v03": "https://buy.stripe.com/8x2eVccpN8HBf0W6bE0RG2K", // Score avant publication
+    "v04": "https://buy.stripe.com/bJe5kC89xe1VbOK2Zs0RG2L", // Analyse des contenus gagnants
   };
   const sites = {
     "bio-liens": "",
