@@ -1,0 +1,40 @@
+name: FLUX integrate expanded registry
+on:
+  push:
+    branches: [flux-extension-industrial-20261212]
+    paths: ['.github/workflows/flux-integrate-002.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: flux-esco-expanded
+          run-id: 49027275445
+          github-token: ${{ github.token }}
+          path: seed
+      - run: |
+          python - <<'PY'
+          import json, pathlib, sys
+          root=pathlib.Path("flux/extension")
+          sys.path.insert(0,str(root/"registry"))
+          from validate_products import validate
+          rows=json.loads(pathlib.Path("seed/candidates.json").read_text())
+          assert len(rows)==2566
+          assert len({r["esco_uri"] for r in rows})==len(rows)
+          products=[r for p in (root/"registry").glob("products-*.json") for r in json.loads(p.read_text())]
+          assert validate(products)==80
+          old=json.loads((root/"metiers/data/candidates-001.json").read_text())
+          assert {r["esco_uri"] for r in old}<={r["esco_uri"] for r in rows}
+          (root/"metiers/data/candidates-002.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2))
+          print("2566 candidates and 80 product references verified")
+          PY
+          git config user.name "FLUX automation"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add flux/extension/metiers/data/candidates-002.json
+          git commit -m "FLUX: integrate expanded candidate registry"
+          git push origin HEAD:flux-extension-industrial-20261212
