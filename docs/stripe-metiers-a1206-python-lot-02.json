@@ -1,0 +1,82 @@
+[
+  {
+    "sku": "flux-a1206-06-python",
+    "title": "Suivi fictif éloigné du budget de référence",
+    "product": "levif_flux_a1206_06_python",
+    "price": "price_1UlqTlBhFbcQiD01X8SgXl0e",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-a1206-07-python",
+    "title": "Lignes d’options absentes de la synthèse simulée",
+    "product": "levif_flux_a1206_07_python",
+    "price": "price_1UlqToBhFbcQiD01Ip0ejRBX",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-a1206-08-python",
+    "title": "Variantes déclarées courantes en concurrence",
+    "product": "levif_flux_a1206_08_python",
+    "price": "price_1UlqTsBhFbcQiD01Coeik7ui",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-a1206-09-python",
+    "title": "Option rattachée à une ancienne version de budget",
+    "product": "levif_flux_a1206_09_python",
+    "price": "price_1UlqTvBhFbcQiD01N7s0IGaS",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-a1206-10-python",
+    "title": "Conflits déclarés dans le planning fictif",
+    "product": "levif_flux_a1206_10_python",
+    "price": "price_1UlqTyBhFbcQiD01xJNUYX91",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-a1206-11-python",
+    "title": "Jalon de revue de brief dépassé",
+    "product": "levif_flux_a1206_11_python",
+    "price": "price_1UlqU1BhFbcQiD01E0Mj6BxA",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-a1206-12-python",
+    "title": "Report de créneau sans nouvelle date tracée",
+    "product": "levif_flux_a1206_12_python",
+    "price": "price_1UlqU4BhFbcQiD01P7GUHa85",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-a1206-13-python",
+    "title": "Jalon de restitution avec synthèse non référencée",
+    "product": "levif_flux_a1206_13_python",
+    "price": "price_1UlqU8BhFbcQiD01iIDNwlR1",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  }
+]
