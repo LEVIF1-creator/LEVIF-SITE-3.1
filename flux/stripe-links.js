@@ -118,11 +118,11 @@
     "community-manager": "https://buy.stripe.com/cNi3cu1L99LFcSO8jM0RG2b", // 68 · Community manager
     "redacteur": "https://buy.stripe.com/bJe4gyexVbTNcSO1Vo0RG2c", // 69 · Rédacteur web
     "traducteur": "https://buy.stripe.com/3cI5kC4Xl4rlbOK43w0RG2d", // 70 · Traducteur
-    "consultant": "", // 71 · Consultant indépendant
-    "coach-pro": "", // 72 · Coach professionnel
-    "comptable": "", // 73 · Cabinet comptable
-    "secretaire": "", // 74 · Assistante indépendante
-    "avocat": "", // 75 · Cabinet d'avocat
+    "consultant": "https://buy.stripe.com/5kQdR861p6zt4mi1Vo0RG2e", // 71 · Consultant indépendant
+    "coach-pro": "https://buy.stripe.com/6oU3cu2Pdga3f0WeIa0RG2f", // 72 · Coach professionnel
+    "comptable": "https://buy.stripe.com/14A00i1L99LFg5057A0RG2g", // 73 · Cabinet comptable
+    "secretaire": "https://buy.stripe.com/aFacN40H53nh3iebvY0RG2h", // 74 · Assistante indépendante
+    "avocat": "https://buy.stripe.com/9B69AS3ThaPJ7yu0Rk0RG2i", // 75 · Cabinet d'avocat
     "notaire": "", // 76 · Étude notariale
     "agent-immobilier": "", // 77 · Agence immobilière
     "diagnostiqueur": "", // 78 · Diagnostics immobiliers
