@@ -1,0 +1,31 @@
+{
+  "lot": 11,
+  "sha256": "ef5e0e9d3e7448eb69d28e67e98df2197f7efcd5ed07d84f0426fbc969fd7c13",
+  "packages": [
+    {
+      "id": "maintenance",
+      "sha256": "d4534b43f36025b7553a81f646a544aead6dbb1d8d1bec0655fc6a317fa80dcd"
+    },
+    {
+      "id": "etalonnage",
+      "sha256": "f0dc5dfac6d55eedb5f2484cf669c548e22a1bbee5dd6fcb620928ddfd03cb9c"
+    },
+    {
+      "id": "reclamations",
+      "sha256": "ffdfc126929a59687b8edc8a36e2445bf5e39e77cea867acc805373bf1159971"
+    }
+  ],
+  "tests": {
+    "passed": 15,
+    "failed": 0,
+    "gui_startup_included": 3
+  },
+  "status": "tested_domain_prototypes",
+  "accepted": false,
+  "limitations": [
+    "GUI startup only",
+    "no edit or search",
+    "business thresholds require approval",
+    "private storage pending"
+  ]
+}
