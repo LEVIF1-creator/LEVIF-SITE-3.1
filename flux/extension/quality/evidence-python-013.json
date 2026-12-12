@@ -1,0 +1,24 @@
+{
+  "lot": 13,
+  "packages": 40,
+  "groups": {
+    "thermal": 10,
+    "fruit": 10,
+    "milling": 10,
+    "horticulture": 10
+  },
+  "tests": {
+    "passed": 160,
+    "failed_final": 0
+  },
+  "sha256": "05eb1fee36bdc9afb3291a594a88b075730d803979efee26377c9fef8cd93660",
+  "status": "tested_calculator_prototypes",
+  "accepted": false,
+  "limitations": [
+    "GUI not exercised",
+    "shared engine",
+    "semantic overlap not ruled out",
+    "factory queue validation not completed",
+    "domain constraints incomplete"
+  ]
+}
