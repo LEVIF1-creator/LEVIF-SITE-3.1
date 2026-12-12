@@ -123,11 +123,11 @@
     "comptable": "https://buy.stripe.com/14A00i1L99LFg5057A0RG2g", // 73 · Cabinet comptable
     "secretaire": "https://buy.stripe.com/aFacN40H53nh3iebvY0RG2h", // 74 · Assistante indépendante
     "avocat": "https://buy.stripe.com/9B69AS3ThaPJ7yu0Rk0RG2i", // 75 · Cabinet d'avocat
-    "notaire": "", // 76 · Étude notariale
-    "agent-immobilier": "", // 77 · Agence immobilière
-    "diagnostiqueur": "", // 78 · Diagnostics immobiliers
-    "architecte": "", // 79 · Architecte
-    "decorateur": "", // 80 · Décoration d'intérieur
+    "notaire": "https://buy.stripe.com/00w14m0H53nh3ie7fI0RG2j", // 76 · Étude notariale
+    "agent-immobilier": "https://buy.stripe.com/bJefZggG3f5Z7yudE60RG2k", // 77 · Agence immobilière
+    "diagnostiqueur": "https://buy.stripe.com/7sYcN475t5vp1a60Rk0RG2l", // 78 · Diagnostics immobiliers
+    "architecte": "https://buy.stripe.com/eVq4gy2Pde1V062fMe0RG2m", // 79 · Architecte
+    "decorateur": "https://buy.stripe.com/8x27sK2Pd5vpf0W9nQ0RG2n", // 80 · Décoration d'intérieur
     "assureur": "", // 81 · Courtier en assurance
     "formateur": "", // 82 · Organisme de formation
     "cours-particuliers": "", // 83 · Cours particuliers
