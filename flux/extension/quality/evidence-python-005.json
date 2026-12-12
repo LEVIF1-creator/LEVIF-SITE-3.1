@@ -1,0 +1,27 @@
+{
+  "modules": [
+    "order-capacity",
+    "sample-register",
+    "supplier-receipt",
+    "waste",
+    "recipe-version",
+    "downtime",
+    "dispatch",
+    "training",
+    "calibration",
+    "energy"
+  ],
+  "tests": {
+    "passed": 11,
+    "failed": 0
+  },
+  "sha256": "c0bda522ee9c8a46e365e18cb5532db7021a5587a6e4f725ab1528379e532cec",
+  "status": "prototype_functionally_tested",
+  "accepted": false,
+  "limitations": [
+    "shared CLI",
+    "training and calibration share logic",
+    "no persistence",
+    "private storage pending"
+  ]
+}
