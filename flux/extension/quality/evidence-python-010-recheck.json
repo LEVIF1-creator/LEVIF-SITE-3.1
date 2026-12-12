@@ -1,0 +1,25 @@
+{
+  "lot": 10,
+  "packages": [
+    "formation",
+    "etalonnage",
+    "maintenance",
+    "reclamations",
+    "echantillons",
+    "expeditions"
+  ],
+  "sha256": "3e4802bf59a4ce4e761e62dc28ef4041873a5335698377d3f64b4e3d465b9927",
+  "tests": {
+    "passed": 12,
+    "failed": 0,
+    "gui_startup_passed": 6
+  },
+  "status": "tested_crud_prototypes",
+  "accepted": false,
+  "limitations": [
+    "same CRUD engine with different labels",
+    "no full GUI interaction test",
+    "no distinct domain rules",
+    "private storage pending"
+  ]
+}
