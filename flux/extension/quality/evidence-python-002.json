@@ -1,0 +1,26 @@
+{
+  "products": [
+    "FLX-EXT-CUIR-finish-qc-python",
+    "FLX-EXT-CUIR-chemical-stock-python"
+  ],
+  "tests": {
+    "passed": 6,
+    "failed": 0,
+    "scope": [
+      "quality report",
+      "invalid measurements",
+      "duplicate lot",
+      "stock movement",
+      "negative stock prevention",
+      "zero movement rejection"
+    ]
+  },
+  "status": "prototype_functionally_tested",
+  "package": "FLUX-Python-lot-002.zip conversation attachment",
+  "accepted": false,
+  "limitations": [
+    "CLI",
+    "local SQLite",
+    "private persistent storage pending"
+  ]
+}
