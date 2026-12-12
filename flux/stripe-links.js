@@ -129,11 +129,11 @@
     "architecte": "https://buy.stripe.com/eVq4gy2Pde1V062fMe0RG2m", // 79 · Architecte
     "decorateur": "https://buy.stripe.com/8x27sK2Pd5vpf0W9nQ0RG2n", // 80 · Décoration d'intérieur
     "assureur": "https://buy.stripe.com/dRmbJ0gG3cXR4micA20RG2o", // 81 · Courtier en assurance
-    "formateur": "", // 82 · Organisme de formation
-    "cours-particuliers": "", // 83 · Cours particuliers
-    "cours-langues": "", // 84 · Cours de langues
-    "micro-creche": "", // 85 · Micro-crèche
-    "assistante-maternelle": "", // 86 · Assistante maternelle
+    "formateur": "https://buy.stripe.com/6oU3cu75t5vp06243w0RG2p", // 82 · Organisme de formation
+    "cours-particuliers": "https://buy.stripe.com/28E8wOdtRaPJ8Cy9nQ0RG2q", // 83 · Cours particuliers
+    "cours-langues": "https://buy.stripe.com/5kQ8wO3Th6ztf0WgQi0RG2r", // 84 · Cours de langues
+    "micro-creche": "https://buy.stripe.com/14A6oGgG3aPJg50eIa0RG2s", // 85 · Micro-crèche
+    "assistante-maternelle": "https://buy.stripe.com/3cI4gygG34rl6uq2Zs0RG2t", // 86 · Assistante maternelle
     "aide-domicile": "", // 87 · Aide à domicile
     "babysitting": "", // 88 · Garde d'enfants
     "location-velos": "", // 89 · Location de vélos
