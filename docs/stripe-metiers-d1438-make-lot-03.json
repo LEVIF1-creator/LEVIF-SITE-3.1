@@ -1,0 +1,52 @@
+[
+  {
+    "sku": "flux-d1438-16-make",
+    "title": "Rejet d’un flux marketplace",
+    "product": "levif_flux_d1438_16_make",
+    "price": "price_1UlorIBhFbcQiD01qdsJxG1z",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-17-make",
+    "title": "Écart de rapprochement financier",
+    "product": "levif_flux_d1438_17_make",
+    "price": "price_1UlorLBhFbcQiD018W1gXNUW",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-18-make",
+    "title": "Date fournisseur hors fenêtre",
+    "product": "levif_flux_d1438_18_make",
+    "price": "price_1UlorOBhFbcQiD01zsh8qQaA",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-19-make",
+    "title": "Candidat relance panier",
+    "product": "levif_flux_d1438_19_make",
+    "price": "price_1UlorSBhFbcQiD01MS4mQJv0",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-20-make",
+    "title": "Conversion boutique en recul",
+    "product": "levif_flux_d1438_20_make",
+    "price": "price_1UlorVBhFbcQiD01ZJL9ofjG",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  }
+]
