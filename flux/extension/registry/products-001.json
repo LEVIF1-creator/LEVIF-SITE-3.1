@@ -1,0 +1,402 @@
+[
+  {
+    "id": "FLX-EXT-CUIR-lot-trace-python",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Traçabilité des lots de cuir",
+    "workflow_key": "lot-trace",
+    "platform": "python",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-lot-trace-make",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Traçabilité des lots de cuir",
+    "workflow_key": "lot-trace",
+    "platform": "make",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-finish-qc-python",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Contrôle des défauts de finissage",
+    "workflow_key": "finish-qc",
+    "platform": "python",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-finish-qc-make",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Contrôle des défauts de finissage",
+    "workflow_key": "finish-qc",
+    "platform": "make",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-chemical-stock-python",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Inventaire des consommables de finissage",
+    "workflow_key": "chemical-stock",
+    "platform": "python",
+    "price_eur": 29,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-chemical-stock-make",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Inventaire des consommables de finissage",
+    "workflow_key": "chemical-stock",
+    "platform": "make",
+    "price_eur": 29,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-batch-yield-python",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Suivi du rendement par lot",
+    "workflow_key": "batch-yield",
+    "platform": "python",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-batch-yield-make",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Suivi du rendement par lot",
+    "workflow_key": "batch-yield",
+    "platform": "make",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-machine-maint-python",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Planification de maintenance des équipements",
+    "workflow_key": "machine-maint",
+    "platform": "python",
+    "price_eur": 59,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-machine-maint-make",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Planification de maintenance des équipements",
+    "workflow_key": "machine-maint",
+    "platform": "make",
+    "price_eur": 59,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-shade-match-python",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Registre des écarts de teinte",
+    "workflow_key": "shade-match",
+    "platform": "python",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-shade-match-make",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Registre des écarts de teinte",
+    "workflow_key": "shade-match",
+    "platform": "make",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-rework-python",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Suivi des reprises et non-conformités",
+    "workflow_key": "rework",
+    "platform": "python",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-rework-make",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Suivi des reprises et non-conformités",
+    "workflow_key": "rework",
+    "platform": "make",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-shift-handover-python",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Passation des consignes d’atelier",
+    "workflow_key": "shift-handover",
+    "platform": "python",
+    "price_eur": 29,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-shift-handover-make",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Passation des consignes d’atelier",
+    "workflow_key": "shift-handover",
+    "platform": "make",
+    "price_eur": 29,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-order-capacity-python",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Planification charge et commandes",
+    "workflow_key": "order-capacity",
+    "platform": "python",
+    "price_eur": 59,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-order-capacity-make",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Planification charge et commandes",
+    "workflow_key": "order-capacity",
+    "platform": "make",
+    "price_eur": 59,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-sample-register-python",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Registre des échantillons de référence",
+    "workflow_key": "sample-register",
+    "platform": "python",
+    "price_eur": 29,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-sample-register-make",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Registre des échantillons de référence",
+    "workflow_key": "sample-register",
+    "platform": "make",
+    "price_eur": 29,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-supplier-receipt-python",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Contrôle des réceptions fournisseurs",
+    "workflow_key": "supplier-receipt",
+    "platform": "python",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-supplier-receipt-make",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Contrôle des réceptions fournisseurs",
+    "workflow_key": "supplier-receipt",
+    "platform": "make",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-waste-python",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Suivi des déchets et rebuts",
+    "workflow_key": "waste",
+    "platform": "python",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-waste-make",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Suivi des déchets et rebuts",
+    "workflow_key": "waste",
+    "platform": "make",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-recipe-version-python",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Historique des recettes de finissage",
+    "workflow_key": "recipe-version",
+    "platform": "python",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-recipe-version-make",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Historique des recettes de finissage",
+    "workflow_key": "recipe-version",
+    "platform": "make",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-downtime-python",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Analyse des arrêts de production",
+    "workflow_key": "downtime",
+    "platform": "python",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-downtime-make",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Analyse des arrêts de production",
+    "workflow_key": "downtime",
+    "platform": "make",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-dispatch-python",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Préparation des expéditions de lots",
+    "workflow_key": "dispatch",
+    "platform": "python",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-dispatch-make",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Préparation des expéditions de lots",
+    "workflow_key": "dispatch",
+    "platform": "make",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-training-python",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Suivi des habilitations internes",
+    "workflow_key": "training",
+    "platform": "python",
+    "price_eur": 29,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-training-make",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Suivi des habilitations internes",
+    "workflow_key": "training",
+    "platform": "make",
+    "price_eur": 29,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-calibration-python",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Calendrier des étalonnages",
+    "workflow_key": "calibration",
+    "platform": "python",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-calibration-make",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Calendrier des étalonnages",
+    "workflow_key": "calibration",
+    "platform": "make",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-energy-python",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Suivi des consommations énergétiques",
+    "workflow_key": "energy",
+    "platform": "python",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-energy-make",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Suivi des consommations énergétiques",
+    "workflow_key": "energy",
+    "platform": "make",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-complaints-python",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Gestion des réclamations qualité",
+    "workflow_key": "complaints",
+    "platform": "python",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-complaints-make",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Gestion des réclamations qualité",
+    "workflow_key": "complaints",
+    "platform": "make",
+    "price_eur": 39,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-daily-report-python",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Rapport quotidien de production",
+    "workflow_key": "daily-report",
+    "platform": "python",
+    "price_eur": 29,
+    "status": "specified",
+    "evidence": {}
+  },
+  {
+    "id": "FLX-EXT-CUIR-daily-report-make",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Rapport quotidien de production",
+    "workflow_key": "daily-report",
+    "platform": "make",
+    "price_eur": 29,
+    "status": "specified",
+    "evidence": {}
+  }
+]
