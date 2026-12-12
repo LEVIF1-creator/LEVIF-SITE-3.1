@@ -1,0 +1,20 @@
+{
+  "modules": [
+    "machine-maint",
+    "shade-match",
+    "rework",
+    "shift-handover"
+  ],
+  "status": "prototype_functionally_tested",
+  "tests": {
+    "passed": 8,
+    "failed": 0
+  },
+  "sha256": "2bb25e53e8be035bb6d8e0bd07d4e6b1d5cb3f8354de9de74e584e5f9ecea3cc",
+  "accepted": false,
+  "limitations": [
+    "shared CLI",
+    "assert validation requires normal Python mode",
+    "private storage pending"
+  ]
+}
