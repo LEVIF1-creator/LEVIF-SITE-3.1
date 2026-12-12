@@ -1,0 +1,17 @@
+{
+  "lot": 12,
+  "packages": 20,
+  "tests": {
+    "passed": 80,
+    "failed": 0
+  },
+  "sha256": "77b0c841beaf0bf0a81867f0c1a8edff5c9998210d922aacca69b5fc4260cc74",
+  "status": "tested_calculator_prototypes",
+  "accepted": false,
+  "limitations": [
+    "shared GUI and calculation architecture",
+    "overlap with earlier calculator references",
+    "GUI not executed",
+    "private storage pending"
+  ]
+}
