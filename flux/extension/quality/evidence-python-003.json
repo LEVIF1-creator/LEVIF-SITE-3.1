@@ -1,0 +1,15 @@
+{
+  "id": "FLX-EXT-CUIR-batch-yield-python",
+  "status": "prototype_functionally_tested",
+  "tests": {
+    "passed": 5,
+    "failed": 0
+  },
+  "sha256": "d62bccb3cf6a0648a162f0e693f849b89a749e20d015f9f2ffc7fd26f1fc1074",
+  "accepted": false,
+  "limitations": [
+    "CLI CSV",
+    "mass gains unsupported",
+    "private storage pending"
+  ]
+}
