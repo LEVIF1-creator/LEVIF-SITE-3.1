@@ -1,0 +1,28 @@
+{
+  "lot": 9,
+  "packages": 160,
+  "tests": {
+    "passed": 640,
+    "failed": 0
+  },
+  "sha256": "317156620b4a492d78ed8165608a61bd8768bbdf2d5898419b6200545815b6a5",
+  "groups": [
+    "THERM",
+    "FRUIT",
+    "FOUL",
+    "SALES",
+    "GLASS",
+    "GEO",
+    "HORT",
+    "MILL"
+  ],
+  "status": "generic_tracking_prototypes",
+  "accepted": false,
+  "limitations": [
+    "two shared calculation modes",
+    "CLI",
+    "not distinct full workflows",
+    "semantic overlap review pending",
+    "private persistent storage pending"
+  ]
+}
