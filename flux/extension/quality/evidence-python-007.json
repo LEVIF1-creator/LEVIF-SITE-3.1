@@ -1,0 +1,23 @@
+{
+  "lot": 7,
+  "packages": 40,
+  "groups": {
+    "filtration": 2,
+    "bakery": 20,
+    "carton": 18
+  },
+  "tests": {
+    "passed": 120,
+    "failed": 0
+  },
+  "sha256": "c52e38c06dc97c9606bde19e4784db9c3f419d1beb6702ebd91d55b2c6230c31",
+  "status": "calculator_prototypes_tested",
+  "accepted": false,
+  "limitations": [
+    "shared calculation engine",
+    "no persistence",
+    "no GUI",
+    "semantic review pending",
+    "private persistent storage pending"
+  ]
+}
