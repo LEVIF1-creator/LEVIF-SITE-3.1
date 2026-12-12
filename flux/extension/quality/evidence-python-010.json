@@ -1,0 +1,23 @@
+{
+  "lot": 10,
+  "packages": 6,
+  "modules": [
+    "maintenance",
+    "reclamations",
+    "echantillons",
+    "expeditions",
+    "formation",
+    "etalonnage"
+  ],
+  "tests_passed": 12,
+  "sha256": "3e4802bf59a4ce4e761e62dc28ef4041873a5335698377d3f64b4e3d465b9927",
+  "status": "backend_tested",
+  "gui": "implemented_not_visually_tested",
+  "accepted": false,
+  "limitations": [
+    "shared CRUD engine",
+    "not six distinct business workflows",
+    "upgrades not new catalogue references",
+    "private storage pending"
+  ]
+}
