@@ -1,0 +1,82 @@
+[
+  {
+    "sku": "flux-a1206-01-make",
+    "title": "Complétude des briefs paysagers fictifs",
+    "product": "levif_flux_a1206_01_make",
+    "price": "price_1UlqUpBhFbcQiD01dKymxhyZ",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-a1206-02-make",
+    "title": "Photos fictives sans mention au registre d’usage",
+    "product": "levif_flux_a1206_02_make",
+    "price": "price_1UlqUsBhFbcQiD01Bsxe8VOK",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-a1206-03-make",
+    "title": "Brief sans contexte d’usage déclaré",
+    "product": "levif_flux_a1206_03_make",
+    "price": "price_1UlqUvBhFbcQiD01sTrgerK4",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-a1206-04-make",
+    "title": "Brief et synthèse sur des révisions différentes",
+    "product": "levif_flux_a1206_04_make",
+    "price": "price_1UlqUzBhFbcQiD01WFBUmLTt",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-a1206-05-make",
+    "title": "Scénario fictif au-dessus de l’enveloppe",
+    "product": "levif_flux_a1206_05_make",
+    "price": "price_1UlqV2BhFbcQiD01rCPTk9eQ",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-a1206-06-make",
+    "title": "Suivi fictif éloigné du budget de référence",
+    "product": "levif_flux_a1206_06_make",
+    "price": "price_1UlqV5BhFbcQiD01RPh4ltnv",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-a1206-07-make",
+    "title": "Lignes d’options absentes de la synthèse simulée",
+    "product": "levif_flux_a1206_07_make",
+    "price": "price_1UlqV8BhFbcQiD01pbGAtkML",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-a1206-08-make",
+    "title": "Variantes déclarées courantes en concurrence",
+    "product": "levif_flux_a1206_08_make",
+    "price": "price_1UlqVBBhFbcQiD01hoW5KvCx",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  }
+]
