@@ -1,0 +1,52 @@
+[
+  {
+    "sku": "flux-d1438-06-python",
+    "title": "Alerte réassort",
+    "product": "levif_flux_d1438_06_python",
+    "price": "price_1Uloo5BhFbcQiD01OSfw7fmj",
+    "cents": 4900,
+    "active": false,
+    "qualification": "RULE_TESTS_PASSED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-07-python",
+    "title": "Variante incohérente",
+    "product": "levif_flux_d1438_07_python",
+    "price": "price_1Uloo9BhFbcQiD0132N69uF2",
+    "cents": 4900,
+    "active": false,
+    "qualification": "RULE_TESTS_PASSED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-08-python",
+    "title": "Contrôle d’une fiche produit",
+    "product": "levif_flux_d1438_08_python",
+    "price": "price_1UlooCBhFbcQiD01jFXyJn7r",
+    "cents": 4900,
+    "active": false,
+    "qualification": "RULE_TESTS_PASSED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-09-python",
+    "title": "Promotion sous le seuil",
+    "product": "levif_flux_d1438_09_python",
+    "price": "price_1UlooFBhFbcQiD011uOkhGhH",
+    "cents": 4900,
+    "active": false,
+    "qualification": "RULE_TESTS_PASSED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-10-python",
+    "title": "Écart de prix entre canaux",
+    "product": "levif_flux_d1438_10_python",
+    "price": "price_1UlooIBhFbcQiD01ZvhNDlbZ",
+    "cents": 4900,
+    "active": false,
+    "qualification": "RULE_TESTS_PASSED",
+    "link": null
+  }
+]
