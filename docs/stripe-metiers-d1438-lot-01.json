@@ -1,0 +1,52 @@
+[
+  {
+    "sku": "flux-d1438-01-python",
+    "title": "Commande payée non préparée",
+    "product": "levif_flux_d1438_01_python",
+    "price": "price_1UlonfBhFbcQiD015WAGNRSn",
+    "cents": 4900,
+    "active": false,
+    "qualification": "RULE_TESTS_PASSED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-02-python",
+    "title": "Contrôle du total de panier",
+    "product": "levif_flux_d1438_02_python",
+    "price": "price_1UloniBhFbcQiD01f4ob4mR3",
+    "cents": 4900,
+    "active": false,
+    "qualification": "RULE_TESTS_PASSED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-03-python",
+    "title": "Promesse de livraison à risque",
+    "product": "levif_flux_d1438_03_python",
+    "price": "price_1UlonlBhFbcQiD01fw6FrwVz",
+    "cents": 4900,
+    "active": false,
+    "qualification": "RULE_TESTS_PASSED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-04-python",
+    "title": "Suivi transport absent",
+    "product": "levif_flux_d1438_04_python",
+    "price": "price_1UlonqBhFbcQiD01qaIz2Gch",
+    "cents": 4900,
+    "active": false,
+    "qualification": "RULE_TESTS_PASSED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-05-python",
+    "title": "Stock réellement disponible",
+    "product": "levif_flux_d1438_05_python",
+    "price": "price_1UlontBhFbcQiD01lB9Evleg",
+    "cents": 4900,
+    "active": false,
+    "qualification": "RULE_TESTS_PASSED",
+    "link": null
+  }
+]
