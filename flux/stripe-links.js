@@ -144,10 +144,10 @@
     "salle-reception": "https://buy.stripe.com/14AeVc2Pdf5Z062fMe0RG2B", // 94 · Salle de réception
     "location-materiel": "https://buy.stripe.com/9B6aEW61pcXRf0W8jM0RG2C", // 95 · Location de matériel
     "agriculteur": "https://buy.stripe.com/7sYaEW89x0b506243w0RG2D", // 96 · Ferme et vente directe
-    "apiculteur": "", // 97 · Apiculteur
-    "association": "", // 98 · Association locale
-    "club-sport": "", // 99 · Club sportif
-    "maison-quartier": "", // 100 · Maison de quartier
+    "apiculteur": "https://buy.stripe.com/dRmfZgexV9LF7yufMe0RG2E", // 97 · Apiculteur
+    "association": "https://buy.stripe.com/5kQ4gy89x0b51a6dE60RG2F", // 98 · Association locale
+    "club-sport": "https://buy.stripe.com/aFa7sKdtRe1V7yu6bE0RG2G", // 99 · Club sportif
+    "maison-quartier": "https://buy.stripe.com/eVq8wO89xe1VdWSbvY0RG2H", // 100 · Maison de quartier
   };
   window.LEVIF_STRIPE = (famille, id) => {
     if (window.LEVIF_CHECKOUT_OPEN?.flux !== true) return "";
