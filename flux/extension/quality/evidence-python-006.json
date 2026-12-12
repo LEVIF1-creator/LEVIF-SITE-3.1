@@ -1,0 +1,17 @@
+{
+  "modules": "2 leather finishing and 18 beverage filtration",
+  "tests": {
+    "unittest_methods": 2,
+    "passing_subcases": 24,
+    "failed": 0
+  },
+  "sha256": "aba2b910675faf38710cf880e410379b4f5898bb5e4abcc58d25e1bc4133c407",
+  "status": "prototype_functionally_tested",
+  "accepted": false,
+  "limitations": [
+    "shared CLI",
+    "no persistence",
+    "no automatic quality release",
+    "private storage pending"
+  ]
+}
