@@ -128,7 +128,7 @@
     "diagnostiqueur": "https://buy.stripe.com/7sYcN475t5vp1a60Rk0RG2l", // 78 · Diagnostics immobiliers
     "architecte": "https://buy.stripe.com/eVq4gy2Pde1V062fMe0RG2m", // 79 · Architecte
     "decorateur": "https://buy.stripe.com/8x27sK2Pd5vpf0W9nQ0RG2n", // 80 · Décoration d'intérieur
-    "assureur": "", // 81 · Courtier en assurance
+    "assureur": "https://buy.stripe.com/dRmbJ0gG3cXR4micA20RG2o", // 81 · Courtier en assurance
     "formateur": "", // 82 · Organisme de formation
     "cours-particuliers": "", // 83 · Cours particuliers
     "cours-langues": "", // 84 · Cours de langues
