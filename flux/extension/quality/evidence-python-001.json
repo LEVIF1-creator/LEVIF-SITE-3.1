@@ -1,0 +1,23 @@
+{
+  "id": "FLX-EXT-CUIR-lot-trace-python",
+  "status": "prototype_functionally_tested",
+  "tests": {
+    "passed": 5,
+    "failed": 0,
+    "scope": [
+      "trace",
+      "duplicate",
+      "invalid quantity",
+      "orphan event",
+      "CSV export"
+    ]
+  },
+  "demo": "CLI add/event/export/backup executed locally",
+  "package": "conversation attachment only; private persistent storage pending",
+  "accepted": false,
+  "limitations": [
+    "CLI only",
+    "single local database",
+    "no regulatory certification"
+  ]
+}
