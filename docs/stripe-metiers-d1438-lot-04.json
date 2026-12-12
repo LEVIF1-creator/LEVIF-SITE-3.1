@@ -1,0 +1,52 @@
+[
+  {
+    "sku": "flux-d1438-16-python",
+    "title": "Rejet d’un flux marketplace",
+    "product": "levif_flux_d1438_16_python",
+    "price": "price_1UloorBhFbcQiD01WD9VnTyz",
+    "cents": 4900,
+    "active": false,
+    "qualification": "RULE_TESTS_PASSED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-17-python",
+    "title": "Écart de rapprochement financier",
+    "product": "levif_flux_d1438_17_python",
+    "price": "price_1UlootBhFbcQiD01WLG5NzeF",
+    "cents": 4900,
+    "active": false,
+    "qualification": "RULE_TESTS_PASSED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-18-python",
+    "title": "Date fournisseur hors fenêtre",
+    "product": "levif_flux_d1438_18_python",
+    "price": "price_1UlooxBhFbcQiD010IoFrP3m",
+    "cents": 4900,
+    "active": false,
+    "qualification": "RULE_TESTS_PASSED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-19-python",
+    "title": "Candidat relance panier",
+    "product": "levif_flux_d1438_19_python",
+    "price": "price_1Ulop0BhFbcQiD01eXNk6yr7",
+    "cents": 4900,
+    "active": false,
+    "qualification": "RULE_TESTS_PASSED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-20-python",
+    "title": "Conversion boutique en recul",
+    "product": "levif_flux_d1438_20_python",
+    "price": "price_1Ulop3BhFbcQiD01jYVuI2FU",
+    "cents": 4900,
+    "active": false,
+    "qualification": "RULE_TESTS_PASSED",
+    "link": null
+  }
+]
