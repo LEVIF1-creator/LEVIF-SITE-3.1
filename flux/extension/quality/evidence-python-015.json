@@ -1,0 +1,35 @@
+{
+  "lot": 15,
+  "packages": 160,
+  "tests": {
+    "passed": 640,
+    "failed": 0
+  },
+  "sha256": "a1517c2d587122987a92617a3b97d99c73e8d80ec830d8b033b81d63b774fc8a",
+  "groups": [
+    "MARINE",
+    "HEALTH",
+    "FOOD",
+    "PRINT",
+    "CERAM",
+    "GLAZE",
+    "WOOD",
+    "METAL",
+    "PACK",
+    "CLEAN",
+    "LAUNDRY",
+    "CATER",
+    "BIKE",
+    "SHOE",
+    "PHOTO",
+    "GARDEN"
+  ],
+  "status": "tested_indicator_prototypes",
+  "accepted": false,
+  "limitations": [
+    "ten reused indicator specifications",
+    "GUI not exercised",
+    "occupation mapping and semantic deduplication pending",
+    "private permanent storage pending"
+  ]
+}
