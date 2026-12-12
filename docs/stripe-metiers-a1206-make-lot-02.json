@@ -1,0 +1,82 @@
+[
+  {
+    "sku": "flux-a1206-09-make",
+    "title": "Option rattachée à une ancienne version de budget",
+    "product": "levif_flux_a1206_09_make",
+    "price": "price_1UlqVNBhFbcQiD01R2DFxqhL",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-a1206-10-make",
+    "title": "Conflits déclarés dans le planning fictif",
+    "product": "levif_flux_a1206_10_make",
+    "price": "price_1UlqVQBhFbcQiD01qHOhRw1E",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-a1206-11-make",
+    "title": "Jalon de revue de brief dépassé",
+    "product": "levif_flux_a1206_11_make",
+    "price": "price_1UlqVTBhFbcQiD01NLh53BOP",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-a1206-12-make",
+    "title": "Report de créneau sans nouvelle date tracée",
+    "product": "levif_flux_a1206_12_make",
+    "price": "price_1UlqVWBhFbcQiD01Ttncyqri",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-a1206-13-make",
+    "title": "Jalon de restitution avec synthèse non référencée",
+    "product": "levif_flux_a1206_13_make",
+    "price": "price_1UlqVZBhFbcQiD01zuUP3lGP",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-a1206-14-make",
+    "title": "Mention photo sans périmètre d’usage déclaré",
+    "product": "levif_flux_a1206_14_make",
+    "price": "price_1UlqVcBhFbcQiD019EUqEkRw",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-a1206-15-make",
+    "title": "Registre d’usage sur une autre version du lot photo",
+    "product": "levif_flux_a1206_15_make",
+    "price": "price_1UlqVfBhFbcQiD01ygLp91Vz",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-a1206-16-make",
+    "title": "Mentions d’usage déclarées contradictoires",
+    "product": "levif_flux_a1206_16_make",
+    "price": "price_1UlqViBhFbcQiD01HYGuyHWL",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  }
+]
