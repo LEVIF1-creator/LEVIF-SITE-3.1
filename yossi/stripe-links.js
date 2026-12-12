@@ -8,10 +8,10 @@
     "v04": "https://buy.stripe.com/bJe5kC89xe1VbOK2Zs0RG2L", // Analyse des contenus gagnants
   };
   const sites = {
-    "bio-liens": "",
-    "portfolio-video": "",
-    "kit-media": "",
-    "lancement-serie": "",
+    "bio-liens": "https://buy.stripe.com/cNi7sKdtR8HB0626bE0RG2M",
+    "portfolio-video": "https://buy.stripe.com/bJe14mexV7Dx4mi7fI0RG2N",
+    "kit-media": "https://buy.stripe.com/6oU00idtR9LF7yucA20RG2O",
+    "lancement-serie": "https://buy.stripe.com/6oU9AS9dBga31a68jM0RG2P",
   };
   const lire = (groupe, id) => {
     if (window.LEVIF_CHECKOUT_OPEN?.yossi !== true || !Object.hasOwn(groupe, id)) return "";
