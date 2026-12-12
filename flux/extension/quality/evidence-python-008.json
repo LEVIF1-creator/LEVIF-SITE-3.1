@@ -1,0 +1,24 @@
+{
+  "lot": 8,
+  "packages": 80,
+  "groups": {
+    "carton": 2,
+    "textile": 20,
+    "chai": 20,
+    "pellets": 20,
+    "viticulture": 18
+  },
+  "tests": {
+    "passed": 240,
+    "failed": 0
+  },
+  "sha256": "2c4a45e3ffeaad96f4f2f8c97452de9fe78cec96fedbc779b84b73d9eafb9269",
+  "status": "calculator_prototypes_tested",
+  "accepted": false,
+  "limitations": [
+    "two shared formulas",
+    "CLI only",
+    "generic tests",
+    "semantic review and private storage pending"
+  ]
+}
