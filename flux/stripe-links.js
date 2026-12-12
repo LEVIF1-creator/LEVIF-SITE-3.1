@@ -139,11 +139,11 @@
     "location-velos": "https://buy.stripe.com/dRm8wOdtR9LF2ea57A0RG2w", // 89 · Location de vélos
     "guide": "https://buy.stripe.com/5kQ6oGexVcXR2ea0Rk0RG2x", // 90 · Guide touristique
     "gite": "https://buy.stripe.com/4gMcN42PdaPJg509nQ0RG2y", // 91 · Gîte et chambres d'hôtes
-    "camping": "", // 92 · Camping
-    "organisateur-mariage": "", // 93 · Organisation de mariage
-    "salle-reception": "", // 94 · Salle de réception
-    "location-materiel": "", // 95 · Location de matériel
-    "agriculteur": "", // 96 · Ferme et vente directe
+    "camping": "https://buy.stripe.com/bJe14m1L92jd0627fI0RG2z", // 92 · Camping
+    "organisateur-mariage": "https://buy.stripe.com/fZucN40H58HBaKGdE60RG2A", // 93 · Organisation de mariage
+    "salle-reception": "https://buy.stripe.com/14AeVc2Pdf5Z062fMe0RG2B", // 94 · Salle de réception
+    "location-materiel": "https://buy.stripe.com/9B6aEW61pcXRf0W8jM0RG2C", // 95 · Location de matériel
+    "agriculteur": "https://buy.stripe.com/7sYaEW89x0b506243w0RG2D", // 96 · Ferme et vente directe
     "apiculteur": "", // 97 · Apiculteur
     "association": "", // 98 · Association locale
     "club-sport": "", // 99 · Club sportif
