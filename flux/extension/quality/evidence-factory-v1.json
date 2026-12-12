@@ -1,0 +1,16 @@
+{
+  "packages": 20,
+  "duplicate_enqueue_rejected": 20,
+  "unittest_passed": 80,
+  "failed_packages": 0,
+  "relaunch_validated": 20,
+  "sha256": "c47fe459de46910e2e47a5191f4674b3dbe3472afe263647ee988a44d8033ea1",
+  "limitations": [
+    "single worker",
+    "local persistence",
+    "no scheduler",
+    "no generation engine",
+    "no semantic deduplication",
+    "not commercial acceptance"
+  ]
+}
