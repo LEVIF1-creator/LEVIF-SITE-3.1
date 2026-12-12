@@ -1,0 +1,92 @@
+[
+  {
+    "sku": "flux-d1438-01-make",
+    "title": "Commande payée non préparée",
+    "product": "levif_flux_d1438_01_make",
+    "price": "price_1Uloq5BhFbcQiD01DRrz8mQ4",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-02-make",
+    "title": "Contrôle du total de panier",
+    "product": "levif_flux_d1438_02_make",
+    "price": "price_1Uloq9BhFbcQiD01lw8WhBh2",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-03-make",
+    "title": "Promesse de livraison à risque",
+    "product": "levif_flux_d1438_03_make",
+    "price": "price_1UloqCBhFbcQiD010ufJrA6s",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-04-make",
+    "title": "Suivi transport absent",
+    "product": "levif_flux_d1438_04_make",
+    "price": "price_1UloqGBhFbcQiD013SqgHztF",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-05-make",
+    "title": "Stock réellement disponible",
+    "product": "levif_flux_d1438_05_make",
+    "price": "price_1UloqJBhFbcQiD01HLFUaelM",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-06-make",
+    "title": "Alerte réassort",
+    "product": "levif_flux_d1438_06_make",
+    "price": "price_1UloqNBhFbcQiD01QpWgB0L6",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-07-make",
+    "title": "Variante incohérente",
+    "product": "levif_flux_d1438_07_make",
+    "price": "price_1UloqQBhFbcQiD01otnQVXN9",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-08-make",
+    "title": "Contrôle d’une fiche produit",
+    "product": "levif_flux_d1438_08_make",
+    "price": "price_1UloqUBhFbcQiD01voueqkOi",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-09-make",
+    "title": "Promotion sous le seuil",
+    "product": "levif_flux_d1438_09_make",
+    "price": "price_1UloqYBhFbcQiD01DBsz4W1R",
+    "cents": 4900,
+    "active": false,
+    "qualification": "SOURCE_REQUIRED",
+    "link": null
+  }
+]
