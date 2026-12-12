@@ -1,0 +1,27 @@
+{
+  "lot": 14,
+  "packages": 80,
+  "tests": {
+    "passed": 320,
+    "failed": 0
+  },
+  "sha256": "9437d67d7f45688be6556abdae23891d0aabe24a7781904ba13bb70b686dbee2",
+  "groups": [
+    "GLASS",
+    "FOUL",
+    "PRESS",
+    "BARK",
+    "APPLIANCE",
+    "GEO",
+    "SALES",
+    "AUDIO"
+  ],
+  "status": "tested_indicator_prototypes",
+  "accepted": false,
+  "limitations": [
+    "ten shared indicator specifications across eight occupations",
+    "GUI not exercised",
+    "semantic deduplication not certified",
+    "private permanent storage pending"
+  ]
+}
