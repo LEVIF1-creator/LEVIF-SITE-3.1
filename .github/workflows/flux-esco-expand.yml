@@ -1,0 +1,53 @@
+name: FLUX expand occupation registry
+on:
+  push:
+    branches: [flux-extension-industrial-20261212]
+    paths: ['.github/workflows/flux-esco-expand.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: flux-esco-full
+          run-id: 49027105039
+          github-token: ${{ github.token }}
+          path: seed
+      - run: |
+          mkdir -p flux/extension/metiers/data
+          cp seed/candidates.json flux/extension/metiers/data/candidates-001.json
+          git config user.name "FLUX automation"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add flux/extension/metiers/data/candidates-001.json
+          git commit -m "FLUX: preserve 703 source-derived occupation candidates"
+          git push origin HEAD:flux-extension-industrial-20261212
+      - run: |
+          mkdir -p output
+          python - <<'PY'
+          import urllib.request, urllib.parse, json, csv, itertools, string, concurrent.futures
+          rows={r["conceptUri"]:r for r in csv.DictReader(open("seed/esco.csv",encoding="utf-8"))}
+          def fetch(term):
+              params=urllib.parse.urlencode(dict(type="occupation",language="fr",text=term,limit=100))
+              with urllib.request.urlopen("https://ec.europa.eu/esco/api/search?"+params,timeout=60) as f:
+                  return json.load(f).get("_embedded",{}).get("results",[])
+          terms=[''.join(p) for p in itertools.product(string.ascii_lowercase,repeat=2)]
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+              for term,batch in zip(terms,pool.map(fetch,terms)):
+                  for row in batch:
+                      if row.get("uri") and row.get("title"):
+                          rows[row["uri"]]={"conceptUri":row["uri"],"preferredLabel":row["title"]}
+                  print(term,len(rows),flush=True)
+          with open("output/esco.csv","w",encoding="utf-8",newline="") as f:
+              w=csv.DictWriter(f,fieldnames=["conceptUri","preferredLabel"]);w.writeheader();w.writerows(rows.values())
+          PY
+          python flux/extension/metiers/import_esco.py output/esco.csv flux/metiers/lots.json output/candidates.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flux-esco-expanded
+          path: output/
