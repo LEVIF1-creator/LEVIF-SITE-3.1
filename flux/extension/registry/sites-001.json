@@ -1,0 +1,80 @@
+[
+  {
+    "id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1-WEB-1",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Atelier de finissage cuir",
+    "tier": "Essentiel",
+    "features": [
+      "Présentation des finitions",
+      "Galerie de matières",
+      "Contact professionnel"
+    ],
+    "status": "specified",
+    "checkout": "disabled"
+  },
+  {
+    "id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1-WEB-2",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Atelier de finissage cuir",
+    "tier": "Signature",
+    "features": [
+      "Catalogue filtrable",
+      "Demande de devis par lot",
+      "Galerie technique"
+    ],
+    "status": "specified",
+    "checkout": "disabled"
+  },
+  {
+    "id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1-WEB-3",
+    "occupation_id": "FLX-EXT-OCC-0029c7ed539d1e769bd07ec1",
+    "title": "Atelier de finissage cuir",
+    "tier": "Prestige",
+    "features": [
+      "Portail client authentifié",
+      "Suivi de demandes",
+      "Gestion de catalogue"
+    ],
+    "status": "specified",
+    "checkout": "disabled"
+  },
+  {
+    "id": "FLX-EXT-OCC-005ccd44ec63370eff64d1b3-WEB-1",
+    "occupation_id": "FLX-EXT-OCC-005ccd44ec63370eff64d1b3",
+    "title": "Services de filtration des boissons",
+    "tier": "Essentiel",
+    "features": [
+      "Présentation des procédés",
+      "Secteurs servis",
+      "Contact"
+    ],
+    "status": "specified",
+    "checkout": "disabled"
+  },
+  {
+    "id": "FLX-EXT-OCC-005ccd44ec63370eff64d1b3-WEB-2",
+    "occupation_id": "FLX-EXT-OCC-005ccd44ec63370eff64d1b3",
+    "title": "Services de filtration des boissons",
+    "tier": "Signature",
+    "features": [
+      "Catalogue des prestations",
+      "Questionnaire technique",
+      "Demande de devis"
+    ],
+    "status": "specified",
+    "checkout": "disabled"
+  },
+  {
+    "id": "FLX-EXT-OCC-005ccd44ec63370eff64d1b3-WEB-3",
+    "occupation_id": "FLX-EXT-OCC-005ccd44ec63370eff64d1b3",
+    "title": "Services de filtration des boissons",
+    "tier": "Prestige",
+    "features": [
+      "Portail professionnel",
+      "Suivi des interventions",
+      "Gestion documentaire"
+    ],
+    "status": "specified",
+    "checkout": "disabled"
+  }
+]
