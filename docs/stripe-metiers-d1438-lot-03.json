@@ -1,0 +1,52 @@
+[
+  {
+    "sku": "flux-d1438-11-python",
+    "title": "Retour réceptionné non inspecté",
+    "product": "levif_flux_d1438_11_python",
+    "price": "price_1UlooTBhFbcQiD01DdZuEGxo",
+    "cents": 4900,
+    "active": false,
+    "qualification": "RULE_TESTS_PASSED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-12-python",
+    "title": "Contrôle de remboursement",
+    "product": "levif_flux_d1438_12_python",
+    "price": "price_1UlooWBhFbcQiD01WYxCGytb",
+    "cents": 4900,
+    "active": false,
+    "qualification": "RULE_TESTS_PASSED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-13-python",
+    "title": "Motif retour récurrent",
+    "product": "levif_flux_d1438_13_python",
+    "price": "price_1UlooZBhFbcQiD01rzrEzCkh",
+    "cents": 4900,
+    "active": false,
+    "qualification": "RULE_TESTS_PASSED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-14-python",
+    "title": "Ticket SAV à reprendre",
+    "product": "levif_flux_d1438_14_python",
+    "price": "price_1UloocBhFbcQiD01d8kwJ8ja",
+    "cents": 4900,
+    "active": false,
+    "qualification": "RULE_TESTS_PASSED",
+    "link": null
+  },
+  {
+    "sku": "flux-d1438-15-python",
+    "title": "Avis à traiter en privé",
+    "product": "levif_flux_d1438_15_python",
+    "price": "price_1UloofBhFbcQiD01SmlLzkgR",
+    "cents": 4900,
+    "active": false,
+    "qualification": "RULE_TESTS_PASSED",
+    "link": null
+  }
+]
