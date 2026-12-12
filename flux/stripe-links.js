@@ -134,11 +134,11 @@
     "cours-langues": "https://buy.stripe.com/5kQ8wO3Th6ztf0WgQi0RG2r", // 84 · Cours de langues
     "micro-creche": "https://buy.stripe.com/14A6oGgG3aPJg50eIa0RG2s", // 85 · Micro-crèche
     "assistante-maternelle": "https://buy.stripe.com/3cI4gygG34rl6uq2Zs0RG2t", // 86 · Assistante maternelle
-    "aide-domicile": "", // 87 · Aide à domicile
-    "babysitting": "", // 88 · Garde d'enfants
-    "location-velos": "", // 89 · Location de vélos
-    "guide": "", // 90 · Guide touristique
-    "gite": "", // 91 · Gîte et chambres d'hôtes
+    "aide-domicile": "https://buy.stripe.com/28E6oG61paPJdWSgQi0RG2u", // 87 · Aide à domicile
+    "babysitting": "https://buy.stripe.com/fZuaEW3The1Vg50dE60RG2v", // 88 · Garde d'enfants
+    "location-velos": "https://buy.stripe.com/dRm8wOdtR9LF2ea57A0RG2w", // 89 · Location de vélos
+    "guide": "https://buy.stripe.com/5kQ6oGexVcXR2ea0Rk0RG2x", // 90 · Guide touristique
+    "gite": "https://buy.stripe.com/4gMcN42PdaPJg509nQ0RG2y", // 91 · Gîte et chambres d'hôtes
     "camping": "", // 92 · Camping
     "organisateur-mariage": "", // 93 · Organisation de mariage
     "salle-reception": "", // 94 · Salle de réception
