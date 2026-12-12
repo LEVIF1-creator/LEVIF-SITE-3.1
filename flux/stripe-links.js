@@ -113,11 +113,11 @@
     "bijoutier": "https://buy.stripe.com/5kQfZg4Xl1f96uqarU0RG26", // 63 · Créateur de bijoux
     "couturier": "https://buy.stripe.com/3cI6oG0H50b5dWSeIa0RG27", // 64 · Couture et retouches
     "tapissier": "https://buy.stripe.com/8x27sKblJ0b59GC57A0RG28", // 65 · Tapissier
-    "graphiste": "", // 66 · Graphiste
-    "developpeur-web": "", // 67 · Développeur web freelance
-    "community-manager": "", // 68 · Community manager
-    "redacteur": "", // 69 · Rédacteur web
-    "traducteur": "", // 70 · Traducteur
+    "graphiste": "https://buy.stripe.com/bJedR8ahF9LFg5043w0RG29", // 66 · Graphiste
+    "developpeur-web": "https://buy.stripe.com/8x23cu4Xl6ztcSO2Zs0RG2a", // 67 · Développeur web freelance
+    "community-manager": "https://buy.stripe.com/cNi3cu1L99LFcSO8jM0RG2b", // 68 · Community manager
+    "redacteur": "https://buy.stripe.com/bJe4gyexVbTNcSO1Vo0RG2c", // 69 · Rédacteur web
+    "traducteur": "https://buy.stripe.com/3cI5kC4Xl4rlbOK43w0RG2d", // 70 · Traducteur
     "consultant": "", // 71 · Consultant indépendant
     "coach-pro": "", // 72 · Coach professionnel
     "comptable": "", // 73 · Cabinet comptable
