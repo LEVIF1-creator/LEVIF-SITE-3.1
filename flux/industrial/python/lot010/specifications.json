@@ -1,0 +1,67 @@
+[
+  [
+    "apiculture",
+    "rendement-ruche",
+    {
+      "miel_kg": 240,
+      "ruches": 12
+    },
+    "d[\"miel_kg\"]/d[\"ruches\"]",
+    20
+  ],
+  [
+    "maraichage",
+    "besoin-irrigation",
+    {
+      "surface_m2": 500,
+      "besoin_mm": 4,
+      "pluie_mm": 1
+    },
+    "d[\"surface_m2\"]*max(0,d[\"besoin_mm\"]-d[\"pluie_mm\"])",
+    1500
+  ],
+  [
+    "reliure",
+    "papier-cahiers",
+    {
+      "pages": 160,
+      "pages_cahier": 16,
+      "exemplaires": 50
+    },
+    "math.ceil(d[\"pages\"]/d[\"pages_cahier\"])*d[\"exemplaires\"]",
+    500
+  ],
+  [
+    "tapisserie",
+    "metrage-rouleaux",
+    {
+      "surface_m2": 42,
+      "rouleau_m2": 5,
+      "perte_pct": 10
+    },
+    "math.ceil(d[\"surface_m2\"]*(1+d[\"perte_pct\"]/100)/d[\"rouleau_m2\"])",
+    10
+  ],
+  [
+    "encadrement",
+    "longueur-baguette",
+    {
+      "largeur_cm": 40,
+      "hauteur_cm": 60,
+      "marge_cm": 10
+    },
+    "2*(d[\"largeur_cm\"]+d[\"hauteur_cm\"])+d[\"marge_cm\"]",
+    210
+  ],
+  [
+    "blanchisserie",
+    "capacite-journaliere",
+    {
+      "charge_kg": 15,
+      "cycles": 8,
+      "machines": 3
+    },
+    "d[\"charge_kg\"]*d[\"cycles\"]*d[\"machines\"]",
+    360
+  ]
+]
