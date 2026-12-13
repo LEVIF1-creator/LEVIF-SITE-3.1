@@ -1,0 +1,25 @@
+{
+  "lot": "019-08",
+  "packages": 320,
+  "tests": {
+    "passed": 1280,
+    "failed": 0
+  },
+  "archive_sha256": "16d49f775ebc7be0b23aedfc57d5f6fd2ec6d567711856ee2b05a5886dba65af",
+  "archive_bytes": 841433,
+  "archive_integrity": "passed",
+  "status": "tested_indicator_variants",
+  "accepted": false,
+  "limitations": [
+    "same logic as 019-07",
+    "GUI not exercised",
+    "semantic deduplication pending",
+    "private storage pending"
+  ],
+  "audit": {
+    "archives": 8,
+    "inner_archives": 2560,
+    "unique_package_names": 2560,
+    "prior_tests_not_rerun": true
+  }
+}
