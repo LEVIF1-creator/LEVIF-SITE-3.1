@@ -344,14 +344,31 @@
     },
     {
       "id": "040",
-      "status": "queued",
+      "status": "validated",
       "lanes": {
         "python": {
           "script": "package040.py",
-          "count": 48
+          "count": 48,
+          "artifact": 16693345764
         },
         "web": {
           "script": "sites040.py",
+          "count": 48,
+          "artifact": 16693082938
+        }
+      },
+      "run": 49154413760
+    },
+    {
+      "id": "041",
+      "status": "queued",
+      "lanes": {
+        "python": {
+          "script": "package041.py",
+          "count": 48
+        },
+        "web": {
+          "script": "sites041.py",
           "count": 48
         }
       }
