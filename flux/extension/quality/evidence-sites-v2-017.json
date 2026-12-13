@@ -1,0 +1,28 @@
+{
+  "packages": 24,
+  "occupations": [
+    "gemmologue",
+    "sommelier",
+    "brasseur",
+    "ethnologue",
+    "ostreiculteur",
+    "pisciculteur",
+    "meunier",
+    "distillateur"
+  ],
+  "checks_passed": 216,
+  "browser_checks": 144,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "unique_archive_ids": 408,
+  "sha256": "2cbbf1206eefa81a2d73eaabbe25aafc954c24e9cd4e55270667504de308277a",
+  "crc_errors": 0,
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
