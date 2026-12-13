@@ -1,0 +1,52 @@
+name: TITAN production 020
+on:
+  workflow_dispatch:
+  push:
+    branches: [flux-titan-industry]
+    paths:
+      - 'titan-industry/automations020.py'
+      - 'titan-industry/package020.py'
+      - 'titan-industry/sites020.py'
+      - '.github/workflows/titan-production020.yml'
+permissions:
+  contents: read
+concurrency:
+  group: titan-production020-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  production:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [python, web]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: matrix.lane == 'web'
+        run: |
+          pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Build and verify with bounded retries
+        working-directory: titan-industry
+        env:
+          LANE: ${{ matrix.lane }}
+        run: |
+          set -e
+          script=package020.py
+          if [ "$LANE" = web ]; then script=sites020.py; fi
+          for attempt in 1 2 3; do
+            rm -rf "lot020-$LANE"
+            if python "$script" "lot020-$LANE"; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: titan-lot020-${{ matrix.lane }}
+          path: titan-industry/lot020-${{ matrix.lane }}/
+          retention-days: 30
+          if-no-files-found: error
