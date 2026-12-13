@@ -11,4 +11,4 @@ class PackageTests(unittest.TestCase):
                     self.assertIsNone(z.testzip())
                     self.assertIn('README.md',z.namelist())
             with zipfile.ZipFile(Path(d)/'make-capacity-report.zip') as z:
-                self.assertEqual(len(json.loads(z.read('blueprint.json'))['flow']),1)
+                self.assertEqual(len(json.loads(z.read('blueprint.json'))['flow']),2)
