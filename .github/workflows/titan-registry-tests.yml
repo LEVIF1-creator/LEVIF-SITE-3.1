@@ -17,3 +17,14 @@ jobs:
         working-directory: titan-industry
       - run: python bootstrap.py --db titan.sqlite
         working-directory: titan-industry
+      - run: python package_pilots.py dist
+        working-directory: titan-industry
+      - uses: actions/upload-artifact@v4
+        with:
+          name: titan-pilot-packages
+          path: |
+            titan-industry/dist/*.zip
+            titan-industry/dist/manifest.json
+            titan-industry/dist/review.json
+          retention-days: 30
+          if-no-files-found: error
