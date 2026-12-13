@@ -1,0 +1,34 @@
+{
+  "packages": 24,
+  "occupations": [
+    "logisticien",
+    "documentaliste",
+    "aromaticien",
+    "biostatisticien",
+    "prothesiste-dentaire",
+    "agent-immobilier",
+    "scenographe",
+    "recruteur"
+  ],
+  "checks_passed": 216,
+  "browser_checks": 144,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "unique_archive_ids": 528,
+  "sha256": "b284cc99c91457c6a77ffb1d0f52c2bae9dc906133497f94197611f529d87bc7",
+  "crc_errors": 0,
+  "accepted": false,
+  "sublots": [
+    6,
+    6,
+    6,
+    6
+  ],
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
