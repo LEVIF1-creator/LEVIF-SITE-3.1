@@ -7,11 +7,13 @@
     "rome_blocks_production": false,
     "functional_qualification": "Separate from technical validation; structural collisions require review before commercial approval",
     "functional_audit": {
-      "run": 49169162812,
-      "distinct_ast": 1621,
-      "collisions": 23,
-      "scope": "historical snapshot before lots 053-055"
-    }
+      "run": 49171359155,
+      "distinct_ast": 1446,
+      "collisions": 342,
+      "scope": "historical snapshot through 055",
+      "quarantine": "functional-quarantine.json"
+    },
+    "new_python_gate": "Reject normalized AST collisions for lots 056 onward"
   },
   "lots": [
     {
