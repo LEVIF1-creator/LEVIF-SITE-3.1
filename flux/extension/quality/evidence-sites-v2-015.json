@@ -1,0 +1,28 @@
+{
+  "packages": 24,
+  "occupations": [
+    "taxi",
+    "moniteur-auto-ecole",
+    "guide-touristique",
+    "interprete",
+    "correcteur",
+    "genealogiste",
+    "cartonnier",
+    "vannier"
+  ],
+  "checks_passed": 216,
+  "browser_checks": 144,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "unique_archive_ids": 360,
+  "sha256": "46e467c92e282de4cea8627844f256e64505fbb5a62f5a8fe14604e393cd1989",
+  "crc_errors": 0,
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
