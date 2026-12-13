@@ -1,0 +1,20 @@
+{
+  "lot": "019-06",
+  "packages": 320,
+  "tests": {
+    "passed": 1280,
+    "failed": 0
+  },
+  "archive_sha256": "2da58be74eb2a274be5b401618f5b82a04546b11cb5653aa21f5b23721f42b6f",
+  "archive_bytes": 826670,
+  "archive_integrity": "passed",
+  "overlap_prior_sublots": 0,
+  "status": "tested_indicator_variants",
+  "accepted": false,
+  "limitations": [
+    "320 ST variants derived from MO packages; same business logic",
+    "GUI not exercised",
+    "semantic deduplication and ESCO mapping pending",
+    "private permanent storage pending"
+  ]
+}
