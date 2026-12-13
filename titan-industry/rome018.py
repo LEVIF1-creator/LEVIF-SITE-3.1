@@ -1,4 +1,4 @@
-import csv,json,re,sys,hashlib
+import csv,json,re,sys,hashlib,zipfile,io,gzip
 from pathlib import Path
 from engine import normalize
 CODE=re.compile(r'^[A-Z][0-9]{4}$')
@@ -22,18 +22,27 @@ def run(src,out):
     for p in (src/'rome-11.csv',src/'rome-12.json'):
         raw=p.read_bytes()
         print(p.name,len(raw),hashlib.sha256(raw).hexdigest())
-        if p.suffix=='.json':collect(json.loads(raw),p.name)
-        else:
-            s=raw.decode('utf-8-sig',errors='replace')
-            try:
-                dialect=csv.Sniffer().sniff(s[:8192],delimiters=';,\t|')
-                reader=csv.DictReader(s.splitlines(),dialect=dialect)
+        def parse(raw,name):
+            if raw.startswith(b'PK\\x03\\x04'):
+                with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                    for member in z.infolist():
+                        if not member.is_dir() and member.filename.lower().endswith(('.csv','.json')):
+                            parse(z.read(member),name+'/'+member.filename)
+                return
+            if raw.startswith(b'\\x1f\\x8b'):
+                parse(gzip.decompress(raw),name);return
+            if name.lower().endswith('.json'):
+                collect(json.loads(raw),name);return
+            for encoding in ('utf-8-sig','cp1252'):
+                try:s=raw.decode(encoding);break
+                except UnicodeDecodeError:continue
+            try:dialect=csv.Sniffer().sniff(s[:8192],delimiters=';,\\t|')
             except csv.Error:
-                header=s.splitlines()[0]
-                delimiter=max(';,\t|',key=header.count)
-                print('CSV fallback delimiter:',repr(delimiter),'header:',header[:500])
-                reader=csv.DictReader(s.splitlines(),delimiter=delimiter)
-            for row in reader:collect(row,p.name)
+                delimiter=max(';,\\t|',key=s.splitlines()[0].count)
+                reader=csv.DictReader(io.StringIO(s),delimiter=delimiter)
+            else:reader=csv.DictReader(io.StringIO(s),dialect=dialect)
+            for row in reader:collect(row,name)
+        parse(raw,p.name)
     print('ROME code-label evidence:',len(records))
     report=[]
     for row in json.loads((src/'esco-review.json').read_text()):
