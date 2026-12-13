@@ -477,6 +477,20 @@
           "count": 48
         }
       }
+    },
+    {
+      "id": "048",
+      "status": "queued",
+      "lanes": {
+        "python": {
+          "script": "package048.py",
+          "count": 48
+        },
+        "web": {
+          "script": "sites048.py",
+          "count": 48
+        }
+      }
     }
   ]
 }
