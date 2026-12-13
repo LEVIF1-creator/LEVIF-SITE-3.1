@@ -1,0 +1,58 @@
+name: FLUX TITAN complementary production
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/flux-titan-complement.yml']
+permissions:
+  contents: write
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import pathlib,json,html,zipfile,hashlib
+          p=pathlib.Path('flux/titan-catalogue')
+          rows=json.loads((p/'catalogue.json').read_text())
+          ids={r['id'] for r in rows}
+          sectors=['Reliure artisanale','Restauration de vitraux','Accordage de pianos','Réparation de vélos cargo','Entretien de terrariums','Location de matériel de scène','Gravure sur verre','Fabrication de cerfs-volants','Réparation de machines à coudre','Restauration de tapis','Conservation de photographies','Fabrication de marionnettes','Réparation de microscopes','Entretien de ruches','Restauration de globes terrestres','Fabrication de décors miniatures','Réparation de projecteurs','Location de costumes historiques','Fabrication de savons artisanaux','Restauration de jouets anciens','Réparation de balances','Entretien de fontaines','Fabrication de mosaïques','Restauration de livres anciens','Réparation de jumelles','Location de stands modulaires','Fabrication de luminaires','Restauration de cadres','Réparation de tourne-disques','Entretien de jardins aquatiques','Fabrication de tampons','Restauration de céramiques','Réparation de scanners','Location de vitrines']
+          modes=['Catalogue','Demande de devis','Planning indicatif','Inventaire local','Suivi de prestation']
+          out=pathlib.Path('/tmp/flux-complement');out.mkdir()
+          for i,sector in enumerate(sectors,1):
+              for j,mode in enumerate(modes,1):
+                  key=f'titan-complement-{i:02}-{j:02}'
+                  title=sector+' — '+mode
+                  fields=[['Référence','Description','Prix indicatif'],['Prestation','Quantité','Budget'],['Date','Créneau','Intervenant'],['Référence','Quantité','Emplacement'],['Dossier','Étape','Échéance']][j-1]
+                  controls=''.join('<label>'+html.escape(f)+'<input required name="f'+str(k)+'"></label>' for k,f in enumerate(fields))
+                  page='<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>'+html.escape(title)+'</title><style>body{font:18px system-ui;max-width:900px;margin:auto;padding:24px;background:#f2f5f3;color:#123}label{display:block;margin:12px 0}input,button{font:inherit;padding:8px}article{padding:12px;background:white;margin:8px 0}</style><h1>'+html.escape(title)+'</h1><p>Outil local de démonstration. Aucune transmission externe.</p><form>'+controls+'<button>Ajouter</button></form><main></main><button id="export">Exporter JSON</button><script>const key="'+key+'";let rows=JSON.parse(localStorage.getItem(key)||"[]");const main=document.querySelector("main");function render(){main.replaceChildren();rows.forEach((r,i)=>{let a=document.createElement("article");a.textContent=r.join(" — ");let b=document.createElement("button");b.textContent="Supprimer";b.onclick=()=>{rows.splice(i,1);save()};a.append(b);main.append(a)})}function save(){localStorage.setItem(key,JSON.stringify(rows));render()}document.querySelector("form").onsubmit=e=>{e.preventDefault();rows.push([...new FormData(e.target).values()]);save();e.target.reset()};document.querySelector("#export").onclick=()=>{let u=URL.createObjectURL(new Blob([JSON.stringify(rows)],{type:"application/json"}));let a=document.createElement("a");a.href=u;a.download=key+".json";a.click();URL.revokeObjectURL(u)};render()</script></html>'
+                  zpath=out/(key+'.zip')
+                  with zipfile.ZipFile(zpath,'w',zipfile.ZIP_DEFLATED) as z:
+                      z.writestr('index.html',page)
+                      z.writestr('README.md',title+'\nOuvrir index.html. Données locales, export JSON. Prototype à qualifier; aucune réservation ou transmission réelle.')
+                  with zipfile.ZipFile(zpath) as z:
+                      assert z.testzip() is None and set(z.namelist())=={'index.html','README.md'}
+                  if key not in ids:
+                      rows.append(dict(id=key,title=title,lane='web',status='qualification_pending',published=False,price=None,download=None,archive_name=zpath.name,sha256=hashlib.sha256(zpath.read_bytes()).hexdigest()))
+                      (p/(key+'.html')).write_text('<!doctype html><html lang="fr"><meta charset="utf-8"><title>'+html.escape(title)+'</title><h1>'+html.escape(title)+'</h1><p>Prototype web local en qualification : '+html.escape(', '.join(fields))+'</p><a href="index.html">Catalogue</a></html>')
+          assert len(list(out.glob('*.zip')))==170
+          assert len(rows)==len({r['id'] for r in rows})
+          (p/'catalogue.json').write_text(json.dumps(rows,ensure_ascii=False))
+          index=p/'index.html';s=index.read_text()
+          for r in rows:
+              if r['id'].startswith('titan-complement-') and r['id']+'.html' not in s:
+                  s=s.replace('</ul>','<li><a href="'+r['id']+'.html">'+html.escape(r['title'])+'</a> — prototype</li></ul>',1)
+          index.write_text(s)
+          print('Catalogue:',len(rows))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flux-titan-complement-170
+          path: /tmp/flux-complement/
+          retention-days: 90
+      - run: |
+          git config user.name "flux-catalogue[bot]"
+          git config user.email "flux-catalogue[bot]@users.noreply.github.com"
+          git add flux/titan-catalogue
+          git diff --cached --quiet || git commit -m "FLUX: integrate 170 complementary prototypes"
+          git push origin HEAD:main
