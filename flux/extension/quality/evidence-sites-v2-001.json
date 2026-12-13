@@ -1,0 +1,32 @@
+{
+  "packages": 12,
+  "occupations": [
+    "architecte",
+    "barbier",
+    "bijoutier",
+    "blanchisserie"
+  ],
+  "checks_passed": 108,
+  "http_posts_201": 24,
+  "sqlite_count_checks": 12,
+  "browser_checks": 72,
+  "viewports": [
+    [
+      390,
+      844
+    ],
+    [
+      1440,
+      900
+    ]
+  ],
+  "sha256": "1c541c41905708269f5783f14701e47089e8155d31f2c351b3f7a94607c85ff4",
+  "crc_errors": 0,
+  "accepted": false,
+  "limitations": [
+    "browser fetch mocked; real HTTP tested separately",
+    "shared layout",
+    "no production security or authentication",
+    "not published"
+  ]
+}
