@@ -1,0 +1,32 @@
+{
+  "packages": 24,
+  "occupations": [
+    "ingenieur-acoustique",
+    "technicien-ascenseur",
+    "ingenieur-geotechnique",
+    "technicien-irrigation",
+    "agent-securite",
+    "technicien-pneumatique",
+    "conseiller-mobilite",
+    "ingenieur-emballage"
+  ],
+  "checks_passed": 216,
+  "unique_archive_ids": 840,
+  "sha256": "d618f8f0b9fca203fbf53c30078128c71d0568d61c1a737a9f4c3dbc1488a14c",
+  "crc_errors": 0,
+  "package_hashes_match": true,
+  "sublots": [
+    6,
+    6,
+    6,
+    6
+  ],
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "separate browser and HTTP tests",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
