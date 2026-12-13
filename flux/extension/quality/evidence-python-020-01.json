@@ -1,0 +1,33 @@
+{
+  "target": 320,
+  "packages": 16,
+  "tests": {
+    "passed": 48,
+    "failed": 0
+  },
+  "archive_sha256": "f60f28e7a16944512edc49229936235c1af33cc2923db0a8f63c0ddeecb99bc2",
+  "rules": [
+    "reservation",
+    "reapprovisionnement",
+    "facture",
+    "garantie",
+    "lot-rappel",
+    "controle-poids",
+    "priorite-ticket",
+    "planning-equipe",
+    "rotation-stock",
+    "allocation-budget",
+    "livraison",
+    "qualification",
+    "fractionnement",
+    "controle-temperature",
+    "rapprochement",
+    "seuil-remise"
+  ],
+  "accepted": false,
+  "limitations": [
+    "CLI only",
+    "single rule per prototype",
+    "domain edge cases and cross-lot semantic deduplication pending"
+  ]
+}
