@@ -1,0 +1,29 @@
+{
+  "packages": 24,
+  "occupations": [
+    "speleologue",
+    "glaciologue",
+    "sismologue",
+    "ornithologue",
+    "paleontologue",
+    "urbaniste",
+    "hydrobiologiste",
+    "musicologue"
+  ],
+  "checks_passed": 216,
+  "browser_checks": 144,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "unique_archive_ids": 456,
+  "sha256": "b5a1ea3f57acd70135472a1516252fca2695e81b2d17b304710d7b1c4bb33e4d",
+  "crc_errors": 0,
+  "accepted": false,
+  "resume": "18 completed packages preserved after timeout; counts reconstructed from completed generator stages; remaining six executed",
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
