@@ -1,0 +1,17 @@
+import csv, json, math, sys
+def analyze(rows,mode):
+    result=[]
+    for r in rows:
+        try:
+            a,b=float(r['actual']),float(r['limit'])
+            if not math.isfinite(a) or not math.isfinite(b) or a<0 or b<=0:raise ValueError('invalid measurement')
+            if mode=='reorder': value=max(0,b-a); alert=value>0
+            elif mode=='overdue': value=max(0,a-b); alert=value>0
+            elif mode=='utilization': value=round(a/b,4); alert=value>1
+            elif mode=='deviation': value=round(abs(a-b)/b,4); alert=value>.1
+            else:raise ValueError('unknown mode')
+            result.append({'id':r['id'],'value':value,'alert':alert})
+        except (ValueError,TypeError,KeyError) as e:result.append({'id':r.get('id'),'error':str(e)})
+    return result
+if __name__=='__main__':
+    with open(sys.argv[1],encoding='utf-8',newline='') as f:print(json.dumps(analyze(csv.DictReader(f),MODE)))
