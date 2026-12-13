@@ -1,0 +1,21 @@
+{
+  "lot": 17,
+  "packages": 640,
+  "tests": {
+    "passed": 2560,
+    "failed": 0
+  },
+  "archive_sha256": "bacc63ce2ae25a1847572ca03d215e786e8b0d57a6540f3c641fb52d1afa787b",
+  "archive_bytes": 1561923,
+  "archive_integrity": "passed",
+  "status": "tested_indicator_prototypes",
+  "accepted": false,
+  "limitations": [
+    "ten engines reused from lot 016",
+    "64 proposed activities not ESCO verified",
+    "GUI not exercised",
+    "semantic deduplication pending",
+    "identifier check limited to available local archives",
+    "private permanent storage pending"
+  ]
+}
