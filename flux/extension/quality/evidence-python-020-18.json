@@ -1,0 +1,20 @@
+{
+  "packages": 24,
+  "tests_passed": 96,
+  "sha256": "75131c5faa53535da540a8a086d0459496f5d1f302f91c3ab9e5bfd6b0ac4203",
+  "audit": {
+    "archives": 18,
+    "packages": 320,
+    "unique_ids": 320,
+    "rule_hash_groups": 319,
+    "duplicate_rule_excess": 1,
+    "crc_errors": 0
+  },
+  "accepted": false,
+  "limitations": [
+    "generic JSON GUI",
+    "exact AST comparison only",
+    "previous tests not rerun",
+    "domain validation pending"
+  ]
+}
