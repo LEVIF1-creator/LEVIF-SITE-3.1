@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   registry:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -44,10 +44,6 @@ jobs:
           path: titan-industry/lot008-dist/
           retention-days: 30
           if-no-files-found: error
-      - run: pip install playwright==1.51.0
-      - run: python -m playwright install --with-deps chromium
-      - run: python browser009.py
-        working-directory: titan-industry
       - run: python factory009.py lot009-dist
         working-directory: titan-industry
       - uses: actions/upload-artifact@v4
@@ -56,3 +52,7 @@ jobs:
           path: titan-industry/lot009-dist/
           retention-days: 30
           if-no-files-found: error
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python browser009.py
+        working-directory: titan-industry
