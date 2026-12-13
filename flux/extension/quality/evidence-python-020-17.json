@@ -1,0 +1,11 @@
+{
+  "packages": 12,
+  "tests_passed": 48,
+  "sha256": "4e8e00ec1e7f0aaafcda73d20a64db4d8f5ae58b3959d434418cbccda53b0e15",
+  "accepted": false,
+  "limitations": [
+    "generic JSON GUI",
+    "global deduplication not executed",
+    "24 outstanding"
+  ]
+}
