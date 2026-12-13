@@ -650,6 +650,50 @@
         "calendar_date_gaps",
         "stats_interquartile_span"
       ]
+    },
+    {
+      "id": "057",
+      "status": "queued",
+      "lanes": {
+        "web": {
+          "script": "sites057.py",
+          "count": 48
+        }
+      },
+      "python_status": "awaiting distinct specifications"
+    },
+    {
+      "id": "058",
+      "status": "queued",
+      "lanes": {
+        "web": {
+          "script": "sites058.py",
+          "count": 48
+        }
+      },
+      "python_status": "awaiting distinct specifications"
+    },
+    {
+      "id": "059",
+      "status": "queued",
+      "lanes": {
+        "web": {
+          "script": "sites059.py",
+          "count": 48
+        }
+      },
+      "python_status": "awaiting distinct specifications"
+    },
+    {
+      "id": "060",
+      "status": "queued",
+      "lanes": {
+        "web": {
+          "script": "sites060.py",
+          "count": 48
+        }
+      },
+      "python_status": "awaiting distinct specifications"
     }
   ]
 }
