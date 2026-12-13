@@ -28,3 +28,11 @@ jobs:
             titan-industry/dist/review.json
           retention-days: 30
           if-no-files-found: error
+      - run: python modular_factory.py modular-dist
+        working-directory: titan-industry
+      - uses: actions/upload-artifact@v4
+        with:
+          name: titan-modular-pilots
+          path: titan-industry/modular-dist/
+          retention-days: 30
+          if-no-files-found: error
