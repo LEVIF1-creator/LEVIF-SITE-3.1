@@ -4,6 +4,7 @@ on:
     branches: [flux-titan-industry]
     paths:
       - 'titan-industry/qualify016.py'
+      - 'titan-industry/rome018.py'
       - '.github/workflows/titan-qualification.yml'
 permissions:
   contents: read
@@ -20,7 +21,8 @@ jobs:
           github-token: ${{ github.token }}
           path: professional-input
       - run: python titan-industry/qualify016.py professional-input qualification-dist
+      - run: python titan-industry/rome018.py professional-input qualification-dist
       - uses: actions/upload-artifact@v4
         with:
-          name: titan-qualification016
+          name: titan-qualification018
           path: qualification-dist/
