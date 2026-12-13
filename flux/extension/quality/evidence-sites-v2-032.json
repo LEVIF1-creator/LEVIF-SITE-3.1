@@ -1,0 +1,32 @@
+{
+  "packages": 24,
+  "occupations": [
+    "notaire",
+    "avocat",
+    "commissaire-justice",
+    "juriste-entreprise",
+    "archiviste",
+    "bibliographe",
+    "correcteur-audio",
+    "technicien-video"
+  ],
+  "checks_passed": 216,
+  "unique_archive_ids": 762,
+  "sha256": "709109b094c6941b1713954e160890e0819f312474f6889b851d8c9fed6897af",
+  "crc_errors": 0,
+  "package_hashes_match": true,
+  "sublots": [
+    6,
+    6,
+    6,
+    6
+  ],
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
