@@ -1,0 +1,33 @@
+{
+  "packages": 24,
+  "occupations": [
+    "ingenieur-photonique",
+    "technicien-metallurgie",
+    "ingenieur-ceramique",
+    "technicien-vide",
+    "ingenieur-tribologie",
+    "technicien-galvanoplastie",
+    "ingenieur-cryogenie",
+    "technicien-optomecanique"
+  ],
+  "checks_passed": 264,
+  "sha256": "1badea978ae87d7dfb5854f1db6563b995dff021f263e296b837ed0fcc6ea656",
+  "crc_errors": 0,
+  "package_hashes_match": true,
+  "sublots": [
+    6,
+    6,
+    6,
+    6
+  ],
+  "unique_archive_ids": 960,
+  "archive_count": 40,
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
