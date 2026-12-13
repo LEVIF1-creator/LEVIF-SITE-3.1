@@ -1,0 +1,33 @@
+{
+  "packages": 24,
+  "occupations": [
+    "ingenieur-fermentation",
+    "technicien-distillation",
+    "ingenieur-papeterie",
+    "technicien-impression-3d",
+    "ingenieur-membranes",
+    "technicien-traitement-surface",
+    "ingenieur-adhesifs",
+    "technicien-controle-non-destructif"
+  ],
+  "checks_passed": 264,
+  "sha256": "8336946087b6b5941b05db9a72e8fee6a8b684b74d775ee56d198cc33e939cce",
+  "crc_errors": 0,
+  "package_hashes_match": true,
+  "sublots": [
+    6,
+    6,
+    6,
+    6
+  ],
+  "unique_archive_ids": 1032,
+  "archive_count": 43,
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
