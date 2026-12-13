@@ -1,0 +1,20 @@
+{
+  "packages": 24,
+  "checks_passed": 216,
+  "sha256": "4097b72dcf2a0ee45ebf410fe40bacfb69c7ce4710660a4f4132ff4f8a432a1d",
+  "crc_errors": 0,
+  "package_hashes_match": true,
+  "sublots": [
+    6,
+    6,
+    6,
+    6
+  ],
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "separate browser and HTTP tests",
+    "semantic dedup pending",
+    "not published"
+  ]
+}
