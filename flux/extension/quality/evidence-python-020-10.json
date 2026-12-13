@@ -1,0 +1,11 @@
+{
+  "packages": 12,
+  "tests_passed": 48,
+  "sha256": "fb39239b177665ce2b7822ffc152a1d2649f14d39a69f6ba8607a301929f439f",
+  "accepted": false,
+  "limitations": [
+    "generic JSON GUI",
+    "semantic deduplication pending",
+    "108 outstanding"
+  ]
+}
