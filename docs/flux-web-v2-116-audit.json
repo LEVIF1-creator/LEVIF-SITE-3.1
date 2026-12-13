@@ -1,0 +1,13 @@
+{
+  "lot": "V2-116",
+  "count": 24,
+  "checks": 144,
+  "crc_errors": 0,
+  "archive_sha256": "1fb17d633815958e308f065aad6d7306ca9879e549d95166f5c5df1514dd3b1d",
+  "status": "local_build_validated_not_published",
+  "limitations": [
+    "Shared template",
+    "Chromium set_content",
+    "Historical deduplication incomplete"
+  ]
+}
