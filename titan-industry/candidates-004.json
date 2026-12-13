@@ -1,0 +1,1288 @@
+{
+  "status": "source_and_collision_review_required",
+  "note": "Combinatorial service hypotheses; related clusters must be reviewed as potential variants of one domain, not automatically counted as distinct domains.",
+  "jobs": [
+    "Technicien de maintenance de robots agricoles autonomes",
+    "Spécialiste de validation des jumeaux numériques industriels",
+    "Technicien de diagnostic de batteries stationnaires",
+    "Coordinateur de traçabilité des matériaux réemployés",
+    "Technicien de calibration de capteurs de qualité de l’air intérieur",
+    "Opérateur de fabrication additive céramique",
+    "Technicien de maintenance de pompes à chaleur industrielles",
+    "Gestionnaire de passeports numériques de produits",
+    "Technicien de contrôle de fibres textiles recyclées",
+    "Coordinateur de logistique inverse des équipements électroniques",
+    "Technicien de maintenance de bornes de recharge fluviales",
+    "Coordinateur de collecte de textiles professionnels usagés",
+    "Technicien de mesure acoustique des pompes à chaleur",
+    "Opérateur de reconditionnement de microscopes",
+    "Gestionnaire de parc de capteurs hydrologiques",
+    "Technicien de contrôle de joints de façades ventilées",
+    "Coordinateur de réemploi de décors audiovisuels",
+    "Technicien de maintenance de serres hydroponiques",
+    "Opérateur de numérisation de collections entomologiques",
+    "Technicien de réparation de fauteuils roulants électriques",
+    "Gestionnaire de prêts de matériel scientifique",
+    "Technicien de contrôle de compostage collectif",
+    "Opérateur de nettoyage de panneaux solaires flottants",
+    "Coordinateur de logistique de contenants consignés",
+    "Technicien de maintenance de systèmes de récupération de chaleur",
+    "Technicien de maintenance de capteurs de CO2",
+    "Technicien de maintenance de pompes péristaltiques",
+    "Technicien de maintenance de incubateurs de laboratoire",
+    "Technicien de maintenance de enceintes acoustiques",
+    "Technicien de maintenance de équipements de cryoconservation",
+    "Technicien de maintenance de systèmes de ventilation horticole",
+    "Technicien de maintenance de bancs de traction",
+    "Technicien de maintenance de machines de découpe textile",
+    "Technicien de maintenance de imprimantes braille",
+    "Technicien de maintenance de systèmes de guidage tactile",
+    "Technicien de maintenance de équipements de mesure de turbidité",
+    "Technicien de maintenance de stations météorologiques agricoles",
+    "Technicien de maintenance de séchoirs solaires",
+    "Technicien de maintenance de fours de céramique",
+    "Technicien de maintenance de machines de conditionnement sous vide",
+    "Technicien de maintenance de systèmes de dosage alimentaire",
+    "Technicien de maintenance de équipements de lavage industriel",
+    "Technicien de maintenance de systèmes de filtration membranaire",
+    "Technicien de maintenance de pompes à vide industrielles",
+    "Technicien de maintenance de équipements de contrôle optique",
+    "Technicien de maintenance de machines de gravure laser",
+    "Technicien de maintenance de systèmes de tri de déchets",
+    "Technicien de maintenance de équipements de levage scénique",
+    "Technicien de maintenance de systèmes de sonorisation muséale",
+    "Technicien de maintenance de équipements de projection immersive"
+  ],
+  "web": [
+    {
+      "label": "Maintenance de robots agricoles autonomes",
+      "status": "review_required"
+    },
+    {
+      "label": "Réemploi de matériaux de déconstruction",
+      "status": "review_required"
+    },
+    {
+      "label": "Diagnostic de batteries stationnaires",
+      "status": "review_required"
+    },
+    {
+      "label": "Calibration de capteurs de qualité de l’air intérieur",
+      "status": "review_required"
+    },
+    {
+      "label": "Fabrication additive céramique",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de pompes à chaleur industrielles",
+      "status": "review_required"
+    },
+    {
+      "label": "Passeports numériques de produits",
+      "status": "review_required"
+    },
+    {
+      "label": "Contrôle de fibres textiles recyclées",
+      "status": "review_required"
+    },
+    {
+      "label": "Logistique inverse des équipements électroniques",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de capteurs environnementaux",
+      "status": "review_required"
+    },
+    {
+      "label": "Réparation de vélos cargos électriques",
+      "status": "review_required"
+    },
+    {
+      "label": "Restauration de vitraux contemporains",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de chambres froides mobiles",
+      "status": "review_required"
+    },
+    {
+      "label": "Inspection de toitures photovoltaïques",
+      "status": "review_required"
+    },
+    {
+      "label": "Collecte de déchets de laboratoire non dangereux",
+      "status": "review_required"
+    },
+    {
+      "label": "Ateliers de réparation de jouets électroniques",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de décors de théâtre réutilisables",
+      "status": "review_required"
+    },
+    {
+      "label": "Services de sous-titrage accessible en direct",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de jardins de pluie urbains",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de mobilier événementiel modulaire",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de microcentrales hydroélectriques",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Inspection de panneaux solaires flottants",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de batteries mobiles de chantier",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de bornes de recharge fluviales",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Audit de récupération de chaleur industrielle",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Nettoyage de capteurs solaires thermiques",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de chaudières biomasse collectives",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de compteurs électriques temporaires",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Inspection de réseaux de chaleur",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Mesure acoustique de pompes à chaleur",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de capteurs hydrologiques",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de bassins de rétention",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Inspection de réseaux d'arrosage collectif",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de serres hydroponiques",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Nettoyage de cuves de récupération pluviale",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Diagnostic de fuites de piscines collectives",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de fontaines publiques",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de pompes de relevage temporaires",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Surveillance de mares écologiques",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de stations de lavage de vélos",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Reconditionnement de microscopes",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Réemploi de décors audiovisuels",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Collecte de textiles professionnels usagés",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Réparation de mobilier scolaire",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Reconditionnement de machines à coudre industrielles",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de contenants consignés",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Réemploi de cloisons de bureaux",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Restauration de luminaires industriels",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Réparation de instruments de mesure anciens",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Reconditionnement de matériel de cuisine collective",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Numérisation de collections entomologiques",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de vitrines muséales",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Conservation de costumes de scène",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Restauration de cartes anciennes",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de systèmes de surtitrage",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Archivage de programmes de spectacles",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Fabrication de supports pour sculptures",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de matériel de médiation tactile",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Conservation de maquettes architecturales",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Transport de décors fragiles",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Réparation de fauteuils roulants électriques",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de remorques pour vélos cargos",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de vélos adaptés",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de navettes électriques privées",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de rampes mobiles accessibles",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Réparation de scooters de mobilité",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de chariots électriques de manutention",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de stations mobiles de gonflage",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de vélos de livraison frigorifiques",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Installation de stationnements sécurisés pour cycles",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Prêt de matériel scientifique",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de microscopes portables",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Calibration de balances de laboratoire",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de chambres climatiques",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de spectromètres portatifs",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de hottes de laboratoire",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Inventaire de collections minéralogiques",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de capteurs de vibration",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de bancs optiques",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Calibration de sondes de température",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Contrôle de joints de façades ventilées",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Inspection de toitures végétalisées",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de brise-soleil motorisés",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de protections de sols de chantier",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Réparation de portes coupe-feu",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de systèmes de désenfumage",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Inspection de passerelles techniques",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de stores extérieurs collectifs",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Nettoyage de verrières industrielles",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de barrières acoustiques temporaires",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Contrôle de compostage collectif",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de refuges à insectes",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de pièges photographiques naturalistes",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de haies bocagères",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Collecte de bouchons de liège",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de stations de mesure du bruit",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Cartographie de plantes invasives",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de matériel de prélèvement de sols",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de nichoirs collectifs",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Collecte de filets agricoles usagés",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance spécialisée de capteurs de CO2",
+      "status": "review_required",
+      "cluster": "capteurs de CO2"
+    },
+    {
+      "label": "Location professionnelle de capteurs de CO2",
+      "status": "review_required",
+      "cluster": "capteurs de CO2"
+    },
+    {
+      "label": "Formation à l’utilisation de capteurs de CO2",
+      "status": "review_required",
+      "cluster": "capteurs de CO2"
+    },
+    {
+      "label": "Catalogue de pièces pour capteurs de CO2",
+      "status": "review_required",
+      "cluster": "capteurs de CO2"
+    },
+    {
+      "label": "Diagnostic technique de capteurs de CO2",
+      "status": "review_required",
+      "cluster": "capteurs de CO2"
+    },
+    {
+      "label": "Reconditionnement de capteurs de CO2",
+      "status": "review_required",
+      "cluster": "capteurs de CO2"
+    },
+    {
+      "label": "Maintenance spécialisée de pompes péristaltiques",
+      "status": "review_required",
+      "cluster": "pompes péristaltiques"
+    },
+    {
+      "label": "Location professionnelle de pompes péristaltiques",
+      "status": "review_required",
+      "cluster": "pompes péristaltiques"
+    },
+    {
+      "label": "Formation à l’utilisation de pompes péristaltiques",
+      "status": "review_required",
+      "cluster": "pompes péristaltiques"
+    },
+    {
+      "label": "Catalogue de pièces pour pompes péristaltiques",
+      "status": "review_required",
+      "cluster": "pompes péristaltiques"
+    },
+    {
+      "label": "Diagnostic technique de pompes péristaltiques",
+      "status": "review_required",
+      "cluster": "pompes péristaltiques"
+    },
+    {
+      "label": "Reconditionnement de pompes péristaltiques",
+      "status": "review_required",
+      "cluster": "pompes péristaltiques"
+    },
+    {
+      "label": "Maintenance spécialisée de incubateurs de laboratoire",
+      "status": "review_required",
+      "cluster": "incubateurs de laboratoire"
+    },
+    {
+      "label": "Location professionnelle de incubateurs de laboratoire",
+      "status": "review_required",
+      "cluster": "incubateurs de laboratoire"
+    },
+    {
+      "label": "Formation à l’utilisation de incubateurs de laboratoire",
+      "status": "review_required",
+      "cluster": "incubateurs de laboratoire"
+    },
+    {
+      "label": "Catalogue de pièces pour incubateurs de laboratoire",
+      "status": "review_required",
+      "cluster": "incubateurs de laboratoire"
+    },
+    {
+      "label": "Diagnostic technique de incubateurs de laboratoire",
+      "status": "review_required",
+      "cluster": "incubateurs de laboratoire"
+    },
+    {
+      "label": "Reconditionnement de incubateurs de laboratoire",
+      "status": "review_required",
+      "cluster": "incubateurs de laboratoire"
+    },
+    {
+      "label": "Maintenance spécialisée de enceintes acoustiques",
+      "status": "review_required",
+      "cluster": "enceintes acoustiques"
+    },
+    {
+      "label": "Location professionnelle de enceintes acoustiques",
+      "status": "review_required",
+      "cluster": "enceintes acoustiques"
+    },
+    {
+      "label": "Formation à l’utilisation de enceintes acoustiques",
+      "status": "review_required",
+      "cluster": "enceintes acoustiques"
+    },
+    {
+      "label": "Catalogue de pièces pour enceintes acoustiques",
+      "status": "review_required",
+      "cluster": "enceintes acoustiques"
+    },
+    {
+      "label": "Diagnostic technique de enceintes acoustiques",
+      "status": "review_required",
+      "cluster": "enceintes acoustiques"
+    },
+    {
+      "label": "Reconditionnement de enceintes acoustiques",
+      "status": "review_required",
+      "cluster": "enceintes acoustiques"
+    },
+    {
+      "label": "Maintenance spécialisée de équipements de cryoconservation",
+      "status": "review_required",
+      "cluster": "équipements de cryoconservation"
+    },
+    {
+      "label": "Location professionnelle de équipements de cryoconservation",
+      "status": "review_required",
+      "cluster": "équipements de cryoconservation"
+    },
+    {
+      "label": "Formation à l’utilisation de équipements de cryoconservation",
+      "status": "review_required",
+      "cluster": "équipements de cryoconservation"
+    },
+    {
+      "label": "Catalogue de pièces pour équipements de cryoconservation",
+      "status": "review_required",
+      "cluster": "équipements de cryoconservation"
+    },
+    {
+      "label": "Diagnostic technique de équipements de cryoconservation",
+      "status": "review_required",
+      "cluster": "équipements de cryoconservation"
+    },
+    {
+      "label": "Reconditionnement de équipements de cryoconservation",
+      "status": "review_required",
+      "cluster": "équipements de cryoconservation"
+    },
+    {
+      "label": "Maintenance spécialisée de systèmes de ventilation horticole",
+      "status": "review_required",
+      "cluster": "systèmes de ventilation horticole"
+    },
+    {
+      "label": "Location professionnelle de systèmes de ventilation horticole",
+      "status": "review_required",
+      "cluster": "systèmes de ventilation horticole"
+    },
+    {
+      "label": "Formation à l’utilisation de systèmes de ventilation horticole",
+      "status": "review_required",
+      "cluster": "systèmes de ventilation horticole"
+    },
+    {
+      "label": "Catalogue de pièces pour systèmes de ventilation horticole",
+      "status": "review_required",
+      "cluster": "systèmes de ventilation horticole"
+    },
+    {
+      "label": "Diagnostic technique de systèmes de ventilation horticole",
+      "status": "review_required",
+      "cluster": "systèmes de ventilation horticole"
+    },
+    {
+      "label": "Reconditionnement de systèmes de ventilation horticole",
+      "status": "review_required",
+      "cluster": "systèmes de ventilation horticole"
+    },
+    {
+      "label": "Maintenance spécialisée de bancs de traction",
+      "status": "review_required",
+      "cluster": "bancs de traction"
+    },
+    {
+      "label": "Location professionnelle de bancs de traction",
+      "status": "review_required",
+      "cluster": "bancs de traction"
+    },
+    {
+      "label": "Formation à l’utilisation de bancs de traction",
+      "status": "review_required",
+      "cluster": "bancs de traction"
+    },
+    {
+      "label": "Catalogue de pièces pour bancs de traction",
+      "status": "review_required",
+      "cluster": "bancs de traction"
+    },
+    {
+      "label": "Diagnostic technique de bancs de traction",
+      "status": "review_required",
+      "cluster": "bancs de traction"
+    },
+    {
+      "label": "Reconditionnement de bancs de traction",
+      "status": "review_required",
+      "cluster": "bancs de traction"
+    },
+    {
+      "label": "Maintenance spécialisée de machines de découpe textile",
+      "status": "review_required",
+      "cluster": "machines de découpe textile"
+    },
+    {
+      "label": "Location professionnelle de machines de découpe textile",
+      "status": "review_required",
+      "cluster": "machines de découpe textile"
+    },
+    {
+      "label": "Formation à l’utilisation de machines de découpe textile",
+      "status": "review_required",
+      "cluster": "machines de découpe textile"
+    },
+    {
+      "label": "Catalogue de pièces pour machines de découpe textile",
+      "status": "review_required",
+      "cluster": "machines de découpe textile"
+    },
+    {
+      "label": "Diagnostic technique de machines de découpe textile",
+      "status": "review_required",
+      "cluster": "machines de découpe textile"
+    },
+    {
+      "label": "Reconditionnement de machines de découpe textile",
+      "status": "review_required",
+      "cluster": "machines de découpe textile"
+    },
+    {
+      "label": "Maintenance spécialisée de imprimantes braille",
+      "status": "review_required",
+      "cluster": "imprimantes braille"
+    },
+    {
+      "label": "Location professionnelle de imprimantes braille",
+      "status": "review_required",
+      "cluster": "imprimantes braille"
+    },
+    {
+      "label": "Formation à l’utilisation de imprimantes braille",
+      "status": "review_required",
+      "cluster": "imprimantes braille"
+    },
+    {
+      "label": "Catalogue de pièces pour imprimantes braille",
+      "status": "review_required",
+      "cluster": "imprimantes braille"
+    },
+    {
+      "label": "Diagnostic technique de imprimantes braille",
+      "status": "review_required",
+      "cluster": "imprimantes braille"
+    },
+    {
+      "label": "Reconditionnement de imprimantes braille",
+      "status": "review_required",
+      "cluster": "imprimantes braille"
+    },
+    {
+      "label": "Maintenance spécialisée de systèmes de guidage tactile",
+      "status": "review_required",
+      "cluster": "systèmes de guidage tactile"
+    },
+    {
+      "label": "Location professionnelle de systèmes de guidage tactile",
+      "status": "review_required",
+      "cluster": "systèmes de guidage tactile"
+    },
+    {
+      "label": "Formation à l’utilisation de systèmes de guidage tactile",
+      "status": "review_required",
+      "cluster": "systèmes de guidage tactile"
+    },
+    {
+      "label": "Catalogue de pièces pour systèmes de guidage tactile",
+      "status": "review_required",
+      "cluster": "systèmes de guidage tactile"
+    },
+    {
+      "label": "Diagnostic technique de systèmes de guidage tactile",
+      "status": "review_required",
+      "cluster": "systèmes de guidage tactile"
+    },
+    {
+      "label": "Reconditionnement de systèmes de guidage tactile",
+      "status": "review_required",
+      "cluster": "systèmes de guidage tactile"
+    },
+    {
+      "label": "Maintenance spécialisée de équipements de mesure de turbidité",
+      "status": "review_required",
+      "cluster": "équipements de mesure de turbidité"
+    },
+    {
+      "label": "Location professionnelle de équipements de mesure de turbidité",
+      "status": "review_required",
+      "cluster": "équipements de mesure de turbidité"
+    },
+    {
+      "label": "Formation à l’utilisation de équipements de mesure de turbidité",
+      "status": "review_required",
+      "cluster": "équipements de mesure de turbidité"
+    },
+    {
+      "label": "Catalogue de pièces pour équipements de mesure de turbidité",
+      "status": "review_required",
+      "cluster": "équipements de mesure de turbidité"
+    },
+    {
+      "label": "Diagnostic technique de équipements de mesure de turbidité",
+      "status": "review_required",
+      "cluster": "équipements de mesure de turbidité"
+    },
+    {
+      "label": "Reconditionnement de équipements de mesure de turbidité",
+      "status": "review_required",
+      "cluster": "équipements de mesure de turbidité"
+    },
+    {
+      "label": "Maintenance spécialisée de stations météorologiques agricoles",
+      "status": "review_required",
+      "cluster": "stations météorologiques agricoles"
+    },
+    {
+      "label": "Location professionnelle de stations météorologiques agricoles",
+      "status": "review_required",
+      "cluster": "stations météorologiques agricoles"
+    },
+    {
+      "label": "Formation à l’utilisation de stations météorologiques agricoles",
+      "status": "review_required",
+      "cluster": "stations météorologiques agricoles"
+    },
+    {
+      "label": "Catalogue de pièces pour stations météorologiques agricoles",
+      "status": "review_required",
+      "cluster": "stations météorologiques agricoles"
+    },
+    {
+      "label": "Diagnostic technique de stations météorologiques agricoles",
+      "status": "review_required",
+      "cluster": "stations météorologiques agricoles"
+    },
+    {
+      "label": "Reconditionnement de stations météorologiques agricoles",
+      "status": "review_required",
+      "cluster": "stations météorologiques agricoles"
+    },
+    {
+      "label": "Maintenance spécialisée de séchoirs solaires",
+      "status": "review_required",
+      "cluster": "séchoirs solaires"
+    },
+    {
+      "label": "Location professionnelle de séchoirs solaires",
+      "status": "review_required",
+      "cluster": "séchoirs solaires"
+    },
+    {
+      "label": "Formation à l’utilisation de séchoirs solaires",
+      "status": "review_required",
+      "cluster": "séchoirs solaires"
+    },
+    {
+      "label": "Catalogue de pièces pour séchoirs solaires",
+      "status": "review_required",
+      "cluster": "séchoirs solaires"
+    },
+    {
+      "label": "Diagnostic technique de séchoirs solaires",
+      "status": "review_required",
+      "cluster": "séchoirs solaires"
+    },
+    {
+      "label": "Reconditionnement de séchoirs solaires",
+      "status": "review_required",
+      "cluster": "séchoirs solaires"
+    },
+    {
+      "label": "Maintenance spécialisée de fours de céramique",
+      "status": "review_required",
+      "cluster": "fours de céramique"
+    },
+    {
+      "label": "Location professionnelle de fours de céramique",
+      "status": "review_required",
+      "cluster": "fours de céramique"
+    },
+    {
+      "label": "Formation à l’utilisation de fours de céramique",
+      "status": "review_required",
+      "cluster": "fours de céramique"
+    },
+    {
+      "label": "Catalogue de pièces pour fours de céramique",
+      "status": "review_required",
+      "cluster": "fours de céramique"
+    },
+    {
+      "label": "Diagnostic technique de fours de céramique",
+      "status": "review_required",
+      "cluster": "fours de céramique"
+    },
+    {
+      "label": "Reconditionnement de fours de céramique",
+      "status": "review_required",
+      "cluster": "fours de céramique"
+    },
+    {
+      "label": "Maintenance spécialisée de machines de conditionnement sous vide",
+      "status": "review_required",
+      "cluster": "machines de conditionnement sous vide"
+    },
+    {
+      "label": "Location professionnelle de machines de conditionnement sous vide",
+      "status": "review_required",
+      "cluster": "machines de conditionnement sous vide"
+    },
+    {
+      "label": "Formation à l’utilisation de machines de conditionnement sous vide",
+      "status": "review_required",
+      "cluster": "machines de conditionnement sous vide"
+    },
+    {
+      "label": "Catalogue de pièces pour machines de conditionnement sous vide",
+      "status": "review_required",
+      "cluster": "machines de conditionnement sous vide"
+    },
+    {
+      "label": "Diagnostic technique de machines de conditionnement sous vide",
+      "status": "review_required",
+      "cluster": "machines de conditionnement sous vide"
+    },
+    {
+      "label": "Reconditionnement de machines de conditionnement sous vide",
+      "status": "review_required",
+      "cluster": "machines de conditionnement sous vide"
+    },
+    {
+      "label": "Maintenance spécialisée de systèmes de dosage alimentaire",
+      "status": "review_required",
+      "cluster": "systèmes de dosage alimentaire"
+    },
+    {
+      "label": "Location professionnelle de systèmes de dosage alimentaire",
+      "status": "review_required",
+      "cluster": "systèmes de dosage alimentaire"
+    },
+    {
+      "label": "Formation à l’utilisation de systèmes de dosage alimentaire",
+      "status": "review_required",
+      "cluster": "systèmes de dosage alimentaire"
+    },
+    {
+      "label": "Catalogue de pièces pour systèmes de dosage alimentaire",
+      "status": "review_required",
+      "cluster": "systèmes de dosage alimentaire"
+    },
+    {
+      "label": "Diagnostic technique de systèmes de dosage alimentaire",
+      "status": "review_required",
+      "cluster": "systèmes de dosage alimentaire"
+    },
+    {
+      "label": "Reconditionnement de systèmes de dosage alimentaire",
+      "status": "review_required",
+      "cluster": "systèmes de dosage alimentaire"
+    },
+    {
+      "label": "Maintenance spécialisée de équipements de lavage industriel",
+      "status": "review_required",
+      "cluster": "équipements de lavage industriel"
+    },
+    {
+      "label": "Location professionnelle de équipements de lavage industriel",
+      "status": "review_required",
+      "cluster": "équipements de lavage industriel"
+    },
+    {
+      "label": "Formation à l’utilisation de équipements de lavage industriel",
+      "status": "review_required",
+      "cluster": "équipements de lavage industriel"
+    },
+    {
+      "label": "Catalogue de pièces pour équipements de lavage industriel",
+      "status": "review_required",
+      "cluster": "équipements de lavage industriel"
+    },
+    {
+      "label": "Diagnostic technique de équipements de lavage industriel",
+      "status": "review_required",
+      "cluster": "équipements de lavage industriel"
+    },
+    {
+      "label": "Reconditionnement de équipements de lavage industriel",
+      "status": "review_required",
+      "cluster": "équipements de lavage industriel"
+    },
+    {
+      "label": "Maintenance spécialisée de systèmes de filtration membranaire",
+      "status": "review_required",
+      "cluster": "systèmes de filtration membranaire"
+    },
+    {
+      "label": "Location professionnelle de systèmes de filtration membranaire",
+      "status": "review_required",
+      "cluster": "systèmes de filtration membranaire"
+    },
+    {
+      "label": "Formation à l’utilisation de systèmes de filtration membranaire",
+      "status": "review_required",
+      "cluster": "systèmes de filtration membranaire"
+    },
+    {
+      "label": "Catalogue de pièces pour systèmes de filtration membranaire",
+      "status": "review_required",
+      "cluster": "systèmes de filtration membranaire"
+    },
+    {
+      "label": "Diagnostic technique de systèmes de filtration membranaire",
+      "status": "review_required",
+      "cluster": "systèmes de filtration membranaire"
+    },
+    {
+      "label": "Reconditionnement de systèmes de filtration membranaire",
+      "status": "review_required",
+      "cluster": "systèmes de filtration membranaire"
+    },
+    {
+      "label": "Maintenance spécialisée de pompes à vide industrielles",
+      "status": "review_required",
+      "cluster": "pompes à vide industrielles"
+    },
+    {
+      "label": "Location professionnelle de pompes à vide industrielles",
+      "status": "review_required",
+      "cluster": "pompes à vide industrielles"
+    },
+    {
+      "label": "Formation à l’utilisation de pompes à vide industrielles",
+      "status": "review_required",
+      "cluster": "pompes à vide industrielles"
+    },
+    {
+      "label": "Catalogue de pièces pour pompes à vide industrielles",
+      "status": "review_required",
+      "cluster": "pompes à vide industrielles"
+    },
+    {
+      "label": "Diagnostic technique de pompes à vide industrielles",
+      "status": "review_required",
+      "cluster": "pompes à vide industrielles"
+    },
+    {
+      "label": "Reconditionnement de pompes à vide industrielles",
+      "status": "review_required",
+      "cluster": "pompes à vide industrielles"
+    },
+    {
+      "label": "Maintenance spécialisée de équipements de contrôle optique",
+      "status": "review_required",
+      "cluster": "équipements de contrôle optique"
+    },
+    {
+      "label": "Location professionnelle de équipements de contrôle optique",
+      "status": "review_required",
+      "cluster": "équipements de contrôle optique"
+    },
+    {
+      "label": "Formation à l’utilisation de équipements de contrôle optique",
+      "status": "review_required",
+      "cluster": "équipements de contrôle optique"
+    },
+    {
+      "label": "Catalogue de pièces pour équipements de contrôle optique",
+      "status": "review_required",
+      "cluster": "équipements de contrôle optique"
+    },
+    {
+      "label": "Diagnostic technique de équipements de contrôle optique",
+      "status": "review_required",
+      "cluster": "équipements de contrôle optique"
+    },
+    {
+      "label": "Reconditionnement de équipements de contrôle optique",
+      "status": "review_required",
+      "cluster": "équipements de contrôle optique"
+    },
+    {
+      "label": "Maintenance spécialisée de machines de gravure laser",
+      "status": "review_required",
+      "cluster": "machines de gravure laser"
+    },
+    {
+      "label": "Location professionnelle de machines de gravure laser",
+      "status": "review_required",
+      "cluster": "machines de gravure laser"
+    },
+    {
+      "label": "Formation à l’utilisation de machines de gravure laser",
+      "status": "review_required",
+      "cluster": "machines de gravure laser"
+    },
+    {
+      "label": "Catalogue de pièces pour machines de gravure laser",
+      "status": "review_required",
+      "cluster": "machines de gravure laser"
+    },
+    {
+      "label": "Diagnostic technique de machines de gravure laser",
+      "status": "review_required",
+      "cluster": "machines de gravure laser"
+    },
+    {
+      "label": "Reconditionnement de machines de gravure laser",
+      "status": "review_required",
+      "cluster": "machines de gravure laser"
+    },
+    {
+      "label": "Maintenance spécialisée de systèmes de tri de déchets",
+      "status": "review_required",
+      "cluster": "systèmes de tri de déchets"
+    },
+    {
+      "label": "Location professionnelle de systèmes de tri de déchets",
+      "status": "review_required",
+      "cluster": "systèmes de tri de déchets"
+    },
+    {
+      "label": "Formation à l’utilisation de systèmes de tri de déchets",
+      "status": "review_required",
+      "cluster": "systèmes de tri de déchets"
+    },
+    {
+      "label": "Catalogue de pièces pour systèmes de tri de déchets",
+      "status": "review_required",
+      "cluster": "systèmes de tri de déchets"
+    },
+    {
+      "label": "Diagnostic technique de systèmes de tri de déchets",
+      "status": "review_required",
+      "cluster": "systèmes de tri de déchets"
+    },
+    {
+      "label": "Reconditionnement de systèmes de tri de déchets",
+      "status": "review_required",
+      "cluster": "systèmes de tri de déchets"
+    },
+    {
+      "label": "Maintenance spécialisée de équipements de levage scénique",
+      "status": "review_required",
+      "cluster": "équipements de levage scénique"
+    },
+    {
+      "label": "Location professionnelle de équipements de levage scénique",
+      "status": "review_required",
+      "cluster": "équipements de levage scénique"
+    },
+    {
+      "label": "Formation à l’utilisation de équipements de levage scénique",
+      "status": "review_required",
+      "cluster": "équipements de levage scénique"
+    },
+    {
+      "label": "Catalogue de pièces pour équipements de levage scénique",
+      "status": "review_required",
+      "cluster": "équipements de levage scénique"
+    },
+    {
+      "label": "Diagnostic technique de équipements de levage scénique",
+      "status": "review_required",
+      "cluster": "équipements de levage scénique"
+    },
+    {
+      "label": "Reconditionnement de équipements de levage scénique",
+      "status": "review_required",
+      "cluster": "équipements de levage scénique"
+    },
+    {
+      "label": "Maintenance spécialisée de systèmes de sonorisation muséale",
+      "status": "review_required",
+      "cluster": "systèmes de sonorisation muséale"
+    },
+    {
+      "label": "Location professionnelle de systèmes de sonorisation muséale",
+      "status": "review_required",
+      "cluster": "systèmes de sonorisation muséale"
+    },
+    {
+      "label": "Formation à l’utilisation de systèmes de sonorisation muséale",
+      "status": "review_required",
+      "cluster": "systèmes de sonorisation muséale"
+    },
+    {
+      "label": "Catalogue de pièces pour systèmes de sonorisation muséale",
+      "status": "review_required",
+      "cluster": "systèmes de sonorisation muséale"
+    },
+    {
+      "label": "Diagnostic technique de systèmes de sonorisation muséale",
+      "status": "review_required",
+      "cluster": "systèmes de sonorisation muséale"
+    },
+    {
+      "label": "Reconditionnement de systèmes de sonorisation muséale",
+      "status": "review_required",
+      "cluster": "systèmes de sonorisation muséale"
+    },
+    {
+      "label": "Maintenance spécialisée de équipements de projection immersive",
+      "status": "review_required",
+      "cluster": "équipements de projection immersive"
+    },
+    {
+      "label": "Location professionnelle de équipements de projection immersive",
+      "status": "review_required",
+      "cluster": "équipements de projection immersive"
+    },
+    {
+      "label": "Formation à l’utilisation de équipements de projection immersive",
+      "status": "review_required",
+      "cluster": "équipements de projection immersive"
+    },
+    {
+      "label": "Catalogue de pièces pour équipements de projection immersive",
+      "status": "review_required",
+      "cluster": "équipements de projection immersive"
+    },
+    {
+      "label": "Diagnostic technique de équipements de projection immersive",
+      "status": "review_required",
+      "cluster": "équipements de projection immersive"
+    },
+    {
+      "label": "Reconditionnement de équipements de projection immersive",
+      "status": "review_required",
+      "cluster": "équipements de projection immersive"
+    }
+  ]
+}
