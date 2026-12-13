@@ -1,0 +1,1717 @@
+{
+  "run": 49171359155,
+  "policy": "Preserve archives; block commercial qualification of flagged duplicates pending review",
+  "distinct_ast": 1446,
+  "exact_body_collisions": [
+    {
+      "first": "document_check",
+      "duplicate": "shift_coverage",
+      "file": "automations017.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "water_intensity",
+      "file": "automations019.py"
+    },
+    {
+      "first": "document_check",
+      "duplicate": "refund_reconcile",
+      "file": "automations020.py"
+    },
+    {
+      "first": "document_check",
+      "duplicate": "churn_count",
+      "file": "automations020.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "safety_stock_days",
+      "file": "automations020.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "production_takt",
+      "file": "automations020.py"
+    },
+    {
+      "first": "return_rate",
+      "duplicate": "downtime_rate",
+      "file": "automations020.py"
+    },
+    {
+      "first": "heat_loss",
+      "duplicate": "rain_capture",
+      "file": "automations020.py"
+    },
+    {
+      "first": "capacity_remaining",
+      "duplicate": "cutting_waste",
+      "file": "automations020.py"
+    },
+    {
+      "first": "heat_loss",
+      "duplicate": "customer_lifetime",
+      "file": "automations021.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "campaign_cpa",
+      "file": "automations021.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "campaign_roas",
+      "file": "automations021.py"
+    },
+    {
+      "first": "return_rate",
+      "duplicate": "email_bounce",
+      "file": "automations021.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "pick_accuracy",
+      "file": "automations021.py"
+    },
+    {
+      "first": "gross_margin_rate",
+      "duplicate": "energy_baseline",
+      "file": "automations021.py"
+    },
+    {
+      "first": "battery_energy",
+      "duplicate": "pump_volume",
+      "file": "automations021.py"
+    },
+    {
+      "first": "heat_loss",
+      "duplicate": "irrigation_budget",
+      "file": "automations021.py"
+    },
+    {
+      "first": "gross_margin_rate",
+      "duplicate": "solar_self_use",
+      "file": "automations021.py"
+    },
+    {
+      "first": "return_rate",
+      "duplicate": "recycling_contamination",
+      "file": "automations021.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "room_utilization",
+      "file": "automations021.py"
+    },
+    {
+      "first": "return_rate",
+      "duplicate": "staff_absence",
+      "file": "automations021.py"
+    },
+    {
+      "first": "document_check",
+      "duplicate": "skills_gap",
+      "file": "automations021.py"
+    },
+    {
+      "first": "customer_retention",
+      "duplicate": "event_attendance",
+      "file": "automations021.py"
+    },
+    {
+      "first": "return_rate",
+      "duplicate": "survey_completion",
+      "file": "automations021.py"
+    },
+    {
+      "first": "unit_contribution",
+      "duplicate": "working_capital",
+      "file": "automations022.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "current_ratio",
+      "file": "automations022.py"
+    },
+    {
+      "first": "asset_depreciation",
+      "duplicate": "quick_ratio",
+      "file": "automations022.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "interest_coverage",
+      "file": "automations022.py"
+    },
+    {
+      "first": "heat_loss",
+      "duplicate": "simple_interest",
+      "file": "automations022.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "loan_to_value",
+      "file": "automations022.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "payback_period",
+      "file": "automations022.py"
+    },
+    {
+      "first": "average_order",
+      "duplicate": "basket_units",
+      "file": "automations022.py"
+    },
+    {
+      "first": "return_rate",
+      "duplicate": "coupon_redemption",
+      "file": "automations022.py"
+    },
+    {
+      "first": "return_rate",
+      "duplicate": "product_attach",
+      "file": "automations022.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "market_share",
+      "file": "automations022.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "dock_utilization",
+      "file": "automations022.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "delivery_density",
+      "file": "automations022.py"
+    },
+    {
+      "first": "return_rate",
+      "duplicate": "order_fill",
+      "file": "automations022.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "line_efficiency",
+      "file": "automations022.py"
+    },
+    {
+      "first": "battery_energy",
+      "duplicate": "reject_cost",
+      "file": "automations022.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "material_density",
+      "file": "automations022.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "mix_concentration",
+      "file": "automations022.py"
+    },
+    {
+      "first": "battery_energy",
+      "duplicate": "airflow_volume",
+      "file": "automations022.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "maintenance_cost_share",
+      "file": "automations022.py"
+    },
+    {
+      "first": "tax_reserve",
+      "duplicate": "meeting_cost",
+      "file": "automations022.py"
+    },
+    {
+      "first": "document_check",
+      "duplicate": "contract_gap",
+      "file": "automations023.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "service_frequency",
+      "file": "automations023.py"
+    },
+    {
+      "first": "heat_loss",
+      "duplicate": "warranty_reserve",
+      "file": "automations023.py"
+    },
+    {
+      "first": "process_spread",
+      "duplicate": "supplier_lead_variation",
+      "file": "automations023.py"
+    },
+    {
+      "first": "reorder_point",
+      "duplicate": "packing_cost",
+      "file": "automations023.py"
+    },
+    {
+      "first": "capacity_remaining",
+      "duplicate": "material_offcut",
+      "file": "automations023.py"
+    },
+    {
+      "first": "heat_loss",
+      "duplicate": "fabric_area",
+      "file": "automations023.py"
+    },
+    {
+      "first": "heat_loss",
+      "duplicate": "concrete_volume",
+      "file": "automations023.py"
+    },
+    {
+      "first": "reorder_point",
+      "duplicate": "fastener_quantity",
+      "file": "automations023.py"
+    },
+    {
+      "first": "average_order",
+      "duplicate": "rainfall_average",
+      "file": "automations023.py"
+    },
+    {
+      "first": "temperature_delta",
+      "duplicate": "calibration_drift",
+      "file": "automations023.py"
+    },
+    {
+      "first": "return_rate",
+      "duplicate": "incident_resolution",
+      "file": "automations023.py"
+    },
+    {
+      "first": "return_rate",
+      "duplicate": "support_load",
+      "file": "automations023.py"
+    },
+    {
+      "first": "return_rate",
+      "duplicate": "appointment_no_show",
+      "file": "automations023.py"
+    },
+    {
+      "first": "document_check",
+      "duplicate": "certificate_missing",
+      "file": "automations023.py"
+    },
+    {
+      "first": "average_order",
+      "duplicate": "donation_average",
+      "file": "automations023.py"
+    },
+    {
+      "first": "capacity_remaining",
+      "duplicate": "event_budget_gap",
+      "file": "automations023.py"
+    },
+    {
+      "first": "document_check",
+      "duplicate": "publication_calendar_gap",
+      "file": "automations023.py"
+    },
+    {
+      "first": "reorder_point",
+      "duplicate": "translation_cost",
+      "file": "automations023.py"
+    },
+    {
+      "first": "pallet_count",
+      "duplicate": "archive_box_count",
+      "file": "automations023.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "ad_frequency",
+      "file": "automations024.py"
+    },
+    {
+      "first": "document_check",
+      "duplicate": "policy_acknowledgment",
+      "file": "automations024.py"
+    },
+    {
+      "first": "freight_allocation",
+      "duplicate": "budget_monthly_spread",
+      "file": "automations025.py"
+    },
+    {
+      "first": "sales_mix",
+      "duplicate": "campaign_channel_mix",
+      "file": "automations025.py"
+    },
+    {
+      "first": "document_check",
+      "duplicate": "preventive_maintenance_gap",
+      "file": "automations025.py"
+    },
+    {
+      "first": "document_check",
+      "duplicate": "training_attendance_gap",
+      "file": "automations025.py"
+    },
+    {
+      "first": "document_check",
+      "duplicate": "translation_glossary_gap",
+      "file": "automations025.py"
+    },
+    {
+      "first": "return_rate",
+      "duplicate": "recycling_sort_yield",
+      "file": "automations026.py"
+    },
+    {
+      "first": "event_equipment_gap",
+      "duplicate": "shift_unfilled_roles",
+      "file": "automations026.py"
+    },
+    {
+      "first": "record_change_set",
+      "duplicate": "purchase_order_revision",
+      "file": "automations027.py"
+    },
+    {
+      "first": "budget_envelope",
+      "duplicate": "budget_commitment_balance",
+      "file": "automations027.py"
+    },
+    {
+      "first": "return_rate",
+      "duplicate": "campaign_click_cost",
+      "file": "automations027.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "energy_power_factor",
+      "file": "automations027.py"
+    },
+    {
+      "first": "document_check",
+      "duplicate": "waste_pickup_missed",
+      "file": "automations027.py"
+    },
+    {
+      "first": "pallet_count",
+      "duplicate": "recycling_containers_needed",
+      "file": "automations027.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "training_cost_per_pass",
+      "file": "automations027.py"
+    },
+    {
+      "first": "pallet_count",
+      "duplicate": "purchase_pack_rounding",
+      "file": "automations028.py"
+    },
+    {
+      "first": "price_history_delta",
+      "duplicate": "equipment_fault_interval",
+      "file": "automations028.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "energy_load_factor",
+      "file": "automations028.py"
+    },
+    {
+      "first": "temperature_delta",
+      "duplicate": "waste_weight_variance",
+      "file": "automations028.py"
+    },
+    {
+      "first": "quality_sampling",
+      "duplicate": "quality_inspection_interval",
+      "file": "automations028.py"
+    },
+    {
+      "first": "lighting_energy",
+      "duplicate": "print_paper_weight",
+      "file": "automations028.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "purchase_unit_price_normalize",
+      "file": "automations029.py"
+    },
+    {
+      "first": "capacity_remaining",
+      "duplicate": "receipt_unallocated_quantity",
+      "file": "automations029.py"
+    },
+    {
+      "first": "sales_target_gap",
+      "duplicate": "expense_advance_balance",
+      "file": "automations029.py"
+    },
+    {
+      "first": "return_rate",
+      "duplicate": "campaign_landing_conversion",
+      "file": "automations029.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "water_irrigation_duration",
+      "file": "automations029.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "waste_collection_cost_per_kg",
+      "file": "automations029.py"
+    },
+    {
+      "first": "machine_changeover",
+      "duplicate": "production_changeover_sequence",
+      "file": "automations029.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "quality_customer_complaint_rate",
+      "file": "automations029.py"
+    },
+    {
+      "first": "customer_retention",
+      "duplicate": "quality_test_coverage",
+      "file": "automations029.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "backup_transfer_duration",
+      "file": "automations029.py"
+    },
+    {
+      "first": "process_spread",
+      "duplicate": "supplier_delivery_consistency",
+      "file": "automations030.py"
+    },
+    {
+      "first": "return_rate",
+      "duplicate": "receipt_damage_rate",
+      "file": "automations030.py"
+    },
+    {
+      "first": "cash_float_requirement",
+      "duplicate": "budget_reserve_release",
+      "file": "automations030.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "water_storage_days",
+      "file": "automations030.py"
+    },
+    {
+      "first": "pallet_count",
+      "duplicate": "warehouse_pallet_positions",
+      "file": "automations030.py"
+    },
+    {
+      "first": "print_run_cost",
+      "duplicate": "backup_storage_forecast",
+      "file": "automations030.py"
+    },
+    {
+      "first": "purchase_variance",
+      "duplicate": "print_trim_waste",
+      "file": "automations030.py"
+    },
+    {
+      "first": "inventory_reconcile",
+      "duplicate": "budget_scenario_delta",
+      "file": "automations031.py"
+    },
+    {
+      "first": "print_run_cost",
+      "duplicate": "equipment_meter_projection",
+      "file": "automations031.py"
+    },
+    {
+      "first": "capacity_remaining",
+      "duplicate": "recycling_material_balance",
+      "file": "automations031.py"
+    },
+    {
+      "first": "freight_allocation",
+      "duplicate": "budget_quarter_allocation",
+      "file": "automations032.py"
+    },
+    {
+      "first": "invoice_sequence",
+      "duplicate": "cash_receipt_sequence_gap",
+      "file": "automations032.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "service_billable_ratio",
+      "file": "automations032.py"
+    },
+    {
+      "first": "temperature_delta",
+      "duplicate": "water_flow_variance",
+      "file": "automations032.py"
+    },
+    {
+      "first": "gross_margin_rate",
+      "duplicate": "recycling_material_purity",
+      "file": "automations032.py"
+    },
+    {
+      "first": "return_rate",
+      "duplicate": "production_material_yield",
+      "file": "automations032.py"
+    },
+    {
+      "first": "temperature_delta",
+      "duplicate": "translation_word_count_variance",
+      "file": "automations032.py"
+    },
+    {
+      "first": "service_contract_hours",
+      "duplicate": "service_contract_visit_balance",
+      "file": "automations033.py"
+    },
+    {
+      "first": "capacity_remaining",
+      "duplicate": "energy_meter_reading_reconcile",
+      "file": "automations033.py"
+    },
+    {
+      "first": "heat_loss",
+      "duplicate": "print_binding_material",
+      "file": "automations033.py"
+    },
+    {
+      "first": "reconciliation_keys",
+      "duplicate": "receipt_serial_reconcile",
+      "file": "automations034.py"
+    },
+    {
+      "first": "budget_envelope",
+      "duplicate": "payment_processor_reconcile",
+      "file": "automations034.py"
+    },
+    {
+      "first": "job_estimate_variance",
+      "duplicate": "maintenance_service_cost_variance",
+      "file": "automations034.py"
+    },
+    {
+      "first": "pallet_count",
+      "duplicate": "recycling_bale_count",
+      "file": "automations034.py"
+    },
+    {
+      "first": "seat_allocation",
+      "duplicate": "event_waitlist_promotion",
+      "file": "automations034.py"
+    },
+    {
+      "first": "event_equipment_gap",
+      "duplicate": "supplier_capacity_calendar",
+      "file": "automations035.py"
+    },
+    {
+      "first": "cash_bank_deposit_gap",
+      "duplicate": "receipt_pallet_exchange_balance",
+      "file": "automations035.py"
+    },
+    {
+      "first": "budget_envelope",
+      "duplicate": "budget_encumbrance_forecast",
+      "file": "automations035.py"
+    },
+    {
+      "first": "price_history_delta",
+      "duplicate": "water_daily_meter_profile",
+      "file": "automations035.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "recycling_collection_density",
+      "file": "automations035.py"
+    },
+    {
+      "first": "warehouse_shelf_load",
+      "duplicate": "warehouse_slot_weight_check",
+      "file": "automations035.py"
+    },
+    {
+      "first": "customer_retention",
+      "duplicate": "audit_scope_coverage",
+      "file": "automations035.py"
+    },
+    {
+      "first": "tax_reserve",
+      "duplicate": "energy_monthly_demand_budget",
+      "file": "automations036.py"
+    },
+    {
+      "first": "document_check",
+      "duplicate": "water_meter_missing_days",
+      "file": "automations036.py"
+    },
+    {
+      "first": "contract_indexation",
+      "duplicate": "energy_consumption_weather_adjustment",
+      "file": "automations037.py"
+    },
+    {
+      "first": "forecast_error",
+      "duplicate": "measurement_absolute_error_mean",
+      "file": "automations037.py"
+    },
+    {
+      "first": "tax_reserve",
+      "duplicate": "media_proxy_storage_estimate",
+      "file": "automations037.py"
+    },
+    {
+      "first": "customer_retention",
+      "duplicate": "translation_terminology_coverage",
+      "file": "automations037.py"
+    },
+    {
+      "first": "purchase_currency_exposure",
+      "duplicate": "purchase_order_currency_totals",
+      "file": "automations038.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "budget_project_completion_forecast",
+      "file": "automations038.py"
+    },
+    {
+      "first": "pallet_count",
+      "duplicate": "print_binding_batch_capacity",
+      "file": "automations038.py"
+    },
+    {
+      "first": "supplier_response_deadline",
+      "duplicate": "supplier_response_deadline_gap",
+      "file": "automations039.py"
+    },
+    {
+      "first": "invoice_sequence",
+      "duplicate": "cash_receipt_number_gap",
+      "file": "automations039.py"
+    },
+    {
+      "first": "subscription_trial_expiry",
+      "duplicate": "subscription_trial_end_queue",
+      "file": "automations039.py"
+    },
+    {
+      "first": "document_check",
+      "duplicate": "delivery_driver_manifest_gap",
+      "file": "automations039.py"
+    },
+    {
+      "first": "event_equipment_gap",
+      "duplicate": "quality_inspection_shift_coverage",
+      "file": "automations039.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "measurement_resolution_ratio",
+      "file": "automations039.py"
+    },
+    {
+      "first": "print_duplex_sheet_count",
+      "duplicate": "print_duplex_sheet_requirement",
+      "file": "automations039.py"
+    },
+    {
+      "first": "capacity_remaining",
+      "duplicate": "payment_split_tender_balance",
+      "file": "automations040.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "water_pump_runtime_projection",
+      "file": "automations040.py"
+    },
+    {
+      "first": "battery_energy",
+      "duplicate": "staff_leave_hours_conversion",
+      "file": "automations040.py"
+    },
+    {
+      "first": "lead_contact_window",
+      "duplicate": "lead_contact_window_fit",
+      "file": "automations041.py"
+    },
+    {
+      "first": "warehouse_dock_booking_overlap",
+      "duplicate": "warehouse_receipt_dock_conflict",
+      "file": "automations041.py"
+    },
+    {
+      "first": "delivery_stop_duration",
+      "duplicate": "delivery_stop_service_minutes",
+      "file": "automations041.py"
+    },
+    {
+      "first": "media_audio_channel_check",
+      "duplicate": "media_audio_channel_count_gap",
+      "file": "automations041.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "water_daily_usage_per_occupant",
+      "file": "automations042.py"
+    },
+    {
+      "first": "container_fill",
+      "duplicate": "media_video_transcode_time_estimate",
+      "file": "automations042.py"
+    },
+    {
+      "first": "pallet_count",
+      "duplicate": "print_job_paper_pack_requirement",
+      "file": "automations043.py"
+    },
+    {
+      "first": "document_check",
+      "duplicate": "delivery_route_unassigned_order_gap",
+      "file": "automations044.py"
+    },
+    {
+      "first": "process_spread",
+      "duplicate": "measurement_sensor_reading_range",
+      "file": "automations044.py"
+    },
+    {
+      "first": "lighting_energy",
+      "duplicate": "print_job_sheet_weight_estimate",
+      "file": "automations044.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "budget_project_monthly_burn",
+      "file": "automations045.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "equipment_lease_monthly_cost_per_use",
+      "file": "automations045.py"
+    },
+    {
+      "first": "customer_order_size_median",
+      "duplicate": "measurement_sensor_reading_median",
+      "file": "automations045.py"
+    },
+    {
+      "first": "heat_loss",
+      "duplicate": "backup_storage_replica_cost",
+      "file": "automations045.py"
+    },
+    {
+      "first": "average_order",
+      "duplicate": "training_course_assessment_average",
+      "file": "automations045.py"
+    },
+    {
+      "first": "customer_order_size_median",
+      "duplicate": "purchase_supplier_order_value_median",
+      "file": "automations046.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "budget_project_remaining_monthly_rate",
+      "file": "automations046.py"
+    },
+    {
+      "first": "warehouse_pick_order_weight",
+      "duplicate": "warehouse_pick_order_weight_total",
+      "file": "automations046.py"
+    },
+    {
+      "first": "cart_abandonment",
+      "duplicate": "backup_storage_compression_saving",
+      "file": "automations046.py"
+    },
+    {
+      "first": "process_spread",
+      "duplicate": "training_course_assessment_score_range",
+      "file": "automations046.py"
+    },
+    {
+      "first": "print_job_sheet_pack_cost",
+      "duplicate": "print_job_sheet_cutting_time",
+      "file": "automations046.py"
+    },
+    {
+      "first": "purchase_order_line_cancellation",
+      "duplicate": "purchase_order_line_cancelled_value",
+      "file": "automations047.py"
+    },
+    {
+      "first": "battery_energy",
+      "duplicate": "payment_processor_fixed_fee_total",
+      "file": "automations047.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "budget_project_cost_per_deliverable",
+      "file": "automations047.py"
+    },
+    {
+      "first": "staffing_shortfall",
+      "duplicate": "equipment_lease_early_exit_cost",
+      "file": "automations047.py"
+    },
+    {
+      "first": "heat_loss",
+      "duplicate": "water_tank_refill_energy_cost",
+      "file": "automations047.py"
+    },
+    {
+      "first": "document_check",
+      "duplicate": "waste_collection_route_unserved_bins",
+      "file": "automations047.py"
+    },
+    {
+      "first": "payment_discount",
+      "duplicate": "recycling_material_sale_moisture_adjustment",
+      "file": "automations047.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "exhibit_object_display_floor_load",
+      "file": "automations047.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "print_job_sheet_folding_time",
+      "file": "automations047.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "budget_project_remaining_deliverable_cost",
+      "file": "automations048.py"
+    },
+    {
+      "first": "serial_duplicates",
+      "duplicate": "waste_collection_route_duplicate_bins",
+      "file": "automations048.py"
+    },
+    {
+      "first": "receipt_temperature_exception",
+      "duplicate": "warehouse_pick_order_temperature_gap",
+      "file": "automations048.py"
+    },
+    {
+      "first": "unit_contribution",
+      "duplicate": "media_audio_track_dynamic_range",
+      "file": "automations048.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "print_job_sheet_perforation_time",
+      "file": "automations048.py"
+    },
+    {
+      "first": "process_spread",
+      "duplicate": "purchase_supplier_order_quantity_dispersion",
+      "file": "automations049.py"
+    },
+    {
+      "first": "gross_margin_rate",
+      "duplicate": "payment_processor_effective_net_rate",
+      "file": "automations049.py"
+    },
+    {
+      "first": "paint_coverage",
+      "duplicate": "energy_meter_daily_cost_per_unit",
+      "file": "automations049.py"
+    },
+    {
+      "first": "heat_loss",
+      "duplicate": "media_audio_track_sample_count",
+      "file": "automations049.py"
+    },
+    {
+      "first": "heat_loss",
+      "duplicate": "print_job_sheet_lamination_cost",
+      "file": "automations049.py"
+    },
+    {
+      "first": "freight_allocation",
+      "duplicate": "contract_service_visit_seasonal_allocation",
+      "file": "automations050.py"
+    },
+    {
+      "first": "equipment_lease_buyout_comparison",
+      "duplicate": "budget_project_earned_value_variance",
+      "file": "automations050.py"
+    },
+    {
+      "first": "customer_order_size_median",
+      "duplicate": "customer_support_ticket_resolution_median",
+      "file": "automations050.py"
+    },
+    {
+      "first": "pallet_count",
+      "duplicate": "campaign_ad_variant_break_even_conversions",
+      "file": "automations050.py"
+    },
+    {
+      "first": "budget_utilization_forecast",
+      "duplicate": "delivery_route_daily_vehicle_depreciation",
+      "file": "automations050.py"
+    },
+    {
+      "first": "weighted_grade",
+      "duplicate": "training_course_assessment_weighted_score",
+      "file": "automations050.py"
+    },
+    {
+      "first": "measurement_sensor_reading_coefficient_variation",
+      "duplicate": "purchase_supplier_order_quantity_cv",
+      "file": "automations051.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "budget_project_schedule_performance",
+      "file": "automations051.py"
+    },
+    {
+      "first": "purchase_supplier_order_quantity_percentile",
+      "duplicate": "customer_support_ticket_resolution_percentile",
+      "file": "automations051.py"
+    },
+    {
+      "first": "technician_job_priority_conflict",
+      "duplicate": "technician_job_daily_travel_overlap",
+      "file": "automations051.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "equipment_lease_effective_cost_per_hour",
+      "file": "automations051.py"
+    },
+    {
+      "first": "container_fill",
+      "duplicate": "backup_storage_restore_parallel_capacity",
+      "file": "automations051.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "media_audio_track_pcm_transfer_seconds",
+      "file": "automations051.py"
+    },
+    {
+      "first": "pallet_count",
+      "duplicate": "print_job_sheet_lamination_roll_count",
+      "file": "automations051.py"
+    },
+    {
+      "first": "battery_energy",
+      "duplicate": "archive_record_box_move_vehicle_cost",
+      "file": "automations051.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "budget_project_cost_performance_index",
+      "file": "automations052.py"
+    },
+    {
+      "first": "cash_runway",
+      "duplicate": "equipment_lease_effective_cost_per_output",
+      "file": "automations052.py"
+    },
+    {
+      "first": "document_review_comment_resolution_ratio",
+      "duplicate": "translation_project_review_query_resolution_ratio",
+      "file": "automations052.py"
+    },
+    {
+      "first": "battery_energy",
+      "duplicate": "print_job_sheet_lamination_setup_time",
+      "file": "automations052.py"
+    },
+    {
+      "first": "kiln_meter_reset_adjustment",
+      "duplicate": "coldroom_meter_reset_adjustment",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_maintenance_window_conflict",
+      "duplicate": "coldroom_maintenance_window_conflict",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_batch_release_gate",
+      "duplicate": "coldroom_batch_release_gate",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_meter_reset_adjustment",
+      "duplicate": "greenhouse_meter_reset_adjustment",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_maintenance_window_conflict",
+      "duplicate": "greenhouse_maintenance_window_conflict",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_batch_release_gate",
+      "duplicate": "greenhouse_batch_release_gate",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_meter_reset_adjustment",
+      "duplicate": "compressor_meter_reset_adjustment",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_maintenance_window_conflict",
+      "duplicate": "compressor_maintenance_window_conflict",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_batch_release_gate",
+      "duplicate": "compressor_batch_release_gate",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_meter_reset_adjustment",
+      "duplicate": "dryer_meter_reset_adjustment",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_maintenance_window_conflict",
+      "duplicate": "dryer_maintenance_window_conflict",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_batch_release_gate",
+      "duplicate": "dryer_batch_release_gate",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_meter_reset_adjustment",
+      "duplicate": "ventilation_meter_reset_adjustment",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_maintenance_window_conflict",
+      "duplicate": "ventilation_maintenance_window_conflict",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_batch_release_gate",
+      "duplicate": "ventilation_batch_release_gate",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_meter_reset_adjustment",
+      "duplicate": "irrigation_meter_reset_adjustment",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_maintenance_window_conflict",
+      "duplicate": "irrigation_maintenance_window_conflict",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_batch_release_gate",
+      "duplicate": "irrigation_batch_release_gate",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_meter_reset_adjustment",
+      "duplicate": "laundry_meter_reset_adjustment",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_maintenance_window_conflict",
+      "duplicate": "laundry_maintenance_window_conflict",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_batch_release_gate",
+      "duplicate": "laundry_batch_release_gate",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_meter_reset_adjustment",
+      "duplicate": "printing_meter_reset_adjustment",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_maintenance_window_conflict",
+      "duplicate": "printing_maintenance_window_conflict",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_batch_release_gate",
+      "duplicate": "printing_batch_release_gate",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_meter_reset_adjustment",
+      "duplicate": "woodshop_meter_reset_adjustment",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_maintenance_window_conflict",
+      "duplicate": "woodshop_maintenance_window_conflict",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_batch_release_gate",
+      "duplicate": "woodshop_batch_release_gate",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_meter_reset_adjustment",
+      "duplicate": "ceramic_meter_reset_adjustment",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_maintenance_window_conflict",
+      "duplicate": "ceramic_maintenance_window_conflict",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_batch_release_gate",
+      "duplicate": "ceramic_batch_release_gate",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_meter_reset_adjustment",
+      "duplicate": "textile_meter_reset_adjustment",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_maintenance_window_conflict",
+      "duplicate": "textile_maintenance_window_conflict",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_batch_release_gate",
+      "duplicate": "textile_batch_release_gate",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_meter_reset_adjustment",
+      "duplicate": "packaging_meter_reset_adjustment",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_maintenance_window_conflict",
+      "duplicate": "packaging_maintenance_window_conflict",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_batch_release_gate",
+      "duplicate": "packaging_batch_release_gate",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_meter_reset_adjustment",
+      "duplicate": "assembly_meter_reset_adjustment",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_maintenance_window_conflict",
+      "duplicate": "assembly_maintenance_window_conflict",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_batch_release_gate",
+      "duplicate": "assembly_batch_release_gate",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_meter_reset_adjustment",
+      "duplicate": "warehouse_meter_reset_adjustment",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_maintenance_window_conflict",
+      "duplicate": "warehouse_maintenance_window_conflict",
+      "file": "automations053.py"
+    },
+    {
+      "first": "kiln_batch_release_gate",
+      "duplicate": "warehouse_batch_release_gate",
+      "file": "automations053.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "metal_lot_trace_missing_parent",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "metal_resource_reservation_overlap",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "metal_yield_adjusted_input_plan",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "paper_lot_trace_missing_parent",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "paper_resource_reservation_overlap",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "paper_yield_adjusted_input_plan",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "leather_lot_trace_missing_parent",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "leather_resource_reservation_overlap",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "leather_yield_adjusted_input_plan",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "stone_lot_trace_missing_parent",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "stone_resource_reservation_overlap",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "stone_yield_adjusted_input_plan",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "rubber_lot_trace_missing_parent",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "rubber_resource_reservation_overlap",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "rubber_yield_adjusted_input_plan",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "copper_lot_trace_missing_parent",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "copper_resource_reservation_overlap",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "copper_yield_adjusted_input_plan",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "aluminium_lot_trace_missing_parent",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "aluminium_resource_reservation_overlap",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "aluminium_yield_adjusted_input_plan",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "steel_lot_trace_missing_parent",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "steel_resource_reservation_overlap",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "steel_yield_adjusted_input_plan",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "linen_lot_trace_missing_parent",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "linen_resource_reservation_overlap",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "linen_yield_adjusted_input_plan",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "wool_lot_trace_missing_parent",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "wool_resource_reservation_overlap",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "wool_yield_adjusted_input_plan",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "silk_lot_trace_missing_parent",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "silk_resource_reservation_overlap",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "silk_yield_adjusted_input_plan",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "cork_lot_trace_missing_parent",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "cork_resource_reservation_overlap",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "cork_yield_adjusted_input_plan",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "bamboo_lot_trace_missing_parent",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "bamboo_resource_reservation_overlap",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "bamboo_yield_adjusted_input_plan",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "plaster_lot_trace_missing_parent",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "plaster_resource_reservation_overlap",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "plaster_yield_adjusted_input_plan",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "wax_lot_trace_missing_parent",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "wax_resource_reservation_overlap",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "wax_yield_adjusted_input_plan",
+      "file": "automations054.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "bakery_lot_trace_missing_parent",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "bakery_resource_reservation_overlap",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "bakery_yield_adjusted_input_plan",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "brewery_lot_trace_missing_parent",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "brewery_resource_reservation_overlap",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "brewery_yield_adjusted_input_plan",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "dairy_lot_trace_missing_parent",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "dairy_resource_reservation_overlap",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "dairy_yield_adjusted_input_plan",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "roastery_lot_trace_missing_parent",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "roastery_resource_reservation_overlap",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "roastery_yield_adjusted_input_plan",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "orchard_lot_trace_missing_parent",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "orchard_resource_reservation_overlap",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "orchard_yield_adjusted_input_plan",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "nursery_lot_trace_missing_parent",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "nursery_resource_reservation_overlap",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "nursery_yield_adjusted_input_plan",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "florist_lot_trace_missing_parent",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "florist_resource_reservation_overlap",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "florist_yield_adjusted_input_plan",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "bookshop_lot_trace_missing_parent",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "bookshop_resource_reservation_overlap",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "bookshop_yield_adjusted_input_plan",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "repairshop_lot_trace_missing_parent",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "repairshop_resource_reservation_overlap",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "repairshop_yield_adjusted_input_plan",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "tailor_lot_trace_missing_parent",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "tailor_resource_reservation_overlap",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "tailor_yield_adjusted_input_plan",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "shoemaker_lot_trace_missing_parent",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "shoemaker_resource_reservation_overlap",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "shoemaker_yield_adjusted_input_plan",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "pottery_lot_trace_missing_parent",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "pottery_resource_reservation_overlap",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "pottery_yield_adjusted_input_plan",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "foundry_lot_trace_missing_parent",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "foundry_resource_reservation_overlap",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "foundry_yield_adjusted_input_plan",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "weaving_lot_trace_missing_parent",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "weaving_resource_reservation_overlap",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "weaving_yield_adjusted_input_plan",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "engraving_lot_trace_missing_parent",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "engraving_resource_reservation_overlap",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "engraving_yield_adjusted_input_plan",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_lot_trace_missing_parent",
+      "duplicate": "framing_lot_trace_missing_parent",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_resource_reservation_overlap",
+      "duplicate": "framing_resource_reservation_overlap",
+      "file": "automations055.py"
+    },
+    {
+      "first": "glass_yield_adjusted_input_plan",
+      "duplicate": "framing_yield_adjusted_input_plan",
+      "file": "automations055.py"
+    }
+  ]
+}
