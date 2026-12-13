@@ -1,0 +1,22 @@
+{
+  "lot": "019-05",
+  "packages": 320,
+  "recovered": 214,
+  "generated_variants": 106,
+  "tests": {
+    "passed": 1280,
+    "failed": 0
+  },
+  "archive_sha256": "f72ae8c3795e70f6ee8af572063c117316d47beab4f42f96226581ba800612ca",
+  "archive_bytes": 825067,
+  "archive_integrity": "passed",
+  "overlap_prior_sublots": 0,
+  "status": "tested_indicator_prototypes",
+  "accepted": false,
+  "limitations": [
+    "106 mobile-labelled variants reconstructed from atelier templates, not mobile apps",
+    "GUI not exercised",
+    "semantic deduplication and ESCO mapping pending",
+    "private permanent storage pending"
+  ]
+}
