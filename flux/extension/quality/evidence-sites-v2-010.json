@@ -1,0 +1,19 @@
+{
+  "packages": 24,
+  "occupations": 8,
+  "checks_passed": 216,
+  "browser_checks": 144,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "sha256": "041b812003dfed2ec54025e3ac0f7ab184f742a290df0c35a9ec53f8872718aa",
+  "crc_errors": 0,
+  "unique_ids_across_v2": 240,
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "mocked browser fetch, separate HTTP",
+    "historical catalog semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
