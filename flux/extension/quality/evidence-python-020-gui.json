@@ -1,0 +1,21 @@
+{
+  "packages": 176,
+  "original_tests_passed": 624,
+  "gui_checks_passed": 704,
+  "errors": 0,
+  "sha256": "7da3809525bdf42936bf6f1cee7c229e89198b0a40fcf173fff6028c2cb4e28d",
+  "features": [
+    "Tkinter",
+    "SQLite history",
+    "CSV export",
+    "JSON input",
+    "Windows launcher"
+  ],
+  "accepted": false,
+  "limitations": [
+    "shared GUI with JSON fields",
+    "original domain rules unchanged",
+    "no commercial acceptance",
+    "private permanent storage pending"
+  ]
+}
