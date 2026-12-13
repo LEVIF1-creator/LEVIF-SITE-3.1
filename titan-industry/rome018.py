@@ -25,8 +25,15 @@ def run(src,out):
         if p.suffix=='.json':collect(json.loads(raw),p.name)
         else:
             s=raw.decode('utf-8-sig',errors='replace')
-            dialect=csv.Sniffer().sniff(s[:8192],delimiters=';,\t')
-            for row in csv.DictReader(s.splitlines(),dialect=dialect):collect(row,p.name)
+            try:
+                dialect=csv.Sniffer().sniff(s[:8192],delimiters=';,\t|')
+                reader=csv.DictReader(s.splitlines(),dialect=dialect)
+            except csv.Error:
+                header=s.splitlines()[0]
+                delimiter=max(';,\t|',key=header.count)
+                print('CSV fallback delimiter:',repr(delimiter),'header:',header[:500])
+                reader=csv.DictReader(s.splitlines(),delimiter=delimiter)
+            for row in reader:collect(row,p.name)
     print('ROME code-label evidence:',len(records))
     report=[]
     for row in json.loads((src/'esco-review.json').read_text()):
