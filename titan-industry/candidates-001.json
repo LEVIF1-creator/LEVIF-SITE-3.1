@@ -1,0 +1,34 @@
+{
+  "status": "source_review_required",
+  "publication": false,
+  "jobs": [
+    "Technicien de maintenance de robots agricoles autonomes",
+    "Spécialiste de validation des jumeaux numériques industriels",
+    "Technicien de diagnostic de batteries stationnaires",
+    "Coordinateur de traçabilité des matériaux réemployés"
+  ],
+  "web": [
+    {
+      "label": "Maintenance de robots agricoles autonomes",
+      "variants": [
+        "vitrine technique",
+        "portail de demandes d'intervention"
+      ]
+    },
+    {
+      "label": "Réemploi de matériaux de déconstruction",
+      "variants": [
+        "catalogue de lots",
+        "demande de réservation"
+      ]
+    },
+    {
+      "label": "Diagnostic de batteries stationnaires",
+      "variants": [
+        "vitrine spécialisée",
+        "simulateur de demande de diagnostic"
+      ]
+    }
+  ],
+  "note": "Editorial hypotheses only; not yet checked against sources or reserved registry."
+}
