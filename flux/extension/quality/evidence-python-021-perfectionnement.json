@@ -1,0 +1,15 @@
+{
+  "packages": 128,
+  "tests_passed": 896,
+  "sha256": "9208c34155e9e118c4062124f185afee34c64d89174a6fd0245cedf32aa8f355",
+  "outer_crc_errors": 0,
+  "new_references": 0,
+  "accepted": false,
+  "limitations": [
+    "typed fields inferred from samples; complex inputs remain JSON",
+    "shared interface",
+    "filter widgets not individually interaction tested",
+    "no semantic deduplication",
+    "commercial acceptance pending"
+  ]
+}
