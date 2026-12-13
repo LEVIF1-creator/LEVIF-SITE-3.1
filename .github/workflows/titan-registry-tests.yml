@@ -66,3 +66,15 @@ jobs:
             titan-industry/design013-dist/manifest.json
           retention-days: 30
           if-no-files-found: error
+      - run: python package015.py package015-dist
+        working-directory: titan-industry
+      - run: python series015.py series015-dist
+        working-directory: titan-industry
+      - uses: actions/upload-artifact@v4
+        with:
+          name: titan-lot015-automations
+          path: |
+            titan-industry/package015-dist/
+            titan-industry/series015-dist/
+          retention-days: 30
+          if-no-files-found: error
