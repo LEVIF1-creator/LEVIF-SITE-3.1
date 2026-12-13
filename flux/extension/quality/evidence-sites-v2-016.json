@@ -1,0 +1,29 @@
+{
+  "packages": 24,
+  "occupations": [
+    "ambulancier",
+    "services-funeraires",
+    "pianiste",
+    "danseur",
+    "magicien",
+    "monteur-video",
+    "meteorologue",
+    "archeologue"
+  ],
+  "checks_passed": 216,
+  "browser_checks": 144,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "unique_archive_ids": 384,
+  "sha256": "317f926dd6bf235d3cfe3b2f7ea60f40a2e35fec8ab80df795b8a30c21a14c65",
+  "crc_errors": 0,
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published",
+    "health privacy review required"
+  ]
+}
