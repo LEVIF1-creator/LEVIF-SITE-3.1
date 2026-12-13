@@ -466,17 +466,20 @@
     },
     {
       "id": "047",
-      "status": "queued",
+      "status": "validated",
       "lanes": {
         "python": {
           "script": "package047.py",
-          "count": 48
+          "count": 48,
+          "artifact": 16694295911
         },
         "web": {
           "script": "sites047.py",
-          "count": 48
+          "count": 48,
+          "artifact": 16693896809
         }
-      }
+      },
+      "run": 49156221773
     },
     {
       "id": "048",
@@ -488,6 +491,20 @@
         },
         "web": {
           "script": "sites048.py",
+          "count": 48
+        }
+      }
+    },
+    {
+      "id": "049",
+      "status": "queued",
+      "lanes": {
+        "python": {
+          "script": "package049.py",
+          "count": 48
+        },
+        "web": {
+          "script": "sites049.py",
           "count": 48
         }
       }
