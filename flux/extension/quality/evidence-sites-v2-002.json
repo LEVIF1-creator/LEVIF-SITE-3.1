@@ -1,0 +1,37 @@
+{
+  "packages": 24,
+  "occupations": [
+    "boulanger",
+    "carreleur",
+    "ceramiste",
+    "chocolatier",
+    "cordonnier",
+    "couvreur",
+    "electricien",
+    "fleuriste"
+  ],
+  "checks_passed": 216,
+  "http_posts_201": 48,
+  "sqlite_count_checks": 24,
+  "browser_checks": 144,
+  "viewports": [
+    [
+      390,
+      844
+    ],
+    [
+      1440,
+      900
+    ]
+  ],
+  "sha256": "fd014cfa25d91718d1ff4fbb4a84d0b643a35ac6429e0e79517e057ac3c47741",
+  "crc_errors": 0,
+  "accepted": false,
+  "limitations": [
+    "browser fetch mocked; real HTTP tested separately",
+    "shared layout",
+    "indicative prices",
+    "no production security or authentication",
+    "not published"
+  ]
+}
