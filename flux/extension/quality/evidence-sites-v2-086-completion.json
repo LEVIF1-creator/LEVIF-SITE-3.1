@@ -1,0 +1,16 @@
+{
+  "packages": 24,
+  "checks": 264,
+  "sha256": "53fcce82f3bea23eb3f9da877091ef95e6549ac73b780e7617efc2b3a5c99445",
+  "archive_count": 86,
+  "unique_archive_ids": 2064,
+  "crc_errors": 0,
+  "package_hashes_match": true,
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "semantic dedup pending",
+    "browser fetch mocked",
+    "not published"
+  ]
+}
