@@ -1,0 +1,28 @@
+{
+  "packages": 24,
+  "occupations": [
+    "demenageur",
+    "carrossier",
+    "affuteur",
+    "brodeur",
+    "chapelier",
+    "metreur",
+    "potier",
+    "miroitier"
+  ],
+  "checks_passed": 216,
+  "browser_checks": 144,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "prior_ids_checked": 240,
+  "sha256": "f5ab70b52caae2bcdcc2d9bf5147547addd2ef60accceaf920f323da9512e33f",
+  "crc_errors": 0,
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate real HTTP",
+    "semantic overlap potier/ceramiste and miroitier/vitrier pending",
+    "indicative prices",
+    "not published"
+  ]
+}
