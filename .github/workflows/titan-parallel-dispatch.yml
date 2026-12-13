@@ -1,0 +1,57 @@
+name: TITAN parallel dispatcher
+on:
+  workflow_dispatch:
+  push:
+    branches: [flux-titan-industry]
+    paths:
+      - 'titan-industry/production-queue.json'
+      - '.github/workflows/titan-parallel-dispatch.yml'
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: echo "matrix=$(python titan-industry/industrial_dispatch.py)" >> "$GITHUB_OUTPUT"
+  build:
+    needs: plan
+    if: needs.plan.outputs.matrix != '{"include":[]}'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: matrix.lane == 'web'
+        run: |
+          pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - working-directory: titan-industry
+        env:
+          LOT: ${{ matrix.lot }}
+          LANE: ${{ matrix.lane }}
+          SCRIPT: ${{ matrix.script }}
+        run: |
+          set -e
+          python production_queue.py preflight "$LANE" "$LOT"
+          for attempt in 1 2 3; do
+            rm -rf "dispatch-$LOT-$LANE"
+            if python "$SCRIPT" "dispatch-$LOT-$LANE" && python production_queue.py verify "$LANE" "dispatch-$LOT-$LANE" "$LOT"; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dispatch-${{ matrix.lot }}-${{ matrix.lane }}
+          path: titan-industry/dispatch-${{ matrix.lot }}-${{ matrix.lane }}/
+          if-no-files-found: error
+          retention-days: 30
