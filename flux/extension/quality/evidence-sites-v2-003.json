@@ -1,0 +1,28 @@
+{
+  "packages": 36,
+  "occupations": 12,
+  "checks_passed": 324,
+  "http_posts_201": 72,
+  "sqlite_checks": 36,
+  "browser_checks": 216,
+  "viewports": [
+    [
+      390,
+      844
+    ],
+    [
+      1440,
+      900
+    ]
+  ],
+  "sha256": "d8db911a5621658f884b2bd286ca0adaacb009af13a9471fa867d7da3876d7ba",
+  "crc_errors": 0,
+  "execution": "24 completed before timeout, 12 completed on resume; manifest reconstructed from completed archives and deterministic checks",
+  "accepted": false,
+  "limitations": [
+    "browser fetch mocked; HTTP tested separately",
+    "shared layout",
+    "no production authentication or security validation",
+    "not published"
+  ]
+}
