@@ -1,0 +1,29 @@
+{
+  "packages": 24,
+  "occupations": [
+    "actuaire",
+    "hydrologue",
+    "toxicologue",
+    "phoneticien",
+    "demographe",
+    "cristallographe",
+    "pedologue",
+    "iconographe"
+  ],
+  "checks_passed": 216,
+  "browser_checks": 144,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "unique_archive_ids": 504,
+  "sha256": "c32fdb3c7eca6955a4f000ec47738b43c5d8b22332de87ba72a5eef268b803f0",
+  "crc_errors": 0,
+  "accepted": false,
+  "resume": "Atomic ZIP and report replacement per package; rerun first sublot unchanged archive hash",
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
