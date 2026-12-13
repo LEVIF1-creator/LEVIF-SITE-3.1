@@ -1,0 +1,15 @@
+{
+  "packages": 12,
+  "target": 80,
+  "checks_passed": 48,
+  "sha256": "2b11edba40e57372e97c31453f80fbcaa231c846b6c2ffc64faa078a7207eb88",
+  "method": "AST body comparison against lot 020 and new rules; GUI example, alternate result, SQLite history, CSV export",
+  "accepted": false,
+  "limitations": [
+    "semantic deduplication not certified",
+    "generic JSON forms",
+    "input validation incomplete",
+    "no exact historical variant mapping",
+    "68 outstanding in first batch"
+  ]
+}
