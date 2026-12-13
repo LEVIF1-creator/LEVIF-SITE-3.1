@@ -639,9 +639,17 @@
         },
         "web": {
           "script": "sites056.py",
-          "count": 48
+          "count": 48,
+          "artifact": 16700654468,
+          "run": 49174889393
         }
-      }
+      },
+      "corrections": [
+        "spectral_peak_index",
+        "optical_magnification",
+        "calendar_date_gaps",
+        "stats_interquartile_span"
+      ]
     }
   ]
 }
