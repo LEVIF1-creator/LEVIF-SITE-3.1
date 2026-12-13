@@ -1,0 +1,33 @@
+{
+  "packages": 24,
+  "occupations": [
+    "ingenieur-geophysique",
+    "technicien-sismologie",
+    "ingenieur-hydrologie",
+    "technicien-cartographie",
+    "ingenieur-geothermie",
+    "technicien-bathymetrie",
+    "ingenieur-oceanographie",
+    "technicien-meteorologie"
+  ],
+  "checks_passed": 264,
+  "sha256": "29637a4995a93cdfdfbf87395f89c0ec0fc99b003fcb2db38b86557df503ecfb",
+  "crc_errors": 0,
+  "package_hashes_match": true,
+  "sublots": [
+    6,
+    6,
+    6,
+    6
+  ],
+  "unique_archive_ids": 984,
+  "archive_count": 41,
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
