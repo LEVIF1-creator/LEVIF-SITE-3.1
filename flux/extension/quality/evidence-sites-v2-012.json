@@ -1,0 +1,28 @@
+{
+  "packages": 24,
+  "occupations": [
+    "charpentier",
+    "etancheur",
+    "plaquiste",
+    "solier",
+    "domoticien",
+    "geometre",
+    "foreur",
+    "desamianteur"
+  ],
+  "checks_passed": 216,
+  "browser_checks": 144,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "unique_archive_ids": 288,
+  "sha256": "62dbcc1e190a9b07f5182992bc919d96cf2fb3d91eb75c2f045487a2f4761747",
+  "crc_errors": 0,
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
