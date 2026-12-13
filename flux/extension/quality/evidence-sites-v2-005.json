@@ -1,0 +1,27 @@
+{
+  "packages": 24,
+  "occupations": [
+    "poissonnier",
+    "relieur",
+    "restaurateur",
+    "serrurier",
+    "tapissier",
+    "traducteur",
+    "traiteur",
+    "vitrier"
+  ],
+  "checks_passed": 216,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "browser_checks": 144,
+  "sha256": "7849a3df92b3fe29fe9ed95824dbe992cb9e3e5f26b13b786bda37f59903c7ed",
+  "crc_errors": 0,
+  "accepted": false,
+  "limitations": [
+    "mocked browser fetch, separate real HTTP",
+    "shared layout",
+    "indicative prices",
+    "production security and authentication pending",
+    "not published"
+  ]
+}
