@@ -1,0 +1,29 @@
+{
+  "packages_audited": 5040,
+  "archives": 13,
+  "structural_engines": 8,
+  "variants_excluded_from_unique_engine_count": 5032,
+  "originals_deleted": 0,
+  "representatives_upgraded": 8,
+  "tests_passed": 40,
+  "archive_sha256": "700d48ac6fdc1c71aa596779ca381afe524cb9d39bd30d560666efc06ae3adf4",
+  "groups": {
+    "budget-margin": 1008,
+    "yield-reject": 1008,
+    "cadence": 504,
+    "charge": 504,
+    "unit_cost": 504,
+    "coverage": 504,
+    "forecast": 504,
+    "order_balance": 504
+  },
+  "method": "AST equality of rule and calculate; CRC of all nested archives",
+  "commercial_accepted": 0,
+  "limitations": [
+    "Only 8 representatives upgraded, not all 5040 variants",
+    "GUI not exercised",
+    "AST equality is not full semantic equivalence",
+    "public site counters unchanged",
+    "full registry stored in local downloadable archive"
+  ]
+}
