@@ -56,3 +56,13 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python browser009.py
         working-directory: titan-industry
+      - run: python browser013.py design013-dist
+        working-directory: titan-industry
+      - uses: actions/upload-artifact@v4
+        with:
+          name: titan-design013
+          path: |
+            titan-industry/design013-dist/*.zip
+            titan-industry/design013-dist/manifest.json
+          retention-days: 30
+          if-no-files-found: error
