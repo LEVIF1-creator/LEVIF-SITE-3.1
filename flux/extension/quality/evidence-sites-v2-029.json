@@ -1,0 +1,34 @@
+{
+  "packages": 24,
+  "occupations": [
+    "developpeur-logiciel",
+    "professeur-langues",
+    "organisateur-evenements",
+    "affreteur",
+    "commissionnaire-douane",
+    "ingenieur-structure",
+    "auditeur-energetique",
+    "conseiller-agricole"
+  ],
+  "checks_passed": 216,
+  "browser_checks": 144,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "unique_archive_ids": 696,
+  "sha256": "e847c0dc4c90462335bf5c900ebd7fd60ced35bc87eff5f1be613cb001b64273",
+  "crc_errors": 0,
+  "sublots": [
+    6,
+    6,
+    6,
+    6
+  ],
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
