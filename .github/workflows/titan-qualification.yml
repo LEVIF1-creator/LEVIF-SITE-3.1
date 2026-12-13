@@ -1,0 +1,26 @@
+name: TITAN qualification
+on:
+  push:
+    branches: [flux-titan-industry]
+    paths:
+      - 'titan-industry/qualify016.py'
+      - '.github/workflows/titan-qualification.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: titan-professional-evidence
+          run-id: 49141600235
+          github-token: ${{ github.token }}
+          path: professional-input
+      - run: python titan-industry/qualify016.py professional-input qualification-dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: titan-qualification016
+          path: qualification-dist/
