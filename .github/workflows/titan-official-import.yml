@@ -1,0 +1,26 @@
+name: TITAN official source import
+on:
+  push:
+    branches: [flux-titan-industry]
+    paths:
+      - 'titan-industry/naf_import.py'
+      - '.github/workflows/titan-official-import.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  naf:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install xlrd==2.0.2
+      - run: python titan-industry/naf_import.py official-dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: titan-official-naf
+          path: official-dist/
+          if-no-files-found: error
+          retention-days: 30
