@@ -1,21 +1,27 @@
 from datetime import date,datetime
 from collections import Counter
 def water_loss(supplied, billed):
+    if not 0<=billed<=supplied:raise ValueError('invalid water balance')
     return supplied-billed
 
 def scrap_rate(input_mass, scrap):
+    if not 0<=scrap<=input_mass or input_mass<=0:raise ValueError('invalid mass balance')
     return round(100*scrap/input_mass,2)
 
 def route_load(weights, limit):
+    if limit<=0 or any(x<0 for x in weights):raise ValueError('invalid load')
     return {'total':sum(weights),'overload':sum(weights)>limit}
 
 def temperature_excursions(readings, low, high):
+    if low>high:raise ValueError('invalid bounds')
     return [i for i,x in enumerate(readings) if not low<=x<=high]
 
 def calibration_schedule(last, interval, today):
+    if interval<=0 or date.fromisoformat(today)<date.fromisoformat(last):raise ValueError('invalid calibration dates')
     return (date.fromisoformat(today)-date.fromisoformat(last)).days>=interval
 
 def rental_charge(days, daily, deposit):
+    if min(days,daily,deposit)<0:raise ValueError('negative rental input')
     return {'charge':days*daily,'deposit':deposit}
 
 def shift_coverage(required, assigned):
@@ -31,6 +37,7 @@ def booking_duration(start, end):
     return (datetime.fromisoformat(end)-datetime.fromisoformat(start)).total_seconds()/60
 
 def solar_yield(actual, expected):
+    if actual<0 or expected<=0:raise ValueError('invalid energy')
     return round(actual/expected*100,2)
 
 def warranty_check(purchase, months, today):
@@ -44,19 +51,23 @@ def service_sla(tickets, hours):
     return [x['id'] for x in tickets if x['elapsed']>hours and not x['closed']]
 
 def batch_mix(ingredients):
+    if not ingredients or any(v<0 for v in ingredients.values()) or sum(ingredients.values())<=0:raise ValueError('invalid mixture')
     total=sum(ingredients.values())
     return {k:round(v/total*100,2) for k,v in ingredients.items()}
 
 def equipment_utilization(used, available):
+    if not 0<=used<=available or available<=0:raise ValueError('invalid utilization')
     return round(used/available*100,2)
 
 def quote_margin(revenue, cost):
+    if revenue<=0 or cost<0:raise ValueError('invalid margin')
     return round((revenue-cost)/revenue*100,2)
 
 def inventory_reconcile(expected, counted):
     return {k:counted.get(k,0)-expected.get(k,0) for k in sorted(set(expected)|set(counted))}
 
 def payment_allocation(balance, payments):
+    if balance<0 or any(x<0 for x in payments):raise ValueError('invalid payment')
     return max(0,balance-sum(payments))
 
 def inspection_check(checks):
@@ -66,6 +77,7 @@ def work_order_sort(orders):
     return [x['id'] for x in sorted(orders,key=lambda x:(-x['priority'],x['due']))]
 
 def packaging_volume(length, width, height, count):
+    if min(length,width,height,count)<=0:raise ValueError('invalid dimensions')
     return length*width*height*count
 
 def attendance_summary(records):
