@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "policy": {
+    "max_attempts": 3,
+    "unique_key": "lane:package_id",
+    "approval": "successful independent lane plus manifest verification",
+    "rome_blocks_production": false
+  },
+  "lots": [
+    {
+      "id": "020",
+      "status": "validated",
+      "run": 49146079483,
+      "lanes": {
+        "python": {
+          "count": 48,
+          "artifact": 16689567399
+        },
+        "web": {
+          "count": 48,
+          "artifact": 16690125148
+        }
+      }
+    },
+    {
+      "id": "021",
+      "status": "queued",
+      "lanes": {
+        "python": {
+          "script": "package021.py",
+          "count": 48
+        },
+        "web": {
+          "script": "sites021.py",
+          "count": 48
+        }
+      }
+    }
+  ]
+}
