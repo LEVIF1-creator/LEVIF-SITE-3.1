@@ -1,0 +1,465 @@
+{
+  "decisions": [
+    {
+      "kind": "job",
+      "label": "Technicien de maintenance de pompes à chaleur industrielles",
+      "matches": [
+        "Technicien de maintenance de pompes à vide industrielles"
+      ],
+      "status": "manual_review",
+      "decision": "distinct_equipment_specialization_not_distinct_occupation",
+      "reason": "Lexical overlap alone does not establish equivalence"
+    },
+    {
+      "kind": "job",
+      "label": "Technicien de maintenance de pompes à vide industrielles",
+      "matches": [
+        "Technicien de maintenance de pompes à chaleur industrielles"
+      ],
+      "status": "manual_review",
+      "decision": "distinct_equipment_specialization_not_distinct_occupation",
+      "reason": "Lexical overlap alone does not establish equivalence"
+    },
+    {
+      "kind": "web",
+      "label": "Maintenance de pompes à chaleur industrielles",
+      "matches": [
+        "Maintenance spécialisée de pompes à vide industrielles"
+      ],
+      "status": "manual_review",
+      "decision": "retain_niche_under_parent_pending_source",
+      "reason": "Lexical overlap alone does not establish equivalence"
+    },
+    {
+      "kind": "web",
+      "label": "Location de capteurs environnementaux",
+      "matches": [
+        "Location de capteurs hydrologiques",
+        "Location de capteurs de vibration"
+      ],
+      "status": "manual_review",
+      "decision": "retain_niche_under_parent_pending_source",
+      "reason": "Lexical overlap alone does not establish equivalence"
+    },
+    {
+      "kind": "web",
+      "label": "Inspection de toitures photovoltaïques",
+      "matches": [
+        "Inspection de toitures végétalisées"
+      ],
+      "status": "manual_review",
+      "decision": "retain_niche_under_parent_pending_source",
+      "reason": "Lexical overlap alone does not establish equivalence"
+    },
+    {
+      "kind": "web",
+      "label": "Location de capteurs hydrologiques",
+      "matches": [
+        "Location de capteurs environnementaux",
+        "Location de capteurs de vibration"
+      ],
+      "status": "manual_review",
+      "decision": "retain_niche_under_parent_pending_source",
+      "reason": "Lexical overlap alone does not establish equivalence"
+    },
+    {
+      "kind": "web",
+      "label": "Location de matériel de médiation tactile",
+      "matches": [
+        "Location de matériel"
+      ],
+      "status": "manual_review",
+      "decision": "retain_niche_under_parent_pending_source",
+      "reason": "Lexical overlap alone does not establish equivalence"
+    },
+    {
+      "kind": "web",
+      "label": "Location de capteurs de vibration",
+      "matches": [
+        "Location de capteurs environnementaux",
+        "Location de capteurs hydrologiques"
+      ],
+      "status": "manual_review",
+      "decision": "retain_niche_under_parent_pending_source",
+      "reason": "Lexical overlap alone does not establish equivalence"
+    },
+    {
+      "kind": "web",
+      "label": "Inspection de toitures végétalisées",
+      "matches": [
+        "Inspection de toitures photovoltaïques"
+      ],
+      "status": "manual_review",
+      "decision": "retain_niche_under_parent_pending_source",
+      "reason": "Lexical overlap alone does not establish equivalence"
+    },
+    {
+      "kind": "web",
+      "label": "Location de matériel de prélèvement de sols",
+      "matches": [
+        "Location de matériel"
+      ],
+      "status": "manual_review",
+      "decision": "retain_niche_under_parent_pending_source",
+      "reason": "Lexical overlap alone does not establish equivalence"
+    },
+    {
+      "kind": "web",
+      "label": "Formation à l’utilisation de pompes péristaltiques",
+      "matches": [
+        "Formation à l’utilisation de pompes à vide industrielles"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Formation à l’utilisation de équipements de cryoconservation",
+      "matches": [
+        "Formation à l’utilisation de équipements de mesure de turbidité",
+        "Formation à l’utilisation de équipements de lavage industriel",
+        "Formation à l’utilisation de équipements de contrôle optique",
+        "Formation à l’utilisation de équipements de levage scénique",
+        "Formation à l’utilisation de équipements de projection immersive"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Catalogue de pièces pour équipements de cryoconservation",
+      "matches": [
+        "Catalogue de pièces pour équipements de mesure de turbidité",
+        "Catalogue de pièces pour équipements de lavage industriel",
+        "Catalogue de pièces pour équipements de contrôle optique",
+        "Catalogue de pièces pour équipements de levage scénique",
+        "Catalogue de pièces pour équipements de projection immersive"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Formation à l’utilisation de systèmes de ventilation horticole",
+      "matches": [
+        "Formation à l’utilisation de systèmes de guidage tactile",
+        "Formation à l’utilisation de systèmes de dosage alimentaire",
+        "Formation à l’utilisation de systèmes de filtration membranaire",
+        "Formation à l’utilisation de systèmes de tri de déchets",
+        "Formation à l’utilisation de systèmes de sonorisation muséale"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Formation à l’utilisation de machines de découpe textile",
+      "matches": [
+        "Formation à l’utilisation de machines de gravure laser"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Formation à l’utilisation de systèmes de guidage tactile",
+      "matches": [
+        "Formation à l’utilisation de systèmes de ventilation horticole",
+        "Formation à l’utilisation de systèmes de dosage alimentaire",
+        "Formation à l’utilisation de systèmes de filtration membranaire",
+        "Formation à l’utilisation de systèmes de tri de déchets",
+        "Formation à l’utilisation de systèmes de sonorisation muséale"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Formation à l’utilisation de équipements de mesure de turbidité",
+      "matches": [
+        "Formation à l’utilisation de équipements de cryoconservation",
+        "Formation à l’utilisation de équipements de lavage industriel",
+        "Formation à l’utilisation de équipements de contrôle optique",
+        "Formation à l’utilisation de équipements de levage scénique",
+        "Formation à l’utilisation de équipements de projection immersive"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Catalogue de pièces pour équipements de mesure de turbidité",
+      "matches": [
+        "Catalogue de pièces pour équipements de cryoconservation"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Maintenance spécialisée de machines de conditionnement sous vide",
+      "matches": [
+        "Reconditionnement de machines de conditionnement sous vide"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Location professionnelle de machines de conditionnement sous vide",
+      "matches": [
+        "Reconditionnement de machines de conditionnement sous vide"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Diagnostic technique de machines de conditionnement sous vide",
+      "matches": [
+        "Reconditionnement de machines de conditionnement sous vide"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Reconditionnement de machines de conditionnement sous vide",
+      "matches": [
+        "Maintenance spécialisée de machines de conditionnement sous vide",
+        "Location professionnelle de machines de conditionnement sous vide",
+        "Diagnostic technique de machines de conditionnement sous vide"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Formation à l’utilisation de systèmes de dosage alimentaire",
+      "matches": [
+        "Formation à l’utilisation de systèmes de ventilation horticole",
+        "Formation à l’utilisation de systèmes de guidage tactile",
+        "Formation à l’utilisation de systèmes de filtration membranaire",
+        "Formation à l’utilisation de systèmes de tri de déchets",
+        "Formation à l’utilisation de systèmes de sonorisation muséale"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Formation à l’utilisation de équipements de lavage industriel",
+      "matches": [
+        "Formation à l’utilisation de équipements de cryoconservation",
+        "Formation à l’utilisation de équipements de mesure de turbidité",
+        "Formation à l’utilisation de équipements de contrôle optique",
+        "Formation à l’utilisation de équipements de levage scénique",
+        "Formation à l’utilisation de équipements de projection immersive"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Catalogue de pièces pour équipements de lavage industriel",
+      "matches": [
+        "Catalogue de pièces pour équipements de cryoconservation"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Formation à l’utilisation de systèmes de filtration membranaire",
+      "matches": [
+        "Formation à l’utilisation de systèmes de ventilation horticole",
+        "Formation à l’utilisation de systèmes de guidage tactile",
+        "Formation à l’utilisation de systèmes de dosage alimentaire",
+        "Formation à l’utilisation de systèmes de tri de déchets",
+        "Formation à l’utilisation de systèmes de sonorisation muséale"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Maintenance spécialisée de pompes à vide industrielles",
+      "matches": [
+        "Maintenance de pompes à chaleur industrielles",
+        "Reconditionnement de pompes à vide industrielles"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Location professionnelle de pompes à vide industrielles",
+      "matches": [
+        "Reconditionnement de pompes à vide industrielles"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Formation à l’utilisation de pompes à vide industrielles",
+      "matches": [
+        "Formation à l’utilisation de pompes péristaltiques"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Diagnostic technique de pompes à vide industrielles",
+      "matches": [
+        "Reconditionnement de pompes à vide industrielles"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Reconditionnement de pompes à vide industrielles",
+      "matches": [
+        "Maintenance spécialisée de pompes à vide industrielles",
+        "Location professionnelle de pompes à vide industrielles",
+        "Diagnostic technique de pompes à vide industrielles"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Formation à l’utilisation de équipements de contrôle optique",
+      "matches": [
+        "Formation à l’utilisation de équipements de cryoconservation",
+        "Formation à l’utilisation de équipements de mesure de turbidité",
+        "Formation à l’utilisation de équipements de lavage industriel",
+        "Formation à l’utilisation de équipements de levage scénique",
+        "Formation à l’utilisation de équipements de projection immersive"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Catalogue de pièces pour équipements de contrôle optique",
+      "matches": [
+        "Catalogue de pièces pour équipements de cryoconservation"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Formation à l’utilisation de machines de gravure laser",
+      "matches": [
+        "Formation à l’utilisation de machines de découpe textile"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Formation à l’utilisation de systèmes de tri de déchets",
+      "matches": [
+        "Formation à l’utilisation de systèmes de ventilation horticole",
+        "Formation à l’utilisation de systèmes de guidage tactile",
+        "Formation à l’utilisation de systèmes de dosage alimentaire",
+        "Formation à l’utilisation de systèmes de filtration membranaire",
+        "Formation à l’utilisation de systèmes de sonorisation muséale"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Formation à l’utilisation de équipements de levage scénique",
+      "matches": [
+        "Formation à l’utilisation de équipements de cryoconservation",
+        "Formation à l’utilisation de équipements de mesure de turbidité",
+        "Formation à l’utilisation de équipements de lavage industriel",
+        "Formation à l’utilisation de équipements de contrôle optique",
+        "Formation à l’utilisation de équipements de projection immersive"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Catalogue de pièces pour équipements de levage scénique",
+      "matches": [
+        "Catalogue de pièces pour équipements de cryoconservation"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Formation à l’utilisation de systèmes de sonorisation muséale",
+      "matches": [
+        "Formation à l’utilisation de systèmes de ventilation horticole",
+        "Formation à l’utilisation de systèmes de guidage tactile",
+        "Formation à l’utilisation de systèmes de dosage alimentaire",
+        "Formation à l’utilisation de systèmes de filtration membranaire",
+        "Formation à l’utilisation de systèmes de tri de déchets"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Formation à l’utilisation de équipements de projection immersive",
+      "matches": [
+        "Formation à l’utilisation de équipements de cryoconservation",
+        "Formation à l’utilisation de équipements de mesure de turbidité",
+        "Formation à l’utilisation de équipements de lavage industriel",
+        "Formation à l’utilisation de équipements de contrôle optique",
+        "Formation à l’utilisation de équipements de levage scénique"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    },
+    {
+      "kind": "web",
+      "label": "Catalogue de pièces pour équipements de projection immersive",
+      "matches": [
+        "Catalogue de pièces pour équipements de cryoconservation"
+      ],
+      "status": "manual_review",
+      "decision": "variant_only",
+      "reason": "Service variant excluded from domain count"
+    }
+  ],
+  "policy": "No automatic occupation approval; niche labels require evidence."
+}
