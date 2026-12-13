@@ -1,0 +1,21 @@
+{
+  "lot": "019-01",
+  "packages": 320,
+  "tests": {
+    "passed": 1280,
+    "failed": 0
+  },
+  "archive_sha256": "b097e748b953583981d547db977aab087efbe4927b7a551e53397c57bbf6876c",
+  "archive_bytes": 827224,
+  "archive_integrity": "passed",
+  "recovered_entries": 1494,
+  "unique_ids_within_lot": 320,
+  "status": "tested_indicator_prototypes",
+  "accepted": false,
+  "limitations": [
+    "recovered variants of previous engines",
+    "GUI not exercised",
+    "semantic deduplication and ESCO mapping pending",
+    "private permanent storage pending"
+  ]
+}
