@@ -1,0 +1,15 @@
+{
+  "packages": 16,
+  "tests_passed": 112,
+  "sha256": "7d41f2e0a2fb895f72db6c2b82b9547d5c04b20388b0d937b2894707d0be5614",
+  "prior_packages_compared": 449,
+  "exact_duplicates": 0,
+  "duplicate_replaced": "citations-orphelines replaced with pagination-sections",
+  "crc_errors": 0,
+  "accepted": false,
+  "limitations": [
+    "shared typed GUI, complex fields JSON",
+    "backup and search functions tested, not all button interactions",
+    "semantic deduplication and domain acceptance pending"
+  ]
+}
