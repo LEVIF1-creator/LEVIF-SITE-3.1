@@ -1,0 +1,55 @@
+name: TITAN production 033
+on:
+  workflow_dispatch:
+  push:
+    branches: [flux-titan-industry]
+    paths:
+      - 'titan-industry/automations033.py'
+      - 'titan-industry/package033.py'
+      - 'titan-industry/sites033.py'
+      - 'titan-industry/production-queue.json'
+      - 'titan-industry/production_queue.py'
+      - '.github/workflows/titan-production033.yml'
+permissions:
+  contents: read
+concurrency:
+  group: titan-production033-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  production:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [python, web]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: matrix.lane == 'web'
+        run: |
+          pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Build and verify with bounded retries
+        working-directory: titan-industry
+        env:
+          LANE: ${{ matrix.lane }}
+        run: |
+          set -e
+          script=package033.py
+          if [ "$LANE" = web ]; then script=sites033.py; fi
+          python production_queue.py preflight "$LANE" 033
+          for attempt in 1 2 3; do
+            rm -rf "lot033-$LANE"
+            if python "$script" "lot033-$LANE" && python production_queue.py verify "$LANE" "lot033-$LANE" 033; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: titan-lot033-${{ matrix.lane }}
+          path: titan-industry/lot033-${{ matrix.lane }}/
+          retention-days: 30
+          if-no-files-found: error
