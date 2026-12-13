@@ -296,28 +296,48 @@
     },
     {
       "id": "037",
-      "status": "queued",
+      "status": "validated",
       "lanes": {
         "python": {
           "script": "package037.py",
-          "count": 48
+          "count": 48,
+          "artifact": 16692303445
         },
         "web": {
           "script": "sites037.py",
-          "count": 48
+          "count": 48,
+          "artifact": 16692941312
         }
-      }
+      },
+      "run": 49153873118
     },
     {
       "id": "038",
-      "status": "queued",
+      "status": "validated",
       "lanes": {
         "python": {
           "script": "package038.py",
-          "count": 48
+          "count": 48,
+          "artifact": 16693201486
         },
         "web": {
           "script": "sites038.py",
+          "count": 48,
+          "artifact": 16691974284
+        }
+      },
+      "run": 49154035374
+    },
+    {
+      "id": "039",
+      "status": "queued",
+      "lanes": {
+        "python": {
+          "script": "package039.py",
+          "count": 48
+        },
+        "web": {
+          "script": "sites039.py",
           "count": 48
         }
       }
