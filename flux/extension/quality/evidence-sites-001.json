@@ -1,0 +1,21 @@
+{
+  "packages": 120,
+  "occupations": 40,
+  "tiers": {
+    "essentiel": 40,
+    "signature": 40,
+    "prestige": 40
+  },
+  "sha256": "d277383c47c74c5bd83ccc2915bffed4f7e06ef547415bed2973c8aa5ac17456",
+  "javascript_syntax_checks": 120,
+  "unique_ids": 120,
+  "crc_errors": 0,
+  "accepted": false,
+  "limitations": [
+    "shared template and four palettes",
+    "no browser interaction or visual tests",
+    "no backend or contact delivery",
+    "historical catalog deduplication pending",
+    "not published"
+  ]
+}
