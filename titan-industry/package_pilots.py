@@ -1,15 +1,17 @@
 import json, zipfile, hashlib
 from pathlib import Path
 from generate_pilots import generate
+from components import make_draft, make_contract
 
 def package(root):
     root=Path(root)
     generate(root)
     m=root/'make-capacity-report'
     m.mkdir(exist_ok=True)
-    blueprint={'name':'TITAN capacity ratio draft','flow':[{'id':1,'module':'util:SetVariable2','version':1,'parameters':{},'mapper':{'name':'capacity_ratio','scope':'roundtrip','value':'{{80 / 100}}'},'metadata':{'designer':{'x':0,'y':0}}}],'metadata':{'version':1}}
+    blueprint=make_draft()
+    (m/'contract.json').write_text(json.dumps(make_contract(),indent=2))
     (m/'blueprint.json').write_text(json.dumps(blueprint,indent=2))
-    (m/'README.md').write_text('Draft only. Import into a separate Make account and verify module compatibility. Fixed sample values; not a production workflow. No credentials or execution included.')
+    (m/'README.md').write_text('Draft only. Import into a separate Make account and verify module compatibility. Variable webhook inputs; invalid values filtered; error route and webhook configuration require validation. No credentials or execution included.')
     manifest=[]
     for name in ('battery-diagnostics','materials-catalogue','make-capacity-report'):
         target=root/(name+'.zip')
