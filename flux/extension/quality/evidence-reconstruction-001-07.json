@@ -1,0 +1,19 @@
+{
+  "packages": 9,
+  "tests_passed": 36,
+  "sha256": "8be730dca099c1762012e4c3890a724181668c9fd20c696fd1002f880906d650",
+  "audit": {
+    "archives": 7,
+    "packages": 80,
+    "unique_ids": 80,
+    "unique_app_ast": 80,
+    "crc_errors": 0
+  },
+  "accepted": false,
+  "limitations": [
+    "AST uniqueness not semantic uniqueness",
+    "prior tests not rerun",
+    "generic JSON GUI",
+    "domain validation pending"
+  ]
+}
