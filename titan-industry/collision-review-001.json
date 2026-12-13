@@ -1,0 +1,33 @@
+{
+  "method": "token Jaccard >= 0.6, snapshot only, no source validation",
+  "report": [
+    {
+      "label": "Technicien de maintenance de robots agricoles autonomes",
+      "matches": []
+    },
+    {
+      "label": "Spécialiste de validation des jumeaux numériques industriels",
+      "matches": []
+    },
+    {
+      "label": "Technicien de diagnostic de batteries stationnaires",
+      "matches": []
+    },
+    {
+      "label": "Coordinateur de traçabilité des matériaux réemployés",
+      "matches": []
+    },
+    {
+      "label": "Maintenance de robots agricoles autonomes",
+      "matches": []
+    },
+    {
+      "label": "Réemploi de matériaux de déconstruction",
+      "matches": []
+    },
+    {
+      "label": "Diagnostic de batteries stationnaires",
+      "matches": []
+    }
+  ]
+}
