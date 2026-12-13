@@ -1,0 +1,1890 @@
+{
+  "status": "unverified_hypotheses",
+  "jobs": [
+    "Technicien de maintenance de robots agricoles autonomes",
+    "Spécialiste de validation des jumeaux numériques industriels",
+    "Technicien de diagnostic de batteries stationnaires",
+    "Coordinateur de traçabilité des matériaux réemployés",
+    "Technicien de calibration de capteurs de qualité de l’air intérieur",
+    "Opérateur de fabrication additive céramique",
+    "Technicien de maintenance de pompes à chaleur industrielles",
+    "Gestionnaire de passeports numériques de produits",
+    "Technicien de contrôle de fibres textiles recyclées",
+    "Coordinateur de logistique inverse des équipements électroniques",
+    "Technicien de maintenance de bornes de recharge fluviales",
+    "Coordinateur de collecte de textiles professionnels usagés",
+    "Technicien de mesure acoustique des pompes à chaleur",
+    "Opérateur de reconditionnement de microscopes",
+    "Gestionnaire de parc de capteurs hydrologiques",
+    "Technicien de contrôle de joints de façades ventilées",
+    "Coordinateur de réemploi de décors audiovisuels",
+    "Technicien de maintenance de serres hydroponiques",
+    "Opérateur de numérisation de collections entomologiques",
+    "Technicien de réparation de fauteuils roulants électriques",
+    "Gestionnaire de prêts de matériel scientifique",
+    "Technicien de contrôle de compostage collectif",
+    "Opérateur de nettoyage de panneaux solaires flottants",
+    "Coordinateur de logistique de contenants consignés",
+    "Technicien de maintenance de systèmes de récupération de chaleur",
+    "Technicien de maintenance de capteurs de CO2",
+    "Technicien de maintenance de pompes péristaltiques",
+    "Technicien de maintenance de incubateurs de laboratoire",
+    "Technicien de maintenance de enceintes acoustiques",
+    "Technicien de maintenance de équipements de cryoconservation",
+    "Technicien de maintenance de systèmes de ventilation horticole",
+    "Technicien de maintenance de bancs de traction",
+    "Technicien de maintenance de machines de découpe textile",
+    "Technicien de maintenance de imprimantes braille",
+    "Technicien de maintenance de systèmes de guidage tactile",
+    "Technicien de maintenance de équipements de mesure de turbidité",
+    "Technicien de maintenance de stations météorologiques agricoles",
+    "Technicien de maintenance de séchoirs solaires",
+    "Technicien de maintenance de fours de céramique",
+    "Technicien de maintenance de machines de conditionnement sous vide",
+    "Technicien de maintenance de systèmes de dosage alimentaire",
+    "Technicien de maintenance de équipements de lavage industriel",
+    "Technicien de maintenance de systèmes de filtration membranaire",
+    "Technicien de maintenance de pompes à vide industrielles",
+    "Technicien de maintenance de équipements de contrôle optique",
+    "Technicien de maintenance de machines de gravure laser",
+    "Technicien de maintenance de systèmes de tri de déchets",
+    "Technicien de maintenance de équipements de levage scénique",
+    "Technicien de maintenance de systèmes de sonorisation muséale",
+    "Technicien de maintenance de équipements de projection immersive",
+    "Technicien de maintenance de analyseurs de gaz",
+    "Technicien de maintenance de centrifugeuses",
+    "Technicien de maintenance de autoclaves",
+    "Technicien de maintenance de chromatographes",
+    "Technicien de maintenance de spectromètres Raman",
+    "Technicien de maintenance de broyeurs de laboratoire",
+    "Technicien de maintenance de presses hydrauliques",
+    "Technicien de maintenance de machines de thermoformage",
+    "Technicien de maintenance de extrudeuses de plastique",
+    "Technicien de maintenance de robots de soudage",
+    "Technicien de maintenance de machines de polissage",
+    "Technicien de maintenance de machines de sérigraphie",
+    "Technicien de maintenance de tunnels de séchage",
+    "Technicien de maintenance de convoyeurs à bande",
+    "Technicien de maintenance de trieuses optiques",
+    "Technicien de maintenance de doseurs de poudres",
+    "Technicien de maintenance de ensacheuses",
+    "Technicien de maintenance de étiqueteuses industrielles",
+    "Technicien de maintenance de détecteurs de métaux alimentaires",
+    "Technicien de maintenance de machines de pasteurisation",
+    "Technicien de maintenance de échangeurs thermiques",
+    "Technicien de maintenance de compresseurs frigorifiques",
+    "Technicien de maintenance de groupes électrogènes",
+    "Technicien de maintenance de onduleurs industriels",
+    "Technicien de maintenance de transformateurs électriques",
+    "Technicien de maintenance de stations de pompage",
+    "Technicien de maintenance de vannes motorisées",
+    "Technicien de maintenance de débitmètres ultrasoniques",
+    "Technicien de maintenance de analyseurs de pH",
+    "Technicien de maintenance de capteurs de salinité",
+    "Technicien de maintenance de sondes de pression",
+    "Technicien de maintenance de stations de traitement UV",
+    "Technicien de maintenance de filtres à charbon actif",
+    "Technicien de maintenance de séparateurs centrifuges",
+    "Technicien de maintenance de systèmes de déshumidification",
+    "Technicien de maintenance de humidificateurs industriels",
+    "Technicien de maintenance de rideaux d'air",
+    "Technicien de maintenance de portes automatiques",
+    "Technicien de maintenance de monte-charges",
+    "Technicien de maintenance de ponts roulants",
+    "Technicien de maintenance de tables élévatrices",
+    "Technicien de maintenance de chariots autonomes",
+    "Technicien de maintenance de machines de nettoyage vapeur",
+    "Technicien de maintenance de balayeuses industrielles",
+    "Technicien de maintenance de aspirateurs industriels",
+    "Technicien de maintenance de machines de découpe jet d'eau",
+    "Technicien de maintenance de machines de pliage de tôle",
+    "Technicien de maintenance de machines de moulage silicone",
+    "Technicien de maintenance de machines de bobinage",
+    "Technicien de maintenance de machines de test d'étanchéité"
+  ],
+  "domains": [
+    {
+      "label": "Maintenance de robots agricoles autonomes",
+      "status": "review_required"
+    },
+    {
+      "label": "Réemploi de matériaux de déconstruction",
+      "status": "review_required"
+    },
+    {
+      "label": "Diagnostic de batteries stationnaires",
+      "status": "review_required"
+    },
+    {
+      "label": "Calibration de capteurs de qualité de l’air intérieur",
+      "status": "review_required"
+    },
+    {
+      "label": "Fabrication additive céramique",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de pompes à chaleur industrielles",
+      "status": "review_required"
+    },
+    {
+      "label": "Passeports numériques de produits",
+      "status": "review_required"
+    },
+    {
+      "label": "Contrôle de fibres textiles recyclées",
+      "status": "review_required"
+    },
+    {
+      "label": "Logistique inverse des équipements électroniques",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de capteurs environnementaux",
+      "status": "review_required"
+    },
+    {
+      "label": "Réparation de vélos cargos électriques",
+      "status": "review_required"
+    },
+    {
+      "label": "Restauration de vitraux contemporains",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de chambres froides mobiles",
+      "status": "review_required"
+    },
+    {
+      "label": "Inspection de toitures photovoltaïques",
+      "status": "review_required"
+    },
+    {
+      "label": "Collecte de déchets de laboratoire non dangereux",
+      "status": "review_required"
+    },
+    {
+      "label": "Ateliers de réparation de jouets électroniques",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de décors de théâtre réutilisables",
+      "status": "review_required"
+    },
+    {
+      "label": "Services de sous-titrage accessible en direct",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de jardins de pluie urbains",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de mobilier événementiel modulaire",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de microcentrales hydroélectriques",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Inspection de panneaux solaires flottants",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de batteries mobiles de chantier",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de bornes de recharge fluviales",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Audit de récupération de chaleur industrielle",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Nettoyage de capteurs solaires thermiques",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de chaudières biomasse collectives",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de compteurs électriques temporaires",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Inspection de réseaux de chaleur",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Mesure acoustique de pompes à chaleur",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de capteurs hydrologiques",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de bassins de rétention",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Inspection de réseaux d'arrosage collectif",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de serres hydroponiques",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Nettoyage de cuves de récupération pluviale",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Diagnostic de fuites de piscines collectives",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de fontaines publiques",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de pompes de relevage temporaires",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Surveillance de mares écologiques",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de stations de lavage de vélos",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Reconditionnement de microscopes",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Réemploi de décors audiovisuels",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Collecte de textiles professionnels usagés",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Réparation de mobilier scolaire",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Reconditionnement de machines à coudre industrielles",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de contenants consignés",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Réemploi de cloisons de bureaux",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Restauration de luminaires industriels",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Réparation de instruments de mesure anciens",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Reconditionnement de matériel de cuisine collective",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Numérisation de collections entomologiques",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de vitrines muséales",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Conservation de costumes de scène",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Restauration de cartes anciennes",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de systèmes de surtitrage",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Archivage de programmes de spectacles",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Fabrication de supports pour sculptures",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de matériel de médiation tactile",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Conservation de maquettes architecturales",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Transport de décors fragiles",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Réparation de fauteuils roulants électriques",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de remorques pour vélos cargos",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de vélos adaptés",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de navettes électriques privées",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de rampes mobiles accessibles",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Réparation de scooters de mobilité",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de chariots électriques de manutention",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de stations mobiles de gonflage",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de vélos de livraison frigorifiques",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Installation de stationnements sécurisés pour cycles",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Prêt de matériel scientifique",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de microscopes portables",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Calibration de balances de laboratoire",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de chambres climatiques",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de spectromètres portatifs",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de hottes de laboratoire",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Inventaire de collections minéralogiques",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de capteurs de vibration",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de bancs optiques",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Calibration de sondes de température",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Contrôle de joints de façades ventilées",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Inspection de toitures végétalisées",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de brise-soleil motorisés",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de protections de sols de chantier",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Réparation de portes coupe-feu",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de systèmes de désenfumage",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Inspection de passerelles techniques",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de stores extérieurs collectifs",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Nettoyage de verrières industrielles",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de barrières acoustiques temporaires",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Contrôle de compostage collectif",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de refuges à insectes",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de pièges photographiques naturalistes",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de haies bocagères",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Collecte de bouchons de liège",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de stations de mesure du bruit",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Cartographie de plantes invasives",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de matériel de prélèvement de sols",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de nichoirs collectifs",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Collecte de filets agricoles usagés",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "capteurs de CO2",
+      "status": "review_required"
+    },
+    {
+      "label": "pompes péristaltiques",
+      "status": "review_required"
+    },
+    {
+      "label": "incubateurs de laboratoire",
+      "status": "review_required"
+    },
+    {
+      "label": "enceintes acoustiques",
+      "status": "review_required"
+    },
+    {
+      "label": "équipements de cryoconservation",
+      "status": "review_required"
+    },
+    {
+      "label": "systèmes de ventilation horticole",
+      "status": "review_required"
+    },
+    {
+      "label": "bancs de traction",
+      "status": "review_required"
+    },
+    {
+      "label": "machines de découpe textile",
+      "status": "review_required"
+    },
+    {
+      "label": "imprimantes braille",
+      "status": "review_required"
+    },
+    {
+      "label": "systèmes de guidage tactile",
+      "status": "review_required"
+    },
+    {
+      "label": "équipements de mesure de turbidité",
+      "status": "review_required"
+    },
+    {
+      "label": "stations météorologiques agricoles",
+      "status": "review_required"
+    },
+    {
+      "label": "séchoirs solaires",
+      "status": "review_required"
+    },
+    {
+      "label": "fours de céramique",
+      "status": "review_required"
+    },
+    {
+      "label": "machines de conditionnement sous vide",
+      "status": "review_required"
+    },
+    {
+      "label": "systèmes de dosage alimentaire",
+      "status": "review_required"
+    },
+    {
+      "label": "équipements de lavage industriel",
+      "status": "review_required"
+    },
+    {
+      "label": "systèmes de filtration membranaire",
+      "status": "review_required"
+    },
+    {
+      "label": "pompes à vide industrielles",
+      "status": "review_required"
+    },
+    {
+      "label": "équipements de contrôle optique",
+      "status": "review_required"
+    },
+    {
+      "label": "machines de gravure laser",
+      "status": "review_required"
+    },
+    {
+      "label": "systèmes de tri de déchets",
+      "status": "review_required"
+    },
+    {
+      "label": "équipements de levage scénique",
+      "status": "review_required"
+    },
+    {
+      "label": "systèmes de sonorisation muséale",
+      "status": "review_required"
+    },
+    {
+      "label": "équipements de projection immersive",
+      "status": "review_required"
+    },
+    {
+      "label": "analyseurs de gaz",
+      "status": "review_required"
+    },
+    {
+      "label": "centrifugeuses",
+      "status": "review_required"
+    },
+    {
+      "label": "autoclaves",
+      "status": "review_required"
+    },
+    {
+      "label": "chromatographes",
+      "status": "review_required"
+    },
+    {
+      "label": "spectromètres Raman",
+      "status": "review_required"
+    },
+    {
+      "label": "broyeurs de laboratoire",
+      "status": "review_required"
+    },
+    {
+      "label": "presses hydrauliques",
+      "status": "review_required"
+    },
+    {
+      "label": "machines de thermoformage",
+      "status": "review_required"
+    },
+    {
+      "label": "extrudeuses de plastique",
+      "status": "review_required"
+    },
+    {
+      "label": "robots de soudage",
+      "status": "review_required"
+    },
+    {
+      "label": "machines de polissage",
+      "status": "review_required"
+    },
+    {
+      "label": "machines de sérigraphie",
+      "status": "review_required"
+    },
+    {
+      "label": "tunnels de séchage",
+      "status": "review_required"
+    },
+    {
+      "label": "convoyeurs à bande",
+      "status": "review_required"
+    },
+    {
+      "label": "trieuses optiques",
+      "status": "review_required"
+    },
+    {
+      "label": "doseurs de poudres",
+      "status": "review_required"
+    },
+    {
+      "label": "ensacheuses",
+      "status": "review_required"
+    },
+    {
+      "label": "étiqueteuses industrielles",
+      "status": "review_required"
+    },
+    {
+      "label": "détecteurs de métaux alimentaires",
+      "status": "review_required"
+    },
+    {
+      "label": "machines de pasteurisation",
+      "status": "review_required"
+    },
+    {
+      "label": "échangeurs thermiques",
+      "status": "review_required"
+    },
+    {
+      "label": "compresseurs frigorifiques",
+      "status": "review_required"
+    },
+    {
+      "label": "groupes électrogènes",
+      "status": "review_required"
+    },
+    {
+      "label": "onduleurs industriels",
+      "status": "review_required"
+    },
+    {
+      "label": "transformateurs électriques",
+      "status": "review_required"
+    },
+    {
+      "label": "stations de pompage",
+      "status": "review_required"
+    },
+    {
+      "label": "vannes motorisées",
+      "status": "review_required"
+    },
+    {
+      "label": "débitmètres ultrasoniques",
+      "status": "review_required"
+    },
+    {
+      "label": "analyseurs de pH",
+      "status": "review_required"
+    },
+    {
+      "label": "capteurs de salinité",
+      "status": "review_required"
+    },
+    {
+      "label": "sondes de pression",
+      "status": "review_required"
+    },
+    {
+      "label": "stations de traitement UV",
+      "status": "review_required"
+    },
+    {
+      "label": "filtres à charbon actif",
+      "status": "review_required"
+    },
+    {
+      "label": "séparateurs centrifuges",
+      "status": "review_required"
+    },
+    {
+      "label": "systèmes de déshumidification",
+      "status": "review_required"
+    },
+    {
+      "label": "humidificateurs industriels",
+      "status": "review_required"
+    },
+    {
+      "label": "rideaux d'air",
+      "status": "review_required"
+    },
+    {
+      "label": "portes automatiques",
+      "status": "review_required"
+    },
+    {
+      "label": "monte-charges",
+      "status": "review_required"
+    },
+    {
+      "label": "ponts roulants",
+      "status": "review_required"
+    },
+    {
+      "label": "tables élévatrices",
+      "status": "review_required"
+    },
+    {
+      "label": "chariots autonomes",
+      "status": "review_required"
+    },
+    {
+      "label": "machines de nettoyage vapeur",
+      "status": "review_required"
+    },
+    {
+      "label": "balayeuses industrielles",
+      "status": "review_required"
+    },
+    {
+      "label": "aspirateurs industriels",
+      "status": "review_required"
+    },
+    {
+      "label": "machines de découpe jet d'eau",
+      "status": "review_required"
+    },
+    {
+      "label": "machines de pliage de tôle",
+      "status": "review_required"
+    },
+    {
+      "label": "machines de moulage silicone",
+      "status": "review_required"
+    },
+    {
+      "label": "machines de bobinage",
+      "status": "review_required"
+    },
+    {
+      "label": "machines de test d'étanchéité",
+      "status": "review_required"
+    }
+  ],
+  "variants": [
+    {
+      "cluster": "analyseurs de gaz",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "analyseurs de gaz",
+      "service": "Location"
+    },
+    {
+      "cluster": "analyseurs de gaz",
+      "service": "Formation"
+    },
+    {
+      "cluster": "analyseurs de gaz",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "analyseurs de gaz",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "centrifugeuses",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "centrifugeuses",
+      "service": "Location"
+    },
+    {
+      "cluster": "centrifugeuses",
+      "service": "Formation"
+    },
+    {
+      "cluster": "centrifugeuses",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "centrifugeuses",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "autoclaves",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "autoclaves",
+      "service": "Location"
+    },
+    {
+      "cluster": "autoclaves",
+      "service": "Formation"
+    },
+    {
+      "cluster": "autoclaves",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "autoclaves",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "chromatographes",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "chromatographes",
+      "service": "Location"
+    },
+    {
+      "cluster": "chromatographes",
+      "service": "Formation"
+    },
+    {
+      "cluster": "chromatographes",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "chromatographes",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "spectromètres Raman",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "spectromètres Raman",
+      "service": "Location"
+    },
+    {
+      "cluster": "spectromètres Raman",
+      "service": "Formation"
+    },
+    {
+      "cluster": "spectromètres Raman",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "spectromètres Raman",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "broyeurs de laboratoire",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "broyeurs de laboratoire",
+      "service": "Location"
+    },
+    {
+      "cluster": "broyeurs de laboratoire",
+      "service": "Formation"
+    },
+    {
+      "cluster": "broyeurs de laboratoire",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "broyeurs de laboratoire",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "presses hydrauliques",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "presses hydrauliques",
+      "service": "Location"
+    },
+    {
+      "cluster": "presses hydrauliques",
+      "service": "Formation"
+    },
+    {
+      "cluster": "presses hydrauliques",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "presses hydrauliques",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "machines de thermoformage",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "machines de thermoformage",
+      "service": "Location"
+    },
+    {
+      "cluster": "machines de thermoformage",
+      "service": "Formation"
+    },
+    {
+      "cluster": "machines de thermoformage",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "machines de thermoformage",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "extrudeuses de plastique",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "extrudeuses de plastique",
+      "service": "Location"
+    },
+    {
+      "cluster": "extrudeuses de plastique",
+      "service": "Formation"
+    },
+    {
+      "cluster": "extrudeuses de plastique",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "extrudeuses de plastique",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "robots de soudage",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "robots de soudage",
+      "service": "Location"
+    },
+    {
+      "cluster": "robots de soudage",
+      "service": "Formation"
+    },
+    {
+      "cluster": "robots de soudage",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "robots de soudage",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "machines de polissage",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "machines de polissage",
+      "service": "Location"
+    },
+    {
+      "cluster": "machines de polissage",
+      "service": "Formation"
+    },
+    {
+      "cluster": "machines de polissage",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "machines de polissage",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "machines de sérigraphie",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "machines de sérigraphie",
+      "service": "Location"
+    },
+    {
+      "cluster": "machines de sérigraphie",
+      "service": "Formation"
+    },
+    {
+      "cluster": "machines de sérigraphie",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "machines de sérigraphie",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "tunnels de séchage",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "tunnels de séchage",
+      "service": "Location"
+    },
+    {
+      "cluster": "tunnels de séchage",
+      "service": "Formation"
+    },
+    {
+      "cluster": "tunnels de séchage",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "tunnels de séchage",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "convoyeurs à bande",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "convoyeurs à bande",
+      "service": "Location"
+    },
+    {
+      "cluster": "convoyeurs à bande",
+      "service": "Formation"
+    },
+    {
+      "cluster": "convoyeurs à bande",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "convoyeurs à bande",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "trieuses optiques",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "trieuses optiques",
+      "service": "Location"
+    },
+    {
+      "cluster": "trieuses optiques",
+      "service": "Formation"
+    },
+    {
+      "cluster": "trieuses optiques",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "trieuses optiques",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "doseurs de poudres",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "doseurs de poudres",
+      "service": "Location"
+    },
+    {
+      "cluster": "doseurs de poudres",
+      "service": "Formation"
+    },
+    {
+      "cluster": "doseurs de poudres",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "doseurs de poudres",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "ensacheuses",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "ensacheuses",
+      "service": "Location"
+    },
+    {
+      "cluster": "ensacheuses",
+      "service": "Formation"
+    },
+    {
+      "cluster": "ensacheuses",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "ensacheuses",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "étiqueteuses industrielles",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "étiqueteuses industrielles",
+      "service": "Location"
+    },
+    {
+      "cluster": "étiqueteuses industrielles",
+      "service": "Formation"
+    },
+    {
+      "cluster": "étiqueteuses industrielles",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "étiqueteuses industrielles",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "détecteurs de métaux alimentaires",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "détecteurs de métaux alimentaires",
+      "service": "Location"
+    },
+    {
+      "cluster": "détecteurs de métaux alimentaires",
+      "service": "Formation"
+    },
+    {
+      "cluster": "détecteurs de métaux alimentaires",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "détecteurs de métaux alimentaires",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "machines de pasteurisation",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "machines de pasteurisation",
+      "service": "Location"
+    },
+    {
+      "cluster": "machines de pasteurisation",
+      "service": "Formation"
+    },
+    {
+      "cluster": "machines de pasteurisation",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "machines de pasteurisation",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "échangeurs thermiques",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "échangeurs thermiques",
+      "service": "Location"
+    },
+    {
+      "cluster": "échangeurs thermiques",
+      "service": "Formation"
+    },
+    {
+      "cluster": "échangeurs thermiques",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "échangeurs thermiques",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "compresseurs frigorifiques",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "compresseurs frigorifiques",
+      "service": "Location"
+    },
+    {
+      "cluster": "compresseurs frigorifiques",
+      "service": "Formation"
+    },
+    {
+      "cluster": "compresseurs frigorifiques",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "compresseurs frigorifiques",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "groupes électrogènes",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "groupes électrogènes",
+      "service": "Location"
+    },
+    {
+      "cluster": "groupes électrogènes",
+      "service": "Formation"
+    },
+    {
+      "cluster": "groupes électrogènes",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "groupes électrogènes",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "onduleurs industriels",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "onduleurs industriels",
+      "service": "Location"
+    },
+    {
+      "cluster": "onduleurs industriels",
+      "service": "Formation"
+    },
+    {
+      "cluster": "onduleurs industriels",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "onduleurs industriels",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "transformateurs électriques",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "transformateurs électriques",
+      "service": "Location"
+    },
+    {
+      "cluster": "transformateurs électriques",
+      "service": "Formation"
+    },
+    {
+      "cluster": "transformateurs électriques",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "transformateurs électriques",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "stations de pompage",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "stations de pompage",
+      "service": "Location"
+    },
+    {
+      "cluster": "stations de pompage",
+      "service": "Formation"
+    },
+    {
+      "cluster": "stations de pompage",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "stations de pompage",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "vannes motorisées",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "vannes motorisées",
+      "service": "Location"
+    },
+    {
+      "cluster": "vannes motorisées",
+      "service": "Formation"
+    },
+    {
+      "cluster": "vannes motorisées",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "vannes motorisées",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "débitmètres ultrasoniques",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "débitmètres ultrasoniques",
+      "service": "Location"
+    },
+    {
+      "cluster": "débitmètres ultrasoniques",
+      "service": "Formation"
+    },
+    {
+      "cluster": "débitmètres ultrasoniques",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "débitmètres ultrasoniques",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "analyseurs de pH",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "analyseurs de pH",
+      "service": "Location"
+    },
+    {
+      "cluster": "analyseurs de pH",
+      "service": "Formation"
+    },
+    {
+      "cluster": "analyseurs de pH",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "analyseurs de pH",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "capteurs de salinité",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "capteurs de salinité",
+      "service": "Location"
+    },
+    {
+      "cluster": "capteurs de salinité",
+      "service": "Formation"
+    },
+    {
+      "cluster": "capteurs de salinité",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "capteurs de salinité",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "sondes de pression",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "sondes de pression",
+      "service": "Location"
+    },
+    {
+      "cluster": "sondes de pression",
+      "service": "Formation"
+    },
+    {
+      "cluster": "sondes de pression",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "sondes de pression",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "stations de traitement UV",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "stations de traitement UV",
+      "service": "Location"
+    },
+    {
+      "cluster": "stations de traitement UV",
+      "service": "Formation"
+    },
+    {
+      "cluster": "stations de traitement UV",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "stations de traitement UV",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "filtres à charbon actif",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "filtres à charbon actif",
+      "service": "Location"
+    },
+    {
+      "cluster": "filtres à charbon actif",
+      "service": "Formation"
+    },
+    {
+      "cluster": "filtres à charbon actif",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "filtres à charbon actif",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "séparateurs centrifuges",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "séparateurs centrifuges",
+      "service": "Location"
+    },
+    {
+      "cluster": "séparateurs centrifuges",
+      "service": "Formation"
+    },
+    {
+      "cluster": "séparateurs centrifuges",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "séparateurs centrifuges",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "systèmes de déshumidification",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "systèmes de déshumidification",
+      "service": "Location"
+    },
+    {
+      "cluster": "systèmes de déshumidification",
+      "service": "Formation"
+    },
+    {
+      "cluster": "systèmes de déshumidification",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "systèmes de déshumidification",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "humidificateurs industriels",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "humidificateurs industriels",
+      "service": "Location"
+    },
+    {
+      "cluster": "humidificateurs industriels",
+      "service": "Formation"
+    },
+    {
+      "cluster": "humidificateurs industriels",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "humidificateurs industriels",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "rideaux d'air",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "rideaux d'air",
+      "service": "Location"
+    },
+    {
+      "cluster": "rideaux d'air",
+      "service": "Formation"
+    },
+    {
+      "cluster": "rideaux d'air",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "rideaux d'air",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "portes automatiques",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "portes automatiques",
+      "service": "Location"
+    },
+    {
+      "cluster": "portes automatiques",
+      "service": "Formation"
+    },
+    {
+      "cluster": "portes automatiques",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "portes automatiques",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "monte-charges",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "monte-charges",
+      "service": "Location"
+    },
+    {
+      "cluster": "monte-charges",
+      "service": "Formation"
+    },
+    {
+      "cluster": "monte-charges",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "monte-charges",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "ponts roulants",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "ponts roulants",
+      "service": "Location"
+    },
+    {
+      "cluster": "ponts roulants",
+      "service": "Formation"
+    },
+    {
+      "cluster": "ponts roulants",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "ponts roulants",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "tables élévatrices",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "tables élévatrices",
+      "service": "Location"
+    },
+    {
+      "cluster": "tables élévatrices",
+      "service": "Formation"
+    },
+    {
+      "cluster": "tables élévatrices",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "tables élévatrices",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "chariots autonomes",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "chariots autonomes",
+      "service": "Location"
+    },
+    {
+      "cluster": "chariots autonomes",
+      "service": "Formation"
+    },
+    {
+      "cluster": "chariots autonomes",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "chariots autonomes",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "machines de nettoyage vapeur",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "machines de nettoyage vapeur",
+      "service": "Location"
+    },
+    {
+      "cluster": "machines de nettoyage vapeur",
+      "service": "Formation"
+    },
+    {
+      "cluster": "machines de nettoyage vapeur",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "machines de nettoyage vapeur",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "balayeuses industrielles",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "balayeuses industrielles",
+      "service": "Location"
+    },
+    {
+      "cluster": "balayeuses industrielles",
+      "service": "Formation"
+    },
+    {
+      "cluster": "balayeuses industrielles",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "balayeuses industrielles",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "aspirateurs industriels",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "aspirateurs industriels",
+      "service": "Location"
+    },
+    {
+      "cluster": "aspirateurs industriels",
+      "service": "Formation"
+    },
+    {
+      "cluster": "aspirateurs industriels",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "aspirateurs industriels",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "machines de découpe jet d'eau",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "machines de découpe jet d'eau",
+      "service": "Location"
+    },
+    {
+      "cluster": "machines de découpe jet d'eau",
+      "service": "Formation"
+    },
+    {
+      "cluster": "machines de découpe jet d'eau",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "machines de découpe jet d'eau",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "machines de pliage de tôle",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "machines de pliage de tôle",
+      "service": "Location"
+    },
+    {
+      "cluster": "machines de pliage de tôle",
+      "service": "Formation"
+    },
+    {
+      "cluster": "machines de pliage de tôle",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "machines de pliage de tôle",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "machines de moulage silicone",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "machines de moulage silicone",
+      "service": "Location"
+    },
+    {
+      "cluster": "machines de moulage silicone",
+      "service": "Formation"
+    },
+    {
+      "cluster": "machines de moulage silicone",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "machines de moulage silicone",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "machines de bobinage",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "machines de bobinage",
+      "service": "Location"
+    },
+    {
+      "cluster": "machines de bobinage",
+      "service": "Formation"
+    },
+    {
+      "cluster": "machines de bobinage",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "machines de bobinage",
+      "service": "Reconditionnement"
+    },
+    {
+      "cluster": "machines de test d'étanchéité",
+      "service": "Maintenance"
+    },
+    {
+      "cluster": "machines de test d'étanchéité",
+      "service": "Location"
+    },
+    {
+      "cluster": "machines de test d'étanchéité",
+      "service": "Formation"
+    },
+    {
+      "cluster": "machines de test d'étanchéité",
+      "service": "Diagnostic"
+    },
+    {
+      "cluster": "machines de test d'étanchéité",
+      "service": "Reconditionnement"
+    }
+  ],
+  "note": "Equipment labels require business-domain and occupation validation. Variants excluded from domain count."
+}
