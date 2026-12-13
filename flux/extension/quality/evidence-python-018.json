@@ -1,0 +1,22 @@
+{
+  "lot": 18,
+  "packages": 1280,
+  "tests": {
+    "passed": 5120,
+    "failed": 0
+  },
+  "archive_sha256": "5d6d6d6fb53f5c825f3cb4d2d7eec9cec0ab1810932ed0a911826a1edebd89bc",
+  "archive_bytes": 3185068,
+  "archive_integrity": "passed",
+  "activities": 128,
+  "status": "tested_indicator_prototypes",
+  "accepted": false,
+  "limitations": [
+    "ten generic indicator engines reused from ARCH templates in lot 017",
+    "activity labels proposed, not ESCO verified",
+    "GUI not exercised",
+    "semantic deduplication pending",
+    "identifier check limited to available archives",
+    "private permanent storage pending"
+  ]
+}
