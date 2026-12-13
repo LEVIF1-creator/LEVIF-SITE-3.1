@@ -1,0 +1,68 @@
+"""WSGI marketplace. Private persistent DB and files; checkout closed by default."""
+import os,sqlite3,json,time,hmac,hashlib,secrets,pathlib,urllib.request,urllib.parse
+def signature(raw,header,secret,now=None):
+    parts=[x.split('=',1) for x in header.split(',') if '=' in x]
+    ts=next((v for k,v in parts if k=='t'),'0')
+    try:
+        if abs((time.time() if now is None else now)-int(ts))>300:return False
+    except ValueError:return False
+    digest=hmac.new(secret.encode(),ts.encode()+b'.'+raw,hashlib.sha256).hexdigest()
+    return any(hmac.compare_digest(digest,v) for k,v in parts if k=='v1')
+def stripe_session(sid):
+    url='https://api.stripe.com/v1/checkout/sessions/'+urllib.parse.quote(sid,safe='')+'?expand[]=line_items'
+    req=urllib.request.Request(url,headers={'Authorization':'Bearer '+os.environ['STRIPE_SECRET_KEY']})
+    with urllib.request.urlopen(req,timeout=15) as r:return json.load(r)
+def fulfill(db,s):
+    if s.get('payment_status')!='paid' or s.get('status')!='complete' or s.get('mode')!='payment':raise ValueError('unpaid')
+    offer=db.execute('SELECT o.*,r.verified FROM offers o JOIN releases r USING(sku,version) WHERE link_id=?',(s.get('payment_link'),)).fetchone()
+    items=s.get('line_items',{}).get('data',[])
+    if not offer or not offer['verified'] or len(items)!=1 or s['line_items'].get('has_more') or items[0].get('quantity')!=1 or items[0].get('price',{}).get('id')!=offer['price_id'] or s.get('amount_total')!=offer['amount'] or s.get('currency')!=offer['currency']:raise ValueError('offer mismatch')
+    email=(s.get('customer_details') or {}).get('email')
+    if not email:raise ValueError('missing email')
+    token=hmac.new(os.environ['FLUX_ORDER_SECRET'].encode(),s['id'].encode(),hashlib.sha256).hexdigest()
+    with db:db.execute('INSERT OR IGNORE INTO orders(session_id,link_id,email,token_hash,created) VALUES(?,?,?,?,?)',(s['id'],offer['link_id'],email,hashlib.sha256(token.encode()).hexdigest(),int(time.time())))
+    return token
+def application(env,start):
+    def reply(status,data):
+        body=json.dumps(data,ensure_ascii=False).encode();start(status,[('Content-Type','application/json; charset=utf-8'),('Cache-Control','no-store'),('Content-Length',str(len(body)))]);return [body]
+    path=env.get('PATH_INFO','');method=env.get('REQUEST_METHOD');q=urllib.parse.parse_qs(env.get('QUERY_STRING',''))
+    def val(k):return q.get(k,[''])[0][:256]
+    try:
+        with sqlite3.connect(os.environ['FLUX_MARKET_DB']) as db:
+            db.row_factory=sqlite3.Row
+            if method=='GET' and path=='/catalogue':
+                clauses=['p.published=1','p.sku>?'];args=[val('after')]
+                for k in ('family','occupation','tier'):
+                    if val(k):clauses.append('p.'+k+'=?');args.append(val(k))
+                source='products p'
+                if val('q').strip():
+                    source+=' JOIN product_search f ON f.sku=p.sku';clauses.append('product_search MATCH ?');args.append(' AND '.join('"'+w.replace('"','""')+'"' for w in val('q').split()))
+                rows=[dict(x) for x in db.execute('SELECT p.* FROM '+source+' WHERE '+' AND '.join(clauses)+' ORDER BY p.sku LIMIT 25',args)]
+                return reply('200 OK',dict(items=rows[:24],next=rows[23]['sku'] if len(rows)>24 else None))
+            if method=='GET' and path=='/product':
+                p=db.execute('SELECT * FROM products WHERE sku=? AND published=1',(val('sku'),)).fetchone()
+                if not p:return reply('404 Not Found',{})
+                offer=db.execute('SELECT o.url FROM offers o JOIN releases r USING(sku,version) WHERE o.sku=? AND o.enabled=1 AND r.verified=1 AND o.amount=? AND o.currency=? ORDER BY o.version DESC LIMIT 1',(p['sku'],p['price_cents'],p['currency'])).fetchone()
+                url=offer['url'] if offer and os.getenv('FLUX_CHECKOUT_OPEN')=='true' and urllib.parse.urlsplit(offer['url']).netloc=='buy.stripe.com' and offer['url'].startswith('https://') else None
+                return reply('200 OK',dict(product=dict(p),checkout=url))
+            if method=='POST' and path=='/webhook':
+                n=int(env.get('CONTENT_LENGTH') or 0)
+                if not 0<n<=1048576:return reply('400 Bad Request',{})
+                raw=env['wsgi.input'].read(n)
+                if not signature(raw,env.get('HTTP_STRIPE_SIGNATURE',''),os.environ['STRIPE_WEBHOOK_SECRET']):return reply('400 Bad Request',{})
+                event=json.loads(raw)
+                if event['type'] in ('checkout.session.completed','checkout.session.async_payment_succeeded'):
+                    s=stripe_session(event['data']['object']['id'])
+                    if s.get('payment_status')=='paid':fulfill(db,s)
+                return reply('200 OK',{'received':True})
+            if method=='GET' and path=='/download':
+                auth=env.get('HTTP_AUTHORIZATION','')
+                if not auth.startswith('Bearer '):return reply('401 Unauthorized',{})
+                row=db.execute('SELECT r.object_key,r.sha256 FROM orders a JOIN offers o USING(link_id) JOIN releases r USING(sku,version) WHERE a.token_hash=? AND a.revoked=0 AND r.verified=1',(hashlib.sha256(auth[7:].encode()).hexdigest(),)).fetchone()
+                if not row:return reply('404 Not Found',{})
+                root=pathlib.Path(os.environ['FLUX_PRIVATE_FILES']).resolve();p=(root/row['object_key']).resolve()
+                if not p.is_relative_to(root) or not p.is_file():return reply('503 Service Unavailable',{})
+                f=p.open('rb');start('200 OK',[('Content-Type','application/octet-stream'),('Content-Disposition','attachment; filename="flux-product.zip"'),('Cache-Control','no-store'),('Content-Length',str(p.stat().st_size))]);return iter(lambda:f.read(65536),b'')
+            return reply('404 Not Found',{})
+    except (ValueError,KeyError):return reply('400 Bad Request',{})
+    except (sqlite3.Error,OSError):return reply('503 Service Unavailable',{})
