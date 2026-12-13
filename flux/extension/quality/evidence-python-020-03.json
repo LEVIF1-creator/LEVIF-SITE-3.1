@@ -1,0 +1,20 @@
+{
+  "lot": "020-03",
+  "requested": 224,
+  "packages": 16,
+  "tests": {
+    "passed": 64,
+    "failed": 0
+  },
+  "archive_sha256": "5bf59891ef7d69a33a35153c2d433bb4d009628cd67e7dacd4d7bb4c0f36c308",
+  "archive_bytes": 31028,
+  "archive_integrity": "passed",
+  "accepted": false,
+  "limitations": [
+    "CLI prototypes",
+    "input validation incomplete",
+    "shared helpers",
+    "cross-lot semantic deduplication not verified",
+    "208 requested packages outstanding"
+  ]
+}
