@@ -631,11 +631,13 @@
     },
     {
       "id": "056",
-      "status": "queued",
+      "status": "validated",
       "lanes": {
         "python": {
           "script": "package056.py",
-          "count": 48
+          "count": 48,
+          "artifact": 16701789797,
+          "run": 49176025778
         },
         "web": {
           "script": "sites056.py",
@@ -653,44 +655,52 @@
     },
     {
       "id": "057",
-      "status": "queued",
+      "status": "partial",
       "lanes": {
         "web": {
           "script": "sites057.py",
-          "count": 48
+          "count": 48,
+          "artifact": 16702805132,
+          "run": 49176025778
         }
       },
       "python_status": "awaiting distinct specifications"
     },
     {
       "id": "058",
-      "status": "queued",
+      "status": "partial",
       "lanes": {
         "web": {
           "script": "sites058.py",
-          "count": 48
+          "count": 48,
+          "artifact": 16702685546,
+          "run": 49176025778
         }
       },
       "python_status": "awaiting distinct specifications"
     },
     {
       "id": "059",
-      "status": "queued",
+      "status": "partial",
       "lanes": {
         "web": {
           "script": "sites059.py",
-          "count": 48
+          "count": 48,
+          "artifact": 16702357112,
+          "run": 49176025778
         }
       },
       "python_status": "awaiting distinct specifications"
     },
     {
       "id": "060",
-      "status": "queued",
+      "status": "partial",
       "lanes": {
         "web": {
           "script": "sites060.py",
-          "count": 48
+          "count": 48,
+          "artifact": 16701703044,
+          "run": 49176025778
         }
       },
       "python_status": "awaiting distinct specifications"
