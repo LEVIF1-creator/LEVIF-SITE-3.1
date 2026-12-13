@@ -1,0 +1,34 @@
+{
+  "packages": 24,
+  "occupations": [
+    "moniteur-escalade",
+    "technicien-laboratoire",
+    "gestionnaire-paie",
+    "acheteur-industriel",
+    "ingenieur-brevet",
+    "hydrotherapeute",
+    "regisseur-lumiere",
+    "technicien-eolien"
+  ],
+  "checks_passed": 216,
+  "browser_checks": 144,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "unique_archive_ids": 624,
+  "sha256": "377282e2e2eda975966c7e219893ff8cf7007261e90da1194fc18874d30a71ff",
+  "crc_errors": 0,
+  "sublots": [
+    6,
+    6,
+    6,
+    6
+  ],
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
