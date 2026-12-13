@@ -1,0 +1,35 @@
+{
+  "packages": 24,
+  "occupations": [
+    "auditeur-financier",
+    "hydrographe",
+    "conservateur-musee",
+    "consultant-douane",
+    "biographe",
+    "mediateur",
+    "prototypiste",
+    "economiste"
+  ],
+  "checks_passed": 216,
+  "browser_checks": 144,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "unique_archive_ids": 552,
+  "sha256": "1809ca80bee5373740a016db5060389007147b5ae9d4732e23d07db837172482",
+  "crc_errors": 0,
+  "accepted": false,
+  "sublots": [
+    6,
+    6,
+    6,
+    6
+  ],
+  "resume": "Fourth sublot resumed after timeout",
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
