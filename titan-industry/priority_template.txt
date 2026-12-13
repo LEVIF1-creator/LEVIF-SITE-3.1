@@ -1,0 +1,15 @@
+import csv,json,sys,datetime
+def run(rows):
+    out=[]
+    for r in rows:
+        try:
+            due=datetime.date.fromisoformat(r['due'])
+            today=datetime.date.fromisoformat(r['as_of'])
+            priority=int(r['priority'])
+            if not 1<=priority<=5:raise ValueError('priority outside 1-5')
+            late=max(0,(today-due).days)
+            out.append({'id':r['id'],'days_late':late,'score':late*priority,'action':'review' if late else 'monitor'})
+        except (ValueError,KeyError,TypeError) as e:out.append({'id':r.get('id'),'error':str(e)})
+    return sorted(out,key=lambda r:r.get('score',-1),reverse=True)
+if __name__=='__main__':
+    with open(sys.argv[1],newline='',encoding='utf-8') as f:print(json.dumps(run(csv.DictReader(f))))
