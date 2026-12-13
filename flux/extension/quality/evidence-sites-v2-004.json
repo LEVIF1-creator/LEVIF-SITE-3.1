@@ -1,0 +1,27 @@
+{
+  "packages": 24,
+  "occupations": [
+    "libraire",
+    "macon",
+    "menuisier",
+    "nettoyage",
+    "opticien",
+    "peintre",
+    "photographe",
+    "plombier"
+  ],
+  "checks_passed": 216,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "browser_checks": 144,
+  "sha256": "69958a578df6cdbaff0be04c3824a6a47562bf82bde0eaf1f4a3055ac9df7139",
+  "crc_errors": 0,
+  "accepted": false,
+  "limitations": [
+    "mocked browser fetch, separate real HTTP",
+    "shared layout",
+    "indicative prices",
+    "production security and authentication pending",
+    "not published"
+  ]
+}
