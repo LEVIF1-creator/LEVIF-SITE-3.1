@@ -1,0 +1,34 @@
+{
+  "packages": 24,
+  "occupations": [
+    "technicien-radioprotection",
+    "technicien-solaire",
+    "conseiller-insertion",
+    "analyste-credit",
+    "technicien-ferroviaire",
+    "concepteur-jeux",
+    "technicien-assainissement",
+    "technicien-reprographie"
+  ],
+  "checks_passed": 216,
+  "browser_checks": 144,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "unique_archive_ids": 648,
+  "sha256": "9fa8ced30ce1431abeebddf4c1680c329ef90ba369c3b887a256702acbb8737c",
+  "crc_errors": 0,
+  "sublots": [
+    6,
+    6,
+    6,
+    6
+  ],
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
