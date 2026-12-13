@@ -1,0 +1,15 @@
+{
+  "version": "3.2",
+  "prototypes": 90,
+  "directions": 30,
+  "checks": 630,
+  "crc_errors": 0,
+  "archive_sha256": "9f83e63fd7c2d30b6711901febac62fe5038f429f08098859793a75f4cc38d7e",
+  "limitations": [
+    "Five hero structures combined with six layouts",
+    "Shared functional architecture",
+    "Local export payload intercepted in tests",
+    "No live deployment"
+  ],
+  "status": "local_prototypes_tested_not_published"
+}
