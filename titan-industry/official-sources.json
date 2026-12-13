@@ -1,0 +1,35 @@
+{
+  "sources": [
+    {
+      "id": "ROME",
+      "url": "https://www.data.gouv.fr/datasets/repertoire-operationnel-des-metiers-et-des-emplois-rome",
+      "type": "occupation",
+      "status": "portal_verified_dataset_pending"
+    },
+    {
+      "id": "ESCO",
+      "url": "https://esco.ec.europa.eu/fr/use-esco/download",
+      "version": "1.2.1",
+      "type": "occupation",
+      "status": "portal_verified_dataset_pending"
+    },
+    {
+      "id": "NAF2",
+      "url": "https://www.insee.fr/fr/information/2120875",
+      "type": "activity",
+      "status": "portal_verified_dataset_pending"
+    },
+    {
+      "id": "NAF2025",
+      "url": "https://www.insee.fr/fr/information/8617910",
+      "type": "activity",
+      "status": "portal_verified_dataset_pending"
+    }
+  ],
+  "rules": [
+    "Require source code and exact source label before occupation approval",
+    "NAF activity is not an occupation",
+    "Service variants do not count as separate domains",
+    "Retain provenance and version"
+  ]
+}
