@@ -1,0 +1,34 @@
+{
+  "packages": 24,
+  "occupations": [
+    "receptionniste",
+    "stenographe",
+    "maquettiste",
+    "accessoiriste",
+    "cascadeur",
+    "perruquier",
+    "typographe",
+    "afficheur"
+  ],
+  "checks_passed": 216,
+  "browser_checks": 144,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "unique_archive_ids": 576,
+  "sha256": "813ce586cb29ccc121a386a03cecd7b8d7fb97ba7fe91f2e3c25af08e588ca32",
+  "crc_errors": 0,
+  "accepted": false,
+  "sublots": [
+    6,
+    6,
+    6,
+    6
+  ],
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
