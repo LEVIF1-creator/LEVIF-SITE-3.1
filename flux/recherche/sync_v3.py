@@ -20,10 +20,14 @@ def sync(root):
             segments.append(dict(key=key,file=file,codes=sorted({x['code'] for x in batch})))
     sites=[dict(name=s['nom'],title=s['nom'],benefit=s['accroche'],code=s['slug'],url='/flux/sites/'+s['dossier']+'/') for s in read('sites/sites.json')]
     demos=[]
-    for x in read('web-library/v3.3/audit.json'):
-        p=x['file']; parts=p.split('/')
-        if len(parts)!=4 or parts[0]!='demos' or parts[2] not in ('essentiel','signature','prestige') or not (root/'web-library/v3.3'/p).is_file(): continue
-        demos.append(dict(name='Métier V3.3 '+parts[1],title='Démonstration '+parts[2],code='V3.3-'+parts[1],gamme=parts[2],url='/flux/web-library/v3.3/'+p))
+    for version in ('v3.3','v3.4'):
+        base=root/'web-library'/version
+        if not (base/'audit.json').is_file(): continue
+        for x in read('web-library/'+version+'/audit.json'):
+            p=x['file']; parts=p.split('/')
+            if len(parts)!=4 or parts[0]!='demos' or not parts[1].isdigit() or parts[2] not in ('essentiel','signature','prestige') or parts[3]!='index.html' or not (base/p).is_file(): continue
+            label=version.upper()
+            demos.append(dict(name='Métier '+label+' '+parts[1],title='Démonstration '+parts[2],code=label+'-'+parts[1],gamme=parts[2],url='/flux/web-library/'+version+'/'+p))
     manifest=dict(segments=segments,occupations=names,sites=sites,demos=demos)
     tmp=out/'public-index.tmp'; tmp.write_text(json.dumps(manifest,ensure_ascii=False),encoding='utf-8'); os.replace(tmp,out/'public-index.json')
     return manifest
