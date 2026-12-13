@@ -1,0 +1,34 @@
+{
+  "packages": 24,
+  "occupations": [
+    "magasinier",
+    "conducteur-routier",
+    "coursier",
+    "capitaine-navire",
+    "ingenieur-environnement",
+    "professeur-musique",
+    "regisseur-spectacle",
+    "conseiller-energie"
+  ],
+  "checks_passed": 216,
+  "browser_checks": 144,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "unique_archive_ids": 720,
+  "sha256": "4ef744928cec868294443650c6cdce4ee76df3e3e4433da0293ec47db78d737c",
+  "crc_errors": 0,
+  "sublots": [
+    6,
+    6,
+    6,
+    6
+  ],
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
