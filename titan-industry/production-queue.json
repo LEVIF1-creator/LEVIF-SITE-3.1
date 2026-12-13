@@ -568,45 +568,57 @@
     },
     {
       "id": "053",
-      "status": "queued",
+      "status": "validated",
       "lanes": {
         "python": {
           "script": "package053.py",
-          "count": 48
+          "count": 48,
+          "artifact": 16699598979
         },
         "web": {
           "script": "sites053.py",
-          "count": 48
+          "count": 48,
+          "artifact": 16699359608
         }
-      }
+      },
+      "run": 49170883024,
+      "qualification": "technical_only"
     },
     {
       "id": "054",
-      "status": "queued",
+      "status": "validated",
       "lanes": {
         "python": {
           "script": "package054.py",
-          "count": 48
+          "count": 48,
+          "artifact": 16700052748
         },
         "web": {
           "script": "sites054.py",
-          "count": 48
+          "count": 48,
+          "artifact": 16699494442
         }
-      }
+      },
+      "run": 49170883024,
+      "qualification": "technical_only"
     },
     {
       "id": "055",
-      "status": "queued",
+      "status": "validated",
       "lanes": {
         "python": {
           "script": "package055.py",
-          "count": 48
+          "count": 48,
+          "artifact": 16700007095
         },
         "web": {
           "script": "sites055.py",
-          "count": 48
+          "count": 48,
+          "artifact": 16700082094
         }
-      }
+      },
+      "run": 49170883024,
+      "qualification": "technical_only"
     }
   ]
 }
