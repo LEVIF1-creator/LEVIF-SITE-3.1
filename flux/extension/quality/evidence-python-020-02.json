@@ -1,0 +1,20 @@
+{
+  "lot": "020-02",
+  "packages": 80,
+  "tests": {
+    "passed": 320,
+    "failed": 0
+  },
+  "archive_sha256": "76a1509aa10c4c26633ce017f0b77c662f4c5749cb6dc154d8255925752ed1dc",
+  "archive_bytes": 140128,
+  "archive_integrity": "passed",
+  "status": "tested_calculation_prototypes",
+  "accepted": false,
+  "limitations": [
+    "single calculation per package, not complete workflows",
+    "CLI only",
+    "domain bounds and units incomplete",
+    "cross-lot semantic deduplication pending",
+    "private permanent storage pending"
+  ]
+}
