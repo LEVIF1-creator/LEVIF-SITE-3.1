@@ -1,0 +1,34 @@
+{
+  "packages": 24,
+  "occupations": [
+    "courtier-assurance",
+    "consultant-cybersecurite",
+    "expert-comptable",
+    "conducteur-travaux",
+    "technicien-qualite",
+    "courtier-maritime",
+    "artificier-spectacle",
+    "conseiller-orientation"
+  ],
+  "checks_passed": 216,
+  "browser_checks": 144,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "unique_archive_ids": 600,
+  "sha256": "0943e37dc87d586af01d72339d60ffc61e984b9e5586d008f005d8bae2342a34",
+  "crc_errors": 0,
+  "sublots": [
+    6,
+    6,
+    6,
+    6
+  ],
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
