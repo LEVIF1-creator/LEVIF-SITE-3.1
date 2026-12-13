@@ -1,0 +1,16 @@
+{
+  "superseded": "FLX-02006-rapprochement-bancaire",
+  "replacement": "FLX-020FIX01-FIN-rapprochement-bancaire-v2",
+  "active_packages": 320,
+  "unique_recorded_rule_hashes": 320,
+  "tests_passed": 4,
+  "sha256": "b52a2f2d2567f0e1fa28365e2494b53dcf003e8d9780fd73c357a35d479cb909",
+  "historical_archives_preserved": true,
+  "accepted": false,
+  "limitations": [
+    "prior audit hashes reused",
+    "only replacement tests rerun",
+    "generic JSON GUI",
+    "semantic validation pending"
+  ]
+}
