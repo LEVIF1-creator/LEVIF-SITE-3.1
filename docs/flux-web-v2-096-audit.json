@@ -1,0 +1,14 @@
+{
+  "lot": "V2-096",
+  "count": 24,
+  "checks": 144,
+  "crc_errors": 0,
+  "archive_sha256": "5d90ed99e80febb9f0edf0828f51ed25400be70fc0aaa965d7dcd59a1b6713bf",
+  "status": "local_build_validated_not_published",
+  "limitations": [
+    "Shared template",
+    "Chromium set_content tests",
+    "Historical deduplication incomplete",
+    "ZIP not uploaded"
+  ]
+}
