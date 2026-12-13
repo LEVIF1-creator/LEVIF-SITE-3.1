@@ -341,6 +341,20 @@
           "count": 48
         }
       }
+    },
+    {
+      "id": "040",
+      "status": "queued",
+      "lanes": {
+        "python": {
+          "script": "package040.py",
+          "count": 48
+        },
+        "web": {
+          "script": "sites040.py",
+          "count": 48
+        }
+      }
     }
   ]
 }
