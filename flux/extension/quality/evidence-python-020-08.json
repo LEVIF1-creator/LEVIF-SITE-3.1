@@ -1,0 +1,12 @@
+{
+  "packages": 12,
+  "tests_passed": 48,
+  "sha256": "956a2c0596d1d5bb25261faf4a34ab45959898a6278ae39da3bfa2773aede11f",
+  "accepted": false,
+  "limitations": [
+    "generic JSON GUI",
+    "semantic overlap with previous lots not audited",
+    "132 outstanding",
+    "domain validation pending"
+  ]
+}
