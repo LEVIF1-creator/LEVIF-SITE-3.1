@@ -1,0 +1,38 @@
+{
+  "lot": "V2-087",
+  "status": "local_build_validated_not_published",
+  "archive_sha256": "c6e76e676fd08e4c5d1e512c692e36a1a24f72359407a91cd78b36d930c84e8a",
+  "checks": 144,
+  "crc_errors": 0,
+  "ids": [
+    "FLX-WEB-metrologue-acoustique-essentiel",
+    "FLX-WEB-metrologue-acoustique-signature",
+    "FLX-WEB-metrologue-acoustique-prestige",
+    "FLX-WEB-specialiste-etancheite-air-essentiel",
+    "FLX-WEB-specialiste-etancheite-air-signature",
+    "FLX-WEB-specialiste-etancheite-air-prestige",
+    "FLX-WEB-technicien-fibre-optique-sous-marine-essentiel",
+    "FLX-WEB-technicien-fibre-optique-sous-marine-signature",
+    "FLX-WEB-technicien-fibre-optique-sous-marine-prestige",
+    "FLX-WEB-restaurateur-globes-terrestres-essentiel",
+    "FLX-WEB-restaurateur-globes-terrestres-signature",
+    "FLX-WEB-restaurateur-globes-terrestres-prestige",
+    "FLX-WEB-technicien-serres-climatiques-essentiel",
+    "FLX-WEB-technicien-serres-climatiques-signature",
+    "FLX-WEB-technicien-serres-climatiques-prestige",
+    "FLX-WEB-specialiste-eclairage-horticole-essentiel",
+    "FLX-WEB-specialiste-eclairage-horticole-signature",
+    "FLX-WEB-specialiste-eclairage-horticole-prestige",
+    "FLX-WEB-technicien-bancs-essai-pompes-essentiel",
+    "FLX-WEB-technicien-bancs-essai-pompes-signature",
+    "FLX-WEB-technicien-bancs-essai-pompes-prestige",
+    "FLX-WEB-restaurateur-instruments-navigation-essentiel",
+    "FLX-WEB-restaurateur-instruments-navigation-signature",
+    "FLX-WEB-restaurateur-instruments-navigation-prestige"
+  ],
+  "limitations": [
+    "Chromium set_content tests only; HTTP navigation blocked",
+    "Historical deduplication incomplete",
+    "ZIP packages not uploaded to GitHub"
+  ]
+}
