@@ -1,0 +1,512 @@
+{
+  "status": "source_and_collision_review_required",
+  "jobs": [
+    "Technicien de maintenance de robots agricoles autonomes",
+    "Spécialiste de validation des jumeaux numériques industriels",
+    "Technicien de diagnostic de batteries stationnaires",
+    "Coordinateur de traçabilité des matériaux réemployés",
+    "Technicien de calibration de capteurs de qualité de l’air intérieur",
+    "Opérateur de fabrication additive céramique",
+    "Technicien de maintenance de pompes à chaleur industrielles",
+    "Gestionnaire de passeports numériques de produits",
+    "Technicien de contrôle de fibres textiles recyclées",
+    "Coordinateur de logistique inverse des équipements électroniques",
+    "Technicien de maintenance de bornes de recharge fluviales",
+    "Coordinateur de collecte de textiles professionnels usagés",
+    "Technicien de mesure acoustique des pompes à chaleur",
+    "Opérateur de reconditionnement de microscopes",
+    "Gestionnaire de parc de capteurs hydrologiques",
+    "Technicien de contrôle de joints de façades ventilées",
+    "Coordinateur de réemploi de décors audiovisuels",
+    "Technicien de maintenance de serres hydroponiques",
+    "Opérateur de numérisation de collections entomologiques",
+    "Technicien de réparation de fauteuils roulants électriques",
+    "Gestionnaire de prêts de matériel scientifique",
+    "Technicien de contrôle de compostage collectif",
+    "Opérateur de nettoyage de panneaux solaires flottants",
+    "Coordinateur de logistique de contenants consignés",
+    "Technicien de maintenance de systèmes de récupération de chaleur"
+  ],
+  "web": [
+    {
+      "label": "Maintenance de robots agricoles autonomes",
+      "status": "review_required"
+    },
+    {
+      "label": "Réemploi de matériaux de déconstruction",
+      "status": "review_required"
+    },
+    {
+      "label": "Diagnostic de batteries stationnaires",
+      "status": "review_required"
+    },
+    {
+      "label": "Calibration de capteurs de qualité de l’air intérieur",
+      "status": "review_required"
+    },
+    {
+      "label": "Fabrication additive céramique",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de pompes à chaleur industrielles",
+      "status": "review_required"
+    },
+    {
+      "label": "Passeports numériques de produits",
+      "status": "review_required"
+    },
+    {
+      "label": "Contrôle de fibres textiles recyclées",
+      "status": "review_required"
+    },
+    {
+      "label": "Logistique inverse des équipements électroniques",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de capteurs environnementaux",
+      "status": "review_required"
+    },
+    {
+      "label": "Réparation de vélos cargos électriques",
+      "status": "review_required"
+    },
+    {
+      "label": "Restauration de vitraux contemporains",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de chambres froides mobiles",
+      "status": "review_required"
+    },
+    {
+      "label": "Inspection de toitures photovoltaïques",
+      "status": "review_required"
+    },
+    {
+      "label": "Collecte de déchets de laboratoire non dangereux",
+      "status": "review_required"
+    },
+    {
+      "label": "Ateliers de réparation de jouets électroniques",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de décors de théâtre réutilisables",
+      "status": "review_required"
+    },
+    {
+      "label": "Services de sous-titrage accessible en direct",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de jardins de pluie urbains",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de mobilier événementiel modulaire",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de microcentrales hydroélectriques",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Inspection de panneaux solaires flottants",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de batteries mobiles de chantier",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de bornes de recharge fluviales",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Audit de récupération de chaleur industrielle",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Nettoyage de capteurs solaires thermiques",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de chaudières biomasse collectives",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de compteurs électriques temporaires",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Inspection de réseaux de chaleur",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Mesure acoustique de pompes à chaleur",
+      "sector": "Énergie",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de capteurs hydrologiques",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de bassins de rétention",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Inspection de réseaux d'arrosage collectif",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de serres hydroponiques",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Nettoyage de cuves de récupération pluviale",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Diagnostic de fuites de piscines collectives",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de fontaines publiques",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de pompes de relevage temporaires",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Surveillance de mares écologiques",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de stations de lavage de vélos",
+      "sector": "Eau",
+      "status": "review_required"
+    },
+    {
+      "label": "Reconditionnement de microscopes",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Réemploi de décors audiovisuels",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Collecte de textiles professionnels usagés",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Réparation de mobilier scolaire",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Reconditionnement de machines à coudre industrielles",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de contenants consignés",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Réemploi de cloisons de bureaux",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Restauration de luminaires industriels",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Réparation de instruments de mesure anciens",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Reconditionnement de matériel de cuisine collective",
+      "sector": "Réemploi",
+      "status": "review_required"
+    },
+    {
+      "label": "Numérisation de collections entomologiques",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de vitrines muséales",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Conservation de costumes de scène",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Restauration de cartes anciennes",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de systèmes de surtitrage",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Archivage de programmes de spectacles",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Fabrication de supports pour sculptures",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de matériel de médiation tactile",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Conservation de maquettes architecturales",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Transport de décors fragiles",
+      "sector": "Culture",
+      "status": "review_required"
+    },
+    {
+      "label": "Réparation de fauteuils roulants électriques",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de remorques pour vélos cargos",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de vélos adaptés",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de navettes électriques privées",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de rampes mobiles accessibles",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Réparation de scooters de mobilité",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de chariots électriques de manutention",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de stations mobiles de gonflage",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de vélos de livraison frigorifiques",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Installation de stationnements sécurisés pour cycles",
+      "sector": "Mobilité",
+      "status": "review_required"
+    },
+    {
+      "label": "Prêt de matériel scientifique",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de microscopes portables",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Calibration de balances de laboratoire",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de chambres climatiques",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de spectromètres portatifs",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de hottes de laboratoire",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Inventaire de collections minéralogiques",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de capteurs de vibration",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de bancs optiques",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Calibration de sondes de température",
+      "sector": "Science",
+      "status": "review_required"
+    },
+    {
+      "label": "Contrôle de joints de façades ventilées",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Inspection de toitures végétalisées",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de brise-soleil motorisés",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de protections de sols de chantier",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Réparation de portes coupe-feu",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de systèmes de désenfumage",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Inspection de passerelles techniques",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de stores extérieurs collectifs",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Nettoyage de verrières industrielles",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de barrières acoustiques temporaires",
+      "sector": "Bâtiment",
+      "status": "review_required"
+    },
+    {
+      "label": "Contrôle de compostage collectif",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de refuges à insectes",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de pièges photographiques naturalistes",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de haies bocagères",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Collecte de bouchons de liège",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de stations de mesure du bruit",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Cartographie de plantes invasives",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de matériel de prélèvement de sols",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de nichoirs collectifs",
+      "sector": "Environnement",
+      "status": "review_required"
+    },
+    {
+      "label": "Collecte de filets agricoles usagés",
+      "sector": "Environnement",
+      "status": "review_required"
+    }
+  ]
+}
