@@ -1,0 +1,156 @@
+{
+  "method": "token Jaccard >= 0.6 against historical and parallel snapshots",
+  "status": "source_review_required",
+  "report": [
+    {
+      "label": "Technicien de maintenance de robots agricoles autonomes",
+      "matches": [],
+      "kind": "job"
+    },
+    {
+      "label": "Spécialiste de validation des jumeaux numériques industriels",
+      "matches": [],
+      "kind": "job"
+    },
+    {
+      "label": "Technicien de diagnostic de batteries stationnaires",
+      "matches": [],
+      "kind": "job"
+    },
+    {
+      "label": "Coordinateur de traçabilité des matériaux réemployés",
+      "matches": [],
+      "kind": "job"
+    },
+    {
+      "label": "Technicien de calibration de capteurs de qualité de l’air intérieur",
+      "matches": [],
+      "kind": "job"
+    },
+    {
+      "label": "Opérateur de fabrication additive céramique",
+      "matches": [],
+      "kind": "job"
+    },
+    {
+      "label": "Technicien de maintenance de pompes à chaleur industrielles",
+      "matches": [],
+      "kind": "job"
+    },
+    {
+      "label": "Gestionnaire de passeports numériques de produits",
+      "matches": [],
+      "kind": "job"
+    },
+    {
+      "label": "Technicien de contrôle de fibres textiles recyclées",
+      "matches": [],
+      "kind": "job"
+    },
+    {
+      "label": "Coordinateur de logistique inverse des équipements électroniques",
+      "matches": [],
+      "kind": "job"
+    },
+    {
+      "label": "Maintenance de robots agricoles autonomes",
+      "matches": [],
+      "kind": "web"
+    },
+    {
+      "label": "Réemploi de matériaux de déconstruction",
+      "matches": [],
+      "kind": "web"
+    },
+    {
+      "label": "Diagnostic de batteries stationnaires",
+      "matches": [],
+      "kind": "web"
+    },
+    {
+      "label": "Calibration de capteurs de qualité de l’air intérieur",
+      "matches": [],
+      "kind": "web"
+    },
+    {
+      "label": "Fabrication additive céramique",
+      "matches": [],
+      "kind": "web"
+    },
+    {
+      "label": "Maintenance de pompes à chaleur industrielles",
+      "matches": [],
+      "kind": "web"
+    },
+    {
+      "label": "Passeports numériques de produits",
+      "matches": [],
+      "kind": "web"
+    },
+    {
+      "label": "Contrôle de fibres textiles recyclées",
+      "matches": [],
+      "kind": "web"
+    },
+    {
+      "label": "Logistique inverse des équipements électroniques",
+      "matches": [],
+      "kind": "web"
+    },
+    {
+      "label": "Location de capteurs environnementaux",
+      "matches": [],
+      "kind": "web"
+    },
+    {
+      "label": "Réparation de vélos cargos électriques",
+      "matches": [],
+      "kind": "web"
+    },
+    {
+      "label": "Restauration de vitraux contemporains",
+      "matches": [],
+      "kind": "web"
+    },
+    {
+      "label": "Location de chambres froides mobiles",
+      "matches": [],
+      "kind": "web"
+    },
+    {
+      "label": "Inspection de toitures photovoltaïques",
+      "matches": [],
+      "kind": "web"
+    },
+    {
+      "label": "Collecte de déchets de laboratoire non dangereux",
+      "matches": [],
+      "kind": "web"
+    },
+    {
+      "label": "Ateliers de réparation de jouets électroniques",
+      "matches": [],
+      "kind": "web"
+    },
+    {
+      "label": "Location de décors de théâtre réutilisables",
+      "matches": [],
+      "kind": "web"
+    },
+    {
+      "label": "Services de sous-titrage accessible en direct",
+      "matches": [],
+      "kind": "web"
+    },
+    {
+      "label": "Entretien de jardins de pluie urbains",
+      "matches": [],
+      "kind": "web"
+    },
+    {
+      "label": "Location de mobilier événementiel modulaire",
+      "matches": [],
+      "kind": "web"
+    }
+  ]
+}
