@@ -1,0 +1,68 @@
+name: FLUX TITAN catalogue import
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/flux-titan-catalogue-import.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: flux-titan-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recover catalogue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 49176934995 -n titan-catalogue-staging -D /tmp/titan
+          python - <<'PY'
+          import json, pathlib, shutil, html
+          src=pathlib.Path('/tmp/titan')
+          rows=json.loads((src/'catalogue.json').read_text())
+          assert len(rows)==len({r['id'] for r in rows})
+          dst=pathlib.Path('flux/titan-catalogue')
+          dst.mkdir(exist_ok=True)
+          for r in rows:
+              key=r['id']
+              assert key.isascii() and all(c.isalnum() or c in '-_' for c in key)
+              p=src/(key+'.html')
+              assert p.is_file()
+              target=dst/p.name
+              if not target.exists(): shutil.copyfile(p,target)
+          (dst/'catalogue.json').write_text(json.dumps(rows,ensure_ascii=False))
+          links=''.join('<li><a href="'+html.escape(r['id'])+'.html">'+html.escape(r['title'])+'</a> — '+html.escape(r['status'])+'</li>' for r in rows)
+          (dst/'index.html').write_text('<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>FLUX TITAN</title><a href="../index.html">FLUX</a><h1>Catalogue TITAN</h1><p>Fiches en qualification, non disponibles à la vente.</p><ul>'+links+'</ul></html>')
+          print('Imported',len(rows))
+          PY
+      - name: Preserve source artifacts in private repository storage branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json,pathlib
+          rows=json.loads(pathlib.Path('flux/titan-catalogue/catalogue.json').read_text())
+          pathlib.Path('/tmp/artifact-ids').write_text('\n'.join(map(str,sorted({int(r['artifact_id']) for r in rows}))))
+          PY
+          # Archive source IDs durably in the catalogue; binary storage requires a separately verified private destination.
+          cp /tmp/artifact-ids flux/titan-catalogue/source-artifacts.txt
+      - name: Connect and commit catalogue
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('flux/index.html')
+          s=p.read_text()
+          link='<p><a href="titan-catalogue/index.html">Catalogue TITAN — fiches en qualification</a></p>'
+          if link not in s:
+              assert '</body>' in s
+              p.write_text(s.replace('</body>',link+'</body>',1))
+          PY
+          git config user.name "flux-catalogue[bot]"
+          git config user.email "flux-catalogue[bot]@users.noreply.github.com"
+          git add flux/titan-catalogue flux/index.html
+          git diff --cached --quiet || git commit -m "FLUX: integrate TITAN qualification catalogue"
+          git push origin HEAD:main
