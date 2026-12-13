@@ -36,3 +36,11 @@ jobs:
           path: titan-industry/modular-dist/
           retention-days: 30
           if-no-files-found: error
+      - run: python factory008.py lot008-dist
+        working-directory: titan-industry
+      - uses: actions/upload-artifact@v4
+        with:
+          name: titan-lot008-pilots
+          path: titan-industry/lot008-dist/
+          retention-days: 30
+          if-no-files-found: error
