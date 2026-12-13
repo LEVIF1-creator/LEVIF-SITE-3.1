@@ -1,0 +1,34 @@
+{
+  "packages": 24,
+  "occupations": [
+    "diagnostiqueur-immobilier",
+    "syndic-copropriete",
+    "formateur-professionnel",
+    "coach-sportif",
+    "agent-voyages",
+    "pilote-drone",
+    "technicien-forestier",
+    "eleveur-ovin"
+  ],
+  "checks_passed": 216,
+  "browser_checks": 144,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "unique_archive_ids": 672,
+  "sha256": "ecb00fb37349e296c1878a68cc5a834ae154475f40cb2501bae51c991cdbdd3a",
+  "crc_errors": 0,
+  "sublots": [
+    6,
+    6,
+    6,
+    6
+  ],
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
