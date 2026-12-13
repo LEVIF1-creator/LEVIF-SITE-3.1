@@ -1,0 +1,272 @@
+[
+  [
+    "Débit de barres",
+    "Longueur (m)",
+    "Longueur barre (m)",
+    12,
+    6,
+    "Math.ceil(a/b)",
+    "barres"
+  ],
+  [
+    "Dilution analytique",
+    "Concentration initiale",
+    "Facteur de dilution",
+    100,
+    5,
+    "a/b",
+    "concentration finale"
+  ],
+  [
+    "Surface utile",
+    "Surface brute (m²)",
+    "Part perdue (%)",
+    100,
+    15,
+    "a*(1-b/100)",
+    "m²"
+  ],
+  [
+    "Densité de plantation",
+    "Surface (m²)",
+    "Espacement (m)",
+    100,
+    2,
+    "Math.ceil(a/(b*b))",
+    "plants"
+  ],
+  [
+    "Métrage de tissu",
+    "Largeur totale (m)",
+    "Largeur du rouleau (m)",
+    8,
+    1.4,
+    "Math.ceil(a/b)",
+    "lés"
+  ],
+  [
+    "Puissance électrique indicative",
+    "Tension (V)",
+    "Courant (A)",
+    230,
+    10,
+    "a*b",
+    "W"
+  ],
+  [
+    "Volume bassin rectangulaire",
+    "Surface (m²)",
+    "Profondeur moyenne (m)",
+    32,
+    1.5,
+    "a*b",
+    "m³"
+  ],
+  [
+    "Retrait céramique",
+    "Dimension finale (cm)",
+    "Retrait (%)",
+    20,
+    10,
+    "a/(1-b/100)",
+    "cm avant cuisson"
+  ],
+  [
+    "Stockage photo",
+    "Nombre de photos",
+    "Taille moyenne (Mo)",
+    500,
+    24,
+    "a*b/1000",
+    "Go"
+  ],
+  [
+    "Surface voile triangulaire",
+    "Base (m)",
+    "Hauteur (m)",
+    4,
+    8,
+    "a*b/2",
+    "m²"
+  ],
+  [
+    "Hydratation pâte",
+    "Farine (g)",
+    "Hydratation (%)",
+    1000,
+    65,
+    "a*b/100",
+    "g eau"
+  ],
+  [
+    "Allure moyenne",
+    "Distance (km)",
+    "Durée (min)",
+    10,
+    50,
+    "b/a",
+    "min/km"
+  ],
+  [
+    "Masse métal indicative",
+    "Volume (cm³)",
+    "Densité (g/cm³)",
+    2,
+    19.3,
+    "a*b",
+    "g"
+  ],
+  [
+    "Échelle plan",
+    "Distance réelle (m)",
+    "Dénominateur échelle",
+    25,
+    100,
+    "a*100/b",
+    "cm plan"
+  ],
+  [
+    "Consommation carburant",
+    "Distance (km)",
+    "Consommation (L/100 km)",
+    350,
+    6.5,
+    "a*b/100",
+    "L"
+  ],
+  [
+    "Flux lumineux indicatif",
+    "Surface (m²)",
+    "Éclairement cible (lux)",
+    20,
+    300,
+    "a*b",
+    "lumens utiles"
+  ],
+  [
+    "Imposition papier",
+    "Exemplaires",
+    "Pages par feuille",
+    1000,
+    4,
+    "Math.ceil(a/b)",
+    "feuilles"
+  ],
+  [
+    "Répartition bouquets",
+    "Tiges disponibles",
+    "Tiges par bouquet",
+    120,
+    12,
+    "Math.floor(a/b)",
+    "bouquets"
+  ],
+  [
+    "Temps de soudage théorique",
+    "Longueur cordon (mm)",
+    "Vitesse (mm/min)",
+    1200,
+    300,
+    "a/b",
+    "min"
+  ],
+  [
+    "Budget séjour",
+    "Nuits",
+    "Budget nuit (€)",
+    5,
+    90,
+    "a*b",
+    "€"
+  ],
+  [
+    "Planning séances",
+    "Séances",
+    "Durée (min)",
+    8,
+    45,
+    "a*b/60",
+    "heures"
+  ],
+  [
+    "Budget transfert",
+    "Données (Go)",
+    "Débit (Mbit/s)",
+    10,
+    100,
+    "a*8000/b/60",
+    "min théoriques"
+  ],
+  [
+    "Inventaire corde",
+    "Longueur disponible (m)",
+    "Longueur par tronçon (m)",
+    100,
+    15,
+    "Math.floor(a/b)",
+    "tronçons (hors sécurité)"
+  ],
+  [
+    "Conditionnement miel",
+    "Masse miel (kg)",
+    "Masse pot (g)",
+    25,
+    250,
+    "Math.floor(a*1000/b)",
+    "pots"
+  ],
+  [
+    "Longueur vibrante",
+    "Diapason (mm)",
+    "Numéro de frette",
+    650,
+    12,
+    "a/Math.pow(2,b/12)",
+    "mm"
+  ],
+  [
+    "Volume déménagement",
+    "Cartons",
+    "Volume carton (m³)",
+    40,
+    0.08,
+    "a*b",
+    "m³"
+  ],
+  [
+    "Masse vitrage indicative",
+    "Surface (m²)",
+    "Épaisseur (mm)",
+    2,
+    6,
+    "a*b*2.5",
+    "kg"
+  ],
+  [
+    "Portions traiteur",
+    "Convives",
+    "Portion (g)",
+    80,
+    150,
+    "a*b/1000",
+    "kg"
+  ],
+  [
+    "Durée numérisation",
+    "Pages",
+    "Cadence (pages/min)",
+    1200,
+    30,
+    "a/b",
+    "min"
+  ],
+  [
+    "Cadence robot théorique",
+    "Durée cycle (s)",
+    "Temps disponible (h)",
+    12,
+    8,
+    "Math.floor(b*3600/a)",
+    "cycles"
+  ]
+]
