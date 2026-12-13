@@ -1,0 +1,21 @@
+{
+  "lot": "019-03",
+  "packages": 320,
+  "tests": {
+    "passed": 1280,
+    "failed": 0
+  },
+  "archive_sha256": "97a0e2b5476a0bc69af62c1463735e6d4fc7720f5df3fb5f1e2cb21e94ce365c",
+  "archive_bytes": 826272,
+  "archive_integrity": "passed",
+  "overlap_019_01_02": 0,
+  "activity_range": "065-096",
+  "status": "tested_indicator_prototypes",
+  "accepted": false,
+  "limitations": [
+    "recovered variants",
+    "GUI not exercised",
+    "semantic deduplication and ESCO mapping pending",
+    "private permanent storage pending"
+  ]
+}
