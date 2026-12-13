@@ -1,0 +1,647 @@
+{
+  "method": "token Jaccard >= .6 including intra-batch comparisons",
+  "report": [
+    {
+      "kind": "job",
+      "label": "Technicien de maintenance de robots agricoles autonomes",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Spécialiste de validation des jumeaux numériques industriels",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Technicien de diagnostic de batteries stationnaires",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Coordinateur de traçabilité des matériaux réemployés",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Technicien de calibration de capteurs de qualité de l’air intérieur",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Opérateur de fabrication additive céramique",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Technicien de maintenance de pompes à chaleur industrielles",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Gestionnaire de passeports numériques de produits",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Technicien de contrôle de fibres textiles recyclées",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Coordinateur de logistique inverse des équipements électroniques",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Technicien de maintenance de bornes de recharge fluviales",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Coordinateur de collecte de textiles professionnels usagés",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Technicien de mesure acoustique des pompes à chaleur",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Opérateur de reconditionnement de microscopes",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Gestionnaire de parc de capteurs hydrologiques",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Technicien de contrôle de joints de façades ventilées",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Coordinateur de réemploi de décors audiovisuels",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Technicien de maintenance de serres hydroponiques",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Opérateur de numérisation de collections entomologiques",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Technicien de réparation de fauteuils roulants électriques",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Gestionnaire de prêts de matériel scientifique",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Technicien de contrôle de compostage collectif",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Opérateur de nettoyage de panneaux solaires flottants",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Coordinateur de logistique de contenants consignés",
+      "matches": []
+    },
+    {
+      "kind": "job",
+      "label": "Technicien de maintenance de systèmes de récupération de chaleur",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Maintenance de robots agricoles autonomes",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Réemploi de matériaux de déconstruction",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Diagnostic de batteries stationnaires",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Calibration de capteurs de qualité de l’air intérieur",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Fabrication additive céramique",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Maintenance de pompes à chaleur industrielles",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Passeports numériques de produits",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Contrôle de fibres textiles recyclées",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Logistique inverse des équipements électroniques",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Location de capteurs environnementaux",
+      "matches": [
+        "Location de capteurs hydrologiques",
+        "Location de capteurs de vibration"
+      ]
+    },
+    {
+      "kind": "web",
+      "label": "Réparation de vélos cargos électriques",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Restauration de vitraux contemporains",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Location de chambres froides mobiles",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Inspection de toitures photovoltaïques",
+      "matches": [
+        "Inspection de toitures végétalisées"
+      ]
+    },
+    {
+      "kind": "web",
+      "label": "Collecte de déchets de laboratoire non dangereux",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Ateliers de réparation de jouets électroniques",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Location de décors de théâtre réutilisables",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Services de sous-titrage accessible en direct",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Entretien de jardins de pluie urbains",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Location de mobilier événementiel modulaire",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Maintenance de microcentrales hydroélectriques",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Inspection de panneaux solaires flottants",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Location de batteries mobiles de chantier",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Entretien de bornes de recharge fluviales",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Audit de récupération de chaleur industrielle",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Nettoyage de capteurs solaires thermiques",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Maintenance de chaudières biomasse collectives",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Location de compteurs électriques temporaires",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Inspection de réseaux de chaleur",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Mesure acoustique de pompes à chaleur",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Location de capteurs hydrologiques",
+      "matches": [
+        "Location de capteurs environnementaux",
+        "Location de capteurs de vibration"
+      ]
+    },
+    {
+      "kind": "web",
+      "label": "Entretien de bassins de rétention",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Inspection de réseaux d'arrosage collectif",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Maintenance de serres hydroponiques",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Nettoyage de cuves de récupération pluviale",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Diagnostic de fuites de piscines collectives",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Entretien de fontaines publiques",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Location de pompes de relevage temporaires",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Surveillance de mares écologiques",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Maintenance de stations de lavage de vélos",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Reconditionnement de microscopes",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Réemploi de décors audiovisuels",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Collecte de textiles professionnels usagés",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Réparation de mobilier scolaire",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Reconditionnement de machines à coudre industrielles",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Location de contenants consignés",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Réemploi de cloisons de bureaux",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Restauration de luminaires industriels",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Réparation de instruments de mesure anciens",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Reconditionnement de matériel de cuisine collective",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Numérisation de collections entomologiques",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Location de vitrines muséales",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Conservation de costumes de scène",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Restauration de cartes anciennes",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Location de systèmes de surtitrage",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Archivage de programmes de spectacles",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Fabrication de supports pour sculptures",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Location de matériel de médiation tactile",
+      "matches": [
+        "Location de matériel"
+      ]
+    },
+    {
+      "kind": "web",
+      "label": "Conservation de maquettes architecturales",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Transport de décors fragiles",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Réparation de fauteuils roulants électriques",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Location de remorques pour vélos cargos",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Entretien de vélos adaptés",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Maintenance de navettes électriques privées",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Location de rampes mobiles accessibles",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Réparation de scooters de mobilité",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Entretien de chariots électriques de manutention",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Location de stations mobiles de gonflage",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Maintenance de vélos de livraison frigorifiques",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Installation de stationnements sécurisés pour cycles",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Prêt de matériel scientifique",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Location de microscopes portables",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Calibration de balances de laboratoire",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Maintenance de chambres climatiques",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Location de spectromètres portatifs",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Entretien de hottes de laboratoire",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Inventaire de collections minéralogiques",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Location de capteurs de vibration",
+      "matches": [
+        "Location de capteurs environnementaux",
+        "Location de capteurs hydrologiques"
+      ]
+    },
+    {
+      "kind": "web",
+      "label": "Maintenance de bancs optiques",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Calibration de sondes de température",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Contrôle de joints de façades ventilées",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Inspection de toitures végétalisées",
+      "matches": [
+        "Inspection de toitures photovoltaïques"
+      ]
+    },
+    {
+      "kind": "web",
+      "label": "Entretien de brise-soleil motorisés",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Location de protections de sols de chantier",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Réparation de portes coupe-feu",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Entretien de systèmes de désenfumage",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Inspection de passerelles techniques",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Maintenance de stores extérieurs collectifs",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Nettoyage de verrières industrielles",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Location de barrières acoustiques temporaires",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Contrôle de compostage collectif",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Entretien de refuges à insectes",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Location de pièges photographiques naturalistes",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Entretien de haies bocagères",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Collecte de bouchons de liège",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Maintenance de stations de mesure du bruit",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Cartographie de plantes invasives",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Location de matériel de prélèvement de sols",
+      "matches": [
+        "Location de matériel"
+      ]
+    },
+    {
+      "kind": "web",
+      "label": "Entretien de nichoirs collectifs",
+      "matches": []
+    },
+    {
+      "kind": "web",
+      "label": "Collecte de filets agricoles usagés",
+      "matches": []
+    }
+  ]
+}
