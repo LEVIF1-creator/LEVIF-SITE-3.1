@@ -1,0 +1,15 @@
+{
+  "packages": 12,
+  "tests_passed": 48,
+  "sha256": "3cb7489478633dad89e6108ecd05c383a7cf4e7c19c10e63740f45c1f895a836",
+  "prior_packages_compared": 409,
+  "exact_app_ast_duplicates": 0,
+  "crc_errors": 0,
+  "accepted": false,
+  "limitations": [
+    "generic JSON GUI",
+    "semantic overlap possible",
+    "domain validation pending",
+    "28 outstanding in sublot"
+  ]
+}
