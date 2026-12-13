@@ -1,0 +1,14 @@
+{
+  "packages": 12,
+  "tests_passed": 48,
+  "sha256": "99a012664401081098a9855e8896b5dd0ec1415da158ebf34e2723a5a927f1f3",
+  "prior_packages_compared": 212,
+  "new_exact_ast_duplicates": 0,
+  "accepted": false,
+  "limitations": [
+    "generic JSON GUI",
+    "semantic deduplication pending",
+    "domain validation pending",
+    "96 outstanding"
+  ]
+}
