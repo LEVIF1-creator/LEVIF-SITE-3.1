@@ -9,7 +9,7 @@ def run(src,out):
     records=set()
     def collect(obj,origin,code=None):
         if isinstance(obj,dict):
-            codes=[str(v) for v in obj.values() if isinstance(v,str) and CODE.fullmatch(v)]
+            codes=[v.strip() for v in obj.values() if isinstance(v,str) and CODE.fullmatch(v.strip())]
             code=codes[0] if codes else code
             if code:
                 for k,v in obj.items():
@@ -23,17 +23,18 @@ def run(src,out):
         raw=p.read_bytes()
         print(p.name,len(raw),hashlib.sha256(raw).hexdigest())
         def parse(raw,name):
-            if raw.startswith(b'PK\\x03\\x04'):
+            if raw.startswith(b'PK\x03\x04'):
                 with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                    print('Archive members:',z.namelist()[:30])
                     for member in z.infolist():
                         if not member.is_dir() and member.filename.lower().endswith(('.csv','.json')):
                             parse(z.read(member),name+'/'+member.filename)
                 return
-            if raw.startswith(b'\\x1f\\x8b'):
+            if raw.startswith(b'\x1f\x8b'):
                 parse(gzip.decompress(raw),name);return
             if name.lower().endswith('.json'):
                 collect(json.loads(raw),name);return
-            for encoding in ('utf-8-sig','cp1252'):
+            for encoding in ('utf-8-sig','cp1252','latin-1'):
                 try:s=raw.decode(encoding);break
                 except UnicodeDecodeError:continue
             try:dialect=csv.Sniffer().sniff(s[:8192],delimiters=';,\\t|')
