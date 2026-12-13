@@ -1,0 +1,35 @@
+{
+  "packages": 24,
+  "occupations": [
+    "psychologue",
+    "orthoptiste",
+    "thanatopracteur",
+    "administrateur-reseau",
+    "technicien-instrumentation",
+    "conseiller-patrimoine",
+    "assistant-juridique",
+    "technicien-optique"
+  ],
+  "checks_passed": 216,
+  "browser_checks": 144,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "unique_archive_ids": 744,
+  "sha256": "bdb3ff2cd1bcf97d338e396741e232106e078aa92d8db2e093f0e832e09d51e0",
+  "crc_errors": 0,
+  "sublots": [
+    6,
+    6,
+    6,
+    6
+  ],
+  "resume": "Fourth sublot resumed after timeout",
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
