@@ -1,0 +1,29 @@
+{
+  "packages": 24,
+  "occupations": [
+    "volcanologue",
+    "lichenologue",
+    "carpologue",
+    "dendrochronologue",
+    "malacologue",
+    "primatologue",
+    "limnologue",
+    "myrmecologue"
+  ],
+  "checks_passed": 216,
+  "browser_checks": 144,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "unique_archive_ids": 480,
+  "sha256": "95f66247d2c123ed631b800734b5c43aeffbfa2419172f906ddd62c212b71120",
+  "crc_errors": 0,
+  "accepted": false,
+  "resume": "Three six-package sublots completed before timeout; fourth completed on separate invocation",
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
