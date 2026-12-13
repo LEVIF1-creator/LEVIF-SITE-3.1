@@ -5,6 +5,8 @@ on:
     paths:
       - 'titan-industry/naf_import.py'
       - 'titan-industry/audit013.py'
+      - 'titan-industry/naf_arbitrate014.py'
+      - 'titan-industry/parallel-reservations.json'
       - '.github/workflows/titan-official-import.yml'
   workflow_dispatch:
 permissions:
@@ -18,7 +20,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install xlrd==2.0.2
-      - run: python titan-industry/audit013.py official-dist
+      - run: python titan-industry/naf_arbitrate014.py official-dist
       - uses: actions/upload-artifact@v4
         with:
           name: titan-official-naf
