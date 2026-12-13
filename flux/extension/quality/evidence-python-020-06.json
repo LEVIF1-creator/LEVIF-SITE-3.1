@@ -1,0 +1,18 @@
+{
+  "lot": "020-06",
+  "packages": 16,
+  "tests": {
+    "passed": 48,
+    "failed": 0
+  },
+  "archive_sha256": "0dc5d9d171fb11ec79103a48bce87e1d76467f1dabeec468b20cd95e4e5fb11a",
+  "archive_bytes": 21698,
+  "archive_integrity": "passed",
+  "accepted": false,
+  "limitations": [
+    "CLI single-rule prototypes",
+    "input validation limited",
+    "semantic deduplication pending",
+    "160 packages outstanding"
+  ]
+}
