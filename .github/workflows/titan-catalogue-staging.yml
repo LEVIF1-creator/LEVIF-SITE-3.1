@@ -1,0 +1,23 @@
+name: TITAN catalogue staging
+on:
+  workflow_dispatch:
+  push:
+    branches: [flux-titan-industry]
+    paths:
+      - 'titan-industry/production-queue.json'
+      - 'titan-industry/catalogue_staging.py'
+      - '.github/workflows/titan-catalogue-staging.yml'
+permissions:
+  contents: read
+jobs:
+  catalogue:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python titan-industry/catalogue_staging.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: titan-catalogue-staging
+          path: titan-industry/catalogue-staging/
+          retention-days: 30
+          if-no-files-found: error
