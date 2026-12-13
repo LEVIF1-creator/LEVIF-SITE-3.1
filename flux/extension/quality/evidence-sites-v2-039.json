@@ -1,0 +1,33 @@
+{
+  "packages": 24,
+  "occupations": [
+    "ingenieur-optique",
+    "technicien-acoustique",
+    "ingenieur-mecanique",
+    "technicien-hydraulique",
+    "ingenieur-telecom",
+    "technicien-telecom",
+    "ingenieur-automobile",
+    "technicien-composites"
+  ],
+  "checks_passed": 264,
+  "sha256": "b3eeab46f0c5358dda897b12a8f981c900c31d945205deb1aa93201ad4a97733",
+  "crc_errors": 0,
+  "package_hashes_match": true,
+  "sublots": [
+    6,
+    6,
+    6,
+    6
+  ],
+  "unique_archive_ids": 936,
+  "archive_count": 39,
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
