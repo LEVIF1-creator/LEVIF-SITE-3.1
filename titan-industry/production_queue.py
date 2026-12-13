@@ -20,6 +20,12 @@ def preflight(lane,lot):
         except (ValueError,TypeError):
             print('Legacy schema requires manual inventory:',path.name);continue
         assert not previous.intersection(ids),previous.intersection(ids)
+    if lane=='python' and int(lot)>=56:
+        from functional_audit import inventory
+        collisions=inventory()['exact_body_collisions']
+        flagged=[x for x in collisions if x['file']==prefix+lot+'.py']
+        if flagged:
+            raise ValueError('Functional collisions: '+json.dumps(flagged))
     print('Unique IDs against historical compatible manifests:',len(ids))
 def verify(lane,out,lot):
     out=Path(out);rows=json.loads((out/'manifest.json').read_text())
