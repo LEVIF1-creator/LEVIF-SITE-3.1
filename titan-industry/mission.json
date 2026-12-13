@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "targets": {
+    "automation_occupations": 10000,
+    "baseline_occupations_planned": 1601,
+    "new_occupations_planned": 8399,
+    "web_domains": 500000,
+    "automation_systems_per_new_occupation_proposed": 50,
+    "implementations": [
+      "Python",
+      "Make"
+    ],
+    "web_tiers": [
+      "Essentiel",
+      "Signature",
+      "Prestige"
+    ],
+    "web_sites_per_domain": "needs-driven",
+    "web_mean_planning_assumption": 5
+  },
+  "constraints": {
+    "preserve_existing": true,
+    "require_baseline_inventory": true,
+    "require_cross_catalog_deduplication": true,
+    "make_execution": false,
+    "stripe_creation": false,
+    "production_branch_changes": false,
+    "require_functional_tests": true,
+    "require_documentation": true,
+    "require_security_review": true,
+    "require_distinct_business_value": true
+  },
+  "phases": [
+    "baseline_inventory",
+    "taxonomy",
+    "registry",
+    "pilot_generation",
+    "quality_gate",
+    "batch_production",
+    "distribution"
+  ],
+  "status": "initialized_not_producing"
+}
