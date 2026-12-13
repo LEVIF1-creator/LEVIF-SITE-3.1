@@ -1,0 +1,20 @@
+{
+  "lot": "019-07",
+  "packages": 320,
+  "tests": {
+    "passed": 1280,
+    "failed": 0
+  },
+  "archive_sha256": "f33a0e65f1864060d18b9c32a7810d78e0b725a9c23ab954539c63f9d2dddb89",
+  "archive_bytes": 842733,
+  "archive_integrity": "passed",
+  "overlap_prior_sublots": 0,
+  "status": "tested_indicator_variants",
+  "accepted": false,
+  "limitations": [
+    "same functions as 019-06, changed identifiers and presentation only",
+    "GUI not exercised",
+    "semantic deduplication and ESCO mapping pending",
+    "private permanent storage pending"
+  ]
+}
