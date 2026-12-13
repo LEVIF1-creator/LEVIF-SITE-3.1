@@ -1,0 +1,19 @@
+name: TITAN registry tests
+on:
+  push:
+    branches: [flux-titan-industry]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v
+        working-directory: titan-industry
+      - run: python bootstrap.py --db titan.sqlite
+        working-directory: titan-industry
