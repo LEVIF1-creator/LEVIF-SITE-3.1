@@ -1,0 +1,3036 @@
+{
+  "sources": [
+    {
+      "path": "flux/metiers/lots.json",
+      "sha": "1e4c97bb31fc2628803fe63eaaa18cec15372908"
+    },
+    {
+      "path": "flux/metiers/systems.json",
+      "sha": "c482c04381a67a68a6bc1189fe7e27e9490aec7e"
+    },
+    {
+      "path": "flux/sites/sites.json",
+      "sha": "18872a73671b976620901860663f7709c96da15f"
+    }
+  ],
+  "counts": {
+    "lots": 167,
+    "jobRows": 500,
+    "uniqueJobCodes": 500,
+    "systemJobCodes": 500,
+    "systemDefinitions": 10000,
+    "siteRows": 100,
+    "uniqueSiteSlugs": 100
+  },
+  "duplicates": {
+    "jobCodes": [],
+    "jobNames": [],
+    "siteSlugs": []
+  },
+  "missingSystemCodes": [],
+  "jobs": [
+    {
+      "code": "D1438",
+      "name": "Gestion e-commerce",
+      "key": "gestion e commerce"
+    },
+    {
+      "code": "D1301",
+      "name": "Gérance d’épicerie",
+      "key": "gerance d epicerie"
+    },
+    {
+      "code": "D1401",
+      "name": "Assistanat commercial",
+      "key": "assistanat commercial"
+    },
+    {
+      "code": "G1402",
+      "name": "Direction hôtellerie-restauration",
+      "key": "direction hotellerie restauration"
+    },
+    {
+      "code": "N1209",
+      "name": "Technicien logistique",
+      "key": "technicien logistique"
+    },
+    {
+      "code": "N1308",
+      "name": "Responsable expédition-distribution",
+      "key": "responsable expedition distribution"
+    },
+    {
+      "code": "D1432",
+      "name": "Service client",
+      "key": "service client"
+    },
+    {
+      "code": "D1437",
+      "name": "Gérance de négoce automobile",
+      "key": "gerance de negoce automobile"
+    },
+    {
+      "code": "E1120",
+      "name": "Coordination de projets de traduction",
+      "key": "coordination de projets de traduction"
+    },
+    {
+      "code": "F1101",
+      "name": "Architecture",
+      "key": "architecture"
+    },
+    {
+      "code": "F1201",
+      "name": "Conduite de travaux bâtiment",
+      "key": "conduite de travaux batiment"
+    },
+    {
+      "code": "G1304",
+      "name": "Agence de voyages",
+      "key": "agence de voyages"
+    },
+    {
+      "code": "D1234",
+      "name": "Location",
+      "key": "location"
+    },
+    {
+      "code": "D1441",
+      "name": "Technico-commercial nautique",
+      "key": "technico commercial nautique"
+    },
+    {
+      "code": "D1502",
+      "name": "Gestion de rayon alimentaire",
+      "key": "gestion de rayon alimentaire"
+    },
+    {
+      "code": "D1513",
+      "name": "Gestion de rayon frais",
+      "key": "gestion de rayon frais"
+    },
+    {
+      "code": "F1205",
+      "name": "Direction de travaux",
+      "key": "direction de travaux"
+    },
+    {
+      "code": "G1401",
+      "name": "Assistance de direction en hôtellerie-restauration",
+      "key": "assistance de direction en hotellerie restauration"
+    },
+    {
+      "code": "G1411",
+      "name": "Direction d’hôtel",
+      "key": "direction d hotel"
+    },
+    {
+      "code": "G1413",
+      "name": "Direction de restaurant",
+      "key": "direction de restaurant"
+    },
+    {
+      "code": "M1826",
+      "name": "Supervision informatique en datacenter",
+      "key": "supervision informatique en datacenter"
+    },
+    {
+      "code": "M1864",
+      "name": "Product Owner",
+      "key": "product owner"
+    },
+    {
+      "code": "F1145",
+      "name": "Génie maritime civil",
+      "key": "genie maritime civil"
+    },
+    {
+      "code": "D1213",
+      "name": "Vente en gros d’équipement du foyer",
+      "key": "vente en gros d equipement du foyer"
+    },
+    {
+      "code": "D1225",
+      "name": "Gestion d’institut de beauté",
+      "key": "gestion d institut de beaute"
+    },
+    {
+      "code": "D1424",
+      "name": "Conseil et vente à domicile",
+      "key": "conseil et vente a domicile"
+    },
+    {
+      "code": "D1431",
+      "name": "Assistanat achat",
+      "key": "assistanat achat"
+    },
+    {
+      "code": "E1308",
+      "name": "Industries graphiques",
+      "key": "industries graphiques"
+    },
+    {
+      "code": "F1206",
+      "name": "Encadrement d’équipe bâtiment",
+      "key": "encadrement d equipe batiment"
+    },
+    {
+      "code": "G1410",
+      "name": "Direction de restauration multi-sites",
+      "key": "direction de restauration multi sites"
+    },
+    {
+      "code": "G1808",
+      "name": "Encadrement du service de bar",
+      "key": "encadrement du service de bar"
+    },
+    {
+      "code": "I1206",
+      "name": "Encadrement mobilier urbain et publicitaire",
+      "key": "encadrement mobilier urbain et publicitaire"
+    },
+    {
+      "code": "J1307",
+      "name": "Bureau d’officine",
+      "key": "bureau d officine"
+    },
+    {
+      "code": "M1212",
+      "name": "Gestion administrative des lits",
+      "key": "gestion administrative des lits"
+    },
+    {
+      "code": "M1616",
+      "name": "Gestion d’école de conduite",
+      "key": "gestion d ecole de conduite"
+    },
+    {
+      "code": "M1621",
+      "name": "Assistanat administratif multilingue",
+      "key": "assistanat administratif multilingue"
+    },
+    {
+      "code": "M1867",
+      "name": "Direction des systèmes d’information",
+      "key": "direction des systemes d information"
+    },
+    {
+      "code": "N1301",
+      "name": "Responsable logistique",
+      "key": "responsable logistique"
+    },
+    {
+      "code": "N1306",
+      "name": "Coordination logistique humanitaire",
+      "key": "coordination logistique humanitaire"
+    },
+    {
+      "code": "N4114",
+      "name": "Bureautique de l’avitaillement",
+      "key": "bureautique de l avitaillement"
+    },
+    {
+      "code": "N4201",
+      "name": "Direction d’agence de transport de marchandises",
+      "key": "direction d agence de transport de marchandises"
+    },
+    {
+      "code": "G1404",
+      "name": "Gestion de restauration collective",
+      "key": "gestion de restauration collective"
+    },
+    {
+      "code": "H1403",
+      "name": "Gestion des flux de production",
+      "key": "gestion des flux de production"
+    },
+    {
+      "code": "A1424",
+      "name": "Bureautique en pisciculture",
+      "key": "bureautique en pisciculture"
+    },
+    {
+      "code": "D1220",
+      "name": "Gérance de salon de coiffure",
+      "key": "gerance de salon de coiffure"
+    },
+    {
+      "code": "D1224",
+      "name": "Location d’engins et de matériel de chantier",
+      "key": "location d engins et de materiel de chantier"
+    },
+    {
+      "code": "D1252",
+      "name": "Équipe de vente de pièces et accessoires automobiles",
+      "key": "equipe de vente de pieces et accessoires automobiles"
+    },
+    {
+      "code": "D1510",
+      "name": "Pilotage de secteur magasin",
+      "key": "pilotage de secteur magasin"
+    },
+    {
+      "code": "E1117",
+      "name": "Conseil événementiel pour particuliers",
+      "key": "conseil evenementiel pour particuliers"
+    },
+    {
+      "code": "E1124",
+      "name": "Social media manager",
+      "key": "social media manager"
+    },
+    {
+      "code": "E1209",
+      "name": "Gestion de laboratoire photographique",
+      "key": "gestion de laboratoire photographique"
+    },
+    {
+      "code": "E1402",
+      "name": "Planification média",
+      "key": "planification media"
+    },
+    {
+      "code": "F1106",
+      "name": "Études de prix BTP",
+      "key": "etudes de prix btp"
+    },
+    {
+      "code": "F1120",
+      "name": "Économie de la construction",
+      "key": "economie de la construction"
+    },
+    {
+      "code": "F1134",
+      "name": "Assistanat administratif en domotique",
+      "key": "assistanat administratif en domotique"
+    },
+    {
+      "code": "G1305",
+      "name": "Assistanat produit tourisme",
+      "key": "assistanat produit tourisme"
+    },
+    {
+      "code": "G1415",
+      "name": "Gérance de gîte et chambres d’hôtes",
+      "key": "gerance de gite et chambres d hotes"
+    },
+    {
+      "code": "G1706",
+      "name": "Chef de réception hôtelière",
+      "key": "chef de reception hoteliere"
+    },
+    {
+      "code": "G1806",
+      "name": "Sommellerie administrative",
+      "key": "sommellerie administrative"
+    },
+    {
+      "code": "H2210",
+      "name": "Gestion d’atelier de tonnellerie",
+      "key": "gestion d atelier de tonnellerie"
+    },
+    {
+      "code": "I1116",
+      "name": "Gestion d’exploitation de stationnement",
+      "key": "gestion d exploitation de stationnement"
+    },
+    {
+      "code": "I1633",
+      "name": "Gestion administrative d’atelier nautique",
+      "key": "gestion administrative d atelier nautique"
+    },
+    {
+      "code": "K2302",
+      "name": "Gestion administrative de collecte de déchets",
+      "key": "gestion administrative de collecte de dechets"
+    },
+    {
+      "code": "M1302",
+      "name": "Pilotage de PME",
+      "key": "pilotage de pme"
+    },
+    {
+      "code": "M1618",
+      "name": "Service courrier et liaison interne",
+      "key": "service courrier et liaison interne"
+    },
+    {
+      "code": "N1207",
+      "name": "Pilotage de groupe affrètement",
+      "key": "pilotage de groupe affretement"
+    },
+    {
+      "code": "N3201",
+      "name": "Exploitation maritime administrative",
+      "key": "exploitation maritime administrative"
+    },
+    {
+      "code": "N4123",
+      "name": "Dossiers de livraison et d’installation",
+      "key": "dossiers de livraison et d installation"
+    },
+    {
+      "code": "G1414",
+      "name": "Direction administrative de site de divertissement",
+      "key": "direction administrative de site de divertissement"
+    },
+    {
+      "code": "K1601",
+      "name": "Documentation et gestion de fonds",
+      "key": "documentation et gestion de fonds"
+    },
+    {
+      "code": "B1612",
+      "name": "Conception numérique en bijouterie joaillerie",
+      "key": "conception numerique en bijouterie joaillerie"
+    },
+    {
+      "code": "D1223",
+      "name": "Vente de pièces auto au comptoir",
+      "key": "vente de pieces auto au comptoir"
+    },
+    {
+      "code": "D1414",
+      "name": "Gestion de zone internationale",
+      "key": "gestion de zone internationale"
+    },
+    {
+      "code": "D1418",
+      "name": "Technico-commercial produits bois",
+      "key": "technico commercial produits bois"
+    },
+    {
+      "code": "D1430",
+      "name": "Vente de véhicules de loisirs",
+      "key": "vente de vehicules de loisirs"
+    },
+    {
+      "code": "D1434",
+      "name": "Conseil commercial motocycles",
+      "key": "conseil commercial motocycles"
+    },
+    {
+      "code": "E1108",
+      "name": "Traduction et relecture",
+      "key": "traduction et relecture"
+    },
+    {
+      "code": "E1109",
+      "name": "Direction de la communication",
+      "key": "direction de la communication"
+    },
+    {
+      "code": "E1113",
+      "name": "Pilotage e-commerce",
+      "key": "pilotage e commerce"
+    },
+    {
+      "code": "F1139",
+      "name": "Décoration d’intérieur",
+      "key": "decoration d interieur"
+    },
+    {
+      "code": "F1140",
+      "name": "Conception d’agencement",
+      "key": "conception d agencement"
+    },
+    {
+      "code": "F1141",
+      "name": "Administration d’études électriques civiles",
+      "key": "administration d etudes electriques civiles"
+    },
+    {
+      "code": "F1504",
+      "name": "Administration de charpente marine civile",
+      "key": "administration de charpente marine civile"
+    },
+    {
+      "code": "F1610",
+      "name": "Administration de dossiers solaires",
+      "key": "administration de dossiers solaires"
+    },
+    {
+      "code": "G1102",
+      "name": "Promotion touristique",
+      "key": "promotion touristique"
+    },
+    {
+      "code": "G1108",
+      "name": "Direction de pays d’accueil touristique",
+      "key": "direction de pays d accueil touristique"
+    },
+    {
+      "code": "G1802",
+      "name": "Maîtrise d’hôtel",
+      "key": "maitrise d hotel"
+    },
+    {
+      "code": "G1805",
+      "name": "Gérance de café",
+      "key": "gerance de cafe"
+    },
+    {
+      "code": "H1228",
+      "name": "Coordination documentaire d’études électriques",
+      "key": "coordination documentaire d etudes electriques"
+    },
+    {
+      "code": "I1104",
+      "name": "Administration de dossiers télécoms civils",
+      "key": "administration de dossiers telecoms civils"
+    },
+    {
+      "code": "I1117",
+      "name": "Gestion administrative d’atelier SAV cycles",
+      "key": "gestion administrative d atelier sav cycles"
+    },
+    {
+      "code": "I1327",
+      "name": "Secrétariat d’atelier",
+      "key": "secretariat d atelier"
+    },
+    {
+      "code": "I1403",
+      "name": "Documentation de datacenter",
+      "key": "documentation de datacenter"
+    },
+    {
+      "code": "K1419",
+      "name": "Service des assemblées",
+      "key": "service des assemblees"
+    },
+    {
+      "code": "M1840",
+      "name": "Pilotage administratif des territoires connectés",
+      "key": "pilotage administratif des territoires connectes"
+    },
+    {
+      "code": "N4107",
+      "name": "Dossiers de livraison de béton",
+      "key": "dossiers de livraison de beton"
+    },
+    {
+      "code": "N4120",
+      "name": "Dossiers de livraison et préparation de commandes",
+      "key": "dossiers de livraison et preparation de commandes"
+    },
+    {
+      "code": "D1249",
+      "name": "Vente de cuisines",
+      "key": "vente de cuisines"
+    },
+    {
+      "code": "E1213",
+      "name": "Documentation de projection",
+      "key": "documentation de projection"
+    },
+    {
+      "code": "F1614",
+      "name": "Dossiers de fermetures de bâtiment",
+      "key": "dossiers de fermetures de batiment"
+    },
+    {
+      "code": "F1617",
+      "name": "Dossiers de véranda",
+      "key": "dossiers de veranda"
+    },
+    {
+      "code": "H1244",
+      "name": "Administration de dossiers de projet",
+      "key": "administration de dossiers de projet"
+    },
+    {
+      "code": "I1102",
+      "name": "Dossiers administratifs de maintenance industrielle",
+      "key": "dossiers administratifs de maintenance industrielle"
+    },
+    {
+      "code": "I1637",
+      "name": "Dossiers d’aménagement de véhicules",
+      "key": "dossiers d amenagement de vehicules"
+    },
+    {
+      "code": "M1432",
+      "name": "Office manager",
+      "key": "office manager"
+    },
+    {
+      "code": "A1206",
+      "name": "Dossiers de conception paysagère",
+      "key": "dossiers de conception paysagere"
+    },
+    {
+      "code": "B1805",
+      "name": "Stylisme",
+      "key": "stylisme"
+    },
+    {
+      "code": "D1113",
+      "name": "Commerce de gros itinérant",
+      "key": "commerce de gros itinerant"
+    },
+    {
+      "code": "D1231",
+      "name": "Administration d’espace bien-être",
+      "key": "administration d espace bien etre"
+    },
+    {
+      "code": "D1410",
+      "name": "Assistanat commercial attaché",
+      "key": "assistanat commercial attache"
+    },
+    {
+      "code": "D1416",
+      "name": "Commerce auprès des entreprises",
+      "key": "commerce aupres des entreprises"
+    },
+    {
+      "code": "D1421",
+      "name": "Dossiers de vente de véhicules industriels",
+      "key": "dossiers de vente de vehicules industriels"
+    },
+    {
+      "code": "E1115",
+      "name": "Pilotage de projets de jeux vidéo",
+      "key": "pilotage de projets de jeux video"
+    },
+    {
+      "code": "E1410",
+      "name": "Administration de campagnes programmatiques",
+      "key": "administration de campagnes programmatiques"
+    },
+    {
+      "code": "E1415",
+      "name": "Direction de production publicitaire",
+      "key": "direction de production publicitaire"
+    },
+    {
+      "code": "F1107",
+      "name": "Dossiers administratifs de géomètre",
+      "key": "dossiers administratifs de geometre"
+    },
+    {
+      "code": "G1409",
+      "name": "Gestion administrative de restauration rapide",
+      "key": "gestion administrative de restauration rapide"
+    },
+    {
+      "code": "G1502",
+      "name": "Administration de service hôtelier",
+      "key": "administration de service hotelier"
+    },
+    {
+      "code": "H1501",
+      "name": "Bureautique industrielle",
+      "key": "bureautique industrielle"
+    },
+    {
+      "code": "H3102",
+      "name": "Documentation d’atelier papetier",
+      "key": "documentation d atelier papetier"
+    },
+    {
+      "code": "I1108",
+      "name": "Administration d’atelier d’engins de chantier",
+      "key": "administration d atelier d engins de chantier"
+    },
+    {
+      "code": "I1628",
+      "name": "Dossiers de conseil cycles",
+      "key": "dossiers de conseil cycles"
+    },
+    {
+      "code": "K1923",
+      "name": "Administration d’étude de commissaire-priseur",
+      "key": "administration d etude de commissaire priseur"
+    },
+    {
+      "code": "K1924",
+      "name": "Administration d’étude de commissaire de justice",
+      "key": "administration d etude de commissaire de justice"
+    },
+    {
+      "code": "M1501",
+      "name": "Assistanat RH",
+      "key": "assistanat rh"
+    },
+    {
+      "code": "N1115",
+      "name": "Dossiers logistiques",
+      "key": "dossiers logistiques"
+    },
+    {
+      "code": "N4121",
+      "name": "Dossiers d’aide à la livraison",
+      "key": "dossiers d aide a la livraison"
+    },
+    {
+      "code": "B1605",
+      "name": "Bureau de bijouterie",
+      "key": "bureau de bijouterie"
+    },
+    {
+      "code": "F1138",
+      "name": "Documentation de projets géothermiques",
+      "key": "documentation de projets geothermiques"
+    },
+    {
+      "code": "H2218",
+      "name": "Administration de production dans l’industrie du bois",
+      "key": "administration de production dans l industrie du bois"
+    },
+    {
+      "code": "H2219",
+      "name": "Encadrement administratif en ameublement",
+      "key": "encadrement administratif en ameublement"
+    },
+    {
+      "code": "A1423",
+      "name": "Secrétariat d’œnologie",
+      "key": "secretariat d nologie"
+    },
+    {
+      "code": "A1501",
+      "name": "Administration de bureau vétérinaire",
+      "key": "administration de bureau veterinaire"
+    },
+    {
+      "code": "B1808",
+      "name": "Coordination administrative d’atelier",
+      "key": "coordination administrative d atelier"
+    },
+    {
+      "code": "C1112",
+      "name": "Bureau d’assurance",
+      "key": "bureau d assurance"
+    },
+    {
+      "code": "E1110",
+      "name": "Direction de la rédaction",
+      "key": "direction de la redaction"
+    },
+    {
+      "code": "E1314",
+      "name": "Suivi administratif de pelliculage",
+      "key": "suivi administratif de pelliculage"
+    },
+    {
+      "code": "E1409",
+      "name": "Administration d’achat média",
+      "key": "administration d achat media"
+    },
+    {
+      "code": "F1112",
+      "name": "Documentation d’études de structure",
+      "key": "documentation d etudes de structure"
+    },
+    {
+      "code": "F1127",
+      "name": "Dossiers d’urbanisme",
+      "key": "dossiers d urbanisme"
+    },
+    {
+      "code": "F1129",
+      "name": "Suivi administratif de dossiers d’étude",
+      "key": "suivi administratif de dossiers d etude"
+    },
+    {
+      "code": "F1136",
+      "name": "Administration de projets éoliens",
+      "key": "administration de projets eoliens"
+    },
+    {
+      "code": "G1204",
+      "name": "Administration d’activités sportives",
+      "key": "administration d activites sportives"
+    },
+    {
+      "code": "G1308",
+      "name": "Gestion de produits touristiques",
+      "key": "gestion de produits touristiques"
+    },
+    {
+      "code": "G1417",
+      "name": "Administration de lieu public",
+      "key": "administration de lieu public"
+    },
+    {
+      "code": "G1418",
+      "name": "Direction de salle de cinéma",
+      "key": "direction de salle de cinema"
+    },
+    {
+      "code": "G1613",
+      "name": "Administration en restauration ambulante",
+      "key": "administration en restauration ambulante"
+    },
+    {
+      "code": "G1807",
+      "name": "Administration de bureau et local",
+      "key": "administration de bureau et local"
+    },
+    {
+      "code": "H1211",
+      "name": "Secrétariat de bureau",
+      "key": "secretariat de bureau"
+    },
+    {
+      "code": "H1227",
+      "name": "Documentation de maquettes électroniques civiles",
+      "key": "documentation de maquettes electroniques civiles"
+    },
+    {
+      "code": "H1502",
+      "name": "Documentation qualité industrielle",
+      "key": "documentation qualite industrielle"
+    },
+    {
+      "code": "I1106",
+      "name": "Administration des dossiers de territoires connectés",
+      "key": "administration des dossiers de territoires connectes"
+    },
+    {
+      "code": "I1303",
+      "name": "Documentation de service des distributeurs",
+      "key": "documentation de service des distributeurs"
+    },
+    {
+      "code": "I1321",
+      "name": "Dossiers administratifs d’éoliennes",
+      "key": "dossiers administratifs d eoliennes"
+    },
+    {
+      "code": "K2314",
+      "name": "Documentation administrative d’irrigation",
+      "key": "documentation administrative d irrigation"
+    },
+    {
+      "code": "K2606",
+      "name": "Bureau administratif funéraire",
+      "key": "bureau administratif funeraire"
+    },
+    {
+      "code": "L1524",
+      "name": "Documentation de décoration de spectacle",
+      "key": "documentation de decoration de spectacle"
+    },
+    {
+      "code": "M1615",
+      "name": "Bureau de diffusion d’imprimés",
+      "key": "bureau de diffusion d imprimes"
+    },
+    {
+      "code": "M1716",
+      "name": "Direction du marketing digital",
+      "key": "direction du marketing digital"
+    },
+    {
+      "code": "M1885",
+      "name": "Bureau administratif télécoms",
+      "key": "bureau administratif telecoms"
+    },
+    {
+      "code": "N1302",
+      "name": "Administration d’entrepôt logistique",
+      "key": "administration d entrepot logistique"
+    },
+    {
+      "code": "N4122",
+      "name": "Dossiers de convoyage",
+      "key": "dossiers de convoyage"
+    },
+    {
+      "code": "C1201",
+      "name": "Bureau d’accueil bancaire",
+      "key": "bureau d accueil bancaire"
+    },
+    {
+      "code": "H1208",
+      "name": "Documentation de bureau d’études",
+      "key": "documentation de bureau d etudes"
+    },
+    {
+      "code": "H1241",
+      "name": "Passation documentaire civile",
+      "key": "passation documentaire civile"
+    },
+    {
+      "code": "I1120",
+      "name": "Administration de camping",
+      "key": "administration de camping"
+    },
+    {
+      "code": "J1410",
+      "name": "Bureau administratif dentaire",
+      "key": "bureau administratif dentaire"
+    },
+    {
+      "code": "A1414",
+      "name": "Bureau administratif horticole",
+      "key": "bureau administratif horticole"
+    },
+    {
+      "code": "A1440",
+      "name": "Bureau de partenariats",
+      "key": "bureau de partenariats"
+    },
+    {
+      "code": "B1606",
+      "name": "Bureau de joaillerie",
+      "key": "bureau de joaillerie"
+    },
+    {
+      "code": "D1417",
+      "name": "Pilotage des ventes",
+      "key": "pilotage des ventes"
+    },
+    {
+      "code": "E1104",
+      "name": "Administration de contenus multimédias",
+      "key": "administration de contenus multimedias"
+    },
+    {
+      "code": "E1208",
+      "name": "Gestion de studio photographique",
+      "key": "gestion de studio photographique"
+    },
+    {
+      "code": "F1102",
+      "name": "Dossiers d’architecture intérieure",
+      "key": "dossiers d architecture interieure"
+    },
+    {
+      "code": "F1132",
+      "name": "Documentation d’acoustique du bâtiment",
+      "key": "documentation d acoustique du batiment"
+    },
+    {
+      "code": "F1401",
+      "name": "Bureau administratif de forage",
+      "key": "bureau administratif de forage"
+    },
+    {
+      "code": "G1803",
+      "name": "Administration de service en restauration",
+      "key": "administration de service en restauration"
+    },
+    {
+      "code": "H1108",
+      "name": "Bureau de support client industriel",
+      "key": "bureau de support client industriel"
+    },
+    {
+      "code": "H1238",
+      "name": "Bureau de projets mécaniques",
+      "key": "bureau de projets mecaniques"
+    },
+    {
+      "code": "H1240",
+      "name": "Bureau administratif de finissage",
+      "key": "bureau administratif de finissage"
+    },
+    {
+      "code": "H2209",
+      "name": "Documentation de structures bois",
+      "key": "documentation de structures bois"
+    },
+    {
+      "code": "I1409",
+      "name": "Bureau administratif bureautique",
+      "key": "bureau administratif bureautique"
+    },
+    {
+      "code": "J1405",
+      "name": "Accueil administratif de bureau",
+      "key": "accueil administratif de bureau"
+    },
+    {
+      "code": "K1606",
+      "name": "Dossiers de conservation préventive",
+      "key": "dossiers de conservation preventive"
+    },
+    {
+      "code": "M1305",
+      "name": "Administration de fablab",
+      "key": "administration de fablab"
+    },
+    {
+      "code": "M1402",
+      "name": "Organisation administrative d’entreprise",
+      "key": "organisation administrative d entreprise"
+    },
+    {
+      "code": "M1824",
+      "name": "Documentation décisionnelle et BI",
+      "key": "documentation decisionnelle et bi"
+    },
+    {
+      "code": "M1881",
+      "name": "Pilotage administratif de MOA SI",
+      "key": "pilotage administratif de moa si"
+    },
+    {
+      "code": "N1203",
+      "name": "Dossiers documentaires de douane",
+      "key": "dossiers documentaires de douane"
+    },
+    {
+      "code": "N4207",
+      "name": "Administration de bureau central",
+      "key": "administration de bureau central"
+    },
+    {
+      "code": "C1105",
+      "name": "Bureau administratif actuariel",
+      "key": "bureau administratif actuariel"
+    },
+    {
+      "code": "F1607",
+      "name": "Documentation de menuiserie aluminium",
+      "key": "documentation de menuiserie aluminium"
+    },
+    {
+      "code": "K2323",
+      "name": "Administration de propreté urbaine",
+      "key": "administration de proprete urbaine"
+    },
+    {
+      "code": "B1401",
+      "name": "Bureau administratif de vannerie",
+      "key": "bureau administratif de vannerie"
+    },
+    {
+      "code": "B1610",
+      "name": "Dossiers administratifs de sertissage",
+      "key": "dossiers administratifs de sertissage"
+    },
+    {
+      "code": "B1811",
+      "name": "Suivi administratif de sellerie-garnissage",
+      "key": "suivi administratif de sellerie garnissage"
+    },
+    {
+      "code": "D1201",
+      "name": "Dossiers administratifs de brocante",
+      "key": "dossiers administratifs de brocante"
+    },
+    {
+      "code": "D1426",
+      "name": "Dossiers de véhicules de collection",
+      "key": "dossiers de vehicules de collection"
+    },
+    {
+      "code": "F1126",
+      "name": "Assistanat de maîtrise d’œuvre en architecture",
+      "key": "assistanat de maitrise d uvre en architecture"
+    },
+    {
+      "code": "F1602",
+      "name": "Dossiers administratifs d’électricité du bâtiment",
+      "key": "dossiers administratifs d electricite du batiment"
+    },
+    {
+      "code": "G1303",
+      "name": "Dossiers de conseil voyages",
+      "key": "dossiers de conseil voyages"
+    },
+    {
+      "code": "H1226",
+      "name": "Coordination documentaire de bureau",
+      "key": "coordination documentaire de bureau"
+    },
+    {
+      "code": "H1515",
+      "name": "Dossiers administratifs d’audit industriel",
+      "key": "dossiers administratifs d audit industriel"
+    },
+    {
+      "code": "H2206",
+      "name": "Dossiers administratifs de menuiserie",
+      "key": "dossiers administratifs de menuiserie"
+    },
+    {
+      "code": "H2509",
+      "name": "Bureau administratif de fonderie et forge",
+      "key": "bureau administratif de fonderie et forge"
+    },
+    {
+      "code": "I1320",
+      "name": "Documentation bureautique d’équipements connectés",
+      "key": "documentation bureautique d equipements connectes"
+    },
+    {
+      "code": "I1325",
+      "name": "Dossiers de cuisines professionnelles",
+      "key": "dossiers de cuisines professionnelles"
+    },
+    {
+      "code": "I1402",
+      "name": "Dossiers administratifs d’électroménager",
+      "key": "dossiers administratifs d electromenager"
+    },
+    {
+      "code": "J1202",
+      "name": "Bureau administratif d’officine",
+      "key": "bureau administratif d officine"
+    },
+    {
+      "code": "J1502",
+      "name": "Bureau administratif d’unité ou service",
+      "key": "bureau administratif d unite ou service"
+    },
+    {
+      "code": "J1512",
+      "name": "Coordination de bureau hors soins",
+      "key": "coordination de bureau hors soins"
+    },
+    {
+      "code": "A1417",
+      "name": "Bureau salicole",
+      "key": "bureau salicole"
+    },
+    {
+      "code": "D1250",
+      "name": "Librairie",
+      "key": "librairie"
+    },
+    {
+      "code": "E1301",
+      "name": "Impression · suivi administratif d’atelier",
+      "key": "impression suivi administratif d atelier"
+    },
+    {
+      "code": "G1302",
+      "name": "Yield manager · contrôle documentaire",
+      "key": "yield manager controle documentaire"
+    },
+    {
+      "code": "H3303",
+      "name": "Secrétariat de bureau · industrie chimique",
+      "key": "secretariat de bureau industrie chimique"
+    },
+    {
+      "code": "I1336",
+      "name": "Bureau des interventions de froid embarqué",
+      "key": "bureau des interventions de froid embarque"
+    },
+    {
+      "code": "M1720",
+      "name": "Category manager · préparation de revue",
+      "key": "category manager preparation de revue"
+    },
+    {
+      "code": "A1318",
+      "name": "Bureau des prestations · de la demande au bilan",
+      "key": "bureau des prestations de la demande au bilan"
+    },
+    {
+      "code": "A1405",
+      "name": "Arboriculture · secrétariat de bureau",
+      "key": "arboriculture secretariat de bureau"
+    },
+    {
+      "code": "B1611",
+      "name": "Tri de pierres et perles · suivi des lots",
+      "key": "tri de pierres et perles suivi des lots"
+    },
+    {
+      "code": "D1241",
+      "name": "Conseil en image · suivi des dossiers",
+      "key": "conseil en image suivi des dossiers"
+    },
+    {
+      "code": "D1402",
+      "name": "Grands comptes · suivi documentaire",
+      "key": "grands comptes suivi documentaire"
+    },
+    {
+      "code": "D1406",
+      "name": "Direction des ventes · préparation de revue",
+      "key": "direction des ventes preparation de revue"
+    },
+    {
+      "code": "D1425",
+      "name": "Vente poids lourds · dossier commercial",
+      "key": "vente poids lourds dossier commercial"
+    },
+    {
+      "code": "D1511",
+      "name": "Station-service · bureau des accessoires",
+      "key": "station service bureau des accessoires"
+    },
+    {
+      "code": "F1630",
+      "name": "Désenfumage · dossiers de bureau",
+      "key": "desenfumage dossiers de bureau"
+    },
+    {
+      "code": "G1703",
+      "name": "Réception d’entreprise · continuité administrative",
+      "key": "reception d entreprise continuite administrative"
+    },
+    {
+      "code": "H1207",
+      "name": "Rédaction technique · suivi documentaire",
+      "key": "redaction technique suivi documentaire"
+    },
+    {
+      "code": "H2913",
+      "name": "Soudure · dossiers d’atelier",
+      "key": "soudure dossiers d atelier"
+    },
+    {
+      "code": "I1408",
+      "name": "Réparation photo · suivi administratif SAV",
+      "key": "reparation photo suivi administratif sav"
+    },
+    {
+      "code": "I1611",
+      "name": "Préparation automobile · dossier de bureau",
+      "key": "preparation automobile dossier de bureau"
+    },
+    {
+      "code": "K2317",
+      "name": "Service d’eau potable · tickets administratifs",
+      "key": "service d eau potable tickets administratifs"
+    },
+    {
+      "code": "M1218",
+      "name": "Environnement de travail · suivi documentaire",
+      "key": "environnement de travail suivi documentaire"
+    },
+    {
+      "code": "C1302",
+      "name": "Office documentaire · dossiers fictifs",
+      "key": "office documentaire dossiers fictifs"
+    },
+    {
+      "code": "G1249",
+      "name": "Accueil de cinéma · dossiers de hall",
+      "key": "accueil de cinema dossiers de hall"
+    },
+    {
+      "code": "A1314",
+      "name": "Secrétariat de service · suivi administratif",
+      "key": "secretariat de service suivi administratif"
+    },
+    {
+      "code": "D1433",
+      "name": "Commercial export · suivi administratif",
+      "key": "commercial export suivi administratif"
+    },
+    {
+      "code": "E1126",
+      "name": "Création de jeux de société · dossier éditorial",
+      "key": "creation de jeux de societe dossier editorial"
+    },
+    {
+      "code": "E1203",
+      "name": "Laboratoire photo · bureau administratif",
+      "key": "laboratoire photo bureau administratif"
+    },
+    {
+      "code": "G1235",
+      "name": "Séjours · dossiers de bureau",
+      "key": "sejours dossiers de bureau"
+    },
+    {
+      "code": "H2106",
+      "name": "Agroalimentaire · suivi documentaire",
+      "key": "agroalimentaire suivi documentaire"
+    },
+    {
+      "code": "I1636",
+      "name": "Cabine · dossiers de bureau",
+      "key": "cabine dossiers de bureau"
+    },
+    {
+      "code": "K1732",
+      "name": "Parc de communication · bureau administratif",
+      "key": "parc de communication bureau administratif"
+    },
+    {
+      "code": "M1505",
+      "name": "Formation en entreprise · coordination documentaire",
+      "key": "formation en entreprise coordination documentaire"
+    },
+    {
+      "code": "C1210",
+      "name": "Guichet de change · documentation fictive",
+      "key": "guichet de change documentation fictive"
+    },
+    {
+      "code": "D1442",
+      "name": "Courtage nautique · suivi administratif",
+      "key": "courtage nautique suivi administratif"
+    },
+    {
+      "code": "F1605",
+      "name": "Électricité · bureau administratif",
+      "key": "electricite bureau administratif"
+    },
+    {
+      "code": "G1202",
+      "name": "Ateliers ludiques · coordination de bureau",
+      "key": "ateliers ludiques coordination de bureau"
+    },
+    {
+      "code": "M1830",
+      "name": "Parc informatique · inventaire bureautique",
+      "key": "parc informatique inventaire bureautique"
+    },
+    {
+      "code": "M1203",
+      "name": "Comptabilité · dossiers documentaires fictifs",
+      "key": "comptabilite dossiers documentaires fictifs"
+    },
+    {
+      "code": "B1613",
+      "name": "Orfèvrerie · suivi administratif d’atelier",
+      "key": "orfevrerie suivi administratif d atelier"
+    },
+    {
+      "code": "B1614",
+      "name": "Montage en orfèvrerie · dossier de montage",
+      "key": "montage en orfevrerie dossier de montage"
+    },
+    {
+      "code": "I1201",
+      "name": "Campagnes d’affichage · suivi documentaire",
+      "key": "campagnes d affichage suivi documentaire"
+    },
+    {
+      "code": "E1404",
+      "name": "Assistant publicité · dossier de campagne",
+      "key": "assistant publicite dossier de campagne"
+    },
+    {
+      "code": "M1404",
+      "name": "Enquêtes · suivi de bureau agrégé",
+      "key": "enquetes suivi de bureau agrege"
+    },
+    {
+      "code": "E1103",
+      "name": "Relations publiques · bureau de coordination",
+      "key": "relations publiques bureau de coordination"
+    },
+    {
+      "code": "E1119",
+      "name": "Conception-rédaction · dossiers éditoriaux",
+      "key": "conception redaction dossiers editoriaux"
+    },
+    {
+      "code": "M1853",
+      "name": "Projets informatiques · pilotage de bureau",
+      "key": "projets informatiques pilotage de bureau"
+    },
+    {
+      "code": "I1606",
+      "name": "Carrosserie-peinture · suivi administratif",
+      "key": "carrosserie peinture suivi administratif"
+    },
+    {
+      "code": "I1305",
+      "name": "SAV électronique · suivi administratif",
+      "key": "sav electronique suivi administratif"
+    },
+    {
+      "code": "G1416",
+      "name": "Hôtellerie de plein air · gestion de bureau",
+      "key": "hotellerie de plein air gestion de bureau"
+    },
+    {
+      "code": "E1412",
+      "name": "Direction média · coordination documentaire",
+      "key": "direction media coordination documentaire"
+    },
+    {
+      "code": "D1403",
+      "name": "Demandes commerciales des particuliers · suivi de bureau",
+      "key": "demandes commerciales des particuliers suivi de bureau"
+    },
+    {
+      "code": "M1859",
+      "name": "Maîtrise d’œuvre informatique · recette documentaire",
+      "key": "maitrise d uvre informatique recette documentaire"
+    },
+    {
+      "code": "M1416",
+      "name": "Qualité de service · suivi administratif",
+      "key": "qualite de service suivi administratif"
+    },
+    {
+      "code": "F1108",
+      "name": "Métrage de construction · dossiers de bureau",
+      "key": "metrage de construction dossiers de bureau"
+    },
+    {
+      "code": "K2116",
+      "name": "Direction d’auto-école · gestion de bureau",
+      "key": "direction d auto ecole gestion de bureau"
+    },
+    {
+      "code": "M1813",
+      "name": "Intégration de logiciels · recette locale sur données fictives",
+      "key": "integration de logiciels recette locale sur donnees fictives"
+    },
+    {
+      "code": "M1820",
+      "name": "Qualité informatique · revue non intrusive",
+      "key": "qualite informatique revue non intrusive"
+    },
+    {
+      "code": "M1860",
+      "name": "Architecture cloud · gouvernance documentaire",
+      "key": "architecture cloud gouvernance documentaire"
+    },
+    {
+      "code": "M1886",
+      "name": "Pilotage web · coordination documentaire",
+      "key": "pilotage web coordination documentaire"
+    },
+    {
+      "code": "H3406",
+      "name": "Orfèvrerie · secrétariat de bureau",
+      "key": "orfevrerie secretariat de bureau"
+    },
+    {
+      "code": "D1506",
+      "name": "Merchandising · suivi documentaire",
+      "key": "merchandising suivi documentaire"
+    },
+    {
+      "code": "E1116",
+      "name": "Édition presse · coordination documentaire",
+      "key": "edition presse coordination documentaire"
+    },
+    {
+      "code": "E1121",
+      "name": "Secrétariat de rédaction · dossiers éditoriaux",
+      "key": "secretariat de redaction dossiers editoriaux"
+    },
+    {
+      "code": "I1610",
+      "name": "Atelier de carrosserie · consolidation administrative",
+      "key": "atelier de carrosserie consolidation administrative"
+    },
+    {
+      "code": "G1406",
+      "name": "Équipement sportif · direction de bureau",
+      "key": "equipement sportif direction de bureau"
+    },
+    {
+      "code": "G1239",
+      "name": "Animation · portefeuille de programmes",
+      "key": "animation portefeuille de programmes"
+    },
+    {
+      "code": "H1101",
+      "name": "Ingénierie support · suivi documentaire",
+      "key": "ingenierie support suivi documentaire"
+    },
+    {
+      "code": "H1107",
+      "name": "Direction de l’assistance · portefeuille de dossiers",
+      "key": "direction de l assistance portefeuille de dossiers"
+    },
+    {
+      "code": "K1902",
+      "name": "Clerc de notaire · archives fictives",
+      "key": "clerc de notaire archives fictives"
+    },
+    {
+      "code": "M1701",
+      "name": "Administration des ventes · pilotage documentaire",
+      "key": "administration des ventes pilotage documentaire"
+    },
+    {
+      "code": "M1874",
+      "name": "Support informatique · suivi documentaire",
+      "key": "support informatique suivi documentaire"
+    },
+    {
+      "code": "E1312",
+      "name": "Lecture-correction · dossier éditorial",
+      "key": "lecture correction dossier editorial"
+    },
+    {
+      "code": "D1429",
+      "name": "Assistanat import-export · dossier administratif",
+      "key": "assistanat import export dossier administratif"
+    },
+    {
+      "code": "E1411",
+      "name": "Patrimoine publicitaire · suivi documentaire",
+      "key": "patrimoine publicitaire suivi documentaire"
+    },
+    {
+      "code": "H1204",
+      "name": "Design · suivi des dossiers de création",
+      "key": "design suivi des dossiers de creation"
+    },
+    {
+      "code": "F1125",
+      "name": "Coordination BIM · dossiers documentaires",
+      "key": "coordination bim dossiers documentaires"
+    },
+    {
+      "code": "F1208",
+      "name": "Travaux publics · suivi de bureau",
+      "key": "travaux publics suivi de bureau"
+    },
+    {
+      "code": "M1511",
+      "name": "Qualité de vie au travail · dossiers anonymes",
+      "key": "qualite de vie au travail dossiers anonymes"
+    },
+    {
+      "code": "M1703",
+      "name": "Chef de produit · suivi de dossiers",
+      "key": "chef de produit suivi de dossiers"
+    },
+    {
+      "code": "M1806",
+      "name": "Consultant fonctionnel SI · dossiers fictifs",
+      "key": "consultant fonctionnel si dossiers fictifs"
+    },
+    {
+      "code": "N1210",
+      "name": "Logistique · stocks de papeterie",
+      "key": "logistique stocks de papeterie"
+    },
+    {
+      "code": "D1229",
+      "name": "Pressing · bureau administratif",
+      "key": "pressing bureau administratif"
+    },
+    {
+      "code": "D1302",
+      "name": "Responsable de boutique · suivi des dossiers",
+      "key": "responsable de boutique suivi des dossiers"
+    },
+    {
+      "code": "D1304",
+      "name": "Station de lavage · secrétariat de bureau",
+      "key": "station de lavage secretariat de bureau"
+    },
+    {
+      "code": "M1811",
+      "name": "Données synthétiques · qualité locale",
+      "key": "donnees synthetiques qualite locale"
+    },
+    {
+      "code": "E1129",
+      "name": "Direction artistique de communication · dossiers de création",
+      "key": "direction artistique de communication dossiers de creation"
+    },
+    {
+      "code": "E1407",
+      "name": "Traffic management · audit fictif local",
+      "key": "traffic management audit fictif local"
+    },
+    {
+      "code": "M1612",
+      "name": "Secrétariat juridique · dossiers neutres",
+      "key": "secretariat juridique dossiers neutres"
+    },
+    {
+      "code": "N1204",
+      "name": "Transit · bureau administratif",
+      "key": "transit bureau administratif"
+    },
+    {
+      "code": "D1409",
+      "name": "Assistanat ADV · dossiers unitaires",
+      "key": "assistanat adv dossiers unitaires"
+    },
+    {
+      "code": "I1115",
+      "name": "Réseau d’ateliers cycles · gestion administrative multisite",
+      "key": "reseau d ateliers cycles gestion administrative multisite"
+    },
+    {
+      "code": "I1406",
+      "name": "Hotline informatique · supervision agrégée",
+      "key": "hotline informatique supervision agregee"
+    },
+    {
+      "code": "G1403",
+      "name": "Établissement touristique · bureau de service",
+      "key": "etablissement touristique bureau de service"
+    },
+    {
+      "code": "M1405",
+      "name": "Séries et expériences synthétiques · qualité locale",
+      "key": "series et experiences synthetiques qualite locale"
+    },
+    {
+      "code": "M1872",
+      "name": "Informatique décisionnelle · rapports comparables",
+      "key": "informatique decisionnelle rapports comparables"
+    },
+    {
+      "code": "M1704",
+      "name": "Service clients · qualité et passations agrégées",
+      "key": "service clients qualite et passations agregees"
+    },
+    {
+      "code": "K1422",
+      "name": "Établissement public · pilotage administratif",
+      "key": "etablissement public pilotage administratif"
+    },
+    {
+      "code": "K2103",
+      "name": "Établissement d’enseignement · gestion de bureau",
+      "key": "etablissement d enseignement gestion de bureau"
+    },
+    {
+      "code": "H2504",
+      "name": "Équipe industrielle · coordination administrative",
+      "key": "equipe industrielle coordination administrative"
+    },
+    {
+      "code": "M1225",
+      "name": "Aide-comptable · suivi documentaire",
+      "key": "aide comptable suivi documentaire"
+    },
+    {
+      "code": "M1715",
+      "name": "Direction commerciale · gouvernance documentaire",
+      "key": "direction commerciale gouvernance documentaire"
+    },
+    {
+      "code": "M1803",
+      "name": "DSI · gouvernance documentaire",
+      "key": "dsi gouvernance documentaire"
+    },
+    {
+      "code": "B1503",
+      "name": "Instruments à vent · suivi documentaire d’atelier",
+      "key": "instruments a vent suivi documentaire d atelier"
+    },
+    {
+      "code": "D1305",
+      "name": "Magasin de cycles · suivi documentaire",
+      "key": "magasin de cycles suivi documentaire"
+    },
+    {
+      "code": "E1303",
+      "name": "Imprimerie · éditions, folios et traces de BAT",
+      "key": "imprimerie editions folios et traces de bat"
+    },
+    {
+      "code": "E1210",
+      "name": "Web design · maquettes et système de design",
+      "key": "web design maquettes et systeme de design"
+    },
+    {
+      "code": "M1406",
+      "name": "RSE · comparabilité et preuves internes",
+      "key": "rse comparabilite et preuves internes"
+    },
+    {
+      "code": "G1704",
+      "name": "Réservations hôtelières · contrôle des dossiers",
+      "key": "reservations hotelieres controle des dossiers"
+    },
+    {
+      "code": "A1221",
+      "name": "Travaux paysagers · suivi administratif",
+      "key": "travaux paysagers suivi administratif"
+    },
+    {
+      "code": "E1310",
+      "name": "Imprimerie · traçabilité du contrôle qualité",
+      "key": "imprimerie tracabilite du controle qualite"
+    },
+    {
+      "code": "D1508",
+      "name": "Responsable de caisses · suivi des feuilles de poste",
+      "key": "responsable de caisses suivi des feuilles de poste"
+    },
+    {
+      "code": "G1503",
+      "name": "Hôtellerie · gouvernance documentaire d’étage",
+      "key": "hotellerie gouvernance documentaire d etage"
+    },
+    {
+      "code": "F1131",
+      "name": "Géomètre du cadastre · registre de pièces",
+      "key": "geometre du cadastre registre de pieces"
+    },
+    {
+      "code": "H1406",
+      "name": "Supply chain industrielle · dossiers fournisseurs",
+      "key": "supply chain industrielle dossiers fournisseurs"
+    },
+    {
+      "code": "H1524",
+      "name": "Projet qualité · dossier et preuves documentaires",
+      "key": "projet qualite dossier et preuves documentaires"
+    },
+    {
+      "code": "K1218",
+      "name": "Maison de quartier · gestion documentaire",
+      "key": "maison de quartier gestion documentaire"
+    },
+    {
+      "code": "M1718",
+      "name": "Marketing digital · préparation de campagnes",
+      "key": "marketing digital preparation de campagnes"
+    },
+    {
+      "code": "M1852",
+      "name": "Étude informatique · dossier fonctionnel",
+      "key": "etude informatique dossier fonctionnel"
+    },
+    {
+      "code": "F1616",
+      "name": "Menuiseries extérieures · suivi documentaire",
+      "key": "menuiseries exterieures suivi documentaire"
+    },
+    {
+      "code": "A1323",
+      "name": "Ornithologie · contrôle de séries synthétiques",
+      "key": "ornithologie controle de series synthetiques"
+    },
+    {
+      "code": "A1436",
+      "name": "Travaux agricoles · bons de service et annexes",
+      "key": "travaux agricoles bons de service et annexes"
+    },
+    {
+      "code": "D1509",
+      "name": "Grande distribution · suivi des gammes et ruptures",
+      "key": "grande distribution suivi des gammes et ruptures"
+    },
+    {
+      "code": "M1607",
+      "name": "Assistanat administratif · remises interservices",
+      "key": "assistanat administratif remises interservices"
+    },
+    {
+      "code": "C1506",
+      "name": "Projet immobilier · suivi des dossiers",
+      "key": "projet immobilier suivi des dossiers"
+    },
+    {
+      "code": "E1127",
+      "name": "Contenus de marque · suivi éditorial",
+      "key": "contenus de marque suivi editorial"
+    },
+    {
+      "code": "B1301",
+      "name": "Étalagiste · préparation documentaire des vitrines",
+      "key": "etalagiste preparation documentaire des vitrines"
+    },
+    {
+      "code": "F1608",
+      "name": "Carreleur · réception des fiches et échantillons",
+      "key": "carreleur reception des fiches et echantillons"
+    },
+    {
+      "code": "K1602",
+      "name": "Conservation du patrimoine · registres et notices",
+      "key": "conservation du patrimoine registres et notices"
+    },
+    {
+      "code": "M1426",
+      "name": "Transformation digitale · dossiers d’adoption",
+      "key": "transformation digitale dossiers d adoption"
+    },
+    {
+      "code": "I1407",
+      "name": "Télécom et multimédia · tickets et restitutions",
+      "key": "telecom et multimedia tickets et restitutions"
+    },
+    {
+      "code": "K2148",
+      "name": "Direction pédagogique · programmes et ressources",
+      "key": "direction pedagogique programmes et ressources"
+    },
+    {
+      "code": "M1869",
+      "name": "Parc informatique · inventaires documentaires",
+      "key": "parc informatique inventaires documentaires"
+    },
+    {
+      "code": "F1123",
+      "name": "Glaciologie · registres de séries synthétiques",
+      "key": "glaciologie registres de series synthetiques"
+    },
+    {
+      "code": "D1407",
+      "name": "Technico-commercial · dossiers de référence",
+      "key": "technico commercial dossiers de reference"
+    },
+    {
+      "code": "E1118",
+      "name": "Présentation journalistique · dossiers d’émission",
+      "key": "presentation journalistique dossiers d emission"
+    },
+    {
+      "code": "M1711",
+      "name": "Direction marketing · dossiers d’orientation",
+      "key": "direction marketing dossiers d orientation"
+    },
+    {
+      "code": "M1619",
+      "name": "Approvisionnement de points de distribution · dossiers de remise",
+      "key": "approvisionnement de points de distribution dossiers de remise"
+    },
+    {
+      "code": "B1404",
+      "name": "Atelier de rempaillage · accueil et remises",
+      "key": "atelier de rempaillage accueil et remises"
+    },
+    {
+      "code": "N1303",
+      "name": "Approvisionnement logistique · index et concordance",
+      "key": "approvisionnement logistique index et concordance"
+    },
+    {
+      "code": "D1503",
+      "name": "Rayon non alimentaire · dossier des présentoirs",
+      "key": "rayon non alimentaire dossier des presentoirs"
+    },
+    {
+      "code": "H1237",
+      "name": "Énergies renouvelables · provenance documentaire",
+      "key": "energies renouvelables provenance documentaire"
+    },
+    {
+      "code": "M1414",
+      "name": "Statistique · unités et tables agrégées",
+      "key": "statistique unites et tables agregees"
+    },
+    {
+      "code": "K2310",
+      "name": "Ambassadeur du tri · suivi des supports pédagogiques",
+      "key": "ambassadeur du tri suivi des supports pedagogiques"
+    },
+    {
+      "code": "M1602",
+      "name": "Secrétariat de collectivité · registre des pièces",
+      "key": "secretariat de collectivite registre des pieces"
+    },
+    {
+      "code": "M1217",
+      "name": "Intendance scolaire · inventaires et mise à disposition",
+      "key": "intendance scolaire inventaires et mise a disposition"
+    },
+    {
+      "code": "N1307",
+      "name": "Logistique ferroviaire · archives documentaires de bureau",
+      "key": "logistique ferroviaire archives documentaires de bureau"
+    },
+    {
+      "code": "M1223",
+      "name": "Direction administrative et financière · dossiers de preuves",
+      "key": "direction administrative et financiere dossiers de preuves"
+    },
+    {
+      "code": "D1210",
+      "name": "Animalerie · dossiers d’accessoires de rayon",
+      "key": "animalerie dossiers d accessoires de rayon"
+    },
+    {
+      "code": "M1805",
+      "name": "Développement logiciel · dossiers de livraison",
+      "key": "developpement logiciel dossiers de livraison"
+    },
+    {
+      "code": "D1303",
+      "name": "Station-service · dossiers de la boutique",
+      "key": "station service dossiers de la boutique"
+    },
+    {
+      "code": "K2419",
+      "name": "Botanique · notices et illustrations synthétiques",
+      "key": "botanique notices et illustrations synthetiques"
+    },
+    {
+      "code": "A1412",
+      "name": "Fromager-affineur · dossiers de présentation",
+      "key": "fromager affineur dossiers de presentation"
+    },
+    {
+      "code": "G1504",
+      "name": "Hôtellerie · dossiers qualité interéquipes",
+      "key": "hotellerie dossiers qualite interequipes"
+    },
+    {
+      "code": "M1413",
+      "name": "Mission RSE · collecte documentaire interne",
+      "key": "mission rse collecte documentaire interne"
+    },
+    {
+      "code": "H1410",
+      "name": "Gestion de production · registre documentaire",
+      "key": "gestion de production registre documentaire"
+    },
+    {
+      "code": "I1110",
+      "name": "Atelier de machines agricoles · dossiers d’entrée et de sortie",
+      "key": "atelier de machines agricoles dossiers d entree et de sortie"
+    },
+    {
+      "code": "H2502",
+      "name": "Unité industrielle · revues interservices",
+      "key": "unite industrielle revues interservices"
+    },
+    {
+      "code": "M1801",
+      "name": "Administration de SI · notices et fiches de services",
+      "key": "administration de si notices et fiches de services"
+    },
+    {
+      "code": "K1229",
+      "name": "Médiation administrative · registre des pièces",
+      "key": "mediation administrative registre des pieces"
+    },
+    {
+      "code": "A1306",
+      "name": "Études naturalistes · dossiers de revue",
+      "key": "etudes naturalistes dossiers de revue"
+    },
+    {
+      "code": "I1634",
+      "name": "Accastillage · dossiers de réception",
+      "key": "accastillage dossiers de reception"
+    },
+    {
+      "code": "M1876",
+      "name": "Cloud · suivi documentaire des passations",
+      "key": "cloud suivi documentaire des passations"
+    },
+    {
+      "code": "A1211",
+      "name": "Équipe paysagiste · dossiers de remise",
+      "key": "equipe paysagiste dossiers de remise"
+    },
+    {
+      "code": "H2217",
+      "name": "Scierie · dossiers de revue et archives",
+      "key": "scierie dossiers de revue et archives"
+    },
+    {
+      "code": "N4204",
+      "name": "Transport routier de personnes · archives de bureau",
+      "key": "transport routier de personnes archives de bureau"
+    },
+    {
+      "code": "B1615",
+      "name": "Orfèvrerie · séries décoratives et remises",
+      "key": "orfevrerie series decoratives et remises"
+    },
+    {
+      "code": "D1435",
+      "name": "Centre d’appels · dossiers de revue de plateau",
+      "key": "centre d appels dossiers de revue de plateau"
+    },
+    {
+      "code": "G1214",
+      "name": "Direction sportive · registres de saison",
+      "key": "direction sportive registres de saison"
+    },
+    {
+      "code": "F1124",
+      "name": "Hydrologie · tables et unités synthétiques",
+      "key": "hydrologie tables et unites synthetiques"
+    },
+    {
+      "code": "K2410",
+      "name": "Astrophysique · catalogue de figures fictives",
+      "key": "astrophysique catalogue de figures fictives"
+    },
+    {
+      "code": "H1232",
+      "name": "Études de matériaux souples · index documentaire",
+      "key": "etudes de materiaux souples index documentaire"
+    },
+    {
+      "code": "F1104",
+      "name": "Dessinateur-projeteur · index documentaire des plans",
+      "key": "dessinateur projeteur index documentaire des plans"
+    },
+    {
+      "code": "A1313",
+      "name": "Mission environnement · corpus et preuves de revue",
+      "key": "mission environnement corpus et preuves de revue"
+    },
+    {
+      "code": "N1202",
+      "name": "Transit · pièces et bordereaux documentaires",
+      "key": "transit pieces et bordereaux documentaires"
+    },
+    {
+      "code": "K2408",
+      "name": "Mathématiques · notes et renvois documentaires",
+      "key": "mathematiques notes et renvois documentaires"
+    },
+    {
+      "code": "M1401",
+      "name": "Enquêtes · versions des canevas et notices",
+      "key": "enquetes versions des canevas et notices"
+    },
+    {
+      "code": "I1307",
+      "name": "Antenniste · dossiers administratifs de remise",
+      "key": "antenniste dossiers administratifs de remise"
+    },
+    {
+      "code": "F1142",
+      "name": "Océanographie · notices et séries synthétiques",
+      "key": "oceanographie notices et series synthetiques"
+    },
+    {
+      "code": "C1505",
+      "name": "Agence immobilière · inventaires éditoriaux",
+      "key": "agence immobiliere inventaires editoriaux"
+    },
+    {
+      "code": "H1106",
+      "name": "Support technique · guides et archives de FAQ",
+      "key": "support technique guides et archives de faq"
+    },
+    {
+      "code": "F1143",
+      "name": "Géophysique · index documentaire de figures",
+      "key": "geophysique index documentaire de figures"
+    },
+    {
+      "code": "M1848",
+      "name": "Analyse-conception informatique · dossiers de variantes",
+      "key": "analyse conception informatique dossiers de variantes"
+    },
+    {
+      "code": "K1222",
+      "name": "Coordination de médiation · synthèses d’équipes",
+      "key": "coordination de mediation syntheses d equipes"
+    },
+    {
+      "code": "H1534",
+      "name": "Analyse industrielle · dossiers de revue",
+      "key": "analyse industrielle dossiers de revue"
+    },
+    {
+      "code": "K2402",
+      "name": "Recherche scientifique · registre de citations fictives",
+      "key": "recherche scientifique registre de citations fictives"
+    },
+    {
+      "code": "N4203",
+      "name": "Transport de marchandises · registre documentaire des bordereaux",
+      "key": "transport de marchandises registre documentaire des bordereaux"
+    },
+    {
+      "code": "I1332",
+      "name": "Atelier de maintenance · dossiers de revue interne",
+      "key": "atelier de maintenance dossiers de revue interne"
+    },
+    {
+      "code": "K2106",
+      "name": "École · rangement des ressources pédagogiques",
+      "key": "ecole rangement des ressources pedagogiques"
+    },
+    {
+      "code": "M1879",
+      "name": "Ingénierie cloud · index et glossaires documentaires",
+      "key": "ingenierie cloud index et glossaires documentaires"
+    },
+    {
+      "code": "F1144",
+      "name": "Architecture navale · index des versions de recueils",
+      "key": "architecture navale index des versions de recueils"
+    },
+    {
+      "code": "N4205",
+      "name": "Transport de marchandises · dossiers de revue interservices",
+      "key": "transport de marchandises dossiers de revue interservices"
+    },
+    {
+      "code": "H2216",
+      "name": "Parc à grumes · index administratif",
+      "key": "parc a grumes index administratif"
+    },
+    {
+      "code": "F1117",
+      "name": "Études CVC · index d’annexes éditoriales",
+      "key": "etudes cvc index d annexes editoriales"
+    },
+    {
+      "code": "M1818",
+      "name": "Étude informatique · journal documentaire des hypothèses",
+      "key": "etude informatique journal documentaire des hypotheses"
+    },
+    {
+      "code": "N1201",
+      "name": "Affrètement · index et éditions de dossiers",
+      "key": "affretement index et editions de dossiers"
+    },
+    {
+      "code": "F1209",
+      "name": "Chantier de travaux publics · registre de transmission",
+      "key": "chantier de travaux publics registre de transmission"
+    },
+    {
+      "code": "H1206",
+      "name": "R&D industrielle · dossiers éditoriaux",
+      "key": "r d industrielle dossiers editoriaux"
+    },
+    {
+      "code": "M1804",
+      "name": "Télécoms et environnement · archives de notices",
+      "key": "telecoms et environnement archives de notices"
+    },
+    {
+      "code": "F1133",
+      "name": "Affaires foncières · index et remises d’annexes",
+      "key": "affaires foncieres index et remises d annexes"
+    },
+    {
+      "code": "A1218",
+      "name": "Milieux naturels · dossiers de revue",
+      "key": "milieux naturels dossiers de revue"
+    },
+    {
+      "code": "M1836",
+      "name": "Conception informatique · dossiers de revue",
+      "key": "conception informatique dossiers de revue"
+    },
+    {
+      "code": "F1202",
+      "name": "Chantier bâtiment · index des dossiers de remise",
+      "key": "chantier batiment index des dossiers de remise"
+    },
+    {
+      "code": "I1312",
+      "name": "Réseaux mobiles · registres de copies archivées",
+      "key": "reseaux mobiles registres de copies archivees"
+    },
+    {
+      "code": "A1322",
+      "name": "Suivi de rivière · dossiers de relecture fictifs",
+      "key": "suivi de riviere dossiers de relecture fictifs"
+    },
+    {
+      "code": "M1862",
+      "name": "Fibre · index des dossiers archivés",
+      "key": "fibre index des dossiers archives"
+    },
+    {
+      "code": "F1207",
+      "name": "Équipe de travaux publics · passations interéquipes",
+      "key": "equipe de travaux publics passations interequipes"
+    },
+    {
+      "code": "A1416",
+      "name": "Exploitation agricole · dossiers de reprise",
+      "key": "exploitation agricole dossiers de reprise"
+    },
+    {
+      "code": "H2202",
+      "name": "Industrie du bois · corpus documentaire d’édition",
+      "key": "industrie du bois corpus documentaire d edition"
+    },
+    {
+      "code": "C1211",
+      "name": "Guichet · index et archives documentaires",
+      "key": "guichet index et archives documentaires"
+    },
+    {
+      "code": "F1210",
+      "name": "Direction travaux publics · revues interservices",
+      "key": "direction travaux publics revues interservices"
+    },
+    {
+      "code": "H3306",
+      "name": "Silo · bordereaux bureautiques",
+      "key": "silo bordereaux bureautiques"
+    },
+    {
+      "code": "N4202",
+      "name": "Direction du transport routier de personnes · revues agrégées",
+      "key": "direction du transport routier de personnes revues agregees"
+    },
+    {
+      "code": "K2128",
+      "name": "Formation en sécurité routière · notices et dossiers de revue",
+      "key": "formation en securite routiere notices et dossiers de revue"
+    },
+    {
+      "code": "N4106",
+      "name": "Douane · index des dossiers de revue internes",
+      "key": "douane index des dossiers de revue internes"
+    },
+    {
+      "code": "M1802",
+      "name": "Expertise SI · nomenclatures documentaires",
+      "key": "expertise si nomenclatures documentaires"
+    },
+    {
+      "code": "H1301",
+      "name": "Inspection de conformité · références d’annexes",
+      "key": "inspection de conformite references d annexes"
+    },
+    {
+      "code": "F1302",
+      "name": "Engins de chantier · registres de remise documentaire",
+      "key": "engins de chantier registres de remise documentaire"
+    },
+    {
+      "code": "I1112",
+      "name": "Atelier de levage · dossiers de revue interservices",
+      "key": "atelier de levage dossiers de revue interservices"
+    },
+    {
+      "code": "H1522",
+      "name": "Essais non destructifs · index de dossiers fictifs",
+      "key": "essais non destructifs index de dossiers fictifs"
+    },
+    {
+      "code": "M1835",
+      "name": "Territoires connectés · index de gouvernance",
+      "key": "territoires connectes index de gouvernance"
+    },
+    {
+      "code": "A1301",
+      "name": "Agriculture · index des dossiers de revue",
+      "key": "agriculture index des dossiers de revue"
+    },
+    {
+      "code": "K2313",
+      "name": "Suivi des eaux · index administratif des pièces",
+      "key": "suivi des eaux index administratif des pieces"
+    },
+    {
+      "code": "C1401",
+      "name": "Banque et assurance · classement de pièces administratives",
+      "key": "banque et assurance classement de pieces administratives"
+    },
+    {
+      "code": "E1133",
+      "name": "Secrétariat de publications · recueils et dépôt",
+      "key": "secretariat de publications recueils et depot"
+    },
+    {
+      "code": "I1310",
+      "name": "Maintenance industrielle · dossiers de reprise",
+      "key": "maintenance industrielle dossiers de reprise"
+    },
+    {
+      "code": "H1305",
+      "name": "Conformité industrielle · manifestes de revue",
+      "key": "conformite industrielle manifestes de revue"
+    },
+    {
+      "code": "C1130",
+      "name": "Protection sociale · registres d’archives anonymes",
+      "key": "protection sociale registres d archives anonymes"
+    },
+    {
+      "code": "A1442",
+      "name": "Élevage cunicole · classement des registres de bureau",
+      "key": "elevage cunicole classement des registres de bureau"
+    },
+    {
+      "code": "N1205",
+      "name": "Direction du transit · synthèses de revue interservice",
+      "key": "direction du transit syntheses de revue interservice"
+    },
+    {
+      "code": "K1813",
+      "name": "Eaux pluviales · archives de fiches administratives",
+      "key": "eaux pluviales archives de fiches administratives"
+    },
+    {
+      "code": "F1619",
+      "name": "Couverture · registres de bordereaux",
+      "key": "couverture registres de bordereaux"
+    },
+    {
+      "code": "A1220",
+      "name": "Terrain de sport · ressources et dossiers de bureau",
+      "key": "terrain de sport ressources et dossiers de bureau"
+    },
+    {
+      "code": "F1105",
+      "name": "Géologie · éditions de corpus et renvois",
+      "key": "geologie editions de corpus et renvois"
+    },
+    {
+      "code": "A1317",
+      "name": "Aires marines · dossiers de synthèse éditoriale",
+      "key": "aires marines dossiers de synthese editoriale"
+    },
+    {
+      "code": "K2412",
+      "name": "Recherche aquatique · index de rapports fictifs",
+      "key": "recherche aquatique index de rapports fictifs"
+    },
+    {
+      "code": "H1210",
+      "name": "R&D · notices de dépôt et archives fictives",
+      "key": "r d notices de depot et archives fictives"
+    },
+    {
+      "code": "M1892",
+      "name": "Informatique embarquée · revue de notes éditoriales",
+      "key": "informatique embarquee revue de notes editoriales"
+    },
+    {
+      "code": "K1603",
+      "name": "Bibliothèque · notices et inventaires",
+      "key": "bibliotheque notices et inventaires"
+    },
+    {
+      "code": "B1807",
+      "name": "Assistanat de stylisme · planches et variantes",
+      "key": "assistanat de stylisme planches et variantes"
+    },
+    {
+      "code": "M1825",
+      "name": "Production web · préparation de lots éditoriaux",
+      "key": "production web preparation de lots editoriaux"
+    },
+    {
+      "code": "L1315",
+      "name": "Documentaire · inventaires de séquences et provenance",
+      "key": "documentaire inventaires de sequences et provenance"
+    },
+    {
+      "code": "K1613",
+      "name": "Archives · cotes et inventaires de boîtes",
+      "key": "archives cotes et inventaires de boites"
+    },
+    {
+      "code": "M1894",
+      "name": "Base de données · dictionnaires et contrats d’export",
+      "key": "base de donnees dictionnaires et contrats d export"
+    },
+    {
+      "code": "K2102",
+      "name": "Coordination pédagogique · revues de parcours",
+      "key": "coordination pedagogique revues de parcours"
+    },
+    {
+      "code": "L1304",
+      "name": "Assistanat réalisation · feuilles et annexes éditoriales",
+      "key": "assistanat realisation feuilles et annexes editoriales"
+    },
+    {
+      "code": "M1620",
+      "name": "Assistanat marketing · briefs et exports",
+      "key": "assistanat marketing briefs et exports"
+    },
+    {
+      "code": "K1206",
+      "name": "Coordination socioculturelle · supports de programme",
+      "key": "coordination socioculturelle supports de programme"
+    },
+    {
+      "code": "C1508",
+      "name": "Syndic · index des bordereaux anonymes",
+      "key": "syndic index des bordereaux anonymes"
+    },
+    {
+      "code": "M1604",
+      "name": "Assistanat de direction · dossiers de comité",
+      "key": "assistanat de direction dossiers de comite"
+    },
+    {
+      "code": "K2142",
+      "name": "Coordination de formation · dossiers de séance",
+      "key": "coordination de formation dossiers de seance"
+    },
+    {
+      "code": "M1875",
+      "name": "Maîtrise d’ouvrage SI · critères et cas d’usage",
+      "key": "maitrise d ouvrage si criteres et cas d usage"
+    },
+    {
+      "code": "L1307",
+      "name": "Assistanat de mise en scène · repères d’accessoires",
+      "key": "assistanat de mise en scene reperes d accessoires"
+    },
+    {
+      "code": "K1612",
+      "name": "Conservation d’archives · dossiers de revue de séries",
+      "key": "conservation d archives dossiers de revue de series"
+    },
+    {
+      "code": "M1871",
+      "name": "Gestion d’applications · éditions de fiches de services",
+      "key": "gestion d applications editions de fiches de services"
+    },
+    {
+      "code": "K2129",
+      "name": "Documentation pédagogique · catalogue de ressources",
+      "key": "documentation pedagogique catalogue de ressources"
+    },
+    {
+      "code": "M1227",
+      "name": "Droits et redevances · inventaires formels de pièces",
+      "key": "droits et redevances inventaires formels de pieces"
+    },
+    {
+      "code": "D1507",
+      "name": "Rayon libre-service · dossiers de rangement",
+      "key": "rayon libre service dossiers de rangement"
+    },
+    {
+      "code": "N3205",
+      "name": "Secrétariat fluvial · archives et registres de bureau",
+      "key": "secretariat fluvial archives et registres de bureau"
+    },
+    {
+      "code": "B1402",
+      "name": "Reliure d’art · inventaire des notes de remise",
+      "key": "reliure d art inventaire des notes de remise"
+    },
+    {
+      "code": "G1238",
+      "name": "Atelier multimédia · médiathèque de supports",
+      "key": "atelier multimedia mediatheque de supports"
+    },
+    {
+      "code": "H1234",
+      "name": "Rédaction technique · index de versions et états de revue",
+      "key": "redaction technique index de versions et etats de revue"
+    },
+    {
+      "code": "L1510",
+      "name": "Animation 2D et 3D · catalogue de production",
+      "key": "animation 2d et 3d catalogue de production"
+    },
+    {
+      "code": "M1427",
+      "name": "Réseau d’entreprises · dossiers de rencontres",
+      "key": "reseau d entreprises dossiers de rencontres"
+    },
+    {
+      "code": "I1410",
+      "name": "SAV électroménager · revues de retours agrégés",
+      "key": "sav electromenager revues de retours agreges"
+    },
+    {
+      "code": "L1502",
+      "name": "Costumes · inventaire des variantes et accessoires",
+      "key": "costumes inventaire des variantes et accessoires"
+    },
+    {
+      "code": "M1428",
+      "name": "Direction qualité services · omissions et reprises",
+      "key": "direction qualite services omissions et reprises"
+    },
+    {
+      "code": "D1439",
+      "name": "Représentation B2B · dossiers de démonstration",
+      "key": "representation b2b dossiers de demonstration"
+    },
+    {
+      "code": "E1101",
+      "name": "Gestion de communauté · briefs et calendriers fictifs",
+      "key": "gestion de communaute briefs et calendriers fictifs"
+    },
+    {
+      "code": "E1134",
+      "name": "Scénario · références de scènes et versions",
+      "key": "scenario references de scenes et versions"
+    },
+    {
+      "code": "B1101",
+      "name": "Arts plastiques · inventaires d’exposition",
+      "key": "arts plastiques inventaires d exposition"
+    },
+    {
+      "code": "E1405",
+      "name": "Référencement éditorial · contrôle des brouillons",
+      "key": "referencement editorial controle des brouillons"
+    },
+    {
+      "code": "E1206",
+      "name": "UX et UI · registres de parcours et d’états",
+      "key": "ux et ui registres de parcours et d etats"
+    },
+    {
+      "code": "L1507",
+      "name": "Montage vidéo · listes de plans et variantes d’export",
+      "key": "montage video listes de plans et variantes d export"
+    },
+    {
+      "code": "E1105",
+      "name": "Édition · catalogue et versions des titres",
+      "key": "edition catalogue et versions des titres"
+    },
+    {
+      "code": "E1207",
+      "name": "Motion design · repères et versions de planches",
+      "key": "motion design reperes et versions de planches"
+    },
+    {
+      "code": "L1318",
+      "name": "Script de fiction · registres de continuité",
+      "key": "script de fiction registres de continuite"
+    },
+    {
+      "code": "M1887",
+      "name": "No-code · registre de formulaires et dossiers de recette",
+      "key": "no code registre de formulaires et dossiers de recette"
+    },
+    {
+      "code": "M1419",
+      "name": "Analyse de données · catalogues et métriques déclarées",
+      "key": "analyse de donnees catalogues et metriques declarees"
+    },
+    {
+      "code": "E1201",
+      "name": "Photographie · séries et manifestes de planches-contact",
+      "key": "photographie series et manifestes de planches contact"
+    },
+    {
+      "code": "B1814",
+      "name": "Direction de collection · variantes et dossiers de présentation",
+      "key": "direction de collection variantes et dossiers de presentation"
+    },
+    {
+      "code": "L1320",
+      "name": "Direction de label · inventaires de pistes fictives",
+      "key": "direction de label inventaires de pistes fictives"
+    },
+    {
+      "code": "E1413",
+      "name": "Projet publicitaire · lots de livrables et dépendances",
+      "key": "projet publicitaire lots de livrables et dependances"
+    },
+    {
+      "code": "M1814",
+      "name": "Scrum · dossiers de sprint et de revue",
+      "key": "scrum dossiers de sprint et de revue"
+    },
+    {
+      "code": "L1313",
+      "name": "Programmation cinéma · dossiers de grille éditoriale",
+      "key": "programmation cinema dossiers de grille editoriale"
+    },
+    {
+      "code": "E1125",
+      "name": "Conception de jeu vidéo · catalogues et dossiers de revue",
+      "key": "conception de jeu video catalogues et dossiers de revue"
+    },
+    {
+      "code": "E1102",
+      "name": "Auteur · versions de manuscrit et retours de relecture",
+      "key": "auteur versions de manuscrit et retours de relecture"
+    },
+    {
+      "code": "B1104",
+      "name": "Peinture · notices et versions de portfolio",
+      "key": "peinture notices et versions de portfolio"
+    }
+  ],
+  "sites": [
+    {
+      "slug": "plombier",
+      "name": "Plomberie",
+      "key": "plomberie"
+    },
+    {
+      "slug": "electricien",
+      "name": "Électricité",
+      "key": "electricite"
+    },
+    {
+      "slug": "menuisier",
+      "name": "Menuiserie",
+      "key": "menuiserie"
+    },
+    {
+      "slug": "peintre",
+      "name": "Peinture en bâtiment",
+      "key": "peinture en batiment"
+    },
+    {
+      "slug": "macon",
+      "name": "Maçonnerie",
+      "key": "maconnerie"
+    },
+    {
+      "slug": "couvreur",
+      "name": "Couverture",
+      "key": "couverture"
+    },
+    {
+      "slug": "serrurier",
+      "name": "Serrurerie",
+      "key": "serrurerie"
+    },
+    {
+      "slug": "jardinier",
+      "name": "Jardinage",
+      "key": "jardinage"
+    },
+    {
+      "slug": "paysagiste",
+      "name": "Paysagisme",
+      "key": "paysagisme"
+    },
+    {
+      "slug": "carreleur",
+      "name": "Carrelage",
+      "key": "carrelage"
+    },
+    {
+      "slug": "plaquiste",
+      "name": "Plâtrerie",
+      "key": "platrerie"
+    },
+    {
+      "slug": "chauffagiste",
+      "name": "Chauffage",
+      "key": "chauffage"
+    },
+    {
+      "slug": "climatisation",
+      "name": "Climatisation",
+      "key": "climatisation"
+    },
+    {
+      "slug": "demenageur",
+      "name": "Déménagement",
+      "key": "demenagement"
+    },
+    {
+      "slug": "nettoyage",
+      "name": "Nettoyage professionnel",
+      "key": "nettoyage professionnel"
+    },
+    {
+      "slug": "pressing",
+      "name": "Pressing et blanchisserie",
+      "key": "pressing et blanchisserie"
+    },
+    {
+      "slug": "mecanicien",
+      "name": "Garage automobile",
+      "key": "garage automobile"
+    },
+    {
+      "slug": "carrosserie",
+      "name": "Carrosserie",
+      "key": "carrosserie"
+    },
+    {
+      "slug": "auto-ecole",
+      "name": "Auto-école",
+      "key": "auto ecole"
+    },
+    {
+      "slug": "taxi",
+      "name": "Taxi et transport",
+      "key": "taxi et transport"
+    },
+    {
+      "slug": "coiffeur",
+      "name": "Salon de coiffure",
+      "key": "salon de coiffure"
+    },
+    {
+      "slug": "barbier",
+      "name": "Barbier",
+      "key": "barbier"
+    },
+    {
+      "slug": "esthetique",
+      "name": "Institut de beauté",
+      "key": "institut de beaute"
+    },
+    {
+      "slug": "onglerie",
+      "name": "Prothésiste ongulaire",
+      "key": "prothesiste ongulaire"
+    },
+    {
+      "slug": "maquilleuse",
+      "name": "Maquillage",
+      "key": "maquillage"
+    },
+    {
+      "slug": "tatoueur",
+      "name": "Studio de tatouage",
+      "key": "studio de tatouage"
+    },
+    {
+      "slug": "massage",
+      "name": "Massage bien-être",
+      "key": "massage bien etre"
+    },
+    {
+      "slug": "yoga",
+      "name": "Cours de yoga",
+      "key": "cours de yoga"
+    },
+    {
+      "slug": "pilates",
+      "name": "Studio de pilates",
+      "key": "studio de pilates"
+    },
+    {
+      "slug": "coach-sportif",
+      "name": "Coaching sportif",
+      "key": "coaching sportif"
+    },
+    {
+      "slug": "danse",
+      "name": "École de danse",
+      "key": "ecole de danse"
+    },
+    {
+      "slug": "arts-martiaux",
+      "name": "Club d'arts martiaux",
+      "key": "club d arts martiaux"
+    },
+    {
+      "slug": "kine",
+      "name": "Cabinet de kinésithérapie",
+      "key": "cabinet de kinesitherapie"
+    },
+    {
+      "slug": "osteopathe",
+      "name": "Ostéopathie",
+      "key": "osteopathie"
+    },
+    {
+      "slug": "dentiste",
+      "name": "Cabinet dentaire",
+      "key": "cabinet dentaire"
+    },
+    {
+      "slug": "opticien",
+      "name": "Opticien",
+      "key": "opticien"
+    },
+    {
+      "slug": "psychologue",
+      "name": "Cabinet de psychologie",
+      "key": "cabinet de psychologie"
+    },
+    {
+      "slug": "dieteticien",
+      "name": "Diététique et nutrition",
+      "key": "dietetique et nutrition"
+    },
+    {
+      "slug": "sophrologue",
+      "name": "Sophrologie",
+      "key": "sophrologie"
+    },
+    {
+      "slug": "infirmier",
+      "name": "Infirmier à domicile",
+      "key": "infirmier a domicile"
+    },
+    {
+      "slug": "veterinaire",
+      "name": "Cabinet vétérinaire",
+      "key": "cabinet veterinaire"
+    },
+    {
+      "slug": "toiletteur",
+      "name": "Toilettage canin et félin",
+      "key": "toilettage canin et felin"
+    },
+    {
+      "slug": "educateur-canin",
+      "name": "Éducation canine",
+      "key": "education canine"
+    },
+    {
+      "slug": "pension-animaux",
+      "name": "Pension pour animaux",
+      "key": "pension pour animaux"
+    },
+    {
+      "slug": "boulanger",
+      "name": "Boulangerie",
+      "key": "boulangerie"
+    },
+    {
+      "slug": "patissier",
+      "name": "Pâtisserie",
+      "key": "patisserie"
+    },
+    {
+      "slug": "traiteur",
+      "name": "Traiteur",
+      "key": "traiteur"
+    },
+    {
+      "slug": "restaurant",
+      "name": "Restaurant",
+      "key": "restaurant"
+    },
+    {
+      "slug": "pizzeria",
+      "name": "Pizzeria",
+      "key": "pizzeria"
+    },
+    {
+      "slug": "food-truck",
+      "name": "Food truck",
+      "key": "food truck"
+    },
+    {
+      "slug": "cafe",
+      "name": "Café et salon de thé",
+      "key": "cafe et salon de the"
+    },
+    {
+      "slug": "epicerie-fine",
+      "name": "Épicerie fine et bio",
+      "key": "epicerie fine et bio"
+    },
+    {
+      "slug": "vigneron",
+      "name": "Domaine viticole",
+      "key": "domaine viticole"
+    },
+    {
+      "slug": "fleuriste",
+      "name": "Fleuriste",
+      "key": "fleuriste"
+    },
+    {
+      "slug": "brasseur",
+      "name": "Brasserie artisanale",
+      "key": "brasserie artisanale"
+    },
+    {
+      "slug": "photographe",
+      "name": "Photographe",
+      "key": "photographe"
+    },
+    {
+      "slug": "videaste",
+      "name": "Vidéaste",
+      "key": "videaste"
+    },
+    {
+      "slug": "dj",
+      "name": "DJ et animation",
+      "key": "dj et animation"
+    },
+    {
+      "slug": "musicien",
+      "name": "Musicien et groupe",
+      "key": "musicien et groupe"
+    },
+    {
+      "slug": "professeur-musique",
+      "name": "Cours de musique",
+      "key": "cours de musique"
+    },
+    {
+      "slug": "artiste-peintre",
+      "name": "Artiste peintre",
+      "key": "artiste peintre"
+    },
+    {
+      "slug": "ceramiste",
+      "name": "Céramiste",
+      "key": "ceramiste"
+    },
+    {
+      "slug": "bijoutier",
+      "name": "Créateur de bijoux",
+      "key": "createur de bijoux"
+    },
+    {
+      "slug": "couturier",
+      "name": "Couture et retouches",
+      "key": "couture et retouches"
+    },
+    {
+      "slug": "tapissier",
+      "name": "Tapissier",
+      "key": "tapissier"
+    },
+    {
+      "slug": "graphiste",
+      "name": "Graphiste",
+      "key": "graphiste"
+    },
+    {
+      "slug": "developpeur-web",
+      "name": "Développeur web freelance",
+      "key": "developpeur web freelance"
+    },
+    {
+      "slug": "community-manager",
+      "name": "Community manager",
+      "key": "community manager"
+    },
+    {
+      "slug": "redacteur",
+      "name": "Rédacteur web",
+      "key": "redacteur web"
+    },
+    {
+      "slug": "traducteur",
+      "name": "Traducteur",
+      "key": "traducteur"
+    },
+    {
+      "slug": "consultant",
+      "name": "Consultant indépendant",
+      "key": "consultant independant"
+    },
+    {
+      "slug": "coach-pro",
+      "name": "Coach professionnel",
+      "key": "coach professionnel"
+    },
+    {
+      "slug": "comptable",
+      "name": "Cabinet comptable",
+      "key": "cabinet comptable"
+    },
+    {
+      "slug": "secretaire",
+      "name": "Assistante indépendante",
+      "key": "assistante independante"
+    },
+    {
+      "slug": "avocat",
+      "name": "Cabinet d'avocat",
+      "key": "cabinet d avocat"
+    },
+    {
+      "slug": "notaire",
+      "name": "Étude notariale",
+      "key": "etude notariale"
+    },
+    {
+      "slug": "agent-immobilier",
+      "name": "Agence immobilière",
+      "key": "agence immobiliere"
+    },
+    {
+      "slug": "diagnostiqueur",
+      "name": "Diagnostics immobiliers",
+      "key": "diagnostics immobiliers"
+    },
+    {
+      "slug": "architecte",
+      "name": "Architecte",
+      "key": "architecte"
+    },
+    {
+      "slug": "decorateur",
+      "name": "Décoration d'intérieur",
+      "key": "decoration d interieur"
+    },
+    {
+      "slug": "assureur",
+      "name": "Courtier en assurance",
+      "key": "courtier en assurance"
+    },
+    {
+      "slug": "formateur",
+      "name": "Organisme de formation",
+      "key": "organisme de formation"
+    },
+    {
+      "slug": "cours-particuliers",
+      "name": "Cours particuliers",
+      "key": "cours particuliers"
+    },
+    {
+      "slug": "cours-langues",
+      "name": "Cours de langues",
+      "key": "cours de langues"
+    },
+    {
+      "slug": "micro-creche",
+      "name": "Micro-crèche",
+      "key": "micro creche"
+    },
+    {
+      "slug": "assistante-maternelle",
+      "name": "Assistante maternelle",
+      "key": "assistante maternelle"
+    },
+    {
+      "slug": "aide-domicile",
+      "name": "Aide à domicile",
+      "key": "aide a domicile"
+    },
+    {
+      "slug": "babysitting",
+      "name": "Garde d'enfants",
+      "key": "garde d enfants"
+    },
+    {
+      "slug": "location-velos",
+      "name": "Location de vélos",
+      "key": "location de velos"
+    },
+    {
+      "slug": "guide",
+      "name": "Guide touristique",
+      "key": "guide touristique"
+    },
+    {
+      "slug": "gite",
+      "name": "Gîte et chambres d'hôtes",
+      "key": "gite et chambres d hotes"
+    },
+    {
+      "slug": "camping",
+      "name": "Camping",
+      "key": "camping"
+    },
+    {
+      "slug": "organisateur-mariage",
+      "name": "Organisation de mariage",
+      "key": "organisation de mariage"
+    },
+    {
+      "slug": "salle-reception",
+      "name": "Salle de réception",
+      "key": "salle de reception"
+    },
+    {
+      "slug": "location-materiel",
+      "name": "Location de matériel",
+      "key": "location de materiel"
+    },
+    {
+      "slug": "agriculteur",
+      "name": "Ferme et vente directe",
+      "key": "ferme et vente directe"
+    },
+    {
+      "slug": "apiculteur",
+      "name": "Apiculteur",
+      "key": "apiculteur"
+    },
+    {
+      "slug": "association",
+      "name": "Association locale",
+      "key": "association locale"
+    },
+    {
+      "slug": "club-sport",
+      "name": "Club sportif",
+      "key": "club sportif"
+    },
+    {
+      "slug": "maison-quartier",
+      "name": "Maison de quartier",
+      "key": "maison de quartier"
+    }
+  ],
+  "scope": "Registry audit only; no ZIP or deployment validation; refresh before publication."
+}
