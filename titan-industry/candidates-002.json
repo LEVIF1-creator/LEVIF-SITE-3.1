@@ -1,0 +1,97 @@
+{
+  "status": "source_and_collision_review_required",
+  "jobs": [
+    "Technicien de maintenance de robots agricoles autonomes",
+    "Spécialiste de validation des jumeaux numériques industriels",
+    "Technicien de diagnostic de batteries stationnaires",
+    "Coordinateur de traçabilité des matériaux réemployés",
+    "Technicien de calibration de capteurs de qualité de l’air intérieur",
+    "Opérateur de fabrication additive céramique",
+    "Technicien de maintenance de pompes à chaleur industrielles",
+    "Gestionnaire de passeports numériques de produits",
+    "Technicien de contrôle de fibres textiles recyclées",
+    "Coordinateur de logistique inverse des équipements électroniques"
+  ],
+  "web": [
+    {
+      "label": "Maintenance de robots agricoles autonomes",
+      "status": "review_required"
+    },
+    {
+      "label": "Réemploi de matériaux de déconstruction",
+      "status": "review_required"
+    },
+    {
+      "label": "Diagnostic de batteries stationnaires",
+      "status": "review_required"
+    },
+    {
+      "label": "Calibration de capteurs de qualité de l’air intérieur",
+      "status": "review_required"
+    },
+    {
+      "label": "Fabrication additive céramique",
+      "status": "review_required"
+    },
+    {
+      "label": "Maintenance de pompes à chaleur industrielles",
+      "status": "review_required"
+    },
+    {
+      "label": "Passeports numériques de produits",
+      "status": "review_required"
+    },
+    {
+      "label": "Contrôle de fibres textiles recyclées",
+      "status": "review_required"
+    },
+    {
+      "label": "Logistique inverse des équipements électroniques",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de capteurs environnementaux",
+      "status": "review_required"
+    },
+    {
+      "label": "Réparation de vélos cargos électriques",
+      "status": "review_required"
+    },
+    {
+      "label": "Restauration de vitraux contemporains",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de chambres froides mobiles",
+      "status": "review_required"
+    },
+    {
+      "label": "Inspection de toitures photovoltaïques",
+      "status": "review_required"
+    },
+    {
+      "label": "Collecte de déchets de laboratoire non dangereux",
+      "status": "review_required"
+    },
+    {
+      "label": "Ateliers de réparation de jouets électroniques",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de décors de théâtre réutilisables",
+      "status": "review_required"
+    },
+    {
+      "label": "Services de sous-titrage accessible en direct",
+      "status": "review_required"
+    },
+    {
+      "label": "Entretien de jardins de pluie urbains",
+      "status": "review_required"
+    },
+    {
+      "label": "Location de mobilier événementiel modulaire",
+      "status": "review_required"
+    }
+  ]
+}
