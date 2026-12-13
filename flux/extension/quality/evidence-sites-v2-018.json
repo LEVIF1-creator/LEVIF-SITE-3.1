@@ -1,0 +1,28 @@
+{
+  "packages": 24,
+  "occupations": [
+    "bibliothecaire",
+    "hydraulicien",
+    "entomologiste",
+    "oceanographe",
+    "palefrenier",
+    "marechal-ferrant",
+    "ergonome",
+    "costumier"
+  ],
+  "checks_passed": 216,
+  "browser_checks": 144,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "unique_archive_ids": 432,
+  "sha256": "b51db8095ac43c0ca9526f7d195e43f36498e7ee3f9de54d0c754e55ccd015b3",
+  "crc_errors": 0,
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published"
+  ]
+}
