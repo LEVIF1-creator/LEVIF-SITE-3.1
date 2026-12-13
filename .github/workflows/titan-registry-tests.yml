@@ -86,3 +86,15 @@ jobs:
           path: titan-industry/lot017-dist/
           retention-days: 30
           if-no-files-found: error
+      - run: python package019.py lot019-python
+        working-directory: titan-industry
+      - run: python sites019.py lot019-web
+        working-directory: titan-industry
+      - uses: actions/upload-artifact@v4
+        with:
+          name: titan-lot019
+          path: |
+            titan-industry/lot019-python/
+            titan-industry/lot019-web/
+          retention-days: 30
+          if-no-files-found: error
