@@ -1,0 +1,15 @@
+{
+  "packages": 12,
+  "tests_passed": 48,
+  "sha256": "2ebee8cb90702edc5bfe5ee4e2bc990cd8b3fa1da0ce64d566a1bd777521e3b9",
+  "prior_packages_compared": 272,
+  "new_exact_app_ast_duplicates": 0,
+  "archive_crc_errors": 0,
+  "accepted": false,
+  "limitations": [
+    "generic JSON GUI",
+    "whole app AST comparison only",
+    "domain validation pending",
+    "36 outstanding"
+  ]
+}
