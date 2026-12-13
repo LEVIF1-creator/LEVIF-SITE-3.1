@@ -1,0 +1,47 @@
+name: FLUX TITAN pilot integration
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/flux-titan-pilots-import.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/16702941397/zip > /tmp/pilots.zip
+          python - <<'PY'
+          import zipfile,json,pathlib,html,hashlib,io
+          p=pathlib.Path('flux/titan-catalogue')
+          rows=json.loads((p/'catalogue.json').read_text())
+          ids={r['id'] for r in rows}
+          specs={'battery-diagnostics':('Rapport de capacité des batteries','python'),'materials-catalogue':('Catalogue de matériaux de réemploi','web'),'make-capacity-report':('Rapport de capacité Make','make')}
+          with zipfile.ZipFile('/tmp/pilots.zip') as z:
+              for slug,(title,lane) in specs.items():
+                  matches=[n for n in z.namelist() if pathlib.PurePosixPath(n).name==slug+'.zip']
+                  assert len(matches)==1,slug
+                  raw=z.read(matches[0])
+                  with zipfile.ZipFile(io.BytesIO(raw)) as inner: assert inner.testzip() is None
+                  key='titan-pilot-'+slug
+                  if key in ids: continue
+                  rows.append(dict(id=key,title=title,lane=lane,archive_name=slug+'.zip',artifact_id=16702941397,sha256=hashlib.sha256(raw).hexdigest(),status='qualification_pending',published=False,price=None,download=None))
+                  (p/(key+'.html')).write_text('<!doctype html><html lang="fr"><meta charset="utf-8"><title>'+html.escape(title)+'</title><h1>'+html.escape(title)+'</h1><p>Prototype en qualification.</p><a href="index.html">Catalogue</a></html>')
+          (p/'catalogue.json').write_text(json.dumps(rows,ensure_ascii=False))
+          index=p/'index.html'
+          s=index.read_text()
+          for r in rows:
+              if r['id'].startswith('titan-pilot-') and r['id']+'.html' not in s:
+                  s=s.replace('</ul>','<li><a href="'+r['id']+'.html">'+html.escape(r['title'])+'</a> — prototype</li></ul>',1)
+          index.write_text(s)
+          print(len(rows))
+          PY
+          git config user.name "flux-catalogue[bot]"
+          git config user.email "flux-catalogue[bot]@users.noreply.github.com"
+          git add flux/titan-catalogue
+          git diff --cached --quiet || git commit -m "FLUX: add verified pilot catalogue entries"
+          git push origin HEAD:main
