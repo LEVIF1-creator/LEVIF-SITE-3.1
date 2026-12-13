@@ -1,0 +1,19 @@
+{
+  "packages": 24,
+  "checks_passed": 216,
+  "browser_checks": 144,
+  "http_posts_201": 48,
+  "sqlite_checks": 24,
+  "sha256": "dddb95fb868973bba8ec238c1030f8bcbbc702c1400cee76fd81d5713f45cf85",
+  "unique_archive_ids": 336,
+  "crc_errors": 0,
+  "accepted": false,
+  "limitations": [
+    "shared template",
+    "mocked browser fetch; separate HTTP",
+    "semantic dedup pending",
+    "indicative prices",
+    "not published",
+    "health data privacy review required"
+  ]
+}
