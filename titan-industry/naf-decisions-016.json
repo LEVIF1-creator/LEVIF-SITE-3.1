@@ -1,0 +1,50 @@
+{
+  "status": "editorial_decisions_pending_catalogue_integration",
+  "decisions": [
+    {
+      "code": "10.71C",
+      "decision": "merge_existing",
+      "reason": "Boulangerie et pâtisserie déjà couvertes"
+    },
+    {
+      "code": "10.71D",
+      "decision": "merge_existing",
+      "reason": "Pâtisserie déjà couverte"
+    },
+    {
+      "code": "10.83Z",
+      "decision": "retain_candidate",
+      "reason": "Transformation industrielle distincte du salon de thé"
+    },
+    {
+      "code": "35.11Z",
+      "decision": "retain_candidate",
+      "reason": "Production énergétique distincte des travaux électriques"
+    },
+    {
+      "code": "35.12Z",
+      "decision": "retain_candidate",
+      "reason": "Transport haute tension et exploitation réseau"
+    },
+    {
+      "code": "35.13Z",
+      "decision": "retain_candidate",
+      "reason": "Distribution et exploitation réseau local"
+    },
+    {
+      "code": "35.14Z",
+      "decision": "retain_candidate",
+      "reason": "Commercialisation et gestion de contrats"
+    },
+    {
+      "code": "43.31Z",
+      "decision": "merge_existing",
+      "reason": "Plâtrerie déjà couverte"
+    },
+    {
+      "code": "49.42Z",
+      "decision": "merge_existing",
+      "reason": "Déménagement déjà couvert"
+    }
+  ]
+}
