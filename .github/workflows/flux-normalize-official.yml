@@ -1,0 +1,76 @@
+name: FLUX normalize official sources
+on:
+  push:
+    paths: ['.github/workflows/flux-normalize-official.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  normalize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: official-taxonomy-acquisition
+          run-id: 49223436926
+          github-token: ${{ github.token }}
+          path: /tmp/sources
+      - run: pip install openpyxl
+      - run: |
+          python - <<'PY'
+          import pathlib,json,re,unicodedata,hashlib,openpyxl,csv,zipfile,io
+          root=pathlib.Path('/tmp/sources')
+          target=pathlib.Path('flux/titan-next/taxonomy.json')
+          cfg=json.loads(target.read_text())
+          def norm(s): return re.sub(r'[^a-z0-9]+',' ',unicodedata.normalize('NFKD',str(s)).encode('ascii','ignore').decode().lower()).strip()
+          seen={norm(d['name']) for d in cfg['domains']}
+          counts={}
+          def add(source,code,name):
+            name=str(name).strip()
+            key=norm(name)
+            if len(key)<4 or key in seen:return
+            seen.add(key)
+            cfg['domains'].append(dict(id=source+'-'+hashlib.sha256(key.encode()).hexdigest()[:20],name=name,web='Site professionnel : '+name,automation=False,families=[],source=source,source_code=str(code)))
+            counts[source]=counts.get(source,0)+1
+          def rows(source,table):
+            table=iter(table)
+            for i,row in enumerate(table):
+              if i>30:break
+              h=[norm(x or '') for x in row]
+              codes=[j for j,x in enumerate(h) if 'code' in x and ('rome' in x or 'naf' in x or 'sous classe' in x or 'metier' in x or x=='code')]
+              names=[j for j,x in enumerate(h) if any(k in x for k in ('libelle','intitule','appellation')) and 'code' not in x]
+              if codes and names:
+                c,n=codes[0],names[0]
+                for r in table:
+                  if len(r)>max(c,n) and r[c] and r[n] and re.fullmatch(r'[A-Z][0-9]{4}|[0-9]{2}[.]?[0-9]{2}[A-Z]',str(r[c]).strip(),re.I):add(source,r[c],r[n])
+                break
+          def parse(source,name,data):
+            if name.endswith('.xlsx'):
+              w=openpyxl.load_workbook(io.BytesIO(data),read_only=True,data_only=True)
+              for sheet in w: rows(source,sheet.values)
+            elif name.endswith('.csv'):
+              try:s=data.decode('utf-8-sig')
+              except UnicodeDecodeError:s=data.decode('cp1252')
+              try:dialect=csv.Sniffer().sniff(s[:8192],delimiters=';,\t')
+              except csv.Error:return
+              rows(source,csv.reader(io.StringIO(s),dialect))
+            elif name.endswith('.zip'):
+              with zipfile.ZipFile(io.BytesIO(data)) as z:
+                for n in z.namelist():
+                  if n.endswith(('.csv','.xlsx')):parse(source,n,z.read(n))
+          for p in root.iterdir():
+            if p.name.startswith(('rome-','naf-')):
+              try:parse(p.name.split('-')[0],p.name,p.read_bytes())
+              except Exception as e:print(p.name,str(e))
+          print('Imported',counts,'total domains',len(cfg['domains']))
+          assert counts,'No validated source rows'
+          target.write_text(json.dumps(cfg,ensure_ascii=False))
+          PY
+          python flux/titan-next/build_index.py /tmp/titan.sqlite
+          git config user.name flux-catalogue
+          git config user.email flux-catalogue@users.noreply.github.com
+          git add flux/titan-next/taxonomy.json
+          git commit -m 'FLUX: integrate validated official taxonomy rows'
+          git push origin HEAD:main
