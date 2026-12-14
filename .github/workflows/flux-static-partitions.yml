@@ -1,0 +1,46 @@
+name: FLUX static partition publishing
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/flux-static-partitions.yml','flux/titan-next/taxonomy.json']
+permissions:
+  contents: write
+concurrency:
+  group: flux-static-partitions
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name flux-catalogue
+          git config user.email flux-catalogue@users.noreply.github.com
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            python - <<'PY'
+          import json,pathlib,hashlib
+          root=pathlib.Path('flux/titan-next')
+          cfg=json.loads((root/'taxonomy.json').read_text())
+          buckets=[[] for _ in range(64)]
+          for d in cfg['domains']:
+            buckets[int(hashlib.sha256(d['id'].encode()).hexdigest()[:8],16)%64].append(d)
+          assert len({d['id'] for b in buckets for d in b})==len(cfg['domains'])
+          dest=root/'partitions';dest.mkdir(exist_ok=True)
+          manifest=[]
+          for i,b in enumerate(buckets):
+            data=json.dumps(b,ensure_ascii=False,separators=(',',':')).encode()
+            name=f'{i:02d}-{hashlib.sha256(data).hexdigest()[:16]}.json'
+            (dest/name).write_bytes(data)
+            manifest.append(dict(file='partitions/'+name,domains=len(b)))
+          (root/'partition-manifest.json').write_text(json.dumps(dict(version=1,families=cfg['families'],partitions=manifest),ensure_ascii=False))
+          assert sum(x['domains'] for x in manifest)==len(cfg['domains'])
+          print('Published partitions',len(manifest),'domains',len(cfg['domains']))
+          PY
+            git add flux/titan-next/partitions flux/titan-next/partition-manifest.json
+            git diff --cached --quiet && exit 0
+            git commit -m 'FLUX: publish static catalogue partitions'
+            git push origin HEAD:main && exit 0
+          done
+          exit 1
