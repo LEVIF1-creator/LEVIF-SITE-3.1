@@ -1,0 +1,81 @@
+name: FLUX Python 121-132
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/flux-titan-python-121-132.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p /tmp/flux121-132
+          python - <<'PY'
+          import pathlib,zipfile,subprocess,sys,json,hashlib
+          out=pathlib.Path('/tmp/flux121-132')
+          specs=[["121","abc-stock","Classement ABC valeur stock","sku,quantity,cost","A,9,10\nB,1,10","v=sorted([(r['sku'],int(r['quantity'])*money(r['cost'])) for r in rows],key=lambda x:-x[1]);total=sum(x[1] for x in v);cum=0;out=[]\nfor k,n in v:\n    out.append({'sku':k,'class':'A' if cum/total<.8 else 'B' if cum/total<.95 else 'C'});cum+=n\nreturn out",[{"sku":"A","class":"A"},{"sku":"B","class":"B"}]],["122","fifo-cost","Valorisation sorties FIFO","lot,quantity,unit_cost,withdraw","A,3,10,4\nB,5,20,4","remaining=int(rows[0]['withdraw']);cost=0\nfor r in rows:\n    take=min(remaining,int(r['quantity']));cost+=take*money(r['unit_cost']);remaining-=take\nif remaining:raise ValueError('Stock insuffisant')\nreturn [{'cost_cents':cost}]",[{"cost_cents":5000}]],["123","bank-match","Rapprochement écritures bancaires exactes","reference,ledger,bank","A,100,100\nB,20,25","return [{'reference':r['reference'],'difference_cents':money(r['bank'])-money(r['ledger'])} for r in rows if money(r['bank'])!=money(r['ledger'])]",[{"reference":"B","difference_cents":500}]],["124","booking-duration","Durée prestations réservées","booking,start,end","A,2026-01-01T08:00,2026-01-01T09:30","return [{'booking':r['booking'],'minutes':int((dt(r['end'])-dt(r['start'])).total_seconds()/60)} for r in rows]",[{"booking":"A","minutes":90}]],["125","lot-recall","Recherche produits affectés rappel fournisseur","product,lot,recalled","A,L1,L1\nB,L2,L1","return [{'product':r['product'],'lot':r['lot']} for r in rows if r['lot']==r['recalled']]",[{"product":"A","lot":"L1"}]],["126","supplier-otd","Ponctualité fournisseurs","supplier,due,received","A,2026-01-02,2026-01-01\nA,2026-01-02,2026-01-03","g={}\nfor r in rows:\n    v=g.setdefault(r['supplier'],[0,0]);v[0]+=dt(r['received'])<=dt(r['due']);v[1]+=1\nreturn [{'supplier':k,'on_time_rate':v[0]/v[1]} for k,v in sorted(g.items())]",[{"supplier":"A","on_time_rate":0.5}]],["127","commission","Calcul commissions par paliers","seller,revenue,threshold,base_rate,extra_rate","A,200,100,5,10","out=[]\nfor r in rows:\n    v=money(r['revenue']);t=money(r['threshold']);out.append({'seller':r['seller'],'commission_cents':int((min(v,t)*Decimal(r['base_rate'])+max(0,v-t)*Decimal(r['extra_rate']))/100)})\nreturn out",[{"seller":"A","commission_cents":1500}]],["128","project-progress","Avancement pondéré tâches projets","task,weight,progress","A,1,100\nB,3,0","return [{'progress':sum(float(r['weight'])*float(r['progress']) for r in rows)/sum(float(r['weight']) for r in rows)}]",[{"progress":25}]],["129","inventory-turnover","Rotation stocks par période","sku,cost_sales,opening,closing","A,100,20,30","return [{'sku':r['sku'],'turnover':2*money(r['cost_sales'])/(money(r['opening'])+money(r['closing']))} for r in rows]",[{"sku":"A","turnover":4}]],["130","duplicate-invoice","Détection doublons factures fournisseur","supplier,number,amount","A,1,10\nA,1,10","from collections import Counter\nc=Counter((r['supplier'],r['number'],money(r['amount'])) for r in rows);return [{'supplier':k[0],'number':k[1],'count':v} for k,v in sorted(c.items()) if v>1]",[{"supplier":"A","number":"1","count":2}]],["131","room-capacity","Contrôle capacité salles formation","room,participants,capacity","A,15,12","return [{'room':r['room'],'excess':int(r['participants'])-int(r['capacity'])} for r in rows if int(r['participants'])>int(r['capacity'])]",[{"room":"A","excess":3}]],["132","price-rounding","Arrondi prix au pas commercial","sku,price,step","A,10.03,0.05","return [{'sku':r['sku'],'rounded_cents':int((Decimal(money(r['price']))/money(r['step'])).quantize(Decimal('1')))*money(r['step'])} for r in rows]",[{"sku":"A","rounded_cents":1005}]]]
+          manifest=[]
+          for lot,slug,title,header,data,body,expected in specs:
+              key='titan-python-'+lot+'-'+slug
+              src="""import argparse,csv,json
+          from decimal import Decimal
+          from datetime import datetime
+          def money(v):
+              d=Decimal(v)
+              if not d.is_finite() or d<0 or d*100!=(d*100).to_integral_value(): raise ValueError('Montant invalide')
+              return int(d*100)
+          def dt(v): return datetime.fromisoformat(v)
+          def process(rows):
+          """+'\n'.join('    '+line for line in body.splitlines())+"""
+          if __name__=='__main__':
+              p=argparse.ArgumentParser()
+              p.add_argument('input');p.add_argument('output')
+              a=p.parse_args()
+              with open(a.input,encoding='utf-8-sig',newline='') as f: result=process(list(csv.DictReader(f)))
+              with open(a.output,'w',encoding='utf-8') as f: json.dump(result,f,ensure_ascii=False,indent=2)
+          """
+              folder=out/key;folder.mkdir()
+              (folder/'main.py').write_text(src)
+              (folder/'example.csv').write_text(header+'\n'+data+'\n')
+              (folder/'expected.json').write_text(json.dumps(expected))
+              (folder/'test.py').write_text("import subprocess,sys,json,pathlib,tempfile\np=pathlib.Path(__file__).parent\nwith tempfile.TemporaryDirectory() as d:\n o=pathlib.Path(d)/'result.json'\n subprocess.check_call([sys.executable,str(p/'main.py'),str(p/'example.csv'),str(o)])\n assert json.loads(o.read_text())==json.loads((p/'expected.json').read_text())\n")
+              (folder/'README.md').write_text(title+'\nPython 3.10+, sans dépendances.\nColonnes CSV : '+header+'\nExécution : python main.py example.csv result.json\nTest : python test.py\nValidation métier requise avant commercialisation.')
+              subprocess.check_call([sys.executable,str(folder/'test.py')])
+              zpath=out/(key+'.zip')
+              with zipfile.ZipFile(zpath,'w',zipfile.ZIP_DEFLATED) as z:
+                  for f in folder.iterdir():z.write(f,f.name)
+              with zipfile.ZipFile(zpath) as z:assert z.testzip() is None
+              manifest.append(dict(id=key,title=title,lane='python',status='qualification_pending',published=False,price=None,download=None,archive_name=zpath.name,sha256=hashlib.sha256(zpath.read_bytes()).hexdigest()))
+          (out/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flux-python-121-132
+          path: |
+            /tmp/flux121-132/*.zip
+            /tmp/flux121-132/manifest.json
+          retention-days: 90
+      - run: |
+          git config user.name "flux-catalogue[bot]"
+          git config user.email "flux-catalogue[bot]@users.noreply.github.com"
+          git pull --ff-only origin main
+          python - <<'PY'
+          import pathlib,json,html
+          p=pathlib.Path('flux/titan-catalogue')
+          rows=json.loads((p/'catalogue.json').read_text())
+          ids={r['id'] for r in rows};titles={r['title'].casefold() for r in rows}
+          index=p/'index.html';s=index.read_text()
+          for r in json.loads(pathlib.Path('/tmp/flux121-132/manifest.json').read_text()):
+              if r['id'] in ids or r['title'].casefold() in titles:continue
+              rows.append(r);ids.add(r['id']);titles.add(r['title'].casefold())
+              t=html.escape(r['title'])
+              (p/(r['id']+'.html')).write_text('<!doctype html><html lang="fr"><meta charset="utf-8"><title>'+t+'</title><h1>'+t+'</h1><p>Application CSV autonome en qualification.</p><a href="index.html">Catalogue</a></html>')
+              s=s.replace('</ul>','<li><a href="'+r['id']+'.html">'+t+'</a></li></ul>',1)
+          assert len(rows)==len(ids)
+          index.write_text(s);(p/'catalogue.json').write_text(json.dumps(rows,ensure_ascii=False))
+          PY
+          git add flux/titan-catalogue
+          git diff --cached --quiet || git commit -m "FLUX integrate applications 121-132"
+          git push origin HEAD:main
