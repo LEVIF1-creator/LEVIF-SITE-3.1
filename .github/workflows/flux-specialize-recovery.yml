@@ -1,0 +1,44 @@
+name: FLUX occupation specialization
+on:
+  push:
+    paths: ['.github/workflows/flux-specialize-recovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  specialize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git pull --ff-only origin main
+          python - <<'PY'
+          import json,pathlib,re,unicodedata
+          p=pathlib.Path('flux/titan-next/taxonomy.json')
+          c=json.loads(p.read_text())
+          rules=[
+            (r'coiff|estheti|medec|dentist|therap|consult|photograph|veterin|psycholog','appointments'),
+            (r'install|plomb|electric|menuis|artisan|construct|repar|architect|imprim|peintre','quotes'),
+            (r'stock|magasin|logist|pharmac|commerce|vendeur|fabric|production|entrepot','inventory'),
+            (r'technicien|maintenance|transport|chantier|intervention|directeur|coordinateur|responsable','planning'),
+            (r'analyst|controle|qualite|comptable|finance|directeur|ingenieur|gestion|laboratoire','reporting'),
+            (r'jurid|administr|secreta|archive|document|notaire|comptable|assistant|qualite','documents')]
+          changed=0
+          for d in c['domains']:
+            if d.get('source') not in ('rome','esco','naf'):continue
+            n=unicodedata.normalize('NFKD',d['name']).encode('ascii','ignore').decode().lower()
+            selected={family for pattern,family in rules if re.search(pattern,n)}
+            old=set(d['families'])
+            if selected-old:
+              d['families']=sorted(old|selected);d['automation']=True;changed+=1
+          print('Specialized domains',changed)
+          print('Planned references',sum(3*bool(d.get('web'))+2*len(d['families'])*bool(d.get('automation')) for d in c['domains']))
+          assert len({d['id'] for d in c['domains']})==len(c['domains'])
+          p.write_text(json.dumps(c,ensure_ascii=False))
+          PY
+          python flux/titan-next/build_index.py /tmp/titan.sqlite
+          git config user.name flux-catalogue
+          git config user.email flux-catalogue@users.noreply.github.com
+          git add flux/titan-next/taxonomy.json
+          git diff --cached --quiet || git commit -m 'FLUX: assign relevant automation families to official domains'
+          git push origin HEAD:main
