@@ -2,7 +2,7 @@ name: FLUX Python 157-180
 on:
   workflow_dispatch:
   push:
-    paths: ['.github/workflows/flux-titan-python-157-180.yml']
+    paths: ['.github/workflows/flux-titan-python-157-180-recovery.yml']
 permissions:
   contents: write
 jobs:
