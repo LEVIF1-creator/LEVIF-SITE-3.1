@@ -1,0 +1,3402 @@
+[
+  {
+    "sku": "FLUX-LOT401-ardoisier-couverture-standard",
+    "occupation": "ardoisier",
+    "mode": "couverture",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "surface",
+      "pente",
+      "recouvrement"
+    ],
+    "formula": "surface*(1+pente*pente)**0.5*(1+recouvrement/100)",
+    "title": "ardoisier — couverture — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT402-ardoisier-couverture-reserve",
+    "occupation": "ardoisier",
+    "mode": "couverture",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "surface",
+      "pente",
+      "recouvrement"
+    ],
+    "formula": "surface*(1+pente*pente)**0.5*(1+recouvrement/100)",
+    "title": "ardoisier — couverture — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT403-ardoisier-couverture-intensif",
+    "occupation": "ardoisier",
+    "mode": "couverture",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "surface",
+      "pente",
+      "recouvrement"
+    ],
+    "formula": "surface*(1+pente*pente)**0.5*(1+recouvrement/100)",
+    "title": "ardoisier — couverture — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT404-ardoisier-couverture-majoration",
+    "occupation": "ardoisier",
+    "mode": "couverture",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "surface",
+      "pente",
+      "recouvrement"
+    ],
+    "formula": "surface*(1+pente*pente)**0.5*(1+recouvrement/100)",
+    "title": "ardoisier — couverture — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT405-couvreur-couverture-standard",
+    "occupation": "couvreur",
+    "mode": "couverture",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "surface",
+      "pente",
+      "recouvrement"
+    ],
+    "formula": "surface*(1+pente*pente)**0.5*(1+recouvrement/100)",
+    "title": "couvreur — couverture — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT406-couvreur-couverture-reserve",
+    "occupation": "couvreur",
+    "mode": "couverture",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "surface",
+      "pente",
+      "recouvrement"
+    ],
+    "formula": "surface*(1+pente*pente)**0.5*(1+recouvrement/100)",
+    "title": "couvreur — couverture — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT407-couvreur-couverture-intensif",
+    "occupation": "couvreur",
+    "mode": "couverture",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "surface",
+      "pente",
+      "recouvrement"
+    ],
+    "formula": "surface*(1+pente*pente)**0.5*(1+recouvrement/100)",
+    "title": "couvreur — couverture — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT408-couvreur-couverture-majoration",
+    "occupation": "couvreur",
+    "mode": "couverture",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "surface",
+      "pente",
+      "recouvrement"
+    ],
+    "formula": "surface*(1+pente*pente)**0.5*(1+recouvrement/100)",
+    "title": "couvreur — couverture — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT409-zingueur-couverture-standard",
+    "occupation": "zingueur",
+    "mode": "couverture",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "surface",
+      "pente",
+      "recouvrement"
+    ],
+    "formula": "surface*(1+pente*pente)**0.5*(1+recouvrement/100)",
+    "title": "zingueur — couverture — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT410-zingueur-couverture-reserve",
+    "occupation": "zingueur",
+    "mode": "couverture",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "surface",
+      "pente",
+      "recouvrement"
+    ],
+    "formula": "surface*(1+pente*pente)**0.5*(1+recouvrement/100)",
+    "title": "zingueur — couverture — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT411-zingueur-couverture-intensif",
+    "occupation": "zingueur",
+    "mode": "couverture",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "surface",
+      "pente",
+      "recouvrement"
+    ],
+    "formula": "surface*(1+pente*pente)**0.5*(1+recouvrement/100)",
+    "title": "zingueur — couverture — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT412-zingueur-couverture-majoration",
+    "occupation": "zingueur",
+    "mode": "couverture",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "surface",
+      "pente",
+      "recouvrement"
+    ],
+    "formula": "surface*(1+pente*pente)**0.5*(1+recouvrement/100)",
+    "title": "zingueur — couverture — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT413-etancheur-couverture-standard",
+    "occupation": "etancheur",
+    "mode": "couverture",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "surface",
+      "pente",
+      "recouvrement"
+    ],
+    "formula": "surface*(1+pente*pente)**0.5*(1+recouvrement/100)",
+    "title": "etancheur — couverture — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT414-etancheur-couverture-reserve",
+    "occupation": "etancheur",
+    "mode": "couverture",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "surface",
+      "pente",
+      "recouvrement"
+    ],
+    "formula": "surface*(1+pente*pente)**0.5*(1+recouvrement/100)",
+    "title": "etancheur — couverture — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT415-etancheur-couverture-intensif",
+    "occupation": "etancheur",
+    "mode": "couverture",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "surface",
+      "pente",
+      "recouvrement"
+    ],
+    "formula": "surface*(1+pente*pente)**0.5*(1+recouvrement/100)",
+    "title": "etancheur — couverture — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT416-etancheur-couverture-majoration",
+    "occupation": "etancheur",
+    "mode": "couverture",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "surface",
+      "pente",
+      "recouvrement"
+    ],
+    "formula": "surface*(1+pente*pente)**0.5*(1+recouvrement/100)",
+    "title": "etancheur — couverture — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT417-charpentier-couverture-standard",
+    "occupation": "charpentier",
+    "mode": "couverture",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "surface",
+      "pente",
+      "recouvrement"
+    ],
+    "formula": "surface*(1+pente*pente)**0.5*(1+recouvrement/100)",
+    "title": "charpentier — couverture — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT418-charpentier-couverture-reserve",
+    "occupation": "charpentier",
+    "mode": "couverture",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "surface",
+      "pente",
+      "recouvrement"
+    ],
+    "formula": "surface*(1+pente*pente)**0.5*(1+recouvrement/100)",
+    "title": "charpentier — couverture — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT419-charpentier-couverture-intensif",
+    "occupation": "charpentier",
+    "mode": "couverture",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "surface",
+      "pente",
+      "recouvrement"
+    ],
+    "formula": "surface*(1+pente*pente)**0.5*(1+recouvrement/100)",
+    "title": "charpentier — couverture — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT420-charpentier-couverture-majoration",
+    "occupation": "charpentier",
+    "mode": "couverture",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "surface",
+      "pente",
+      "recouvrement"
+    ],
+    "formula": "surface*(1+pente*pente)**0.5*(1+recouvrement/100)",
+    "title": "charpentier — couverture — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT421-plombier-debit-standard",
+    "occupation": "plombier",
+    "mode": "debit",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "diametre_mm",
+      "vitesse"
+    ],
+    "formula": "math.pi*(diametre_mm/2000)**2*vitesse*3600",
+    "title": "plombier — debit — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT422-plombier-debit-reserve",
+    "occupation": "plombier",
+    "mode": "debit",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "diametre_mm",
+      "vitesse"
+    ],
+    "formula": "math.pi*(diametre_mm/2000)**2*vitesse*3600",
+    "title": "plombier — debit — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT423-plombier-debit-intensif",
+    "occupation": "plombier",
+    "mode": "debit",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "diametre_mm",
+      "vitesse"
+    ],
+    "formula": "math.pi*(diametre_mm/2000)**2*vitesse*3600",
+    "title": "plombier — debit — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT424-plombier-debit-majoration",
+    "occupation": "plombier",
+    "mode": "debit",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "diametre_mm",
+      "vitesse"
+    ],
+    "formula": "math.pi*(diametre_mm/2000)**2*vitesse*3600",
+    "title": "plombier — debit — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT425-fontainier-debit-standard",
+    "occupation": "fontainier",
+    "mode": "debit",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "diametre_mm",
+      "vitesse"
+    ],
+    "formula": "math.pi*(diametre_mm/2000)**2*vitesse*3600",
+    "title": "fontainier — debit — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT426-fontainier-debit-reserve",
+    "occupation": "fontainier",
+    "mode": "debit",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "diametre_mm",
+      "vitesse"
+    ],
+    "formula": "math.pi*(diametre_mm/2000)**2*vitesse*3600",
+    "title": "fontainier — debit — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT427-fontainier-debit-intensif",
+    "occupation": "fontainier",
+    "mode": "debit",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "diametre_mm",
+      "vitesse"
+    ],
+    "formula": "math.pi*(diametre_mm/2000)**2*vitesse*3600",
+    "title": "fontainier — debit — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT428-fontainier-debit-majoration",
+    "occupation": "fontainier",
+    "mode": "debit",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "diametre_mm",
+      "vitesse"
+    ],
+    "formula": "math.pi*(diametre_mm/2000)**2*vitesse*3600",
+    "title": "fontainier — debit — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT429-irrigateur-debit-standard",
+    "occupation": "irrigateur",
+    "mode": "debit",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "diametre_mm",
+      "vitesse"
+    ],
+    "formula": "math.pi*(diametre_mm/2000)**2*vitesse*3600",
+    "title": "irrigateur — debit — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT430-irrigateur-debit-reserve",
+    "occupation": "irrigateur",
+    "mode": "debit",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "diametre_mm",
+      "vitesse"
+    ],
+    "formula": "math.pi*(diametre_mm/2000)**2*vitesse*3600",
+    "title": "irrigateur — debit — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT431-irrigateur-debit-intensif",
+    "occupation": "irrigateur",
+    "mode": "debit",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "diametre_mm",
+      "vitesse"
+    ],
+    "formula": "math.pi*(diametre_mm/2000)**2*vitesse*3600",
+    "title": "irrigateur — debit — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT432-irrigateur-debit-majoration",
+    "occupation": "irrigateur",
+    "mode": "debit",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "diametre_mm",
+      "vitesse"
+    ],
+    "formula": "math.pi*(diametre_mm/2000)**2*vitesse*3600",
+    "title": "irrigateur — debit — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT433-pisciniste-debit-standard",
+    "occupation": "pisciniste",
+    "mode": "debit",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "diametre_mm",
+      "vitesse"
+    ],
+    "formula": "math.pi*(diametre_mm/2000)**2*vitesse*3600",
+    "title": "pisciniste — debit — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT434-pisciniste-debit-reserve",
+    "occupation": "pisciniste",
+    "mode": "debit",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "diametre_mm",
+      "vitesse"
+    ],
+    "formula": "math.pi*(diametre_mm/2000)**2*vitesse*3600",
+    "title": "pisciniste — debit — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT435-pisciniste-debit-intensif",
+    "occupation": "pisciniste",
+    "mode": "debit",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "diametre_mm",
+      "vitesse"
+    ],
+    "formula": "math.pi*(diametre_mm/2000)**2*vitesse*3600",
+    "title": "pisciniste — debit — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT436-pisciniste-debit-majoration",
+    "occupation": "pisciniste",
+    "mode": "debit",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "diametre_mm",
+      "vitesse"
+    ],
+    "formula": "math.pi*(diametre_mm/2000)**2*vitesse*3600",
+    "title": "pisciniste — debit — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT437-hydraulicien-debit-standard",
+    "occupation": "hydraulicien",
+    "mode": "debit",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "diametre_mm",
+      "vitesse"
+    ],
+    "formula": "math.pi*(diametre_mm/2000)**2*vitesse*3600",
+    "title": "hydraulicien — debit — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT438-hydraulicien-debit-reserve",
+    "occupation": "hydraulicien",
+    "mode": "debit",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "diametre_mm",
+      "vitesse"
+    ],
+    "formula": "math.pi*(diametre_mm/2000)**2*vitesse*3600",
+    "title": "hydraulicien — debit — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT439-hydraulicien-debit-intensif",
+    "occupation": "hydraulicien",
+    "mode": "debit",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "diametre_mm",
+      "vitesse"
+    ],
+    "formula": "math.pi*(diametre_mm/2000)**2*vitesse*3600",
+    "title": "hydraulicien — debit — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT440-hydraulicien-debit-majoration",
+    "occupation": "hydraulicien",
+    "mode": "debit",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "diametre_mm",
+      "vitesse"
+    ],
+    "formula": "math.pi*(diametre_mm/2000)**2*vitesse*3600",
+    "title": "hydraulicien — debit — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT441-electricien-energie-standard",
+    "occupation": "electricien",
+    "mode": "energie",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "watts",
+      "heures",
+      "appareils"
+    ],
+    "formula": "watts*heures*appareils/1000",
+    "title": "electricien — energie — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT442-electricien-energie-reserve",
+    "occupation": "electricien",
+    "mode": "energie",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "watts",
+      "heures",
+      "appareils"
+    ],
+    "formula": "watts*heures*appareils/1000",
+    "title": "electricien — energie — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT443-electricien-energie-intensif",
+    "occupation": "electricien",
+    "mode": "energie",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "watts",
+      "heures",
+      "appareils"
+    ],
+    "formula": "watts*heures*appareils/1000",
+    "title": "electricien — energie — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT444-electricien-energie-majoration",
+    "occupation": "electricien",
+    "mode": "energie",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "watts",
+      "heures",
+      "appareils"
+    ],
+    "formula": "watts*heures*appareils/1000",
+    "title": "electricien — energie — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT445-frigoriste-energie-standard",
+    "occupation": "frigoriste",
+    "mode": "energie",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "watts",
+      "heures",
+      "appareils"
+    ],
+    "formula": "watts*heures*appareils/1000",
+    "title": "frigoriste — energie — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT446-frigoriste-energie-reserve",
+    "occupation": "frigoriste",
+    "mode": "energie",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "watts",
+      "heures",
+      "appareils"
+    ],
+    "formula": "watts*heures*appareils/1000",
+    "title": "frigoriste — energie — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT447-frigoriste-energie-intensif",
+    "occupation": "frigoriste",
+    "mode": "energie",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "watts",
+      "heures",
+      "appareils"
+    ],
+    "formula": "watts*heures*appareils/1000",
+    "title": "frigoriste — energie — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT448-frigoriste-energie-majoration",
+    "occupation": "frigoriste",
+    "mode": "energie",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "watts",
+      "heures",
+      "appareils"
+    ],
+    "formula": "watts*heures*appareils/1000",
+    "title": "frigoriste — energie — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT449-chauffagiste-energie-standard",
+    "occupation": "chauffagiste",
+    "mode": "energie",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "watts",
+      "heures",
+      "appareils"
+    ],
+    "formula": "watts*heures*appareils/1000",
+    "title": "chauffagiste — energie — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT450-chauffagiste-energie-reserve",
+    "occupation": "chauffagiste",
+    "mode": "energie",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "watts",
+      "heures",
+      "appareils"
+    ],
+    "formula": "watts*heures*appareils/1000",
+    "title": "chauffagiste — energie — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT451-chauffagiste-energie-intensif",
+    "occupation": "chauffagiste",
+    "mode": "energie",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "watts",
+      "heures",
+      "appareils"
+    ],
+    "formula": "watts*heures*appareils/1000",
+    "title": "chauffagiste — energie — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT452-chauffagiste-energie-majoration",
+    "occupation": "chauffagiste",
+    "mode": "energie",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "watts",
+      "heures",
+      "appareils"
+    ],
+    "formula": "watts*heures*appareils/1000",
+    "title": "chauffagiste — energie — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT453-climaticien-energie-standard",
+    "occupation": "climaticien",
+    "mode": "energie",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "watts",
+      "heures",
+      "appareils"
+    ],
+    "formula": "watts*heures*appareils/1000",
+    "title": "climaticien — energie — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT454-climaticien-energie-reserve",
+    "occupation": "climaticien",
+    "mode": "energie",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "watts",
+      "heures",
+      "appareils"
+    ],
+    "formula": "watts*heures*appareils/1000",
+    "title": "climaticien — energie — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT455-climaticien-energie-intensif",
+    "occupation": "climaticien",
+    "mode": "energie",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "watts",
+      "heures",
+      "appareils"
+    ],
+    "formula": "watts*heures*appareils/1000",
+    "title": "climaticien — energie — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT456-climaticien-energie-majoration",
+    "occupation": "climaticien",
+    "mode": "energie",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "watts",
+      "heures",
+      "appareils"
+    ],
+    "formula": "watts*heures*appareils/1000",
+    "title": "climaticien — energie — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT457-thermicien-energie-standard",
+    "occupation": "thermicien",
+    "mode": "energie",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "watts",
+      "heures",
+      "appareils"
+    ],
+    "formula": "watts*heures*appareils/1000",
+    "title": "thermicien — energie — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT458-thermicien-energie-reserve",
+    "occupation": "thermicien",
+    "mode": "energie",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "watts",
+      "heures",
+      "appareils"
+    ],
+    "formula": "watts*heures*appareils/1000",
+    "title": "thermicien — energie — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT459-thermicien-energie-intensif",
+    "occupation": "thermicien",
+    "mode": "energie",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "watts",
+      "heures",
+      "appareils"
+    ],
+    "formula": "watts*heures*appareils/1000",
+    "title": "thermicien — energie — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT460-thermicien-energie-majoration",
+    "occupation": "thermicien",
+    "mode": "energie",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "watts",
+      "heures",
+      "appareils"
+    ],
+    "formula": "watts*heures*appareils/1000",
+    "title": "thermicien — energie — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT461-logisticien-charge-standard",
+    "occupation": "logisticien",
+    "mode": "charge",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "colis",
+      "kg_colis",
+      "tare"
+    ],
+    "formula": "colis*kg_colis+tare",
+    "title": "logisticien — charge — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT462-logisticien-charge-reserve",
+    "occupation": "logisticien",
+    "mode": "charge",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "colis",
+      "kg_colis",
+      "tare"
+    ],
+    "formula": "colis*kg_colis+tare",
+    "title": "logisticien — charge — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT463-logisticien-charge-intensif",
+    "occupation": "logisticien",
+    "mode": "charge",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "colis",
+      "kg_colis",
+      "tare"
+    ],
+    "formula": "colis*kg_colis+tare",
+    "title": "logisticien — charge — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT464-logisticien-charge-majoration",
+    "occupation": "logisticien",
+    "mode": "charge",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "colis",
+      "kg_colis",
+      "tare"
+    ],
+    "formula": "colis*kg_colis+tare",
+    "title": "logisticien — charge — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT465-manutentionnaire-charge-standard",
+    "occupation": "manutentionnaire",
+    "mode": "charge",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "colis",
+      "kg_colis",
+      "tare"
+    ],
+    "formula": "colis*kg_colis+tare",
+    "title": "manutentionnaire — charge — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT466-manutentionnaire-charge-reserve",
+    "occupation": "manutentionnaire",
+    "mode": "charge",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "colis",
+      "kg_colis",
+      "tare"
+    ],
+    "formula": "colis*kg_colis+tare",
+    "title": "manutentionnaire — charge — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT467-manutentionnaire-charge-intensif",
+    "occupation": "manutentionnaire",
+    "mode": "charge",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "colis",
+      "kg_colis",
+      "tare"
+    ],
+    "formula": "colis*kg_colis+tare",
+    "title": "manutentionnaire — charge — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT468-manutentionnaire-charge-majoration",
+    "occupation": "manutentionnaire",
+    "mode": "charge",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "colis",
+      "kg_colis",
+      "tare"
+    ],
+    "formula": "colis*kg_colis+tare",
+    "title": "manutentionnaire — charge — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT469-magasinier-charge-standard",
+    "occupation": "magasinier",
+    "mode": "charge",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "colis",
+      "kg_colis",
+      "tare"
+    ],
+    "formula": "colis*kg_colis+tare",
+    "title": "magasinier — charge — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT470-magasinier-charge-reserve",
+    "occupation": "magasinier",
+    "mode": "charge",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "colis",
+      "kg_colis",
+      "tare"
+    ],
+    "formula": "colis*kg_colis+tare",
+    "title": "magasinier — charge — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT471-magasinier-charge-intensif",
+    "occupation": "magasinier",
+    "mode": "charge",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "colis",
+      "kg_colis",
+      "tare"
+    ],
+    "formula": "colis*kg_colis+tare",
+    "title": "magasinier — charge — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT472-magasinier-charge-majoration",
+    "occupation": "magasinier",
+    "mode": "charge",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "colis",
+      "kg_colis",
+      "tare"
+    ],
+    "formula": "colis*kg_colis+tare",
+    "title": "magasinier — charge — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT473-demenageur-charge-standard",
+    "occupation": "demenageur",
+    "mode": "charge",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "colis",
+      "kg_colis",
+      "tare"
+    ],
+    "formula": "colis*kg_colis+tare",
+    "title": "demenageur — charge — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT474-demenageur-charge-reserve",
+    "occupation": "demenageur",
+    "mode": "charge",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "colis",
+      "kg_colis",
+      "tare"
+    ],
+    "formula": "colis*kg_colis+tare",
+    "title": "demenageur — charge — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT475-demenageur-charge-intensif",
+    "occupation": "demenageur",
+    "mode": "charge",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "colis",
+      "kg_colis",
+      "tare"
+    ],
+    "formula": "colis*kg_colis+tare",
+    "title": "demenageur — charge — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT476-demenageur-charge-majoration",
+    "occupation": "demenageur",
+    "mode": "charge",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "colis",
+      "kg_colis",
+      "tare"
+    ],
+    "formula": "colis*kg_colis+tare",
+    "title": "demenageur — charge — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT477-cariste-charge-standard",
+    "occupation": "cariste",
+    "mode": "charge",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "colis",
+      "kg_colis",
+      "tare"
+    ],
+    "formula": "colis*kg_colis+tare",
+    "title": "cariste — charge — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT478-cariste-charge-reserve",
+    "occupation": "cariste",
+    "mode": "charge",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "colis",
+      "kg_colis",
+      "tare"
+    ],
+    "formula": "colis*kg_colis+tare",
+    "title": "cariste — charge — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT479-cariste-charge-intensif",
+    "occupation": "cariste",
+    "mode": "charge",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "colis",
+      "kg_colis",
+      "tare"
+    ],
+    "formula": "colis*kg_colis+tare",
+    "title": "cariste — charge — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT480-cariste-charge-majoration",
+    "occupation": "cariste",
+    "mode": "charge",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "colis",
+      "kg_colis",
+      "tare"
+    ],
+    "formula": "colis*kg_colis+tare",
+    "title": "cariste — charge — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT481-tourneur-cadence-standard",
+    "occupation": "tourneur",
+    "mode": "cadence",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "pieces",
+      "secondes",
+      "pauses_min"
+    ],
+    "formula": "pieces*secondes/60+pauses_min",
+    "title": "tourneur — cadence — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT482-tourneur-cadence-reserve",
+    "occupation": "tourneur",
+    "mode": "cadence",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "pieces",
+      "secondes",
+      "pauses_min"
+    ],
+    "formula": "pieces*secondes/60+pauses_min",
+    "title": "tourneur — cadence — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT483-tourneur-cadence-intensif",
+    "occupation": "tourneur",
+    "mode": "cadence",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "pieces",
+      "secondes",
+      "pauses_min"
+    ],
+    "formula": "pieces*secondes/60+pauses_min",
+    "title": "tourneur — cadence — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT484-tourneur-cadence-majoration",
+    "occupation": "tourneur",
+    "mode": "cadence",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "pieces",
+      "secondes",
+      "pauses_min"
+    ],
+    "formula": "pieces*secondes/60+pauses_min",
+    "title": "tourneur — cadence — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT485-fraiseur-cadence-standard",
+    "occupation": "fraiseur",
+    "mode": "cadence",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "pieces",
+      "secondes",
+      "pauses_min"
+    ],
+    "formula": "pieces*secondes/60+pauses_min",
+    "title": "fraiseur — cadence — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT486-fraiseur-cadence-reserve",
+    "occupation": "fraiseur",
+    "mode": "cadence",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "pieces",
+      "secondes",
+      "pauses_min"
+    ],
+    "formula": "pieces*secondes/60+pauses_min",
+    "title": "fraiseur — cadence — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT487-fraiseur-cadence-intensif",
+    "occupation": "fraiseur",
+    "mode": "cadence",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "pieces",
+      "secondes",
+      "pauses_min"
+    ],
+    "formula": "pieces*secondes/60+pauses_min",
+    "title": "fraiseur — cadence — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT488-fraiseur-cadence-majoration",
+    "occupation": "fraiseur",
+    "mode": "cadence",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "pieces",
+      "secondes",
+      "pauses_min"
+    ],
+    "formula": "pieces*secondes/60+pauses_min",
+    "title": "fraiseur — cadence — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT489-rectifieur-cadence-standard",
+    "occupation": "rectifieur",
+    "mode": "cadence",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "pieces",
+      "secondes",
+      "pauses_min"
+    ],
+    "formula": "pieces*secondes/60+pauses_min",
+    "title": "rectifieur — cadence — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT490-rectifieur-cadence-reserve",
+    "occupation": "rectifieur",
+    "mode": "cadence",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "pieces",
+      "secondes",
+      "pauses_min"
+    ],
+    "formula": "pieces*secondes/60+pauses_min",
+    "title": "rectifieur — cadence — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT491-rectifieur-cadence-intensif",
+    "occupation": "rectifieur",
+    "mode": "cadence",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "pieces",
+      "secondes",
+      "pauses_min"
+    ],
+    "formula": "pieces*secondes/60+pauses_min",
+    "title": "rectifieur — cadence — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT492-rectifieur-cadence-majoration",
+    "occupation": "rectifieur",
+    "mode": "cadence",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "pieces",
+      "secondes",
+      "pauses_min"
+    ],
+    "formula": "pieces*secondes/60+pauses_min",
+    "title": "rectifieur — cadence — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT493-perceur-cadence-standard",
+    "occupation": "perceur",
+    "mode": "cadence",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "pieces",
+      "secondes",
+      "pauses_min"
+    ],
+    "formula": "pieces*secondes/60+pauses_min",
+    "title": "perceur — cadence — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT494-perceur-cadence-reserve",
+    "occupation": "perceur",
+    "mode": "cadence",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "pieces",
+      "secondes",
+      "pauses_min"
+    ],
+    "formula": "pieces*secondes/60+pauses_min",
+    "title": "perceur — cadence — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT495-perceur-cadence-intensif",
+    "occupation": "perceur",
+    "mode": "cadence",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "pieces",
+      "secondes",
+      "pauses_min"
+    ],
+    "formula": "pieces*secondes/60+pauses_min",
+    "title": "perceur — cadence — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT496-perceur-cadence-majoration",
+    "occupation": "perceur",
+    "mode": "cadence",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "pieces",
+      "secondes",
+      "pauses_min"
+    ],
+    "formula": "pieces*secondes/60+pauses_min",
+    "title": "perceur — cadence — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT497-ajusteur-cadence-standard",
+    "occupation": "ajusteur",
+    "mode": "cadence",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "pieces",
+      "secondes",
+      "pauses_min"
+    ],
+    "formula": "pieces*secondes/60+pauses_min",
+    "title": "ajusteur — cadence — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT498-ajusteur-cadence-reserve",
+    "occupation": "ajusteur",
+    "mode": "cadence",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "pieces",
+      "secondes",
+      "pauses_min"
+    ],
+    "formula": "pieces*secondes/60+pauses_min",
+    "title": "ajusteur — cadence — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT499-ajusteur-cadence-intensif",
+    "occupation": "ajusteur",
+    "mode": "cadence",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "pieces",
+      "secondes",
+      "pauses_min"
+    ],
+    "formula": "pieces*secondes/60+pauses_min",
+    "title": "ajusteur — cadence — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT500-ajusteur-cadence-majoration",
+    "occupation": "ajusteur",
+    "mode": "cadence",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "pieces",
+      "secondes",
+      "pauses_min"
+    ],
+    "formula": "pieces*secondes/60+pauses_min",
+    "title": "ajusteur — cadence — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT501-meunier-rendement-standard",
+    "occupation": "meunier",
+    "mode": "rendement",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "entree_kg",
+      "sortie_kg"
+    ],
+    "formula": "100*sortie_kg/entree_kg",
+    "title": "meunier — rendement — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT502-meunier-rendement-reserve",
+    "occupation": "meunier",
+    "mode": "rendement",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "entree_kg",
+      "sortie_kg"
+    ],
+    "formula": "100*sortie_kg/entree_kg",
+    "title": "meunier — rendement — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT503-meunier-rendement-intensif",
+    "occupation": "meunier",
+    "mode": "rendement",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "entree_kg",
+      "sortie_kg"
+    ],
+    "formula": "100*sortie_kg/entree_kg",
+    "title": "meunier — rendement — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT504-meunier-rendement-majoration",
+    "occupation": "meunier",
+    "mode": "rendement",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "entree_kg",
+      "sortie_kg"
+    ],
+    "formula": "100*sortie_kg/entree_kg",
+    "title": "meunier — rendement — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT505-huilier-rendement-standard",
+    "occupation": "huilier",
+    "mode": "rendement",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "entree_kg",
+      "sortie_kg"
+    ],
+    "formula": "100*sortie_kg/entree_kg",
+    "title": "huilier — rendement — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT506-huilier-rendement-reserve",
+    "occupation": "huilier",
+    "mode": "rendement",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "entree_kg",
+      "sortie_kg"
+    ],
+    "formula": "100*sortie_kg/entree_kg",
+    "title": "huilier — rendement — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT507-huilier-rendement-intensif",
+    "occupation": "huilier",
+    "mode": "rendement",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "entree_kg",
+      "sortie_kg"
+    ],
+    "formula": "100*sortie_kg/entree_kg",
+    "title": "huilier — rendement — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT508-huilier-rendement-majoration",
+    "occupation": "huilier",
+    "mode": "rendement",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "entree_kg",
+      "sortie_kg"
+    ],
+    "formula": "100*sortie_kg/entree_kg",
+    "title": "huilier — rendement — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT509-fromager-rendement-standard",
+    "occupation": "fromager",
+    "mode": "rendement",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "entree_kg",
+      "sortie_kg"
+    ],
+    "formula": "100*sortie_kg/entree_kg",
+    "title": "fromager — rendement — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT510-fromager-rendement-reserve",
+    "occupation": "fromager",
+    "mode": "rendement",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "entree_kg",
+      "sortie_kg"
+    ],
+    "formula": "100*sortie_kg/entree_kg",
+    "title": "fromager — rendement — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT511-fromager-rendement-intensif",
+    "occupation": "fromager",
+    "mode": "rendement",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "entree_kg",
+      "sortie_kg"
+    ],
+    "formula": "100*sortie_kg/entree_kg",
+    "title": "fromager — rendement — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT512-fromager-rendement-majoration",
+    "occupation": "fromager",
+    "mode": "rendement",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "entree_kg",
+      "sortie_kg"
+    ],
+    "formula": "100*sortie_kg/entree_kg",
+    "title": "fromager — rendement — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT513-brasseur-rendement-standard",
+    "occupation": "brasseur",
+    "mode": "rendement",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "entree_kg",
+      "sortie_kg"
+    ],
+    "formula": "100*sortie_kg/entree_kg",
+    "title": "brasseur — rendement — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT514-brasseur-rendement-reserve",
+    "occupation": "brasseur",
+    "mode": "rendement",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "entree_kg",
+      "sortie_kg"
+    ],
+    "formula": "100*sortie_kg/entree_kg",
+    "title": "brasseur — rendement — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT515-brasseur-rendement-intensif",
+    "occupation": "brasseur",
+    "mode": "rendement",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "entree_kg",
+      "sortie_kg"
+    ],
+    "formula": "100*sortie_kg/entree_kg",
+    "title": "brasseur — rendement — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT516-brasseur-rendement-majoration",
+    "occupation": "brasseur",
+    "mode": "rendement",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "entree_kg",
+      "sortie_kg"
+    ],
+    "formula": "100*sortie_kg/entree_kg",
+    "title": "brasseur — rendement — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT517-cidrier-rendement-standard",
+    "occupation": "cidrier",
+    "mode": "rendement",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "entree_kg",
+      "sortie_kg"
+    ],
+    "formula": "100*sortie_kg/entree_kg",
+    "title": "cidrier — rendement — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT518-cidrier-rendement-reserve",
+    "occupation": "cidrier",
+    "mode": "rendement",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "entree_kg",
+      "sortie_kg"
+    ],
+    "formula": "100*sortie_kg/entree_kg",
+    "title": "cidrier — rendement — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT519-cidrier-rendement-intensif",
+    "occupation": "cidrier",
+    "mode": "rendement",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "entree_kg",
+      "sortie_kg"
+    ],
+    "formula": "100*sortie_kg/entree_kg",
+    "title": "cidrier — rendement — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT520-cidrier-rendement-majoration",
+    "occupation": "cidrier",
+    "mode": "rendement",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "entree_kg",
+      "sortie_kg"
+    ],
+    "formula": "100*sortie_kg/entree_kg",
+    "title": "cidrier — rendement — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT521-tapissier-surface-standard",
+    "occupation": "tapissier",
+    "mode": "surface",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "largeur",
+      "longueur",
+      "quantite",
+      "perte"
+    ],
+    "formula": "largeur*longueur*quantite*(1+perte/100)",
+    "title": "tapissier — surface — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT522-tapissier-surface-reserve",
+    "occupation": "tapissier",
+    "mode": "surface",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "largeur",
+      "longueur",
+      "quantite",
+      "perte"
+    ],
+    "formula": "largeur*longueur*quantite*(1+perte/100)",
+    "title": "tapissier — surface — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT523-tapissier-surface-intensif",
+    "occupation": "tapissier",
+    "mode": "surface",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "largeur",
+      "longueur",
+      "quantite",
+      "perte"
+    ],
+    "formula": "largeur*longueur*quantite*(1+perte/100)",
+    "title": "tapissier — surface — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT524-tapissier-surface-majoration",
+    "occupation": "tapissier",
+    "mode": "surface",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "largeur",
+      "longueur",
+      "quantite",
+      "perte"
+    ],
+    "formula": "largeur*longueur*quantite*(1+perte/100)",
+    "title": "tapissier — surface — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT525-sellier-surface-standard",
+    "occupation": "sellier",
+    "mode": "surface",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "largeur",
+      "longueur",
+      "quantite",
+      "perte"
+    ],
+    "formula": "largeur*longueur*quantite*(1+perte/100)",
+    "title": "sellier — surface — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT526-sellier-surface-reserve",
+    "occupation": "sellier",
+    "mode": "surface",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "largeur",
+      "longueur",
+      "quantite",
+      "perte"
+    ],
+    "formula": "largeur*longueur*quantite*(1+perte/100)",
+    "title": "sellier — surface — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT527-sellier-surface-intensif",
+    "occupation": "sellier",
+    "mode": "surface",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "largeur",
+      "longueur",
+      "quantite",
+      "perte"
+    ],
+    "formula": "largeur*longueur*quantite*(1+perte/100)",
+    "title": "sellier — surface — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT528-sellier-surface-majoration",
+    "occupation": "sellier",
+    "mode": "surface",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "largeur",
+      "longueur",
+      "quantite",
+      "perte"
+    ],
+    "formula": "largeur*longueur*quantite*(1+perte/100)",
+    "title": "sellier — surface — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT529-maroquinier-surface-standard",
+    "occupation": "maroquinier",
+    "mode": "surface",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "largeur",
+      "longueur",
+      "quantite",
+      "perte"
+    ],
+    "formula": "largeur*longueur*quantite*(1+perte/100)",
+    "title": "maroquinier — surface — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT530-maroquinier-surface-reserve",
+    "occupation": "maroquinier",
+    "mode": "surface",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "largeur",
+      "longueur",
+      "quantite",
+      "perte"
+    ],
+    "formula": "largeur*longueur*quantite*(1+perte/100)",
+    "title": "maroquinier — surface — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT531-maroquinier-surface-intensif",
+    "occupation": "maroquinier",
+    "mode": "surface",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "largeur",
+      "longueur",
+      "quantite",
+      "perte"
+    ],
+    "formula": "largeur*longueur*quantite*(1+perte/100)",
+    "title": "maroquinier — surface — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT532-maroquinier-surface-majoration",
+    "occupation": "maroquinier",
+    "mode": "surface",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "largeur",
+      "longueur",
+      "quantite",
+      "perte"
+    ],
+    "formula": "largeur*longueur*quantite*(1+perte/100)",
+    "title": "maroquinier — surface — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT533-couturier-surface-standard",
+    "occupation": "couturier",
+    "mode": "surface",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "largeur",
+      "longueur",
+      "quantite",
+      "perte"
+    ],
+    "formula": "largeur*longueur*quantite*(1+perte/100)",
+    "title": "couturier — surface — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT534-couturier-surface-reserve",
+    "occupation": "couturier",
+    "mode": "surface",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "largeur",
+      "longueur",
+      "quantite",
+      "perte"
+    ],
+    "formula": "largeur*longueur*quantite*(1+perte/100)",
+    "title": "couturier — surface — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT535-couturier-surface-intensif",
+    "occupation": "couturier",
+    "mode": "surface",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "largeur",
+      "longueur",
+      "quantite",
+      "perte"
+    ],
+    "formula": "largeur*longueur*quantite*(1+perte/100)",
+    "title": "couturier — surface — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT536-couturier-surface-majoration",
+    "occupation": "couturier",
+    "mode": "surface",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "largeur",
+      "longueur",
+      "quantite",
+      "perte"
+    ],
+    "formula": "largeur*longueur*quantite*(1+perte/100)",
+    "title": "couturier — surface — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT537-voilier-surface-standard",
+    "occupation": "voilier",
+    "mode": "surface",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "largeur",
+      "longueur",
+      "quantite",
+      "perte"
+    ],
+    "formula": "largeur*longueur*quantite*(1+perte/100)",
+    "title": "voilier — surface — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT538-voilier-surface-reserve",
+    "occupation": "voilier",
+    "mode": "surface",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "largeur",
+      "longueur",
+      "quantite",
+      "perte"
+    ],
+    "formula": "largeur*longueur*quantite*(1+perte/100)",
+    "title": "voilier — surface — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT539-voilier-surface-intensif",
+    "occupation": "voilier",
+    "mode": "surface",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "largeur",
+      "longueur",
+      "quantite",
+      "perte"
+    ],
+    "formula": "largeur*longueur*quantite*(1+perte/100)",
+    "title": "voilier — surface — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT540-voilier-surface-majoration",
+    "occupation": "voilier",
+    "mode": "surface",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "largeur",
+      "longueur",
+      "quantite",
+      "perte"
+    ],
+    "formula": "largeur*longueur*quantite*(1+perte/100)",
+    "title": "voilier — surface — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT541-videaste-stockage-standard",
+    "occupation": "videaste",
+    "mode": "stockage",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "fichiers",
+      "mo_fichier",
+      "copies"
+    ],
+    "formula": "fichiers*mo_fichier*copies/1000",
+    "title": "videaste — stockage — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT542-videaste-stockage-reserve",
+    "occupation": "videaste",
+    "mode": "stockage",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "fichiers",
+      "mo_fichier",
+      "copies"
+    ],
+    "formula": "fichiers*mo_fichier*copies/1000",
+    "title": "videaste — stockage — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT543-videaste-stockage-intensif",
+    "occupation": "videaste",
+    "mode": "stockage",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "fichiers",
+      "mo_fichier",
+      "copies"
+    ],
+    "formula": "fichiers*mo_fichier*copies/1000",
+    "title": "videaste — stockage — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT544-videaste-stockage-majoration",
+    "occupation": "videaste",
+    "mode": "stockage",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "fichiers",
+      "mo_fichier",
+      "copies"
+    ],
+    "formula": "fichiers*mo_fichier*copies/1000",
+    "title": "videaste — stockage — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT545-photographe-stockage-standard",
+    "occupation": "photographe",
+    "mode": "stockage",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "fichiers",
+      "mo_fichier",
+      "copies"
+    ],
+    "formula": "fichiers*mo_fichier*copies/1000",
+    "title": "photographe — stockage — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT546-photographe-stockage-reserve",
+    "occupation": "photographe",
+    "mode": "stockage",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "fichiers",
+      "mo_fichier",
+      "copies"
+    ],
+    "formula": "fichiers*mo_fichier*copies/1000",
+    "title": "photographe — stockage — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT547-photographe-stockage-intensif",
+    "occupation": "photographe",
+    "mode": "stockage",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "fichiers",
+      "mo_fichier",
+      "copies"
+    ],
+    "formula": "fichiers*mo_fichier*copies/1000",
+    "title": "photographe — stockage — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT548-photographe-stockage-majoration",
+    "occupation": "photographe",
+    "mode": "stockage",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "fichiers",
+      "mo_fichier",
+      "copies"
+    ],
+    "formula": "fichiers*mo_fichier*copies/1000",
+    "title": "photographe — stockage — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT549-archiviste-stockage-standard",
+    "occupation": "archiviste",
+    "mode": "stockage",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "fichiers",
+      "mo_fichier",
+      "copies"
+    ],
+    "formula": "fichiers*mo_fichier*copies/1000",
+    "title": "archiviste — stockage — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT550-archiviste-stockage-reserve",
+    "occupation": "archiviste",
+    "mode": "stockage",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "fichiers",
+      "mo_fichier",
+      "copies"
+    ],
+    "formula": "fichiers*mo_fichier*copies/1000",
+    "title": "archiviste — stockage — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT551-archiviste-stockage-intensif",
+    "occupation": "archiviste",
+    "mode": "stockage",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "fichiers",
+      "mo_fichier",
+      "copies"
+    ],
+    "formula": "fichiers*mo_fichier*copies/1000",
+    "title": "archiviste — stockage — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT552-archiviste-stockage-majoration",
+    "occupation": "archiviste",
+    "mode": "stockage",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "fichiers",
+      "mo_fichier",
+      "copies"
+    ],
+    "formula": "fichiers*mo_fichier*copies/1000",
+    "title": "archiviste — stockage — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT553-documentaliste-stockage-standard",
+    "occupation": "documentaliste",
+    "mode": "stockage",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "fichiers",
+      "mo_fichier",
+      "copies"
+    ],
+    "formula": "fichiers*mo_fichier*copies/1000",
+    "title": "documentaliste — stockage — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT554-documentaliste-stockage-reserve",
+    "occupation": "documentaliste",
+    "mode": "stockage",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "fichiers",
+      "mo_fichier",
+      "copies"
+    ],
+    "formula": "fichiers*mo_fichier*copies/1000",
+    "title": "documentaliste — stockage — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT555-documentaliste-stockage-intensif",
+    "occupation": "documentaliste",
+    "mode": "stockage",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "fichiers",
+      "mo_fichier",
+      "copies"
+    ],
+    "formula": "fichiers*mo_fichier*copies/1000",
+    "title": "documentaliste — stockage — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT556-documentaliste-stockage-majoration",
+    "occupation": "documentaliste",
+    "mode": "stockage",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "fichiers",
+      "mo_fichier",
+      "copies"
+    ],
+    "formula": "fichiers*mo_fichier*copies/1000",
+    "title": "documentaliste — stockage — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT557-monteur-stockage-standard",
+    "occupation": "monteur",
+    "mode": "stockage",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "fichiers",
+      "mo_fichier",
+      "copies"
+    ],
+    "formula": "fichiers*mo_fichier*copies/1000",
+    "title": "monteur — stockage — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT558-monteur-stockage-reserve",
+    "occupation": "monteur",
+    "mode": "stockage",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "fichiers",
+      "mo_fichier",
+      "copies"
+    ],
+    "formula": "fichiers*mo_fichier*copies/1000",
+    "title": "monteur — stockage — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT559-monteur-stockage-intensif",
+    "occupation": "monteur",
+    "mode": "stockage",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "fichiers",
+      "mo_fichier",
+      "copies"
+    ],
+    "formula": "fichiers*mo_fichier*copies/1000",
+    "title": "monteur — stockage — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT560-monteur-stockage-majoration",
+    "occupation": "monteur",
+    "mode": "stockage",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "fichiers",
+      "mo_fichier",
+      "copies"
+    ],
+    "formula": "fichiers*mo_fichier*copies/1000",
+    "title": "monteur — stockage — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT561-coiffeur-planning-standard",
+    "occupation": "coiffeur",
+    "mode": "planning",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "minutes",
+      "postes",
+      "duree"
+    ],
+    "formula": "math.floor(minutes/duree)*postes",
+    "title": "coiffeur — planning — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT562-coiffeur-planning-reserve",
+    "occupation": "coiffeur",
+    "mode": "planning",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "minutes",
+      "postes",
+      "duree"
+    ],
+    "formula": "math.floor(minutes/duree)*postes",
+    "title": "coiffeur — planning — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT563-coiffeur-planning-intensif",
+    "occupation": "coiffeur",
+    "mode": "planning",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "minutes",
+      "postes",
+      "duree"
+    ],
+    "formula": "math.floor(minutes/duree)*postes",
+    "title": "coiffeur — planning — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT564-coiffeur-planning-majoration",
+    "occupation": "coiffeur",
+    "mode": "planning",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "minutes",
+      "postes",
+      "duree"
+    ],
+    "formula": "math.floor(minutes/duree)*postes",
+    "title": "coiffeur — planning — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT565-barbier-planning-standard",
+    "occupation": "barbier",
+    "mode": "planning",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "minutes",
+      "postes",
+      "duree"
+    ],
+    "formula": "math.floor(minutes/duree)*postes",
+    "title": "barbier — planning — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT566-barbier-planning-reserve",
+    "occupation": "barbier",
+    "mode": "planning",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "minutes",
+      "postes",
+      "duree"
+    ],
+    "formula": "math.floor(minutes/duree)*postes",
+    "title": "barbier — planning — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT567-barbier-planning-intensif",
+    "occupation": "barbier",
+    "mode": "planning",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "minutes",
+      "postes",
+      "duree"
+    ],
+    "formula": "math.floor(minutes/duree)*postes",
+    "title": "barbier — planning — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT568-barbier-planning-majoration",
+    "occupation": "barbier",
+    "mode": "planning",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "minutes",
+      "postes",
+      "duree"
+    ],
+    "formula": "math.floor(minutes/duree)*postes",
+    "title": "barbier — planning — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT569-estheticien-planning-standard",
+    "occupation": "estheticien",
+    "mode": "planning",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "minutes",
+      "postes",
+      "duree"
+    ],
+    "formula": "math.floor(minutes/duree)*postes",
+    "title": "estheticien — planning — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT570-estheticien-planning-reserve",
+    "occupation": "estheticien",
+    "mode": "planning",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "minutes",
+      "postes",
+      "duree"
+    ],
+    "formula": "math.floor(minutes/duree)*postes",
+    "title": "estheticien — planning — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT571-estheticien-planning-intensif",
+    "occupation": "estheticien",
+    "mode": "planning",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "minutes",
+      "postes",
+      "duree"
+    ],
+    "formula": "math.floor(minutes/duree)*postes",
+    "title": "estheticien — planning — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT572-estheticien-planning-majoration",
+    "occupation": "estheticien",
+    "mode": "planning",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "minutes",
+      "postes",
+      "duree"
+    ],
+    "formula": "math.floor(minutes/duree)*postes",
+    "title": "estheticien — planning — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT573-toiletteur-planning-standard",
+    "occupation": "toiletteur",
+    "mode": "planning",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "minutes",
+      "postes",
+      "duree"
+    ],
+    "formula": "math.floor(minutes/duree)*postes",
+    "title": "toiletteur — planning — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT574-toiletteur-planning-reserve",
+    "occupation": "toiletteur",
+    "mode": "planning",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "minutes",
+      "postes",
+      "duree"
+    ],
+    "formula": "math.floor(minutes/duree)*postes",
+    "title": "toiletteur — planning — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT575-toiletteur-planning-intensif",
+    "occupation": "toiletteur",
+    "mode": "planning",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "minutes",
+      "postes",
+      "duree"
+    ],
+    "formula": "math.floor(minutes/duree)*postes",
+    "title": "toiletteur — planning — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT576-toiletteur-planning-majoration",
+    "occupation": "toiletteur",
+    "mode": "planning",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "minutes",
+      "postes",
+      "duree"
+    ],
+    "formula": "math.floor(minutes/duree)*postes",
+    "title": "toiletteur — planning — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT577-manucure-planning-standard",
+    "occupation": "manucure",
+    "mode": "planning",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "minutes",
+      "postes",
+      "duree"
+    ],
+    "formula": "math.floor(minutes/duree)*postes",
+    "title": "manucure — planning — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT578-manucure-planning-reserve",
+    "occupation": "manucure",
+    "mode": "planning",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "minutes",
+      "postes",
+      "duree"
+    ],
+    "formula": "math.floor(minutes/duree)*postes",
+    "title": "manucure — planning — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT579-manucure-planning-intensif",
+    "occupation": "manucure",
+    "mode": "planning",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "minutes",
+      "postes",
+      "duree"
+    ],
+    "formula": "math.floor(minutes/duree)*postes",
+    "title": "manucure — planning — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT580-manucure-planning-majoration",
+    "occupation": "manucure",
+    "mode": "planning",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "minutes",
+      "postes",
+      "duree"
+    ],
+    "formula": "math.floor(minutes/duree)*postes",
+    "title": "manucure — planning — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT581-relieur-cout-standard",
+    "occupation": "relieur",
+    "mode": "cout",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "matiere",
+      "heures",
+      "tarif_h",
+      "frais"
+    ],
+    "formula": "matiere+heures*tarif_h+frais",
+    "title": "relieur — cout — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT582-relieur-cout-reserve",
+    "occupation": "relieur",
+    "mode": "cout",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "matiere",
+      "heures",
+      "tarif_h",
+      "frais"
+    ],
+    "formula": "matiere+heures*tarif_h+frais",
+    "title": "relieur — cout — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT583-relieur-cout-intensif",
+    "occupation": "relieur",
+    "mode": "cout",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "matiere",
+      "heures",
+      "tarif_h",
+      "frais"
+    ],
+    "formula": "matiere+heures*tarif_h+frais",
+    "title": "relieur — cout — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT584-relieur-cout-majoration",
+    "occupation": "relieur",
+    "mode": "cout",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "matiere",
+      "heures",
+      "tarif_h",
+      "frais"
+    ],
+    "formula": "matiere+heures*tarif_h+frais",
+    "title": "relieur — cout — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT585-doreur-cout-standard",
+    "occupation": "doreur",
+    "mode": "cout",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "matiere",
+      "heures",
+      "tarif_h",
+      "frais"
+    ],
+    "formula": "matiere+heures*tarif_h+frais",
+    "title": "doreur — cout — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT586-doreur-cout-reserve",
+    "occupation": "doreur",
+    "mode": "cout",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "matiere",
+      "heures",
+      "tarif_h",
+      "frais"
+    ],
+    "formula": "matiere+heures*tarif_h+frais",
+    "title": "doreur — cout — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT587-doreur-cout-intensif",
+    "occupation": "doreur",
+    "mode": "cout",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "matiere",
+      "heures",
+      "tarif_h",
+      "frais"
+    ],
+    "formula": "matiere+heures*tarif_h+frais",
+    "title": "doreur — cout — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT588-doreur-cout-majoration",
+    "occupation": "doreur",
+    "mode": "cout",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "matiere",
+      "heures",
+      "tarif_h",
+      "frais"
+    ],
+    "formula": "matiere+heures*tarif_h+frais",
+    "title": "doreur — cout — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT589-graveur-cout-standard",
+    "occupation": "graveur",
+    "mode": "cout",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "matiere",
+      "heures",
+      "tarif_h",
+      "frais"
+    ],
+    "formula": "matiere+heures*tarif_h+frais",
+    "title": "graveur — cout — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT590-graveur-cout-reserve",
+    "occupation": "graveur",
+    "mode": "cout",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "matiere",
+      "heures",
+      "tarif_h",
+      "frais"
+    ],
+    "formula": "matiere+heures*tarif_h+frais",
+    "title": "graveur — cout — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT591-graveur-cout-intensif",
+    "occupation": "graveur",
+    "mode": "cout",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "matiere",
+      "heures",
+      "tarif_h",
+      "frais"
+    ],
+    "formula": "matiere+heures*tarif_h+frais",
+    "title": "graveur — cout — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT592-graveur-cout-majoration",
+    "occupation": "graveur",
+    "mode": "cout",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "matiere",
+      "heures",
+      "tarif_h",
+      "frais"
+    ],
+    "formula": "matiere+heures*tarif_h+frais",
+    "title": "graveur — cout — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT593-luthier-cout-standard",
+    "occupation": "luthier",
+    "mode": "cout",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "matiere",
+      "heures",
+      "tarif_h",
+      "frais"
+    ],
+    "formula": "matiere+heures*tarif_h+frais",
+    "title": "luthier — cout — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT594-luthier-cout-reserve",
+    "occupation": "luthier",
+    "mode": "cout",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "matiere",
+      "heures",
+      "tarif_h",
+      "frais"
+    ],
+    "formula": "matiere+heures*tarif_h+frais",
+    "title": "luthier — cout — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT595-luthier-cout-intensif",
+    "occupation": "luthier",
+    "mode": "cout",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "matiere",
+      "heures",
+      "tarif_h",
+      "frais"
+    ],
+    "formula": "matiere+heures*tarif_h+frais",
+    "title": "luthier — cout — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT596-luthier-cout-majoration",
+    "occupation": "luthier",
+    "mode": "cout",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "matiere",
+      "heures",
+      "tarif_h",
+      "frais"
+    ],
+    "formula": "matiere+heures*tarif_h+frais",
+    "title": "luthier — cout — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT597-horloger-cout-standard",
+    "occupation": "horloger",
+    "mode": "cout",
+    "variant": "standard",
+    "factor": 1,
+    "fields": [
+      "matiere",
+      "heures",
+      "tarif_h",
+      "frais"
+    ],
+    "formula": "matiere+heures*tarif_h+frais",
+    "title": "horloger — cout — standard",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT598-horloger-cout-reserve",
+    "occupation": "horloger",
+    "mode": "cout",
+    "variant": "reserve",
+    "factor": 1.1,
+    "fields": [
+      "matiere",
+      "heures",
+      "tarif_h",
+      "frais"
+    ],
+    "formula": "matiere+heures*tarif_h+frais",
+    "title": "horloger — cout — reserve",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT599-horloger-cout-intensif",
+    "occupation": "horloger",
+    "mode": "cout",
+    "variant": "intensif",
+    "factor": 1.2,
+    "fields": [
+      "matiere",
+      "heures",
+      "tarif_h",
+      "frais"
+    ],
+    "formula": "matiere+heures*tarif_h+frais",
+    "title": "horloger — cout — intensif",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT600-horloger-cout-majoration",
+    "occupation": "horloger",
+    "mode": "cout",
+    "variant": "majoration",
+    "factor": 1.3,
+    "fields": [
+      "matiere",
+      "heures",
+      "tarif_h",
+      "frais"
+    ],
+    "formula": "matiere+heures*tarif_h+frais",
+    "title": "horloger — cout — majoration",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  }
+]
