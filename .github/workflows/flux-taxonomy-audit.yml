@@ -1,0 +1,41 @@
+name: FLUX taxonomy semantic audit
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/flux-taxonomy-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import json, pathlib, unicodedata, re, collections
+          root=pathlib.Path('flux/titan-next')
+          cfg=json.loads((root/'taxonomy.json').read_text())
+          domains=cfg['domains']
+          def norm(s):
+              return ' '.join(re.findall(r'[a-z0-9]+',unicodedata.normalize('NFKD',s).encode('ascii','ignore').decode().lower()))
+          ids={d['id'] for d in domains}
+          assert len(ids)==len(domains)
+          groups=collections.defaultdict(list)
+          for d in domains:
+              groups[norm(d['name'])].append(d['id'])
+          duplicates={k:v for k,v in groups.items() if len(v)>1}
+          missing=[d['id'] for d in domains if not d.get('source')]
+          orphans=[d['id'] for d in domains if d.get('parent_id') and d['parent_id'] not in ids]
+          manifest=json.loads((root/'partition-manifest.json').read_text())
+          partition_ids=[d['id'] for p in manifest['partitions'] for d in json.loads((root/p['file']).read_text())]
+          assert len(partition_ids)==len(set(partition_ids))
+          assert set(partition_ids)==ids
+          report=dict(domains=len(domains),normalized_name_collisions=duplicates,missing_source=missing,orphan_specializations=orphans,automation_candidates=sum(bool(d.get('automation')) for d in domains),web_planned=3*sum(bool(d.get('web')) for d in domains))
+          pathlib.Path('/tmp/flux-taxonomy-audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print('Name collision groups:',len(duplicates),'Missing source:',len(missing),'Orphans:',len(orphans))
+          assert not orphans
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flux-taxonomy-audit
+          path: /tmp/flux-taxonomy-audit.json
