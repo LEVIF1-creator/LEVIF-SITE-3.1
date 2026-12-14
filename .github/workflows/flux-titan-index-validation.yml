@@ -1,0 +1,31 @@
+name: FLUX TITAN index validation
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/flux-titan-index-validation.yml']
+permissions:
+  contents: read
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python flux/titan-next/build_index.py /tmp/titan.sqlite
+          python flux/titan-next/build_index.py /tmp/titan.sqlite
+          python - <<'PY'
+          import sqlite3,json
+          db=sqlite3.connect('/tmp/titan.sqlite')
+          cfg=json.load(open('flux/titan-next/taxonomy.json'))
+          expected=sum(3*bool(d.get('web'))+2*len(d['families'])*bool(d.get('automation')) for d in cfg['domains'])
+          assert db.execute('select count(*) from products').fetchone()[0]==expected
+          assert db.execute("select count(*) from search where search match 'plombier'").fetchone()[0]>0
+          assert db.execute("select count(*) from products where status!='planned'").fetchone()[0]==0
+          assert db.execute('pragma integrity_check').fetchone()[0]=='ok'
+          print('Validated planned references:',expected)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: titan-index
+          path: /tmp/titan.sqlite
+          retention-days: 7
