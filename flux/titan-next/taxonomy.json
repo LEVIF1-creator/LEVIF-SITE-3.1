@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "domains": [
+    {
+      "id": "plombier",
+      "name": "Plombier",
+      "web": "Prestations, dépannage et demandes de devis",
+      "automation": true,
+      "families": [
+        "quotes",
+        "inventory",
+        "planning",
+        "reporting"
+      ]
+    },
+    {
+      "id": "electricien",
+      "name": "Électricien",
+      "web": "Installations, maintenance et interventions",
+      "automation": true,
+      "families": [
+        "quotes",
+        "inventory",
+        "planning",
+        "documents"
+      ]
+    },
+    {
+      "id": "menuisier",
+      "name": "Menuisier",
+      "web": "Portfolio de réalisations et projets sur mesure",
+      "automation": true,
+      "families": [
+        "quotes",
+        "inventory",
+        "planning"
+      ]
+    },
+    {
+      "id": "photographe",
+      "name": "Photographe",
+      "web": "Portfolio, réservations et prestations",
+      "automation": true,
+      "families": [
+        "appointments",
+        "quotes",
+        "documents"
+      ]
+    },
+    {
+      "id": "fleuriste",
+      "name": "Fleuriste",
+      "web": "Catalogue floral et commandes",
+      "automation": true,
+      "families": [
+        "inventory",
+        "planning",
+        "reporting"
+      ]
+    },
+    {
+      "id": "coiffeur",
+      "name": "Coiffeur",
+      "web": "Prestations, tarifs et réservation",
+      "automation": true,
+      "families": [
+        "appointments",
+        "inventory",
+        "reporting"
+      ]
+    },
+    {
+      "id": "garagiste",
+      "name": "Garagiste",
+      "web": "Services atelier et prise de rendez-vous",
+      "automation": true,
+      "families": [
+        "appointments",
+        "inventory",
+        "planning",
+        "quotes"
+      ]
+    },
+    {
+      "id": "paysagiste",
+      "name": "Paysagiste",
+      "web": "Réalisations, entretien et devis",
+      "automation": true,
+      "families": [
+        "quotes",
+        "planning",
+        "reporting"
+      ]
+    },
+    {
+      "id": "traducteur",
+      "name": "Traducteur",
+      "web": "Langues, spécialités et demandes de devis",
+      "automation": true,
+      "families": [
+        "quotes",
+        "documents",
+        "planning"
+      ]
+    },
+    {
+      "id": "formateur",
+      "name": "Formateur indépendant",
+      "web": "Catalogue formations et inscriptions",
+      "automation": true,
+      "families": [
+        "appointments",
+        "documents",
+        "reporting"
+      ]
+    },
+    {
+      "id": "ceramiste",
+      "name": "Céramiste",
+      "web": "Collections, ateliers et créations",
+      "automation": true,
+      "families": [
+        "inventory",
+        "appointments",
+        "quotes"
+      ]
+    },
+    {
+      "id": "couturier",
+      "name": "Couturier",
+      "web": "Retouches, créations et rendez-vous",
+      "automation": true,
+      "families": [
+        "appointments",
+        "quotes",
+        "planning"
+      ]
+    }
+  ],
+  "families": [
+    {
+      "id": "appointments",
+      "title": "Gestion des rendez-vous",
+      "description": "Import des réservations, détection des conflits et rappels configurables."
+    },
+    {
+      "id": "quotes",
+      "title": "Gestion des devis",
+      "description": "Préparation, suivi et relances des devis."
+    },
+    {
+      "id": "inventory",
+      "title": "Pilotage des stocks",
+      "description": "Suivi des quantités, alertes et réapprovisionnement."
+    },
+    {
+      "id": "planning",
+      "title": "Planification des interventions",
+      "description": "Affectation des ressources et contrôle des disponibilités."
+    },
+    {
+      "id": "reporting",
+      "title": "Tableau de bord métier",
+      "description": "Consolidation des indicateurs et export des rapports."
+    },
+    {
+      "id": "documents",
+      "title": "Gestion documentaire",
+      "description": "Classement, contrôle et archivage des documents."
+    }
+  ]
+}
