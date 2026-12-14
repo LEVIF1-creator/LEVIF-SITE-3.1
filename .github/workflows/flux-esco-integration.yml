@@ -1,0 +1,45 @@
+name: FLUX ESCO additive integration
+on:
+  push:
+    paths: ['.github/workflows/flux-esco-integration.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: official-taxonomy-acquisition
+          run-id: 49223618301
+          github-token: ${{ github.token }}
+          path: /tmp/sources
+      - run: |
+          python - <<'PY'
+          import json,pathlib,unicodedata,re,hashlib
+          p=pathlib.Path('flux/titan-next/taxonomy.json')
+          cfg=json.loads(p.read_text())
+          def norm(s):return re.sub(r'[^a-z0-9]+',' ',unicodedata.normalize('NFKD',s).encode('ascii','ignore').decode().lower()).strip()
+          seen={norm(d['name']) for d in cfg['domains']}
+          ids={d['id'] for d in cfg['domains']}
+          esco=json.load(open('/tmp/sources/esco-occupations.json'))
+          added=0
+          for uri,name in sorted(esco.items()):
+            key=norm(name)
+            ident='esco-'+hashlib.sha256(uri.encode()).hexdigest()[:24]
+            if not key or key in seen or ident in ids:continue
+            cfg['domains'].append(dict(id=ident,name=name,web='Site professionnel : '+name,automation=False,families=[],source='esco',source_code=uri))
+            seen.add(key);ids.add(ident);added+=1
+          print('ESCO imported',added,'domains',len(cfg['domains']))
+          assert len(ids)==len(cfg['domains'])
+          p.write_text(json.dumps(cfg,ensure_ascii=False))
+          PY
+          python flux/titan-next/build_index.py /tmp/titan.sqlite
+          git config user.name flux-catalogue
+          git config user.email flux-catalogue@users.noreply.github.com
+          git add flux/titan-next/taxonomy.json
+          git diff --cached --quiet || git commit -m 'FLUX: integrate deduplicated ESCO occupations'
+          git push origin HEAD:main
