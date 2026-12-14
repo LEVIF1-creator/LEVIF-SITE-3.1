@@ -1,0 +1,81 @@
+name: FLUX Python 157-180
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/flux-titan-python-157-180.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p /tmp/flux157-180
+          python - <<'PY'
+          import pathlib,zipfile,subprocess,sys,json,hashlib
+          out=pathlib.Path('/tmp/flux157-180')
+          specs=[["157","lot-split","Fractionnement lots de fabrication","lot,units,max_batch","A,23,10","out=[]\nfor r in rows:\n    n=int(r['units']);m=int(r['max_batch'])\n    if m<=0:raise ValueError('Capacité invalide')\n    out.extend({'lot':r['lot'],'part':i//m+1,'units':min(m,n-i)} for i in range(0,n,m))\nreturn out",[{"lot":"A","part":1,"units":10},{"lot":"A","part":2,"units":10},{"lot":"A","part":3,"units":3}]],["158","payment-allocation","Affectation règlement aux factures anciennes","invoice,due,balance,payment","A,2026-01-01,50,70\nB,2026-01-02,50,70","left=money(rows[0]['payment']);out=[]\nfor r in sorted(rows,key=lambda r:dt(r['due'])):\n    n=min(left,money(r['balance']));left-=n;out.append({'invoice':r['invoice'],'allocated_cents':n})\nreturn out",[{"invoice":"A","allocated_cents":5000},{"invoice":"B","allocated_cents":2000}]],["159","equipment-hours","Cumul durées fonctionnement machines","asset,start,end","A,2026-01-01T08:00,2026-01-01T10:00","g={}\nfor r in rows:\n    n=(dt(r['end'])-dt(r['start'])).total_seconds()/3600\n    if n<0:raise ValueError('Durée invalide')\n    g[r['asset']]=g.get(r['asset'],0)+n\nreturn [{'asset':k,'hours':v} for k,v in sorted(g.items())]",[{"asset":"A","hours":2}]],["160","client-credit","Contrôle encours limite crédit client","client,limit,outstanding,new_order","A,100,80,30","return [{'client':r['client'],'excess_cents':max(0,money(r['outstanding'])+money(r['new_order'])-money(r['limit']))} for r in rows]",[{"client":"A","excess_cents":1000}]],["161","quality-streak","Détection séries consécutives non conformes","batch,result","A,fail\nB,fail\nC,pass","out=[];streak=[]\nfor r in rows:\n    if r['result']=='fail':streak.append(r['batch'])\n    else:\n        if len(streak)>=2:out.append({'batches':streak})\n        streak=[]\nif len(streak)>=2:out.append({'batches':streak})\nreturn out",[{"batches":["A","B"]}]],["162","warehouse-density","Occupation volumétrique zones stockage","zone,used,capacity","A,60,100","return [{'zone':r['zone'],'occupancy':float(r['used'])/float(r['capacity'])} for r in rows]",[{"zone":"A","occupancy":0.6}]],["163","purchase-minimum","Ajustement commandes minimum fournisseur","sku,need,minimum,multiple","A,13,10,5","return [{'sku':r['sku'],'order':((max(int(r['need']),int(r['minimum']))+int(r['multiple'])-1)//int(r['multiple']))*int(r['multiple'])} for r in rows]",[{"sku":"A","order":15}]],["164","contact-domain","Regroupement contacts par domaine courriel","email","a@x.fr\nb@x.fr","from collections import Counter\nreturn [{'domain':k,'count':v} for k,v in sorted(Counter(r['email'].strip().lower().rsplit('@',1)[1] for r in rows).items())]",[{"domain":"x.fr","count":2}]],["165","task-slippage","Écart planning jalons projets","milestone,baseline,forecast","A,2026-01-01,2026-01-05","return [{'milestone':r['milestone'],'slippage_days':(dt(r['forecast'])-dt(r['baseline'])).days} for r in rows]",[{"milestone":"A","slippage_days":4}]],["166","labor-cost","Coût main oeuvre par intervention","job,minutes,hourly","A,90,20","return [{'job':r['job'],'cost_cents':int((Decimal(money(r['hourly']))*int(r['minutes'])/60).quantize(Decimal('1')))} for r in rows]",[{"job":"A","cost_cents":3000}]],["167","return-window","Contrôle délai admissibilité retours","order,purchase,request,days","A,2026-01-01,2026-01-10,14","return [{'order':r['order'],'eligible':0<=(dt(r['request'])-dt(r['purchase'])).days<=int(r['days'])} for r in rows]",[{"order":"A","eligible":True}]],["168","stock-velocity","Vitesse écoulement références","sku,sold,days","A,30,10","return [{'sku':r['sku'],'daily_units':int(r['sold'])/int(r['days'])} for r in rows]",[{"sku":"A","daily_units":3}]],["169","coupon-audit","Contrôle utilisation codes promotionnels","code,uses,limit","A,12,10","return [{'code':r['code'],'excess':max(0,int(r['uses'])-int(r['limit']))} for r in rows]",[{"code":"A","excess":2}]],["170","expense-split","Ventilation dépenses par centres coûts","center,amount,share","A,100,25\nB,100,75","return [{'center':r['center'],'allocated_cents':int(Decimal(money(r['amount']))*Decimal(r['share'])/100)} for r in rows]",[{"center":"A","allocated_cents":2500},{"center":"B","allocated_cents":7500}]],["171","service-frequency","Fréquence visites clients","client,date","A,2026-01-01\nA,2026-01-11","g={}\nfor r in rows:g.setdefault(r['client'],set()).add(dt(r['date']))\nreturn [{'client':k,'average_gap_days':(max(v)-min(v)).days/(len(v)-1)} for k,v in sorted(g.items()) if len(v)>1]",[{"client":"A","average_gap_days":10}]],["172","inventory-expiry-order","Ordonnancement sorties FEFO","lot,expiry,quantity","A,2026-02-01,3\nB,2026-01-01,2","return sorted(rows,key=lambda r:(dt(r['expiry']),r['lot']))",[{"lot":"B","expiry":"2026-01-01","quantity":"2"},{"lot":"A","expiry":"2026-02-01","quantity":"3"}]],["173","machine-cycle","Analyse temps cycles fabrication","machine,seconds","A,10\nA,20","g={}\nfor r in rows:g.setdefault(r['machine'],[]).append(float(r['seconds']))\nreturn [{'machine':k,'mean_seconds':sum(v)/len(v),'max_seconds':max(v)} for k,v in sorted(g.items())]",[{"machine":"A","mean_seconds":15,"max_seconds":20}]],["174","invoice-sequence","Contrôle ruptures numérotation factures","series,number","A,1\nA,3","g={};out=[]\nfor r in rows:g.setdefault(r['series'],set()).add(int(r['number']))\nfor k,v in sorted(g.items()):\n    a=sorted(v);out.extend({'series':k,'from':x+1,'to':y-1} for x,y in zip(a,a[1:]) if y>x+1)\nreturn out",[{"series":"A","from":2,"to":2}]],["175","lead-conversion","Conversion prospects par canal","channel,status","web,won\nweb,lost","g={}\nfor r in rows:\n    v=g.setdefault(r['channel'],[0,0]);v[0]+=r['status']=='won';v[1]+=1\nreturn [{'channel':k,'conversion':v[0]/v[1]} for k,v in sorted(g.items())]",[{"channel":"web","conversion":0.5}]],["176","stock-value-change","Variation valorisation inventaire","sku,old_qty,new_qty,unit","A,5,8,10","return [{'sku':r['sku'],'change_cents':(int(r['new_qty'])-int(r['old_qty']))*money(r['unit'])} for r in rows]",[{"sku":"A","change_cents":3000}]],["177","contract-indexation","Indexation contractuelle tarifs","contract,base,old_index,new_index","A,100,100,105","return [{'contract':r['contract'],'new_cents':int((Decimal(money(r['base']))*Decimal(r['new_index'])/Decimal(r['old_index'])).quantize(Decimal('1')))} for r in rows]",[{"contract":"A","new_cents":10500}]],["178","dispatch-weight","Contrôle charge maximale véhicules","vehicle,weight,limit","A,1200,1000","return [{'vehicle':r['vehicle'],'overload_kg':max(0,float(r['weight'])-float(r['limit']))} for r in rows]",[{"vehicle":"A","overload_kg":200}]],["179","project-cost-rollup","Consolidation coûts tâches par projet","project,task,cost","A,T1,10\nA,T2,20","g={}\nfor r in rows:g[r['project']]=g.get(r['project'],0)+money(r['cost'])\nreturn [{'project':k,'cost_cents':v} for k,v in sorted(g.items())]",[{"project":"A","cost_cents":3000}]],["180","service-backlog-age","Ancienneté interventions ouvertes","job,opened,reference","A,2026-01-01,2026-01-10","return sorted([{'job':r['job'],'age_days':(dt(r['reference'])-dt(r['opened'])).days} for r in rows],key=lambda r:-r['age_days'])",[{"job":"A","age_days":9}]]]
+          manifest=[]
+          for lot,slug,title,header,data,body,expected in specs:
+              key='titan-python-'+lot+'-'+slug
+              src="""import argparse,csv,json
+          from decimal import Decimal
+          from datetime import datetime
+          def money(v):
+              d=Decimal(v)
+              if not d.is_finite() or d<0 or d*100!=(d*100).to_integral_value(): raise ValueError('Montant invalide')
+              return int(d*100)
+          def dt(v): return datetime.fromisoformat(v)
+          def process(rows):
+          """+'\n'.join('    '+line for line in body.splitlines())+"""
+          if __name__=='__main__':
+              p=argparse.ArgumentParser()
+              p.add_argument('input');p.add_argument('output')
+              a=p.parse_args()
+              with open(a.input,encoding='utf-8-sig',newline='') as f: result=process(list(csv.DictReader(f)))
+              with open(a.output,'w',encoding='utf-8') as f: json.dump(result,f,ensure_ascii=False,indent=2)
+          """
+              folder=out/key;folder.mkdir()
+              (folder/'main.py').write_text(src)
+              (folder/'example.csv').write_text(header+'\n'+data+'\n')
+              (folder/'expected.json').write_text(json.dumps(expected))
+              (folder/'test.py').write_text("import subprocess,sys,json,pathlib,tempfile\np=pathlib.Path(__file__).parent\nwith tempfile.TemporaryDirectory() as d:\n o=pathlib.Path(d)/'result.json'\n subprocess.check_call([sys.executable,str(p/'main.py'),str(p/'example.csv'),str(o)])\n assert json.loads(o.read_text())==json.loads((p/'expected.json').read_text())\n")
+              (folder/'README.md').write_text(title+'\nPython 3.10+, sans dépendances.\nColonnes CSV : '+header+'\nExécution : python main.py example.csv result.json\nTest : python test.py\nValidation métier requise avant commercialisation.')
+              subprocess.check_call([sys.executable,str(folder/'test.py')])
+              zpath=out/(key+'.zip')
+              with zipfile.ZipFile(zpath,'w',zipfile.ZIP_DEFLATED) as z:
+                  for f in folder.iterdir():z.write(f,f.name)
+              with zipfile.ZipFile(zpath) as z:assert z.testzip() is None
+              manifest.append(dict(id=key,title=title,lane='python',status='qualification_pending',published=False,price=None,download=None,archive_name=zpath.name,sha256=hashlib.sha256(zpath.read_bytes()).hexdigest()))
+          (out/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flux-python-157-180
+          path: |
+            /tmp/flux157-180/*.zip
+            /tmp/flux157-180/manifest.json
+          retention-days: 90
+      - run: |
+          git config user.name "flux-catalogue[bot]"
+          git config user.email "flux-catalogue[bot]@users.noreply.github.com"
+          git pull --ff-only origin main
+          python - <<'PY'
+          import pathlib,json,html
+          p=pathlib.Path('flux/titan-catalogue')
+          rows=json.loads((p/'catalogue.json').read_text())
+          ids={r['id'] for r in rows};titles={r['title'].casefold() for r in rows}
+          index=p/'index.html';s=index.read_text()
+          for r in json.loads(pathlib.Path('/tmp/flux157-180/manifest.json').read_text()):
+              if r['id'] in ids or r['title'].casefold() in titles:continue
+              rows.append(r);ids.add(r['id']);titles.add(r['title'].casefold())
+              t=html.escape(r['title'])
+              (p/(r['id']+'.html')).write_text('<!doctype html><html lang="fr"><meta charset="utf-8"><title>'+t+'</title><h1>'+t+'</h1><p>Application CSV autonome en qualification.</p><a href="index.html">Catalogue</a></html>')
+              s=s.replace('</ul>','<li><a href="'+r['id']+'.html">'+t+'</a></li></ul>',1)
+          assert len(rows)==len(ids)
+          index.write_text(s);(p/'catalogue.json').write_text(json.dumps(rows,ensure_ascii=False))
+          PY
+          git add flux/titan-catalogue
+          git diff --cached --quiet || git commit -m "FLUX integrate applications 157-180"
+          git push origin HEAD:main
