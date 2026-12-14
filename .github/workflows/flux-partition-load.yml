@@ -1,0 +1,44 @@
+name: FLUX partitioned index load validation
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/flux-partition-load.yml']
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p /tmp/flux-benchmark
+          python - <<'PY'
+          import sqlite3,time,json,pathlib
+          out=[]
+          for n in (100000,500000,1500000):
+            p=pathlib.Path('/tmp/flux-benchmark')/f'load-{n}.sqlite'
+            db=sqlite3.connect(p)
+            db.execute('create table products(id integer primary key, partition integer, title text)')
+            db.execute('create virtual table search using fts5(title, content="products", content_rowid="id")')
+            start=time.perf_counter()
+            db.executemany('insert into products values(?,?,?)',((i,i%64,f"site métier synthétique {i} réservation" if i%10==0 else f"site métier synthétique {i} catalogue") for i in range(1,n+1)))
+            db.execute('create index partition_idx on products(partition,id)')
+            db.execute("insert into search(search) values('rebuild')")
+            db.commit()
+            build=time.perf_counter()-start
+            start=time.perf_counter()
+            rows=db.execute("select p.id from search join products p on p.id=search.rowid where search match 'réservation' and p.partition=0 limit 24").fetchall()
+            latency=time.perf_counter()-start
+            assert len(rows)==24
+            assert db.execute('select count(*) from products').fetchone()[0]==n
+            assert db.execute('pragma quick_check').fetchone()[0]=='ok'
+            db.close()
+            out.append(dict(synthetic_references=n,partitions=64,build_seconds=build,query_seconds=latency,bytes=p.stat().st_size))
+            p.unlink()
+          pathlib.Path('/tmp/flux-benchmark/results.json').write_text(json.dumps(out,indent=2))
+          print(json.dumps(out,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flux-partition-load-results
+          path: /tmp/flux-benchmark/results.json
