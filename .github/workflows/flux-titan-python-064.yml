@@ -1,0 +1,106 @@
+name: FLUX Python 064
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/flux-titan-python-064.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p /tmp/flux064
+          python - <<'PY'
+          import pathlib,zipfile,subprocess,sys,json,hashlib
+          out=pathlib.Path('/tmp/flux064')
+          specs=[
+          ('invoice-reconciliation','Rapprochement factures et règlements','invoice,amount,paid','A,100,60\nA,50,20\nB,30,30','''totals={}
+          for r in rows:
+              k=r['invoice']; a,p=money(r['amount']),money(r['paid'])
+              totals[k]=totals.get(k,0)+a-p
+          return [{'invoice':k,'balance_cents':v} for k,v in sorted(totals.items()) if v!=0]''',[{'invoice':'A','balance_cents':7000}]),
+          ('appointment-conflicts','Détection chevauchements rendez-vous','resource,start,end','A,2026-01-01T09:00,2026-01-01T10:00\nA,2026-01-01T09:30,2026-01-01T11:00','''groups={}; result=[]
+          for i,r in enumerate(rows):
+              s,e=dt(r['start']),dt(r['end'])
+              if e<=s: raise ValueError('Intervalle invalide')
+              groups.setdefault(r['resource'],[]).append((s,e,i+1))
+          for k,items in groups.items():
+              items.sort()
+              for i,(s,e,n) in enumerate(items):
+                  for t,u,m in items[i+1:]:
+                      if t>=e: break
+                      result.append({'resource':k,'rows':[n,m]})
+          return result''',[{'resource':'A','rows':[1,2]}]),
+          ('supplier-comparison','Comparatif devis fournisseurs','item,supplier,unit_price,quantity,shipping','X,A,10,5,20\nX,B,12,5,0','''best={}
+          for r in rows:
+              q=int(r['quantity'])
+              if q<=0: raise ValueError('Quantité invalide')
+              k=(r['item'],q); cost=money(r['unit_price'])*q+money(r['shipping'])
+              candidate=(cost,r['supplier'])
+              if k not in best or candidate<best[k]: best[k]=candidate
+          return [{'item':k[0],'quantity':k[1],'supplier':v[1],'total_cents':v[0]} for k,v in sorted(best.items())]''',[{'item':'X','quantity':5,'supplier':'B','total_cents':6000}])]
+          manifest=[]
+          for slug,title,header,data,body,expected in specs:
+              key='titan-python-064-'+slug
+              src="""import argparse,csv,json
+          from decimal import Decimal
+          from datetime import datetime
+          def money(v):
+              d=Decimal(v)
+              if not d.is_finite() or d<0 or d*100!=(d*100).to_integral_value(): raise ValueError('Montant invalide')
+              return int(d*100)
+          def dt(v): return datetime.fromisoformat(v)
+          def process(rows):
+          """+'\n'.join('    '+line for line in body.splitlines())+"""
+          if __name__=='__main__':
+              p=argparse.ArgumentParser()
+              p.add_argument('input');p.add_argument('output')
+              a=p.parse_args()
+              with open(a.input,encoding='utf-8-sig',newline='') as f: result=process(list(csv.DictReader(f)))
+              with open(a.output,'w',encoding='utf-8') as f: json.dump(result,f,ensure_ascii=False,indent=2)
+          """
+              folder=out/key;folder.mkdir()
+              (folder/'main.py').write_text(src)
+              (folder/'example.csv').write_text(header+'\n'+data+'\n')
+              (folder/'expected.json').write_text(json.dumps(expected))
+              (folder/'test.py').write_text("import subprocess,sys,json,pathlib,tempfile\np=pathlib.Path(__file__).parent\nwith tempfile.TemporaryDirectory() as d:\n o=pathlib.Path(d)/'result.json'\n subprocess.check_call([sys.executable,str(p/'main.py'),str(p/'example.csv'),str(o)])\n assert json.loads(o.read_text())==json.loads((p/'expected.json').read_text())\n")
+              (folder/'README.md').write_text(title+'\nPython 3.10+, sans dépendances.\nColonnes CSV : '+header+'\nExécution : python main.py example.csv result.json\nTest : python test.py\nValidation métier requise avant commercialisation.')
+              subprocess.check_call([sys.executable,str(folder/'test.py')])
+              zpath=out/(key+'.zip')
+              with zipfile.ZipFile(zpath,'w',zipfile.ZIP_DEFLATED) as z:
+                  for f in folder.iterdir():z.write(f,f.name)
+              with zipfile.ZipFile(zpath) as z:assert z.testzip() is None
+              manifest.append(dict(id=key,title=title,lane='python',status='qualification_pending',published=False,price=None,download=None,archive_name=zpath.name,sha256=hashlib.sha256(zpath.read_bytes()).hexdigest()))
+          (out/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flux-python-064
+          path: |
+            /tmp/flux064/*.zip
+            /tmp/flux064/manifest.json
+          retention-days: 90
+      - run: |
+          git config user.name "flux-catalogue[bot]"
+          git config user.email "flux-catalogue[bot]@users.noreply.github.com"
+          git pull --ff-only origin main
+          python - <<'PY'
+          import pathlib,json,html
+          p=pathlib.Path('flux/titan-catalogue')
+          rows=json.loads((p/'catalogue.json').read_text())
+          ids={r['id'] for r in rows};titles={r['title'].casefold() for r in rows}
+          index=p/'index.html';s=index.read_text()
+          for r in json.loads(pathlib.Path('/tmp/flux064/manifest.json').read_text()):
+              if r['id'] in ids or r['title'].casefold() in titles:continue
+              rows.append(r);ids.add(r['id']);titles.add(r['title'].casefold())
+              t=html.escape(r['title'])
+              (p/(r['id']+'.html')).write_text('<!doctype html><html lang="fr"><meta charset="utf-8"><title>'+t+'</title><h1>'+t+'</h1><p>Application CSV autonome en qualification.</p><a href="index.html">Catalogue</a></html>')
+              s=s.replace('</ul>','<li><a href="'+r['id']+'.html">'+t+'</a></li></ul>',1)
+          assert len(rows)==len(ids)
+          index.write_text(s);(p/'catalogue.json').write_text(json.dumps(rows,ensure_ascii=False))
+          PY
+          git add flux/titan-catalogue
+          git diff --cached --quiet || git commit -m "FLUX integrate applications 064"
+          git push origin HEAD:main
