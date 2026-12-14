@@ -1,0 +1,79 @@
+name: FLUX web specialization expansion
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/flux-web-specialization-v2.yml']
+permissions:
+  contents: write
+jobs:
+  expand:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name flux-catalogue
+          git config user.email flux-catalogue@users.noreply.github.com
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            python - <<'PY'
+          import json,pathlib,re,unicodedata
+          p=pathlib.Path('flux/titan-next/taxonomy.json')
+          c=json.loads(p.read_text())
+          rules=[
+          ('booking','Réservation et disponibilités','coiff|estheti|photograph|consult|hotel|sport|formation|atelier|therap'),
+          ('portfolio','Portfolio de réalisations','architect|design|photograph|artiste|menuis|peintre|construct|artisan|graph'),
+          ('catalogue','Catalogue de produits','commerce|vente|fabric|magasin|grossiste|fleur|imprim|bijou'),
+          ('estimate','Demande de devis et estimation','install|repar|plomb|electric|construct|transport|artisan|architect'),
+          ('training','Catalogue de formations et inscriptions','enseign|formateur|formation|educat|pedagog'),
+          ('support','Portail de demandes et suivi SAV','maintenance|repar|technicien|informat|equipement'),
+          ('recruitment','Portail de recrutement et candidatures','recrut|ressources humaines|interim'),
+          ('events','Programme événementiel et inscriptions','evenement|spectacle|culture|festival|animation'),
+          ('documentation','Centre documentaire et ressources','jurid|qualite|laboratoire|recherche|documentation'),
+          ('property','Catalogue immobilier et demandes de visite','immobil|foncier|location'),
+          ('menu','Carte et commandes de restauration','restaur|traiteur|boulanger|patisser'),
+          ('tracking','Portail de suivi des expéditions','logist|transport|livr|messagerie')]
+          rules += [
+          ('membership','Espace adhérents et renouvellements','association|club|federation|syndicat|sport'),
+          ('wholesale','Catalogue professionnel et demandes de volume','grossiste|fabric|industrie|fournisseur'),
+          ('care-info','Information patients et préparation des consultations','medec|dentist|sante|therap|psycholog'),
+          ('equipment-rental','Location de matériel et disponibilités','location|equipement|materiel|outillage'),
+          ('project-gallery','Suivi client des projets et réalisations','architect|construct|chantier|design|amenagement'),
+          ('service-area','Prestations et zones d’intervention','plomb|electric|maintenance|nettoy|depann|jardin'),
+          ('research','Présentation des recherches et publications','chercheur|laboratoire|scientif|universit'),
+          ('artist-agenda','Agenda des représentations et billetterie','musicien|artiste|theatre|spectacle|danse'),
+          ('producer','Catalogue des productions et points de vente','agric|vitic|maraich|eleveur|producteur'),
+          ('accessibility','Information accessibilité et accompagnement','handicap|social|accompagnement|ergother'),
+          ('tender','Présentation des capacités et appels d’offres','ingenieur|bureau etude|industrie|construct'),
+          ('donations','Présentation des projets et collecte de dons','association|humanitaire|fondation'),
+          ('workshops','Programme des ateliers et inscriptions','artisan|ceram|coutur|artiste|formation'),
+          ('parts','Catalogue de pièces et demandes de compatibilité','mecan|automobile|repar|equipement'),
+          ('delivery','Zones de livraison et demandes de collecte','livr|transport|coursier|logist'),
+          ('accommodation','Présentation des hébergements et disponibilités','hotel|heberg|camping|gite'),
+          ('press','Espace presse et publications','journal|edition|communication|media'),
+          ('professional-directory','Annuaire des intervenants et services','federation|association|reseau professionnel')]
+          base=[d for d in c['domains'] if not d.get('parent_id')]
+          ids={d['id'] for d in c['domains']}
+          def norm(s):return re.sub(r'[^a-z0-9]+',' ',unicodedata.normalize('NFKD',s).encode('ascii','ignore').decode().lower()).strip()
+          names={norm(d['name']) for d in c['domains']}
+          added=0
+          for d in base:
+            for key,title,pattern in rules:
+              if not re.search(pattern,norm(d['name'])):continue
+              ident=d['id']+'-web-'+key
+              name=d['name']+' — '+title
+              if ident in ids or norm(name) in names:continue
+              c['domains'].append(dict(id=ident,name=name,web=title+' adapté à '+d['name'],automation=False,families=[],source='derived-web-use-case',parent_id=d['id'],use_case=key))
+              ids.add(ident);names.add(norm(name));added+=1
+          print('New web use cases',added,'total domains',len(ids))
+          assert len(ids)==len(c['domains'])
+          p.write_text(json.dumps(c,ensure_ascii=False))
+          PY
+            rm -f /tmp/titan.sqlite
+            python flux/titan-next/build_index.py /tmp/titan.sqlite || exit 1
+            git add flux/titan-next/taxonomy.json
+            git diff --cached --quiet && exit 0
+            git commit -m 'FLUX: integrate specialized web use cases'
+            git push origin HEAD:main && exit 0
+          done
+          exit 1
