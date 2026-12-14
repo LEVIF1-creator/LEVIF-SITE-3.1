@@ -1,16 +1,126 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FLUX TITAN — Catalogue dynamique</title><style>
 :root{color-scheme:dark;font-family:system-ui;background:#10151d;color:#eef4fa}body{max-width:1200px;margin:auto;padding:24px}a{color:#8edfff}h1{font-size:clamp(2rem,5vw,4rem)}.muted{color:#aab8c7}input,select,button{font:inherit;padding:12px;border:1px solid #536478;border-radius:8px;background:#1a2532;color:inherit}input{width:min(90%,420px)}.controls{display:flex;flex-wrap:wrap;gap:12px}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:24px 0}article{border:1px solid #344354;border-radius:12px;padding:18px;background:#17212c}article h2{font-size:1.15rem}.status{font-size:.85rem;color:#ffd69a}button:disabled{opacity:.4}footer{margin-top:24px}</style></head>
-<body><a href="../titan-catalogue/index.html">Catalogue historique</a><h1>FLUX TITAN</h1><p>Catalogue évolutif des automatisations et sites professionnels. Les références planifiées ne sont pas encore commercialisées.</p><div class="controls"><select id="partition" aria-label="Partition du catalogue"><option value="">Catalogue complet</option></select><input id="q" placeholder="Rechercher un métier ou une fonctionnalité" aria-label="Recherche"><select id="lane" aria-label="Type"><option value="">Tous les types</option><option value="python">Python</option><option value="make">Make</option><option value="web">Sites web</option></select><select id="status" aria-label="Disponibilité"><option value="">Tous les statuts</option><option value="available">Disponible</option><option value="development">En développement</option><option value="planned">Bientôt disponible</option></select></div><p id="count" role="status">Chargement…</p><div id="cards"></div><div class="controls"><button id="prev">Précédent</button><span id="page"></span><button id="next">Suivant</button></div><footer class="muted">Les produits en développement ou planifiés ne peuvent pas être achetés. Les tarifs ne sont pas définitifs.</footer>
+<body><a href="../titan-catalogue/index.html">Catalogue historique</a><h1>FLUX TITAN</h1><p>Catalogue évolutif des automatisations et sites professionnels. Les références planifiées ne sont pas encore commercialisées.</p><div class="controls"><select id="partition" aria-label="Partition du catalogue"><option value="">Historique uniquement</option></select><input id="q" placeholder="Rechercher un métier ou une fonctionnalité" aria-label="Recherche"><button id="recherche-metiers" type="button" disabled>Rechercher un métier</button><select id="lane" aria-label="Type"><option value="">Tous les types</option><option value="python">Python</option><option value="make">Make</option><option value="web">Sites web</option></select><select id="status" aria-label="Disponibilité"><option value="">Tous les statuts</option><option value="available">Disponible</option><option value="development">En développement</option><option value="planned">Planifié</option></select></div><p id="scope" role="status">Initialisation du catalogue…</p><p id="count" role="status">Chargement…</p><div id="cards"></div><div class="controls"><button id="prev">Précédent</button><span id="page"></span><button id="next">Suivant</button></div><footer class="muted">Les produits en développement ou planifiés ne peuvent pas être achetés. Les tarifs ne sont pas définitifs.</footer>
 <script type="module">
 const $=id=>document.getElementById(id),size=24;let page=0,legacy=[],domains=[],families=[];
-const labels={available:'Disponible',development:'En développement',planned:'Bientôt disponible'};
+const labels={available:'Disponible',development:'En développement',planned:'Planifié'};
 const normalize=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const tiers=['Essentiel','Signature','Prestige'];
 let groups=[];
 function prepare(){groups=legacy.map(r=>({count:1,lane:r.lane,status:r.status,search:normalize(r.title+' '+(r.description||'')),at:()=>r}));const fm=new Map(families.map(f=>[f.id,f]));for(const d of domains){if(d.web)groups.push({count:3,lane:'web',status:'planned',search:normalize(d.name+' '+d.web+' site'),at:i=>({id:'plan-web-'+d.id+'-'+tiers[i].toLowerCase(),title:'Site '+tiers[i]+' — '+d.name,lane:'web',status:'planned',description:d.web})});if(d.automation)for(const fid of d.families){const f=fm.get(fid);if(!f)continue;for(const lane of ['python','make'])groups.push({count:1,lane,status:'planned',search:normalize(f.title+' '+d.name+' '+f.description),at:()=>({id:'plan-'+lane+'-'+d.id+'-'+fid,title:f.title+' — '+d.name,lane,status:'planned',description:f.description})});}}}
 function render(){const q=normalize($('q').value),lane=$('lane').value,status=$('status').value;let n=0,visible=[];for(const g of groups){if(lane&&g.lane!==lane||status&&g.status!==status)continue;let indices=null;if(q&&!g.search.includes(q)){if(g.lane!=='web'||g.count!==3)continue;indices=[0,1,2].filter(i=>normalize(g.at(i).title+' '+g.at(i).description).includes(q));if(!indices.length)continue;}let count=indices?indices.length:g.count;let from=Math.max(0,page*size-n),to=Math.min(count,(page+1)*size-n);for(let i=from;i<to;i++)visible.push(g.at(indices?indices[i]:i));n+=count;}if(page&&page*size>=n){page=0;return render()}$('count').textContent=n.toLocaleString('fr-FR')+' références correspondant à la recherche';$('page').textContent=(page+1)+' / '+Math.max(1,Math.ceil(n/size));$('prev').disabled=page===0;$('next').disabled=(page+1)*size>=n;$('cards').replaceChildren();for(const r of visible){let el=document.createElement('article');for(const [tag,value,cls] of [['div',labels[r.status],'status'],['h2',r.title,''],['p',r.description||r.lane,'muted']]){let node=document.createElement(tag);node.textContent=value;node.className=cls;el.append(node)}if(r.legacy){let a=document.createElement('a');a.href='../titan-catalogue/'+encodeURIComponent(r.id)+'.html';a.textContent='Consulter la fiche';el.append(a)}$('cards').append(el)}}
 for(const id of ['q','lane','status'])$(id).addEventListener('input',()=>{page=0;render()});$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};
-let manifest=null,loadVersion=0;async function loadTaxonomy(selection=''){try{const m=await fetch('./partition-manifest.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('manifest');return r.json()});manifest=m;const chosen=selection===''?m.partitions:[m.partitions[Number(selection)]];const parts=await Promise.all(chosen.map(p=>fetch('./'+p.file).then(r=>{if(!r.ok)throw Error('partition');return r.json()})));if(parts.some((p,i)=>p.length!==chosen[i].domains))throw Error('partition count');return {domains:parts.flat(),families:m.families}}catch(e){return fetch('./taxonomy.json').then(r=>{if(!r.ok)throw Error('Taxonomie indisponible');return r.json()})}}
-try{const [old,config]=await Promise.all([fetch('../titan-catalogue/catalogue.json').then(r=>{if(!r.ok)throw Error('Catalogue historique indisponible');return r.json()}),loadTaxonomy()]);legacy=old.map(r=>({...r,legacy:true,status:r.published===true&&r.download&&r.status==='qualified'?'available':'development'}));domains=config.domains;families=config.families;prepare();render();if(manifest){manifest.partitions.forEach((p,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent='Partition '+(i+1)+' ('+p.domains+' domaines)';$('partition').append(o)});$('partition').onchange=async()=>{const v=++loadVersion;$('count').textContent='Chargement…';try{const cfg=await loadTaxonomy($('partition').value);if(v!==loadVersion)return;domains=cfg.domains;families=cfg.families;page=0;prepare();render()}catch(e){if(v===loadVersion)$('count').textContent=e.message}}}}catch(e){$('count').textContent='Impossible de charger le catalogue : '+e.message}
+let manifest=null,loadVersion=0,controller=null,scope='Historique',busy=false,dataError='';
+const legacyPath='../titan-catalogue/catalogue.json', partitionPath='./partition-manifest.json';
+async function json(path,signal){ const r=await fetch(path,{signal}); if(!r.ok)throw Error('HTTP '+r.status); return r.json(); }
+function assertManifest(m){
+ if(!m||!Array.isArray(m.families)||!Array.isArray(m.partitions)||m.partitions.length!==64)throw Error('manifeste invalide');
+ const paths=new Set(); m.partitions.forEach((p,i)=>{
+ if(typeof p.file!=='string'||!new RegExp('^partitions/'+String(i).padStart(2,'0')+'-[0-9a-f]{16}\\.json$').test(p.file)||!Number.isSafeInteger(p.domains)||p.domains<0||paths.has(p.file))throw Error('partition invalide');
+ paths.add(p.file);});
+ return m;
+}
+function validateDomains(items,expected){
+ if(!Array.isArray(items)||(expected!==undefined&&items.length!==expected)||items.some(d=>!d||typeof d.id!=='string'||typeof d.name!=='string'||(d.automation&&!Array.isArray(d.families)))||new Set(items.map(d=>d.id)).size!==items.length)throw Error('contenu de partition invalide');
+ return items;
+}
+async function load(selection,signal){
+ if(selection==='fallback'){const data=await json('./taxonomy.json',signal);if(!Array.isArray(data?.families))throw Error('taxonomie invalide');return {domains:validateDomains(data.domains),families:data.families};}
+ const all=selection==='global';
+ if(!manifest||(!all&&!/^(?:[0-9]|[1-5][0-9]|6[0-3])$/.test(selection)))throw Error('partition inconnue');
+ const chosen=all?manifest.partitions:[manifest.partitions[Number(selection)]],results=new Array(chosen.length);let next=0;
+ const worker=async()=>{while(next<chosen.length){const i=next++,p=chosen[i];results[i]=validateDomains(await json('./'+p.file,signal),p.domains);}};
+ await Promise.all(Array.from({length:Math.min(6,chosen.length)},worker));
+ return {domains:validateDomains(results.flat()),families:manifest.families};
+}
+const select=$('partition'), progress=$('scope');
+function setScope(){progress.textContent=dataError||(busy?'Chargement du périmètre…':scope+' — recherche dans le périmètre affiché.');}
+function update(config,label){domains=config.domains;families=config.families;scope=label;page=0;prepare();render();setScope();}
+function option(value,label){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}
+select.disabled=true;
+select.onchange=async()=>{
+ const selection=select.value, current=++loadVersion;
+ controller?.abort();dataError='';busy=false;
+ update({domains:[],families:[]},'Historique');
+ if(selection==='')return;
+ const ctl=controller=new AbortController();busy=true;setScope();
+ const timer=setTimeout(()=>ctl.abort(),20000);
+ try{
+  const c=await load(selection,ctl.signal);if(current!==loadVersion)return;
+  busy=false;update(c,selection==='global'||selection==='fallback'?'Catalogue complet':'Historique + partition '+(Number(selection)+1));
+ }catch(e){if(current!==loadVersion)return;ctl.abort();busy=false;dataError='Chargement impossible. Seul l’historique est affiché. Sélectionnez de nouveau le périmètre pour réessayer.';select.value='';setScope();}
+ finally{clearTimeout(timer);}
+};
+const startup=new AbortController(),timer=setTimeout(()=>startup.abort(),12000);
+async function startHistory(){
+ try{const o=await json(legacyPath,startup.signal);if(!Array.isArray(o))throw Error('historique invalide');legacy=o.map(r=>({...r,legacy:true,status:r.published===true&&r.download&&r.status==='qualified'?'available':'development'}));}
+ catch{dataError='Historique indisponible — utilisez le lien Catalogue historique pour réessayer.';}
+ update({domains:[],families:[]},'Historique');
+}
+async function startManifest(){
+ try{manifest=assertManifest(await json(partitionPath,startup.signal));manifest.partitions.forEach((p,i)=>option(String(i),'Partition '+(i+1)+' ('+p.domains+' domaines)'));option('global','Charger tout le catalogue');}
+ catch{option('fallback','Charger la taxonomie de secours');}
+}
+await Promise.all([startHistory(),startManifest()]);
+clearTimeout(timer);select.disabled=false;
+let indexMetiers=null,metiersMode=false;
+const recherche=$('recherche-metiers'), qField=$('q');
+const normMetier=s=>normalize(s).trim();
+function routeMetier(value,index,manifest){
+ const q=normMetier(value);if(q.length<3||q.length>120)throw Error('Saisir 3 à 120 caractères du nom du métier ou de la spécialisation.');
+ if(index?.version!==1||index.taxonomy_sha256!==manifest.taxonomy_sha256||!Array.isArray(index.parts)||
+    index.parts.length!==manifest.partitions.length||index.parts.some((x,i)=>x!==manifest.partitions[i].file)||
+    !index.grammes||typeof index.grammes!=='object')throw Error('Index non synchronisé avec le catalogue.');
+ let mask=(1n<<BigInt(index.parts.length))-1n;
+ const chars=Array.from(q),n=Math.min(4,chars.length);
+ for(let j=0;j<=chars.length-n;j++){
+    const key=chars.slice(j,j+n).join('');
+    const bit=Object.hasOwn(index.grammes,key)?index.grammes[key]:'0000000000000000';
+    if(typeof bit!=='string'||!/^[0-9a-f]{16}$/.test(bit))throw Error('Index invalide.');
+    mask&=BigInt('0x'+bit);
+    if(!mask)break;
+ }
+ return index.parts.map((_,i)=>i).filter(i=>mask&(1n<<BigInt(i)));
+}
+recherche.disabled=!manifest;
+async function searchNames() {
+ const query=normMetier(qField.value),current=++loadVersion;
+ controller?.abort();controller=null;dataError='';busy=false;metiersMode=true;select.value='';
+ update({domains:[],families:[]},'Historique');
+ if(!manifest||query.length<3||query.length>120){dataError='Saisir 3 à 120 caractères du nom de métier, ou choisir une partition.';setScope();return;}
+ const ctl=controller=new AbortController();busy=true;setScope();
+ const timer=setTimeout(()=>ctl.abort(),16000);
+ try{
+  indexMetiers??=await json('./index-metiers.json',ctl.signal);
+  if(current!==loadVersion)return;
+  const ids=routeMetier(query,indexMetiers,manifest);
+  if(ids.length>12){
+   dataError='Recherche trop large : précisez le nom ou choisissez une partition. Seul l’historique est affiché.';
+   return;
+  }
+  let requested=0;const batches=new Array(ids.length);
+  const worker=async()=>{while(requested<ids.length){
+   const j=requested++,p=manifest.partitions[ids[j]];
+   const items=validateDomains(await json('./'+p.file,ctl.signal),p.domains);
+   batches[j]=items.filter(d=>normMetier(d.name).includes(query));
+  }};
+  await Promise.all(Array.from({length:Math.min(4,ids.length)},worker));
+  if(current!==loadVersion)return;
+  const found=validateDomains(batches.flat());
+  qField.value=qField.value.trim();
+  busy=false;
+  update({domains:found,families:manifest.families},found.length?'Métiers correspondants ('+found.length+') + historique':'Aucun métier correspondant ; historique');
+ }catch(e){if(current!==loadVersion)return;ctl.abort();dataError='Recherche métier indisponible. Le menu de partitions et l’historique restent utilisables.';}
+ finally{clearTimeout(timer);if(current===loadVersion){busy=false;setScope();}}
+}
+recherche.onclick=searchNames;
+qField.addEventListener('keydown',e=>{if(e.key==='Enter'&&!recherche.disabled){e.preventDefault();searchNames();}});
+qField.addEventListener('input',()=>{
+ if(!metiersMode)return;
+ ++loadVersion;controller?.abort();controller=null;busy=false;dataError='';metiersMode=false;
+ update({domains:[],families:[]},'Historique. Appuyez sur Rechercher un métier pour interroger les spécialités.');
+});
+const choixManuel=select.onchange;
+select.onchange=()=>{metiersMode=false;return choixManuel();};
 </script></body></html>
