@@ -1,0 +1,81 @@
+name: FLUX Python 077-090
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/flux-titan-python-077-090.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p /tmp/flux077-090
+          python - <<'PY'
+          import pathlib,zipfile,subprocess,sys,json,hashlib
+          out=pathlib.Path('/tmp/flux077-090')
+          specs=[["077","asset-depreciation","Amortissement linéaire immobilisations","asset,cost,residual,years","A,1000,100,3","return [{'asset':r['asset'],'annual_cents':(money(r['cost'])-money(r['residual']))//int(r['years'])} for r in rows]",[{"asset":"A","annual_cents":30000}]],["078","order-consolidation","Consolidation commandes par référence","sku,quantity","A,2\nA,3","totals={}\nfor r in rows: totals[r['sku']]=totals.get(r['sku'],0)+int(r['quantity'])\nreturn [{'sku':k,'quantity':v} for k,v in sorted(totals.items())]",[{"sku":"A","quantity":5}]],["079","document-version","Sélection dernières versions documentaires","document,version,path","A,1,a1\nA,2,a2","best={}\nfor r in rows:\n    k=r['document'];v=int(r['version'])\n    if k not in best or v>best[k][0]:best[k]=(v,r['path'])\nreturn [{'document':k,'version':v[0],'path':v[1]} for k,v in sorted(best.items())]",[{"document":"A","version":2,"path":"a2"}]],["080","meter-consumption","Consommation entre relevés compteurs","meter,date,reading","A,2026-01-01,10\nA,2026-01-02,15","last={};result=[]\nfor r in sorted(rows,key=lambda r:(r['meter'],dt(r['date']))):\n    k=r['meter'];v=int(r['reading'])\n    if k in last:\n        if v<last[k]:raise ValueError('Compteur décroissant')\n        result.append({'meter':k,'date':r['date'],'consumption':v-last[k]})\n    last[k]=v\nreturn result",[{"meter":"A","date":"2026-01-02","consumption":5}]],["081","rental-overlap","Conflits réservations matériel locatif","asset,start,end","A,2026-01-01,2026-01-04\nA,2026-01-03,2026-01-05","result=[]\nfor i,r in enumerate(rows):\n    for j,t in enumerate(rows[i+1:],i+1):\n        if r['asset']==t['asset'] and max(dt(r['start']),dt(t['start']))<min(dt(r['end']),dt(t['end'])):result.append({'asset':r['asset'],'rows':[i+1,j+1]})\nreturn result",[{"asset":"A","rows":[1,2]}]],["082","price-change","Historique variations tarifs fournisseurs","sku,old,new","A,10,12","return [{'sku':r['sku'],'change_cents':money(r['new'])-money(r['old'])} for r in rows]",[{"sku":"A","change_cents":200}]],["083","survey-score","Synthèse réponses satisfaction","question,score","A,4\nA,2","groups={}\nfor r in rows:\n    v=int(r['score'])\n    if not 1<=v<=5:raise ValueError('Score invalide')\n    groups.setdefault(r['question'],[]).append(v)\nreturn [{'question':k,'mean':sum(v)/len(v),'count':len(v)} for k,v in sorted(groups.items())]",[{"question":"A","mean":3,"count":2}]],["084","subscription-renewal","Alertes échéances abonnements","subscription,renewal,reference,notice","A,2026-01-10,2026-01-01,15","return [{'subscription':r['subscription'],'days':(dt(r['renewal'])-dt(r['reference'])).days} for r in rows if 0<=(dt(r['renewal'])-dt(r['reference'])).days<=int(r['notice'])]",[{"subscription":"A","days":9}]],["085","picking-route","Ordonnancement liste prélèvement entrepôt","sku,aisle,bay","A,2,1\nB,1,3","return sorted(rows,key=lambda r:(int(r['aisle']),int(r['bay']),r['sku']))",[{"sku":"B","aisle":"1","bay":"3"},{"sku":"A","aisle":"2","bay":"1"}]],["086","expense-policy","Contrôle plafonds notes de frais","employee,category,amount,limit","A,meal,25,20","return [{'employee':r['employee'],'category':r['category'],'excess_cents':money(r['amount'])-money(r['limit'])} for r in rows if money(r['amount'])>money(r['limit'])]",[{"employee":"A","category":"meal","excess_cents":500}]],["087","waste-audit","Bilan déchets par filière","stream,kg","paper,10\npaper,5\nmetal,2","groups={}\nfor r in rows:groups[r['stream']]=groups.get(r['stream'],0)+float(r['kg'])\nreturn [{'stream':k,'kg':v} for k,v in sorted(groups.items())]",[{"stream":"metal","kg":2},{"stream":"paper","kg":15}]],["088","production-plan","Ordonnancement commandes par échéance","order,due,minutes","A,2026-01-03,20\nB,2026-01-01,10","elapsed=0;result=[]\nfor r in sorted(rows,key=lambda r:dt(r['due'])):\n    elapsed+=int(r['minutes']);result.append({'order':r['order'],'completion_minutes':elapsed})\nreturn result",[{"order":"B","completion_minutes":10},{"order":"A","completion_minutes":30}]],["089","returns-analysis","Analyse motifs retours marchandises","reason,quantity","damage,2\nsize,1\n damage,3","groups={}\nfor r in rows:\n    k=r['reason'].strip().casefold();groups[k]=groups.get(k,0)+int(r['quantity'])\nreturn [{'reason':k,'quantity':v} for k,v in sorted(groups.items(),key=lambda x:(-x[1],x[0]))]",[{"reason":"damage","quantity":5},{"reason":"size","quantity":1}]],["090","access-review","Revue habilitations arrivées à échéance","user,permission,expires,reference","A,write,2026-01-01,2026-01-02","return [{'user':r['user'],'permission':r['permission']} for r in rows if dt(r['expires'])<=dt(r['reference'])]",[{"user":"A","permission":"write"}]]]
+          manifest=[]
+          for lot,slug,title,header,data,body,expected in specs:
+              key='titan-python-'+lot+'-'+slug
+              src="""import argparse,csv,json
+          from decimal import Decimal
+          from datetime import datetime
+          def money(v):
+              d=Decimal(v)
+              if not d.is_finite() or d<0 or d*100!=(d*100).to_integral_value(): raise ValueError('Montant invalide')
+              return int(d*100)
+          def dt(v): return datetime.fromisoformat(v)
+          def process(rows):
+          """+'\n'.join('    '+line for line in body.splitlines())+"""
+          if __name__=='__main__':
+              p=argparse.ArgumentParser()
+              p.add_argument('input');p.add_argument('output')
+              a=p.parse_args()
+              with open(a.input,encoding='utf-8-sig',newline='') as f: result=process(list(csv.DictReader(f)))
+              with open(a.output,'w',encoding='utf-8') as f: json.dump(result,f,ensure_ascii=False,indent=2)
+          """
+              folder=out/key;folder.mkdir()
+              (folder/'main.py').write_text(src)
+              (folder/'example.csv').write_text(header+'\n'+data+'\n')
+              (folder/'expected.json').write_text(json.dumps(expected))
+              (folder/'test.py').write_text("import subprocess,sys,json,pathlib,tempfile\np=pathlib.Path(__file__).parent\nwith tempfile.TemporaryDirectory() as d:\n o=pathlib.Path(d)/'result.json'\n subprocess.check_call([sys.executable,str(p/'main.py'),str(p/'example.csv'),str(o)])\n assert json.loads(o.read_text())==json.loads((p/'expected.json').read_text())\n")
+              (folder/'README.md').write_text(title+'\nPython 3.10+, sans dépendances.\nColonnes CSV : '+header+'\nExécution : python main.py example.csv result.json\nTest : python test.py\nValidation métier requise avant commercialisation.')
+              subprocess.check_call([sys.executable,str(folder/'test.py')])
+              zpath=out/(key+'.zip')
+              with zipfile.ZipFile(zpath,'w',zipfile.ZIP_DEFLATED) as z:
+                  for f in folder.iterdir():z.write(f,f.name)
+              with zipfile.ZipFile(zpath) as z:assert z.testzip() is None
+              manifest.append(dict(id=key,title=title,lane='python',status='qualification_pending',published=False,price=None,download=None,archive_name=zpath.name,sha256=hashlib.sha256(zpath.read_bytes()).hexdigest()))
+          (out/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flux-python-077-090
+          path: |
+            /tmp/flux077-090/*.zip
+            /tmp/flux077-090/manifest.json
+          retention-days: 90
+      - run: |
+          git config user.name "flux-catalogue[bot]"
+          git config user.email "flux-catalogue[bot]@users.noreply.github.com"
+          git pull --ff-only origin main
+          python - <<'PY'
+          import pathlib,json,html
+          p=pathlib.Path('flux/titan-catalogue')
+          rows=json.loads((p/'catalogue.json').read_text())
+          ids={r['id'] for r in rows};titles={r['title'].casefold() for r in rows}
+          index=p/'index.html';s=index.read_text()
+          for r in json.loads(pathlib.Path('/tmp/flux077-090/manifest.json').read_text()):
+              if r['id'] in ids or r['title'].casefold() in titles:continue
+              rows.append(r);ids.add(r['id']);titles.add(r['title'].casefold())
+              t=html.escape(r['title'])
+              (p/(r['id']+'.html')).write_text('<!doctype html><html lang="fr"><meta charset="utf-8"><title>'+t+'</title><h1>'+t+'</h1><p>Application CSV autonome en qualification.</p><a href="index.html">Catalogue</a></html>')
+              s=s.replace('</ul>','<li><a href="'+r['id']+'.html">'+t+'</a></li></ul>',1)
+          assert len(rows)==len(ids)
+          index.write_text(s);(p/'catalogue.json').write_text(json.dumps(rows,ensure_ascii=False))
+          PY
+          git add flux/titan-catalogue
+          git diff --cached --quiet || git commit -m "FLUX integrate applications 077-090"
+          git push origin HEAD:main
