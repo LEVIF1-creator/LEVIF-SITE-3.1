@@ -1,0 +1,1202 @@
+[
+  {
+    "sku": "FLUX-LOT051-ambulancier-controle-echeances",
+    "occupation": "ambulancier",
+    "title": "ambulancier — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT051-ambulancier-rapprochement-quantites",
+    "occupation": "ambulancier",
+    "title": "ambulancier — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT051-ambulancier-priorisation-interventions",
+    "occupation": "ambulancier",
+    "title": "ambulancier — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT052-archiviste-controle-echeances",
+    "occupation": "archiviste",
+    "title": "archiviste — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT052-archiviste-rapprochement-quantites",
+    "occupation": "archiviste",
+    "title": "archiviste — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT052-archiviste-priorisation-interventions",
+    "occupation": "archiviste",
+    "title": "archiviste — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT053-armurier-controle-echeances",
+    "occupation": "armurier",
+    "title": "armurier — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT053-armurier-rapprochement-quantites",
+    "occupation": "armurier",
+    "title": "armurier — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT053-armurier-priorisation-interventions",
+    "occupation": "armurier",
+    "title": "armurier — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT054-audioprothesiste-controle-echeances",
+    "occupation": "audioprothesiste",
+    "title": "audioprothesiste — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT054-audioprothesiste-rapprochement-quantites",
+    "occupation": "audioprothesiste",
+    "title": "audioprothesiste — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT054-audioprothesiste-priorisation-interventions",
+    "occupation": "audioprothesiste",
+    "title": "audioprothesiste — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT055-automaticien-controle-echeances",
+    "occupation": "automaticien",
+    "title": "automaticien — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT055-automaticien-rapprochement-quantites",
+    "occupation": "automaticien",
+    "title": "automaticien — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT055-automaticien-priorisation-interventions",
+    "occupation": "automaticien",
+    "title": "automaticien — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT056-bibliothecaire-controle-echeances",
+    "occupation": "bibliothecaire",
+    "title": "bibliothecaire — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT056-bibliothecaire-rapprochement-quantites",
+    "occupation": "bibliothecaire",
+    "title": "bibliothecaire — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT056-bibliothecaire-priorisation-interventions",
+    "occupation": "bibliothecaire",
+    "title": "bibliothecaire — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT057-bottier-controle-echeances",
+    "occupation": "bottier",
+    "title": "bottier — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT057-bottier-rapprochement-quantites",
+    "occupation": "bottier",
+    "title": "bottier — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT057-bottier-priorisation-interventions",
+    "occupation": "bottier",
+    "title": "bottier — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT058-brasseur-controle-echeances",
+    "occupation": "brasseur",
+    "title": "brasseur — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT058-brasseur-rapprochement-quantites",
+    "occupation": "brasseur",
+    "title": "brasseur — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT058-brasseur-priorisation-interventions",
+    "occupation": "brasseur",
+    "title": "brasseur — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT059-calorifugeur-controle-echeances",
+    "occupation": "calorifugeur",
+    "title": "calorifugeur — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT059-calorifugeur-rapprochement-quantites",
+    "occupation": "calorifugeur",
+    "title": "calorifugeur — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT059-calorifugeur-priorisation-interventions",
+    "occupation": "calorifugeur",
+    "title": "calorifugeur — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT060-canalisateur-controle-echeances",
+    "occupation": "canalisateur",
+    "title": "canalisateur — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT060-canalisateur-rapprochement-quantites",
+    "occupation": "canalisateur",
+    "title": "canalisateur — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT060-canalisateur-priorisation-interventions",
+    "occupation": "canalisateur",
+    "title": "canalisateur — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT061-carreleur-controle-echeances",
+    "occupation": "carreleur",
+    "title": "carreleur — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT061-carreleur-rapprochement-quantites",
+    "occupation": "carreleur",
+    "title": "carreleur — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT061-carreleur-priorisation-interventions",
+    "occupation": "carreleur",
+    "title": "carreleur — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT062-charpentier-controle-echeances",
+    "occupation": "charpentier",
+    "title": "charpentier — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT062-charpentier-rapprochement-quantites",
+    "occupation": "charpentier",
+    "title": "charpentier — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT062-charpentier-priorisation-interventions",
+    "occupation": "charpentier",
+    "title": "charpentier — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT063-chaudronnier-controle-echeances",
+    "occupation": "chaudronnier",
+    "title": "chaudronnier — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT063-chaudronnier-rapprochement-quantites",
+    "occupation": "chaudronnier",
+    "title": "chaudronnier — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT063-chaudronnier-priorisation-interventions",
+    "occupation": "chaudronnier",
+    "title": "chaudronnier — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT064-chocolatier-controle-echeances",
+    "occupation": "chocolatier",
+    "title": "chocolatier — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT064-chocolatier-rapprochement-quantites",
+    "occupation": "chocolatier",
+    "title": "chocolatier — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT064-chocolatier-priorisation-interventions",
+    "occupation": "chocolatier",
+    "title": "chocolatier — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT065-couvreur-controle-echeances",
+    "occupation": "couvreur",
+    "title": "couvreur — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT065-couvreur-rapprochement-quantites",
+    "occupation": "couvreur",
+    "title": "couvreur — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT065-couvreur-priorisation-interventions",
+    "occupation": "couvreur",
+    "title": "couvreur — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT066-cuisiniste-controle-echeances",
+    "occupation": "cuisiniste",
+    "title": "cuisiniste — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT066-cuisiniste-rapprochement-quantites",
+    "occupation": "cuisiniste",
+    "title": "cuisiniste — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT066-cuisiniste-priorisation-interventions",
+    "occupation": "cuisiniste",
+    "title": "cuisiniste — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT067-decorateur-controle-echeances",
+    "occupation": "decorateur",
+    "title": "decorateur — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT067-decorateur-rapprochement-quantites",
+    "occupation": "decorateur",
+    "title": "decorateur — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT067-decorateur-priorisation-interventions",
+    "occupation": "decorateur",
+    "title": "decorateur — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT068-dentellier-controle-echeances",
+    "occupation": "dentellier",
+    "title": "dentellier — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT068-dentellier-rapprochement-quantites",
+    "occupation": "dentellier",
+    "title": "dentellier — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT068-dentellier-priorisation-interventions",
+    "occupation": "dentellier",
+    "title": "dentellier — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT069-doreur-controle-echeances",
+    "occupation": "doreur",
+    "title": "doreur — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT069-doreur-rapprochement-quantites",
+    "occupation": "doreur",
+    "title": "doreur — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT069-doreur-priorisation-interventions",
+    "occupation": "doreur",
+    "title": "doreur — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT070-ebeniste-controle-echeances",
+    "occupation": "ebeniste",
+    "title": "ebeniste — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT070-ebeniste-rapprochement-quantites",
+    "occupation": "ebeniste",
+    "title": "ebeniste — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT070-ebeniste-priorisation-interventions",
+    "occupation": "ebeniste",
+    "title": "ebeniste — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT071-electromecanicien-controle-echeances",
+    "occupation": "electromecanicien",
+    "title": "electromecanicien — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT071-electromecanicien-rapprochement-quantites",
+    "occupation": "electromecanicien",
+    "title": "electromecanicien — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT071-electromecanicien-priorisation-interventions",
+    "occupation": "electromecanicien",
+    "title": "electromecanicien — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT072-emailleur-controle-echeances",
+    "occupation": "emailleur",
+    "title": "emailleur — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT072-emailleur-rapprochement-quantites",
+    "occupation": "emailleur",
+    "title": "emailleur — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT072-emailleur-priorisation-interventions",
+    "occupation": "emailleur",
+    "title": "emailleur — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT073-etancheur-controle-echeances",
+    "occupation": "etancheur",
+    "title": "etancheur — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT073-etancheur-rapprochement-quantites",
+    "occupation": "etancheur",
+    "title": "etancheur — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT073-etancheur-priorisation-interventions",
+    "occupation": "etancheur",
+    "title": "etancheur — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT074-ferronnier-controle-echeances",
+    "occupation": "ferronnier",
+    "title": "ferronnier — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT074-ferronnier-rapprochement-quantites",
+    "occupation": "ferronnier",
+    "title": "ferronnier — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT074-ferronnier-priorisation-interventions",
+    "occupation": "ferronnier",
+    "title": "ferronnier — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT075-frigoriste-controle-echeances",
+    "occupation": "frigoriste",
+    "title": "frigoriste — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT075-frigoriste-rapprochement-quantites",
+    "occupation": "frigoriste",
+    "title": "frigoriste — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT075-frigoriste-priorisation-interventions",
+    "occupation": "frigoriste",
+    "title": "frigoriste — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT076-geometre-controle-echeances",
+    "occupation": "geometre",
+    "title": "geometre — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT076-geometre-rapprochement-quantites",
+    "occupation": "geometre",
+    "title": "geometre — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT076-geometre-priorisation-interventions",
+    "occupation": "geometre",
+    "title": "geometre — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT077-glacier-controle-echeances",
+    "occupation": "glacier",
+    "title": "glacier — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT077-glacier-rapprochement-quantites",
+    "occupation": "glacier",
+    "title": "glacier — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT077-glacier-priorisation-interventions",
+    "occupation": "glacier",
+    "title": "glacier — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT078-grutier-controle-echeances",
+    "occupation": "grutier",
+    "title": "grutier — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT078-grutier-rapprochement-quantites",
+    "occupation": "grutier",
+    "title": "grutier — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT078-grutier-priorisation-interventions",
+    "occupation": "grutier",
+    "title": "grutier — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT079-imprimeur-controle-echeances",
+    "occupation": "imprimeur",
+    "title": "imprimeur — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT079-imprimeur-rapprochement-quantites",
+    "occupation": "imprimeur",
+    "title": "imprimeur — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT079-imprimeur-priorisation-interventions",
+    "occupation": "imprimeur",
+    "title": "imprimeur — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT080-installateur-controle-echeances",
+    "occupation": "installateur",
+    "title": "installateur — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT080-installateur-rapprochement-quantites",
+    "occupation": "installateur",
+    "title": "installateur — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT080-installateur-priorisation-interventions",
+    "occupation": "installateur",
+    "title": "installateur — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT081-jardinier-controle-echeances",
+    "occupation": "jardinier",
+    "title": "jardinier — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT081-jardinier-rapprochement-quantites",
+    "occupation": "jardinier",
+    "title": "jardinier — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT081-jardinier-priorisation-interventions",
+    "occupation": "jardinier",
+    "title": "jardinier — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT082-lapidaire-controle-echeances",
+    "occupation": "lapidaire",
+    "title": "lapidaire — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT082-lapidaire-rapprochement-quantites",
+    "occupation": "lapidaire",
+    "title": "lapidaire — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT082-lapidaire-priorisation-interventions",
+    "occupation": "lapidaire",
+    "title": "lapidaire — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT083-liftier-controle-echeances",
+    "occupation": "liftier",
+    "title": "liftier — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT083-liftier-rapprochement-quantites",
+    "occupation": "liftier",
+    "title": "liftier — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT083-liftier-priorisation-interventions",
+    "occupation": "liftier",
+    "title": "liftier — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT084-machiniste-controle-echeances",
+    "occupation": "machiniste",
+    "title": "machiniste — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT084-machiniste-rapprochement-quantites",
+    "occupation": "machiniste",
+    "title": "machiniste — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT084-machiniste-priorisation-interventions",
+    "occupation": "machiniste",
+    "title": "machiniste — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT085-metallier-controle-echeances",
+    "occupation": "metallier",
+    "title": "metallier — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT085-metallier-rapprochement-quantites",
+    "occupation": "metallier",
+    "title": "metallier — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT085-metallier-priorisation-interventions",
+    "occupation": "metallier",
+    "title": "metallier — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT086-monteur-controle-echeances",
+    "occupation": "monteur",
+    "title": "monteur — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT086-monteur-rapprochement-quantites",
+    "occupation": "monteur",
+    "title": "monteur — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT086-monteur-priorisation-interventions",
+    "occupation": "monteur",
+    "title": "monteur — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT087-nautisme-controle-echeances",
+    "occupation": "nautisme",
+    "title": "nautisme — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT087-nautisme-rapprochement-quantites",
+    "occupation": "nautisme",
+    "title": "nautisme — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT087-nautisme-priorisation-interventions",
+    "occupation": "nautisme",
+    "title": "nautisme — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT088-orfevre-controle-echeances",
+    "occupation": "orfevre",
+    "title": "orfevre — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT088-orfevre-rapprochement-quantites",
+    "occupation": "orfevre",
+    "title": "orfevre — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT088-orfevre-priorisation-interventions",
+    "occupation": "orfevre",
+    "title": "orfevre — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT089-orthoprothesiste-controle-echeances",
+    "occupation": "orthoprothesiste",
+    "title": "orthoprothesiste — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT089-orthoprothesiste-rapprochement-quantites",
+    "occupation": "orthoprothesiste",
+    "title": "orthoprothesiste — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT089-orthoprothesiste-priorisation-interventions",
+    "occupation": "orthoprothesiste",
+    "title": "orthoprothesiste — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT090-parqueteur-controle-echeances",
+    "occupation": "parqueteur",
+    "title": "parqueteur — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT090-parqueteur-rapprochement-quantites",
+    "occupation": "parqueteur",
+    "title": "parqueteur — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT090-parqueteur-priorisation-interventions",
+    "occupation": "parqueteur",
+    "title": "parqueteur — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT091-pisciniste-controle-echeances",
+    "occupation": "pisciniste",
+    "title": "pisciniste — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT091-pisciniste-rapprochement-quantites",
+    "occupation": "pisciniste",
+    "title": "pisciniste — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT091-pisciniste-priorisation-interventions",
+    "occupation": "pisciniste",
+    "title": "pisciniste — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT092-platrier-controle-echeances",
+    "occupation": "platrier",
+    "title": "platrier — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT092-platrier-rapprochement-quantites",
+    "occupation": "platrier",
+    "title": "platrier — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT092-platrier-priorisation-interventions",
+    "occupation": "platrier",
+    "title": "platrier — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT093-poissonnier-controle-echeances",
+    "occupation": "poissonnier",
+    "title": "poissonnier — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT093-poissonnier-rapprochement-quantites",
+    "occupation": "poissonnier",
+    "title": "poissonnier — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT093-poissonnier-priorisation-interventions",
+    "occupation": "poissonnier",
+    "title": "poissonnier — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT094-potier-controle-echeances",
+    "occupation": "potier",
+    "title": "potier — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT094-potier-rapprochement-quantites",
+    "occupation": "potier",
+    "title": "potier — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT094-potier-priorisation-interventions",
+    "occupation": "potier",
+    "title": "potier — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT095-ramoneur-controle-echeances",
+    "occupation": "ramoneur",
+    "title": "ramoneur — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT095-ramoneur-rapprochement-quantites",
+    "occupation": "ramoneur",
+    "title": "ramoneur — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT095-ramoneur-priorisation-interventions",
+    "occupation": "ramoneur",
+    "title": "ramoneur — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT096-restaurateur-controle-echeances",
+    "occupation": "restaurateur",
+    "title": "restaurateur — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT096-restaurateur-rapprochement-quantites",
+    "occupation": "restaurateur",
+    "title": "restaurateur — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT096-restaurateur-priorisation-interventions",
+    "occupation": "restaurateur",
+    "title": "restaurateur — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT097-rouleur-controle-echeances",
+    "occupation": "rouleur",
+    "title": "rouleur — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT097-rouleur-rapprochement-quantites",
+    "occupation": "rouleur",
+    "title": "rouleur — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT097-rouleur-priorisation-interventions",
+    "occupation": "rouleur",
+    "title": "rouleur — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT098-scieur-controle-echeances",
+    "occupation": "scieur",
+    "title": "scieur — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT098-scieur-rapprochement-quantites",
+    "occupation": "scieur",
+    "title": "scieur — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT098-scieur-priorisation-interventions",
+    "occupation": "scieur",
+    "title": "scieur — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT099-sellier-controle-echeances",
+    "occupation": "sellier",
+    "title": "sellier — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT099-sellier-rapprochement-quantites",
+    "occupation": "sellier",
+    "title": "sellier — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT099-sellier-priorisation-interventions",
+    "occupation": "sellier",
+    "title": "sellier — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT100-soudeur-controle-echeances",
+    "occupation": "soudeur",
+    "title": "soudeur — controle-echeances",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT100-soudeur-rapprochement-quantites",
+    "occupation": "soudeur",
+    "title": "soudeur — rapprochement-quantites",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  },
+  {
+    "sku": "FLUX-LOT100-soudeur-priorisation-interventions",
+    "occupation": "soudeur",
+    "title": "soudeur — priorisation-interventions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false
+  }
+]
