@@ -1,0 +1,62 @@
+name: FLUX Python 062
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/flux-titan-python-062.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import json, pathlib, zipfile, hashlib, html, subprocess, sys
+          specs=[
+          ('maintenance-overdue','Retards de maintenance','max(0,a-b)',(12,9,3)),
+          ('maintenance-utilization','Taux utilisation équipement','a/b if b>0 else None',(30,40,.75)),
+          ('maintenance-downtime-cost','Coût immobilisation machine','a*b',(3,120,360)),
+          ('maintenance-interval','Intervalle restant compteur','max(0,b-a)',(80,100,20)),
+          ('maintenance-availability','Disponibilité opérationnelle','1-a/b if b>0 and a<=b else None',(2,10,.8)),
+          ('maintenance-spares','Pièces nécessaires interventions','a*b',(4,3,12)),
+          ('maintenance-backlog','Charge maintenance en semaines','a/b if b>0 else None',(80,20,4)),
+          ('maintenance-capacity-gap','Déficit heures techniciens','max(0,a-b)',(50,40,10))]
+          p=pathlib.Path('flux/titan-catalogue'); rows=json.loads((p/'catalogue.json').read_text()); ids={r['id'] for r in rows}; titles={r['title'].casefold() for r in rows}
+          out=pathlib.Path('/tmp/flux062');out.mkdir()
+          added=[]
+          for slug,title,expr,(a,b,expected) in specs:
+              key='titan-python-062-'+slug
+              if key in ids or title.casefold() in titles: continue
+              source='import argparse,json,math\ndef calculate(a,b):\n    if not all(math.isfinite(x) and x>=0 for x in (a,b)): raise ValueError("Entrées positives finies requises")\n    return '+expr+'\nif __name__=="__main__":\n    p=argparse.ArgumentParser(description='+repr(title)+');p.add_argument("a",type=float);p.add_argument("b",type=float);v=p.parse_args();print(json.dumps({"result":calculate(v.a,v.b)}))\n'
+              work=out/(key+'.py');work.write_text(source)
+              result=json.loads(subprocess.check_output([sys.executable,str(work),str(a),str(b)]))['result']
+              assert abs(result-expected)<1e-9
+              assert subprocess.run([sys.executable,str(work),'-1','2'],capture_output=True).returncode!=0
+              zpath=out/(key+'.zip')
+              with zipfile.ZipFile(zpath,'w',zipfile.ZIP_DEFLATED) as z:
+                  z.writestr('main.py',source)
+                  z.writestr('README.md',title+'\nPrototype CLI hors ligne. Formule: '+expr+'\nExemple: python main.py '+str(a)+' '+str(b)+'\nRésultat attendu: '+str(expected)+'\nValidation métier nécessaire.')
+              with zipfile.ZipFile(zpath) as z: assert z.testzip() is None
+              work.unlink()
+              row=dict(id=key,title=title,lane='python',status='qualification_pending',published=False,price=None,download=None,archive_name=zpath.name,sha256=hashlib.sha256(zpath.read_bytes()).hexdigest())
+              rows.append(row);added.append(row)
+              (p/(key+'.html')).write_text('<!doctype html><html lang="fr"><meta charset="utf-8"><title>'+html.escape(title)+'</title><h1>'+html.escape(title)+'</h1><p>Prototype CLI en qualification.</p><a href="index.html">Catalogue</a></html>')
+          assert len(rows)==len({r['id'] for r in rows})
+          (p/'catalogue.json').write_text(json.dumps(rows,ensure_ascii=False))
+          index=p/'index.html';s=index.read_text()
+          for r in added:s=s.replace('</ul>','<li><a href="'+r['id']+'.html">'+html.escape(r['title'])+'</a> — prototype</li></ul>',1)
+          index.write_text(s)
+          print('Added',len(added),'total',len(rows))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flux-python-062
+          path: /tmp/flux062/*.zip
+          retention-days: 90
+      - run: |
+          git config user.name "flux-catalogue[bot]"
+          git config user.email "flux-catalogue[bot]@users.noreply.github.com"
+          git add flux/titan-catalogue
+          git diff --cached --quiet || git commit -m "FLUX: integrate maintenance prototypes 062"
+          git push origin HEAD:main
