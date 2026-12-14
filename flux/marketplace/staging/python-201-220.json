@@ -1,0 +1,270 @@
+[
+  {
+    "sku": "FLUX-LOT201-irrigation-debit",
+    "occupation": "irrigation",
+    "title": "irrigation — debit",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false,
+    "fields": [
+      "volume_l",
+      "duree_min"
+    ],
+    "formula": "volume_l/duree_min"
+  },
+  {
+    "sku": "FLUX-LOT202-photovoltaïque-energie",
+    "occupation": "photovoltaïque",
+    "title": "photovoltaïque — energie",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false,
+    "fields": [
+      "puissance_kw",
+      "heures",
+      "rendement_pct"
+    ],
+    "formula": "puissance_kw*heures*rendement_pct/100"
+  },
+  {
+    "sku": "FLUX-LOT203-transport-carburant",
+    "occupation": "transport",
+    "title": "transport — carburant",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false,
+    "fields": [
+      "distance_km",
+      "litres_100km"
+    ],
+    "formula": "distance_km*litres_100km/100"
+  },
+  {
+    "sku": "FLUX-LOT204-imprimerie-papier",
+    "occupation": "imprimerie",
+    "title": "imprimerie — papier",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false,
+    "fields": [
+      "pages",
+      "exemplaires",
+      "pages_feuille"
+    ],
+    "formula": "math.ceil(pages/pages_feuille)*exemplaires"
+  },
+  {
+    "sku": "FLUX-LOT205-froid-energie",
+    "occupation": "froid",
+    "title": "froid — energie",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false,
+    "fields": [
+      "puissance_kw",
+      "heures",
+      "cycle_pct"
+    ],
+    "formula": "puissance_kw*heures*cycle_pct/100"
+  },
+  {
+    "sku": "FLUX-LOT206-textile-masse",
+    "occupation": "textile",
+    "title": "textile — masse",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false,
+    "fields": [
+      "surface_m2",
+      "grammage_g_m2"
+    ],
+    "formula": "surface_m2*grammage_g_m2/1000"
+  },
+  {
+    "sku": "FLUX-LOT207-logistique-palettes",
+    "occupation": "logistique",
+    "title": "logistique — palettes",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false,
+    "fields": [
+      "cartons",
+      "capacite"
+    ],
+    "formula": "math.ceil(cartons/capacite)"
+  },
+  {
+    "sku": "FLUX-LOT208-peinture-volume",
+    "occupation": "peinture",
+    "title": "peinture — volume",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false,
+    "fields": [
+      "surface_m2",
+      "couches",
+      "rendement_m2_l"
+    ],
+    "formula": "surface_m2*couches/rendement_m2_l"
+  },
+  {
+    "sku": "FLUX-LOT209-menuiserie-volume",
+    "occupation": "menuiserie",
+    "title": "menuiserie — volume",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false,
+    "fields": [
+      "longueur_m",
+      "largeur_m",
+      "epaisseur_m",
+      "pieces"
+    ],
+    "formula": "longueur_m*largeur_m*epaisseur_m*pieces"
+  },
+  {
+    "sku": "FLUX-LOT210-restauration-portions",
+    "occupation": "restauration",
+    "title": "restauration — portions",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false,
+    "fields": [
+      "masse_kg",
+      "portion_g"
+    ],
+    "formula": "math.floor(masse_kg*1000/portion_g)"
+  },
+  {
+    "sku": "FLUX-LOT211-audio-stockage",
+    "occupation": "audio",
+    "title": "audio — stockage",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false,
+    "fields": [
+      "debit_kbps",
+      "minutes"
+    ],
+    "formula": "debit_kbps*60*minutes/8000"
+  },
+  {
+    "sku": "FLUX-LOT212-evenementiel-chaises",
+    "occupation": "evenementiel",
+    "title": "evenementiel — chaises",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false,
+    "fields": [
+      "invites",
+      "reserve_pct"
+    ],
+    "formula": "math.ceil(invites+invites*reserve_pct/100)"
+  },
+  {
+    "sku": "FLUX-LOT213-nettoyage-temps",
+    "occupation": "nettoyage",
+    "title": "nettoyage — temps",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false,
+    "fields": [
+      "surface_m2",
+      "cadence_m2_h"
+    ],
+    "formula": "surface_m2/cadence_m2_h"
+  },
+  {
+    "sku": "FLUX-LOT214-jardinage-substrat",
+    "occupation": "jardinage",
+    "title": "jardinage — substrat",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false,
+    "fields": [
+      "surface_m2",
+      "profondeur_cm"
+    ],
+    "formula": "surface_m2*profondeur_cm*10"
+  },
+  {
+    "sku": "FLUX-LOT215-emballage-film",
+    "occupation": "emballage",
+    "title": "emballage — film",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false,
+    "fields": [
+      "colis",
+      "metres_colis"
+    ],
+    "formula": "colis*metres_colis"
+  },
+  {
+    "sku": "FLUX-LOT216-location-occupation",
+    "occupation": "location",
+    "title": "location — occupation",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false,
+    "fields": [
+      "jours_loues",
+      "jours_disponibles"
+    ],
+    "formula": "100*jours_loues/jours_disponibles"
+  },
+  {
+    "sku": "FLUX-LOT217-reprographie-cout",
+    "occupation": "reprographie",
+    "title": "reprographie — cout",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false,
+    "fields": [
+      "copies",
+      "prix_copie",
+      "forfait"
+    ],
+    "formula": "copies*prix_copie+forfait"
+  },
+  {
+    "sku": "FLUX-LOT218-atelier-charge",
+    "occupation": "atelier",
+    "title": "atelier — charge",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false,
+    "fields": [
+      "pieces",
+      "minutes_piece",
+      "postes"
+    ],
+    "formula": "pieces*minutes_piece/60/postes"
+  },
+  {
+    "sku": "FLUX-LOT219-commerce-rotation",
+    "occupation": "commerce",
+    "title": "commerce — rotation",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false,
+    "fields": [
+      "ventes_annuelles",
+      "stock_moyen"
+    ],
+    "formula": "ventes_annuelles/stock_moyen"
+  },
+  {
+    "sku": "FLUX-LOT220-verrerie-masse",
+    "occupation": "verrerie",
+    "title": "verrerie — masse",
+    "family": "Python",
+    "price_cents": 2900,
+    "published": false,
+    "fields": [
+      "surface_m2",
+      "epaisseur_mm"
+    ],
+    "formula": "surface_m2*epaisseur_mm*2.5"
+  }
+]
