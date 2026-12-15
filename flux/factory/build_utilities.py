@@ -202,4 +202,45 @@ def build(output):
                             for name in src.namelist(): z.writestr(key+"/"+name,src.read(name))
                     z.writestr("README.txt","LEVIF FLUX — "+group+"\\nComplementary offline tools: "+", ".join(combo)+"\\nEach tool has its own input schema, example and launcher. Suite integration review pending.")
                 reports.append({"sku":sku,"components":list(combo),"status":"component_tested_bundle_candidate"})
+    # Integrated workstations: one launcher, curated tools, no network or private data.
+    import ast
+    for group,keys in groups.items():
+        available=[k for k in keys if "FLUX-PY-"+k+"-001" in PROGRAMS]
+        sku="FLUX-WORKSTATION-"+group+"-V1"
+        manifest={k:{"input":PROGRAMS["FLUX-PY-"+k+"-001"][0],"output":PROGRAMS["FLUX-PY-"+k+"-001"][1]} for k in available}
+        launcher='''import json,sys,subprocess
+from pathlib import Path
+ROOT=Path(__file__).resolve().parent
+TOOLS=json.loads((ROOT/"tools.json").read_text(encoding="utf8"))
+def main():
+    if len(sys.argv)==2 and sys.argv[1]=="--list":
+        print(json.dumps(TOOLS));return
+    if len(sys.argv)!=4 or sys.argv[1] not in TOOLS:
+        raise SystemExit("Usage: workstation.py TOOL input.csv output.csv; --list lists tools")
+    tool,src,dst=sys.argv[1:]
+    raise SystemExit(subprocess.run([sys.executable,str(ROOT/tool/"app.py"),src,dst],timeout=120).returncode)
+if __name__=="__main__":main()
+'''
+        ast.parse(launcher)
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            (root/"workstation.py").write_text(launcher,encoding="utf8")
+            (root/"tools.json").write_text(json.dumps(manifest),encoding="utf8")
+            for key in available:
+                spec=PROGRAMS["FLUX-PY-"+key+"-001"]
+                folder=root/key;folder.mkdir()
+                (folder/"app.py").write_text(source(spec[0],spec[1],spec[4]),encoding="utf8")
+                (folder/"example.csv").write_text(spec[0]+"\n"+spec[2],encoding="utf8")
+                subprocess.run([sys.executable,str(root/"workstation.py"),key,str(folder/"example.csv"),str(folder/"result.csv")],check=True,timeout=30,capture_output=True)
+                with (folder/"result.csv").open(encoding="utf8",newline="") as f:
+                    if list(csv.reader(f))!=[spec[1].split(",")]+spec[3]: raise ValueError("workstation acceptance mismatch")
+                (folder/"result.csv").unlink()
+            listed=subprocess.check_output([sys.executable,str(root/"workstation.py"),"--list"],timeout=20)
+            if json.loads(listed)!=manifest: raise ValueError("workstation registry mismatch")
+            with zipfile.ZipFile(output/(sku+".zip"),"w",zipfile.ZIP_DEFLATED) as z:
+                for p in sorted(root.rglob("*")):
+                    if p.is_file(): z.write(p,p.relative_to(root).as_posix())
+                z.writestr("README.txt","LEVIF FLUX — "+group+" workstation\nPython 3.12. Offline. List tools: py -3.12 workstation.py --list\nRun: py -3.12 workstation.py TOOL input.csv output.csv\nEach tool includes synthetic sample data. Business review pending.")
+                z.writestr("START.bat",'@echo off\r\ncd /d "%~dp0"\r\npy -3.12 workstation.py --list\r\npause\r\n')
+        reports.append({"sku":sku,"tools":len(available),"integration_checks":len(available)+1,"status":"workstation_fixture_candidate"})
     return reports
