@@ -36,3 +36,24 @@ def logout(db,token):
     with db:db.execute("DELETE FROM customer_sessions WHERE token_hash=?",(hashlib.sha256(token.encode()).hexdigest(),))
 def entitlements(db,uid):
     return [r[0] for r in db.execute("SELECT DISTINCT sku FROM customer_entitlements WHERE customer_id=? AND revoked=0 AND (expires IS NULL OR expires>?)",(uid,int(time.time())))]
+
+def init_verification(db):
+    init(db)
+    db.execute("CREATE TABLE IF NOT EXISTS customer_verifications(token_hash TEXT PRIMARY KEY,customer_id TEXT NOT NULL REFERENCES customers(id),expires INTEGER NOT NULL)")
+    db.commit()
+
+def issue_verification(db,uid):
+    token=secrets.token_urlsafe(32)
+    with db:
+        db.execute("DELETE FROM customer_verifications WHERE customer_id=? OR expires<=?",(uid,int(time.time())))
+        db.execute("INSERT INTO customer_verifications VALUES(?,?,?)",(hashlib.sha256(token.encode()).hexdigest(),uid,int(time.time())+1800))
+    return token
+
+def verify_email(db,token):
+    if not token or len(token)>128:return False
+    key=hashlib.sha256(token.encode()).hexdigest()
+    with db:
+        row=db.execute("DELETE FROM customer_verifications WHERE token_hash=? AND expires>? RETURNING customer_id",(key,int(time.time()))).fetchone()
+        if not row:return False
+        db.execute("UPDATE customers SET verified=1 WHERE id=?",(row[0],))
+    return True
