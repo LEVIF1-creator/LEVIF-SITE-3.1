@@ -43,5 +43,16 @@ def build(output):
             reports.append({"sku":sku,"source":str(p.relative_to(ROOT)),"status":"structure_checked_only"})
         except (ValueError,OSError) as e:
             reports.append({"source":str(p.relative_to(ROOT)),"status":"rejected","error":str(e)})
+    # Build a portable, connection-free JSON parsing scenario candidate.
+    # Module identifiers follow Make export conventions; import still requires verification.
+    for name,fields,condition,action in workflows:
+        sku="FLUX-MAKE-"+name+"-JSON-INGEST-V1"
+        sample={field:"example" for field in fields.split(",")}
+        blueprint={"name":"LEVIF FLUX "+name+" JSON intake","flow":[{"id":1,"module":"json:ParseJSON","version":1,"parameters":{"type":""},"mapper":{"json":json.dumps(sample)},"metadata":{"designer":{"x":0,"y":0}}}],"metadata":{"version":1,"scenario":{"roundtrips":1,"maxErrors":3,"autoCommit":True,"sequential":True},"designer":{"orphans":[]}}}
+        with zipfile.ZipFile(output/(sku+".zip"),"w",zipfile.ZIP_DEFLATED) as z:
+            z.writestr("blueprint.json",json.dumps(blueprint,ensure_ascii=False,indent=2))
+            z.writestr("example.json",json.dumps(sample,indent=2))
+            z.writestr("README.txt","LEVIF FLUX — JSON intake candidate. Import not verified. Configure JSON data structure and replace sample with mapped input. Intended downstream condition: "+condition+". Intended action: "+action+". Neither condition nor action is implemented in this starter. Not for sale.")
+        reports.append({"sku":sku,"status":"partial_blueprint_import_unverified"})
     (output/"make-report.json").write_text(json.dumps(reports,indent=2),encoding="utf8")
     return reports
