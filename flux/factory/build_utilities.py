@@ -47,6 +47,59 @@ for r in rows:
     if not n or d>n or limit>10000: raise ValueError("invalid inspection")
     if d*10000>limit*n: out.append([r["batch"],(d*10000+n-1)//n])
 """),
+"FLUX-PY-EXPIRY-001": ("item,expiry,reference,warning_days", "item,days_remaining", "A,2026-12-20,2026-12-15,7\nB,2027-01-01,2026-12-15,7\n", [["A","5"]], """
+from datetime import date
+for r in rows:
+    days=(date.fromisoformat(r["expiry"])-date.fromisoformat(r["reference"])).days
+    if days<=integer(r["warning_days"]): out.append([r["item"],days])
+"""),
+"FLUX-PY-RECONCILE-001": ("reference,expected_cents,received_cents", "reference,difference_cents", "A,1000,900\nB,500,500\n", [["A","-100"]], """
+for r in rows:
+    delta=integer(r["received_cents"])-integer(r["expected_cents"])
+    if delta: out.append([r["reference"],delta])
+"""),
+"FLUX-PY-BUDGET-001": ("category,budget_cents,actual_cents", "category,overrun_cents", "A,1000,1200\nB,500,400\n", [["A","200"]], """
+for r in rows:
+    delta=integer(r["actual_cents"])-integer(r["budget_cents"])
+    if delta>0: out.append([r["category"],delta])
+"""),
+"FLUX-PY-LEADTIME-001": ("supplier,ordered,received", "supplier,average_days", "A,2026-12-01,2026-12-03\nA,2026-12-01,2026-12-05\n", [["A","3.00"]], """
+from datetime import date
+groups={}
+for r in rows:
+    days=(date.fromisoformat(r["received"])-date.fromisoformat(r["ordered"])).days
+    if days<0: raise ValueError("invalid chronology")
+    groups.setdefault(r["supplier"],[]).append(days)
+out.extend([k,format(sum(v)/len(v),".2f")] for k,v in sorted(groups.items()))
+"""),
+"FLUX-PY-APPOINTMENTS-001": ("resource,start,end", "resource,first_start,second_start", "A,2026-12-15T09:00,2026-12-15T10:00\nA,2026-12-15T09:30,2026-12-15T11:00\n", [["A","2026-12-15T09:00","2026-12-15T09:30"]], """
+from datetime import datetime
+groups={}
+for r in rows:
+    a,b=map(datetime.fromisoformat,(r["start"],r["end"]))
+    if a.tzinfo or b.tzinfo or b<=a: raise ValueError("invalid local interval")
+    groups.setdefault(r["resource"],[]).append((a,b,r["start"]))
+for k,intervals in sorted(groups.items()):
+    active=[]
+    for a,b,label in sorted(intervals):
+        active=[(end,old) for end,old in active if end>a]
+        out.extend([k,old,label] for end,old in active)
+        active.append((b,label))
+"""),
+"FLUX-PY-ABC-STOCK-001": ("sku,annual_units,unit_cost_cents", "sku,annual_value_cents,class", "A,10,90\nB,10,10\n", [["A","900","A"],["B","100","B"]], """
+items=[]
+seen=set()
+for r in rows:
+    if r["sku"] in seen: raise ValueError("duplicate SKU")
+    seen.add(r["sku"])
+    items.append((r["sku"],integer(r["annual_units"])*integer(r["unit_cost_cents"])))
+total=sum(v for k,v in items)
+cumulative=0
+for k,v in sorted(items,key=lambda x:(-x[1],x[0])):
+    category="A" if cumulative*100<80*total else "B" if cumulative*100<95*total else "C"
+    out.append([k,v,category])
+    cumulative+=v
+"""),
 }
 def source(header, output, body):
     return """import csv,sys
