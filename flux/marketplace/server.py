@@ -62,7 +62,23 @@ def application(env,start):
                 if not row:return reply('404 Not Found',{})
                 root=pathlib.Path(os.environ['FLUX_PRIVATE_FILES']).resolve();p=(root/row['object_key']).resolve()
                 if not p.is_relative_to(root) or not p.is_file():return reply('503 Service Unavailable',{})
-                f=p.open('rb');start('200 OK',[('Content-Type','application/octet-stream'),('Content-Disposition','attachment; filename="flux-product.zip"'),('Cache-Control','no-store'),('Content-Length',str(p.stat().st_size))]);return iter(lambda:f.read(65536),b'')
+                f=p.open('rb')
+                try:
+                    digest=hashlib.sha256()
+                    for chunk in iter(lambda:f.read(65536),b''):digest.update(chunk)
+                    if not hmac.compare_digest(digest.hexdigest(),row['sha256']):
+                        f.close()
+                        return reply('503 Service Unavailable',{})
+                    length=f.tell();f.seek(0)
+                    start('200 OK',[('Content-Type','application/octet-stream'),('Content-Disposition','attachment; filename="flux-product.zip"'),('Cache-Control','no-store'),('X-Content-Type-Options','nosniff'),('Content-Length',str(length))])
+                    def stream():
+                        try:
+                            yield from iter(lambda:f.read(65536),b'')
+                        finally:f.close()
+                    return stream()
+                except BaseException:
+                    f.close()
+                    raise
             return reply('404 Not Found',{})
     except (ValueError,KeyError):return reply('400 Bad Request',{})
     except (sqlite3.Error,OSError):return reply('503 Service Unavailable',{})
