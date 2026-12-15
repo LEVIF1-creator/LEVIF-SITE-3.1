@@ -30,10 +30,10 @@ def cycle():
     tmp=STATE/"report.tmp";tmp.write_text(json.dumps(result,indent=2),encoding="utf8");tmp.replace(STATE/"report.json")
     print(json.dumps(result,indent=2),flush=True)
 def manufacture():
-    import build_python, build_web, build_make
+    import build_python, build_web, build_make, build_apps
     STATE.mkdir(parents=True,exist_ok=True)
     results={}
-    for name,builder in (("python",build_python.build),("web",build_web.build),("make",build_make.build)):
+    for name,builder in (("python",build_python.build),("web",build_web.build),("make",build_make.build),("apps",build_apps.build)):
         try:
             results[name]={"status":"completed","result":builder(STATE/"output"/name)}
         except Exception as e:
