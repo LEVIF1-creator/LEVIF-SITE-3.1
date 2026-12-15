@@ -47,12 +47,29 @@ def cycle():
     with sqlite3.connect(STATE/"factory.db") as db:
         db.execute("create table if not exists inventory(path text primary key, report text, updated real)")
         paths=discover()+sorted((STATE/"output").rglob("*.zip"))
-        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-            jobs={pool.submit(quality,p):p for p in paths}
+        db.execute("create table if not exists quality_cache (path text primary key, size integer, mtime_ns integer, policy text)")
+        policy=hashlib.sha256(Path(__file__).read_bytes()+Path(__file__).with_name("build_utilities.py").read_bytes()).hexdigest()
+        cached={p:(size,mtime,version) for p,size,mtime,version in db.execute("select path,size,mtime_ns,policy from quality_cache")}
+        valid={p for p,r in db.execute("select path,report from inventory") if json.loads(r).get("status")!="rejected"}
+        pending={}
+        for p in paths:
+            try:
+                st=p.stat()
+                signature=(st.st_size,st.st_mtime_ns,policy)
+                if str(p) not in valid or cached.get(str(p))!=signature: pending[p]=signature
+            except OSError: continue
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(8,max(1,(os.cpu_count() or 2)//2))) as pool:
+            jobs={pool.submit(quality,p):p for p in pending}
             for job in concurrent.futures.as_completed(jobs):
                 p=jobs[job]
-                try: report=job.result()
-                except Exception as e: report={"status":"rejected","error":str(e)}
+                try:
+                    report=job.result()
+                    st=p.stat()
+                    if (st.st_size,st.st_mtime_ns,policy)!=pending[p]: raise ValueError("archive changed during verification")
+                    db.execute("insert or replace into quality_cache values(?,?,?,?)",(str(p),*pending[p]))
+                except Exception as e:
+                    report={"status":"rejected","error":str(e)}
+                    db.execute("delete from quality_cache where path=?",(str(p),))
                 db.execute("insert or replace into inventory values(?,?,?)",(str(p),json.dumps(report),time.time()))
         db.commit()
         rows=db.execute("select path,report from inventory").fetchall()
