@@ -192,6 +192,7 @@ def progressive():
     import shutil
     def fingerprint(family,roots):
         h=hashlib.sha256()
+        h.update(Path(__file__).read_bytes())
         for root in roots:
             files=[root] if root.is_file() else sorted(root.rglob("*"))
             for p in files:
