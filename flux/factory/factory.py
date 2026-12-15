@@ -99,44 +99,62 @@ def progressive():
         "make": [ROOT/"flux", Path(__file__).with_name("build_make.py")],
         "apps": [Path(__file__).with_name("apps_205_240.py"),Path(__file__).with_name("build_apps.py")],
     }
-    import importlib
+    import shutil
+    def fingerprint(family,roots):
+        h=hashlib.sha256()
+        for root in roots:
+            files=[root] if root.is_file() else sorted(root.rglob("*"))
+            for p in files:
+                if not p.is_file() or p.suffix.lower() not in (".py",".json",".html",".css",".js"): continue
+                if family=="make" and p!=roots[-1] and "blueprint" not in p.name.lower(): continue
+                h.update(str(p.relative_to(ROOT)).encode("utf8"))
+                h.update(hashlib.sha256(p.read_bytes()).digest())
+        return h.hexdigest()
+    def execute(family):
+        with tempfile.TemporaryDirectory(dir=STATE) as d:
+            stage=Path(d)
+            script="import importlib,sys,json; from pathlib import Path; print(json.dumps(importlib.import_module('build_'+sys.argv[1]).build(Path(sys.argv[2]))))"
+            proc=subprocess.run([sys.executable,"-c",script,family,str(stage)],cwd=Path(__file__).parent,capture_output=True,text=True,encoding="utf8",errors="replace",timeout=900,check=True)
+            result=json.loads(proc.stdout.strip().splitlines()[-1])
+            archives=sorted(stage.rglob("*.zip"))
+            for p in archives: inspect(p)
+            added=0
+            for p in archives:
+                dest=STATE/"output"/family/p.relative_to(stage)
+                dest.parent.mkdir(parents=True,exist_ok=True)
+                if dest.exists(): continue
+                tmp=dest.with_suffix(".pending")
+                shutil.copyfile(p,tmp)
+                tmp.replace(dest)
+                added+=1
+            return {"result":result,"archives":len(archives),"added":added}
     with sqlite3.connect(STATE/"factory.db",timeout=30) as db:
         db.execute("create table if not exists production_jobs (family text, fingerprint text, status text, detail text, primary key(family,fingerprint))")
-        for family, roots in sources.items():
-            h=hashlib.sha256()
-            for root in roots:
-                files=[root] if root.is_file() else sorted(root.rglob("*"))
-                for p in files:
-                    if not p.is_file() or p.suffix.lower() not in (".py",".json",".html",".css",".js"): continue
-                    if family=="make" and p!=roots[-1] and "blueprint" not in p.name.lower(): continue
-                    h.update(str(p.relative_to(ROOT)).encode("utf8"))
-                    h.update(hashlib.sha256(p.read_bytes()).digest())
-            fingerprint=h.hexdigest()
-            if db.execute("select 1 from production_jobs where family=? and fingerprint=? and status='completed'",(family,fingerprint)).fetchone(): continue
-            try:
-                with tempfile.TemporaryDirectory(dir=STATE) as d:
-                    stage=Path(d)
-                    result=importlib.import_module("build_"+family).build(stage)
-                    archives=sorted(stage.rglob("*.zip"))
-                    for p in archives: inspect(p)
-                    added=0
-                    for p in archives:
-                        dest=STATE/"output"/family/p.relative_to(stage)
-                        dest.parent.mkdir(parents=True,exist_ok=True)
-                        if dest.exists():
-                            # Existing SKUs are immutable; changed versions require explicit review.
-                            continue
-                        tmp=dest.with_suffix(".pending")
-                        shutil.copyfile(p,tmp)
-                        tmp.replace(dest)
-                        added+=1
-                    detail={"result":result,"archives":len(archives),"added":added}
-                status="completed"
-            except Exception as e:
-                status="failed";detail={"error":str(e)}
-            db.execute("insert or replace into production_jobs values(?,?,?,?)",(family,fingerprint,status,json.dumps(detail)))
-            db.commit()
-            print(json.dumps({"family":family,"status":status,**detail}),flush=True)
+        db.execute("create table if not exists retry_state (family text, fingerprint text, attempts integer, next_retry real, primary key(family,fingerprint))")
+        jobs={}
+        for family,roots in sources.items():
+            try: fp=fingerprint(family,roots)
+            except OSError as e:
+                print(family,str(e),flush=True);continue
+            if db.execute("select 1 from production_jobs where family=? and fingerprint=? and status='completed'",(family,fp)).fetchone(): continue
+            retry=db.execute("select attempts,next_retry from retry_state where family=? and fingerprint=?",(family,fp)).fetchone()
+            if retry and retry[1]>time.time(): continue
+            jobs[family]=(fp,retry[0] if retry else 0)
+        if shutil.disk_usage(STATE).free<2*1024**3:
+            print("Production paused: less than 2 GiB free",flush=True);return
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(3,max(1,(os.cpu_count() or 2)//2))) as pool:
+            pending={pool.submit(execute,f):f for f in jobs}
+            for future in concurrent.futures.as_completed(pending):
+                family=pending[future];fp,attempts=jobs[family]
+                try:
+                    detail=future.result();status="completed"
+                    db.execute("delete from retry_state where family=? and fingerprint=?",(family,fp))
+                except Exception as e:
+                    status="failed";detail={"error":str(e)}
+                    db.execute("insert or replace into retry_state values(?,?,?,?)",(family,fp,attempts+1,time.time()+min(3600,300*2**min(attempts,4))))
+                db.execute("insert or replace into production_jobs values(?,?,?,?)",(family,fp,status,json.dumps(detail)))
+                db.commit()
+                print(json.dumps({"family":family,"status":status,**detail}),flush=True)
 def main():
     parser=argparse.ArgumentParser();parser.add_argument("--watch",action="store_true");parser.add_argument("--build",action="store_true");parser.add_argument("--progressive",action="store_true");args=parser.parse_args()
     while True:
