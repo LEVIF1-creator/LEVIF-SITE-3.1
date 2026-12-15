@@ -12,9 +12,30 @@ def inspect(p):
         if sum(i.file_size for i in z.infolist())>100_000_000: raise ValueError("archive too large")
         if z.testzip(): raise ValueError("CRC failure")
         return {"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"files":len(names),"python":sum(n.endswith(".py") for n in names),"status":"archive_checked_not_runtime_qualified"}
+def privacy_gate(z):
+    """Conservative screening; never expose matched secret values."""
+    import re
+    patterns={
+        "github_token":r"(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})",
+        "stripe_secret":r"(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{12,}",
+        "private_key":r"-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----",
+        "personal_path":r"(?i)(?:[A-Z]:[\\\\/]Users[\\\\/]|/home/[^/\\s]+/)",
+    }
+    blocked={".env",".netrc","credentials.json","secrets.json","id_rsa","id_ed25519","factory.db"}
+    for i in z.infolist():
+        name=Path(i.filename).name.lower()
+        if name in blocked or name.startswith(".env.") and name!=".env.example" or name.endswith((".pem",".pfx",".p12",".session")):
+            raise ValueError("privacy gate: restricted file type")
+        if i.is_dir(): continue
+        if Path(name).suffix in (".py",".js",".json",".txt",".md",".html",".csv",".yaml",".yml",".ini",".toml",".bat",".ps1",".xml",".log",".cfg"):
+            raw=z.read(i)
+            data=raw.decode("utf-8-sig",errors="replace")
+            for label,pattern in patterns.items():
+                if re.search(pattern,data): raise ValueError("privacy gate: "+label)
 def quality(p):
     report=inspect(p)
     with zipfile.ZipFile(p) as z:
+        privacy_gate(z)
         names=z.namelist()
         import ast, stat
         if len(names)!=len(set(n.casefold() for n in names)): raise ValueError("duplicate archive paths")
@@ -23,7 +44,7 @@ def quality(p):
             if n.endswith(".py"): ast.parse(z.read(n),filename=n)
         docs=any(Path(n).name.lower().startswith(("readme","guide")) for n in names)
         launcher=any(Path(n).name.lower()=="start.bat" for n in names)
-        report.update({"documentation":docs,"windows_launcher":launcher,"syntax_checked":True})
+        report.update({"documentation":docs,"windows_launcher":launcher,"syntax_checked":True,"privacy_screen_passed":True})
         if p.parent.name=="utilities" and {"app.py","example.csv","README.txt","START.bat"}.issubset(names):
             # Run only locally manufactured utility code matching the current approved generator.
             import build_utilities, tempfile, csv
@@ -186,7 +207,9 @@ def progressive():
             proc=subprocess.run([sys.executable,"-c",script,family,str(stage)],cwd=Path(__file__).parent,capture_output=True,text=True,encoding="utf8",errors="replace",timeout=900,check=True)
             result=json.loads(proc.stdout.strip().splitlines()[-1])
             archives=sorted(stage.rglob("*.zip"))
-            for p in archives: inspect(p)
+            for p in archives:
+                inspect(p)
+                with zipfile.ZipFile(p) as z: privacy_gate(z)
             added=0
             for p in archives:
                 dest=STATE/"output"/family/p.relative_to(stage)
