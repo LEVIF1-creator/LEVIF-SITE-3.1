@@ -207,11 +207,17 @@ def progressive():
             proc=subprocess.run([sys.executable,"-c",script,family,str(stage)],cwd=Path(__file__).parent,capture_output=True,text=True,encoding="utf8",errors="replace",timeout=900,check=True)
             result=json.loads(proc.stdout.strip().splitlines()[-1])
             archives=sorted(stage.rglob("*.zip"))
+            rejected=[]
+            approved=[]
             for p in archives:
-                inspect(p)
-                with zipfile.ZipFile(p) as z: privacy_gate(z)
+                try:
+                    inspect(p)
+                    with zipfile.ZipFile(p) as z: privacy_gate(z)
+                    approved.append(p)
+                except (ValueError,OSError,zipfile.BadZipFile) as e:
+                    rejected.append({"sku":p.stem,"reason":type(e).__name__})
             added=0
-            for p in archives:
+            for p in approved:
                 dest=STATE/"output"/family/p.relative_to(stage)
                 dest.parent.mkdir(parents=True,exist_ok=True)
                 if dest.exists():
@@ -222,7 +228,7 @@ def progressive():
                 shutil.copyfile(p,tmp)
                 tmp.replace(dest)
                 added+=1
-            return {"result":result,"archives":len(archives),"added":added}
+            return {"result":result,"archives":len(archives),"added":added,"approved":len(approved),"rejected":rejected}
     with sqlite3.connect(STATE/"factory.db",timeout=30) as db:
         db.execute("create table if not exists production_jobs (family text, fingerprint text, status text, detail text, primary key(family,fingerprint))")
         db.execute("create table if not exists retry_state (family text, fingerprint text, attempts integer, next_retry real, primary key(family,fingerprint))")
