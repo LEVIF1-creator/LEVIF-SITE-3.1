@@ -74,7 +74,16 @@ def cycle():
     tmp=STATE/"catalog-candidates.tmp"
     tmp.write_text(json.dumps(catalog,ensure_ascii=False,indent=2),encoding="utf8")
     tmp.replace(STATE/"catalog-candidates.json")
-    print(json.dumps(result,indent=2),flush=True)
+    with sqlite3.connect(STATE/"factory.db") as db:
+        tables={r[0] for r in db.execute("select name from sqlite_master where type='table'")}
+        jobs=[{"family":f,"fingerprint":fp,"status":st,"detail":json.loads(d)} for f,fp,st,d in db.execute("select family,fingerprint,status,detail from production_jobs")] if "production_jobs" in tables else []
+    import shutil
+    from collections import Counter
+    metrics={"timestamp":time.time(),"unique_skus":catalog["unique_skus"],"unique_archives":catalog["unique_archives"],"status_counts":dict(Counter(r["status"] for r in catalog["products"])),"functional_candidates":sum(r["status"]=="functional_candidate_business_review_required" for r in catalog["products"]),"commercially_qualified":0,"disk_free_bytes":shutil.disk_usage(STATE).free,"jobs":jobs}
+    tmp=STATE/"metrics.tmp"
+    tmp.write_text(json.dumps(metrics,ensure_ascii=False,indent=2),encoding="utf8")
+    tmp.replace(STATE/"metrics.json")
+    print(json.dumps({k:v for k,v in metrics.items() if k!="jobs"},ensure_ascii=False),flush=True)
 def manufacture():
     import build_python, build_web, build_make, build_apps
     STATE.mkdir(parents=True,exist_ok=True)
