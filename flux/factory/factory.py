@@ -16,7 +16,7 @@ def cycle():
     STATE.mkdir(parents=True,exist_ok=True)
     with sqlite3.connect(STATE/"factory.db") as db:
         db.execute("create table if not exists inventory(path text primary key, report text, updated real)")
-        paths=discover()
+        paths=discover()+sorted((STATE/"output").rglob("*.zip"))
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
             jobs={pool.submit(inspect,p):p for p in paths}
             for job in concurrent.futures.as_completed(jobs):
@@ -44,8 +44,8 @@ def manufacture():
     print(json.dumps(results,indent=2),flush=True)
 def main():
     parser=argparse.ArgumentParser();parser.add_argument("--watch",action="store_true");parser.add_argument("--build",action="store_true");args=parser.parse_args()
-    if args.build: manufacture()
     while True:
+        if args.build: manufacture()
         cycle()
         if not args.watch: break
         time.sleep(300)
