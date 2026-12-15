@@ -27,7 +27,7 @@ def quality(p):
         if p.parent.name=="utilities" and {"app.py","example.csv","README.txt","START.bat"}.issubset(names):
             # Run only locally manufactured utility code matching the current approved generator.
             import build_utilities, tempfile, csv
-            spec=build_utilities.PROGRAMS.get(p.stem)
+            spec=build_utilities.PROGRAMS.get(p.stem.removesuffix("-DESKTOP-V1"))
             if spec:
                 header,columns,fixture,expected,body=spec
                 code=build_utilities.source(header,columns,body)
@@ -40,7 +40,7 @@ def quality(p):
                         subprocess.run([sys.executable,"-I",str(root/"app.py"),str(root/"example.csv"),str(root/"result.csv")],cwd=root,check=True,timeout=20,capture_output=True)
                         with (root/"result.csv").open(encoding="utf8",newline="") as f:
                             if list(csv.reader(f))!=[columns.split(",")]+expected: raise ValueError("acceptance mismatch")
-                        report.update({"runtime_fixture_passed":True,"runtime_ms":round((time.perf_counter()-start)*1000),"status":"functional_candidate_business_review_required"})
+                        report.update({"runtime_fixture_passed":True,"runtime_ms":round((time.perf_counter()-start)*1000),"status":"desktop_candidate_gui_review_required" if "desktop.py" in names else "functional_candidate_business_review_required"})
     return report
 def cycle():
     STATE.mkdir(parents=True,exist_ok=True)
