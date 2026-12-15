@@ -42,6 +42,33 @@ def quality(p):
                             if list(csv.reader(f))!=[columns.split(",")]+expected: raise ValueError("acceptance mismatch")
                         report.update({"runtime_fixture_passed":True,"runtime_ms":round((time.perf_counter()-start)*1000),"status":"desktop_candidate_gui_review_required" if "desktop.py" in names else "functional_candidate_business_review_required"})
     return report
+def publish_catalog(export):
+    """Additive authenticated GitHub publication; no secrets in repository or logs."""
+    import urllib.request, urllib.error, base64
+    token=os.environ.get("FLUX_CATALOG_TOKEN")
+    if not token:
+        print("Catalog publication awaiting FLUX_CATALOG_TOKEN",flush=True)
+        return
+    url="https://api.github.com/repos/LEVIF1-creator/LEVIF-SITE-3.1/contents/flux/marketplace/public-catalog.json"
+    headers={"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","User-Agent":"LEVIF-FLUX-TITAN"}
+    old={};sha=None
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url+"?ref=main",headers=headers),timeout=30) as response:
+            data=json.load(response)
+        sha=data["sha"]
+        old=json.loads(base64.b64decode(data["content"]))
+        if old.get("schema")!=1 or not isinstance(old.get("products"),list): raise ValueError("unexpected existing feed")
+    except urllib.error.HTTPError as e:
+        if e.code!=404: raise
+    merged={p["sku"]:p for p in old.get("products",[])}
+    for p in export["products"]: merged.setdefault(p["sku"],p)
+    feed={"schema":1,"products":sorted(merged.values(),key=lambda p:p["sku"])}
+    if feed==old or not feed["products"]: return
+    payload={"message":"FLUX: publish verified production metadata","branch":"main","content":base64.b64encode(json.dumps(feed,ensure_ascii=False,indent=2).encode("utf8")).decode("ascii")}
+    if sha: payload["sha"]=sha
+    request=urllib.request.Request(url,data=json.dumps(payload).encode("utf8"),headers={**headers,"Content-Type":"application/json"},method="PUT")
+    with urllib.request.urlopen(request,timeout=30) as response: json.load(response)
+    print("Catalog metadata published: "+str(len(feed["products"])),flush=True)
 def cycle():
     STATE.mkdir(parents=True,exist_ok=True)
     with sqlite3.connect(STATE/"factory.db") as db:
@@ -103,6 +130,9 @@ def cycle():
     tmp=STATE/"public-catalog.tmp"
     tmp.write_text(json.dumps(export,ensure_ascii=False,indent=2),encoding="utf8")
     tmp.replace(STATE/"public-catalog.json")
+    try: publish_catalog(export)
+    except Exception as e: print("Catalog publication deferred: "+type(e).__name__,flush=True)
+
 
     with sqlite3.connect(STATE/"factory.db") as db:
         tables={r[0] for r in db.execute("select name from sqlite_master where type='table'")}
