@@ -42,10 +42,59 @@ def manufacture():
     tmp.write_text(json.dumps(results,indent=2),encoding="utf8")
     tmp.replace(STATE/"production.json")
     print(json.dumps(results,indent=2),flush=True)
+def progressive():
+    """Run changed builder inputs once; stage output before additive promotion."""
+    import tempfile, shutil
+    STATE.mkdir(parents=True,exist_ok=True)
+    sources={
+        "python": [ROOT/"flux/industrial/python", Path(__file__).with_name("build_python.py")],
+        "web": [ROOT/"flux/web-library", Path(__file__).with_name("build_web.py")],
+        "make": [ROOT/"flux", Path(__file__).with_name("build_make.py")],
+        "apps": [Path(__file__).with_name("apps_205_240.py"),Path(__file__).with_name("build_apps.py")],
+    }
+    import importlib
+    with sqlite3.connect(STATE/"factory.db",timeout=30) as db:
+        db.execute("create table if not exists production_jobs (family text, fingerprint text, status text, detail text, primary key(family,fingerprint))")
+        for family, roots in sources.items():
+            h=hashlib.sha256()
+            for root in roots:
+                files=[root] if root.is_file() else sorted(root.rglob("*"))
+                for p in files:
+                    if not p.is_file() or p.suffix.lower() not in (".py",".json",".html",".css",".js"): continue
+                    if family=="make" and p!=roots[-1] and "blueprint" not in p.name.lower(): continue
+                    h.update(str(p.relative_to(ROOT)).encode("utf8"))
+                    h.update(hashlib.sha256(p.read_bytes()).digest())
+            fingerprint=h.hexdigest()
+            if db.execute("select 1 from production_jobs where family=? and fingerprint=? and status='completed'",(family,fingerprint)).fetchone(): continue
+            try:
+                with tempfile.TemporaryDirectory(dir=STATE) as d:
+                    stage=Path(d)
+                    result=importlib.import_module("build_"+family).build(stage)
+                    archives=sorted(stage.rglob("*.zip"))
+                    for p in archives: inspect(p)
+                    added=0
+                    for p in archives:
+                        dest=STATE/"output"/family/p.relative_to(stage)
+                        dest.parent.mkdir(parents=True,exist_ok=True)
+                        if dest.exists():
+                            # Existing SKUs are immutable; changed versions require explicit review.
+                            continue
+                        tmp=dest.with_suffix(".pending")
+                        shutil.copyfile(p,tmp)
+                        tmp.replace(dest)
+                        added+=1
+                    detail={"result":result,"archives":len(archives),"added":added}
+                status="completed"
+            except Exception as e:
+                status="failed";detail={"error":str(e)}
+            db.execute("insert or replace into production_jobs values(?,?,?,?)",(family,fingerprint,status,json.dumps(detail)))
+            db.commit()
+            print(json.dumps({"family":family,"status":status,**detail}),flush=True)
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument("--watch",action="store_true");parser.add_argument("--build",action="store_true");args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument("--watch",action="store_true");parser.add_argument("--build",action="store_true");parser.add_argument("--progressive",action="store_true");args=parser.parse_args()
     while True:
-        if args.build: manufacture()
+        if args.progressive: progressive()
+        elif args.build: manufacture()
         cycle()
         if not args.watch: break
         time.sleep(300)
