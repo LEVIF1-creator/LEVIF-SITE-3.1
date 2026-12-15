@@ -101,6 +101,13 @@ for k,v in sorted(items,key=lambda x:(-x[1],x[0])):
     cumulative+=v
 """),
 }
+PROGRAMS.update({
+"FLUX-PY-CASHFLOW-001": ("date,income_cents,expense_cents","date,balance_cents","2026-01-02,0,50\n2026-01-01,100,0\n",[["2026-01-01","100"],["2026-01-02","50"]],"from datetime import date\ngroups={}\nfor r in rows:\n    d=date.fromisoformat(r[\"date\"])\n    groups[d]=groups.get(d,0)+integer(r[\"income_cents\"])-integer(r[\"expense_cents\"])\nbalance=0\nfor d,v in sorted(groups.items()):\n    balance+=v\n    out.append([d.isoformat(),balance])"),
+"FLUX-PY-SUPPLIER-SCORE-001": ("supplier,orders,on_time,accepted","supplier,on_time_bps,quality_bps","A,10,8,9\nA,10,10,9\n",[["A","9000","9000"]],"groups={}\nfor r in rows:\n    n,t,q=(integer(r[k]) for k in (\"orders\",\"on_time\",\"accepted\"))\n    if not n or max(t,q)>n: raise ValueError(\"invalid totals\")\n    a,b,c=groups.get(r[\"supplier\"],(0,0,0))\n    groups[r[\"supplier\"]]=(a+n,b+t,c+q)\nfor k,(n,t,q) in sorted(groups.items()):\n    out.append([k,t*10000//n,q*10000//n])"),
+"FLUX-PY-BREAK-EVEN-001": ("product,fixed_cents,price_cents,variable_cents","product,units_required","A,1000,150,90\n",[["A","17"]],"for r in rows:\n    fixed,price,var=(integer(r[k]) for k in (\"fixed_cents\",\"price_cents\",\"variable_cents\"))\n    margin=price-var\n    if margin<=0: raise ValueError(\"nonpositive contribution\")\n    out.append([r[\"product\"],(fixed+margin-1)//margin])"),
+"FLUX-PY-STOCK-COVERAGE-001": ("sku,stock,daily_units","sku,coverage_days","A,100,8\n",[["A","12.50"]],"from decimal import Decimal\nfor r in rows:\n    stock,daily=(integer(r[k]) for k in (\"stock\",\"daily_units\"))\n    if not daily: raise ValueError(\"zero daily consumption\")\n    out.append([r[\"sku\"],format(Decimal(stock)/Decimal(daily),\".2f\")])"),
+"FLUX-PY-RECEIVABLE-AGING-001": ("invoice,due,reference,balance_cents","invoice,bucket,balance_cents","A,2026-01-01,2026-02-15,100\n",[["A","31-60","100"]],"from datetime import date\nfor r in rows:\n    days=(date.fromisoformat(r[\"reference\"])-date.fromisoformat(r[\"due\"])).days\n    amount=integer(r[\"balance_cents\"])\n    bucket=\"current\" if days<=0 else \"1-30\" if days<=30 else \"31-60\" if days<=60 else \"61-90\" if days<=90 else \"90+\"\n    if amount: out.append([r[\"invoice\"],bucket,amount])")
+})
 def source(header, output, body):
     return """import csv,sys
 from pathlib import Path
