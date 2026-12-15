@@ -47,6 +47,7 @@ def progressive():
     import tempfile, shutil
     STATE.mkdir(parents=True,exist_ok=True)
     sources={
+        "utilities": [Path(__file__).with_name("build_utilities.py")],
         "python": [ROOT/"flux/industrial/python", Path(__file__).with_name("build_python.py")],
         "web": [ROOT/"flux/web-library", Path(__file__).with_name("build_web.py")],
         "make": [ROOT/"flux", Path(__file__).with_name("build_make.py")],
