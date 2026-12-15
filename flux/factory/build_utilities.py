@@ -114,6 +114,61 @@ PROGRAMS.update({
 "FLUX-PY-WASTE-001": ("batch,input_units,output_units","batch,waste_units","A,100,90\n",[["A","10"]],"for r in rows:\n    a,b=(integer(r[k]) for k in (\"input_units\",\"output_units\"))\n    if b>a: raise ValueError(\"invalid yield\")\n    out.append([r[\"batch\"],a-b])"),
 "FLUX-PY-MAINTENANCE-001": ("asset,last_service,current_hours,interval_hours","asset,overdue_hours","A,100,220,100\n",[["A","20"]],"for r in rows:\n    a,b,c=(integer(r[k]) for k in (\"last_service\",\"current_hours\",\"interval_hours\"))\n    if b<a or not c: raise ValueError(\"invalid service interval\")\n    if b-a>=c: out.append([r[\"asset\"],b-a-c])")
 })
+PROGRAMS.update({
+  "FLUX-PY-REORDER-POINT-001": [
+    "sku,daily_demand,lead_days,safety_stock",
+    "sku,reorder_point",
+    "A,12,5,20\n",
+    [
+      [
+        "A",
+        "80"
+      ]
+    ],
+    "for r in rows:\n    d,l,s=(integer(r[k]) for k in ('daily_demand','lead_days','safety_stock'))\n    out.append([r['sku'],d*l+s])"
+  ],
+  "FLUX-PY-SERVICE-SLA-001": [
+    "ticket,opened,closed,limit_minutes",
+    "ticket,excess_minutes",
+    "A,2026-01-01T09:00,2026-01-01T11:00,60\n",
+    [
+      [
+        "A",
+        "60"
+      ]
+    ],
+    "from datetime import datetime\nfor r in rows:\n    a,b=map(datetime.fromisoformat,(r['opened'],r['closed']))\n    if a.tzinfo or b.tzinfo or b<a: raise ValueError('invalid interval')\n    excess=int((b-a).total_seconds()//60)-integer(r['limit_minutes'])\n    if excess>0: out.append([r['ticket'],excess])"
+  ],
+  "FLUX-PY-QUOTE-VARIANCE-001": [
+    "project,quoted_cents,actual_cents",
+    "project,variance_cents",
+    "A,1000,1200\nB,1000,900\n",
+    [
+      [
+        "A",
+        "200"
+      ],
+      [
+        "B",
+        "-100"
+      ]
+    ],
+    "for r in rows:\n    out.append([r['project'],integer(r['actual_cents'])-integer(r['quoted_cents'])])"
+  ],
+  "FLUX-PY-TRAINING-EXPIRY-001": [
+    "employee,course,valid_until,reference",
+    "employee,course,days_overdue",
+    "A,Safety,2026-01-01,2026-01-05\n",
+    [
+      [
+        "A",
+        "Safety",
+        "4"
+      ]
+    ],
+    "from datetime import date\nfor r in rows:\n    d=(date.fromisoformat(r['reference'])-date.fromisoformat(r['valid_until'])).days\n    if d>0: out.append([r['employee'],r['course'],d])"
+  ]
+})
 def source(header, output, body):
     return """import csv,sys
 from pathlib import Path
