@@ -50,7 +50,7 @@ def cycle():
         db.execute("create table if not exists quality_cache (path text primary key, size integer, mtime_ns integer, policy text)")
         policy=hashlib.sha256(Path(__file__).read_bytes()+Path(__file__).with_name("build_utilities.py").read_bytes()).hexdigest()
         cached={p:(size,mtime,version) for p,size,mtime,version in db.execute("select path,size,mtime_ns,policy from quality_cache")}
-        valid={p for p,r in db.execute("select path,report from inventory") if json.loads(r).get("status")!="rejected"}
+        valid={p for p,r,updated in db.execute("select path,report,updated from inventory") if json.loads(r).get("status")!="rejected" and time.time()-updated<7*86400}
         pending={}
         for p in paths:
             try:
@@ -148,7 +148,10 @@ def progressive():
             for p in archives:
                 dest=STATE/"output"/family/p.relative_to(stage)
                 dest.parent.mkdir(parents=True,exist_ok=True)
-                if dest.exists(): continue
+                if dest.exists():
+                    if hashlib.sha256(dest.read_bytes()).digest()!=hashlib.sha256(p.read_bytes()).digest():
+                        print(json.dumps({"family":family,"sku":dest.stem,"event":"existing_archive_preserved"}),flush=True)
+                    continue
                 tmp=dest.with_suffix(".pending")
                 shutil.copyfile(p,tmp)
                 tmp.replace(dest)
