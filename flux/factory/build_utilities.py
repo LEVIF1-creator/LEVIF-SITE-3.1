@@ -146,12 +146,26 @@ def build(output):
             (p/"input.csv").write_text("invalid\n1\n",encoding="utf8")
             assert subprocess.run(cmd[:-1]+[str(p/"bad.csv")],timeout=20,capture_output=True).returncode!=0
             assert not (p/"bad.csv").exists()
+            # Empty datasets must produce a valid header-only result.
+            (p/"input.csv").write_text(header+"\n",encoding="utf8")
+            subprocess.run(cmd[:-1]+[str(p/"empty.csv")],check=True,timeout=20,capture_output=True)
+            with (p/"empty.csv").open(newline="",encoding="utf8") as f:
+                assert list(csv.reader(f))==[columns.split(",")]
+            # Reject attempts to overwrite the input itself.
+            assert subprocess.run(cmd[:-1]+[str(p/"input.csv")],timeout=20,capture_output=True).returncode!=0
+            assert (p/"input.csv").read_text(encoding="utf8")==header+"\n"
+            # Verify UTF-8 BOM compatibility and reproducible fixture results.
+            (p/"input.csv").write_text(example,encoding="utf-8-sig")
+            subprocess.run(cmd[:-1]+[str(p/"bom.csv")],check=True,timeout=20,capture_output=True)
+            with (p/"bom.csv").open(newline="",encoding="utf8") as f:
+                assert list(csv.reader(f))==[columns.split(",")]+expected
+
         with zipfile.ZipFile(output/(sku+".zip"),"w",zipfile.ZIP_DEFLATED) as z:
             z.writestr("app.py",code)
             z.writestr("example.csv",example)
             z.writestr("README.txt",sku+" — LEVIF FLUX\nPython 3.12, standard library only.\nRun: python app.py example.csv result.csv\nCSV columns: "+header+"\nOutput: "+columns+"\nUse a new output filename. Fixture-tested candidate; business validation pending.")
             z.writestr("START.bat",'@echo off\r\ncd /d "%~dp0"\r\npy -3.12 app.py example.csv result.csv\r\npause\r\n')
-        reports.append({"sku":sku,"tests":3,"status":"fixture_candidate"})
+        reports.append({"sku":sku,"tests":6,"status":"fixture_candidate"})
     import ast
     desktop="import tkinter as tk\nfrom tkinter import filedialog, messagebox\nimport subprocess, sys\nfrom pathlib import Path\ndef run():\n    src=filedialog.askopenfilename(filetypes=[(\"CSV\",\"*.csv\")])\n    if not src:return\n    dst=filedialog.asksaveasfilename(defaultextension=\".csv\")\n    if not dst:return\n    try:\n        p=subprocess.run([sys.executable,str(Path(__file__).with_name(\"app.py\")),src,dst],capture_output=True,text=True,timeout=120)\n        if p.returncode:raise ValueError(p.stderr[-1000:])\n        messagebox.showinfo(\"LEVIF FLUX\",\"Résultat enregistré : \"+dst)\n    except Exception as e:messagebox.showerror(\"LEVIF FLUX\",str(e))\nroot=tk.Tk()\nroot.title(\"LEVIF FLUX — Assistant métier\")\nroot.geometry(\"600x240\")\ntk.Label(root,text=\"LEVIF | FLUX\",font=(\"Segoe UI\",24,\"bold\")).pack(pady=20)\ntk.Label(root,text=\"Traitement local de vos données CSV\").pack()\ntk.Button(root,text=\"Choisir et traiter un fichier\",command=run).pack(pady=20)\nroot.mainloop()\n"
     ast.parse(desktop)
@@ -163,5 +177,5 @@ def build(output):
             dst.writestr("desktop.py",desktop)
             dst.writestr("START.bat","@echo off\r\ncd /d \"%~dp0\"\r\npy -3.12 desktop.py\r\npause\r\n")
             dst.writestr("README.txt",src.read("README.txt").decode("utf8")+"\nDesktop edition: requires Tkinter. GUI validation pending.")
-        reports.append({"sku":edition,"inherited_cli_tests":3,"gui_syntax_checked":True,"status":"desktop_candidate_gui_review_required"})
+        reports.append({"sku":edition,"inherited_cli_tests":6,"gui_syntax_checked":True,"status":"desktop_candidate_gui_review_required"})
     return reports
