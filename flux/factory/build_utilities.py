@@ -30,6 +30,23 @@ for r in rows:
     groups[key]=(total+minutes,capacity)
 out.extend([*k,total-cap] for k,(total,cap) in groups.items() if total>cap)
 """),
+"FLUX-PY-MARGIN-001": ("sku,price_cents,cost_cents,quantity", "sku,margin_cents", "A,150,100,3\nB,80,100,2\n", [["A","150"],["B","-40"]], """
+for r in rows:
+    price,cost,qty=(integer(r[k]) for k in ("price_cents","cost_cents","quantity"))
+    out.append([r["sku"],(price-cost)*qty])
+"""),
+"FLUX-PY-DELIVERY-LATE-001": ("order,due,delivered", "order,days_late", "A,2026-12-01,2026-12-04\nB,2026-12-04,2026-12-03\n", [["A","3"]], """
+from datetime import date
+for r in rows:
+    days=(date.fromisoformat(r["delivered"])-date.fromisoformat(r["due"])).days
+    if days>0: out.append([r["order"],days])
+"""),
+"FLUX-PY-QUALITY-001": ("batch,inspected,defective,limit_bps", "batch,defect_bps", "A,100,5,300\nB,100,1,300\n", [["A","500"]], """
+for r in rows:
+    n,d,limit=(integer(r[k]) for k in ("inspected","defective","limit_bps"))
+    if not n or d>n or limit>10000: raise ValueError("invalid inspection")
+    if d*10000>limit*n: out.append([r["batch"],(d*10000+n-1)//n])
+"""),
 }
 def source(header, output, body):
     return """import csv,sys
