@@ -108,6 +108,12 @@ PROGRAMS.update({
 "FLUX-PY-STOCK-COVERAGE-001": ("sku,stock,daily_units","sku,coverage_days","A,100,8\n",[["A","12.50"]],"from decimal import Decimal\nfor r in rows:\n    stock,daily=(integer(r[k]) for k in (\"stock\",\"daily_units\"))\n    if not daily: raise ValueError(\"zero daily consumption\")\n    out.append([r[\"sku\"],format(Decimal(stock)/Decimal(daily),\".2f\")])"),
 "FLUX-PY-RECEIVABLE-AGING-001": ("invoice,due,reference,balance_cents","invoice,bucket,balance_cents","A,2026-01-01,2026-02-15,100\n",[["A","31-60","100"]],"from datetime import date\nfor r in rows:\n    days=(date.fromisoformat(r[\"reference\"])-date.fromisoformat(r[\"due\"])).days\n    amount=integer(r[\"balance_cents\"])\n    bucket=\"current\" if days<=0 else \"1-30\" if days<=30 else \"31-60\" if days<=60 else \"61-90\" if days<=90 else \"90+\"\n    if amount: out.append([r[\"invoice\"],bucket,amount])")
 })
+PROGRAMS.update({
+"FLUX-PY-ORDER-FILL-001": ("order,requested,shipped","order,missing","A,10,7\n",[["A","3"]],"for r in rows:\n    a,b=(integer(r[k]) for k in (\"requested\",\"shipped\"))\n    if b>a: raise ValueError(\"excess shipment\")\n    if a>b: out.append([r[\"order\"],a-b])"),
+"FLUX-PY-PROJECT-COST-001": ("project,hours,rate_cents,materials_cents","project,total_cents","A,2,100,50\nA,3,100,0\n",[["A","550"]],"groups={}\nfor r in rows:\n    h,v,m=(integer(r[k]) for k in (\"hours\",\"rate_cents\",\"materials_cents\"))\n    groups[r[\"project\"]]=groups.get(r[\"project\"],0)+h*v+m\nout.extend(sorted(groups.items()))"),
+"FLUX-PY-WASTE-001": ("batch,input_units,output_units","batch,waste_units","A,100,90\n",[["A","10"]],"for r in rows:\n    a,b=(integer(r[k]) for k in (\"input_units\",\"output_units\"))\n    if b>a: raise ValueError(\"invalid yield\")\n    out.append([r[\"batch\"],a-b])"),
+"FLUX-PY-MAINTENANCE-001": ("asset,last_service,current_hours,interval_hours","asset,overdue_hours","A,100,220,100\n",[["A","20"]],"for r in rows:\n    a,b,c=(integer(r[k]) for k in (\"last_service\",\"current_hours\",\"interval_hours\"))\n    if b<a or not c: raise ValueError(\"invalid service interval\")\n    if b-a>=c: out.append([r[\"asset\"],b-a-c])")
+})
 def source(header, output, body):
     return """import csv,sys
 from pathlib import Path
