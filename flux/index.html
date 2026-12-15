@@ -86,7 +86,7 @@ dialog::backdrop{background:rgba(7,18,28,.6)}
 .brand-sub{display:block;font-size:.72rem;letter-spacing:.025em;font-weight:650;color:var(--muted);line-height:1.3}.logo i{font-size:1.65rem;min-width:2.1rem;text-align:center}.hero{max-width:none;padding-top:48px}.hero-intro{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:32px;align-items:center;margin-bottom:32px}.hero .eyebrow{font-size:.78rem;letter-spacing:.15em;font-weight:800;color:var(--teal-d);margin:0 0 16px}.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}.hero-value{background:linear-gradient(145deg,#102b38,#081724);color:#edf6f5;padding:30px;border-radius:20px;border:1px solid #477b79}.hero-value>span{font-size:.75rem;letter-spacing:.18em;color:#77e3cc;font-weight:800}.hero-value h2{font-size:clamp(1.6rem,3vw,2.4rem);margin-top:16px}.hero-value p{font-size:1rem;color:#c3d6dc}.hero-value ul{padding-left:1.2em;font-size:.95rem;color:#eaf1ee}.hero-value a{color:#77e3cc;font-weight:700}.hero>.sec,.hero>#flux-expansion{max-width:none}.hero>.sec>p,.hero>#flux-expansion>p{max-width:75ch}.hero>#machine-a-monstres p{color:#b7d5da}@media(max-width:800px){.hero-intro{grid-template-columns:1fr;gap:20px}.hero{padding-top:24px}.hero-value{padding:22px}} 
 </style>
 <script>(()=>{const q=new URLSearchParams(location.search), sku=(q.get("produit")||"").toLowerCase(), paths={"v01":"accroches","v02":"plan-de-serie","v03":"score-avant-publication","v04":"analyse-des-contenus"};if(Object.hasOwn(paths,sku)){location.replace("/yossi/outils/"+paths[sku]+"/");}else if(q.get("univers")==="yossi"){location.replace("/yossi/outils/");}})();</script>
-<link rel="stylesheet" href="/site-transition.css"><script defer src="/site-transition.js"></script><link rel="stylesheet" href="/flux/flux-unified.css?v=5"></head>
+<link rel="stylesheet" href="/site-transition.css"><script defer src="/site-transition.js"></script><link rel="stylesheet" href="/flux/flux-unified.css?v=6"></head>
 <body class="flux-unified">
 <div class="wrap">
   <header class="top">
@@ -255,5 +255,5 @@ render();
 const requested=new URLSearchParams(location.search).get("produit");
 if(requested){const selected=PRODUCTS.find(p=>p.id===requested.toLowerCase());if(selected)openDetail(selected.id);}
 </script>
-<p><a href="titan-catalogue/index.html">Catalogue TITAN — fiches en qualification</a></p><script src="/flux/visitor-guide.js?v=5" defer></script></body>
+<p><a href="titan-catalogue/index.html">Catalogue TITAN — fiches en qualification</a></p><script src="/flux/visitor-guide.js?v=6" defer></script></body>
 </html>
