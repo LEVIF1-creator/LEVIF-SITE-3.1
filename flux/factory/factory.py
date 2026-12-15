@@ -12,13 +12,43 @@ def inspect(p):
         if sum(i.file_size for i in z.infolist())>100_000_000: raise ValueError("archive too large")
         if z.testzip(): raise ValueError("CRC failure")
         return {"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"files":len(names),"python":sum(n.endswith(".py") for n in names),"status":"archive_checked_not_runtime_qualified"}
+def quality(p):
+    report=inspect(p)
+    with zipfile.ZipFile(p) as z:
+        names=z.namelist()
+        import ast, stat
+        if len(names)!=len(set(n.casefold() for n in names)): raise ValueError("duplicate archive paths")
+        if any(stat.S_ISLNK(i.external_attr>>16) for i in z.infolist()): raise ValueError("symlink in archive")
+        for n in names:
+            if n.endswith(".py"): ast.parse(z.read(n),filename=n)
+        docs=any(Path(n).name.lower().startswith(("readme","guide")) for n in names)
+        launcher=any(Path(n).name.lower()=="start.bat" for n in names)
+        report.update({"documentation":docs,"windows_launcher":launcher,"syntax_checked":True})
+        if p.parent.name=="utilities" and {"app.py","example.csv","README.txt","START.bat"}.issubset(names):
+            # Run only locally manufactured utility code matching the current approved generator.
+            import build_utilities, tempfile, csv
+            spec=build_utilities.PROGRAMS.get(p.stem)
+            if spec:
+                header,columns,fixture,expected,body=spec
+                code=build_utilities.source(header,columns,body)
+                if z.read("app.py")==code.encode("utf8") and z.read("example.csv")==(header+"\n"+fixture).encode("utf8"):
+                    with tempfile.TemporaryDirectory(dir=STATE) as d:
+                        root=Path(d)
+                        (root/"app.py").write_bytes(z.read("app.py"))
+                        (root/"example.csv").write_bytes(z.read("example.csv"))
+                        start=time.perf_counter()
+                        subprocess.run([sys.executable,"-I",str(root/"app.py"),str(root/"example.csv"),str(root/"result.csv")],cwd=root,check=True,timeout=20,capture_output=True)
+                        with (root/"result.csv").open(encoding="utf8",newline="") as f:
+                            if list(csv.reader(f))!=[columns.split(",")]+expected: raise ValueError("acceptance mismatch")
+                        report.update({"runtime_fixture_passed":True,"runtime_ms":round((time.perf_counter()-start)*1000),"status":"functional_candidate_business_review_required"})
+    return report
 def cycle():
     STATE.mkdir(parents=True,exist_ok=True)
     with sqlite3.connect(STATE/"factory.db") as db:
         db.execute("create table if not exists inventory(path text primary key, report text, updated real)")
         paths=discover()+sorted((STATE/"output").rglob("*.zip"))
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-            jobs={pool.submit(inspect,p):p for p in paths}
+            jobs={pool.submit(quality,p):p for p in paths}
             for job in concurrent.futures.as_completed(jobs):
                 p=jobs[job]
                 try: report=job.result()
@@ -26,7 +56,8 @@ def cycle():
                 db.execute("insert or replace into inventory values(?,?,?)",(str(p),json.dumps(report),time.time()))
         db.commit()
         rows=db.execute("select path,report from inventory").fetchall()
-    result={"discovered":len(paths),"inventory":[{"path":p,**json.loads(r)} for p,r in rows],"commercially_qualified":0}
+        rows=[(p,r) for p,r in rows if Path(p).is_file()]
+    result={"discovered":len(paths),"inventory":[{"path":p,**json.loads(r)} for p,r in rows],"functional_candidates":sum(json.loads(r).get("runtime_fixture_passed",False) for p,r in rows),"commercially_qualified":0}
     tmp=STATE/"report.tmp";tmp.write_text(json.dumps(result,indent=2),encoding="utf8");tmp.replace(STATE/"report.json")
     print(json.dumps(result,indent=2),flush=True)
 def manufacture():
