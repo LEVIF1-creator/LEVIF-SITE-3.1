@@ -15,3 +15,19 @@ body.flux-unified{background:var(--flux-bg);color:var(--flux-ink)}
 .flux-unified .flux-masthead-links a{color:var(--flux-accent);text-decoration:none;font-weight:650}
 .flux-unified .flux-masthead-links a[aria-current=page]{text-decoration:underline;text-underline-offset:5px}
 @media(max-width:600px){.flux-unified .flux-masthead{padding:14px 16px}.flux-unified .flux-masthead-links{gap:8px 14px}}
+
+/* Visitor journey: restrained movement and a clear value hierarchy. */
+.flux-unified .flux-red{color:#a62332;font-size:.78rem;font-weight:850;letter-spacing:.12em}
+.flux-unified .hero .flux-red{color:#a62332}
+.flux-unified .flux-journey{margin:24px 0;padding:clamp(18px,3vw,32px);background:var(--flux-panel);border:1px solid var(--flux-line);outline:1px solid rgba(255,255,255,.65);outline-offset:-4px;border-radius:8px}
+.flux-unified .flux-journey h2{margin:10px 0;font-size:clamp(1.45rem,3vw,2rem)}
+.flux-unified .flux-journey p{max-width:75ch;font-size:1rem}
+.flux-unified .flux-journey .flux-red{font-size:.78rem;margin-top:0}
+.flux-unified .journey-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:12px;align-items:end;margin:20px 0}
+.flux-unified .journey-form label{display:grid;gap:6px;font-weight:650;font-size:.9rem}
+.flux-unified .journey-form select{font:inherit;padding:12px;width:100%;border:1px solid var(--flux-line)}
+.flux-unified .flux-note{font-size:.85rem!important;color:var(--flux-muted)}
+.flux-unified .flux-journey>a{margin-top:16px}
+@media(prefers-color-scheme:dark){.flux-unified .flux-red,.flux-unified .hero .flux-red{color:#ff9b9e}}
+@media(max-width:760px){.flux-unified .journey-form{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.flux-unified .hero-intro{animation:flux-arrive .55s ease-out both}.flux-unified .flux-journey .btn{transition:transform .18s ease,box-shadow .18s ease}.flux-unified .flux-journey .btn:hover{transform:translateY(-2px);box-shadow:0 6px 16px #10263a20}@keyframes flux-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}}
