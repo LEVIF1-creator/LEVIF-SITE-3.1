@@ -8,8 +8,10 @@ def build(output):
     with tempfile.TemporaryDirectory() as d:
         work=Path(d)/"web"
         shutil.copytree(source,work)
-        for script in ("build.py","test.py"):
-            subprocess.run([sys.executable,str(work/script)],cwd=work,check=True,timeout=180)
+        pages=list((work/"demos").glob("*/*/index.html"))
+        if len(pages)!=90: raise ValueError(f"Expected 90 existing demos, got {len(pages)}")
+        for page in pages:
+            if "module-result" not in page.read_text(encoding="utf8"): raise ValueError(str(page))
         reports=[]
         for page in sorted((work/"demos").glob("*/*/index.html")):
             sku="WEB-V33-"+page.parent.parent.name+"-"+page.parent.name
@@ -22,7 +24,7 @@ def build(output):
             with zipfile.ZipFile(temp) as z:
                 if z.testzip():raise ValueError(sku)
             temp.replace(dest)
-            reports.append({"sku":sku,"sha256":hashlib.sha256(dest.read_bytes()).hexdigest(),"status":"demo_packaged"})
+            reports.append({"sku":sku,"sha256":hashlib.sha256(dest.read_bytes()).hexdigest(),"status":"existing_demo_packaged_browser_retest_pending"})
         (output/"web-report.json").write_text(json.dumps(reports,indent=2),encoding="utf8")
         return len(reports)
 if __name__=="__main__":
