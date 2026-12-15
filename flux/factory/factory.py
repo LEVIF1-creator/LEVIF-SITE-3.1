@@ -59,6 +59,21 @@ def cycle():
         rows=[(p,r) for p,r in rows if Path(p).is_file()]
     result={"discovered":len(paths),"inventory":[{"path":p,**json.loads(r)} for p,r in rows],"functional_candidates":sum(json.loads(r).get("runtime_fixture_passed",False) for p,r in rows),"commercially_qualified":0}
     tmp=STATE/"report.tmp";tmp.write_text(json.dumps(result,indent=2),encoding="utf8");tmp.replace(STATE/"report.json")
+    registry={}
+    for entry in result["inventory"]:
+        digest=entry.get("sha256")
+        if not digest: continue
+        sku=Path(entry["path"]).stem
+        record=registry.setdefault(sku,{"sku":sku,"brand":"LEVIF FLUX","variants":{},"sale_enabled":False})
+        record["variants"][digest]={"sha256":digest,"status":entry["status"],"runtime_fixture_passed":entry.get("runtime_fixture_passed",False),"documentation":entry.get("documentation",False),"bytes":Path(entry["path"]).stat().st_size}
+    for record in registry.values():
+        variants=list(record["variants"].values())
+        record["status"]="version_conflict" if len(variants)>1 else variants[0]["status"]
+        record["variants"]=variants
+    catalog={"schema":1,"generated_at":time.time(),"unique_skus":len(registry),"unique_archives":len({v["sha256"] for r in registry.values() for v in r["variants"]}),"commercially_qualified":0,"products":sorted(registry.values(),key=lambda r:r["sku"])}
+    tmp=STATE/"catalog-candidates.tmp"
+    tmp.write_text(json.dumps(catalog,ensure_ascii=False,indent=2),encoding="utf8")
+    tmp.replace(STATE/"catalog-candidates.json")
     print(json.dumps(result,indent=2),flush=True)
 def manufacture():
     import build_python, build_web, build_make, build_apps
