@@ -188,4 +188,18 @@ def build(output):
             dst.writestr("START.bat","@echo off\r\ncd /d \"%~dp0\"\r\npy -3.12 desktop.py\r\npause\r\n")
             dst.writestr("README.txt",src.read("README.txt").decode("utf8")+"\nDesktop edition: requires Tkinter. GUI validation pending.")
         reports.append({"sku":edition,"inherited_cli_tests":6,"gui_syntax_checked":True,"status":"desktop_candidate_gui_review_required"})
+    # Curated complementary workflows, generated automatically from available engines.
+    groups={"FINANCE":["CASHFLOW","BUDGET","RECONCILE","RECEIVABLE-AGING","BREAK-EVEN","MARGIN"],"STOCK":["STOCK-REORDER","STOCK-COVERAGE","ABC-STOCK","EXPIRY","ORDER-FILL"],"OPERATIONS":["CAPACITY","PROJECT-COST","MAINTENANCE","WASTE","QUALITY"],"SUPPLIERS":["SUPPLIER-SCORE","LEADTIME","DELIVERY-LATE","INVOICE-DUPLICATES"]}
+    import itertools
+    for group,keys in groups.items():
+        available=[k for k in keys if "FLUX-PY-"+k+"-001" in PROGRAMS]
+        for count in range(2,min(4,len(available))+1):
+            for combo in itertools.combinations(available,count):
+                sku="FLUX-SUITE-"+group+"-"+"-".join(combo)
+                with zipfile.ZipFile(output/(sku+".zip"),"w",zipfile.ZIP_DEFLATED) as z:
+                    for key in combo:
+                        with zipfile.ZipFile(output/("FLUX-PY-"+key+"-001.zip")) as src:
+                            for name in src.namelist(): z.writestr(key+"/"+name,src.read(name))
+                    z.writestr("README.txt","LEVIF FLUX — "+group+"\\nComplementary offline tools: "+", ".join(combo)+"\\nEach tool has its own input schema, example and launcher. Suite integration review pending.")
+                reports.append({"sku":sku,"components":list(combo),"status":"component_tested_bundle_candidate"})
     return reports
