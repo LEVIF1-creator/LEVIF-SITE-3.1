@@ -29,8 +29,22 @@ def cycle():
     result={"discovered":len(paths),"inventory":[{"path":p,**json.loads(r)} for p,r in rows],"commercially_qualified":0}
     tmp=STATE/"report.tmp";tmp.write_text(json.dumps(result,indent=2),encoding="utf8");tmp.replace(STATE/"report.json")
     print(json.dumps(result,indent=2),flush=True)
+def manufacture():
+    import build_python, build_web
+    STATE.mkdir(parents=True,exist_ok=True)
+    results={}
+    for name,builder in (("python",build_python.build),("web",build_web.build)):
+        try:
+            results[name]={"status":"completed","result":builder(STATE/"output"/name)}
+        except Exception as e:
+            results[name]={"status":"failed","error":str(e)}
+    tmp=STATE/"production.tmp"
+    tmp.write_text(json.dumps(results,indent=2),encoding="utf8")
+    tmp.replace(STATE/"production.json")
+    print(json.dumps(results,indent=2),flush=True)
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument("--watch",action="store_true");args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument("--watch",action="store_true");parser.add_argument("--build",action="store_true");args=parser.parse_args()
+    if args.build: manufacture()
     while True:
         cycle()
         if not args.watch: break
