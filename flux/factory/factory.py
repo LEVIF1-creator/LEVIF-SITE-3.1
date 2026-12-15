@@ -91,6 +91,19 @@ def cycle():
     tmp=STATE/"catalog-candidates.tmp"
     tmp.write_text(json.dumps(catalog,ensure_ascii=False,indent=2),encoding="utf8")
     tmp.replace(STATE/"catalog-candidates.json")
+    # Public metadata only; never export local paths or private runtime data.
+    import re
+    public=[]
+    for record in catalog["products"]:
+        sku=record["sku"]
+        if not re.fullmatch(r"FLUX-[A-Z0-9-]{1,180}",sku): continue
+        if record["status"]!="functional_candidate_business_review_required": continue
+        public.append({"sku":sku,"title":sku.removeprefix("FLUX-PY-").removesuffix("-001").replace("-"," ").title(),"brand":"LEVIF FLUX","family":"Python","status":"fixture_tested","payment_enabled":False,"sha256":record["variants"][0]["sha256"]})
+    export={"schema":1,"products":public}
+    tmp=STATE/"public-catalog.tmp"
+    tmp.write_text(json.dumps(export,ensure_ascii=False,indent=2),encoding="utf8")
+    tmp.replace(STATE/"public-catalog.json")
+
     with sqlite3.connect(STATE/"factory.db") as db:
         tables={r[0] for r in db.execute("select name from sqlite_master where type='table'")}
         jobs=[{"family":f,"fingerprint":fp,"status":st,"detail":json.loads(d)} for f,fp,st,d in db.execute("select family,fingerprint,status,detail from production_jobs")] if "production_jobs" in tables else []
