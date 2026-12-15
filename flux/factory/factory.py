@@ -2,7 +2,7 @@
 import argparse, concurrent.futures, hashlib, json, os, sqlite3, subprocess, sys, time, zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
-STATE=Path(os.environ.get("LOCALAPPDATA",str(Path.home())))/"LEVIF"/"TITAN"
+STATE=Path(os.environ.get("FLUX_TITAN_DATA",str(ROOT/"TITAN-DATA")))
 def discover():
     return sorted((ROOT/"flux"/"telechargements"/"packs").glob("*.zip"))
 def inspect(p):
