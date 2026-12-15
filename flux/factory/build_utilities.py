@@ -145,4 +145,16 @@ def build(output):
             z.writestr("README.txt",sku+" — LEVIF FLUX\nPython 3.12, standard library only.\nRun: python app.py example.csv result.csv\nCSV columns: "+header+"\nOutput: "+columns+"\nUse a new output filename. Fixture-tested candidate; business validation pending.")
             z.writestr("START.bat",'@echo off\r\ncd /d "%~dp0"\r\npy -3.12 app.py example.csv result.csv\r\npause\r\n')
         reports.append({"sku":sku,"tests":3,"status":"fixture_candidate"})
+    import ast
+    desktop="import tkinter as tk\nfrom tkinter import filedialog, messagebox\nimport subprocess, sys\nfrom pathlib import Path\ndef run():\n    src=filedialog.askopenfilename(filetypes=[(\"CSV\",\"*.csv\")])\n    if not src:return\n    dst=filedialog.asksaveasfilename(defaultextension=\".csv\")\n    if not dst:return\n    try:\n        p=subprocess.run([sys.executable,str(Path(__file__).with_name(\"app.py\")),src,dst],capture_output=True,text=True,timeout=120)\n        if p.returncode:raise ValueError(p.stderr[-1000:])\n        messagebox.showinfo(\"LEVIF FLUX\",\"Résultat enregistré : \"+dst)\n    except Exception as e:messagebox.showerror(\"LEVIF FLUX\",str(e))\nroot=tk.Tk()\nroot.title(\"LEVIF FLUX — Assistant métier\")\nroot.geometry(\"600x240\")\ntk.Label(root,text=\"LEVIF | FLUX\",font=(\"Segoe UI\",24,\"bold\")).pack(pady=20)\ntk.Label(root,text=\"Traitement local de vos données CSV\").pack()\ntk.Button(root,text=\"Choisir et traiter un fichier\",command=run).pack(pady=20)\nroot.mainloop()\n"
+    ast.parse(desktop)
+    for sku in PROGRAMS:
+        edition=sku+"-DESKTOP-V1"
+        with zipfile.ZipFile(output/(sku+".zip")) as src, zipfile.ZipFile(output/(edition+".zip"),"w",zipfile.ZIP_DEFLATED) as dst:
+            for name in src.namelist():
+                if name not in ("START.bat","README.txt"): dst.writestr(name,src.read(name))
+            dst.writestr("desktop.py",desktop)
+            dst.writestr("START.bat","@echo off\r\ncd /d \"%~dp0\"\r\npy -3.12 desktop.py\r\npause\r\n")
+            dst.writestr("README.txt",src.read("README.txt").decode("utf8")+"\nDesktop edition: requires Tkinter. GUI validation pending.")
+        reports.append({"sku":edition,"inherited_cli_tests":3,"gui_syntax_checked":True,"status":"desktop_candidate_gui_review_required"})
     return reports
