@@ -7,5 +7,5 @@ set "TMP=%TEMP%"
 set PYTHONUTF8=1
 if not exist "%TEMP%" mkdir "%TEMP%"
 if not exist "%TEMP%" exit /b 1
-py -3.12 factory.py --build
+py -3.12 factory.py --progressive --watch
 pause
