@@ -5,6 +5,23 @@ ROOT=Path(__file__).resolve().parents[2]
 def build(output):
     output.mkdir(parents=True,exist_ok=True)
     reports=[];seen=set()
+    # Offline workflow specifications: deliberately not advertised as import-verified blueprints.
+    workflows=[
+        ("STOCK-ALERT","sku,stock,minimum","stock < minimum","Notify purchasing with SKU and shortage"),
+        ("INVOICE-REMINDER","invoice,due_date,paid","paid = false and due_date < today","Send reminder to approved recipient"),
+        ("APPOINTMENT-REMINDER","appointment,start,consent","consent = true and start within 24 hours","Send appointment reminder"),
+        ("QUALITY-ALERT","batch,inspected,defective,limit","inspected > 0 and defective / inspected > limit","Create quality review ticket"),
+        ("BUDGET-ALERT","category,budget,actual","actual > budget","Notify budget owner"),
+        ("EXPIRY-ALERT","item,expiry,warning_days","expiry <= today + warning_days","Notify inventory owner"),
+    ]
+    for name,fields,condition,action in workflows:
+        sku="FLUX-MAKE-"+name+"-DESIGN-001"
+        spec={"sku":sku,"input_fields":fields.split(","),"steps":[{"type":"scheduled_trigger"},{"type":"read_records"},{"type":"validate_fields"},{"type":"filter","condition":condition},{"type":"deduplicate","key":"record identifier + event date"},{"type":"action","description":action},{"type":"log_outcome"}],"error_policy":"log failed record; retry only transient errors; never resend confirmed actions","status":"design_only_not_importable"}
+        dest=output/(sku+".zip")
+        with zipfile.ZipFile(dest,"w",zipfile.ZIP_DEFLATED) as z:
+            z.writestr("workflow-spec.json",json.dumps(spec,indent=2))
+            z.writestr("README.txt","LEVIF FLUX — workflow design only. Not a Make blueprint. Configure trigger, source, filter, destination, credentials and error handler in Make. Import and execution are not validated. Not for sale.")
+        reports.append({"sku":sku,"status":"design_only_not_importable"})
     for p in sorted((ROOT/"flux").rglob("*.json")):
         if "blueprint" not in p.name.lower():continue
         try:
