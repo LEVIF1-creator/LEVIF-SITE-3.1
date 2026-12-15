@@ -1,0 +1,17 @@
+/* FLUX shared visual system — scoped to explicitly opted-in pages. */
+body.flux-unified{--flux-bg:#f1f5f3;--flux-panel:#fff;--flux-ink:#10263a;--flux-muted:#4d6071;--flux-line:#cfdad5;--flux-accent:#115a4f;--flux-yellow:#f0b429;--r:8px;font-family:"Avenir Next","Segoe UI",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){body.flux-unified{--flux-bg:#0c1b29;--flux-panel:#13293b;--flux-ink:#eaf1ee;--flux-muted:#9db1bf;--flux-line:#27415a;--flux-accent:#7fe0cd}}
+body.flux-unified{background:var(--flux-bg);color:var(--flux-ink)}
+.flux-unified h1,.flux-unified h2,.flux-unified h3{font-family:inherit;letter-spacing:-.025em}
+.flux-unified :is(article,.card,.panel,.repere,.band,.hero-value,.steps>div,dialog,fieldset){border-radius:8px!important}
+.flux-unified :is(button,input,select,textarea,.btn,.button,.chip){border-radius:6px!important}
+.flux-unified :is(input,select,textarea){background:var(--flux-panel);color:var(--flux-ink);border-color:var(--flux-line)}
+.flux-unified :focus-visible{outline:3px solid var(--flux-yellow);outline-offset:3px}
+.flux-unified .flux-masthead{max-width:1180px;margin:0 auto;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--flux-line)}
+.flux-unified .flux-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--flux-ink);font-weight:900;font-size:1.35rem;line-height:1.2}
+.flux-unified .flux-brand-mark{background:var(--flux-yellow);color:#10263a;padding:8px 13px;border-radius:6px;font-size:1.6rem}
+.flux-unified .flux-brand small{display:block;color:var(--flux-muted);font-size:.72rem;letter-spacing:.025em;font-weight:650}
+.flux-unified .flux-masthead-links{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:.88rem}
+.flux-unified .flux-masthead-links a{color:var(--flux-accent);text-decoration:none;font-weight:650}
+.flux-unified .flux-masthead-links a[aria-current=page]{text-decoration:underline;text-underline-offset:5px}
+@media(max-width:600px){.flux-unified .flux-masthead{padding:14px 16px}.flux-unified .flux-masthead-links{gap:8px 14px}}
