@@ -129,43 +129,47 @@ def main():
         w=csv.writer(f);w.writerow(OUTPUT);w.writerows(out)
 if __name__=="__main__": main()
 """.replace("OUTPUT",repr(output.split(",")))
-def build(output):
-    output.mkdir(parents=True,exist_ok=True)
-    reports=[]
-    for sku,(header,columns,fixture,expected,body) in PROGRAMS.items():
-        code=source(header,columns,body)
-        example=header+"\n"+fixture
-        with tempfile.TemporaryDirectory() as d:
-            p=Path(d); (p/"app.py").write_text(code,encoding="utf8")
-            (p/"input.csv").write_text(example,encoding="utf8")
-            cmd=[sys.executable,str(p/"app.py"),str(p/"input.csv"),str(p/"out.csv")]
-            subprocess.run(cmd,check=True,timeout=20,capture_output=True)
-            with (p/"out.csv").open(newline="",encoding="utf8") as f:
-                assert list(csv.reader(f))==[columns.split(",")]+expected
-            assert subprocess.run(cmd,timeout=20,capture_output=True).returncode!=0
-            (p/"input.csv").write_text("invalid\n1\n",encoding="utf8")
-            assert subprocess.run(cmd[:-1]+[str(p/"bad.csv")],timeout=20,capture_output=True).returncode!=0
-            assert not (p/"bad.csv").exists()
-            # Empty datasets must produce a valid header-only result.
-            (p/"input.csv").write_text(header+"\n",encoding="utf8")
-            subprocess.run(cmd[:-1]+[str(p/"empty.csv")],check=True,timeout=20,capture_output=True)
-            with (p/"empty.csv").open(newline="",encoding="utf8") as f:
-                assert list(csv.reader(f))==[columns.split(",")]
-            # Reject attempts to overwrite the input itself.
-            assert subprocess.run(cmd[:-1]+[str(p/"input.csv")],timeout=20,capture_output=True).returncode!=0
-            assert (p/"input.csv").read_text(encoding="utf8")==header+"\n"
-            # Verify UTF-8 BOM compatibility and reproducible fixture results.
-            (p/"input.csv").write_text(example,encoding="utf-8-sig")
-            subprocess.run(cmd[:-1]+[str(p/"bom.csv")],check=True,timeout=20,capture_output=True)
-            with (p/"bom.csv").open(newline="",encoding="utf8") as f:
-                assert list(csv.reader(f))==[columns.split(",")]+expected
+def build_one(output,sku,spec):
+    header,columns,fixture,expected,body=spec
+    code=source(header,columns,body)
+    example=header+"\n"+fixture
+    with tempfile.TemporaryDirectory() as d:
+        p=Path(d); (p/"app.py").write_text(code,encoding="utf8")
+        (p/"input.csv").write_text(example,encoding="utf8")
+        cmd=[sys.executable,str(p/"app.py"),str(p/"input.csv"),str(p/"out.csv")]
+        subprocess.run(cmd,check=True,timeout=20,capture_output=True)
+        with (p/"out.csv").open(newline="",encoding="utf8") as f:
+            assert list(csv.reader(f))==[columns.split(",")]+expected
+        assert subprocess.run(cmd,timeout=20,capture_output=True).returncode!=0
+        (p/"input.csv").write_text("invalid\n1\n",encoding="utf8")
+        assert subprocess.run(cmd[:-1]+[str(p/"bad.csv")],timeout=20,capture_output=True).returncode!=0
+        assert not (p/"bad.csv").exists()
+        # Empty datasets must produce a valid header-only result.
+        (p/"input.csv").write_text(header+"\n",encoding="utf8")
+        subprocess.run(cmd[:-1]+[str(p/"empty.csv")],check=True,timeout=20,capture_output=True)
+        with (p/"empty.csv").open(newline="",encoding="utf8") as f:
+            assert list(csv.reader(f))==[columns.split(",")]
+        # Reject attempts to overwrite the input itself.
+        assert subprocess.run(cmd[:-1]+[str(p/"input.csv")],timeout=20,capture_output=True).returncode!=0
+        assert (p/"input.csv").read_text(encoding="utf8")==header+"\n"
+        # Verify UTF-8 BOM compatibility and reproducible fixture results.
+        (p/"input.csv").write_text(example,encoding="utf-8-sig")
+        subprocess.run(cmd[:-1]+[str(p/"bom.csv")],check=True,timeout=20,capture_output=True)
+        with (p/"bom.csv").open(newline="",encoding="utf8") as f:
+            assert list(csv.reader(f))==[columns.split(",")]+expected
 
-        with zipfile.ZipFile(output/(sku+".zip"),"w",zipfile.ZIP_DEFLATED) as z:
-            z.writestr("app.py",code)
-            z.writestr("example.csv",example)
-            z.writestr("README.txt",sku+" — LEVIF FLUX\nPython 3.12, standard library only.\nRun: python app.py example.csv result.csv\nCSV columns: "+header+"\nOutput: "+columns+"\nUse a new output filename. Fixture-tested candidate; business validation pending.")
-            z.writestr("START.bat",'@echo off\r\ncd /d "%~dp0"\r\npy -3.12 app.py example.csv result.csv\r\npause\r\n')
-        reports.append({"sku":sku,"tests":6,"status":"fixture_candidate"})
+    with zipfile.ZipFile(output/(sku+".zip"),"w",zipfile.ZIP_DEFLATED) as z:
+        z.writestr("app.py",code)
+        z.writestr("example.csv",example)
+        z.writestr("README.txt",sku+" — LEVIF FLUX\nPython 3.12, standard library only.\nRun: python app.py example.csv result.csv\nCSV columns: "+header+"\nOutput: "+columns+"\nUse a new output filename. Fixture-tested candidate; business validation pending.")
+        z.writestr("START.bat",'@echo off\r\ncd /d "%~dp0"\r\npy -3.12 app.py example.csv result.csv\r\npause\r\n')
+    return {"sku":sku,"tests":6,"status":"fixture_candidate"}
+def build(output):
+    import concurrent.futures, os
+    output.mkdir(parents=True,exist_ok=True)
+    workers=min(4,max(1,(os.cpu_count() or 2)//2))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        reports=list(pool.map(lambda item:build_one(output,*item),PROGRAMS.items()))
     import ast
     desktop="import tkinter as tk\nfrom tkinter import filedialog, messagebox\nimport subprocess, sys\nfrom pathlib import Path\ndef run():\n    src=filedialog.askopenfilename(filetypes=[(\"CSV\",\"*.csv\")])\n    if not src:return\n    dst=filedialog.asksaveasfilename(defaultextension=\".csv\")\n    if not dst:return\n    try:\n        p=subprocess.run([sys.executable,str(Path(__file__).with_name(\"app.py\")),src,dst],capture_output=True,text=True,timeout=120)\n        if p.returncode:raise ValueError(p.stderr[-1000:])\n        messagebox.showinfo(\"LEVIF FLUX\",\"Résultat enregistré : \"+dst)\n    except Exception as e:messagebox.showerror(\"LEVIF FLUX\",str(e))\nroot=tk.Tk()\nroot.title(\"LEVIF FLUX — Assistant métier\")\nroot.geometry(\"600x240\")\ntk.Label(root,text=\"LEVIF | FLUX\",font=(\"Segoe UI\",24,\"bold\")).pack(pady=20)\ntk.Label(root,text=\"Traitement local de vos données CSV\").pack()\ntk.Button(root,text=\"Choisir et traiter un fichier\",command=run).pack(pady=20)\nroot.mainloop()\n"
     ast.parse(desktop)
