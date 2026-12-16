@@ -265,10 +265,35 @@ def progressive():
                 db.execute("insert or replace into production_jobs values(?,?,?,?)",(family,fp,status,json.dumps(detail)))
                 db.commit()
                 print(json.dumps({"family":family,"status":status,**detail}),flush=True)
+def commerce_audit():
+    """Run offline commerce checks once per source revision; retry failures."""
+    root=ROOT/"flux"/"marketplace"
+    script=root/"audit_commerce.py"
+    if not script.is_file(): return
+    h=hashlib.sha256()
+    for p in sorted(root.glob("*.py")):
+        h.update(p.name.encode("utf8"));h.update(p.read_bytes())
+    schema=root/"schema.sql"
+    if schema.is_file(): h.update(schema.read_bytes())
+    fingerprint=h.hexdigest()
+    report=STATE/"commerce-audit.json"
+    stamp=STATE/"commerce-audit.sha256"
+    if stamp.is_file() and report.is_file() and stamp.read_text(encoding="utf8")==fingerprint: return
+    STATE.mkdir(parents=True,exist_ok=True)
+    try:
+        proc=subprocess.run([sys.executable,str(script),"--report",str(report)],cwd=root,capture_output=True,timeout=180)
+        if proc.returncode==0:
+            stamp.write_text(fingerprint,encoding="utf8")
+        print(json.dumps({"commerce_audit":"passed" if proc.returncode==0 else "failed","exit_code":proc.returncode}),flush=True)
+    except (OSError,subprocess.TimeoutExpired) as e:
+        print(json.dumps({"commerce_audit":"deferred","error":type(e).__name__}),flush=True)
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument("--watch",action="store_true");parser.add_argument("--build",action="store_true");parser.add_argument("--progressive",action="store_true");args=parser.parse_args()
     while True:
-        if args.progressive: progressive()
+        if args.progressive:
+            progressive()
+            commerce_audit()
         elif args.build: manufacture()
         cycle()
         if not args.watch: break
