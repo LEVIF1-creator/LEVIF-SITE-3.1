@@ -2,8 +2,8 @@ import subprocess,sys,json,tempfile,shutil
 from pathlib import Path
 def build(output):
     output.mkdir(parents=True,exist_ok=True)
-    with tempfile.TemporaryDirectory() as d:
-        subprocess.run([sys.executable,str(Path(__file__).with_name("apps_205_240.py")),d],check=True,timeout=300)
+    with tempfile.TemporaryDirectory(dir=output) as d:
+        subprocess.run([sys.executable,str(Path(__file__).with_name("apps_205_240.py")),d],check=True,timeout=300,env={**__import__('os').environ,'PYTHONUTF8':'1','PYTHONIOENCODING':'utf-8'})
         p=Path(d)
         rows=json.loads((p/"manifest.json").read_text(encoding="utf8"))
         for f in p.glob("*.zip"):
