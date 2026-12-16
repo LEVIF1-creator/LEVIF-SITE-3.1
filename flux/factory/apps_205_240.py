@@ -22,15 +22,15 @@ if __name__=='__main__':
     with open(a.output,'w',encoding='utf-8') as f: json.dump(result,f,ensure_ascii=False,indent=2)
 """
     folder=out/key;folder.mkdir(exist_ok=True)
-    (folder/'main.py').write_text(src)
-    (folder/'example.csv').write_text(header+'\n'+data+'\n')
-    (folder/'expected.json').write_text(json.dumps(expected))
-    (folder/'test.py').write_text("import subprocess,sys,json,pathlib,tempfile\np=pathlib.Path(__file__).parent\nwith tempfile.TemporaryDirectory() as d:\n o=pathlib.Path(d)/'result.json'\n subprocess.check_call([sys.executable,str(p/'main.py'),str(p/'example.csv'),str(o)])\n assert json.loads(o.read_text())==json.loads((p/'expected.json').read_text())\n")
-    (folder/'README.md').write_text(title+'\nPython 3.10+, sans dépendances.\nColonnes CSV : '+header+'\nExécution : python main.py example.csv result.json\nTest : python test.py\nValidation métier requise avant commercialisation.')
+    (folder/'main.py').write_text(src,encoding='utf-8')
+    (folder/'example.csv').write_text(header+'\n'+data+'\n',encoding='utf-8')
+    (folder/'expected.json').write_text(json.dumps(expected),encoding='utf-8')
+    (folder/'test.py').write_text("import subprocess,sys,json,pathlib,tempfile\np=pathlib.Path(__file__).parent\nwith tempfile.TemporaryDirectory() as d:\n o=pathlib.Path(d)/'result.json'\n subprocess.check_call([sys.executable,str(p/'main.py'),str(p/'example.csv'),str(o)])\n assert json.loads(o.read_text(encoding='utf-8'))==json.loads((p/'expected.json').read_text(encoding='utf-8'))\n",encoding='utf-8')
+    (folder/'README.md').write_text(title+'\nPython 3.10+, sans dépendances.\nColonnes CSV : '+header+'\nExécution : python main.py example.csv result.json\nTest : python test.py\nValidation métier requise avant commercialisation.',encoding='utf-8')
     subprocess.check_call([sys.executable,str(folder/'test.py')])
     zpath=out/(key+'.zip')
     with zipfile.ZipFile(zpath,'w',zipfile.ZIP_DEFLATED) as z:
         for f in folder.iterdir():z.write(f,f.name)
     with zipfile.ZipFile(zpath) as z:assert z.testzip() is None
     manifest.append(dict(id=key,title=title,lane='python',status='qualification_pending',published=False,price=None,download=None,archive_name=zpath.name,sha256=hashlib.sha256(zpath.read_bytes()).hexdigest()))
-(out/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False))
+(out/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False),encoding='utf-8')
