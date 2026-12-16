@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "products": [
+    {
+      "title": "Études de prix — contrôle documentaire",
+      "description": "Rapproche devis fictifs, révisions et sous-totaux sans mélanger les devises.",
+      "archive": "FLUX_LOT429_F1106_PYTHON.zip",
+      "sha256": "399cabe7d59678bef68cfd08bff56fa0afddcf4df14e04252d2fbb4ae1548255",
+      "status": "trial_declared_linux_tested",
+      "payment_enabled": false
+    },
+    {
+      "title": "Atelier nautique — dossiers administratifs",
+      "description": "Vérifie la chronologie des pièces, les rattachements et les dossiers de clôture.",
+      "archive": "FLUX_LOT430_I1633_PYTHON.zip",
+      "sha256": "c298fd9057ad20e6587dd2652b80e7a37823d10aa8c2fe731f5c48cf69e1d71e",
+      "status": "trial_declared_linux_tested",
+      "payment_enabled": false
+    },
+    {
+      "title": "Cave — registres documentaires",
+      "description": "Repère les conflits de rangement déclarés, les écarts de solde et les pièces de passation manquantes.",
+      "archive": "FLUX_LOT431_G1806_PYTHON.zip",
+      "sha256": "9ce3392059c961ccf2cdc2d9ccbc1a72fd12be23f99f33fc027fd55dea76d4f5",
+      "status": "trial_declared_linux_tested",
+      "payment_enabled": false
+    },
+    {
+      "title": "Agence de transport — registres administratifs",
+      "description": "Contrôle les montants et traces fictifs, avec un essai de tri local des tickets. Cet outil ne gère ni tournées ni paiements.",
+      "archive": "FLUX_LOT432_N4201_PYTHON.zip",
+      "sha256": "1a6be29f1b79acf0b37badb1f20f3166b19b48150428ec6c2b725ffaa6154c84",
+      "status": "trial_declared_linux_tested",
+      "payment_enabled": false
+    },
+    {
+      "title": "Dossiers prêts à relire",
+      "description": "Rapproche pièces attendues, pièces présentes et transmissions déjà déclarées. Un envoi sur l’ancienne révision bloque la validation du dossier actuel, même s’il est complet. Aucun envoi automatique.",
+      "archive": "FLUX-PRET-A-RELIRE-V1.zip",
+      "sha256": "8c71c2852c773f55fdbab9fab4963aba3ca6b335a952e9541d4431dcc05b0e11",
+      "status": "trial_declared_linux_tested",
+      "payment_enabled": false
+    },
+    {
+      "title": "Horizon stock",
+      "description": "Repère le premier jour où un report de livraison crée un manque, même si le solde de fin de période est inchangé. Compare les engagements confirmés et provisoires sans effectuer de réservation.",
+      "archive": "FLUX-HORIZON-STOCK-V1.zip",
+      "sha256": "f97c4500979eb516345d19ebcd77e7c6fd92778e20acca011a2e94edc65ebc68",
+      "status": "trial_declared_linux_tested",
+      "payment_enabled": false
+    }
+  ]
+}
