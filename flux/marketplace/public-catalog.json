@@ -1,0 +1,230 @@
+{
+  "schema": 1,
+  "products": [
+    {
+      "sku": "FLUX-PY-ABC-STOCK-001",
+      "title": "Abc Stock",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "d438a0f0df37203cbe1b659dcad43d43ecdf01b43487387b343e986857d7e0c6"
+    },
+    {
+      "sku": "FLUX-PY-APPOINTMENTS-001",
+      "title": "Appointments",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "0a64fd1ce9642e8910306a6c7cdbde2ff4e55c8b1460d0556b5544b5f64c00d2"
+    },
+    {
+      "sku": "FLUX-PY-BREAK-EVEN-001",
+      "title": "Break Even",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "e2f55a4ae09a718ff87f3fd3f913a848e7775945e5226ee30c6ea9bc2a2ce5fe"
+    },
+    {
+      "sku": "FLUX-PY-BUDGET-001",
+      "title": "Budget",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "e02e4acc71a7b2cafc7b68892841309f56d2505725ab1f922d092ae2ab936ff8"
+    },
+    {
+      "sku": "FLUX-PY-CAPACITY-001",
+      "title": "Capacity",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "9837abe73bf8cb7e1d7f03638d426161b280710e2bb7432024ce673d881036a8"
+    },
+    {
+      "sku": "FLUX-PY-CASHFLOW-001",
+      "title": "Cashflow",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "457efc29684eb550e51edb5b67d1bfcc8316eeca8a0d161b4fb7f6eb54ab98e6"
+    },
+    {
+      "sku": "FLUX-PY-DELIVERY-LATE-001",
+      "title": "Delivery Late",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "e3660412a3e270417c55485276a95668e4fc82a6fc6acd72e921132448da7aa3"
+    },
+    {
+      "sku": "FLUX-PY-EXPIRY-001",
+      "title": "Expiry",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "8e4cd9a61416767b06480692a6d8d482e4a55d5f2033fc695e25b95a459d302d"
+    },
+    {
+      "sku": "FLUX-PY-INVOICE-DUPLICATES-001",
+      "title": "Invoice Duplicates",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "fbc8903a81cc3b336bf2acb6bf71a08064aed612d598db59fc5e00a3c087b4e5"
+    },
+    {
+      "sku": "FLUX-PY-LEADTIME-001",
+      "title": "Leadtime",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "44da8dfa08ce9b252478f23ceb3b70de889a87a0e359e8930cf0b6a85251c27a"
+    },
+    {
+      "sku": "FLUX-PY-MAINTENANCE-001",
+      "title": "Maintenance",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "a12ebeee3c91a11871a76ce789fb14f874dd8e19c2d7c5c4ad63a9658f5cb8a2"
+    },
+    {
+      "sku": "FLUX-PY-MARGIN-001",
+      "title": "Margin",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "8d922d26b20100b49ece7ffb2887492522950240a151b85005e03465d1a32fbd"
+    },
+    {
+      "sku": "FLUX-PY-ORDER-FILL-001",
+      "title": "Order Fill",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "41b2ed5e04ab0cd8a73f577b3a7519740a8cf19b452d55bb62a8f8520a955aac"
+    },
+    {
+      "sku": "FLUX-PY-PROJECT-COST-001",
+      "title": "Project Cost",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "aaf27399f6004c0e364680aaa494a4492044431588eb694def972e4b236ea74f"
+    },
+    {
+      "sku": "FLUX-PY-QUALITY-001",
+      "title": "Quality",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "8037865966763c1c3901e1e1625d3d313b546a61722f1d59d20fb0d5a0d64db2"
+    },
+    {
+      "sku": "FLUX-PY-QUOTE-VARIANCE-001",
+      "title": "Quote Variance",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "44381c7b9398bf17141ba5a3f3d1897883d198d89dc1c02dec9a736bbc8d2a8b"
+    },
+    {
+      "sku": "FLUX-PY-RECEIVABLE-AGING-001",
+      "title": "Receivable Aging",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "376ab865350268d594b843bae4a60cb470b96d4ff502d46b06a149e58f1a0c11"
+    },
+    {
+      "sku": "FLUX-PY-RECONCILE-001",
+      "title": "Reconcile",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "94567e2efdb66535a08d299aff9ef96b74d729d3e977f0ce8331e06609450366"
+    },
+    {
+      "sku": "FLUX-PY-REORDER-POINT-001",
+      "title": "Reorder Point",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "e3c57fd8e4121ff903caebefb79bb71fef04a69806bffbbb94fc0f3041ea8921"
+    },
+    {
+      "sku": "FLUX-PY-SERVICE-SLA-001",
+      "title": "Service Sla",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "8efb5691e549deb863f8d14f36b3b2e1f9830fac1373f946700900e0e6f567a0"
+    },
+    {
+      "sku": "FLUX-PY-STOCK-COVERAGE-001",
+      "title": "Stock Coverage",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "4376f4710726e3263dfabd07f307e11f45805294c029de6e5e970d27a095fec1"
+    },
+    {
+      "sku": "FLUX-PY-STOCK-REORDER-001",
+      "title": "Stock Reorder",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "2075ead5f4bd22bb6a617104bfe705495eb8fcf5ee31e8b2cad9c55fe6b5f05a"
+    },
+    {
+      "sku": "FLUX-PY-SUPPLIER-SCORE-001",
+      "title": "Supplier Score",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "2b6fd9d04572b82e0c9989b611a18b7a3acb658877496827eed771972f2901d2"
+    },
+    {
+      "sku": "FLUX-PY-TRAINING-EXPIRY-001",
+      "title": "Training Expiry",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "829fd00d46217bd9d7978147f977e009155e3ea251624f651ccc2ba5c41f3f94"
+    },
+    {
+      "sku": "FLUX-PY-WASTE-001",
+      "title": "Waste",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "a2ce4f1d32d74ff4ac85f50d0f09044b6a3d3cf8a893e96154cd812583bab168"
+    }
+  ]
+}
