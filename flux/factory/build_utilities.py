@@ -169,6 +169,69 @@ PROGRAMS.update({
     "from datetime import date\nfor r in rows:\n    d=(date.fromisoformat(r['reference'])-date.fromisoformat(r['valid_until'])).days\n    if d>0: out.append([r['employee'],r['course'],d])"
   ]
 })
+PROGRAMS.update({
+  "FLUX-PY-CASH-RUNWAY-001": [
+    "account,cash_cents,monthly_cost_cents",
+    "account,runway_months",
+    "A,120000,30000\n",
+    [
+      [
+        "A",
+        "4.00"
+      ]
+    ],
+    "from decimal import Decimal\nfor r in rows:\n    cash,cost=(integer(r[k]) for k in ('cash_cents','monthly_cost_cents'))\n    if not cost: raise ValueError('zero monthly cost')\n    out.append([r['account'],format(Decimal(cash)/Decimal(cost),'.2f')])"
+  ],
+  "FLUX-PY-STOCK-COUNT-001": [
+    "sku,recorded,counted,unit_cost_cents",
+    "sku,quantity_variance,value_variance_cents",
+    "A,10,7,200\nB,5,6,100\n",
+    [
+      [
+        "A",
+        "-3",
+        "-600"
+      ],
+      [
+        "B",
+        "1",
+        "100"
+      ]
+    ],
+    "seen=set()\nfor r in rows:\n    if r['sku'] in seen: raise ValueError('duplicate SKU')\n    seen.add(r['sku'])\n    a,b,c=(integer(r[k]) for k in ('recorded','counted','unit_cost_cents'))\n    if a!=b: out.append([r['sku'],b-a,(b-a)*c])"
+  ],
+  "FLUX-PY-PAYMENT-ALLOCATION-001": [
+    "invoice,amount_cents,payment_cents",
+    "invoice,remaining_cents,overpayment_cents",
+    "A,1000,600\nA,1000,500\nB,800,200\n",
+    [
+      [
+        "A",
+        "0",
+        "100"
+      ],
+      [
+        "B",
+        "600",
+        "0"
+      ]
+    ],
+    "groups={}\nfor r in rows:\n    a,p=(integer(r[k]) for k in ('amount_cents','payment_cents'))\n    old,total=groups.get(r['invoice'],(a,0))\n    if old!=a: raise ValueError('inconsistent invoice amount')\n    groups[r['invoice']]=(a,total+p)\nfor k,(a,p) in sorted(groups.items()): out.append([k,max(0,a-p),max(0,p-a)])"
+  ],
+  "FLUX-PY-PRODUCTION-YIELD-001": [
+    "line,input_units,good_units",
+    "line,yield_bps,rejected_units",
+    "A,100,90\nA,50,45\n",
+    [
+      [
+        "A",
+        "9000",
+        "15"
+      ]
+    ],
+    "groups={}\nfor r in rows:\n    a,b=(integer(r[k]) for k in ('input_units','good_units'))\n    if not a or b>a: raise ValueError('invalid yield')\n    x,y=groups.get(r['line'],(0,0));groups[r['line']]=(x+a,y+b)\nfor k,(a,b) in sorted(groups.items()): out.append([k,b*10000//a,a-b])"
+  ]
+})
 def source(header, output, body):
     return """import csv,sys
 from pathlib import Path
