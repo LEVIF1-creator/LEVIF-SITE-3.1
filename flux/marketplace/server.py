@@ -19,12 +19,13 @@ def fulfill(db,s):
     if not offer or not offer['verified'] or len(items)!=1 or s['line_items'].get('has_more') or items[0].get('quantity')!=1 or items[0].get('price',{}).get('id')!=offer['price_id'] or s.get('amount_total')!=offer['amount'] or s.get('currency')!=offer['currency']:raise ValueError('offer mismatch')
     email=(s.get('customer_details') or {}).get('email')
     if not email:raise ValueError('missing email')
+    email=email.strip().lower()
     token=hmac.new(os.environ['FLUX_ORDER_SECRET'].encode(),s['id'].encode(),hashlib.sha256).hexdigest()
     with db:db.execute('INSERT OR IGNORE INTO orders(session_id,link_id,email,token_hash,created) VALUES(?,?,?,?,?)',(s['id'],offer['link_id'],email,hashlib.sha256(token.encode()).hexdigest(),int(time.time())))
     return token
 def application(env,start):
     def reply(status,data):
-        body=json.dumps(data,ensure_ascii=False).encode();start(status,[('Content-Type','application/json; charset=utf-8'),('Cache-Control','no-store'),('Content-Length',str(len(body)))]);return [body]
+        body=json.dumps(data,ensure_ascii=False).encode();start(status,[('Content-Type','application/json; charset=utf-8'),('Cache-Control','no-store'),('X-Content-Type-Options','nosniff'),('Content-Length',str(len(body)))]);return [body]
     path=env.get('PATH_INFO','');method=env.get('REQUEST_METHOD');q=urllib.parse.parse_qs(env.get('QUERY_STRING',''))
     def val(k):return q.get(k,[''])[0][:256]
     try:
@@ -57,7 +58,7 @@ def application(env,start):
                 return reply('200 OK',{'received':True})
             if method=='GET' and path=='/download':
                 auth=env.get('HTTP_AUTHORIZATION','')
-                if not auth.startswith('Bearer '):return reply('401 Unauthorized',{})
+                if not auth.startswith('Bearer ') or len(auth)!=71 or any(c not in '0123456789abcdef' for c in auth[7:]):return reply('401 Unauthorized',{})
                 row=db.execute('SELECT r.object_key,r.sha256 FROM orders a JOIN offers o USING(link_id) JOIN releases r USING(sku,version) WHERE a.token_hash=? AND a.revoked=0 AND r.verified=1',(hashlib.sha256(auth[7:].encode()).hexdigest(),)).fetchone()
                 if not row:return reply('404 Not Found',{})
                 root=pathlib.Path(os.environ['FLUX_PRIVATE_FILES']).resolve();p=(root/row['object_key']).resolve()
