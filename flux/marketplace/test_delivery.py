@@ -13,3 +13,16 @@ class Delivery(unittest.TestCase):
         self.assertEqual(deliver(db,lambda *a:sent.append(a),'secret'),1)
         self.assertEqual(deliver(db,lambda *a:sent.append(a),'secret'),0)
         self.assertEqual(sent,[('test@example.invalid',token)])
+
+    def test_webhook_signature(self):
+        from server import signature
+        raw=b'{}'
+        ts="1000"
+        secret="synthetic"
+        sig=hmac.new(secret.encode(),ts.encode()+b"."+raw,hashlib.sha256).hexdigest()
+        header="t="+ts+",v1="+sig
+        self.assertTrue(signature(raw,header,secret,now=1000))
+        self.assertFalse(signature(raw,header,secret,now=1400))
+        self.assertFalse(signature(b"changed",header,secret,now=1000))
+        self.assertFalse(signature(raw,"t=invalid,v1="+sig,secret,now=1000))
+        self.assertFalse(signature(raw,header,"wrong-secret",now=1000))
