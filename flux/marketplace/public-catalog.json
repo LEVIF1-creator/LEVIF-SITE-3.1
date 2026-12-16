@@ -47,6 +47,15 @@
       "sha256": "9837abe73bf8cb7e1d7f03638d426161b280710e2bb7432024ce673d881036a8"
     },
     {
+      "sku": "FLUX-PY-CASH-RUNWAY-001",
+      "title": "Cash Runway",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "0392454bf0c2b9d8d955e635032d79b42417663149243409c7ff13ca38ab1ebb"
+    },
+    {
       "sku": "FLUX-PY-CASHFLOW-001",
       "title": "Cashflow",
       "brand": "LEVIF FLUX",
@@ -119,6 +128,24 @@
       "sha256": "41b2ed5e04ab0cd8a73f577b3a7519740a8cf19b452d55bb62a8f8520a955aac"
     },
     {
+      "sku": "FLUX-PY-PAYMENT-ALLOCATION-001",
+      "title": "Payment Allocation",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "1e04825974e34855a4fe7afbb73affd8dfe64201d4d128f9e9295c79e5b6b6dd"
+    },
+    {
+      "sku": "FLUX-PY-PRODUCTION-YIELD-001",
+      "title": "Production Yield",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "f0fcc792a55b8a20ee17a9a7f5f9c530f41cda5a870044a556ca736bc6c4c6e2"
+    },
+    {
       "sku": "FLUX-PY-PROJECT-COST-001",
       "title": "Project Cost",
       "brand": "LEVIF FLUX",
@@ -180,6 +207,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "8efb5691e549deb863f8d14f36b3b2e1f9830fac1373f946700900e0e6f567a0"
+    },
+    {
+      "sku": "FLUX-PY-STOCK-COUNT-001",
+      "title": "Stock Count",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "7a26b605343916350debd3b77dd59edc7bb8544b3dfaf6b875714691e7bf9566"
     },
     {
       "sku": "FLUX-PY-STOCK-COVERAGE-001",
