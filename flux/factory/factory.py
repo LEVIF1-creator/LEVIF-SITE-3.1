@@ -152,7 +152,7 @@ def cycle():
     tmp.write_text(json.dumps(export,ensure_ascii=False,indent=2),encoding="utf8")
     tmp.replace(STATE/"public-catalog.json")
     try: publish_catalog(export)
-    except Exception as e: print("Catalog publication deferred: "+type(e).__name__,flush=True)
+    except Exception as e: print("Catalog publication deferred: "+type(e).__name__+(" HTTP "+str(e.code) if isinstance(getattr(e,"code",None),int) else ""),flush=True)
 
 
     with sqlite3.connect(STATE/"factory.db") as db:
@@ -252,7 +252,15 @@ def progressive():
                     detail=future.result();status="completed"
                     db.execute("delete from retry_state where family=? and fingerprint=?",(family,fp))
                 except Exception as e:
-                    status="failed";detail={"error":str(e)}
+                    status="failed";detail={"error":type(e).__name__}
+                    if isinstance(e,subprocess.CalledProcessError):
+                        import re
+                        detail["exit_code"]=e.returncode
+                        diagnostic=e.stderr or ""
+                        if isinstance(diagnostic,bytes): diagnostic=diagnostic.decode("utf8",errors="replace")
+                        # Keep only exception categories, never paths, source lines or credentials.
+                        detail["exception_types"]=sorted(set(re.findall(r"(?m)^([A-Za-z_][A-Za-z0-9_]*(?:Error|Exception)):",diagnostic)))
+                    elif isinstance(e,subprocess.TimeoutExpired): detail["timeout_seconds"]=e.timeout
                     db.execute("insert or replace into retry_state values(?,?,?,?)",(family,fp,attempts+1,time.time()+min(3600,300*2**min(attempts,4))))
                 db.execute("insert or replace into production_jobs values(?,?,?,?)",(family,fp,status,json.dumps(detail)))
                 db.commit()
