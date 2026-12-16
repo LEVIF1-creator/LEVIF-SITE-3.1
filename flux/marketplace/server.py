@@ -24,13 +24,16 @@ def fulfill(db,s):
     with db:db.execute('INSERT OR IGNORE INTO orders(session_id,link_id,email,token_hash,created) VALUES(?,?,?,?,?)',(s['id'],offer['link_id'],email,hashlib.sha256(token.encode()).hexdigest(),int(time.time())))
     return token
 def application(env,start):
-    def reply(status,data):
-        body=json.dumps(data,ensure_ascii=False).encode();start(status,[('Content-Type','application/json; charset=utf-8'),('Cache-Control','no-store'),('X-Content-Type-Options','nosniff'),('Content-Length',str(len(body)))]);return [body]
+    def reply(status,data,extra=()):
+        body=json.dumps(data,ensure_ascii=False).encode();start(status,[('Content-Type','application/json; charset=utf-8'),('Cache-Control','no-store'),('X-Content-Type-Options','nosniff'),('Content-Length',str(len(body)))]+list(extra));return [body]
     path=env.get('PATH_INFO','');method=env.get('REQUEST_METHOD');q=urllib.parse.parse_qs(env.get('QUERY_STRING',''))
     def val(k):return q.get(k,[''])[0][:256]
     try:
         with sqlite3.connect(os.environ['FLUX_MARKET_DB']) as db:
             db.row_factory=sqlite3.Row
+            if path.startswith('/account/'):
+                from customer_api import handle
+                return handle(db,env,reply)
             if method=='GET' and path=='/catalogue':
                 clauses=['p.published=1','p.sku>?'];args=[val('after')]
                 for k in ('family','occupation','tier'):
