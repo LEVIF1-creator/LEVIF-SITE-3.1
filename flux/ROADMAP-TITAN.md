@@ -56,3 +56,7 @@ Production et qualité en parallèle. Objectifs historiques 73 040 références 
 
 ## Validation
 Un chantier passe au vert seulement avec preuve datée : commit, résultat de test, environnement, limites et résultat de déploiement si nécessaire. Un commit seul signifie intégré, non validé. Actualiser ce registre à chaque changement significatif. Ne pas publier de secrets ni de rapports locaux sensibles.
+
+## Extension commerciale — 17 décembre 2026
+Compte Stripe confirmé par le propriétaire : Lab automate AI, mode réel. Préparer les liens sans doublons, conserver les liens et tarifs historiques, ne pas ouvrir le checkout avant qualification et livraison vérifiée. Pas de TVA automatique conformément à la consigne actuelle, traitement fiscal à confirmer avant vente.
+Nouvelle politique tarifaire : évaluer chaque nouveau produit selon profondeur fonctionnelle, autonomie, intégrations, robustesse, qualité des tests, performance mesurée, documentation et valeur métier. Les niveaux 29/39/59 EUR restent historiques. Gammes supérieures à étudier avec benchmark concurrentiel et validation des prix. Ne pas inventer de performance ni de gain. FLUX PASS : maintenance et petits systèmes, tarifs et conditions à définir avant création d'abonnement. Continuer tous les chantiers W01–W17, F01–F07 et C01–C04.
