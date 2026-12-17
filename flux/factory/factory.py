@@ -141,6 +141,23 @@ def cycle():
     tmp=STATE/"catalog-candidates.tmp"
     tmp.write_text(json.dumps(catalog,ensure_ascii=False,indent=2),encoding="utf8")
     tmp.replace(STATE/"catalog-candidates.json")
+    # Private qualification work queue; no automatic approval of human reviews.
+    queue=[]
+    for record in catalog["products"]:
+        status=record["status"]
+        checks=[]
+        if status=="version_conflict": checks.append("resolve_immutable_version_conflict")
+        if status=="functional_candidate_business_review_required":
+            checks.extend(["business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
+        elif status=="desktop_candidate_gui_review_required":
+            checks.extend(["windows_gui_test","business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
+        elif status!="version_conflict":
+            checks.extend(["functional_runtime_test","business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
+        queue.append({"sku":record["sku"],"status":status,"archive_digests":[v["sha256"] for v in record["variants"]],"pending_checks":checks,"sale_enabled":False})
+    tmp=STATE/"qualification-queue.tmp"
+    tmp.write_text(json.dumps({"schema":1,"items":queue},ensure_ascii=False,indent=2),encoding="utf8")
+    tmp.replace(STATE/"qualification-queue.json")
+    print(json.dumps({"qualification_queue":len(queue),"ready_for_business_review":sum(x["status"]=="functional_candidate_business_review_required" for x in queue)}),flush=True)
     # Public metadata only; never export local paths or private runtime data.
     import re
     public=[]
