@@ -12,7 +12,7 @@ $env:TMP = $env:TEMP
 $env:PYTHONDONTWRITEBYTECODE = '1'
 $credential = Join-Path $env:FLUX_TITAN_DATA 'catalog-token.dpapi'
 if (Test-Path $credential) {
-    $secure = Get-Content $credential -Raw | ConvertTo-SecureString
+    $secure = (Get-Content $credential -Raw).Trim() | ConvertTo-SecureString -ErrorAction Stop
     $env:FLUX_CATALOG_TOKEN = [System.Net.NetworkCredential]::new('', $secure).Password
 }
 Start-Transcript -Path "$env:FLUX_TITAN_DATA\runner.log" -Append
