@@ -60,7 +60,7 @@ def approve(db,key):
     """Explicit local review decision; no commercial approval."""
     init(db)
     with db:
-        return db.execute("UPDATE innovation_needs SET status='design_approved' WHERE id=? AND status='review_required'",(key,)).rowcount==1
+        return db.execute("UPDATE innovation_needs SET status='design_approved' WHERE id=? AND status='fixture_passed'",(key,)).rowcount==1
 
 def load_approved(db,programs):
     init(db)
