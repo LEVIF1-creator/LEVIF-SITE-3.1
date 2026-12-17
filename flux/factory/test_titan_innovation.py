@@ -1,0 +1,25 @@
+import sqlite3,unittest,tempfile
+from pathlib import Path
+import titan_innovation as innovation
+from titan_intelligence import compile_aggregate
+from build_utilities import build_one
+
+class InnovationTests(unittest.TestCase):
+    def test_intake_deduplicates(self):
+        with sqlite3.connect(":memory:") as db:
+            spec=dict(kind="aggregate",identifier="vehicle",actual="cargo_kg",threshold="capacity_kg",evidence="synthetic acceptance case")
+            self.assertEqual(innovation.intake(db,spec),innovation.intake(db,dict(spec,evidence="second observation")))
+            self.assertEqual(innovation.metrics(db)["needs"],{"review_required":1})
+            self.assertEqual(innovation.metrics(db)["manufactured_products"],0)
+        db.close()
+    def test_missing_evidence(self):
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        with self.assertRaises(ValueError):
+            innovation.intake(db,dict(kind="aggregate",identifier="vehicle",actual="cargo_kg",threshold="capacity_kg",evidence=""))
+    def test_aggregate_build(self):
+        with tempfile.TemporaryDirectory() as d:
+            spec=compile_aggregate(dict(identifier="vehicle",actual="cargo_kg",threshold="capacity_kg"))
+            result=build_one(Path(d),"TEST-AGGREGATE",spec)
+            self.assertEqual(result["tests"],6)
+            self.assertTrue((Path(d)/"TEST-AGGREGATE.zip").is_file())
