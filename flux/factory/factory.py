@@ -377,6 +377,7 @@ def titan_plan():
         report['discovery']=titan_discovery.discover(db,ROOT)
         if not report['discovery'].get('source_missing'):
             report['discovery_triage']=titan_discovery.classify(db)
+            report['design_backlog']=titan_discovery.design_backlog(db)
         report['innovation']=titan_innovation.metrics(db)
     tmp=STATE/"titan-plan.tmp"
     tmp.write_text(json.dumps(report,indent=2),encoding="utf8")
