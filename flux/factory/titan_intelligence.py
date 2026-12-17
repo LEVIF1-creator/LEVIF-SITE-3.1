@@ -39,3 +39,24 @@ for key,(total,limit) in sorted(groups.items()):
     if total>limit:out.append([key,total,limit,total-limit])
 """
     return ",".join(fields),f"{key},total,limit,excess","A,4,5\nA,3,5\nB,2,2\nC,0,1\n",[["A","7","5","2"]],body
+
+def compile_integrity(spec):
+    """Combine completeness, uniqueness and arithmetic reconciliation."""
+    fields=[spec[k] for k in ("identifier","required","quantity","unit","declared")]
+    if len(set(fields))!=5 or any(not re.fullmatch(r"[a-z][a-z0-9_]{0,40}",f) for f in fields):
+        raise ValueError("invalid fields")
+    key,required,quantity,unit,declared=fields
+    if key in ("issue","expected","declared"):raise ValueError("reserved output")
+    body=f"""seen=set()
+for r in rows:
+    key=r[{key!r}].strip()
+    expected=integer(r[{quantity!r}])*integer(r[{unit!r}])
+    declared=integer(r[{declared!r}])
+    if not key:out.append([key,"missing_identifier",expected,declared])
+    elif key in seen:out.append([key,"duplicate_identifier",expected,declared])
+    seen.add(key)
+    if not r[{required!r}].strip():out.append([key,"missing_required",expected,declared])
+    if expected!=declared:out.append([key,"amount_mismatch",expected,declared])
+"""
+    return ",".join(fields),f"{key},issue,expected,declared","A,OK,2,100,200\nB,,3,100,250\nA,OK,1,100,100\n",[
+        ["B","missing_required","300","250"],["B","amount_mismatch","300","250"],["A","duplicate_identifier","100","100"]],body
