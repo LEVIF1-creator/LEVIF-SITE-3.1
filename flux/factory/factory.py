@@ -84,7 +84,9 @@ def publish_catalog(export):
     merged={p["sku"]:p for p in old.get("products",[])}
     for p in export["products"]: merged.setdefault(p["sku"],p)
     feed={"schema":1,"products":sorted(merged.values(),key=lambda p:p["sku"])}
-    if feed==old or not feed["products"]: return
+    if feed==old or not feed["products"]:
+        print("Catalog metadata synchronized: "+str(len(feed["products"]))+" (no changes)",flush=True)
+        return
     payload={"message":"FLUX: publish verified production metadata","branch":"main","content":base64.b64encode(json.dumps(feed,ensure_ascii=False,indent=2).encode("utf8")).decode("ascii")}
     if sha: payload["sha"]=sha
     request=urllib.request.Request(url,data=json.dumps(payload).encode("utf8"),headers={**headers,"Content-Type":"application/json"},method="PUT")
