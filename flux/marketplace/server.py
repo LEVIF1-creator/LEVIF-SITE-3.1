@@ -31,7 +31,7 @@ def application(env,start):
     try:
         with sqlite3.connect(os.environ['FLUX_MARKET_DB']) as db:
             db.row_factory=sqlite3.Row
-            if path.startswith('/account/'):
+            if path.startswith('/account/') and path!='/account/download':
                 from customer_api import handle
                 return handle(db,env,reply)
             if method=='GET' and path=='/catalogue':
@@ -59,10 +59,20 @@ def application(env,start):
                     s=stripe_session(event['data']['object']['id'])
                     if s.get('payment_status')=='paid':fulfill(db,s)
                 return reply('200 OK',{'received':True})
-            if method=='GET' and path=='/download':
-                auth=env.get('HTTP_AUTHORIZATION','')
-                if not auth.startswith('Bearer ') or len(auth)!=71 or any(c not in '0123456789abcdef' for c in auth[7:]):return reply('401 Unauthorized',{})
-                row=db.execute('SELECT r.object_key,r.sha256 FROM orders a JOIN offers o USING(link_id) JOIN releases r USING(sku,version) WHERE a.token_hash=? AND a.revoked=0 AND r.verified=1',(hashlib.sha256(auth[7:].encode()).hexdigest(),)).fetchone()
+            if method=='GET' and path in ('/download','/account/download'):
+                if path=='/account/download':
+                    import accounts
+                    from http.cookies import SimpleCookie
+                    cookie=SimpleCookie()
+                    cookie.load(env.get('HTTP_COOKIE',''))
+                    accounts.init(db)
+                    uid=accounts.customer(db,cookie['flux_session'].value if 'flux_session' in cookie else '')
+                    if not uid:return reply('401 Unauthorized',{})
+                    row=db.execute('SELECT r.object_key,r.sha256 FROM customer_entitlements e JOIN releases r ON r.sku=e.sku WHERE e.customer_id=? AND e.sku=? AND r.version=? AND e.revoked=0 AND (e.expires IS NULL OR e.expires>?) AND r.verified=1',(uid,val('sku'),val('version'),int(time.time()))).fetchone()
+                else:
+                    auth=env.get('HTTP_AUTHORIZATION','')
+                    if not auth.startswith('Bearer ') or len(auth)!=71 or any(c not in '0123456789abcdef' for c in auth[7:]):return reply('401 Unauthorized',{})
+                    row=db.execute('SELECT r.object_key,r.sha256 FROM orders a JOIN offers o USING(link_id) JOIN releases r USING(sku,version) WHERE a.token_hash=? AND a.revoked=0 AND r.verified=1',(hashlib.sha256(auth[7:].encode()).hexdigest(),)).fetchone()
                 if not row:return reply('404 Not Found',{})
                 root=pathlib.Path(os.environ['FLUX_PRIVATE_FILES']).resolve();p=(root/row['object_key']).resolve()
                 if not p.is_relative_to(root) or not p.is_file():return reply('503 Service Unavailable',{})
