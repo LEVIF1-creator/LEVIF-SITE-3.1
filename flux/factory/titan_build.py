@@ -27,13 +27,16 @@ def run(db,state,inspect,privacy_gate,limit=10):
                 inspect(archive)
                 with zipfile.ZipFile(archive) as z:
                     privacy_gate(z)
-                    expected=z.read("app.py")
+                    expected={n:hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist()}
                 dest=output/archive.name
                 if dest.exists():
                     inspect(dest)
                     with zipfile.ZipFile(dest) as z:
                         privacy_gate(z)
-                        if z.read("app.py")!=expected:raise ValueError("existing version differs")
+                        names=z.namelist()
+                        if len(names)!=len(set(n.casefold() for n in names)):raise ValueError("duplicate paths")
+                        actual={n:hashlib.sha256(z.read(n)).hexdigest() for n in names}
+                        if actual!=expected:raise ValueError("existing version differs")
                 else:
                     # Stage on the destination volume, then publish without replacing.
                     with tempfile.TemporaryDirectory(dir=output) as pending:
