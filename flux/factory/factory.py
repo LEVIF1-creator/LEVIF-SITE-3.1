@@ -335,11 +335,28 @@ def sales_preparation():
     except (OSError,ValueError,subprocess.SubprocessError) as e:
         print(json.dumps({"sales_preparation":"deferred","error":type(e).__name__}),flush=True)
 
+def titan_selftest():
+    """Fail closed on queue regression; leave legacy production operational."""
+    root=Path(__file__).resolve().parent
+    h=hashlib.sha256()
+    for name in ("titan_queue.py","test_titan_queue.py","titan_build.py","titan_design.py","titan_storage.py"):
+        h.update((root/name).read_bytes())
+    fingerprint=h.hexdigest()
+    stamp=STATE/"titan-selftest.sha256"
+    if stamp.is_file() and stamp.read_text(encoding="utf8")==fingerprint:return True
+    proc=subprocess.run([sys.executable,"-m","unittest","test_titan_queue"],cwd=root,capture_output=True,timeout=120)
+    report={"passed":proc.returncode==0,"exit_code":proc.returncode,"revision":fingerprint}
+    (STATE/"titan-selftest.json").write_text(json.dumps(report),encoding="utf8")
+    print(json.dumps({"titan_selftest":report}),flush=True)
+    if proc.returncode==0:stamp.write_text(fingerprint,encoding="utf8")
+    return proc.returncode==0
+
 def titan_plan():
     """Persist real generator contracts without duplicating existing archives."""
     from contextlib import closing
     import titan_design
     STATE.mkdir(parents=True,exist_ok=True)
+    if not titan_selftest():return
     with closing(sqlite3.connect(STATE/"titan-queue.db",timeout=30)) as db:
         report=titan_design.seed(db)
         import titan_build,titan_queue
