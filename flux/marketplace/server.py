@@ -1,3 +1,4 @@
+from contextlib import closing
 """WSGI marketplace. Private persistent DB and files; checkout closed by default."""
 import os,sqlite3,json,time,hmac,hashlib,secrets,pathlib,urllib.request,urllib.parse
 def signature(raw,header,secret,now=None):
@@ -29,7 +30,7 @@ def application(env,start):
     path=env.get('PATH_INFO','');method=env.get('REQUEST_METHOD');q=urllib.parse.parse_qs(env.get('QUERY_STRING',''))
     def val(k):return q.get(k,[''])[0][:256]
     try:
-        with sqlite3.connect(os.environ['FLUX_MARKET_DB']) as db:
+        with closing(sqlite3.connect(os.environ['FLUX_MARKET_DB'])) as db, db:
             db.row_factory=sqlite3.Row
             if path.startswith('/account/') and path!='/account/download':
                 from customer_api import handle
