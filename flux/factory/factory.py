@@ -284,7 +284,14 @@ def commerce_audit():
         proc=subprocess.run([sys.executable,str(script),"--report",str(report)],cwd=root,capture_output=True,timeout=180)
         if proc.returncode==0:
             stamp.write_text(fingerprint,encoding="utf8")
-        print(json.dumps({"commerce_audit":"passed" if proc.returncode==0 else "failed","exit_code":proc.returncode}),flush=True)
+        summary={"commerce_audit":"passed" if proc.returncode==0 else "failed","exit_code":proc.returncode}
+        if report.is_file():
+            try:
+                data=json.loads(report.read_text(encoding="utf8"))
+                for key in ("tests","tests_run","failures","errors","skipped","offline_tests_passed"):
+                    if isinstance(data.get(key),(int,bool)): summary[key]=data[key]
+            except (OSError,ValueError): pass
+        print(json.dumps(summary),flush=True)
     except (OSError,subprocess.TimeoutExpired) as e:
         print(json.dumps({"commerce_audit":"deferred","error":type(e).__name__}),flush=True)
 
