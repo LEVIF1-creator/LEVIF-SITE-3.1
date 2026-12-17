@@ -55,3 +55,23 @@ def import_needs(db,path,limit=100):
             with db:
                 db.execute("INSERT OR REPLACE INTO innovation_cursor VALUES(?,?)",(key,f.tell()))
     return {"accepted":accepted,"rejected":rejected}
+
+def approve(db,key):
+    """Explicit local review decision; no commercial approval."""
+    init(db)
+    with db:
+        return db.execute("UPDATE innovation_needs SET status='design_approved' WHERE id=? AND status='review_required'",(key,)).rowcount==1
+
+def load_approved(db,programs):
+    init(db)
+    added=0
+    for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved' ORDER BY id"):
+        spec=json.loads(raw)
+        compiler=compile_rule if spec["kind"]=="rule" else compile_aggregate
+        definition=compiler(spec)
+        if any(existing==definition for existing in programs.values()):continue
+        sku="FLUX-PY-INNOV-"+key.upper()
+        if sku not in programs:
+            programs[sku]=definition
+            added+=1
+    return added
