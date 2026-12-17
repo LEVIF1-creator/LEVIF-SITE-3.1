@@ -335,10 +335,24 @@ def sales_preparation():
     except (OSError,ValueError,subprocess.SubprocessError) as e:
         print(json.dumps({"sales_preparation":"deferred","error":type(e).__name__}),flush=True)
 
+def titan_plan():
+    """Persist real generator contracts without duplicating existing archives."""
+    from contextlib import closing
+    import titan_design
+    STATE.mkdir(parents=True,exist_ok=True)
+    with closing(sqlite3.connect(STATE/"titan-queue.db",timeout=30)) as db:
+        report=titan_design.seed(db)
+    tmp=STATE/"titan-plan.tmp"
+    tmp.write_text(json.dumps(report,indent=2),encoding="utf8")
+    tmp.replace(STATE/"titan-plan.json")
+    print(json.dumps({"titan_plan":report}),flush=True)
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument("--watch",action="store_true");parser.add_argument("--build",action="store_true");parser.add_argument("--progressive",action="store_true");args=parser.parse_args()
     while True:
         if args.progressive:
+            try: titan_plan()
+            except Exception as e: print(json.dumps({'titan_plan':'deferred','error':type(e).__name__}),flush=True)
             progressive()
             commerce_audit()
             sales_preparation()
