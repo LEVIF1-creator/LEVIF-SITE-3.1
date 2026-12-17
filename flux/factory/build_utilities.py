@@ -322,6 +322,26 @@ AGGREGATE_CONTRACTS={
 for _sku,_contract in AGGREGATE_CONTRACTS.items():
     PROGRAMS.setdefault(_sku,compile_aggregate(_contract))
 
+# Integrated exception workflow: validate records, detect duplicate identifiers,
+# missing required fields and reconcile declared totals with calculated totals.
+PROGRAMS.setdefault("FLUX-PY-ORDER-INTEGRITY-001",(
+    "order_id,customer,quantity,unit_cents,declared_cents",
+    "order_id,issue,expected_cents,declared_cents",
+    "A,Client,2,100,200\nB,,3,100,250\nA,Client,1,100,100\n",
+    [["B","missing_customer","300","250"],["B","amount_mismatch","300","250"],["A","duplicate_order","100","100"]],
+    """seen=set()
+for r in rows:
+    key=r["order_id"].strip()
+    expected=integer(r["quantity"])*integer(r["unit_cents"])
+    declared=integer(r["declared_cents"])
+    if not key:out.append([key,"missing_order_id",expected,declared])
+    elif key in seen:out.append([key,"duplicate_order",expected,declared])
+    seen.add(key)
+    if not r["customer"].strip():out.append([key,"missing_customer",expected,declared])
+    if expected!=declared:out.append([key,"amount_mismatch",expected,declared])
+"""
+))
+
 def source(header, output, body):
     return """import csv,sys
 from pathlib import Path
