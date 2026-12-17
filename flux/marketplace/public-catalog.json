@@ -20,6 +20,24 @@
       "sha256": "0a64fd1ce9642e8910306a6c7cdbde2ff4e55c8b1460d0556b5544b5f64c00d2"
     },
     {
+      "sku": "FLUX-PY-BACKUP-AGE-001",
+      "title": "Backup Age",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "2991e1c755b8c8dd576da5240e83bcb916e1294c57043cefaa73e14011245df6"
+    },
+    {
+      "sku": "FLUX-PY-BOM-REQUIREMENTS-001",
+      "title": "Bom Requirements",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "2e93e783d9631784f6c936d8b05a09535027734dada37caaeb270fe0b70b6948"
+    },
+    {
       "sku": "FLUX-PY-BREAK-EVEN-001",
       "title": "Break Even",
       "brand": "LEVIF FLUX",
@@ -47,6 +65,15 @@
       "sha256": "9837abe73bf8cb7e1d7f03638d426161b280710e2bb7432024ce673d881036a8"
     },
     {
+      "sku": "FLUX-PY-CASH-FORECAST-001",
+      "title": "Cash Forecast",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "a02b570a6fe9ddd3e5a504c3002e619cebd10ede32ebd2c50b1f4c915114d673"
+    },
+    {
       "sku": "FLUX-PY-CASH-RUNWAY-001",
       "title": "Cash Runway",
       "brand": "LEVIF FLUX",
@@ -65,6 +92,24 @@
       "sha256": "457efc29684eb550e51edb5b67d1bfcc8316eeca8a0d161b4fb7f6eb54ab98e6"
     },
     {
+      "sku": "FLUX-PY-CREDIT-LIMIT-001",
+      "title": "Credit Limit",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "09d3ac95cbf1cb1f93c10225339da4832ad62ff4cd971c662135bae1491b7a5d"
+    },
+    {
+      "sku": "FLUX-PY-CUSTOMER-CONCENTRATION-001",
+      "title": "Customer Concentration",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "aed581fb752672a4dcb8e7e412e5f553069a308d9a71e6f9ed609e0d4026859d"
+    },
+    {
       "sku": "FLUX-PY-DELIVERY-LATE-001",
       "title": "Delivery Late",
       "brand": "LEVIF FLUX",
@@ -74,6 +119,15 @@
       "sha256": "e3660412a3e270417c55485276a95668e4fc82a6fc6acd72e921132448da7aa3"
     },
     {
+      "sku": "FLUX-PY-ENERGY-INTENSITY-001",
+      "title": "Energy Intensity",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "8ba5caddf40a03ec21495b3a62b848c9a8bfcf6ac9ef45de4df86774ca626815"
+    },
+    {
       "sku": "FLUX-PY-EXPIRY-001",
       "title": "Expiry",
       "brand": "LEVIF FLUX",
@@ -81,6 +135,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "8e4cd9a61416767b06480692a6d8d482e4a55d5f2033fc695e25b95a459d302d"
+    },
+    {
+      "sku": "FLUX-PY-FREIGHT-LOAD-001",
+      "title": "Freight Load",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "8e7efd5a8b07815baea6337b8564e9f1dbfb0ed5605f7a496a357377bd4a33c9"
     },
     {
       "sku": "FLUX-PY-INVOICE-DUPLICATES-001",
@@ -155,6 +218,33 @@
       "sha256": "aaf27399f6004c0e364680aaa494a4492044431588eb694def972e4b236ea74f"
     },
     {
+      "sku": "FLUX-PY-PROJECT-HOURS-001",
+      "title": "Project Hours",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "db01d18c65209fd9124cde0ef82e5ab4dca8895706f5837d1798cd993f81796d"
+    },
+    {
+      "sku": "FLUX-PY-PURCHASE-COMMITMENTS-001",
+      "title": "Purchase Commitments",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "a6318d9d235a17028bd9810d0b9b2151983ce1dce629c44dc9ddac0491e44903"
+    },
+    {
+      "sku": "FLUX-PY-PURCHASE-PLAN-001",
+      "title": "Purchase Plan",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "ff47c146cc997640ac96ea0e8ae0042db3fc1b345f8a24dc0c8ff5b4f1278305"
+    },
+    {
       "sku": "FLUX-PY-QUALITY-001",
       "title": "Quality",
       "brand": "LEVIF FLUX",
@@ -207,6 +297,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "8efb5691e549deb863f8d14f36b3b2e1f9830fac1373f946700900e0e6f567a0"
+    },
+    {
+      "sku": "FLUX-PY-SHIFT-COVERAGE-001",
+      "title": "Shift Coverage",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "a57ab0b71a073b1f854a5461c193a7ace2682ec5d95cf767b1aaf73b20e55422"
     },
     {
       "sku": "FLUX-PY-STOCK-COUNT-001",
