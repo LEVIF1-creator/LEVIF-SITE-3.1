@@ -375,6 +375,8 @@ def titan_plan():
         report['innovation_review']=titan_innovation.auto_review(db,build_utilities.RULE_CONTRACTS,build_utilities.AGGREGATE_CONTRACTS)
         import titan_discovery
         report['discovery']=titan_discovery.discover(db,ROOT)
+        if not report['discovery'].get('source_missing'):
+            report['discovery_triage']=titan_discovery.classify(db)
         report['innovation']=titan_innovation.metrics(db)
     tmp=STATE/"titan-plan.tmp"
     tmp.write_text(json.dumps(report,indent=2),encoding="utf8")
