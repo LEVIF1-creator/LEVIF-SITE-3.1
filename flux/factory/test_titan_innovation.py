@@ -64,3 +64,17 @@ class InnovationTests(unittest.TestCase):
         self.assertEqual(innovation.auto_review(db,{},{})["business_review_pending"],1)
         self.assertEqual(innovation.auto_review(db,{},{"project":spec})["approved"],1)
         self.assertEqual(db.execute("SELECT status FROM innovation_needs WHERE id=?",(key,)).fetchone()[0],"design_approved")
+
+    def test_integrity_pipeline(self):
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        spec=dict(identifier="receipt_id",required="supplier",quantity="units",unit="unit_cents",declared="total_cents")
+        key=innovation.intake(db,dict(spec,kind="integrity",evidence="synthetic receipt acceptance"))
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_integrity={"receipt":spec})["approved"],1)
+            programs={}
+            self.assertEqual(innovation.load_approved(db,programs),1)
+            sku,definition=next(iter(programs.items()))
+            self.assertEqual(build_one(Path(d),sku,definition)["tests"],6)
+            self.assertTrue((Path(d)/(sku+".zip")).is_file())
