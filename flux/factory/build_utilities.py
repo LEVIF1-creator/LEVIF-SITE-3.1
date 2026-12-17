@@ -342,6 +342,14 @@ for r in rows:
 """
 ))
 
+from titan_intelligence import compile_integrity
+INTEGRITY_CONTRACTS={
+    "FLUX-PY-RECEIPT-INTEGRITY-001":dict(identifier="receipt_id",required="supplier",quantity="received_units",unit="unit_cents",declared="receipt_cents"),
+    "FLUX-PY-TIMESHEET-INTEGRITY-001":dict(identifier="entry_id",required="employee_code",quantity="worked_minutes",unit="cents_per_minute",declared="labor_cents"),
+}
+for _sku,_contract in INTEGRITY_CONTRACTS.items():
+    PROGRAMS.setdefault(_sku,compile_integrity(_contract))
+
 def source(header, output, body):
     return """import csv,sys
 from pathlib import Path
