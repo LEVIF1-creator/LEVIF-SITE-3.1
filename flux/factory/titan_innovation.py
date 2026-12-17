@@ -1,6 +1,8 @@
 """Private business-needs intake. Ideas never count as manufactured products."""
 import hashlib,json,re
-from titan_intelligence import compile_rule,compile_aggregate
+from titan_intelligence import compile_rule,compile_aggregate,compile_integrity
+COMPILERS={'rule':compile_rule,'aggregate':compile_aggregate,'integrity':compile_integrity}
+FIELDS={'rule':('identifier','actual','threshold','operator'),'aggregate':('identifier','actual','threshold'),'integrity':('identifier','required','quantity','unit','declared')}
 
 def init(db):
     db.execute("""CREATE TABLE IF NOT EXISTS innovation_needs(
@@ -11,12 +13,11 @@ def init(db):
 def intake(db,need):
     init(db)
     kind=need["kind"]
-    if kind not in ("rule","aggregate"):raise ValueError("unsupported design family")
+    if kind not in COMPILERS:raise ValueError("unsupported design family")
     evidence=need["evidence"]
     if not isinstance(evidence,str) or not evidence.strip() or len(evidence)>500:raise ValueError("evidence required")
-    fields={k:need[k] for k in ("identifier","actual","threshold")}
-    if kind=="rule":fields["operator"]=need["operator"]
-    compiler=compile_rule if kind=="rule" else compile_aggregate
+    fields={k:need[k] for k in FIELDS[kind]}
+    compiler=COMPILERS[kind]
     compiler(fields)
     canonical=json.dumps({"kind":kind,**fields},sort_keys=True,separators=(",",":"))
     key=hashlib.sha256(canonical.encode()).hexdigest()
@@ -67,7 +68,7 @@ def load_approved(db,programs):
     added=0
     for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved' ORDER BY id"):
         spec=json.loads(raw)
-        compiler=compile_rule if spec["kind"]=="rule" else compile_aggregate
+        compiler=COMPILERS[spec["kind"]]
         definition=compiler(spec)
         if any(existing==definition for existing in programs.values()):continue
         sku="FLUX-PY-INNOV-"+key.upper()
@@ -87,7 +88,7 @@ def evaluate_pending(db,state,limit=10):
     for key,raw in rows:
         try:
             spec=json.loads(raw)
-            definition=(compile_rule if spec["kind"]=="rule" else compile_aggregate)(spec)
+            definition=COMPILERS[spec["kind"]](spec)
             with tempfile.TemporaryDirectory(dir=state) as d:
                 result=build_one(Path(d),"TEST-INNOVATION",definition)
                 if result.get("tests",0)<6:raise ValueError("incomplete acceptance")
@@ -99,16 +100,15 @@ def evaluate_pending(db,state,limit=10):
         results[status]+=1
     return results
 
-def auto_review(db,curated_rules,curated_aggregates,limit=100):
+def auto_review(db,curated_rules,curated_aggregates,limit=100,curated_integrity=None):
     """Admit fixture-tested designs matching the trusted curated registry.
     Unknown needs remain isolated, not commercially qualified.
     """
     init(db)
     trusted=set()
-    for kind,registry in (("rule",curated_rules),("aggregate",curated_aggregates)):
+    for kind,registry in (("rule",curated_rules),("aggregate",curated_aggregates),("integrity",curated_integrity or {})):
         for spec in registry.values():
-            fields={k:spec[k] for k in ("identifier","actual","threshold")}
-            if kind=="rule":fields["operator"]=spec["operator"]
+            fields={k:spec[k] for k in FIELDS[kind]}
             trusted.add(json.dumps({"kind":kind,**fields},sort_keys=True,separators=(",",":")))
     with db:
         db.execute("CREATE INDEX IF NOT EXISTS innovation_status ON innovation_needs(status,id)")
