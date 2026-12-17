@@ -69,7 +69,7 @@ def application(env,start):
                     accounts.init(db)
                     uid=accounts.customer(db,cookie['flux_session'].value if 'flux_session' in cookie else '')
                     if not uid:return reply('401 Unauthorized',{})
-                    row=db.execute('SELECT r.object_key,r.sha256 FROM customer_entitlements e JOIN releases r ON r.sku=e.sku WHERE e.customer_id=? AND e.sku=? AND r.version=? AND e.revoked=0 AND (e.expires IS NULL OR e.expires>?) AND r.verified=1',(uid,val('sku'),val('version'),int(time.time()))).fetchone()
+                    row=db.execute('SELECT r.object_key,r.sha256 FROM customers c JOIN orders a ON a.email=c.email AND a.revoked=0 JOIN offers o ON o.link_id=a.link_id JOIN releases r ON r.sku=o.sku AND r.version=o.version WHERE c.id=? AND c.verified=1 AND r.sku=? AND r.version=? AND r.verified=1',(uid,val('sku'),val('version'))).fetchone()
                 else:
                     auth=env.get('HTTP_AUTHORIZATION','')
                     if not auth.startswith('Bearer ') or len(auth)!=71 or any(c not in '0123456789abcdef' for c in auth[7:]):return reply('401 Unauthorized',{})
