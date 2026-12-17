@@ -342,6 +342,10 @@ def titan_plan():
     STATE.mkdir(parents=True,exist_ok=True)
     with closing(sqlite3.connect(STATE/"titan-queue.db",timeout=30)) as db:
         report=titan_design.seed(db)
+        import titan_build,titan_queue
+        results=titan_build.run(db,STATE,inspect,privacy_gate,limit=10)
+        report=titan_queue.metrics(db)
+        report['last_batch']=results
     tmp=STATE/"titan-plan.tmp"
     tmp.write_text(json.dumps(report,indent=2),encoding="utf8")
     tmp.replace(STATE/"titan-plan.json")
