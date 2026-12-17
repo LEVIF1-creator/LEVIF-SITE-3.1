@@ -35,3 +35,20 @@ class InnovationTests(unittest.TestCase):
         programs={}
         self.assertEqual(innovation.load_approved(db,programs),1)
         self.assertEqual(innovation.load_approved(db,programs),0)
+
+    def test_auto_review_isolates_unknown_contracts(self):
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        known=dict(identifier="vehicle",actual="cargo_kg",threshold="capacity_kg")
+        unknown=dict(identifier="project",actual="hours",threshold="budget")
+        a=innovation.intake(db,dict(known,kind="aggregate",evidence="synthetic curated case"))
+        b=innovation.intake(db,dict(unknown,kind="aggregate",evidence="synthetic unknown case"))
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],2)
+        self.assertEqual(innovation.auto_review(db,{},{"known":known}),{"approved":1,"business_review_pending":1})
+        states=dict(db.execute("SELECT id,status FROM innovation_needs"))
+        self.assertEqual(states[a],"design_approved")
+        self.assertEqual(states[b],"business_review_pending")
+        self.assertEqual(innovation.auto_review(db,{},{"known":known}),{"approved":0,"business_review_pending":0})
+        programs={}
+        self.assertEqual(innovation.load_approved(db,programs),1)
