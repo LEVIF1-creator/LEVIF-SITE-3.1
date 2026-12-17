@@ -1,3 +1,4 @@
+from contextlib import closing
 import unittest,tempfile,os,pathlib,sqlite3,io,json
 from unittest.mock import patch
 from init_db import initialize
@@ -7,7 +8,7 @@ class HTTP(unittest.TestCase):
     def test_public_routes_closed_by_default(self):
         with tempfile.TemporaryDirectory() as d:
             p=str(pathlib.Path(d)/'market.db');initialize(p)
-            with sqlite3.connect(p) as db:
+            with closing(sqlite3.connect(p)) as db, db:
                 ingest(db,[dict(sku='FIXTURE',title='Gestion stock',description='Test',family='Python',occupation='Commerce',tier='Essentiel',price_cents=2900)])
             initialize(p)
             def request(path,query=''):
