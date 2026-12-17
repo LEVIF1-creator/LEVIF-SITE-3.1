@@ -378,6 +378,12 @@ def titan_plan():
         if not report['discovery'].get('source_missing'):
             report['discovery_triage']=titan_discovery.classify(db)
             report['design_backlog']=titan_discovery.design_backlog(db)
+        if os.environ.get('FLUX_LOCAL_DESIGN')=='1' and not report['discovery'].get('source_missing'):
+            try:
+                import titan_local_design
+                report['local_design']=titan_local_design.run(db,limit=1,model=os.environ.get('FLUX_LOCAL_MODEL','qwen2.5:7b'))
+            except Exception as e:
+                report['local_design']={'status':'deferred','error':type(e).__name__}
         report['innovation']=titan_innovation.metrics(db)
     tmp=STATE/"titan-plan.tmp"
     tmp.write_text(json.dumps(report,indent=2),encoding="utf8")
