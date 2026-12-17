@@ -27,3 +27,31 @@ def intake(db,need):
 def metrics(db):
     init(db)
     return {"needs":dict(db.execute("SELECT status,count(*) FROM innovation_needs GROUP BY status")),"manufactured_products":0}
+
+def import_needs(db,path,limit=100):
+    """Bounded ingestion of private JSONL observations; never auto-approve designs."""
+    from pathlib import Path
+    path=Path(path)
+    if not path.is_file():return {"accepted":0,"rejected":0}
+    init(db)
+    db.execute("CREATE TABLE IF NOT EXISTS innovation_cursor(path TEXT PRIMARY KEY, offset INTEGER NOT NULL)")
+    key=str(path.resolve())
+    row=db.execute("SELECT offset FROM innovation_cursor WHERE path=?",(key,)).fetchone()
+    offset=row[0] if row else 0
+    accepted=rejected=0
+    with path.open("rb") as f:
+        if path.stat().st_size<offset:raise ValueError("append-only intake truncated")
+        f.seek(offset)
+        for _ in range(min(1000,max(1,limit))):
+            line=f.readline(65537)
+            if not line:break
+            if len(line)>65536:raise ValueError("oversized intake record")
+            if not line.endswith(b"\n"):break
+            try:
+                intake(db,json.loads(line))
+                accepted+=1
+            except (ValueError,TypeError,KeyError):
+                rejected+=1
+            with db:
+                db.execute("INSERT OR REPLACE INTO innovation_cursor VALUES(?,?)",(key,f.tell()))
+    return {"accepted":accepted,"rejected":rejected}
