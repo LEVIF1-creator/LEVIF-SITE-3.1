@@ -1,8 +1,8 @@
 """Private business-needs intake. Ideas never count as manufactured products."""
 import hashlib,json,re
-from titan_intelligence import compile_rule,compile_aggregate,compile_integrity
-COMPILERS={'rule':compile_rule,'aggregate':compile_aggregate,'integrity':compile_integrity}
-FIELDS={'rule':('identifier','actual','threshold','operator'),'aggregate':('identifier','actual','threshold'),'integrity':('identifier','required','quantity','unit','declared')}
+from titan_intelligence import compile_rule,compile_aggregate,compile_integrity,compile_allocation
+COMPILERS={'rule':compile_rule,'aggregate':compile_aggregate,'integrity':compile_integrity,'allocation':compile_allocation}
+FIELDS={'rule':('identifier','actual','threshold','operator'),'aggregate':('identifier','actual','threshold'),'integrity':('identifier','required','quantity','unit','declared'),'allocation':('identifier','resource','available','requested','priority')}
 
 def init(db):
     db.execute("""CREATE TABLE IF NOT EXISTS innovation_needs(
