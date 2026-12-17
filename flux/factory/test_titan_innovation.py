@@ -78,3 +78,18 @@ class InnovationTests(unittest.TestCase):
             sku,definition=next(iter(programs.items()))
             self.assertEqual(build_one(Path(d),sku,definition)["tests"],6)
             self.assertTrue((Path(d)/(sku+".zip")).is_file())
+
+    def test_allocation_build(self):
+        from titan_intelligence import compile_allocation
+        spec=dict(identifier="request_id",resource="sku",available="stock",requested="units",priority="rank")
+        with tempfile.TemporaryDirectory() as d:
+            result=build_one(Path(d),"TEST-ALLOCATION",compile_allocation(spec))
+            self.assertEqual(result["tests"],6)
+            self.assertTrue((Path(d)/"TEST-ALLOCATION.zip").is_file())
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        innovation.intake(db,dict(spec,kind="allocation",evidence="synthetic allocation case"))
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],1)
+        with self.assertRaises(ValueError):
+            compile_allocation(dict(spec,priority="stock"))
