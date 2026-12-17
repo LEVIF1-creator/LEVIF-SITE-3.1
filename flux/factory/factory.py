@@ -339,12 +339,12 @@ def titan_selftest():
     """Fail closed on queue regression; leave legacy production operational."""
     root=Path(__file__).resolve().parent
     h=hashlib.sha256()
-    for name in ("titan_queue.py","test_titan_queue.py","titan_build.py","titan_design.py","titan_storage.py","titan_intelligence.py","test_titan_intelligence.py","build_utilities.py","titan_unique.py","titan_innovation.py","test_titan_innovation.py"):
+    for name in ("titan_queue.py","test_titan_queue.py","titan_build.py","titan_design.py","titan_storage.py","titan_intelligence.py","test_titan_intelligence.py","build_utilities.py","titan_unique.py","titan_innovation.py","test_titan_innovation.py","titan_discovery.py","test_titan_discovery.py"):
         h.update((root/name).read_bytes())
     fingerprint=h.hexdigest()
     stamp=STATE/"titan-selftest.sha256"
     if stamp.is_file() and stamp.read_text(encoding="utf8")==fingerprint:return True
-    proc=subprocess.run([sys.executable,"-m","unittest","test_titan_queue","test_titan_intelligence","test_titan_innovation"],cwd=root,capture_output=True,timeout=120)
+    proc=subprocess.run([sys.executable,"-m","unittest","test_titan_queue","test_titan_intelligence","test_titan_innovation","test_titan_discovery"],cwd=root,capture_output=True,timeout=120)
     report={"passed":proc.returncode==0,"exit_code":proc.returncode,"revision":fingerprint}
     (STATE/"titan-selftest.json").write_text(json.dumps(report),encoding="utf8")
     print(json.dumps({"titan_selftest":report}),flush=True)
