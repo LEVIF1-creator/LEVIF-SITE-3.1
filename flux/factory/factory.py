@@ -384,6 +384,11 @@ def titan_plan():
                 report['local_design']=titan_local_design.run(db,limit=1,model=os.environ.get('FLUX_LOCAL_MODEL','qwen3:4b'))
             except Exception as e:
                 report['local_design']={'status':'deferred','error':type(e).__name__}
+        try:
+            report['experimental_batch']=titan_build.run_experimental(db,STATE,inspect,privacy_gate,limit=5)
+            report['experimental_archives']=db.execute('SELECT count(*) FROM experimental_builds').fetchone()[0]
+        except Exception as e:
+            report['experimental_batch']={'status':'deferred','error':type(e).__name__}
         report['innovation']=titan_innovation.metrics(db)
     tmp=STATE/"titan-plan.tmp"
     tmp.write_text(json.dumps(report,indent=2),encoding="utf8")
