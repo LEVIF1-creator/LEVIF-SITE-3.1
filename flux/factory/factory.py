@@ -367,12 +367,12 @@ def titan_plan():
         report['functional_uniqueness']=titan_unique.audit(build_utilities.PROGRAMS)
         import titan_innovation
         titan_innovation.init(db)
-        for kind,contracts in [('rule',build_utilities.RULE_CONTRACTS),('aggregate',build_utilities.AGGREGATE_CONTRACTS)]:
+        for kind,contracts in [('rule',build_utilities.RULE_CONTRACTS),('aggregate',build_utilities.AGGREGATE_CONTRACTS),('integrity',build_utilities.INTEGRITY_CONTRACTS)]:
             for sku,contract in contracts.items():
                 titan_innovation.intake(db,dict(contract,kind=kind,evidence='Existing curated contract: '+sku))
         report['innovation_intake']=titan_innovation.import_needs(db,STATE/'innovation-needs.jsonl')
         report['innovation_evaluation']=titan_innovation.evaluate_pending(db,STATE)
-        report['innovation_review']=titan_innovation.auto_review(db,build_utilities.RULE_CONTRACTS,build_utilities.AGGREGATE_CONTRACTS)
+        report['innovation_review']=titan_innovation.auto_review(db,build_utilities.RULE_CONTRACTS,build_utilities.AGGREGATE_CONTRACTS,curated_integrity=build_utilities.INTEGRITY_CONTRACTS)
         import titan_discovery
         report['discovery']=titan_discovery.discover(db,ROOT)
         if not report['discovery'].get('source_missing'):
