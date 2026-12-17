@@ -372,6 +372,7 @@ def titan_plan():
                 titan_innovation.intake(db,dict(contract,kind=kind,evidence='Existing curated contract: '+sku))
         report['innovation_intake']=titan_innovation.import_needs(db,STATE/'innovation-needs.jsonl')
         report['innovation_evaluation']=titan_innovation.evaluate_pending(db,STATE)
+        report['innovation_review']=titan_innovation.auto_review(db,build_utilities.RULE_CONTRACTS,build_utilities.AGGREGATE_CONTRACTS)
         report['innovation']=titan_innovation.metrics(db)
     tmp=STATE/"titan-plan.tmp"
     tmp.write_text(json.dumps(report,indent=2),encoding="utf8")
