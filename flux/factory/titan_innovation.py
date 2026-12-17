@@ -98,3 +98,25 @@ def evaluate_pending(db,state,limit=10):
             db.execute("UPDATE innovation_needs SET status=? WHERE id=? AND status='review_required'",(status,key))
         results[status]+=1
     return results
+
+def auto_review(db,curated_rules,curated_aggregates,limit=100):
+    """Admit fixture-tested designs matching the trusted curated registry.
+    Unknown needs remain isolated, not commercially qualified.
+    """
+    init(db)
+    trusted=set()
+    for kind,registry in (("rule",curated_rules),("aggregate",curated_aggregates)):
+        for spec in registry.values():
+            fields={k:spec[k] for k in ("identifier","actual","threshold")}
+            if kind=="rule":fields["operator"]=spec["operator"]
+            trusted.add(json.dumps({"kind":kind,**fields},sort_keys=True,separators=(",",":")))
+    rows=db.execute("SELECT id,contract FROM innovation_needs WHERE status='fixture_passed' ORDER BY id LIMIT ?",(min(1000,max(1,limit)),)).fetchall()
+    result={"approved":0,"business_review_pending":0}
+    for key,raw in rows:
+        if raw in trusted and approve(db,key):
+            result["approved"]+=1
+        else:
+            with db:
+                db.execute("UPDATE innovation_needs SET status='business_review_pending' WHERE id=? AND status='fixture_passed'",(key,))
+            result["business_review_pending"]+=1
+    return result
