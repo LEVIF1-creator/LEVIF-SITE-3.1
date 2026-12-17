@@ -363,6 +363,8 @@ def titan_plan():
         results=titan_build.run(db,STATE,inspect,privacy_gate,limit=10)
         report=titan_queue.metrics(db)
         report['last_batch']=results
+        import titan_unique,build_utilities
+        report['functional_uniqueness']=titan_unique.audit(build_utilities.PROGRAMS)
     tmp=STATE/"titan-plan.tmp"
     tmp.write_text(json.dumps(report,indent=2),encoding="utf8")
     tmp.replace(STATE/"titan-plan.json")
