@@ -232,6 +232,47 @@ PROGRAMS.update({
     "groups={}\nfor r in rows:\n    a,b=(integer(r[k]) for k in ('input_units','good_units'))\n    if not a or b>a: raise ValueError('invalid yield')\n    x,y=groups.get(r['line'],(0,0));groups[r['line']]=(x+a,y+b)\nfor k,(a,b) in sorted(groups.items()): out.append([k,b*10000//a,a-b])"
   ]
 })
+PROGRAMS.update({
+"FLUX-PY-BOM-REQUIREMENTS-001": ("component,units_per_product,planned_products,available","component,required,shortage","A,3,10,20\nA,2,5,20\n",[["A","40","20"]],"""
+groups={}
+for r in rows:
+    k=r["component"]
+    need=integer(r["units_per_product"])*integer(r["planned_products"])
+    stock=integer(r["available"])
+    n,s=groups.get(k,(0,stock))
+    if s!=stock:raise ValueError("inconsistent stock")
+    groups[k]=(n+need,s)
+for k,(n,s) in sorted(groups.items()):out.append([k,n,max(0,n-s)])
+"""),
+"FLUX-PY-CUSTOMER-CONCENTRATION-001": ("customer,revenue_cents","customer,revenue_cents,share_bps","A,300\nB,100\n",[["A","300","7500"],["B","100","2500"]],"""
+groups={}
+for r in rows:
+    k=r["customer"]
+    groups[k]=groups.get(k,0)+integer(r["revenue_cents"])
+total=sum(groups.values())
+for k,v in sorted(groups.items()):out.append([k,v,v*10000//total if total else 0])
+"""),
+"FLUX-PY-SHIFT-COVERAGE-001": ("shift,required_staff,assigned_staff","shift,missing_staff","A,5,3\nB,2,3\n",[["A","2"]],"""
+seen=set()
+for r in rows:
+    k=r["shift"]
+    if k in seen:raise ValueError("duplicate shift")
+    seen.add(k)
+    gap=integer(r["required_staff"])-integer(r["assigned_staff"])
+    if gap>0:out.append([k,gap])
+"""),
+"FLUX-PY-ENERGY-INTENSITY-001": ("machine,watt_hours,units","machine,watt_hours_per_unit","A,1000,4\nA,500,2\n",[["A","250"]],"""
+groups={}
+for r in rows:
+    k=r["machine"]
+    e,n=groups.get(k,(0,0))
+    groups[k]=(e+integer(r["watt_hours"]),n+integer(r["units"]))
+for k,(e,n) in sorted(groups.items()):
+    if not n:raise ValueError("zero production")
+    out.append([k,(e+n-1)//n])
+"""),
+})
+
 def source(header, output, body):
     return """import csv,sys
 from pathlib import Path
