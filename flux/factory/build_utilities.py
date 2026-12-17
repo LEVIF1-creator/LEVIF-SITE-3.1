@@ -312,6 +312,16 @@ for i,r in enumerate(ordered):
 """),
 })
 
+from titan_intelligence import compile_aggregate
+# Distinct business contracts, not occupation-name permutations.
+AGGREGATE_CONTRACTS={
+    "FLUX-PY-FREIGHT-LOAD-001":dict(identifier="vehicle",actual="cargo_kg",threshold="capacity_kg"),
+    "FLUX-PY-PROJECT-HOURS-001":dict(identifier="project",actual="worked_minutes",threshold="budget_minutes"),
+    "FLUX-PY-PURCHASE-COMMITMENTS-001":dict(identifier="cost_center",actual="commitment_cents",threshold="authorization_cents"),
+}
+for _sku,_contract in AGGREGATE_CONTRACTS.items():
+    PROGRAMS.setdefault(_sku,compile_aggregate(_contract))
+
 def source(header, output, body):
     return """import csv,sys
 from pathlib import Path
