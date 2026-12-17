@@ -1,5 +1,5 @@
 """Execute supported contracts only; no synthetic products or commercial approval."""
-import hashlib,tempfile,zipfile,os
+import hashlib,tempfile,zipfile,os,shutil
 from pathlib import Path
 import build_utilities,titan_queue
 
@@ -35,10 +35,13 @@ def run(db,state,inspect,privacy_gate,limit=10):
                         privacy_gate(z)
                         if z.read("app.py")!=expected:raise ValueError("existing version differs")
                 else:
-                    # Exclusive creation; never replace an existing product.
-                    try:
-                        with dest.open("xb") as f:f.write(archive.read_bytes())
-                    except FileExistsError:raise ValueError("concurrent archive creation")
+                    # Stage on the destination volume, then publish without replacing.
+                    with tempfile.TemporaryDirectory(dir=output) as pending:
+                        staged=Path(pending)/archive.name
+                        shutil.copyfile(archive,staged)
+                        inspect(staged)
+                        try: os.link(staged,dest)
+                        except FileExistsError:raise ValueError("concurrent archive creation")
                 digest=hashlib.sha256(dest.read_bytes()).hexdigest()
         except Exception as exc:
             error=type(exc).__name__
