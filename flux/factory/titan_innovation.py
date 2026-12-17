@@ -125,3 +125,21 @@ def auto_review(db,curated_rules,curated_aggregates,limit=100,curated_integrity=
                 db.execute("UPDATE innovation_needs SET status='business_review_pending' WHERE id=? AND status='fixture_passed'",(key,))
             result["business_review_pending"]+=1
     return result
+
+def experimental_programs(db,limit=20):
+    """Technical prototypes only; never grant business or commercial approval."""
+    init(db)
+    programs={}
+    signatures=set()
+    rows=db.execute("""SELECT id,contract FROM innovation_needs
+        WHERE status IN ('fixture_passed','business_review_pending')
+        AND evidence LIKE 'Local model proposal from catalogue need %'
+        ORDER BY id LIMIT ?""",(min(100,max(1,limit)),)).fetchall()
+    for key,raw in rows:
+        spec=json.loads(raw)
+        definition=COMPILERS[spec["kind"]](spec)
+        signature=hashlib.sha256(json.dumps(definition,sort_keys=True).encode()).hexdigest()
+        if signature in signatures:continue
+        signatures.add(signature)
+        programs["FLUX-EXPERIMENT-"+key.upper()]=definition
+    return programs
