@@ -50,3 +50,28 @@ def restore(manifest,root,destination):
                 z.writestr(name,data)
         os.link(staged,destination)
     return digest(destination.read_bytes())
+
+def ingest(db,archives,root,limit=20):
+    db.execute("CREATE TABLE IF NOT EXISTS object_archives(digest TEXT PRIMARY KEY, manifest TEXT NOT NULL)")
+    result={"stored":0,"failed":0,"existing":0}
+    for archive in archives:
+        if result["stored"]+result["failed"]>=limit:break
+        try:
+            archive=Path(archive)
+            if archive.stat().st_size>256*1024*1024:raise ValueError("archive limit")
+            key=digest(archive.read_bytes())
+            if db.execute("SELECT 1 FROM object_archives WHERE digest=?",(key,)).fetchone():
+                result["existing"]+=1
+                continue
+            manifest=store(archive,root)
+            with tempfile.TemporaryDirectory(dir=root) as d:
+                rebuilt=Path(d)/"restored.zip"
+                restore(manifest,root,rebuilt)
+                with zipfile.ZipFile(rebuilt) as z:
+                    if [(i.filename,digest(z.read(i))) for i in z.infolist()]!=[(m["name"],m["sha256"]) for m in manifest["members"]]:raise ValueError("restore mismatch")
+            with db:
+                db.execute("INSERT OR IGNORE INTO object_archives VALUES(?,?)",(key,json.dumps(manifest)))
+            result["stored"]+=1
+        except (OSError,ValueError,zipfile.BadZipFile,RuntimeError):
+            result["failed"]+=1
+    return result
