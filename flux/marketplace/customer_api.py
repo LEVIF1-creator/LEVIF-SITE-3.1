@@ -15,10 +15,11 @@ def handle(db,env,reply):
     if method=="GET" and path=="/account/library":
         if not uid:return reply("401 Unauthorized",{})
         rows=db.execute("""SELECT DISTINCT p.sku,p.title,p.family,r.version
-          FROM customer_entitlements e JOIN products p ON p.sku=e.sku
-          JOIN releases r ON r.sku=p.sku AND r.verified=1
-          WHERE e.customer_id=? AND e.revoked=0 AND (e.expires IS NULL OR e.expires>?)
-          ORDER BY p.sku,r.version LIMIT 200""",(uid,int(time.time())))
+          FROM customers c JOIN orders a ON a.email=c.email AND a.revoked=0
+          JOIN offers o ON o.link_id=a.link_id JOIN products p ON p.sku=o.sku
+          JOIN releases r ON r.sku=o.sku AND r.version=o.version AND r.verified=1
+          WHERE c.id=? AND c.verified=1
+          ORDER BY p.sku,r.version LIMIT 200""",(uid,))
         return reply("200 OK",{"items":[dict(r) for r in rows],"pass_active":False})
     if method!="POST" or path not in ("/account/login","/account/logout","/account/verify"):
         return reply("404 Not Found",{})
