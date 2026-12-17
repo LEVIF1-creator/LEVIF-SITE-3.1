@@ -11,14 +11,22 @@ $env:TEMP = "$env:FLUX_TITAN_DATA\temp"
 $env:TMP = $env:TEMP
 $env:PYTHONDONTWRITEBYTECODE = '1'
 Set-Location 'D:\LEVIF-SITE-GITHUB'
-while ($true) {
-    git pull --ff-only
-    py -3.12 flux/factory/factory.py --progressive
-    Start-Sleep -Seconds 300
+$lock = $null
+try {
+    $lock = [System.IO.File]::Open("$env:FLUX_TITAN_DATA\runner.lock", 'OpenOrCreate', 'ReadWrite', 'None')
+    while ($true) {
+        git pull --ff-only
+        py -3.12 flux/factory/factory.py --progressive
+        $status = @{ utc = [DateTime]::UtcNow.ToString('o'); exit_code = $LASTEXITCODE }
+        $status | ConvertTo-Json | Set-Content -Encoding UTF8 "$env:FLUX_TITAN_DATA\runner-status.json"
+        Start-Sleep -Seconds 300
+    }
+} finally {
+    if ($null -ne $lock) { $lock.Dispose() }
 }
 '@ | Set-Content -Encoding UTF8 $runner
 $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -File "' + $runner + '"')
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User ([System.Security.Principal.WindowsIdentity]::GetCurrent().Name)
-$settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -StartWhenAvailable
+$settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 Register-ScheduledTask -TaskName 'LEVIF FLUX TITAN' -Action $action -Trigger $trigger -Settings $settings -Description 'Resume local FLUX production at Windows sign-in' -Force
 Write-Host 'Installed. Stop the previous manual loop before starting this task. Publication credentials must be configured separately.'
