@@ -110,6 +110,11 @@ def auto_review(db,curated_rules,curated_aggregates,limit=100):
             fields={k:spec[k] for k in ("identifier","actual","threshold")}
             if kind=="rule":fields["operator"]=spec["operator"]
             trusted.add(json.dumps({"kind":kind,**fields},sort_keys=True,separators=(",",":")))
+    with db:
+        db.execute("CREATE INDEX IF NOT EXISTS innovation_status ON innovation_needs(status,id)")
+        db.execute("CREATE INDEX IF NOT EXISTS innovation_contract ON innovation_needs(contract,status)")
+        for raw in trusted:
+            db.execute("UPDATE innovation_needs SET status='fixture_passed' WHERE status='business_review_pending' AND contract=?",(raw,))
     rows=db.execute("SELECT id,contract FROM innovation_needs WHERE status='fixture_passed' ORDER BY id LIMIT ?",(min(1000,max(1,limit)),)).fetchall()
     result={"approved":0,"business_review_pending":0}
     for key,raw in rows:
