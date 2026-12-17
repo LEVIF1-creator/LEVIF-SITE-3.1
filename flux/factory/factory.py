@@ -351,6 +351,16 @@ def titan_plan():
     tmp.replace(STATE/"titan-plan.json")
     print(json.dumps({"titan_plan":report}),flush=True)
 
+def titan_storage_audit():
+    from contextlib import closing
+    import titan_storage
+    with closing(sqlite3.connect(STATE/"titan-storage.db",timeout=30)) as db:
+        report=titan_storage.inventory(db,STATE/"output",limit=100)
+    tmp=STATE/"titan-storage.tmp"
+    tmp.write_text(json.dumps(report,indent=2),encoding="utf8")
+    tmp.replace(STATE/"titan-storage.json")
+    print(json.dumps({"titan_storage":report}),flush=True)
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument("--watch",action="store_true");parser.add_argument("--build",action="store_true");parser.add_argument("--progressive",action="store_true");args=parser.parse_args()
     while True:
@@ -362,6 +372,9 @@ def main():
             sales_preparation()
         elif args.build: manufacture()
         cycle()
+        if args.progressive:
+            try: titan_storage_audit()
+            except Exception as e: print(json.dumps({'titan_storage':'deferred','error':type(e).__name__}),flush=True)
         if not args.watch: break
         time.sleep(300)
 if __name__=="__main__":main()
