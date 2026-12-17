@@ -75,3 +75,26 @@ def load_approved(db,programs):
             programs[sku]=definition
             added+=1
     return added
+
+def evaluate_pending(db,state,limit=10):
+    """Technical acceptance only; evidence and business review remain independent."""
+    import tempfile
+    from pathlib import Path
+    from build_utilities import build_one
+    init(db)
+    rows=db.execute("SELECT id,contract FROM innovation_needs WHERE status='review_required' ORDER BY id LIMIT ?",(min(100,max(1,limit)),)).fetchall()
+    results={"fixture_passed":0,"fixture_failed":0}
+    for key,raw in rows:
+        try:
+            spec=json.loads(raw)
+            definition=(compile_rule if spec["kind"]=="rule" else compile_aggregate)(spec)
+            with tempfile.TemporaryDirectory(dir=state) as d:
+                result=build_one(Path(d),"TEST-INNOVATION",definition)
+                if result.get("tests",0)<6:raise ValueError("incomplete acceptance")
+            status="fixture_passed"
+        except Exception:
+            status="fixture_failed"
+        with db:
+            db.execute("UPDATE innovation_needs SET status=? WHERE id=? AND status='review_required'",(status,key))
+        results[status]+=1
+    return results
