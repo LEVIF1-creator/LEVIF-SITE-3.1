@@ -292,6 +292,9 @@ def commerce_audit():
                 data=json.loads(report.read_text(encoding="utf8"))
                 for key in ("tests","tests_run","failures","errors","skipped","offline_tests_passed"):
                     if isinstance(data.get(key),(int,bool)): summary[key]=data[key]
+                    elif isinstance(data.get(key),list):
+                        summary[key+"_count"]=len(data[key])
+                        summary[key+"_tests"]=data[key][:20]
             except (OSError,ValueError): pass
         print(json.dumps(summary),flush=True)
     except (OSError,subprocess.TimeoutExpired) as e:
