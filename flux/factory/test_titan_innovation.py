@@ -23,3 +23,15 @@ class InnovationTests(unittest.TestCase):
             result=build_one(Path(d),"TEST-AGGREGATE",spec)
             self.assertEqual(result["tests"],6)
             self.assertTrue((Path(d)/"TEST-AGGREGATE.zip").is_file())
+
+    def test_review_lifecycle(self):
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        key=innovation.intake(db,dict(kind="aggregate",identifier="vehicle",actual="cargo_kg",threshold="capacity_kg",evidence="synthetic test"))
+        self.assertFalse(innovation.approve(db,key))
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],1)
+        self.assertTrue(innovation.approve(db,key))
+        programs={}
+        self.assertEqual(innovation.load_approved(db,programs),1)
+        self.assertEqual(innovation.load_approved(db,programs),0)
