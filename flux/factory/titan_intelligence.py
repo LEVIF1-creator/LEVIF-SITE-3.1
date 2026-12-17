@@ -9,6 +9,7 @@ def compile_rule(spec):
     if op not in OPS:raise ValueError("unsupported operator")
     symbol={"gt":">","lt":"<","ge":">=","le":"<=","eq":"=="}[op]
     key,a,b=fields
+    if key in ("observed","threshold"):raise ValueError("reserved output field")
     body=f"""for r in rows:
     actual=integer(r[{a!r}])
     threshold=integer(r[{b!r}])
