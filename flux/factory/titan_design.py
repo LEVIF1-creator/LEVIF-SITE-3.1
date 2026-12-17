@@ -5,6 +5,8 @@ import titan_queue
 
 def seed(db):
     titan_queue.init(db)
+    import titan_innovation
+    titan_innovation.load_approved(db,build_utilities.PROGRAMS)
     for sku,spec in sorted(build_utilities.PROGRAMS.items()):
         header,columns,fixture,expected,body=spec
         titan_queue.enqueue(db,{
