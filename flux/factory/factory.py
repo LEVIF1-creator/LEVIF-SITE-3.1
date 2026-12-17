@@ -373,6 +373,8 @@ def titan_plan():
         report['innovation_intake']=titan_innovation.import_needs(db,STATE/'innovation-needs.jsonl')
         report['innovation_evaluation']=titan_innovation.evaluate_pending(db,STATE)
         report['innovation_review']=titan_innovation.auto_review(db,build_utilities.RULE_CONTRACTS,build_utilities.AGGREGATE_CONTRACTS)
+        import titan_discovery
+        report['discovery']=titan_discovery.discover(db,ROOT)
         report['innovation']=titan_innovation.metrics(db)
     tmp=STATE/"titan-plan.tmp"
     tmp.write_text(json.dumps(report,indent=2),encoding="utf8")
