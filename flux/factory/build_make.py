@@ -2,6 +2,31 @@
 import json, hashlib, zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
+def validate_blueprint(obj):
+    """Offline structural checks, not a guarantee of Make importability."""
+    if not isinstance(obj,dict): raise ValueError("invalid blueprint")
+    ids=set()
+    def walk(flow,depth=0):
+        if depth>32 or not isinstance(flow,list) or not flow:
+            raise ValueError("invalid flow")
+        for m in flow:
+            if not isinstance(m,dict): raise ValueError("invalid module")
+            ident=m.get("id")
+            if type(ident) is not int or ident<1 or ident in ids:
+                raise ValueError("invalid or duplicate module id")
+            ids.add(ident)
+            if not isinstance(m.get("module"),str) or not m["module"].strip():
+                raise ValueError("missing module name")
+            if "routes" in m:
+                if not isinstance(m["routes"],list) or not m["routes"]:
+                    raise ValueError("invalid routes")
+                for route in m["routes"]:
+                    if not isinstance(route,dict): raise ValueError("invalid route")
+                    walk(route.get("flow"),depth+1)
+            if "onerror" in m: walk(m["onerror"],depth+1)
+    walk(obj.get("flow"))
+    return len(ids)
+
 def build(output):
     output.mkdir(parents=True,exist_ok=True)
     reports=[];seen=set()
@@ -26,8 +51,7 @@ def build(output):
         if "blueprint" not in p.name.lower():continue
         try:
             obj=json.loads(p.read_text(encoding="utf-8-sig"))
-            if not isinstance(obj,dict) or not isinstance(obj.get("flow"),list) or not obj["flow"]:continue
-            if not all(isinstance(m,dict) and isinstance(m.get("module"),str) and "id" in m for m in obj["flow"]):continue
+            modules=validate_blueprint(obj)
             raw=json.dumps(obj,sort_keys=True,ensure_ascii=False).encode("utf8")
             digest=hashlib.sha256(raw).hexdigest()
             if digest in seen:continue
@@ -40,7 +64,7 @@ def build(output):
             with zipfile.ZipFile(tmp) as z:
                 if z.testzip():raise ValueError("CRC")
             tmp.replace(dest)
-            reports.append({"sku":sku,"source":str(p.relative_to(ROOT)),"status":"structure_checked_only"})
+            reports.append({"sku":sku,"source":str(p.relative_to(ROOT)),"status":"structure_checked_only","modules":modules})
         except (ValueError,OSError) as e:
             reports.append({"source":str(p.relative_to(ROOT)),"status":"rejected","error":str(e)})
     # Build a portable, connection-free JSON parsing scenario candidate.
