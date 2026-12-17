@@ -60,3 +60,29 @@ for r in rows:
 """
     return ",".join(fields),f"{key},issue,expected,declared","A,OK,2,100,200\nB,,3,100,250\nA,OK,1,100,100\n",[
         ["B","missing_required","300","250"],["B","amount_mismatch","300","250"],["A","duplicate_identifier","100","100"]],body
+
+def compile_allocation(spec):
+    """Allocate limited stock to prioritized requests in stable input order."""
+    fields=[spec[k] for k in ("identifier","resource","available","requested","priority")]
+    if len(set(fields))!=5 or any(not isinstance(f,str) or not re.fullmatch(r"[a-z][a-z0-9_]{0,40}",f) for f in fields):
+        raise ValueError("invalid fields")
+    key,resource,available,requested,priority=fields
+    if key in ("allocated","shortage","remaining"):raise ValueError("reserved output")
+    body=f"""stock={{}}
+requests=[]
+seen=set()
+for r in rows:
+    key=r[{key!r}].strip()
+    resource=r[{resource!r}].strip()
+    if not key or not resource or key in seen:raise ValueError("invalid request identifier")
+    seen.add(key)
+    available=integer(r[{available!r}])
+    if resource in stock and stock[resource]!=available:raise ValueError("inconsistent stock")
+    stock[resource]=available
+    requests.append((integer(r[{priority!r}]),key,resource,integer(r[{requested!r}])))
+for priority,key,resource,requested in sorted(requests,key=lambda x:x[0]):
+    allocated=min(stock[resource],requested)
+    stock[resource]-=allocated
+    out.append([key,allocated,requested-allocated,stock[resource]])
+"""
+    return ",".join(fields),f"{key},allocated,shortage,remaining","A,X,10,8,2\nB,X,10,5,1\nC,Y,0,3,1\nD,Z,9,2,1\n",[["B","5","0","5"],["C","0","3","0"],["D","2","0","7"],["A","5","3","0"]],body
