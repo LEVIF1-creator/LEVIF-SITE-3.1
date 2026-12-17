@@ -6,12 +6,13 @@ from build_utilities import build_one
 
 class InnovationTests(unittest.TestCase):
     def test_intake_deduplicates(self):
-        with sqlite3.connect(":memory:") as db:
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        with db:
             spec=dict(kind="aggregate",identifier="vehicle",actual="cargo_kg",threshold="capacity_kg",evidence="synthetic acceptance case")
             self.assertEqual(innovation.intake(db,spec),innovation.intake(db,dict(spec,evidence="second observation")))
             self.assertEqual(innovation.metrics(db)["needs"],{"review_required":1})
             self.assertEqual(innovation.metrics(db)["manufactured_products"],0)
-        db.close()
     def test_missing_evidence(self):
         db=sqlite3.connect(":memory:")
         self.addCleanup(db.close)
@@ -52,3 +53,14 @@ class InnovationTests(unittest.TestCase):
         self.assertEqual(innovation.auto_review(db,{},{"known":known}),{"approved":0,"business_review_pending":0})
         programs={}
         self.assertEqual(innovation.load_approved(db,programs),1)
+
+    def test_reconsideration(self):
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        spec=dict(identifier="project",actual="hours",threshold="budget")
+        key=innovation.intake(db,dict(spec,kind="aggregate",evidence="synthetic recovery case"))
+        with tempfile.TemporaryDirectory() as d:
+            innovation.evaluate_pending(db,d)
+        self.assertEqual(innovation.auto_review(db,{},{})["business_review_pending"],1)
+        self.assertEqual(innovation.auto_review(db,{},{"project":spec})["approved"],1)
+        self.assertEqual(db.execute("SELECT status FROM innovation_needs WHERE id=?",(key,)).fetchone()[0],"design_approved")
