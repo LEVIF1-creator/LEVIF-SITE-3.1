@@ -44,3 +44,13 @@ def classify(db,limit=250):
             db.execute("INSERT OR IGNORE INTO discovery_triage VALUES(?,?,?)",(key,family,"schema_required"))
             counts[family]=counts.get(family,0)+1
     return counts
+
+def design_backlog(db,limit=20):
+    """Rank unresolved functional families by catalogue coverage, not market demand."""
+    rows=db.execute("""SELECT t.family,count(*),count(DISTINCT n.occupation)
+        FROM discovery_triage t JOIN discovery_needs n ON n.id=t.id
+        WHERE t.state='schema_required'
+        GROUP BY t.family ORDER BY count(DISTINCT n.occupation) DESC,t.family LIMIT ?""",
+        (min(100,max(1,limit)),)).fetchall()
+    return [{"family":family,"descriptions":count,"occupations":jobs,
+             "market_demand_verified":False} for family,count,jobs in rows]
