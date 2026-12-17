@@ -272,6 +272,15 @@
       "sha256": "44381c7b9398bf17141ba5a3f3d1897883d198d89dc1c02dec9a736bbc8d2a8b"
     },
     {
+      "sku": "FLUX-PY-RECEIPT-INTEGRITY-001",
+      "title": "Receipt Integrity",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "f83be382a99173a6969525d02140bf40b8dfa8c28ce60002702258514d7acfa8"
+    },
+    {
       "sku": "FLUX-PY-RECEIVABLE-AGING-001",
       "title": "Receivable Aging",
       "brand": "LEVIF FLUX",
@@ -351,6 +360,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "2b6fd9d04572b82e0c9989b611a18b7a3acb658877496827eed771972f2901d2"
+    },
+    {
+      "sku": "FLUX-PY-TIMESHEET-INTEGRITY-001",
+      "title": "Timesheet Integrity",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "357992de61ca352c43467d630dcb3cc80f74647d9b488399eeab9f1f2ab33f01"
     },
     {
       "sku": "FLUX-PY-TRAINING-EXPIRY-001",
