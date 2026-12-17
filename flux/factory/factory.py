@@ -402,6 +402,25 @@ def titan_storage_audit():
     tmp.replace(STATE/"titan-storage.json")
     print(json.dumps({"titan_storage":report}),flush=True)
 
+
+def titan_capacity_audit():
+    """Measure fixture throughput at most weekly per successful run."""
+    root=Path(__file__).resolve().parent
+    report=STATE/"titan-capacity.json"
+    if report.exists() and time.time()-report.stat().st_mtime<7*86400:return
+    if not titan_selftest():return
+    work=STATE/"capacity-temp"
+    work.mkdir(parents=True,exist_ok=True)
+    proc=subprocess.run([sys.executable,str(root/"titan_capacity.py"),"--root",str(work),"--workers","2","--limit","12"],cwd=root,capture_output=True,text=True,timeout=300)
+    if proc.returncode!=0:
+        print(json.dumps({"titan_capacity":"failed","exit_code":proc.returncode}),flush=True)
+        return
+    data=json.loads(proc.stdout.strip().splitlines()[-1])
+    tmp=report.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data,indent=2),encoding="utf8")
+    tmp.replace(report)
+    print(json.dumps({"titan_capacity":data}),flush=True)
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument("--watch",action="store_true");parser.add_argument("--build",action="store_true");parser.add_argument("--progressive",action="store_true");args=parser.parse_args()
     while True:
@@ -414,6 +433,8 @@ def main():
         elif args.build: manufacture()
         cycle()
         if args.progressive:
+            try: titan_capacity_audit()
+            except Exception as e: print(json.dumps({'titan_capacity':'deferred','error':type(e).__name__}),flush=True)
             try: titan_storage_audit()
             except Exception as e: print(json.dumps({'titan_storage':'deferred','error':type(e).__name__}),flush=True)
         if not args.watch: break
