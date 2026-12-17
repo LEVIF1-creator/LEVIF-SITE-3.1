@@ -1,0 +1,26 @@
+"""Discover catalogue-derived needs, not proof of market demand."""
+import hashlib,json,sqlite3
+from pathlib import Path
+
+def discover(db,root,limit=250):
+    source=Path(root)/"flux/metiers/systems.json"
+    if not source.is_file():return {"source_missing":True}
+    raw=source.read_bytes()
+    revision=hashlib.sha256(raw).hexdigest()
+    data=json.loads(raw)
+    db.execute("CREATE TABLE IF NOT EXISTS discovery_needs(id TEXT PRIMARY KEY, occupation TEXT, title TEXT, benefit TEXT, source_revision TEXT)")
+    db.execute("CREATE TABLE IF NOT EXISTS discovery_progress(revision TEXT PRIMARY KEY, position INTEGER)")
+    row=db.execute("SELECT position FROM discovery_progress WHERE revision=?",(revision,)).fetchone()
+    start=row[0] if row else 0
+    entries=[(job,item) for job,items in sorted(data.items()) for item in items]
+    added=0
+    with db:
+        for job,item in entries[start:start+limit]:
+            title=item.get("title","").strip()
+            benefit=item.get("benefit","").strip()
+            if not title or not benefit:continue
+            key=hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest()
+            added+=db.execute("INSERT OR IGNORE INTO discovery_needs VALUES(?,?,?,?,?)",(key,job,title,benefit,revision)).rowcount
+        end=min(len(entries),start+limit)
+        db.execute("INSERT OR REPLACE INTO discovery_progress VALUES(?,?)",(revision,end))
+    return {"source_descriptions":len(entries),"processed":end,"new_candidates":added,"complete":end==len(entries),"market_demand_verified":False}
