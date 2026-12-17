@@ -24,3 +24,23 @@ def discover(db,root,limit=250):
         end=min(len(entries),start+limit)
         db.execute("INSERT OR REPLACE INTO discovery_progress VALUES(?,?)",(revision,end))
     return {"source_descriptions":len(entries),"processed":end,"new_candidates":added,"complete":end==len(entries),"market_demand_verified":False}
+
+def classify(db,limit=250):
+    """Route descriptions to design families; do not infer missing data contracts."""
+    import re,unicodedata
+    db.execute("CREATE TABLE IF NOT EXISTS discovery_triage(id TEXT PRIMARY KEY, family TEXT NOT NULL, state TEXT NOT NULL)")
+    rows=db.execute("""SELECT n.id,n.title,n.benefit FROM discovery_needs n
+        LEFT JOIN discovery_triage t ON t.id=n.id WHERE t.id IS NULL
+        ORDER BY n.id LIMIT ?""",(min(1000,max(1,limit)),)).fetchall()
+    counts={}
+    with db:
+        for key,title,benefit in rows:
+            text=unicodedata.normalize("NFKD",title+" "+benefit).encode("ascii","ignore").decode().lower()
+            if re.search(r"\b(doublon|duplicat)\w*",text):family="deduplication"
+            elif re.search(r"\b(completude|manquant|renseigne)\w*",text):family="completeness"
+            elif re.search(r"\b(retard|echeance|expiration)\w*",text):family="deadline"
+            elif re.search(r"\b(comparer|seuil|cible|ecart)\w*",text):family="comparison"
+            else:family="unclassified"
+            db.execute("INSERT OR IGNORE INTO discovery_triage VALUES(?,?,?)",(key,family,"schema_required"))
+            counts[family]=counts.get(family,0)+1
+    return counts
