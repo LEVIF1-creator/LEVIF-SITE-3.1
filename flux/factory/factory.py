@@ -317,12 +317,31 @@ def commerce_audit():
     except (OSError,subprocess.TimeoutExpired) as e:
         print(json.dumps({"commerce_audit":"deferred","error":type(e).__name__}),flush=True)
 
+def sales_preparation():
+    """Read existing commercial database only; never activate payments."""
+    import subprocess
+    database=os.environ.get("FLUX_MARKET_DB")
+    private_root=os.environ.get("FLUX_PRIVATE_FILES")
+    if not database or not private_root or not Path(database).is_file() or not Path(private_root).is_dir():
+        print(json.dumps({"sales_preparation":"awaiting_private_commerce_storage"}),flush=True)
+        return
+    script=ROOT/"flux"/"marketplace"/"prepare_sales.py"
+    report=STATE/"sales-preparation.json"
+    try:
+        proc=subprocess.run([sys.executable,str(script),database,private_root,str(report)],capture_output=True,timeout=180,check=True)
+        data=json.loads(report.read_text(encoding="utf8"))
+        from collections import Counter
+        print(json.dumps({"sales_preparation":"completed","items":len(data["items"]),"statuses":dict(Counter(x["status"] for x in data["items"])),"payment_activation":False}),flush=True)
+    except (OSError,ValueError,subprocess.SubprocessError) as e:
+        print(json.dumps({"sales_preparation":"deferred","error":type(e).__name__}),flush=True)
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument("--watch",action="store_true");parser.add_argument("--build",action="store_true");parser.add_argument("--progressive",action="store_true");args=parser.parse_args()
     while True:
         if args.progressive:
             progressive()
             commerce_audit()
+            sales_preparation()
         elif args.build: manufacture()
         cycle()
         if not args.watch: break
