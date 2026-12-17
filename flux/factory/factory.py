@@ -365,6 +365,12 @@ def titan_plan():
         report['last_batch']=results
         import titan_unique,build_utilities
         report['functional_uniqueness']=titan_unique.audit(build_utilities.PROGRAMS)
+        import titan_innovation
+        titan_innovation.init(db)
+        for kind,contracts in [('rule',build_utilities.RULE_CONTRACTS),('aggregate',build_utilities.AGGREGATE_CONTRACTS)]:
+            for sku,contract in contracts.items():
+                titan_innovation.intake(db,dict(contract,kind=kind,evidence='Existing curated contract: '+sku))
+        report['innovation']=titan_innovation.metrics(db)
     tmp=STATE/"titan-plan.tmp"
     tmp.write_text(json.dumps(report,indent=2),encoding="utf8")
     tmp.replace(STATE/"titan-plan.json")
