@@ -273,6 +273,16 @@ for k,(e,n) in sorted(groups.items()):
 """),
 })
 
+# Curated business contracts; do not multiply by occupation or marketing title.
+from titan_intelligence import compile_rule
+RULE_CONTRACTS={
+    "FLUX-PY-CREDIT-LIMIT-001":dict(identifier="customer",actual="exposure_cents",threshold="credit_limit_cents",operator="gt"),
+    "FLUX-PY-BACKUP-AGE-001":dict(identifier="system",actual="backup_age_hours",threshold="maximum_age_hours",operator="gt"),
+}
+# Only unambiguous nonnegative measurement contracts are admitted.
+for _sku,_contract in RULE_CONTRACTS.items():
+    PROGRAMS.setdefault(_sku,compile_rule(_contract))
+
 def source(header, output, body):
     return """import csv,sys
 from pathlib import Path
