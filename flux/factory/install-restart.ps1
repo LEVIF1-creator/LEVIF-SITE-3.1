@@ -1,0 +1,24 @@
+# Run once as the Windows user who owns the factory. No secrets stored.
+$ErrorActionPreference = 'Stop'
+$repo = 'D:\LEVIF-SITE-GITHUB'
+$data = 'D:\LEVIF-SITE-3.1-main\TITAN-DATA'
+if (!(Test-Path "$repo\flux\factory\factory.py")) { throw 'Factory repository missing' }
+New-Item -ItemType Directory -Force "$data\temp" | Out-Null
+$runner = Join-Path $data 'run-factory.ps1'
+@'
+$env:FLUX_TITAN_DATA = 'D:\LEVIF-SITE-3.1-main\TITAN-DATA'
+$env:TEMP = "$env:FLUX_TITAN_DATA\temp"
+$env:TMP = $env:TEMP
+$env:PYTHONDONTWRITEBYTECODE = '1'
+Set-Location 'D:\LEVIF-SITE-GITHUB'
+while ($true) {
+    git pull --ff-only
+    py -3.12 flux/factory/factory.py --progressive
+    Start-Sleep -Seconds 300
+}
+'@ | Set-Content -Encoding UTF8 $runner
+$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -File "' + $runner + '"')
+$trigger = New-ScheduledTaskTrigger -AtLogOn -User ([System.Security.Principal.WindowsIdentity]::GetCurrent().Name)
+$settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -StartWhenAvailable
+Register-ScheduledTask -TaskName 'LEVIF FLUX TITAN' -Action $action -Trigger $trigger -Settings $settings -Description 'Resume local FLUX production at Windows sign-in' -Force
+Write-Host 'Installed. Stop the previous manual loop before starting this task. Publication credentials must be configured separately.'
