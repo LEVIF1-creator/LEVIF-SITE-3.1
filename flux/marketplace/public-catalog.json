@@ -191,6 +191,15 @@
       "sha256": "41b2ed5e04ab0cd8a73f577b3a7519740a8cf19b452d55bb62a8f8520a955aac"
     },
     {
+      "sku": "FLUX-PY-ORDER-INTEGRITY-001",
+      "title": "Order Integrity",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "0d269c7294d8d6306508cf5c18ce21557093ed88d38f5e886ef3e350b282a53f"
+    },
+    {
       "sku": "FLUX-PY-PAYMENT-ALLOCATION-001",
       "title": "Payment Allocation",
       "brand": "LEVIF FLUX",
