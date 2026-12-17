@@ -1,11 +1,11 @@
 """Optional local Ollama design proposals. Never execute model-generated code."""
-import json,urllib.request
+import json,urllib.request,time
 import titan_innovation
 
 def propose(db,limit=3,model="qwen3:4b"):
     rows=db.execute("""SELECT id,title,benefit FROM discovery_needs
-        WHERE id NOT IN (SELECT need_id FROM local_design_attempts)
-        ORDER BY id LIMIT ?""",(min(10,max(1,limit)),)).fetchall()
+        WHERE id NOT IN (SELECT need_id FROM local_design_attempts WHERE status='accepted' OR attempts>=3 OR retry_after>?)
+        ORDER BY id LIMIT ?""",(int(time.time()),min(10,max(1,limit)))).fetchall()
     result={"accepted":0,"rejected":0}
     for key,title,benefit in rows:
         prompt=("Return one JSON object describing a useful CSV workflow, or {} if unsupported. "
@@ -28,11 +28,15 @@ def propose(db,limit=3,model="qwen3:4b"):
         except (ValueError,TypeError,KeyError):
             status="rejected"
         with db:
-            db.execute("INSERT OR IGNORE INTO local_design_attempts VALUES(?,?)",(key,status))
+            db.execute("""INSERT INTO local_design_attempts(need_id,status,attempts,retry_after) VALUES(?,?,1,?)
+                ON CONFLICT(need_id) DO UPDATE SET status=excluded.status,attempts=local_design_attempts.attempts+1,retry_after=excluded.retry_after""",(key,status,int(time.time())+1800))
         result[status]+=1
     return result
 
 def run(db,limit=3,model="qwen3:4b"):
     db.execute("CREATE TABLE IF NOT EXISTS local_design_attempts(need_id TEXT PRIMARY KEY,status TEXT NOT NULL)")
+    columns={row[1] for row in db.execute('PRAGMA table_info(local_design_attempts)')}
+    if 'attempts' not in columns:db.execute('ALTER TABLE local_design_attempts ADD COLUMN attempts INTEGER NOT NULL DEFAULT 1')
+    if 'retry_after' not in columns:db.execute('ALTER TABLE local_design_attempts ADD COLUMN retry_after INTEGER NOT NULL DEFAULT 0')
     db.commit()
     return propose(db,limit,model)
