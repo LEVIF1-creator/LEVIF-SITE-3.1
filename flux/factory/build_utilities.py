@@ -283,6 +283,35 @@ RULE_CONTRACTS={
 for _sku,_contract in RULE_CONTRACTS.items():
     PROGRAMS.setdefault(_sku,compile_rule(_contract))
 
+PROGRAMS.update({
+"FLUX-PY-PURCHASE-PLAN-001": ("component,planned_units,units_per_product,stock,inbound,pack_size,unit_cost_cents","component,net_need,order_units,order_cost_cents","A,10,3,5,4,8,100\nB,2,1,5,0,1,20\n",[["A","21","24","2400"],["B","0","0","0"]],"""
+seen=set()
+for r in rows:
+    k=r["component"]
+    if k in seen:raise ValueError("duplicate component")
+    seen.add(k)
+    planned,usage,stock,inbound,pack,cost=(integer(r[x]) for x in ("planned_units","units_per_product","stock","inbound","pack_size","unit_cost_cents"))
+    if not pack:raise ValueError("invalid pack size")
+    need=max(0,planned*usage-stock-inbound)
+    order=((need+pack-1)//pack)*pack
+    out.append([k,need,order,order*cost])
+"""),
+"FLUX-PY-CASH-FORECAST-001": ("date,opening_cents,confirmed_income_cents,committed_expense_cents,reserve_cents","date,closing_cents,reserve_gap_cents","2026-12-01,1000,200,500,800\n2026-12-02,0,100,900,800\n",[["2026-12-01","700","100"],["2026-12-02","-100","900"]],"""
+from datetime import date
+ordered=sorted(rows,key=lambda r:date.fromisoformat(r["date"]))
+balance=0
+seen=set()
+for i,r in enumerate(ordered):
+    d=date.fromisoformat(r["date"])
+    if d in seen:raise ValueError("duplicate date")
+    seen.add(d)
+    opening,income,expense,reserve=(integer(r[x]) for x in ("opening_cents","confirmed_income_cents","committed_expense_cents","reserve_cents"))
+    if i and opening:raise ValueError("opening balance only on first date")
+    balance+=opening+income-expense
+    out.append([d.isoformat(),balance,max(0,reserve-balance)])
+"""),
+})
+
 def source(header, output, body):
     return """import csv,sys
 from pathlib import Path
