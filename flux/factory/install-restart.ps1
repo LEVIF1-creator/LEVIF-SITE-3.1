@@ -10,6 +10,12 @@ $env:FLUX_TITAN_DATA = 'D:\LEVIF-SITE-3.1-main\TITAN-DATA'
 $env:TEMP = "$env:FLUX_TITAN_DATA\temp"
 $env:TMP = $env:TEMP
 $env:PYTHONDONTWRITEBYTECODE = '1'
+$credential = Join-Path $env:FLUX_TITAN_DATA 'catalog-token.dpapi'
+if (Test-Path $credential) {
+    $secure = Get-Content $credential -Raw | ConvertTo-SecureString
+    $env:FLUX_CATALOG_TOKEN = [System.Net.NetworkCredential]::new('', $secure).Password
+}
+Start-Transcript -Path "$env:FLUX_TITAN_DATA\runner.log" -Append
 Set-Location 'D:\LEVIF-SITE-GITHUB'
 $lock = $null
 try {
@@ -23,9 +29,10 @@ try {
     }
 } finally {
     if ($null -ne $lock) { $lock.Dispose() }
+    Stop-Transcript
 }
 '@ | Set-Content -Encoding UTF8 $runner
-$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -File "' + $runner + '"')
+$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -ExecutionPolicy Bypass -File "' + $runner + '"')
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User ([System.Security.Principal.WindowsIdentity]::GetCurrent().Name)
 $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 Register-ScheduledTask -TaskName 'LEVIF FLUX TITAN' -Action $action -Trigger $trigger -Settings $settings -Description 'Resume local FLUX production at Windows sign-in' -Force
