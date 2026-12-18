@@ -26,6 +26,17 @@ def submit(root, db, model):
         if not db.execute("SELECT 1 FROM jobs WHERE agent=? AND model=? AND task=?",("python-reviewer",model,task)).fetchone():
             supervisor.enqueue(db,"python-reviewer",model,task)
             count+=1
+    # Route failed real builds to diagnostic review; never execute model output.
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='builds'").fetchone():
+        for lot_id,lane,attempts in db.execute("SELECT lot,lane,attempts FROM builds WHERE status='failed'").fetchall():
+            script=root/(("package" if lane=="python" else "sites")+lot_id+".py")
+            if not script.is_file():
+                continue
+            data=script.read_bytes()
+            task=("Diagnose failed FLUX generator "+lot_id+"/"+lane+" attempt "+str(attempts)+". Propose a minimal correction and regression tests; do not execute or publish. SHA256: "+hashlib.sha256(data).hexdigest()+"\n"+data.decode("utf-8")[:12000])
+            if not db.execute("SELECT 1 FROM jobs WHERE agent=? AND model=? AND task=?",("build-error-resolver",model,task)).fetchone():
+                supervisor.enqueue(db,"build-error-resolver",model,task)
+                count+=1
     for row in inventory(root):
         if not row["script_present"]:
             continue
