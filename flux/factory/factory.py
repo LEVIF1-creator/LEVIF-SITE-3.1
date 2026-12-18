@@ -1,5 +1,5 @@
 """LEVIF FLUX TITAN Factory — local supervisor, conservative qualification."""
-import argparse, concurrent.futures, hashlib, json, os, sqlite3, subprocess, sys, time, zipfile
+import argparse, shutil, concurrent.futures, hashlib, json, os, sqlite3, subprocess, sys, time, zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 STATE=Path(os.environ.get("FLUX_TITAN_DATA",str(ROOT/"TITAN-DATA")))
@@ -356,7 +356,7 @@ def titan_plan():
     from contextlib import closing
     import titan_design
     STATE.mkdir(parents=True,exist_ok=True)
-    if not titan_selftest():return
+    if not titan_selftest():raise RuntimeError('TITAN selftest failed')
     with closing(sqlite3.connect(STATE/"titan-queue.db",timeout=30)) as db:
         import titan_build,titan_queue,build_utilities
         report={}
@@ -404,7 +404,7 @@ def titan_storage_audit():
     with closing(sqlite3.connect(STATE/"titan-storage.db",timeout=30)) as db:
         report=titan_storage.inventory(db,STATE/"output",limit=100)
         def eligible():
-            for p in (STATE/"output").glob("*.zip"):
+            for p in (STATE/"output").rglob("*.zip"):
                 try:
                     with zipfile.ZipFile(p) as z: privacy_gate(z)
                 except Exception: continue
@@ -438,6 +438,9 @@ def integrated_cycle():
     """Single ordered production cycle; independent failures are visible and retried."""
     STATE.mkdir(parents=True,exist_ok=True)
     stages={}
+    if shutil.disk_usage(STATE).free<2*1024**3:
+        print(json.dumps({"integrated_cycle":"paused_low_disk"}),flush=True)
+        return
     for name,action in (("design_and_build",titan_plan),("production",progressive),
                         ("inventory_and_publication",cycle),("storage",titan_storage_audit),
                         ("commerce_tests",commerce_audit),("sales_preparation",sales_preparation),
