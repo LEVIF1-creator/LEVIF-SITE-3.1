@@ -93,3 +93,20 @@ class InnovationTests(unittest.TestCase):
             self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],1)
         with self.assertRaises(ValueError):
             compile_allocation(dict(spec,priority="stock"))
+
+    def test_experimental_queue_advances(self):
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        for name in ("vehicle","project","warehouse"):
+            innovation.intake(db,dict(kind="aggregate",identifier=name,actual="units",threshold="capacity",evidence="Local model proposal from catalogue need test"))
+        with db:
+            db.execute("UPDATE innovation_needs SET status='fixture_passed'")
+        seen=set()
+        for _ in range(3):
+            batch=innovation.experimental_programs(db,limit=1)
+            self.assertEqual(len(batch),1)
+            sku=next(iter(batch))
+            self.assertNotIn(sku,seen)
+            seen.add(sku)
+            with db:db.execute("INSERT INTO experimental_builds VALUES(?,?)",(sku,"a"*64))
+        self.assertEqual(innovation.experimental_programs(db),{})
