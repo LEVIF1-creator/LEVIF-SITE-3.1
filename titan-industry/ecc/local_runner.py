@@ -15,6 +15,25 @@ def request(path, payload=None):
         return json.load(response)
 
 def agents():
+    manifest=ROOT / "ecc-full-inventory.json"
+    if manifest.is_file():
+        import subprocess
+        source=ROOT / "vendor" / "ecc"
+        data=json.loads(manifest.read_text(encoding="utf-8"))
+        rev="9e53ecea6400ec3ded1c1dfeaff1a88ed7b50b79"
+        def git(*args):
+            return subprocess.check_output(["git","-C",str(source),*args],text=True).strip()
+        if data["revision"]!=rev or git("rev-parse","HEAD")!=rev or git("status","--porcelain"):
+            raise ValueError("Unverified ECC checkout")
+        result={}
+        for name in data["agents"]:
+            p=source/name
+            if not p.resolve().is_relative_to((source/"agents").resolve()) or not p.is_file() or p.is_symlink():
+                raise ValueError("Invalid agent path")
+            if p.stem in result:
+                raise ValueError("Duplicate agent name")
+            result[p.stem]=p
+        return result
     return {p.stem: p for p in (ROOT / "upstream" / "agents").glob("*.md") if p.is_file() and not p.is_symlink()}
 
 def run(agent, model, task):
