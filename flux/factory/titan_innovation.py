@@ -129,11 +129,14 @@ def auto_review(db,curated_rules,curated_aggregates,limit=100,curated_integrity=
 def experimental_programs(db,limit=20):
     """Technical prototypes only; never grant business or commercial approval."""
     init(db)
+    db.execute("CREATE TABLE IF NOT EXISTS experimental_builds(sku TEXT PRIMARY KEY,digest TEXT NOT NULL)")
+    db.commit()
     programs={}
     signatures=set()
     rows=db.execute("""SELECT id,contract FROM innovation_needs
         WHERE status IN ('fixture_passed','business_review_pending')
         AND evidence LIKE 'Local model proposal from catalogue need %'
+        AND NOT EXISTS (SELECT 1 FROM experimental_builds b WHERE b.sku='FLUX-EXPERIMENT-'||upper(innovation_needs.id))
         ORDER BY id LIMIT ?""",(min(100,max(1,limit)),)).fetchall()
     for key,raw in rows:
         spec=json.loads(raw)
