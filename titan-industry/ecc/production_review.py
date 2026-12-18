@@ -14,10 +14,11 @@ def submit(root, db, model):
     for lot in registry["lots"]:
         if lot.get("python_status")!="awaiting distinct specifications":
             continue
-        task=("FLUX TITAN lot "+lot["id"]+": propose 48 distinct, useful Python automation specifications with inputs, outputs, edge cases and expected tests. Avoid generic renamed formulas and existing catalogue duplicates. Advisory only; do not claim qualification or execute code.")
-        if not db.execute("SELECT 1 FROM jobs WHERE agent=? AND model=? AND task=?",("planner",model,task)).fetchone():
-            supervisor.enqueue(db,"planner",model,task)
-            count+=1
+        for batch in range(1,9):
+            task=("FLUX TITAN lot "+lot["id"]+" batch "+str(batch)+": propose 6 distinct, useful Python automation specifications with inputs, outputs, edge cases and expected tests. Avoid generic renamed formulas and existing catalogue duplicates. Advisory only; do not claim qualification or execute code.")
+            if not db.execute("SELECT 1 FROM jobs WHERE agent=? AND model=? AND task=?",("planner",model,task)).fetchone():
+                supervisor.enqueue(db,"planner",model,task)
+                count+=1
     for row in inventory(root):
         if not row["script_present"]:
             continue
