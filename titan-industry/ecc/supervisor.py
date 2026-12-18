@@ -21,7 +21,7 @@ def work_once(db):
     db.execute("BEGIN IMMEDIATE")
     try:
         db.execute("UPDATE jobs SET status=CASE WHEN attempts>=3 THEN 'failed' ELSE 'pending' END, lease=NULL WHERE status='running' AND lease<?",(now,))
-        job = db.execute("SELECT id,agent,model,task,attempts FROM jobs WHERE status='pending' AND attempts<3 ORDER BY id LIMIT 1").fetchone()
+        job = db.execute("SELECT id,agent,model,task,attempts FROM jobs WHERE status='pending' AND attempts<3 ORDER BY CASE WHEN agent='planner' AND task LIKE 'FLUX TITAN lot %' THEN 0 ELSE 1 END,id LIMIT 1").fetchone()
         if job:
             db.execute("UPDATE jobs SET status='running',attempts=attempts+1,lease=? WHERE id=?",(now+900,job[0]))
         db.commit()
