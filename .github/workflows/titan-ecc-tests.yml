@@ -27,3 +27,18 @@ jobs:
           name: titan-ecc-real-generator-receipt
           path: ${{ runner.temp }}/titan-check/056-python/ecc-receipt.json
           if-no-files-found: error
+  real-web-generator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Run existing web generator in isolated staging
+        run: |
+          PYTHONPATH=titan-industry/ecc python -c "from quality_gate import stage_registered; print(stage_registered('titan-industry','${{ runner.temp }}/titan-web-check','056','web',verify_only=True))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: titan-ecc-real-web-receipt
+          path: ${{ runner.temp }}/titan-web-check/056-web/ecc-receipt.json
+          if-no-files-found: error
