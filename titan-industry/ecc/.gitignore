@@ -2,3 +2,5 @@ vendor/
 queue.sqlite3*
 ecc-inventory.json
 __pycache__/
+
+staging/
