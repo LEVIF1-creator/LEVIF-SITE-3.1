@@ -17,4 +17,4 @@ def send_email(email,token):
     with smtplib.SMTP_SSL(os.environ['FLUX_SMTP_HOST'],int(os.getenv('FLUX_SMTP_PORT','465')),context=ssl.create_default_context(),timeout=20) as s:
         s.login(os.environ['FLUX_SMTP_USER'],os.environ['FLUX_SMTP_PASSWORD']);s.send_message(msg)
 if __name__=='__main__':
-    with sqlite3.connect(os.environ['FLUX_MARKET_DB']) as db: print(deliver(db,send_email,os.environ['FLUX_ORDER_SECRET']))
+    print('Email delivery disabled: products unlock directly on LEVIF.')
