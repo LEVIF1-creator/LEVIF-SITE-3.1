@@ -1,0 +1,17 @@
+name: TITAN ECC tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [flux-titan-industry]
+    paths:
+      - 'titan-industry/ecc/**'
+      - '.github/workflows/titan-ecc-tests.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m unittest discover -s titan-industry/ecc -v
+      - run: python titan-industry/ecc/industry_inventory.py titan-industry
