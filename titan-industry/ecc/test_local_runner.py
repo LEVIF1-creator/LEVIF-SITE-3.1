@@ -8,6 +8,8 @@ class RunnerTests(unittest.TestCase):
             runner.run("../secret", "model", "task")
     def test_inventory(self):
         self.assertIn("planner", runner.agents())
+        if (runner.ROOT / "ecc-source").is_dir():
+            self.assertEqual(len(runner.agents()),72)
     @patch("local_runner.request")
     def test_missing_model(self, request):
         request.return_value = {"models":[]}
