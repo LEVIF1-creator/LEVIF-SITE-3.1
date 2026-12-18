@@ -50,6 +50,20 @@ def application(env,start):
                 offer=db.execute('SELECT o.url FROM offers o JOIN releases r USING(sku,version) WHERE o.sku=? AND o.enabled=1 AND r.verified=1 AND o.amount=? AND o.currency=? ORDER BY o.version DESC LIMIT 1',(p['sku'],p['price_cents'],p['currency'])).fetchone()
                 url=offer['url'] if offer and os.getenv('FLUX_CHECKOUT_OPEN')=='true' and urllib.parse.urlsplit(offer['url']).netloc=='buy.stripe.com' and offer['url'].startswith('https://') else None
                 return reply('200 OK',dict(product=dict(p),checkout=url))
+            if method=='POST' and path=='/unlock':
+                if env.get('HTTP_ORIGIN')!='https://levif-art.fr':return reply('403 Forbidden',{})
+                n=int(env.get('CONTENT_LENGTH') or 0)
+                if not 0<n<=1024:return reply('400 Bad Request',{})
+                sid=json.loads(env['wsgi.input'].read(n)).get('session_id','')
+                import re
+                if not isinstance(sid,str) or not re.fullmatch(r'cs_(?:live|test)_[A-Za-z0-9]{16,200}',sid):return reply('400 Bad Request',{})
+                session=stripe_session(sid)
+                if session.get('id')!=sid:return reply('400 Bad Request',{})
+                if session.get('payment_status')!='paid':return reply('409 Conflict',{'unlocked':False})
+                token=fulfill(db,session)
+                row=db.execute('SELECT o.sku FROM orders a JOIN offers o USING(link_id) WHERE a.session_id=? AND a.revoked=0',(sid,)).fetchone()
+                if not row:return reply('403 Forbidden',{})
+                return reply('200 OK',{'unlocked':True,'sku':row['sku']},[('Set-Cookie','flux_purchase='+token+'; Path=/api/flux-market/; Secure; HttpOnly; SameSite=Strict; Max-Age=86400')])
             if method=='POST' and path=='/webhook':
                 n=int(env.get('CONTENT_LENGTH') or 0)
                 if not 0<n<=1048576:return reply('400 Bad Request',{})
@@ -72,6 +86,10 @@ def application(env,start):
                     row=db.execute('SELECT r.object_key,r.sha256 FROM customers c JOIN orders a ON a.email=c.email AND a.revoked=0 JOIN offers o ON o.link_id=a.link_id JOIN releases r ON r.sku=o.sku AND r.version=o.version WHERE c.id=? AND c.verified=1 AND r.sku=? AND r.version=? AND r.verified=1',(uid,val('sku'),val('version'))).fetchone()
                 else:
                     auth=env.get('HTTP_AUTHORIZATION','')
+                    if not auth:
+                        from http.cookies import SimpleCookie
+                        cookie=SimpleCookie();cookie.load(env.get('HTTP_COOKIE',''))
+                        if 'flux_purchase' in cookie:auth='Bearer '+cookie['flux_purchase'].value
                     if not auth.startswith('Bearer ') or len(auth)!=71 or any(c not in '0123456789abcdef' for c in auth[7:]):return reply('401 Unauthorized',{})
                     row=db.execute('SELECT r.object_key,r.sha256 FROM orders a JOIN offers o USING(link_id) JOIN releases r USING(sku,version) WHERE a.token_hash=? AND a.revoked=0 AND r.verified=1',(hashlib.sha256(auth[7:].encode()).hexdigest(),)).fetchone()
                 if not row:return reply('404 Not Found',{})
