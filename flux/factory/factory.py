@@ -339,17 +339,20 @@ def titan_selftest():
     """Fail closed on queue regression; leave legacy production operational."""
     root=Path(__file__).resolve().parent
     h=hashlib.sha256()
-    for name in ("titan_queue.py","test_titan_queue.py","titan_build.py","titan_design.py","titan_storage.py","titan_intelligence.py","test_titan_intelligence.py","build_utilities.py","titan_unique.py","titan_innovation.py","test_titan_innovation.py","titan_discovery.py","test_titan_discovery.py","titan_objects.py","test_titan_objects.py","titan_capacity.py"):
+    for name in ("factory.py","titan_local_design.py","titan_queue.py","test_titan_queue.py","titan_build.py","titan_design.py","titan_storage.py","titan_intelligence.py","test_titan_intelligence.py","build_utilities.py","titan_unique.py","titan_innovation.py","test_titan_innovation.py","titan_discovery.py","test_titan_discovery.py","titan_objects.py","test_titan_objects.py","titan_capacity.py"):
         h.update((root/name).read_bytes())
     fingerprint=h.hexdigest()
     stamp=STATE/"titan-selftest.sha256"
     if stamp.is_file() and stamp.read_text(encoding="utf8")==fingerprint:return True
     proc=subprocess.run([sys.executable,"-m","unittest","test_titan_queue","test_titan_intelligence","test_titan_innovation","test_titan_discovery","test_titan_objects"],cwd=root,capture_output=True,timeout=120)
-    report={"passed":proc.returncode==0,"exit_code":proc.returncode,"revision":fingerprint}
+    import re
+    diagnostic=proc.stderr.decode("utf8",errors="replace")
+    count=re.search(r"Ran (\d+) tests?",diagnostic)
+    report={"passed":proc.returncode==0 and bool(count and int(count.group(1))),"exit_code":proc.returncode,"revision":fingerprint,"tests_run":int(count.group(1)) if count else 0,"failed_tests":re.findall(r"(?m)^(?:FAIL|ERROR): ([^\r\n]+)",diagnostic)[:30]}
     (STATE/"titan-selftest.json").write_text(json.dumps(report),encoding="utf8")
     print(json.dumps({"titan_selftest":report}),flush=True)
-    if proc.returncode==0:stamp.write_text(fingerprint,encoding="utf8")
-    return proc.returncode==0
+    if report["passed"]:stamp.write_text(fingerprint,encoding="utf8")
+    return report["passed"]
 
 def titan_plan():
     """Persist real generator contracts without duplicating existing archives."""
@@ -451,6 +454,7 @@ def integrated_cycle():
             stages[name]={"status":"returned","seconds":round(time.time()-started,2)}
         except Exception as e:
             stages[name]={"status":"failed","error":type(e).__name__}
+            print(json.dumps({"stage":name,**stages[name]}),flush=True)
         report={"stages":stages,"updated_at":time.time(),"commercial_activation":False,
                 "all_stages_verified":False}
         tmp=STATE/"integrated-cycle.tmp"
