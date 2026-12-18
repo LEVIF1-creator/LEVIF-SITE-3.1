@@ -9,6 +9,15 @@ from industry_inventory import inventory
 def submit(root, db, model):
     root=Path(root).resolve()
     count=0
+    # Prioritize missing specifications over historical generator reviews.
+    registry=json.loads((root/"production-queue.json").read_text(encoding="utf-8"))
+    for lot in registry["lots"]:
+        if lot.get("python_status")!="awaiting distinct specifications":
+            continue
+        task=("FLUX TITAN lot "+lot["id"]+": propose 48 distinct, useful Python automation specifications with inputs, outputs, edge cases and expected tests. Avoid generic renamed formulas and existing catalogue duplicates. Advisory only; do not claim qualification or execute code.")
+        if not db.execute("SELECT 1 FROM jobs WHERE agent=? AND model=? AND task=?",("planner",model,task)).fetchone():
+            supervisor.enqueue(db,"planner",model,task)
+            count+=1
     for row in inventory(root):
         if not row["script_present"]:
             continue
