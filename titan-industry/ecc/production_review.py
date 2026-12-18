@@ -19,6 +19,13 @@ def submit(root, db, model):
             if not db.execute("SELECT 1 FROM jobs WHERE agent=? AND model=? AND task=?",("planner",model,task)).fetchone():
                 supervisor.enqueue(db,"planner",model,task)
                 count+=1
+    # Feed completed plans into a separate implementation review, not shell execution.
+    plans=db.execute("SELECT id,task,result FROM jobs WHERE agent='planner' AND status='review_required' AND task LIKE 'FLUX TITAN lot %' AND model=?",(model,)).fetchall()
+    for ident,original,result in plans:
+        task=("FLUX TITAN implementation review for plan "+str(ident)+". Identify duplicates, missing tests and implementation defects. Return proposed Python code and test cases as text only. Never execute.\n"+original+"\n"+(result or "")[:12000])
+        if not db.execute("SELECT 1 FROM jobs WHERE agent=? AND model=? AND task=?",("python-reviewer",model,task)).fetchone():
+            supervisor.enqueue(db,"python-reviewer",model,task)
+            count+=1
     for row in inventory(root):
         if not row["script_present"]:
             continue
