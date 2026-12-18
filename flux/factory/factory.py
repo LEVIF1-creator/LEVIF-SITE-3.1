@@ -358,21 +358,14 @@ def titan_plan():
     STATE.mkdir(parents=True,exist_ok=True)
     if not titan_selftest():return
     with closing(sqlite3.connect(STATE/"titan-queue.db",timeout=30)) as db:
-        report=titan_design.seed(db)
-        import titan_build,titan_queue
-        results=titan_build.run(db,STATE,inspect,privacy_gate,limit=10)
-        report=titan_queue.metrics(db)
-        report['last_batch']=results
-        import titan_unique,build_utilities
-        report['functional_uniqueness']=titan_unique.audit(build_utilities.PROGRAMS)
+        import titan_build,titan_queue,build_utilities
+        report={}
         import titan_innovation
         titan_innovation.init(db)
         for kind,contracts in [('rule',build_utilities.RULE_CONTRACTS),('aggregate',build_utilities.AGGREGATE_CONTRACTS),('integrity',build_utilities.INTEGRITY_CONTRACTS)]:
             for sku,contract in contracts.items():
                 titan_innovation.intake(db,dict(contract,kind=kind,evidence='Existing curated contract: '+sku))
         report['innovation_intake']=titan_innovation.import_needs(db,STATE/'innovation-needs.jsonl')
-        report['innovation_evaluation']=titan_innovation.evaluate_pending(db,STATE)
-        report['innovation_review']=titan_innovation.auto_review(db,build_utilities.RULE_CONTRACTS,build_utilities.AGGREGATE_CONTRACTS,curated_integrity=build_utilities.INTEGRITY_CONTRACTS)
         import titan_discovery
         report['discovery']=titan_discovery.discover(db,ROOT)
         if not report['discovery'].get('source_missing'):
@@ -384,6 +377,15 @@ def titan_plan():
                 report['local_design']=titan_local_design.run(db,limit=1,model=os.environ.get('FLUX_LOCAL_MODEL','qwen3:4b'))
             except Exception as e:
                 report['local_design']={'status':'deferred','error':type(e).__name__}
+        report['innovation_evaluation']=titan_innovation.evaluate_pending(db,STATE)
+        report['innovation_review']=titan_innovation.auto_review(db,build_utilities.RULE_CONTRACTS,build_utilities.AGGREGATE_CONTRACTS,curated_integrity=build_utilities.INTEGRITY_CONTRACTS)
+        titan_design.seed(db)
+        import titan_build,titan_queue
+        results=titan_build.run(db,STATE,inspect,privacy_gate,limit=10)
+        report.update(titan_queue.metrics(db))
+        report['last_batch']=results
+        import titan_unique,build_utilities
+        report['functional_uniqueness']=titan_unique.audit(build_utilities.PROGRAMS)
         try:
             report['experimental_batch']=titan_build.run_experimental(db,STATE,inspect,privacy_gate,limit=5)
             report['experimental_archives']=db.execute('SELECT count(*) FROM experimental_builds').fetchone()[0]
@@ -432,22 +434,38 @@ def titan_capacity_audit():
     tmp.replace(report)
     print(json.dumps({"titan_capacity":data}),flush=True)
 
+def integrated_cycle():
+    """Single ordered production cycle; independent failures are visible and retried."""
+    STATE.mkdir(parents=True,exist_ok=True)
+    stages={}
+    for name,action in (("design_and_build",titan_plan),("production",progressive),
+                        ("inventory_and_publication",cycle),("storage",titan_storage_audit),
+                        ("commerce_tests",commerce_audit),("sales_preparation",sales_preparation),
+                        ("capacity",titan_capacity_audit)):
+        started=time.time()
+        try:
+            action()
+            stages[name]={"status":"returned","seconds":round(time.time()-started,2)}
+        except Exception as e:
+            stages[name]={"status":"failed","error":type(e).__name__}
+        report={"stages":stages,"updated_at":time.time(),"commercial_activation":False,
+                "all_stages_verified":False}
+        tmp=STATE/"integrated-cycle.tmp"
+        tmp.write_text(json.dumps(report,indent=2),encoding="utf8")
+        tmp.replace(STATE/"integrated-cycle.json")
+
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument("--watch",action="store_true");parser.add_argument("--build",action="store_true");parser.add_argument("--progressive",action="store_true");args=parser.parse_args()
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--watch",action="store_true")
+    parser.add_argument("--build",action="store_true")
+    parser.add_argument("--progressive",action="store_true")
+    args=parser.parse_args()
     while True:
         if args.progressive:
-            try: titan_plan()
-            except Exception as e: print(json.dumps({'titan_plan':'deferred','error':type(e).__name__}),flush=True)
-            progressive()
-            commerce_audit()
-            sales_preparation()
-        elif args.build: manufacture()
-        cycle()
-        if args.progressive:
-            try: titan_capacity_audit()
-            except Exception as e: print(json.dumps({'titan_capacity':'deferred','error':type(e).__name__}),flush=True)
-            try: titan_storage_audit()
-            except Exception as e: print(json.dumps({'titan_storage':'deferred','error':type(e).__name__}),flush=True)
-        if not args.watch: break
+            integrated_cycle()
+        else:
+            if args.build: manufacture()
+            cycle()
+        if not args.watch:break
         time.sleep(300)
 if __name__=="__main__":main()
