@@ -42,6 +42,56 @@ def audit(root, manifest):
             errors.append("unreadable archive: "+str(ident))
     return errors
 
+def verify_generated(out, lane, expected):
+    """Adapt the real TITAN generator manifest; fail closed before staging."""
+    out=Path(out)
+    rows=json.loads((out/"manifest.json").read_text(encoding="utf-8"))
+    if not isinstance(rows,list) or len(rows)!=expected or expected<1:
+        raise ValueError("Unexpected manifest count")
+    items=[]
+    flag={"python":"sample_and_error_test","web":"browser"}[lane]
+    for row in rows:
+        name=row["file"]
+        if not isinstance(name,str) or Path(name).name!=name or not name.endswith(".zip") or row.get(flag)!="passed":
+            raise ValueError("Invalid generator receipt")
+        items.append({"id":Path(name).stem.casefold(),"archive":name,"sha256":row["sha256"]})
+    if {x["archive"] for x in items}!={p.name for p in out.glob("*.zip")}:
+        raise ValueError("Manifest/archive mismatch")
+    errors=audit(out,items)
+    if errors: raise ValueError("; ".join(errors))
+    return items
+
+def stage_registered(root, destination, lot_id, lane, *, verify_only=False):
+    """Execute only an existing registered generator, never an agent command."""
+    import re, subprocess, sys, tempfile
+    root=Path(root).resolve()
+    destination=Path(destination).resolve()
+    if not re.fullmatch(r"[0-9]{3,8}",lot_id) or lane not in ("python","web"):
+        raise ValueError("Unsupported lot/lane")
+    q=json.loads((root/"production-queue.json").read_text(encoding="utf-8"))
+    lot=next(x for x in q["lots"] if x["id"]==lot_id)
+    meta=lot["lanes"][lane]
+    expected_script=("package" if lane=="python" else "sites")+lot_id+".py"
+    if meta.get("script")!=expected_script or not (root/expected_script).is_file():
+        raise ValueError("Generator not registered")
+    if not verify_only and (meta.get("status",lot.get("status"))!="ready" or meta.get("artifact")):
+        raise ValueError("Lane not approved for new production")
+    expected=meta["count"]
+    destination.mkdir(parents=True,exist_ok=True)
+    final=destination/(lot_id+"-"+lane)
+    if final.exists():
+        verify_generated(final,lane,expected)
+        return final
+    with tempfile.TemporaryDirectory(prefix="titan-",dir=destination) as tmp:
+        out=Path(tmp)/"output"
+        out.mkdir()
+        subprocess.run([sys.executable,str(root/expected_script),str(out)],cwd=tmp,check=True,timeout=900)
+        items=verify_generated(out,lane,expected)
+        # Technical staging is NOT commercial approval; preserve quarantine.
+        (out/"ecc-receipt.json").write_text(json.dumps({"lot":lot_id,"lane":lane,"count":len(items),"technical":"passed","commercial":"not_approved"},indent=2),encoding="utf-8")
+        out.rename(final)
+    return final
+
 if __name__=="__main__":
     import argparse
     p=argparse.ArgumentParser()
