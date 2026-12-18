@@ -15,10 +15,10 @@ STOP = threading.Event()
 def stop(*args):
     STOP.set()
 
-def available():
+def available(model):
     # Fail closed if local Ollama is unavailable or any model is resident.
     # This is a conservative heuristic, not a cross-factory reservation.
-    return not local_runner.request("/api/ps").get("models", [])
+    return all(m.get("name")==model for m in local_runner.request("/api/ps").get("models", []))
 
 def production_once(root, destination, db):
     """Only registered ready lanes without artifacts; persist attempts before work."""
@@ -60,8 +60,7 @@ def main():
     logging.basicConfig(level=logging.INFO,format="%(asctime)s %(levelname)s %(message)s")
     signal.signal(signal.SIGINT,stop)
     signal.signal(signal.SIGTERM,stop)
-    if a.model not in {m["name"] for m in local_runner.request("/api/tags").get("models",[])}:
-        p.error("Model not installed locally")
+    
     if len(local_runner.agents()) != 72:
         p.error("Expected complete pinned ECC inventory (72 agents)")
     Path(a.db).resolve().parent.mkdir(parents=True,exist_ok=True)
@@ -74,9 +73,9 @@ def main():
                         production_once(a.industry_root,a.staging,db)
                 submit(a.industry_root,db,a.model)
                 pending=db.execute("SELECT COUNT(*) FROM jobs WHERE status IN ('pending','running')").fetchone()[0]
-                if pending and not Path(a.riko_priority_file).exists():
+                if pending and not Path(a.riko_priority_file).exists() and a.model in {m["name"] for m in local_runner.request("/api/tags").get("models",[])}:
                     with reservation(a.shared_lock, 'FLUX') as acquired:
-                        if acquired and not Path(a.riko_priority_file).exists() and available():
+                        if acquired and not Path(a.riko_priority_file).exists() and available(a.model):
                             supervisor.work_once(db)
             except Exception as exc:
                 logging.warning("Worker deferred: %s",type(exc).__name__)
