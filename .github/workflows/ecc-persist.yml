@@ -1,0 +1,27 @@
+name: Persist complete ECC
+on:
+  push:
+    branches: ['flux-titan-industry']
+    paths: ['.github/workflows/ecc-persist.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  persist:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python titan-industry/ecc/full_import.py
+      - name: Commit pinned source snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          root='titan-industry/ecc'
+          test ! -e "$root/ecc-source"
+          mkdir "$root/ecc-source"
+          git -C "$root/vendor/ecc" archive HEAD | tar -x -C "$root/ecc-source"
+          git add -f "$root/ecc-source" "$root/ecc-full-inventory.json"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Persist complete pinned ECC source and inventory'
+          git push origin HEAD:refs/heads/flux-titan-industry
