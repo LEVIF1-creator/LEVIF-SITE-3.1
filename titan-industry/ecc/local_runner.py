@@ -15,6 +15,18 @@ def request(path, payload=None):
         return json.load(response)
 
 def agents():
+    snapshot=ROOT / "ecc-source" / "agents"
+    if snapshot.is_dir():
+        result={}
+        for p in sorted(snapshot.rglob("*.md")):
+            if not p.is_file() or p.is_symlink() or not p.resolve().is_relative_to(snapshot.resolve()):
+                continue
+            if p.stem in result:
+                raise ValueError("Duplicate agent name: "+p.stem)
+            result[p.stem]=p
+        if not result:
+            raise ValueError("Empty ECC snapshot")
+        return result
     manifest=ROOT / "ecc-full-inventory.json"
     if manifest.is_file():
         import subprocess
