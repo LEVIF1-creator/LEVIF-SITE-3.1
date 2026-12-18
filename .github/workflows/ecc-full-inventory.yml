@@ -1,0 +1,21 @@
+name: ECC full inventory
+on:
+  workflow_dispatch:
+  push:
+    branches: ['flux-titan-industry']
+    paths:
+      - 'titan-industry/ecc/full_import.py'
+      - '.github/workflows/ecc-full-inventory.yml'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python titan-industry/ecc/full_import.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ecc-full-inventory
+          path: ${{ github.workspace }}/titan-industry/ecc/ecc-full-inventory.json
+          if-no-files-found: error
