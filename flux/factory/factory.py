@@ -440,6 +440,14 @@ def titan_capacity_audit():
 def integrated_cycle():
     """Single ordered production cycle; independent failures are visible and retried."""
     STATE.mkdir(parents=True,exist_ok=True)
+    # Optional desktop cockpit: never starts or blocks the production engine.
+    if os.name=="nt":
+        try:
+            from factory_desktop import install_shortcut
+            desktop_status=install_shortcut(STATE)
+            if desktop_status=="created":print(json.dumps({"factory_desktop":desktop_status}),flush=True)
+        except Exception as e:
+            print(json.dumps({"factory_desktop":"deferred","error":type(e).__name__}),flush=True)
     stages={}
     if shutil.disk_usage(STATE).free<2*1024**3:
         print(json.dumps({"integrated_cycle":"paused_low_disk"}),flush=True)
