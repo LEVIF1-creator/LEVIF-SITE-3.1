@@ -39,4 +39,4 @@ jobs:
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: node --test flux/marketplace/vercel/test_catalogue.mjs
       - run: python -m unittest discover -s flux/marketplace -p 'test_*.py' -v
-      - run: python -m py_compile flux/marketplace/vercel/export_products.py
+      - run: python -m unittest discover -s flux/marketplace/vercel -p 'test_*.py' -v

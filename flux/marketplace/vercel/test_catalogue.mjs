@@ -54,5 +54,14 @@ test('PostgreSQL: transactional import, search, pagination, immutable prices, no
     assert.equal(p.body.product.price_cents,2900);assert.equal(p.body.checkout,null);
     assert.equal(p.headers['Cache-Control'],'no-store');
     assert.equal((await db.query('SELECT count(*)::int AS n FROM flux_market.offers')).rows[0].n,0);
+    await db.query('CREATE ROLE flux_reader NOLOGIN');
+    await db.query('GRANT USAGE ON SCHEMA flux_market TO flux_reader');
+    await db.query('GRANT SELECT ON flux_market.products TO flux_reader');
+    await db.query('SET ROLE flux_reader');
+    try{
+      assert.equal((await request(detail,{sku:fixture(1).sku})).status,200);
+      await assert.rejects(db.query('SELECT * FROM flux_market.orders'),/permission denied/);
+      await assert.rejects(db.query('UPDATE flux_market.products SET price_cents=1'),/permission denied/);
+    }finally{await db.query('RESET ROLE');}
   }finally{await db.end();}
 });

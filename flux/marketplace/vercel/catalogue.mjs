@@ -4,11 +4,11 @@ const pageSize = 24;
 let poolPromise;
 async function query(sql, values) {
   if (!poolPromise) {
-    poolPromise = import('pg').then(({default: pg}) => new pg.Pool({
+    poolPromise = import('pg').then(({default: pg}) => {const pool=new pg.Pool({
       connectionString: process.env.FLUX_MARKET_DATABASE_URL,
       max: 1, connectionTimeoutMillis: 4000, idleTimeoutMillis: 5000,
       statement_timeout: 4000, query_timeout: 5000
-    })).catch(e => {poolPromise=undefined;throw e;});
+    });pool.on('error',()=>{});return pool;}).catch(e => {poolPromise=undefined;throw e;});
   }
   return (await poolPromise).query(sql, values);
 }
