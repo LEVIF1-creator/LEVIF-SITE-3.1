@@ -1,8 +1,14 @@
 """Private business-needs intake. Ideas never count as manufactured products."""
 import hashlib,json,re
 from titan_intelligence import compile_rule,compile_aggregate,compile_integrity,compile_allocation
-COMPILERS={'rule':compile_rule,'aggregate':compile_aggregate,'integrity':compile_integrity,'allocation':compile_allocation}
-FIELDS={'rule':('identifier','actual','threshold','operator'),'aggregate':('identifier','actual','threshold'),'integrity':('identifier','required','quantity','unit','declared'),'allocation':('identifier','resource','available','requested','priority')}
+def compile_curated(spec):
+    from build_utilities import CURATED_WORKFLOWS
+    name=spec["workflow"]
+    if not isinstance(name,str) or name not in CURATED_WORKFLOWS:raise ValueError("unknown curated workflow")
+    return CURATED_WORKFLOWS[name]
+
+COMPILERS={'curated':compile_curated,'rule':compile_rule,'aggregate':compile_aggregate,'integrity':compile_integrity,'allocation':compile_allocation}
+FIELDS={'curated':('workflow',),'rule':('identifier','actual','threshold','operator'),'aggregate':('identifier','actual','threshold'),'integrity':('identifier','required','quantity','unit','declared'),'allocation':('identifier','resource','available','requested','priority')}
 
 def init(db):
     db.execute("""CREATE TABLE IF NOT EXISTS innovation_needs(
@@ -123,13 +129,13 @@ def evaluate_pending(db,state,limit=10):
         results[status]+=1
     return results
 
-def auto_review(db,curated_rules,curated_aggregates,limit=100,curated_integrity=None,curated_allocation=None):
+def auto_review(db,curated_rules,curated_aggregates,limit=100,curated_integrity=None,curated_allocation=None,curated_workflows=None):
     """Admit fixture-tested designs matching the trusted curated registry.
     Unknown needs remain isolated, not commercially qualified.
     """
     init(db)
     trusted=set()
-    for kind,registry in (("rule",curated_rules),("aggregate",curated_aggregates),("integrity",curated_integrity or {}),("allocation",curated_allocation or {})):
+    for kind,registry in (("rule",curated_rules),("aggregate",curated_aggregates),("integrity",curated_integrity or {}),("allocation",curated_allocation or {}),("curated",curated_workflows or {})):
         for spec in registry.values():
             fields={k:spec[k] for k in FIELDS[kind]}
             trusted.add(json.dumps({"kind":kind,**fields},sort_keys=True,separators=(",",":")))

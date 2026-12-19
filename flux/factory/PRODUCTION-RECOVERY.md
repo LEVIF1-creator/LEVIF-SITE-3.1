@@ -13,3 +13,6 @@ Attendre les tests GitHub et contrôler les éventuelles modifications locales. 
 
 ## First real new design
 The curated STOCK-PRIORITY-ALLOCATION contract allocates a finite stock to prioritized requests and reports shortages and remaining stock. It goes through intake, six fixture checks, technical design approval, persistent queue and ZIP build. It is not marked commercially qualified and does not rely on Ollama or Make credits. Its end-to-end regression checks a real ZIP and the verified production counter.
+
+## Production batch 02
+Six distinct curated CSV workflows: stock movement ledger, merged machine downtime, invoice installment schedule, landed-cost supplier bid selection, lot traceability impact, project dependency scheduling. Each uses the existing six-check build pipeline and persistent queue. They are technical candidates only. The batch limit is 20 instead of 10; optional local model proposals run after the approved manufacturing batch, so slow or unavailable Ollama cannot delay that batch. The next cycle evaluates new proposals; unreviewed model proposals remain private. No commercial activation.
