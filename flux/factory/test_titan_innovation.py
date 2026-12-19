@@ -110,3 +110,65 @@ class InnovationTests(unittest.TestCase):
             seen.add(sku)
             with db:db.execute("INSERT INTO experimental_builds VALUES(?,?)",(sku,"a"*64))
         self.assertEqual(innovation.experimental_programs(db),{})
+
+    def test_real_approved_build_and_resume(self):
+        import hashlib
+        from unittest.mock import patch
+        import build_utilities, titan_design, titan_build, factory
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            db=sqlite3.connect(root/"queue.db")
+            try:
+                key=innovation.intake(db,dict(kind="aggregate",identifier="shipment_id",actual="parcel_count",threshold="vehicle_limit",evidence="synthetic acceptance case"))
+                self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+                self.assertTrue(innovation.approve(db,key))
+                with patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                    titan_design.seed(db)
+                    batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate)
+                    self.assertEqual(len(batch),1)
+                    self.assertTrue(batch[0]["built"],batch)
+                    sku="FLUX-PY-INNOV-"+key.upper()
+                    archive=root/"output"/"utilities"/(sku+".zip")
+                    original=hashlib.sha256(archive.read_bytes()).hexdigest()
+                    db.close()
+                    db=sqlite3.connect(root/"queue.db")
+                    titan_design.seed(db)
+                    self.assertEqual(titan_build.run(db,root,factory.inspect,factory.privacy_gate),[])
+                    self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(),original)
+                    self.assertEqual(innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_products"],1)
+            finally:
+                db.close()
+
+    def test_local_design_duplicate_not_counted_as_new(self):
+        import json
+        from unittest.mock import patch, MagicMock
+        import titan_local_design
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT)")
+        db.executemany("INSERT INTO discovery_needs VALUES(?,?,?)",[("a","First","Test"),("b","Second","Test")])
+        spec=dict(kind="aggregate",identifier="vehicle",actual="units",threshold="capacity")
+        response=MagicMock()
+        response.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps(spec)}).encode()
+        with patch("titan_local_design.urllib.request.urlopen",return_value=response):
+            self.assertEqual(titan_local_design.run(db,limit=2),{"accepted":1,"rejected":0,"duplicate":1})
+        self.assertEqual(innovation.metrics(db)["needs"],{"review_required":1})
+
+    def test_curated_allocation_enters_real_production_queue(self):
+        from unittest.mock import patch
+        import build_utilities, titan_design, titan_build, factory
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        contract=build_utilities.ALLOCATION_CONTRACTS["STOCK-PRIORITY-ALLOCATION"]
+        key=innovation.intake(db,dict(contract,kind="allocation",evidence="Curated technical design"))
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_allocation=build_utilities.ALLOCATION_CONTRACTS)["approved"],1)
+            with patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                titan_design.seed(db)
+                batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate)
+                self.assertEqual(len(batch),1)
+                self.assertTrue(batch[0]["built"],batch)
+                self.assertTrue((root/"output"/"utilities"/("FLUX-PY-INNOV-"+key.upper()+".zip")).is_file())
+                self.assertEqual(innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_products"],1)

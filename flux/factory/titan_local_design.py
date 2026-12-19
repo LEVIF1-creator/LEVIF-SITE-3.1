@@ -3,10 +3,11 @@ import json,urllib.request,time
 import titan_innovation
 
 def propose(db,limit=3,model="qwen3:4b"):
-    rows=db.execute("""SELECT id,title,benefit FROM discovery_needs
-        WHERE id NOT IN (SELECT need_id FROM local_design_attempts WHERE status='accepted' OR attempts>=3 OR retry_after>?)
-        ORDER BY id LIMIT ?""",(int(time.time()),min(10,max(1,limit)))).fetchall()
-    result={"accepted":0,"rejected":0}
+    rows=db.execute("""SELECT n.id,n.title,n.benefit FROM discovery_needs n
+        LEFT JOIN local_design_attempts a ON a.need_id=n.id
+        WHERE a.need_id IS NULL OR (a.status!='accepted' AND a.attempts<3 AND a.retry_after<=?)
+        ORDER BY COALESCE(a.attempts,0),n.id LIMIT ?""",(int(time.time()),min(10,max(1,limit)))).fetchall()
+    result={"accepted":0,"rejected":0,"duplicate":0}
     for key,title,benefit in rows:
         prompt=("Return one JSON object describing a useful CSV workflow, or {} if unsupported. "
           "Allowed kinds: rule (identifier,actual,threshold,operator), aggregate (identifier,actual,threshold), "
@@ -23,8 +24,9 @@ def propose(db,limit=3,model="qwen3:4b"):
             spec=json.loads(payload["response"])
             if not isinstance(spec,dict):raise ValueError("object required")
             spec["evidence"]="Local model proposal from catalogue need "+key
+            before=db.total_changes
             titan_innovation.intake(db,spec)
-            status="accepted"
+            status="accepted" if db.total_changes>before else "duplicate"
         except (ValueError,TypeError,KeyError):
             status="rejected"
         with db:

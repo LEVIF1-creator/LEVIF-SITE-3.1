@@ -365,9 +365,9 @@ def titan_plan():
         report={}
         import titan_innovation
         titan_innovation.init(db)
-        for kind,contracts in [('rule',build_utilities.RULE_CONTRACTS),('aggregate',build_utilities.AGGREGATE_CONTRACTS),('integrity',build_utilities.INTEGRITY_CONTRACTS)]:
+        for kind,contracts in [('rule',build_utilities.RULE_CONTRACTS),('aggregate',build_utilities.AGGREGATE_CONTRACTS),('integrity',build_utilities.INTEGRITY_CONTRACTS),('allocation',build_utilities.ALLOCATION_CONTRACTS)]:
             for sku,contract in contracts.items():
-                titan_innovation.intake(db,dict(contract,kind=kind,evidence='Existing curated contract: '+sku))
+                titan_innovation.intake(db,dict(contract,kind=kind,evidence=('Curated new technical design: ' if kind=='allocation' else 'Existing curated contract: ')+sku))
         report['innovation_intake']=titan_innovation.import_needs(db,STATE/'innovation-needs.jsonl')
         import titan_discovery
         report['discovery']=titan_discovery.discover(db,ROOT)
@@ -377,11 +377,11 @@ def titan_plan():
         if (os.environ.get('FLUX_LOCAL_DESIGN')=='1' or (STATE/'enable-local-design').is_file()) and not report['discovery'].get('source_missing'):
             try:
                 import titan_local_design
-                report['local_design']=titan_local_design.run(db,limit=1,model=os.environ.get('FLUX_LOCAL_MODEL','qwen3:4b'))
+                report['local_design']=titan_local_design.run(db,limit=2,model=os.environ.get('FLUX_LOCAL_MODEL','qwen3:4b'))
             except Exception as e:
                 report['local_design']={'status':'deferred','error':type(e).__name__}
         report['innovation_evaluation']=titan_innovation.evaluate_pending(db,STATE)
-        report['innovation_review']=titan_innovation.auto_review(db,build_utilities.RULE_CONTRACTS,build_utilities.AGGREGATE_CONTRACTS,curated_integrity=build_utilities.INTEGRITY_CONTRACTS)
+        report['innovation_review']=titan_innovation.auto_review(db,build_utilities.RULE_CONTRACTS,build_utilities.AGGREGATE_CONTRACTS,curated_integrity=build_utilities.INTEGRITY_CONTRACTS,curated_allocation=build_utilities.ALLOCATION_CONTRACTS)
         titan_design.seed(db)
         import titan_build,titan_queue
         results=titan_build.run(db,STATE,inspect,privacy_gate,limit=10)
@@ -394,7 +394,7 @@ def titan_plan():
             report['experimental_archives']=db.execute('SELECT count(*) FROM experimental_builds').fetchone()[0]
         except Exception as e:
             report['experimental_batch']={'status':'deferred','error':type(e).__name__}
-        report['innovation']=titan_innovation.metrics(db)
+        report['innovation']=titan_innovation.metrics(db,STATE,build_utilities.PROGRAMS)
     tmp=STATE/"titan-plan.tmp"
     tmp.write_text(json.dumps(report,indent=2),encoding="utf8")
     tmp.replace(STATE/"titan-plan.json")
