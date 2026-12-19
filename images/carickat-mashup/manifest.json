@@ -1,0 +1,38 @@
+{
+  "description": "CariCkat mashup, additive. Portraits: original uploaded WebP bytes, no retouch. Decorative motifs: crops from approved mockup reference, not original paintings.",
+  "sources": {
+    "gray": "23701.jpg",
+    "blue": "23702.jpg",
+    "green": "23703.jpg",
+    "purple": "23705.jpg",
+    "fire": "23706.jpg",
+    "ornaments": "23700.png"
+  },
+  "git_blob_sha": {
+    "gray": "799d8a08dc8f81c71df5cc5729a4a0db420727cd",
+    "blue": "acff71a20a005c1875bc9cdb54d0c03c84f8bd3a",
+    "green": "15fbc567748795ca97837be62ff29d070ea07826",
+    "purple": "f18a74605506b41e7a6f5c23b3afb7ba0f0358a0",
+    "fire": "7ecfb95ebcef19aa604c49eef864fd459a5fa698",
+    "ornament-blue": "6cd7b20f777579609249a400c22d7b1f3853ffb7",
+    "ornament-fire": "dafbc6495742a002b4cdc6dc65f1aec43fe1569d",
+    "ornament-green": "1a90d0b534804347befcdcbd513e0de5f2e20ea0",
+    "ornament-gray": "e1d56889ee078649d194e7cb7f757e62732ff9eb"
+  },
+  "pages": [
+    "index-carickat.html",
+    "galerie.html",
+    "boutique.html",
+    "caricatures.html",
+    "animaux.html",
+    "expression-corporelle.html",
+    "heros.html",
+    "originaux.html",
+    "commande.html",
+    "contact.html",
+    "process.html",
+    "a-propos.html",
+    "soutien.html",
+    "projet-le-chat.html"
+  ]
+}

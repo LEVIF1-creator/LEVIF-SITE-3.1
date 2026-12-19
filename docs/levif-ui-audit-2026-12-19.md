@@ -4,7 +4,7 @@ Périmètre : 36 pages publiques principales (portail, 14 CariCkat, BÉB, YOSSY,
 
 ## Constats et corrections
 - Navigation mobile FLUX : bouton de menu sous le logo, cibles tactiles et gestion du focus; guide compact.
-- CariCkat : navigation horizontale lisible, chargement différé de 41 images hors première image principale et décodage asynchrone; sources, liens, dessins et prix inchangés.
+- CariCkat : navigation horizontale lisible, chargement différé de 44 images hors première image principale et décodage asynchrone; sources, liens, dessins et prix inchangés.
 - Transition : budget de cellules réduit sur mobile, phase de jonction binaire/encre, contrôle de mouvement réduit, ajout des routes industrielle et téléchargements.
 - Accessibilité : lien d'accès au contenu sur les pages équipées du moteur, contrôle clavier, YOSSY vidéo suspendue quand les effets sont désactivés ou l'onglet masqué.
 - Sitemap : 35 URL, orthographe YOSSY et adresse canonique FLUX.

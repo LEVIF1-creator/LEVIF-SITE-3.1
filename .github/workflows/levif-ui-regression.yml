@@ -30,3 +30,23 @@ jobs:
         run: pip install playwright==1.51.0
       - name: Local browser smoke tests
         run: python scripts/levif_ui_browser.py
+      - name: Verify public deployment (read-only GET)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsSL --max-time 12 https://levif-art.fr/ -o /tmp/levif-home.html &&
+               curl -fsSL --max-time 12 https://levif-art.fr/index-carickat.html -o /tmp/levif-cc.html &&
+               curl -fsSL --max-time 12 https://levif-art.fr/flux/ -o /tmp/levif-flux.html &&
+               curl -fsSL --max-time 12 https://levif-art.fr/index-yossy.html -o /tmp/levif-yossy.html &&
+               grep -q '<header>LEVIF</header>' /tmp/levif-home.html &&
+               grep -q 'site-transition.js?v=6' /tmp/levif-home.html &&
+               grep -q '>CariCkat</a>' /tmp/levif-cc.html &&
+               grep -q 'visitor-guide.js?v=9' /tmp/levif-flux.html &&
+               grep -q 'syncVideo' /tmp/levif-yossy.html; then
+              echo 'PASS public portal, CariCkat, FLUX and YOSSY'
+              exit 0
+            fi
+            sleep 10
+          done
+          echo 'Public deployment not confirmed'
+          exit 1
