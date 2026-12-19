@@ -341,7 +341,7 @@ def launch(data):
         sales=mapping(current.get("sales-status"))
         staged=mapping(sales.get("local_staging_counts"))
         if sales.get("local_staging_status"):
-            stage_tree.insert("","end",values=("ZIP privés locaux",sales["local_staging_status"],f"Vérifiés : {staged.get('staged_exact_zip',0)} · En attente : {staged.get('queued',0)} · Non commercialisés"))
+            stage_tree.insert("","end",values=("ZIP privés locaux",sales["local_staging_status"],f"Vérifiés : {staged.get('staged_exact_zip',0)} · En attente : {staged.get('queued',0)} · Anomalies : {sum(v for k,v in staged.items() if k not in ('staged_exact_zip','queued') and type(v) is int)}"))
         render_qualification()
         render_catalog()
     ttk.Button(tools,text="Actualiser",command=refresh).pack(side="right")

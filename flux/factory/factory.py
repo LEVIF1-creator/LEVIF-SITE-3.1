@@ -414,7 +414,13 @@ def stage_private_delivery(limit=20):
     attempts=0
     def digest(p):
         with p.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
-    for item in queue["items"]:
+    # Give previously deferred-by-budget candidates the next turn, even if early items fail repeatedly.
+    previous_queued=set()
+    try:
+        previous=json.loads((STATE/"delivery-staging.json").read_text(encoding="utf8"))
+        previous_queued={x["sku"] for x in previous.get("items",[]) if isinstance(x,dict) and x.get("status")=="queued" and isinstance(x.get("sku"),str)}
+    except (OSError,ValueError,TypeError,AttributeError):pass
+    for item in sorted(queue["items"],key=lambda x:0 if isinstance(x,dict) and isinstance(x.get("sku"),str) and x["sku"] in previous_queued else 1):
         if not isinstance(item,dict) or item.get("status")!="functional_candidate_business_review_required":continue
         sku=item.get("sku","")
         hashes=item.get("archive_digests",[])

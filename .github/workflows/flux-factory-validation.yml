@@ -44,3 +44,6 @@ jobs:
           python-version: '3.12'
       - name: Validate Windows desktop shortcut and read-only reports
         run: python -m unittest discover -s flux/factory -p 'test_factory_desktop.py'
+      - name: Validate exact ZIP staging on Windows
+        working-directory: flux/factory
+        run: python -m unittest test_factory_control.ControlTests.test_private_staging_exact_archive_and_no_overwrite
