@@ -350,6 +350,12 @@ INTEGRITY_CONTRACTS={
 for _sku,_contract in INTEGRITY_CONTRACTS.items():
     PROGRAMS.setdefault(_sku,compile_integrity(_contract))
 
+# New curated design, admitted by the innovation queue only after fixture tests.
+# Allocate shared stock across requests by priority; not a market-demand claim.
+ALLOCATION_CONTRACTS={
+    "STOCK-PRIORITY-ALLOCATION":dict(identifier="request_id",resource="sku",available="stock",requested="requested_units",priority="priority_rank"),
+}
+
 def source(header, output, body):
     return """import csv,sys
 from pathlib import Path

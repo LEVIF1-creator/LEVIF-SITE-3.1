@@ -123,13 +123,13 @@ def evaluate_pending(db,state,limit=10):
         results[status]+=1
     return results
 
-def auto_review(db,curated_rules,curated_aggregates,limit=100,curated_integrity=None):
+def auto_review(db,curated_rules,curated_aggregates,limit=100,curated_integrity=None,curated_allocation=None):
     """Admit fixture-tested designs matching the trusted curated registry.
     Unknown needs remain isolated, not commercially qualified.
     """
     init(db)
     trusted=set()
-    for kind,registry in (("rule",curated_rules),("aggregate",curated_aggregates),("integrity",curated_integrity or {})):
+    for kind,registry in (("rule",curated_rules),("aggregate",curated_aggregates),("integrity",curated_integrity or {}),("allocation",curated_allocation or {})):
         for spec in registry.values():
             fields={k:spec[k] for k in FIELDS[kind]}
             trusted.add(json.dumps({"kind":kind,**fields},sort_keys=True,separators=(",",":")))

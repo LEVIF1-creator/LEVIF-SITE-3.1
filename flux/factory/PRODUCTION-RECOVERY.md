@@ -10,3 +10,6 @@ Base: main c1c26c71fb578173e5a65c5ebe5d32c7f95753c1. Ne pas remplacer le dépôt
 
 ## Validation avant déploiement
 Attendre les tests GitHub et contrôler les éventuelles modifications locales. Sur le PC, dans le dépôt réellement utilisé par la tâche planifiée, vérifier git status et git branch --show-current. Après intégration validée sur main, git pull --ff-only ; le lanceur planifié récupère déjà main à chaque cycle. Ne pas démarrer un deuxième processus. Conserver TITAN-DATA et les credentials existants. Vérifier titan-plan.json, integrated-cycle.json et output/utilities ; les prototypes se trouvent dans experimental. Si le compteur de propositions reste à zéro, vérifier l'instance Ollama FLUX 127.0.0.1:11435 et le modèle qwen3:4b, sans modifier RIKO.
+
+## First real new design
+The curated STOCK-PRIORITY-ALLOCATION contract allocates a finite stock to prioritized requests and reports shortages and remaining stock. It goes through intake, six fixture checks, technical design approval, persistent queue and ZIP build. It is not marked commercially qualified and does not rely on Ollama or Make credits. Its end-to-end regression checks a real ZIP and the verified production counter.

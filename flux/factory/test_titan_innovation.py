@@ -153,3 +153,22 @@ class InnovationTests(unittest.TestCase):
         with patch("titan_local_design.urllib.request.urlopen",return_value=response):
             self.assertEqual(titan_local_design.run(db,limit=2),{"accepted":1,"rejected":0,"duplicate":1})
         self.assertEqual(innovation.metrics(db)["needs"],{"review_required":1})
+
+    def test_curated_allocation_enters_real_production_queue(self):
+        from unittest.mock import patch
+        import build_utilities, titan_design, titan_build, factory
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        contract=build_utilities.ALLOCATION_CONTRACTS["STOCK-PRIORITY-ALLOCATION"]
+        key=innovation.intake(db,dict(contract,kind="allocation",evidence="Curated technical design"))
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_allocation=build_utilities.ALLOCATION_CONTRACTS)["approved"],1)
+            with patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                titan_design.seed(db)
+                batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate)
+                self.assertEqual(len(batch),1)
+                self.assertTrue(batch[0]["built"],batch)
+                self.assertTrue((root/"output"/"utilities"/("FLUX-PY-INNOV-"+key.upper()+".zip")).is_file())
+                self.assertEqual(innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_products"],1)
