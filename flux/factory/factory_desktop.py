@@ -6,8 +6,10 @@ from datetime import datetime
 HERE = Path(__file__).resolve().parent
 NAME = "FLUX TITAN - Factory"
 REPORTS = ("metrics", "titan-plan", "titan-selftest", "integrated-cycle",
-           "titan-storage", "runner-status", "sales-preparation", "catalog-candidates")
+           "titan-storage", "runner-status", "sales-preparation", "catalog-candidates",
+           "qualification-queue", "publication-status", "sales-status", "family-status")
 MAX_REPORT = 16 * 1024 * 1024
+import factory_control as control_api
 
 def default_data():
     return Path(os.environ.get("FLUX_TITAN_DATA", str(HERE.parents[1] / "TITAN-DATA")))
@@ -109,7 +111,7 @@ def launch(data):
     root = tk.Tk()
     root.title(NAME)
     root.geometry("1050x700")
-    root.minsize(790, 560)
+    root.minsize(760, 500)
     bg, panel, fg, muted, accent = "#11151b", "#1c232d", "#f0f3f7", "#a9b5c3", "#f4ce48"
     root.configure(bg=bg)
     style = ttk.Style(root)
@@ -126,7 +128,7 @@ def launch(data):
     header.pack(fill="x", padx=22, pady=(18, 8))
     tk.Label(header, text="FLUX TITAN", font=("Segoe UI", 24, "bold"), fg=accent, bg=bg).pack(side="left")
     tk.Label(header, text="  /  FACTORY", font=("Segoe UI", 16), fg=fg, bg=bg).pack(side="left")
-    tk.Label(header, text="PILOTAGE LOCAL · LECTURE SEULE", fg=muted, bg=bg).pack(side="right")
+    tk.Label(header, text="PILOTAGE LOCAL · COMMANDES", fg=muted, bg=bg).pack(side="right")
     status = tk.StringVar(value="Lecture des rapports…")
     tk.Label(root, textvariable=status, anchor="w", fg=muted, bg=bg, wraplength=950).pack(fill="x", padx=24)
     tools = ttk.Frame(root)
@@ -143,9 +145,60 @@ def launch(data):
     ttk.Button(tools, text="Prototypes privés", command=lambda: open_folder(data/"experimental")).pack(side="left", padx=3)
     notebook = ttk.Notebook(root)
     notebook.pack(fill="both", expand=True, padx=20, pady=(0, 10))
-    overview, stages, catalog = (ttk.Frame(notebook, padding=12) for _ in range(3))
-    for page, title in ((overview,"Vue générale"),(stages,"Cycles et contrôles"),(catalog,"Catalogue local")):
+    overview, stages, catalog, controls, qualification = (ttk.Frame(notebook, padding=10) for _ in range(5))
+    for page, title in ((overview,"Vue générale"),(controls,"Commandes"),(stages,"Activité"),(catalog,"Catalogue local"),(qualification,"Qualification")):
         notebook.add(page, text=title)
+    command_state=tk.StringVar()
+    command_feedback=tk.StringVar()
+    ttk.Label(controls,textvariable=command_state,wraplength=900).pack(fill="x")
+    toggles=ttk.Frame(controls)
+    toggles.pack(fill="x",pady=4)
+    module_vars={key:tk.BooleanVar() for key in control_api.MODULES}
+    for i,(key,label) in enumerate(control_api.MODULES.items()):
+        ttk.Checkbutton(toggles,text=label,variable=module_vars[key]).grid(row=i//3,column=i%3,sticky="w",padx=5,pady=2)
+    limits=ttk.Frame(controls)
+    limits.pack(fill="x",pady=5)
+    limit_vars={key:tk.StringVar() for key in control_api.LIMITS}
+    for i,(key,label) in enumerate((("batch","Lot TITAN"),("workers","Parallélisme"),("prototypes","Prototypes"),("proposals","Propositions IA"))):
+        ttk.Label(limits,text=label).grid(row=0,column=i,padx=4)
+        low,high,_=control_api.LIMITS[key]
+        ttk.Spinbox(limits,from_=low,to=high,textvariable=limit_vars[key],width=8).grid(row=1,column=i,padx=4)
+    ollama=tk.StringVar()
+    ttk.Label(limits,text="Ollama FLUX").grid(row=0,column=4,padx=4)
+    ttk.Combobox(limits,textvariable=ollama,values=("auto","on","off"),state="readonly",width=8).grid(row=1,column=4,padx=4)
+    def reload_controls():
+        c=control_api.load(data)
+        for key,var in module_vars.items():var.set(c["modules"][key])
+        for key,var in limit_vars.items():var.set(str(c[key]))
+        ollama.set(c["ollama"])
+        command_feedback.set("Configuration invalide : production en pause. Corriger puis enregistrer." if c.get("invalid") else "Réglages chargés. Enregistrer pour appliquer.")
+    def save_controls(paused=None,only_pause=False):
+        try:
+            c=control_api.load(data)
+            if only_pause and c.get("invalid") and paused is False:
+                raise ValueError("Configuration invalide : enregistrer les réglages corrigés avant la reprise.")
+            if not only_pause:
+                c["modules"]={k:v.get() for k,v in module_vars.items()}
+                c.update({k:int(v.get()) for k,v in limit_vars.items()})
+                c["ollama"]=ollama.get()
+            if paused is not None:c["paused"]=paused
+            control_api.save(data,c)
+            command_feedback.set("Commande enregistrée. Prise en compte à la prochaine étape ou au prochain lot.")
+        except (OSError,ValueError) as e:
+            messagebox.showwarning(NAME,str(e))
+    def select_all(value):
+        for var in module_vars.values():var.set(value)
+    buttons=ttk.Frame(controls)
+    buttons.pack(fill="x",pady=4)
+    ttk.Button(buttons,text="Pause globale",command=lambda:save_controls(True,True)).pack(side="left",padx=2)
+    ttk.Button(buttons,text="Reprendre",command=lambda:save_controls(False,True)).pack(side="left",padx=2)
+    ttk.Button(buttons,text="Enregistrer",command=save_controls).pack(side="left",padx=2)
+    ttk.Button(buttons,text="Tout cocher",command=lambda:select_all(True)).pack(side="left",padx=2)
+    ttk.Button(buttons,text="Tout décocher",command=lambda:select_all(False)).pack(side="left",padx=2)
+    ttk.Button(buttons,text="Recharger",command=reload_controls).pack(side="left",padx=2)
+    ttk.Label(controls,textvariable=command_feedback,wraplength=900).pack(fill="x",pady=3)
+    ttk.Label(controls,text="Pause coopérative : les lots déjà lancés se terminent. Les contrôles de sécurité restent obligatoires. Stripe non pilotable.",wraplength=900).pack(fill="x")
+    reload_controls()
     values = {}
     cards = (("archives","Archives uniques"),("manufactured","Nouveaux produits fabriqués"),
              ("functional","Candidats fonctionnels"),("approved","Conceptions approuvées"),
@@ -180,6 +233,9 @@ def launch(data):
     cat_tree=table(catalog,("Référence","Statut","Variantes"),(430,320,90))
     cat_info=tk.StringVar()
     tk.Label(catalog,textvariable=cat_info,fg=muted,bg=bg).pack(anchor="w")
+    qual_info=tk.StringVar()
+    ttk.Label(qualification,textvariable=qual_info,wraplength=900).pack(fill="x")
+    qual_tree=table(qualification,("Référence","Statut","Contrôles restants"),(330,200,390))
     current={}
     def render_catalog(*_):
         cat_tree.delete(*cat_tree.get_children())
@@ -204,8 +260,13 @@ def launch(data):
         s=summary(current)
         for key,var in values.items():var.set(s[key])
         status.set(s["freshness"]+" · Dernier inventaire : "+s["updated"]+" · "+str(data))
-        detail.set("Dernière étape du cycle : "+s["cycle_updated"]+
-                   "\nLa fraîcheur des rapports ne prouve pas qu'un processus tourne. Paiements non pilotés par cette interface.")
+        cycle=mapping(current.get("integrated-cycle"))
+        c=control_api.load(data)
+        requested="PAUSE DEMANDÉE" if c["paused"] else "PRODUCTION AUTORISÉE"
+        applied=cycle.get("control_updated_at")==c["updated_at"]
+        command_state.set(requested+" · "+("Réglage lu par le moteur" if applied else "En attente de lecture par le moteur")+" · "+str(cycle.get("phase","état inconnu")))
+        detail.set("Dernier état moteur : "+str(cycle.get("phase","—"))+" / "+str(cycle.get("current_stage") or "—")+" · "+s["cycle_updated"]+
+                   "\nÉtat rapporté, pas une preuve de présence du processus. Paiements non pilotés.")
         stage_tree.delete(*stage_tree.get_children())
         plan=mapping(current.get("titan-plan"))
         for key,value in mapping(plan.get("tasks")).items():
@@ -215,8 +276,22 @@ def launch(data):
             stage_tree.insert("","end",values=(key,v.get("status","—"),v.get("error",str(v.get("seconds","—"))+" s")))
         local=mapping(plan.get("local_design"))
         if local:stage_tree.insert("","end",values=("Ollama",local.get("status","rapport")," / ".join(str(local.get(k,"—")) for k in ("accepted","rejected","duplicate"))+" (acceptés/rejetés/doublons)"))
-        sales=current.get("sales-preparation")
-        stage_tree.insert("","end",values=("Préparation commerciale","Rapport présent" if sales is not None else "Non confirmé","Aucune activation depuis le cockpit"))
+        family=mapping(current.get("family-status"))
+        for key,value in mapping(family.get("families")).items():
+            v=mapping(value)
+            stage_tree.insert("","end",values=("Générateur : "+key,v.get("status","—"),str(v.get("error") or ("Ajouts : "+str(v.get("added","—"))))))
+        for key,label in (("publication-status","Publication"),("sales-status","Préparation commerciale")):
+            v=mapping(current.get(key))
+            stage_tree.insert("","end",values=(label,v.get("status","Non confirmé"),str(v.get("error") or stamp(v.get("updated_at")))))
+        qual_tree.delete(*qual_tree.get_children())
+        q=mapping(current.get("qualification-queue"))
+        items=q.get("items",[])
+        if not isinstance(items,list):items=[]
+        for item in items[:1000]:
+            if not isinstance(item,dict):continue
+            checks=item.get("pending_checks",[])
+            qual_tree.insert("","end",values=(item.get("sku",""),item.get("status",""),", ".join(map(str,checks)) if isinstance(checks,list) else "—"))
+        qual_info.set(f"{min(1000,len(items))} / {len(items)} références à examiner · aucun contrôle humain validé automatiquement" if q else "File de qualification indisponible")
         render_catalog()
     ttk.Button(tools,text="Actualiser",command=refresh).pack(side="right")
     tk.Label(root,text="Actualisation toutes les 10 s · Fermer cette fenêtre ne ferme pas l'usine",bg=bg,fg=muted).pack(pady=(0,10))
