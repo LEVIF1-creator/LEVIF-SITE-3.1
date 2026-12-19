@@ -123,13 +123,13 @@ def publish_catalog(export):
     with urllib.request.urlopen(request,timeout=30) as response: json.load(response)
     print("Catalog metadata published: "+str(len(feed["products"])),flush=True)
 def cycle(publish=True):
+    from contextlib import closing
     STATE.mkdir(parents=True,exist_ok=True)
     if (STATE/'titan-queue.db').is_file():
-        from contextlib import closing
         import titan_innovation,build_utilities
         with closing(sqlite3.connect(STATE/'titan-queue.db',timeout=30)) as queue_db:
             titan_innovation.load_approved(queue_db,build_utilities.PROGRAMS)
-    with sqlite3.connect(STATE/"factory.db") as db:
+    with closing(sqlite3.connect(STATE/"factory.db")) as db:
         db.execute("create table if not exists inventory(path text primary key, report text, updated real)")
         paths=discover()+sorted((STATE/"output").rglob("*.zip"))
         db.execute("create table if not exists quality_cache (path text primary key, size integer, mtime_ns integer, policy text)")
@@ -228,7 +228,7 @@ def cycle(publish=True):
     control_api.atomic_json(STATE/"publication-status.json",publication)
 
 
-    with sqlite3.connect(STATE/"factory.db") as db:
+    with closing(sqlite3.connect(STATE/"factory.db")) as db:
         tables={r[0] for r in db.execute("select name from sqlite_master where type='table'")}
         jobs=[{"family":f,"fingerprint":fp,"status":st,"detail":json.loads(d)} for f,fp,st,d in db.execute("select family,fingerprint,status,detail from production_jobs")] if "production_jobs" in tables else []
     import shutil
