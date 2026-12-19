@@ -17,3 +17,12 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest discover -s flux/marketplace -p 'test_*.py' -v
       - run: node --check flux/marketplace/catalogue.js
+      - name: Validate external private Compose mounts
+        working-directory: flux/marketplace
+        run: |
+          cp .env.example .env
+          export FLUX_MARKET_DATA_DIR="$RUNNER_TEMP/flux-data"
+          export FLUX_MARKET_PRIVATE_DIR="$RUNNER_TEMP/flux-private"
+          mkdir -p "$FLUX_MARKET_DATA_DIR" "$FLUX_MARKET_PRIVATE_DIR"
+          docker compose config --format json > "$RUNNER_TEMP/flux-compose.json"
+          python -c "import json,os; c=json.load(open(os.path.join(os.environ['RUNNER_TEMP'],'flux-compose.json'))); s=c['services']['marketplace']; v={x['target']:x for x in s['volumes']}; assert v['/private']['source']==os.environ['FLUX_MARKET_PRIVATE_DIR'] and v['/private']['read_only'] and v['/data']['source']==os.environ['FLUX_MARKET_DATA_DIR'] and s['environment']['FLUX_CHECKOUT_OPEN']=='false'"

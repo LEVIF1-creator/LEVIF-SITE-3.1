@@ -9,8 +9,8 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
-      - ./data:/data
-      - ./private:/private:ro
+      - "${FLUX_MARKET_DATA_DIR:-./data}:/data"
+      - "${FLUX_MARKET_PRIVATE_DIR:-./private}:/private:ro"
     restart: unless-stopped
   delivery:
     build: .
@@ -18,6 +18,6 @@ services:
     environment:
       FLUX_MARKET_DB: /data/market.db
     volumes:
-      - ./data:/data
+      - "${FLUX_MARKET_DATA_DIR:-./data}:/data"
     command: ["sh", "-c", "while true; do python delivery_worker.py; sleep 60; done"]
     restart: unless-stopped
