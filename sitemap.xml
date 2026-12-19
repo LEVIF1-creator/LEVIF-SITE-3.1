@@ -16,9 +16,10 @@
   <url><loc>https://levif-art.fr/caricatures.html</loc></url>
   <url><loc>https://levif-art.fr/heros.html</loc></url>
   <url><loc>https://levif-art.fr/index-beb.html</loc></url>
-  <url><loc>https://levif-art.fr/index-yossi.html</loc></url>
+  <url><loc>https://levif-art.fr/index-yossy.html</loc></url>
   <url><loc>https://levif-art.fr/catalogue-flux.html</loc></url>
-  <url><loc>https://levif-art.fr/flux/index.html</loc></url>
+  <url><loc>https://levif-art.fr/flux/</loc></url>
+  <url><loc>https://levif-art.fr/flux/programme/</loc></url>
   <url><loc>https://levif-art.fr/flux/sites/</loc></url>
   <url><loc>https://levif-art.fr/flux/offres/</loc></url>
   <url><loc>https://levif-art.fr/flux/relation-client/</loc></url>
@@ -29,4 +30,10 @@
   <url><loc>https://levif-art.fr/yossi/outils/score-avant-publication/</loc></url>
   <url><loc>https://levif-art.fr/yossi/outils/analyse-des-contenus/</loc></url>
   <url><loc>https://levif-art.fr/yossi/relation-client/</loc></url>
+  <url><loc>https://levif-art.fr/flux/recherche/</loc></url>
+  <url><loc>https://levif-art.fr/flux/metiers/</loc></url>
+  <url><loc>https://levif-art.fr/flux/produits/</loc></url>
+  <url><loc>https://levif-art.fr/flux/machine/</loc></url>
+  <url><loc>https://levif-art.fr/flux/telechargements/</loc></url>
+  <url><loc>https://levif-art.fr/flux/industrial/</loc></url>
 </urlset>

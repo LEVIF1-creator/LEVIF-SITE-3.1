@@ -75,7 +75,8 @@ h1{font-weight:600;letter-spacing:-.055em}
 .choice:hover .arrow,.choice:focus-visible .arrow{background:none;transform:translate(3px,-3px)}
 footer{color:#929292}
 .cloud-wipe{background:#080808}
-@media(max-width:700px){.choice+.choice{border-left:0;border-top:1px solid #444}.choices{gap:0}.choice{padding:18px 12px}}
+@media(max-width:700px){.choice+.choice{border-left:0;border-top:1px solid #444}.choices{gap:0}.choice{padding:18px 12px}.choice strong{letter-spacing:-.045em}.choice .bottom{gap:10px}.choice .desc{line-height:1.45}}
+.choice:focus-visible{outline:2px solid #fff;outline-offset:-4px}
 
 </style>
 <link rel="stylesheet" href="/site-transition.css"><script defer src="/site-transition.js"></script></head>
@@ -102,7 +103,7 @@ footer{color:#929292}
 <div class="cloud-wipe" aria-hidden="true"><canvas id="portal-particles"></canvas></div><footer>© LEVIF · L’art et la création sous toutes leurs formes</footer>
 <script>
 (function(){
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const overlay=document.querySelector('.cloud-wipe'),canvas=document.getElementById('portal-particles'),ctx=canvas.getContext('2d',{alpha:false});
  let navigating=false,raf=0;
  function renderParticles(start){
@@ -115,7 +116,7 @@ footer{color:#929292}
    return {x:Math.random()*w,y:Math.random()*h,ox:side*(w*.45+Math.random()*w*.65),oy:(Math.random()-.5)*h*.9,sz:.45+Math.random()*2.1,phase:Math.random()*6.28,hue:Math.random()<.58?190:Math.random()<.5?325:40};
   });
   function frame(now){
-   const t=Math.min(1,(now-start)/950),ease=1-Math.pow(1-t,3);
+   const t=Math.min(1,(now-start)/760),ease=1-Math.pow(1-t,3);
    ctx.fillStyle='#080808';ctx.fillRect(0,0,w,h);
    const bloom=ctx.createRadialGradient(w*.5,h*.5,10,w*.5,h*.5,Math.max(w,h)*.75);
    bloom.addColorStop(0,'rgba(255,255,255,'+(0.13*t)+')');bloom.addColorStop(1,'rgba(8,8,8,0)');
@@ -132,11 +133,11 @@ footer{color:#929292}
   raf=requestAnimationFrame(frame);
  }
  document.querySelectorAll('.choice').forEach(link=>link.addEventListener('click',e=>{
-  if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||navigating||reduced)return;
+  if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||navigating||reduced.matches)return;
   e.preventDefault();navigating=true;document.body.classList.add('leaving');
   const destination=link.href;
   if(ctx)renderParticles(performance.now());else overlay.style.background='#080808';
-  setTimeout(()=>location.assign(destination),940);
+  setTimeout(()=>location.assign(destination),760);
  }));
  addEventListener('pageshow',()=>{navigating=false;cancelAnimationFrame(raf);document.body.classList.remove('leaving')});
  addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!navigating)document.body.classList.remove('leaving')});
