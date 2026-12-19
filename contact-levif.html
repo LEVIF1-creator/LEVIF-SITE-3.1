@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Contact — LEVIF</title><link rel="icon" type="image/png" href="/favicon.png">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f1f4f8;color:#18273e;font:16px/1.55 system-ui,sans-serif}main{width:min(100% - 28px,760px);margin:clamp(20px,7vw,80px) auto;padding:clamp(18px,4vw,40px);background:#fff;border:1px solid #d5deea;border-radius:22px;box-shadow:0 20px 60px #17243a19}a{color:#173b79;text-underline-offset:3px}h1{font-size:clamp(1.7rem,5vw,2.5rem);line-height:1.15;margin:16px 0}form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}label{display:grid;gap:6px;font-weight:600;min-width:0}input,textarea,button{font:inherit}input,textarea{width:100%;padding:11px;border:1px solid #aebbd0;border-radius:9px;color:#18273e;background:#fbfcfe}textarea{min-height:140px;resize:vertical}button{background:#173b79;color:white;border:0;border-radius:10px;padding:13px 18px;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.full{grid-column:1/-1}.note{font-size:.87rem;color:#52637a}a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #173b79;outline-offset:3px}@media(max-width:540px){form{grid-template-columns:1fr}}
+</style></head><body><main id="contact-form">
+<a id="back" href="/">← Portail LEVIF</a>
+<h1 id="heading">Contacter LEVIF</h1>
+<p>Prépare ton message pour Nala. Ton application de messagerie s’ouvrira pour l’envoyer. Aucun envoi automatique n’est effectué.</p>
+<noscript><p>Le formulaire nécessite JavaScript. Tu peux <a href="mailto:atelier@levif-art.fr">écrire à Nala</a> directement.</p></noscript>
+<form id="contactForm" method="post">
+<label>Nom<input type="text" name="name" autocomplete="name" placeholder="Ton nom"></label>
+<label>Email<input type="email" name="email" autocomplete="email" placeholder="ton@email.fr" required></label>
+<label class="full">Sujet<input type="text" name="subject" placeholder="Commande, collaboration, question…"></label>
+<label class="full">Message<textarea name="message" placeholder="Décris ta demande : produit ou projet, étape, délai et références utiles…" required></textarea></label>
+<button class="full" type="submit" disabled>Préparer mon e-mail</button>
+</form>
+<p class="note">Tu peux également écrire directement à <a id="direct" href="mailto:atelier@levif-art.fr">atelier@levif-art.fr</a>.</p>
+</main><script>
+(function(){
+  "use strict";
+  const brands = Object.freeze({flux:{label:"FLUX",back:"/flux/relation-client/"},yossi:{label:"YOSSY",back:"/yossi/relation-client/"},yossy:{label:"YOSSY",back:"/yossi/relation-client/"}});
+  const key = new URLSearchParams(location.search).get("marque");
+  if(!Object.hasOwn(brands,key)){location.replace("/contact.html#contact-form");return;}
+  const brand=brands[key];
+  document.title="Contact — "+brand.label;
+  document.getElementById("heading").textContent="Contacter "+brand.label;
+  const back=document.getElementById("back");back.href=brand.back;back.textContent="← Retour à "+brand.label;
+  document.getElementById("direct").href="mailto:atelier@levif-art.fr?subject="+encodeURIComponent("["+brand.label+"] Contact");
+  const form=document.getElementById("contactForm");
+  form.addEventListener("submit",event=>{
+    event.preventDefault();
+    const fields=new FormData(form);
+    const topic=String(fields.get("subject")||"").replace(/[\r\n]/g," ").trim()||"Contact";
+    const subject="["+brand.label+"] "+topic;
+    const body=["Marque : "+brand.label,"Nom : "+String(fields.get("name")||""),"E-mail : "+String(fields.get("email")||""),"",String(fields.get("message")||"")].join("\n");
+    location.href="mailto:atelier@levif-art.fr?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+  });
+  form.querySelector('button[type="submit"]').disabled=false;
+})();
+</script></body></html>
