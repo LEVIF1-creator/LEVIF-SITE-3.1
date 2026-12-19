@@ -37,7 +37,10 @@ try:
                 logo=page.locator("header.top .logo").bounding_box()
                 menu=trigger.bounding_box()
                 assert menu["y"]>=logo["y"]+logo["height"]-1,(logo,menu)
-            trigger.click()
+            if width<700: trigger.tap()
+            else:
+                trigger.focus()
+                page.keyboard.press("Enter")
             expect(trigger).to_have_attribute("aria-expanded","true")
             expect(page.locator(".fd-close")).to_be_focused()
             page.keyboard.press("Escape")
