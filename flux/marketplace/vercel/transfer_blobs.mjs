@@ -32,6 +32,13 @@ async function remoteDigest(result,store,key,size){
   if(n!==size)throw Error('remote size mismatch');
   return h.digest('hex');
 }
+export async function verifyStored(item,store,token,blob){
+  if(!validKey(item.sha256)||item.object_key!=='objects/'+item.sha256+'.zip'||!Number.isSafeInteger(item.bytes)||item.bytes<=0||item.bytes>MAX)throw Error('invalid object');
+  const key='flux-titan/'+item.object_key;
+  const remote=await blob.get(key,{access:'private',token,useCache:false});
+  if(!remote||await remoteDigest(remote,store,key,item.bytes)!==item.sha256)throw Error('remote archive unverified');
+  return key;
+}
 export async function transferOne(item,bytes,store,token,blob){
   if(!validKey(item.sha256)||item.object_key!=='objects/'+item.sha256+'.zip'||item.status!=='ready'||!Buffer.isBuffer(bytes)||bytes.length!==item.bytes||bytes.length>MAX||sha(bytes)!==item.sha256)throw Error('local archive changed');
   const key='flux-titan/'+item.object_key;

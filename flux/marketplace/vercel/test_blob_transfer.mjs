@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {Readable} from 'node:stream';
-import {transferOne,selectBatch,credentials} from './transfer_blobs.mjs';
+import {transferOne,selectBatch,credentials,verifyStored} from './transfer_blobs.mjs';
 import * as sdk from '@vercel/blob';
 const bytes=Buffer.from('synthetic archive fixture');
 const digest=createHash('sha256').update(bytes).digest('hex');
@@ -35,3 +35,5 @@ test('deduplicate, bound batch and require dedicated token',()=>{
   assert.throws(()=>credentials({FLUX_BLOB_STORE_ID:store,FLUX_BLOB_TRANSFER_TOKEN:'vercel_blob_rw_other_secret'}));
   assert.equal(credentials({FLUX_BLOB_STORE_ID:'store_'+store,FLUX_BLOB_TRANSFER_TOKEN:'vercel_blob_rw_'+store+'_fixture'}).store,store);
 });
+
+test('verify remote without upload for release registration',async()=>{const b=fake(bytes);assert.equal(await verifyStored(item,store,token,b),key);assert.equal(b.puts,0);const missing=fake();await assert.rejects(verifyStored(item,store,token,missing));assert.equal(missing.puts,0);});
