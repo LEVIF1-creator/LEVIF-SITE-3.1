@@ -396,46 +396,55 @@ def titan_plan(settings=None):
         design_status('intake')
         import titan_innovation
         titan_innovation.init(db)
+        priority_keys=[]
         for kind,contracts in [('rule',build_utilities.RULE_CONTRACTS),('aggregate',build_utilities.AGGREGATE_CONTRACTS),('integrity',build_utilities.INTEGRITY_CONTRACTS),('allocation',build_utilities.ALLOCATION_CONTRACTS),('curated',build_utilities.CURATED_WORKFLOW_CONTRACTS)]:
             for sku,contract in contracts.items():
-                titan_innovation.intake(db,dict(contract,kind=kind,evidence=('Curated new technical design: ' if kind in ('allocation','curated') else 'Existing curated contract: ')+sku))
+                priority_keys.append(titan_innovation.intake(db,dict(contract,kind=kind,evidence=('Curated new technical design: ' if kind in ('allocation','curated') else 'Existing curated contract: ')+sku)))
         report['innovation_intake']=titan_innovation.import_needs(db,STATE/'innovation-needs.jsonl')
         import titan_discovery
+        settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status("discovery")
-        if control_api.enabled(settings,"discovery"):
+        if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,"discovery"):
             report['discovery']=titan_discovery.discover(db,ROOT)
             if not report['discovery'].get('source_missing'):
                 report['discovery_triage']=titan_discovery.classify(db)
                 report['design_backlog']=titan_discovery.design_backlog(db)
         else:report['discovery']={'status':'paused'}
+        settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status("innovation_evaluation")
-        if control_api.enabled(settings,"innovation_evaluation"):
-            report['innovation_evaluation']=titan_innovation.evaluate_pending(db,STATE,limit=settings["batch"])
+        if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,"innovation_evaluation"):
+            report['innovation_evaluation']=titan_innovation.evaluate_pending(db,STATE,limit=settings["batch"],priority_keys=priority_keys)
             report['innovation_review']=titan_innovation.auto_review(db,build_utilities.RULE_CONTRACTS,build_utilities.AGGREGATE_CONTRACTS,curated_integrity=build_utilities.INTEGRITY_CONTRACTS,curated_allocation=build_utilities.ALLOCATION_CONTRACTS,curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)
         else:report['innovation_evaluation']={'status':'paused'}
+        settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status("queue_and_build")
-        titan_design.seed(db)
+        if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,'approved_build'):titan_design.seed(db)
         import titan_build,titan_queue
-        results=titan_build.run(db,STATE,inspect,privacy_gate,limit=settings["batch"]) if control_api.enabled(settings,"approved_build") else []
+        titan_queue.init(db)
+        results=titan_build.run(db,STATE,inspect,privacy_gate,limit=settings["batch"]) if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,"approved_build") else []
         report.update(titan_queue.metrics(db))
         report['last_batch']=results
         import titan_unique,build_utilities
         report['functional_uniqueness']=titan_unique.audit(build_utilities.PROGRAMS)
+        settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status('experimental')
         try:
-            report['experimental_batch']=titan_build.run_experimental(db,STATE,inspect,privacy_gate,limit=settings['prototypes']) if control_api.enabled(settings,'experimental') else {'status':'paused'}
+            report['experimental_batch']=titan_build.run_experimental(db,STATE,inspect,privacy_gate,limit=settings['prototypes']) if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,'experimental') else {'status':'paused'}
             db.execute('CREATE TABLE IF NOT EXISTS experimental_builds(sku TEXT PRIMARY KEY,digest TEXT NOT NULL)')
             report['experimental_archives']=db.execute('SELECT count(*) FROM experimental_builds').fetchone()[0]
         except Exception as e:
             report['experimental_batch']={'status':'deferred','error':type(e).__name__}
+        settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status('ollama')
         if control_api.ollama_enabled(settings,STATE) and not report['discovery'].get('source_missing'):
             try:
                 import titan_local_design
-                report['local_design']=titan_local_design.run(db,limit=settings['proposals'],model=os.environ.get('FLUX_LOCAL_MODEL','qwen3:4b'))
+                report['local_design']=titan_local_design.run(db,limit=settings['proposals'],model=os.environ.get('FLUX_LOCAL_MODEL','qwen3:4b'),should_continue=lambda:control_api.ollama_enabled(control_api.load(STATE),STATE))
             except Exception as e:
                 report['local_design']={'status':'deferred','error':type(e).__name__}
         else:report['local_design']={'status':'disabled_or_source_missing'}
+        # Counters must remain accurate even when approved manufacturing is paused.
+        titan_innovation.load_approved(db,build_utilities.PROGRAMS)
         report['innovation']=titan_innovation.metrics(db,STATE,build_utilities.PROGRAMS)
         design_status('cycle','returned')
     tmp=STATE/"titan-plan.tmp"
