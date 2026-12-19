@@ -304,7 +304,8 @@ def progressive(settings=None):
                 tmp.replace(dest)
                 added+=1
             return {"result":result,"archives":len(archives),"added":added,"approved":len(approved),"rejected":rejected}
-    with sqlite3.connect(STATE/"factory.db",timeout=30) as db:
+    from contextlib import closing
+    with closing(sqlite3.connect(STATE/"factory.db",timeout=30)) as db, db:
         db.execute("create table if not exists production_jobs (family text, fingerprint text, status text, detail text, primary key(family,fingerprint))")
         db.execute("create table if not exists retry_state (family text, fingerprint text, attempts integer, next_retry real, primary key(family,fingerprint))")
         jobs={}
