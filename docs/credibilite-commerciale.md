@@ -11,3 +11,6 @@ Modifier uniquement credibilite/config.js via un commit contrôlé. Activer publ
 Le chargeur AdSense préexistant sur les pages CariCkat est neutralisé par un type de script non exécutable, URL conservée en data-src. ads.txt reste intact ; aucune action sur le compte Google. La réactivation d'un réseau publicitaire nécessitera une autorisation distincte, une revue du consentement et une intégration spécifique. Les anciens formulaires de contact et retours privés restent en place. 
 ## Tests
 Le workflow GitHub vérifie le mode fermé, les données synthétiques uniquement en mémoire de test, l'isolation des univers, les liens Google, la double autorisation publicitaire et le déploiement. Aucun exemple fictif n'est publié.
+
+## Périmètre initial
+24 pages : 14 CariCkat, 5 FLUX, 4 YOSSY, 1 BÉB. Aucun emplacement dans le portail, les tunnels de commande ou les fiches de paiement. La page de demande de commande artistique comporte un emplacement dormant en bas de page, distinct du formulaire. Les anciennes données publiques FLUX restent compatibles ; ne pas les renseigner en double dans l'ancien fichier et le nouveau registre. Les liens d'avis et les notes nécessitent des données vérifiées, sans actualisation automatique.

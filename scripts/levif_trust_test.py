@@ -13,7 +13,7 @@ from threading import Thread
 from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parents[1]
 CC=["index-carickat","a-propos","animaux","boutique","caricatures","commande","contact","expression-corporelle","galerie","heros","originaux","process","projet-le-chat","soutien"]
-PAGES={**{p+".html":"carickat" for p in CC},"index-beb.html":"beb","index-yossy.html":"yossy","flux/index.html":"flux","flux/offres/index.html":"flux","flux/relation-client/index.html":"flux","flux/programme/index.html":"flux","yossi/relation-client/index.html":"yossy","yossi/outils/index.html":"yossy","yossi/sites/index.html":"yossy"}
+PAGES={**{p+".html":"carickat" for p in CC},"index-beb.html":"beb","index-yossy.html":"yossy","flux/index.html":"flux","flux/offres/index.html":"flux","flux/relation-client/index.html":"flux","flux/programme/index.html":"flux","flux/sites/index.html":"flux","yossi/relation-client/index.html":"yossy","yossi/outils/index.html":"yossy","yossi/sites/index.html":"yossy"}
 raw=(ROOT/"credibilite/config.js").read_text()
 cfg=json.loads(raw.split("window.LEVIF_TRUST_CONFIG = ",1)[1].strip().rstrip(";"))
 assert cfg["publicationEnabled"] is False and cfg["advertisingEnabled"] is False

@@ -7,6 +7,7 @@ on:
       - '.github/workflows/levif-trust-regression.yml'
       - 'index*.html'
       - 'flux/relation-client/**'
+      - 'flux/sites/index.html'
       - 'yossi/relation-client/**'
   workflow_dispatch:
 permissions:
