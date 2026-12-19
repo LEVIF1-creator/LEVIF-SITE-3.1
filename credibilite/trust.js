@@ -34,7 +34,7 @@ for(const slot of document.querySelectorAll("[data-levif-trust]")){
    const el=section("Avis Google"),rating=g.rating,count=g.reviewCount;
    // Aggregate only, never inferred from selected testimonials. A dated snapshot, not live.
    if(profile&&typeof rating==="number"&&Number.isFinite(rating)&&rating>=1&&rating<=5&&Number.isSafeInteger(count)&&count>0&&date(g.ratingAsOf)){
-    const row=node("p",null,"lt-rating");const stars=node("span","★★★★★","lt-stars");stars.setAttribute("aria-hidden","true");row.append(stars,node("strong",new Intl.NumberFormat("fr-FR",{maximumFractionDigits:1}).format(rating)+" / 5"),node("span","· "+count+" avis Google"));el.append(row,node("small","Note globale relevée le "+dateLabel(g.ratingAsOf)+" — non actualisée en direct."));
+    const row=node("p",null,"lt-rating");const stars=node("span","★","lt-stars");stars.setAttribute("aria-hidden","true");row.append(stars,node("strong",new Intl.NumberFormat("fr-FR",{maximumFractionDigits:1}).format(rating)+" / 5"),node("span","· "+count+" avis Google"));el.append(row,node("small","Note globale relevée le "+dateLabel(g.ratingAsOf)+" — non actualisée en direct."));
    }
    const actions=node("div",null,"lt-actions");if(profile)actions.append(link("Consulter les avis Google",profile));if(review)actions.append(link("Donner votre avis sur Google",review));el.append(actions);content.append(el);
   }
