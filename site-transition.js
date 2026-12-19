@@ -2,7 +2,7 @@
 (function cinematicEngine(){
 "use strict";
 const carickat=new Set(["/index-carickat.html","/a-propos.html","/animaux.html","/boutique.html","/caricatures.html","/commande.html","/contact.html","/expression-corporelle.html","/galerie.html","/heros.html","/originaux.html","/process.html","/projet-le-chat.html","/soutien.html"]);
-const flux=new Set(["/catalogue-flux.html","/flux/","/flux/metiers/","/flux/sites/","/flux/offres/","/flux/recherche/","/flux/produits/","/flux/relation-client/","/flux/machine/","/flux/marketplace/","/flux/marketplace/produit.html","/flux/marketplace/compte.html","/flux/marketplace/commande.html","/flux/titan-catalogue/","/flux/industrial/","/flux/telechargements/"]);
+const flux=new Set(["/catalogue-flux.html","/flux/","/flux/programme/","/flux/metiers/","/flux/sites/","/flux/offres/","/flux/recherche/","/flux/produits/","/flux/relation-client/","/flux/machine/","/flux/marketplace/","/flux/marketplace/produit.html","/flux/marketplace/compte.html","/flux/marketplace/commande.html","/flux/titan-catalogue/","/flux/industrial/","/flux/telechargements/"]);
 const normal=p=>{p=p.toLowerCase();if(p==="/index.html")return "/";if(p.startsWith("/flux/")&&p.endsWith("/index.html"))return p.slice(0,-10);if(p==="/flux")return "/flux/";if(p.startsWith("/flux/")&&!p.endsWith("/")&&!p.split("/").pop().includes("."))return p+"/";return p};
 const branch=p=>{p=normal(p);return flux.has(p)||p.startsWith("/flux/")?"flux":carickat.has(p)||p.startsWith("/carickat/")?"carickat":/^\/(?:index-yoss[yi]\.html|yoss[yi](?:\/|$)|yossi-lab-v2\.html)/.test(p)?"yossi":p==="/index-beb.html"||p.startsWith("/beb/")?"beb":"portal"};
 const supported=p=>flux.has(normal(p))||carickat.has(normal(p));
