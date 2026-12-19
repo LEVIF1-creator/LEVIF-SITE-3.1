@@ -45,7 +45,9 @@ def quality(p):
             if n.endswith(".py"): ast.parse(z.read(n),filename=n)
         docs=any(Path(n).name.lower().startswith(("readme","guide")) for n in names)
         launcher=any(Path(n).name.lower()=="start.bat" for n in names)
-        report.update({"documentation":docs,"windows_launcher":launcher,"syntax_checked":True,"privacy_screen_passed":True})
+        report.update({"documentation":docs,"windows_launcher":launcher,"syntax_checked":True,"privacy_screen_passed":True,
+                       "license_file_present":any(Path(n).name.lower().split(".")[0] in ("license","licence","copying") for n in names),
+                       "archive_integrity_passed":True})
         if p.parent.name=="utilities" and {"app.py","example.csv","README.txt","START.bat"}.issubset(names):
             # Run only locally manufactured utility code matching the current approved generator.
             import build_utilities, tempfile, csv
@@ -62,7 +64,34 @@ def quality(p):
                         subprocess.run([sys.executable,"-I",str(root/"app.py"),str(root/"example.csv"),str(root/"result.csv")],cwd=root,check=True,timeout=20,capture_output=True)
                         with (root/"result.csv").open(encoding="utf8",newline="") as f:
                             if list(csv.reader(f))!=[columns.split(",")]+expected: raise ValueError("acceptance mismatch")
-                        report.update({"runtime_fixture_passed":True,"runtime_ms":round((time.perf_counter()-start)*1000),"status":"desktop_candidate_gui_review_required" if "desktop.py" in names else "functional_candidate_business_review_required"})
+                        checks=["expected_output"]
+                        # Independent negative and boundary checks on the exact archived code.
+                        def run_case(src,dst):
+                            return subprocess.run([sys.executable,"-I",str(root/"app.py"),str(src),str(dst)],cwd=root,timeout=20,capture_output=True)
+                        result=root/"result.csv"
+                        original=result.read_bytes()
+                        if run_case(root/"example.csv",result).returncode==0 or result.read_bytes()!=original:
+                            raise ValueError("existing output protection failed")
+                        checks.append("existing_output_protected")
+                        bad=root/"bad.csv";bad.write_text("invalid_header\n1\n",encoding="utf8")
+                        if run_case(bad,root/"bad-result.csv").returncode==0 or (root/"bad-result.csv").exists():
+                            raise ValueError("invalid input rejection failed")
+                        checks.append("invalid_header_rejected")
+                        empty=root/"empty.csv";empty.write_text(header+"\n",encoding="utf8")
+                        run_case(empty,root/"empty-result.csv").check_returncode()
+                        with (root/"empty-result.csv").open(encoding="utf8",newline="") as f:
+                            if list(csv.reader(f))!=[columns.split(",")]:raise ValueError("empty input mismatch")
+                        checks.append("empty_input")
+                        original=(root/"example.csv").read_bytes()
+                        if run_case(root/"example.csv",root/"example.csv").returncode==0 or (root/"example.csv").read_bytes()!=original:
+                            raise ValueError("input protection failed")
+                        checks.append("input_protected")
+                        bom=root/"bom.csv";bom.write_text(header+"\n"+fixture,encoding="utf-8-sig")
+                        run_case(bom,root/"bom-result.csv").check_returncode()
+                        with (root/"bom-result.csv").open(encoding="utf8",newline="") as f:
+                            if list(csv.reader(f))!=[columns.split(",")]+expected:raise ValueError("BOM input mismatch")
+                        checks.append("utf8_bom")
+                        report.update({"runtime_fixture_passed":True,"runtime_checks":checks,"runtime_ms":round((time.perf_counter()-start)*1000),"input_columns":header.split(","),"output_columns":columns.split(","),"status":"desktop_candidate_gui_review_required" if "desktop.py" in names else "functional_candidate_business_review_required"})
     return report
 def publish_catalog(export):
     """Additive authenticated GitHub publication; no secrets in repository or logs."""
@@ -137,8 +166,11 @@ def cycle(publish=True):
         digest=entry.get("sha256")
         if not digest: continue
         sku=Path(entry["path"]).stem
+        try: archive_bytes=Path(entry["path"]).stat().st_size
+        except OSError: continue
         record=registry.setdefault(sku,{"sku":sku,"brand":"LEVIF FLUX","variants":{},"sale_enabled":False})
-        record["variants"][digest]={"sha256":digest,"status":entry["status"],"runtime_fixture_passed":entry.get("runtime_fixture_passed",False),"documentation":entry.get("documentation",False),"bytes":Path(entry["path"]).stat().st_size}
+        record["variants"][digest]={"sha256":digest,"status":entry["status"],"runtime_fixture_passed":entry.get("runtime_fixture_passed",False),"documentation":entry.get("documentation",False),"bytes":archive_bytes,
+            "technical_evidence":{k:entry[k] for k in ("archive_integrity_passed","syntax_checked","privacy_screen_passed","windows_launcher","license_file_present","runtime_checks","runtime_ms","input_columns","output_columns") if k in entry}}
     for record in registry.values():
         variants=list(record["variants"].values())
         record["status"]="version_conflict" if len(variants)>1 else variants[0]["status"]
@@ -159,10 +191,14 @@ def cycle(publish=True):
             checks.extend(["windows_gui_test","business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
         elif status!="version_conflict":
             checks.extend(["functional_runtime_test","business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
-        queue.append({"sku":record["sku"],"status":status,"archive_digests":[v["sha256"] for v in record["variants"]],"pending_checks":checks,"sale_enabled":False})
-    tmp=STATE/"qualification-queue.tmp"
-    tmp.write_text(json.dumps({"schema":1,"items":queue},ensure_ascii=False,indent=2),encoding="utf8")
-    tmp.replace(STATE/"qualification-queue.json")
+        queue.append({"sku":record["sku"],"status":status,"archive_digests":[v["sha256"] for v in record["variants"]],"pending_checks":checks,"sale_enabled":False,
+            "review_priority":"business_review" if status=="functional_candidate_business_review_required" else "gui_review" if status=="desktop_candidate_gui_review_required" else "technical_review",
+            "evidence":[{"sha256":v["sha256"],"bytes":v["bytes"],"documentation_present":v["documentation"],"runtime_fixture_passed":v["runtime_fixture_passed"],**v["technical_evidence"]} for v in record["variants"]]})
+    priority={"business_review":0,"gui_review":1,"technical_review":2}
+    queue.sort(key=lambda item:(priority[item["review_priority"]],item["sku"]))
+    from collections import Counter
+    control_api.atomic_json(STATE/"qualification-queue.json",{"schema":1,"generated_at":time.time(),"counts":dict(Counter(x["review_priority"] for x in queue)),"items":queue,"payment_activation":False})
+    # This is local technical evidence, never a signed commercial approval.
     print(json.dumps({"qualification_queue":len(queue),"ready_for_business_review":sum(x["status"]=="functional_candidate_business_review_required" for x in queue)}),flush=True)
     # Public metadata only; never export local paths or private runtime data.
     import re

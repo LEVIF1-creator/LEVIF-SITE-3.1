@@ -58,3 +58,32 @@ class ControlTests(unittest.TestCase):
             self.assertTrue(control.ollama_enabled(c,d))
             c["paused"]=True
             self.assertFalse(control.ollama_enabled(c,d))
+
+    def test_qualification_evidence_on_real_archive(self):
+        import build_utilities
+        with tempfile.TemporaryDirectory() as d, patch.object(factory,"STATE",Path(d)), patch.object(factory,"discover",return_value=[]):
+            root=Path(d)
+            out=root/"output"/"utilities"
+            out.mkdir(parents=True)
+            sku,spec=next(iter(build_utilities.PROGRAMS.items()))
+            build_utilities.build_one(out,sku,spec)
+            factory.cycle(publish=False)
+            queue=json.loads((root/"qualification-queue.json").read_text())
+            self.assertEqual(queue["counts"],{"business_review":1})
+            item=queue["items"][0]
+            self.assertEqual(item["sku"],sku)
+            self.assertFalse(item["sale_enabled"])
+            self.assertIn("license_review",item["pending_checks"])
+            self.assertIn("privacy_review",item["pending_checks"])
+            self.assertIn("private_delivery_test",item["pending_checks"])
+            evidence=item["evidence"][0]
+            self.assertTrue(evidence["archive_integrity_passed"])
+            self.assertTrue(evidence["privacy_screen_passed"])
+            self.assertFalse(evidence["license_file_present"])
+            self.assertEqual(len(evidence["runtime_checks"]),6)
+            self.assertEqual(evidence["sha256"],item["archive_digests"][0])
+            self.assertEqual(evidence["input_columns"],spec[0].split(","))
+            public=json.loads((root/"public-catalog.json").read_text())["products"][0]
+            self.assertNotIn("evidence",public)
+            self.assertFalse(public["payment_enabled"])
+            self.assertEqual(json.loads((root/"metrics.json").read_text())["commercially_qualified"],0)

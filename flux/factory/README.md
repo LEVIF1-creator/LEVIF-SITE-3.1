@@ -14,3 +14,6 @@ Quatre workflows techniques supplémentaires : rapprochement de paiements CSV, c
 
 ### Flux de production V3
 Les contrats du registre de confiance passent en priorité dans la file de tests, sans supprimer les autres besoins ni contourner les validations. Les commandes du cockpit sont relues entre sous-étapes TITAN. Ollama conserve le modèle au maximum 90 secondes entre deux requêtes du même lot et le libère à la dernière requête ; une panne du service conserve les résultats déjà enregistrés et ne pénalise pas le besoin en attente. Aucun changement de modèle ni de limites par défaut.
+
+### Qualification V4
+Le contrôle des utilitaires reconnus exécute six scénarios sur le code exact de l'archive : résultat attendu, protection du résultat existant, rejet d'en-tête invalide, entrée vide, protection du fichier source, UTF-8 BOM. Le dossier local de qualification associe les preuves à chaque empreinte SHA-256, distingue présence de documentation/licence et validation humaine, et priorise les candidats métier. Le cockpit permet recherche, filtres et consultation du dossier. La modification de la politique déclenche une revérification des archives au prochain inventaire. Aucun dossier de preuve n'est publié, aucune approbation humaine ni paiement n'est généré. Le stockage commercial privé et la recette de livraison restent requis.

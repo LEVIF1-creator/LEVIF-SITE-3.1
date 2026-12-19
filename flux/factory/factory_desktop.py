@@ -238,8 +238,58 @@ def launch(data):
     tk.Label(catalog,textvariable=cat_info,fg=muted,bg=bg).pack(anchor="w")
     qual_info=tk.StringVar()
     ttk.Label(qualification,textvariable=qual_info,wraplength=900).pack(fill="x")
+    qual_tools=ttk.Frame(qualification)
+    qual_tools.pack(fill="x",pady=4)
+    qual_filter=tk.StringVar(value="Toutes")
+    qual_query=tk.StringVar()
+    ttk.Combobox(qual_tools,textvariable=qual_filter,values=("Toutes","Métier","Interface Windows","Technique"),state="readonly",width=20).pack(side="left",padx=3)
+    ttk.Entry(qual_tools,textvariable=qual_query,width=35).pack(side="left",padx=3)
     qual_tree=table(qualification,("Référence","Statut","Contrôles restants"),(330,200,390))
     current={}
+    qual_rows={}
+    def render_qualification(*_):
+        selected=qual_tree.selection()
+        previous=qual_rows.get(selected[0],{}).get("sku") if selected else None
+        qual_tree.delete(*qual_tree.get_children())
+        qual_rows.clear()
+        q=mapping(current.get("qualification-queue"))
+        items=q.get("items",[])
+        if not isinstance(items,list):items=[]
+        wanted={"Métier":"business_review","Interface Windows":"gui_review","Technique":"technical_review"}.get(qual_filter.get())
+        matches=[]
+        for item in items:
+            if not isinstance(item,dict):continue
+            if wanted and item.get("review_priority")!=wanted:continue
+            if qual_query.get().strip().casefold() not in str(item.get("sku","")).casefold():continue
+            matches.append(item)
+        for item in matches[:1000]:
+            checks=item.get("pending_checks",[])
+            row=qual_tree.insert("","end",values=(item.get("sku",""),item.get("status",""),", ".join(map(str,checks)) if isinstance(checks,list) else "—"))
+            qual_rows[row]=item
+            if item.get("sku")==previous:qual_tree.selection_set(row)
+        counts=mapping(q.get("counts"))
+        qual_info.set(f"{min(1000,len(matches))} / {len(matches)} résultats · Métier : {counts.get('business_review','—')} · Interface : {counts.get('gui_review','—')} · Technique : {counts.get('technical_review','—')} · Aucune approbation automatique" if q else "File de qualification indisponible")
+    def show_evidence():
+        selected=qual_tree.selection()
+        item=qual_rows.get(selected[0]) if selected else None
+        if not item:
+            messagebox.showinfo(NAME,"Sélectionner une référence.")
+            return
+        window=tk.Toplevel(root)
+        window.title("Dossier technique — "+str(item.get("sku","")))
+        window.geometry("760x550")
+        body=tk.Text(window,wrap="word",bg=panel,fg=fg)
+        bar=ttk.Scrollbar(window,command=body.yview)
+        bar.pack(side="right",fill="y")
+        body.configure(yscrollcommand=bar.set)
+        body.pack(fill="both",expand=True,padx=10,pady=10)
+        body.insert("1.0","Preuves techniques locales. Les contrôles métier, licence, confidentialité, documentation et livraison restent à valider.\n\n"+json.dumps(item,ensure_ascii=False,indent=2))
+        body.configure(state="disabled")
+    ttk.Button(qual_tools,text="Dossier technique",command=show_evidence).pack(side="left",padx=3)
+    ttk.Button(qual_tools,text="Dossier des rapports",command=lambda:open_folder(data)).pack(side="left",padx=3)
+    qual_filter.trace_add("write",render_qualification)
+    qual_query.trace_add("write",render_qualification)
+    qual_tree.bind("<Double-1>",lambda event:show_evidence())
     def render_catalog(*_):
         cat_tree.delete(*cat_tree.get_children())
         report=mapping(current.get("catalog-candidates"))
@@ -288,15 +338,7 @@ def launch(data):
         for key,label in (("publication-status","Publication"),("sales-status","Préparation commerciale")):
             v=mapping(current.get(key))
             stage_tree.insert("","end",values=(label,v.get("status","Non confirmé"),str(v.get("error") or stamp(v.get("updated_at")))))
-        qual_tree.delete(*qual_tree.get_children())
-        q=mapping(current.get("qualification-queue"))
-        items=q.get("items",[])
-        if not isinstance(items,list):items=[]
-        for item in items[:1000]:
-            if not isinstance(item,dict):continue
-            checks=item.get("pending_checks",[])
-            qual_tree.insert("","end",values=(item.get("sku",""),item.get("status",""),", ".join(map(str,checks)) if isinstance(checks,list) else "—"))
-        qual_info.set(f"{min(1000,len(items))} / {len(items)} références à examiner · aucun contrôle humain validé automatiquement" if q else "File de qualification indisponible")
+        render_qualification()
         render_catalog()
     ttk.Button(tools,text="Actualiser",command=refresh).pack(side="right")
     tk.Label(root,text="Actualisation toutes les 10 s · Fermer cette fenêtre ne ferme pas l'usine",bg=bg,fg=muted).pack(pady=(0,10))
