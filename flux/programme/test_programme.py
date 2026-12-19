@@ -29,6 +29,8 @@ class Programme(unittest.TestCase):
         self.assertNotIn("buy.stripe.com",path.read_text(encoding="utf8"))
         self.assertRegex((ROOT/"assets/checkout-opening.js").read_text(),r"flux:\s*false")
     def test_entry_points(self):
+        self.assertIn('href="/flux/programme/"',(ROOT/"flux/visitor-guide.js").read_text(encoding="utf8"))
+        self.assertIn('"/flux/programme/"',(ROOT/"site-transition.js").read_text(encoding="utf8"))
         for folder in ("","metiers","sites","offres","machine","marketplace","produits","titan-next","recherche"):
             p=ROOT/"flux"/folder/"index.html"
             self.assertTrue(any(x.startswith("/flux/programme/") for x in parse(p).links),str(p))

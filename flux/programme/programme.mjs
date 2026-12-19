@@ -26,7 +26,7 @@ if(typeof document!=='undefined'){
   try{
    const values=await refresh();
    for(const node of document.querySelectorAll('[data-count]'))node.textContent=values[node.dataset.count].toLocaleString('fr-FR');
-   document.getElementById('fp-snapshot').textContent='Inventaires publics actualisés le '+new Date().toLocaleString('fr-FR')+'. Le pack Python reste un relevé daté. Ces ensembles peuvent se recouper : ne pas les additionner. Aucun compteur local ou volume commercial déduit.';
+   document.getElementById('fp-snapshot').textContent='Inventaires publics actualisés le '+new Date().toLocaleString('fr-FR')+'. Les fiches historiques, essais, packs Python et répartitions détaillées restent des relevés datés. Ces ensembles peuvent se recouper : ne pas les additionner. Aucun compteur local ou volume commercial déduit.';
    status.textContent='Inventaires publics actualisés.';
   }catch{status.textContent='Actualisation incomplète : les derniers chiffres affichés sont conservés. Réessayez plus tard.';}
   finally{button.disabled=false;}
