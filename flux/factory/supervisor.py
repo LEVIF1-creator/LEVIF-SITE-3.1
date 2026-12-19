@@ -1,9 +1,14 @@
 """Refresh approved factory files from a single GitHub revision before each cycle."""
-import ast, json, os, subprocess, sys, time, urllib.request, re
+import ast, json, os, subprocess, sys, time, urllib.request, urllib.error, re
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 STATE=Path(os.environ.get("FLUX_TITAN_DATA",str(HERE.parents[1]/"TITAN-DATA")))
-FILES=("factory.py","build_python.py","build_web.py","build_make.py","build_apps.py","apps_205_240.py","build_utilities.py")
+FILES=("factory.py","build_python.py","build_web.py","build_make.py","build_apps.py","apps_205_240.py","build_utilities.py",
+       "titan_build.py","titan_capacity.py","titan_design.py","titan_discovery.py",
+       "titan_innovation.py","titan_intelligence.py","titan_local_design.py",
+       "titan_objects.py","titan_queue.py","titan_release_gate.py","titan_storage.py",
+       "titan_unique.py","test_titan_discovery.py","test_titan_innovation.py",
+       "test_titan_intelligence.py","test_titan_objects.py","test_titan_queue.py")
 def get(url):
     req=urllib.request.Request(url,headers={"User-Agent":"LEVIF-TITAN-Factory"})
     with urllib.request.urlopen(req,timeout=30) as r:
@@ -32,8 +37,14 @@ def main():
     while True:
         try:
             print("FLUX revision:",sync(),flush=True)
+        except (urllib.error.URLError,TimeoutError) as e:
+            # Downloads are completed before any live file is changed.
+            if not all((HERE/name).is_file() for name in FILES):
+                print("Offline; complete local runtime missing",flush=True)
+                time.sleep(300);continue
+            print("Sync unavailable; using existing local runtime:",type(e).__name__,flush=True)
         except Exception as e:
-            print("Sync unavailable; production paused:",e,flush=True)
+            print("Invalid update; production paused:",type(e).__name__,flush=True)
             time.sleep(300);continue
         try:
             subprocess.run([sys.executable,str(HERE/"factory.py"),"--progressive"],check=True,timeout=3600)

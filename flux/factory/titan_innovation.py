@@ -25,9 +25,32 @@ def intake(db,need):
         db.execute("INSERT OR IGNORE INTO innovation_needs(id,contract,evidence) VALUES(?,?,?)",(key,canonical,evidence))
     return key
 
-def metrics(db):
+def metrics(db,state=None,programs=None):
+    """Count verified new innovation archives, never curated duplicates or prototypes."""
+    from pathlib import Path
     init(db)
-    return {"needs":dict(db.execute("SELECT status,count(*) FROM innovation_needs GROUP BY status")),"manufactured_products":0}
+    result={"needs":dict(db.execute("SELECT status,count(*) FROM innovation_needs GROUP BY status")),
+            "manufactured_products":0,"verified_experimental_archives":0}
+    if state is None:
+        return result
+    import titan_queue
+    titan_queue.init(db)
+    root=Path(state)
+    built={row[0] for row in db.execute("SELECT artifact_sha256 FROM titan_tasks WHERE state='built'")}
+    for sku in (programs or {}):
+        if not sku.startswith("FLUX-PY-INNOV-"):
+            continue
+        path=root/"output"/"utilities"/(sku+".zip")
+        if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() in built:
+            result["manufactured_products"]+=1
+    db.execute("CREATE TABLE IF NOT EXISTS experimental_builds(sku TEXT PRIMARY KEY,digest TEXT NOT NULL)")
+    for sku,digest in db.execute("SELECT sku,digest FROM experimental_builds"):
+        if not re.fullmatch(r"FLUX-EXPERIMENT-[A-F0-9]{64}",sku):
+            continue
+        path=root/"experimental"/(sku+".zip")
+        if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest()==digest:
+            result["verified_experimental_archives"]+=1
+    return result
 
 def import_needs(db,path,limit=100):
     """Bounded ingestion of private JSONL observations; never auto-approve designs."""

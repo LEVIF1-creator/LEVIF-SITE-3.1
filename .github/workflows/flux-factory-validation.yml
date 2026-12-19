@@ -23,6 +23,7 @@ jobs:
       - name: Execute factory
         env:
           LOCALAPPDATA: ${{ runner.temp }}
+          FLUX_TITAN_DATA: ${{ runner.temp }}/LEVIF/TITAN
         run: |
           python flux/factory/factory.py --build
           python -c "import json,os,pathlib; p=pathlib.Path(os.environ['LOCALAPPDATA'])/'LEVIF/TITAN/production.json'; r=json.loads(p.read_text()); assert len(r)==4 and all(v['status']=='completed' for v in r.values()),r"
