@@ -207,3 +207,36 @@ class InnovationTests(unittest.TestCase):
         self.addCleanup(db.close)
         with self.assertRaises(ValueError):
             innovation.intake(db,dict(kind="curated",workflow="not-registered",evidence="test"))
+
+    def test_priority_evaluation_keeps_untrusted_pending(self):
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        keys=[innovation.intake(db,dict(kind="aggregate",identifier=name,actual="units",threshold="capacity",evidence="test")) for name in ("vehicle","project","warehouse")]
+        key=max(keys)
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(innovation.evaluate_pending(db,d,limit=1,priority_keys=[key])["fixture_passed"],1)
+            self.assertEqual(dict(db.execute("SELECT id,status FROM innovation_needs"))[key],"fixture_passed")
+            self.assertEqual(innovation.metrics(db)["needs"],{"fixture_passed":1,"review_required":2})
+            self.assertEqual(innovation.evaluate_pending(db,d,limit=2,priority_keys=[key])["fixture_passed"],2)
+
+    def test_local_design_reuses_model_and_preserves_partial_progress(self):
+        import json,urllib.error
+        from unittest.mock import patch,MagicMock
+        import titan_local_design
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT)")
+        db.executemany("INSERT INTO discovery_needs VALUES(?,?,?)",[("a","First","Test"),("b","Second","Test")])
+        spec=dict(kind="aggregate",identifier="vehicle",actual="units",threshold="capacity")
+        response=MagicMock()
+        response.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps(spec)}).encode()
+        with patch("titan_local_design.urllib.request.urlopen",side_effect=[response,urllib.error.URLError("offline")]) as url:
+            result=titan_local_design.run(db,limit=2)
+            self.assertEqual(result["accepted"],1)
+            self.assertEqual(result["status"],"service_deferred")
+            self.assertEqual(json.loads(url.call_args_list[0].args[0].data)["keep_alive"],"90s")
+            self.assertEqual(json.loads(url.call_args_list[1].args[0].data)["keep_alive"],0)
+        self.assertEqual(db.execute("SELECT need_id FROM local_design_attempts").fetchall(),[("a",)])
+        with patch("titan_local_design.urllib.request.urlopen") as url:
+            self.assertEqual(titan_local_design.run(db,should_continue=lambda:False)["status"],"paused")
+            url.assert_not_called()

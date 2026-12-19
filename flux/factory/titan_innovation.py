@@ -106,13 +106,24 @@ def load_approved(db,programs):
             added+=1
     return added
 
-def evaluate_pending(db,state,limit=10):
+def evaluate_pending(db,state,limit=10,priority_keys=()):
     """Technical acceptance only; evidence and business review remain independent."""
     import tempfile
     from pathlib import Path
     from build_utilities import build_one
     init(db)
-    rows=db.execute("SELECT id,contract FROM innovation_needs WHERE status='review_required' ORDER BY id LIMIT ?",(min(100,max(1,limit)),)).fetchall()
+    limit=min(100,max(1,limit))
+    # Trusted registry IDs get technical evaluation first, not automatic approval.
+    rows=[]
+    for key in dict.fromkeys(priority_keys):
+        row=db.execute("SELECT id,contract FROM innovation_needs WHERE status='review_required' AND id=?",(key,)).fetchone()
+        if row:rows.append(row)
+        if len(rows)>=limit:break
+    if len(rows)<limit:
+        chosen={r[0] for r in rows}
+        pending=db.execute("SELECT id,contract FROM innovation_needs WHERE status='review_required' ORDER BY id LIMIT ?",(limit,)).fetchall()
+        rows.extend(r for r in pending if r[0] not in chosen)
+        rows=rows[:limit]
     results={"fixture_passed":0,"fixture_failed":0}
     for key,raw in rows:
         try:
