@@ -146,6 +146,15 @@
       "sha256": "8e7efd5a8b07815baea6337b8564e9f1dbfb0ed5605f7a496a357377bd4a33c9"
     },
     {
+      "sku": "FLUX-PY-INNOV-DF08488A287C84E896FC6AD1F6EB507010EE0F1B81BD76D6DBF995051057C554",
+      "title": "Innov Df08488A287C84E896Fc6Ad1F6Eb507010Ee0F1B81Bd76D6Dbf995051057C554",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "f86f66d4cd7fe0457810445a9a312022417452af5af19dbbb46abb20be4f0afb"
+    },
+    {
       "sku": "FLUX-PY-INVOICE-DUPLICATES-001",
       "title": "Invoice Duplicates",
       "brand": "LEVIF FLUX",
