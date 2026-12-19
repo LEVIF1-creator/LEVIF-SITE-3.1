@@ -398,3 +398,30 @@
   .cc-atelier-wall .trace-counter-widget { transform: scale(.64); right: 9px; }
   .cc-atelier-wall .cc-wall-left { gap: 8px; }
 }
+
+/* Accueil CariCkat : médaillon circulaire, y compris son encadrement. */
+.cc-atelier-wall .cc-carnet-collage .sketch-frame.main-frame {
+  box-sizing: border-box;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  border-radius: 50%;
+  overflow: hidden;
+  padding: clamp(4px, .7vw, 8px);
+  display: grid;
+  place-items: center;
+  transform: none;
+  box-shadow: 0 5px 0 #173b7918, 0 12px 25px #17243a20;
+}
+.cc-atelier-wall .cc-carnet-collage .sketch-frame.main-frame::before {
+  inset: 3px;
+  border-radius: 50%;
+}
+.cc-atelier-wall .cc-carnet-collage .sketch-frame.main-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: none;
+}
