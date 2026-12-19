@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import pg from 'pg';
+import {makeHandler} from './catalogue.mjs';
+import {ingest,validate} from './import_products.mjs';
+const fixture=(i,published=true)=>({sku:'FLUX-TEST-'+String(i).padStart(3,'0'),title:'Fixture '+i,description:'Test catalogue',family:'Python',occupation:'Test',tier:'Simple',price_cents:2900,currency:'eur',published});
+const env={FLUX_MARKET_READ_ONLY:'true',FLUX_MARKET_DATABASE_URL:'fixture',FLUX_CHECKOUT_OPEN:'true'};
+async function request(handler,query={},method='GET'){
+  const out={headers:{}};
+  const res={setHeader:(k,v)=>out.headers[k]=v,status(n){out.status=n;return this;},json(x){out.body=x;return this;}};
+  await handler({method,query},res);return out;
+}
+test('closed by default, read only and no secret leakage',async()=>{
+  let calls=0;
+  const dbQuery=async()=>{calls++;throw Error('private connection string');};
+  assert.equal((await request(makeHandler('catalogue',{env:{},dbQuery}))).status,503);
+  assert.equal((await request(makeHandler('catalogue',{env,dbQuery}),{},'POST')).status,405);
+  assert.equal(calls,0);
+  const r=await request(makeHandler('catalogue',{env,dbQuery}));
+  assert.equal(r.status,503);assert.equal(r.body.error,'catalogue_unavailable');assert.equal(calls,1);
+});
+test('strict input and metadata validation',async()=>{
+  const dbQuery=async()=>{throw Error('must not query');};
+  assert.equal((await request(makeHandler('product',{env,dbQuery}),{sku:['a','b']})).status,400);
+  assert.equal((await request(makeHandler('catalogue',{env,dbQuery}),{q:'x'.repeat(257)})).status,400);
+  assert.throws(()=>validate([fixture(1),fixture(1)]));
+  assert.throws(()=>validate([{...fixture(1),price_cents:0}]));
+  assert.throws(()=>validate([{sku:'FLUX-CANDIDATE',title:'technical'}]));
+});
+test('PostgreSQL: transactional import, search, pagination, immutable prices, no checkout',async()=>{
+  assert.ok(process.env.FLUX_TEST_DATABASE_URL,'disposable PostgreSQL required');
+  const db=new pg.Client({connectionString:process.env.FLUX_TEST_DATABASE_URL});
+  await db.connect();
+  try{
+    await db.query(await readFile(new URL('./schema.sql',import.meta.url),'utf8'));
+    await db.query(await readFile(new URL('./schema.sql',import.meta.url),'utf8'));
+    const rows=Array.from({length:27},(_,i)=>fixture(i,i!==26));
+    assert.deepEqual(await ingest(db,rows),{applied:false,existing:0,would_insert:27,payment_activation:false});
+    assert.equal((await db.query('SELECT count(*)::int AS n FROM flux_market.products')).rows[0].n,0);
+    assert.equal((await ingest(db,rows,true)).inserted,27);
+    assert.equal((await ingest(db,rows,true)).existing,27);
+    await assert.rejects(ingest(db,[fixture(99),{...fixture(1),price_cents:3900}],true),/conflict/);
+    assert.equal((await db.query('SELECT count(*)::int AS n FROM flux_market.products')).rows[0].n,27);
+    const dbQuery=(sql,values)=>db.query(sql,values);
+    const catalogue=makeHandler('catalogue',{env,dbQuery}),detail=makeHandler('product',{env,dbQuery});
+    const first=await request(catalogue,{family:'Python',q:'Fixture'});
+    assert.equal(first.status,200);assert.equal(first.body.items.length,24);
+    const second=await request(catalogue,{after:first.body.next});
+    assert.equal(second.body.items.length,2);assert.equal(second.body.next,null);
+    assert.equal((await request(catalogue,{family:"Python' OR 1=1 --"})).body.items.length,0);
+    assert.equal((await request(detail,{sku:fixture(26).sku})).status,404);
+    const p=await request(detail,{sku:fixture(1).sku});
+    assert.equal(p.body.product.price_cents,2900);assert.equal(p.body.checkout,null);
+    assert.equal(p.headers['Cache-Control'],'no-store');
+    assert.equal((await db.query('SELECT count(*)::int AS n FROM flux_market.offers')).rows[0].n,0);
+  }finally{await db.end();}
+});

@@ -1,0 +1,7 @@
+{
+  "name": "levif-site",
+  "private": true,
+  "dependencies": {
+    "pg": "8.16.3"
+  }
+}
