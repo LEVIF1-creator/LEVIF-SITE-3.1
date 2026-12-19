@@ -42,4 +42,15 @@ class DesktopTests(unittest.TestCase):
             self.assertEqual(desktop.install_shortcut(data,desktop=folder),"exists")
             self.assertEqual(link.read_bytes(),original)
 
+    @unittest.skipUnless(os.name=="nt","Windows UI smoke test")
+    def test_windows_cockpit_opens_and_closes(self):
+        import tkinter
+        with tempfile.TemporaryDirectory() as tmp:
+            def run_once(root):
+                root.update_idletasks()
+                self.assertEqual(root.title(),desktop.NAME)
+                root.destroy()
+            with patch.object(tkinter.Tk,"mainloop",run_once):
+                desktop.launch(Path(tmp))
+
 if __name__=="__main__":unittest.main()

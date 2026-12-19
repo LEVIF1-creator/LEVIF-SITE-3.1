@@ -1,6 +1,7 @@
 """LEVIF FLUX TITAN Factory — local supervisor, conservative qualification."""
 import argparse, shutil, concurrent.futures, hashlib, json, os, sqlite3, subprocess, sys, time, zipfile
 from pathlib import Path
+import factory_control as control_api
 ROOT=Path(__file__).resolve().parents[2]
 STATE=Path(os.environ.get("FLUX_TITAN_DATA",str(ROOT/"TITAN-DATA")))
 def discover():
@@ -92,8 +93,13 @@ def publish_catalog(export):
     request=urllib.request.Request(url,data=json.dumps(payload).encode("utf8"),headers={**headers,"Content-Type":"application/json"},method="PUT")
     with urllib.request.urlopen(request,timeout=30) as response: json.load(response)
     print("Catalog metadata published: "+str(len(feed["products"])),flush=True)
-def cycle():
+def cycle(publish=True):
     STATE.mkdir(parents=True,exist_ok=True)
+    if (STATE/'titan-queue.db').is_file():
+        from contextlib import closing
+        import titan_innovation,build_utilities
+        with closing(sqlite3.connect(STATE/'titan-queue.db',timeout=30)) as queue_db:
+            titan_innovation.load_approved(queue_db,build_utilities.PROGRAMS)
     with sqlite3.connect(STATE/"factory.db") as db:
         db.execute("create table if not exists inventory(path text primary key, report text, updated real)")
         paths=discover()+sorted((STATE/"output").rglob("*.zip"))
@@ -170,8 +176,20 @@ def cycle():
     tmp=STATE/"public-catalog.tmp"
     tmp.write_text(json.dumps(export,ensure_ascii=False,indent=2),encoding="utf8")
     tmp.replace(STATE/"public-catalog.json")
-    try: publish_catalog(export)
-    except Exception as e: print("Catalog publication deferred: "+type(e).__name__+(" HTTP "+str(e.code) if isinstance(getattr(e,"code",None),int) else ""),flush=True)
+    publication={"updated_at":time.time(),"eligible_metadata":len(public),"payment_enabled":False}
+    if not publish or not control_api.enabled(control_api.load(STATE),"publication"):
+        publication["status"]="paused"
+    elif not os.environ.get("FLUX_CATALOG_TOKEN"):
+        publication["status"]="awaiting_catalog_token"
+    else:
+        try:
+            publish_catalog(export)
+            publication["status"]="synchronized"
+        except Exception as e:
+            publication.update(status="deferred",error=type(e).__name__)
+            if isinstance(getattr(e,"code",None),int):publication["http_code"]=e.code
+            print("Catalog publication deferred: "+type(e).__name__,flush=True)
+    control_api.atomic_json(STATE/"publication-status.json",publication)
 
 
     with sqlite3.connect(STATE/"factory.db") as db:
@@ -197,10 +215,11 @@ def manufacture():
     tmp.write_text(json.dumps(results,indent=2),encoding="utf8")
     tmp.replace(STATE/"production.json")
     print(json.dumps(results,indent=2),flush=True)
-def progressive():
+def progressive(settings=None):
     """Run changed builder inputs once; stage output before additive promotion."""
     import tempfile, shutil
     STATE.mkdir(parents=True,exist_ok=True)
+    settings=settings or control_api.load(STATE)
     sources={
         "utilities": [Path(__file__).with_name("build_utilities.py")],
         "python": [ROOT/"flux/industrial/python", Path(__file__).with_name("build_python.py")],
@@ -254,6 +273,7 @@ def progressive():
         db.execute("create table if not exists retry_state (family text, fingerprint text, attempts integer, next_retry real, primary key(family,fingerprint))")
         jobs={}
         for family,roots in sources.items():
+            if not control_api.enabled(settings,family):continue
             try: fp=fingerprint(family,roots)
             except OSError as e:
                 print(family,str(e),flush=True);continue
@@ -263,7 +283,9 @@ def progressive():
             jobs[family]=(fp,retry[0] if retry else 0)
         if shutil.disk_usage(STATE).free<2*1024**3:
             print("Production paused: less than 2 GiB free",flush=True);return
-        with concurrent.futures.ThreadPoolExecutor(max_workers=min(3,max(1,(os.cpu_count() or 2)//2))) as pool:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(settings['workers'],max(1,(os.cpu_count() or 2)//2))) as pool:
+            family_report={f:{"status":"scheduled" if f in jobs else ("paused" if not control_api.enabled(settings,f) else "no_new_job")} for f in sources}
+            control_api.atomic_json(STATE/"family-status.json",{"updated_at":time.time(),"families":family_report})
             pending={pool.submit(execute,f):f for f in jobs}
             for future in concurrent.futures.as_completed(pending):
                 family=pending[future];fp,attempts=jobs[family]
@@ -283,6 +305,8 @@ def progressive():
                     db.execute("insert or replace into retry_state values(?,?,?,?)",(family,fp,attempts+1,time.time()+min(3600,300*2**min(attempts,4))))
                 db.execute("insert or replace into production_jobs values(?,?,?,?)",(family,fp,status,json.dumps(detail)))
                 db.commit()
+                family_report[family]={"status":status,"added":detail.get("added",0),"error":detail.get("error")}
+                control_api.atomic_json(STATE/"family-status.json",{"updated_at":time.time(),"families":family_report})
                 print(json.dumps({"family":family,"status":status,**detail}),flush=True)
 def commerce_audit():
     """Run offline commerce checks once per source revision; retry failures."""
@@ -323,6 +347,7 @@ def sales_preparation():
     database=os.environ.get("FLUX_MARKET_DB")
     private_root=os.environ.get("FLUX_PRIVATE_FILES")
     if not database or not private_root or not Path(database).is_file() or not Path(private_root).is_dir():
+        control_api.atomic_json(STATE/"sales-status.json",{"status":"awaiting_private_commerce_storage","updated_at":time.time(),"payment_enabled":False})
         print(json.dumps({"sales_preparation":"awaiting_private_commerce_storage"}),flush=True)
         return
     script=ROOT/"flux"/"marketplace"/"prepare_sales.py"
@@ -331,8 +356,10 @@ def sales_preparation():
         proc=subprocess.run([sys.executable,str(script),database,private_root,str(report)],capture_output=True,timeout=180,check=True)
         data=json.loads(report.read_text(encoding="utf8"))
         from collections import Counter
+        control_api.atomic_json(STATE/"sales-status.json",{"status":"completed","updated_at":time.time(),"items":len(data["items"]),"payment_enabled":False})
         print(json.dumps({"sales_preparation":"completed","items":len(data["items"]),"statuses":dict(Counter(x["status"] for x in data["items"])),"payment_activation":False}),flush=True)
     except (OSError,ValueError,subprocess.SubprocessError) as e:
+        control_api.atomic_json(STATE/"sales-status.json",{"status":"deferred","updated_at":time.time(),"error":type(e).__name__,"payment_enabled":False})
         print(json.dumps({"sales_preparation":"deferred","error":type(e).__name__}),flush=True)
 
 def titan_selftest():
@@ -354,15 +381,19 @@ def titan_selftest():
     if report["passed"]:stamp.write_text(fingerprint,encoding="utf8")
     return report["passed"]
 
-def titan_plan():
+def titan_plan(settings=None):
     """Persist real generator contracts without duplicating existing archives."""
     from contextlib import closing
     import titan_design
     STATE.mkdir(parents=True,exist_ok=True)
+    settings=settings or control_api.load(STATE)
     if not titan_selftest():raise RuntimeError('TITAN selftest failed')
     with closing(sqlite3.connect(STATE/"titan-queue.db",timeout=30)) as db:
         import titan_build,titan_queue,build_utilities
         report={}
+        def design_status(step,status='running'):
+            control_api.atomic_json(STATE/'design-status.json',{'step':step,'status':status,'updated_at':time.time()})
+        design_status('intake')
         import titan_innovation
         titan_innovation.init(db)
         for kind,contracts in [('rule',build_utilities.RULE_CONTRACTS),('aggregate',build_utilities.AGGREGATE_CONTRACTS),('integrity',build_utilities.INTEGRITY_CONTRACTS),('allocation',build_utilities.ALLOCATION_CONTRACTS),('curated',build_utilities.CURATED_WORKFLOW_CONTRACTS)]:
@@ -370,31 +401,43 @@ def titan_plan():
                 titan_innovation.intake(db,dict(contract,kind=kind,evidence=('Curated new technical design: ' if kind in ('allocation','curated') else 'Existing curated contract: ')+sku))
         report['innovation_intake']=titan_innovation.import_needs(db,STATE/'innovation-needs.jsonl')
         import titan_discovery
-        report['discovery']=titan_discovery.discover(db,ROOT)
-        if not report['discovery'].get('source_missing'):
-            report['discovery_triage']=titan_discovery.classify(db)
-            report['design_backlog']=titan_discovery.design_backlog(db)
-        report['innovation_evaluation']=titan_innovation.evaluate_pending(db,STATE,limit=20)
-        report['innovation_review']=titan_innovation.auto_review(db,build_utilities.RULE_CONTRACTS,build_utilities.AGGREGATE_CONTRACTS,curated_integrity=build_utilities.INTEGRITY_CONTRACTS,curated_allocation=build_utilities.ALLOCATION_CONTRACTS,curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)
+        design_status("discovery")
+        if control_api.enabled(settings,"discovery"):
+            report['discovery']=titan_discovery.discover(db,ROOT)
+            if not report['discovery'].get('source_missing'):
+                report['discovery_triage']=titan_discovery.classify(db)
+                report['design_backlog']=titan_discovery.design_backlog(db)
+        else:report['discovery']={'status':'paused'}
+        design_status("innovation_evaluation")
+        if control_api.enabled(settings,"innovation_evaluation"):
+            report['innovation_evaluation']=titan_innovation.evaluate_pending(db,STATE,limit=settings["batch"])
+            report['innovation_review']=titan_innovation.auto_review(db,build_utilities.RULE_CONTRACTS,build_utilities.AGGREGATE_CONTRACTS,curated_integrity=build_utilities.INTEGRITY_CONTRACTS,curated_allocation=build_utilities.ALLOCATION_CONTRACTS,curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)
+        else:report['innovation_evaluation']={'status':'paused'}
+        design_status("queue_and_build")
         titan_design.seed(db)
         import titan_build,titan_queue
-        results=titan_build.run(db,STATE,inspect,privacy_gate,limit=20)
+        results=titan_build.run(db,STATE,inspect,privacy_gate,limit=settings["batch"]) if control_api.enabled(settings,"approved_build") else []
         report.update(titan_queue.metrics(db))
         report['last_batch']=results
         import titan_unique,build_utilities
         report['functional_uniqueness']=titan_unique.audit(build_utilities.PROGRAMS)
+        design_status('experimental')
         try:
-            report['experimental_batch']=titan_build.run_experimental(db,STATE,inspect,privacy_gate,limit=5)
+            report['experimental_batch']=titan_build.run_experimental(db,STATE,inspect,privacy_gate,limit=settings['prototypes']) if control_api.enabled(settings,'experimental') else {'status':'paused'}
+            db.execute('CREATE TABLE IF NOT EXISTS experimental_builds(sku TEXT PRIMARY KEY,digest TEXT NOT NULL)')
             report['experimental_archives']=db.execute('SELECT count(*) FROM experimental_builds').fetchone()[0]
         except Exception as e:
             report['experimental_batch']={'status':'deferred','error':type(e).__name__}
-        if (os.environ.get('FLUX_LOCAL_DESIGN')=='1' or (STATE/'enable-local-design').is_file()) and not report['discovery'].get('source_missing'):
+        design_status('ollama')
+        if control_api.ollama_enabled(settings,STATE) and not report['discovery'].get('source_missing'):
             try:
                 import titan_local_design
-                report['local_design']=titan_local_design.run(db,limit=2,model=os.environ.get('FLUX_LOCAL_MODEL','qwen3:4b'))
+                report['local_design']=titan_local_design.run(db,limit=settings['proposals'],model=os.environ.get('FLUX_LOCAL_MODEL','qwen3:4b'))
             except Exception as e:
                 report['local_design']={'status':'deferred','error':type(e).__name__}
+        else:report['local_design']={'status':'disabled_or_source_missing'}
         report['innovation']=titan_innovation.metrics(db,STATE,build_utilities.PROGRAMS)
+        design_status('cycle','returned')
     tmp=STATE/"titan-plan.tmp"
     tmp.write_text(json.dumps(report,indent=2),encoding="utf8")
     tmp.replace(STATE/"titan-plan.json")
@@ -449,25 +492,38 @@ def integrated_cycle():
         except Exception as e:
             print(json.dumps({"factory_desktop":"deferred","error":type(e).__name__}),flush=True)
     stages={}
+    started_cycle=time.time()
+    def report_cycle(current,phase,settings):
+        report={"stages":stages,"updated_at":time.time(),"started_at":started_cycle,
+                "current_stage":current,"phase":phase,"pid":os.getpid(),
+                "control_updated_at":settings["updated_at"],"paused":settings["paused"],
+                "invalid_control":settings.get("invalid",False),
+                "commercial_activation":False,"all_stages_verified":False}
+        control_api.atomic_json(STATE/"integrated-cycle.json",report)
+    settings=control_api.load(STATE)
     if shutil.disk_usage(STATE).free<2*1024**3:
-        print(json.dumps({"integrated_cycle":"paused_low_disk"}),flush=True)
+        report_cycle(None,"paused_low_disk",settings)
         return
-    for name,action in (("design_and_build",titan_plan),("production",progressive),
-                        ("inventory_and_publication",cycle),("storage",titan_storage_audit),
-                        ("commerce_tests",commerce_audit),("sales_preparation",sales_preparation),
-                        ("capacity",titan_capacity_audit)):
+    for name,action in (("design_and_build",lambda s:titan_plan(s)),("production",lambda s:progressive(s)),
+                        ("inventory_and_publication",lambda s:cycle(publish=control_api.enabled(s,"publication"))),
+                        ("storage",lambda s:titan_storage_audit()),("commerce_tests",lambda s:commerce_audit()),
+                        ("sales_preparation",lambda s:sales_preparation()),("capacity",lambda s:titan_capacity_audit())):
+        settings=control_api.load(STATE)
+        if not control_api.enabled(settings,name):
+            stages[name]={"status":"paused"}
+            report_cycle(None,"between_stages",settings)
+            continue
         started=time.time()
+        stages[name]={"status":"running","started_at":started}
+        report_cycle(name,"running",settings)
         try:
-            action()
+            action(settings)
             stages[name]={"status":"returned","seconds":round(time.time()-started,2)}
         except Exception as e:
             stages[name]={"status":"failed","error":type(e).__name__}
             print(json.dumps({"stage":name,**stages[name]}),flush=True)
-        report={"stages":stages,"updated_at":time.time(),"commercial_activation":False,
-                "all_stages_verified":False}
-        tmp=STATE/"integrated-cycle.tmp"
-        tmp.write_text(json.dumps(report,indent=2),encoding="utf8")
-        tmp.replace(STATE/"integrated-cycle.json")
+        report_cycle(None,"between_stages",settings)
+    report_cycle(None,"paused" if settings["paused"] else "cycle_finished",settings)
 
 def main():
     parser=argparse.ArgumentParser()

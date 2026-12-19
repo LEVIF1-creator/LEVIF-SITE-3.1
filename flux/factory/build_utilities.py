@@ -474,6 +474,65 @@ if len(finish)!=len(durations):raise ValueError("dependency cycle")
 for task in sorted(finish):out.append([task,starts[task],finish[task]])
 """),
 }
+CURATED_WORKFLOWS.update({
+    "PAYMENT-RECONCILIATION": ("invoice,invoice_cents,payment_cents","invoice,paid_cents,outstanding_cents,overpaid_cents","A,100,30\nA,100,50\nB,50,60\n",[["A","80","20","0"],["B","60","0","10"]],"""
+totals={}
+for r in rows:
+    invoice=r["invoice"].strip()
+    due,paid=integer(r["invoice_cents"]),integer(r["payment_cents"])
+    if not invoice or (invoice in totals and totals[invoice][0]!=due):raise ValueError("inconsistent invoice")
+    totals[invoice]=(due,totals.get(invoice,(due,0))[1]+paid)
+for invoice,(due,paid) in sorted(totals.items()):
+    out.append([invoice,paid,max(0,due-paid),max(0,paid-due)])
+"""),
+    "PACKING-CARTON-ALLOCATION": ("order,line,units,carton_capacity","order,line,full_cartons,loose_units,cartons_required","A,1,13,5\nA,2,10,5\nB,1,0,4\n",[["A","1","2","3","3"],["A","2","2","0","2"],["B","1","0","0","0"]],"""
+seen=set()
+for r in rows:
+    order,line=r["order"].strip(),r["line"].strip()
+    units,capacity=integer(r["units"]),integer(r["carton_capacity"])
+    if not order or not line or (order,line) in seen or capacity==0:raise ValueError("invalid packing line")
+    seen.add((order,line))
+    full,loose=divmod(units,capacity)
+    out.append([order,line,full,loose,full+int(loose>0)])
+"""),
+    "FEFO-LOT-PICKING": ("sku,lot,expiry,stock,request","sku,lot,picked,remaining,unfilled_request","A,L2,2027-02-01,5,6\nA,L1,2027-01-01,4,6\nB,L3,2027-03-01,2,4\n",[["A","L1","4","0","2"],["A","L2","2","3","0"],["B","L3","2","0","2"]],"""
+from datetime import date
+groups={}
+requests={}
+seen=set()
+for r in rows:
+    sku,lot=r["sku"].strip(),r["lot"].strip()
+    expiry=date.fromisoformat(r["expiry"])
+    stock,request=integer(r["stock"]),integer(r["request"])
+    if not sku or not lot or (sku,lot) in seen or (sku in requests and requests[sku]!=request):raise ValueError("invalid lot")
+    seen.add((sku,lot))
+    requests[sku]=request
+    groups.setdefault(sku,[]).append((expiry,lot,stock))
+for sku,lots in sorted(groups.items()):
+    remaining=requests[sku]
+    for expiry,lot,stock in sorted(lots):
+        picked=min(stock,remaining)
+        remaining-=picked
+        out.append([sku,lot,picked,stock-picked,remaining])
+"""),
+    "SERVICE-APPOINTMENT-CONFLICTS": ("resource,appointment,start_minute,end_minute","resource,first_appointment,second_appointment,overlap_minutes","R,A,0,20\nR,B,10,30\nR,C,30,40\nS,D,0,10\n",[["R","A","B","10"]],"""
+groups={}
+seen=set()
+for r in rows:
+    resource,appointment=r["resource"].strip(),r["appointment"].strip()
+    start,end=integer(r["start_minute"]),integer(r["end_minute"])
+    if not resource or not appointment or (resource,appointment) in seen or end<=start:raise ValueError("invalid appointment")
+    seen.add((resource,appointment))
+    groups.setdefault(resource,[]).append((start,end,appointment))
+for resource,appointments in sorted(groups.items()):
+    active=[]
+    for start,end,appointment in sorted(appointments):
+        active=[(b,name) for b,name in active if b>start]
+        for b,name in active:
+            out.append([resource,name,appointment,min(b,end)-start])
+        active.append((end,appointment))
+"""),
+})
 CURATED_WORKFLOW_CONTRACTS={name:dict(workflow=name) for name in CURATED_WORKFLOWS}
 
 def source(header, output, body):
