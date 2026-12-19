@@ -1,0 +1,27 @@
+name: FLUX public programme validation
+on:
+  push:
+    paths:
+      - 'flux/programme/**'
+      - 'flux/index.html'
+      - 'flux/titan-next/index.html'
+      - '.github/workflows/flux-public-programme.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  programme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python flux/programme/test_programme.py
+      - run: node --test flux/programme/test_programme.mjs
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python flux/programme/browser_check.py
