@@ -122,3 +122,15 @@
 }
 @media(max-width:360px){.cc-studio{--studio-edge:7px;--studio-pad:11px}.cc-studio .cc-atelier-wall .hero-content{padding:11px}.cc-studio .gallery-grid:not(.source-linked-grid){gap:8px}}
 @media(prefers-reduced-motion:reduce){.cc-studio :is(.btn,.art-card,.portal-card,.offer-card,.showcase-card){transition:none}}
+
+/* Editorial mobile navigation: visible scroll affordance, comfortable touch targets. */
+.cc-studio :is(.site-menu,.menu){scroll-padding-inline:8px}
+.cc-studio :is(.site-menu,.menu) a:focus-visible{outline-offset:-3px}
+@media(max-width:680px){
+ .cc-studio :is(.site-menu,.menu){max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:#9cacc1 transparent;justify-content:flex-start}
+ .cc-studio :is(.site-menu,.menu)::-webkit-scrollbar{display:block;height:4px}
+ .cc-studio :is(.site-menu,.menu)::-webkit-scrollbar-thumb{background:#9cacc1;border-radius:4px}
+ .cc-studio :is(.site-menu,.menu) a{min-height:44px}
+ .cc-studio .social-orbit-main{min-width:44px;min-height:44px}
+ .cc-studio .gallery-grid:not(.source-linked-grid)> .art-card{min-width:0}
+}

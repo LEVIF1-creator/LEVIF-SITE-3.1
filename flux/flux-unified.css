@@ -53,3 +53,16 @@ body.flux-unified{color-scheme:light;--flux-bg:#f1f5f3;--flux-panel:#fff;--flux-
 .flux-unified :is(header.top,.flux-masthead,.topbar):has(>.fd-in-header)>:is(.logo,.flux-brand){grid-column:1/-1;grid-row:1}
 .flux-unified :is(header.top,.flux-masthead,.topbar):has(>.fd-in-header)>nav{grid-column:2;grid-row:2;min-width:0}
 }
+
+/* Mobile navigation: keep brand, menu, guide and sound control separate. */
+.fd-trigger:focus-visible,.fd-close:focus-visible{outline:3px solid #e8ad29;outline-offset:2px}
+@media(max-width:700px){
+ .flux-unified :is(header.top,.flux-masthead,.topbar)>.fd-in-header{grid-template-columns:44px minmax(0,1fr)}
+ .flux-unified :is(header.top,.flux-masthead,.topbar):has(>.fd-in-header){grid-template-columns:44px minmax(0,1fr);gap:10px}
+ .fd-trigger{width:44px;height:44px}
+ .flux-unified :is(header.top,.flux-masthead,.topbar):has(>.fd-in-header)>nav{gap:4px 12px!important}
+ .flux-unified :is(header.top,.flux-masthead,.topbar):has(>.fd-in-header)>nav>a{display:inline-flex;align-items:center;min-height:36px;line-height:1.25;font-size:.88rem}
+ .flux-guide .fg-launch{min-height:44px;padding:5px 10px;gap:6px;font-size:13px}
+ .flux-guide .fg-launch .fg-robot{width:30px;height:37px}
+ .flux-guide .fg-panel{max-height:55dvh}
+}
