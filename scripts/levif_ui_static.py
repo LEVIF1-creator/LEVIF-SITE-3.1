@@ -65,3 +65,14 @@ for url in urls:
     assert target and target.exists(), url
 print("Missing artwork files (reported, never substituted):", sorted(missing))
 print(f"PASS {len(PAGES)} public pages, {len(urls)} sitemap URLs, 4 JavaScript syntax checks")
+
+# Artwork source integrity: compare the stored Git blob IDs to the manifest.
+import hashlib
+import json
+manifest=json.loads((ROOT/"images/carickat-mashup/manifest.json").read_text())
+for name,expected in manifest["git_blob_sha"].items():
+    raw=(ROOT/"images/carickat-mashup"/(name+".webp")).read_bytes()
+    actual=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+    assert actual==expected, name
+subprocess.run(["node","--check",str(ROOT/"carickat-original-viewer.js")],check=True)
+print("PASS 9 CariCkat artwork and motif blobs unchanged; original viewer syntax")

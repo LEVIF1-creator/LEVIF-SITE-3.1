@@ -5,6 +5,8 @@ on:
       - 'index*.html'
       - 'site-transition.*'
       - 'carickat-*.css'
+      - 'carickat-original-viewer.js'
+      - 'galerie.html'
       - 'flux/flux-unified.css'
       - 'flux/visitor-guide.js'
       - 'scripts/levif_ui_*.py'
@@ -41,6 +43,8 @@ jobs:
                grep -q '<header>LEVIF</header>' /tmp/levif-home.html &&
                grep -q 'site-transition.js?v=6' /tmp/levif-home.html &&
                grep -q '>CariCkat</a>' /tmp/levif-cc.html &&
+               grep -q 'carickat-mashup.css?v=2' /tmp/levif-cc.html &&
+               grep -q 'carickat-original-viewer.js?v=1' /tmp/levif-cc.html &&
                grep -q 'visitor-guide.js?v=9' /tmp/levif-flux.html &&
                grep -q 'syncVideo' /tmp/levif-yossy.html; then
               echo 'PASS public portal, CariCkat, FLUX and YOSSY'

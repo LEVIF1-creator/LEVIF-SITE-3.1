@@ -38,7 +38,8 @@
   <link rel="stylesheet" href="carickat-white.css?v=2">
   <link rel="stylesheet" href="carickat-studio.css?v=2">
   <link rel="stylesheet" href="carickat-sidebar.css?v=1">
-  <link rel="stylesheet" href="carickat-mashup.css?v=1">
+  <link rel="stylesheet" href="carickat-mashup.css?v=2">
+  <script defer src="/carickat-original-viewer.js?v=1"></script>
 </head>
 
 <body class="cc-studio" data-cc-page="galerie">
@@ -88,7 +89,7 @@
       </p>
 
       <figure class="cc-taped-sketch">
-          <a href="images/carickat-carnet-001.webp" target="_blank" rel="noopener noreferrer" aria-label="Agrandir le dessin original de trois visages caricaturés">
+          <a data-cc-art-viewer="carnet" href="images/carickat-carnet-001.webp" target="_blank" rel="noopener noreferrer" aria-label="Agrandir le dessin original de trois visages caricaturés">
             <img src="images/carickat-carnet-001.webp" alt="Dessin original au stylo : trois personnages aux visages déformés et expressifs" width="865" height="1536" loading="lazy" decoding="async">
           </a>
           <figcaption>visages & expressions</figcaption>
@@ -116,13 +117,13 @@
       </article>
 
       <article class="art-card">
-        <img decoding="async" loading="lazy" src="galerie-4.jpg" alt="Portrait brut Carickat">
+        <img data-cc-original-watch decoding="async" loading="lazy" src="galerie-4.jpg" alt="Portrait brut Carickat">
         <h3>Portrait brut</h3>
         <p class="art-meta">croquis / énergie / visage</p>
       </article>
 
       <article class="art-card">
-        <img decoding="async" loading="lazy" src="galerie-5.jpg" alt="Étude organique au stylo">
+        <img data-cc-original-watch decoding="async" loading="lazy" src="galerie-5.jpg" alt="Étude organique au stylo">
         <h3>Étude organique</h3>
         <p class="art-meta">muscles / texture / expérimentation</p>
       </article>
@@ -135,6 +136,26 @@
 
     </div>
   </section>
+
+  <!-- CC-ORIGINALS: photographs from the existing CariCkat source collection, not product listings -->
+  <section class="cc-mashup cc-fragments-gallery" aria-labelledby="cc-fragments-title">
+    <div class="cc-mashup-collection">
+      <div class="cc-mashup-collection-copy">
+        <p class="cc-mashup-eyebrow">Carnet photographique</p>
+        <h2 id="cc-fragments-title">Cinq regards.</h2>
+        <p>Fragments photographiés de la peinture originale. Chaque image peut être observée dans son format entier, sans filtre ni déformation.</p>
+        <p class="cc-mashup-small">Collection à découvrir — distincte des œuvres et offres de la boutique.</p>
+      </div>
+      <div class="cc-mashup-portraits">
+        <a data-cc-art-viewer="fragments" href="images/carickat-mashup/gray.webp" target="_blank" rel="noopener noreferrer" aria-label="Agrandir : Visage monochrome"><img src="images/carickat-mashup/gray.webp" alt="Visage monochrome" width="865" height="1536" loading="lazy" decoding="async"></a>
+        <a data-cc-art-viewer="fragments" href="images/carickat-mashup/blue.webp" target="_blank" rel="noopener noreferrer" aria-label="Agrandir : Visage bleu"><img src="images/carickat-mashup/blue.webp" alt="Visage bleu" width="865" height="1536" loading="lazy" decoding="async"></a>
+        <a data-cc-art-viewer="fragments" href="images/carickat-mashup/green.webp" target="_blank" rel="noopener noreferrer" aria-label="Agrandir : Visage vert"><img src="images/carickat-mashup/green.webp" alt="Visage vert" width="865" height="1536" loading="lazy" decoding="async"></a>
+        <a data-cc-art-viewer="fragments" href="images/carickat-mashup/purple.webp" target="_blank" rel="noopener noreferrer" aria-label="Agrandir : Visage violet"><img src="images/carickat-mashup/purple.webp" alt="Visage violet" width="865" height="1536" loading="lazy" decoding="async"></a>
+        <a data-cc-art-viewer="fragments" href="images/carickat-mashup/fire.webp" target="_blank" rel="noopener noreferrer" aria-label="Agrandir : Visage rouge et jaune"><img src="images/carickat-mashup/fire.webp" alt="Visage rouge et jaune" width="865" height="1536" loading="lazy" decoding="async"></a>
+      </div>
+    </div>
+  </section>
+  <!-- /CC-ORIGINALS -->
 
   <section class="section section-shop-system cc-room">
     <div class="container split">
