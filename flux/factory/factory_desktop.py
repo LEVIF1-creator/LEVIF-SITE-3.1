@@ -338,6 +338,10 @@ def launch(data):
         for key,label in (("publication-status","Publication"),("sales-status","Préparation commerciale")):
             v=mapping(current.get(key))
             stage_tree.insert("","end",values=(label,v.get("status","Non confirmé"),str(v.get("error") or stamp(v.get("updated_at")))))
+        sales=mapping(current.get("sales-status"))
+        staged=mapping(sales.get("local_staging_counts"))
+        if sales.get("local_staging_status"):
+            stage_tree.insert("","end",values=("ZIP privés locaux",sales["local_staging_status"],f"Vérifiés : {staged.get('staged_exact_zip',0)} · En attente : {staged.get('queued',0)} · Non commercialisés"))
         render_qualification()
         render_catalog()
     ttk.Button(tools,text="Actualiser",command=refresh).pack(side="right")

@@ -377,13 +377,91 @@ def commerce_audit():
     except (OSError,subprocess.TimeoutExpired) as e:
         print(json.dumps({"commerce_audit":"deferred","error":type(e).__name__}),flush=True)
 
+def stage_private_delivery(limit=20):
+    """Preserve exact tested ZIPs outside the checkout; not a commercial release."""
+    import re,tempfile
+    state=STATE.resolve()
+    target=state/"commerce-staging"
+    result={"schema":1,"updated_at":time.time(),"status":"completed","items":[],"payment_activation":False,"commercial_release":False}
+    def finish():
+        from collections import Counter
+        result["counts"]=dict(Counter(x["status"] for x in result["items"]))
+        control_api.atomic_json(STATE/"delivery-staging.json",result)
+        return result
+    # Never stage archives in a Git working tree or follow a redirected staging folder.
+    if state.is_relative_to(ROOT.resolve()) or any((p/".git").exists() for p in (state,*state.parents)) or target.resolve()!=target:
+        result["status"]="external_private_data_required"
+        return finish()
+    try:
+        queue=json.loads((STATE/"qualification-queue.json").read_text(encoding="utf8"))
+        inventory=json.loads((STATE/"report.json").read_text(encoding="utf8"))
+        if queue.get("schema")!=1 or not isinstance(queue.get("items"),list) or not isinstance(inventory.get("inventory"),list):
+            raise ValueError("invalid inventory")
+    except (OSError,ValueError,TypeError):
+        result["status"]="awaiting_inventory"
+        return finish()
+    sources={}
+    for entry in inventory["inventory"]:
+        if not isinstance(entry,dict) or entry.get("status")!="functional_candidate_business_review_required" or entry.get("runtime_fixture_passed") is not True:continue
+        p=Path(entry["path"])
+        if p.resolve().is_relative_to((state/"output"/"utilities").resolve()):
+            sources.setdefault((p.stem,entry.get("sha256")),[]).append(p)
+    objects=target/"objects"
+    if objects.resolve()!=objects:
+        result["status"]="unsafe_staging_path"
+        return finish()
+    objects.mkdir(parents=True,exist_ok=True)
+    attempts=0
+    def digest(p):
+        with p.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
+    for item in queue["items"]:
+        if not isinstance(item,dict) or item.get("status")!="functional_candidate_business_review_required":continue
+        sku=item.get("sku","")
+        hashes=item.get("archive_digests",[])
+        if not isinstance(sku,str) or not re.fullmatch(r"FLUX-[A-Z0-9-]{1,180}",sku) or not isinstance(hashes,list) or len(hashes)!=1 or not isinstance(hashes[0],str) or not re.fullmatch(r"[a-f0-9]{64}",hashes[0]):continue
+        key=hashes[0]
+        record={"sku":sku,"sha256":key,"object_key":"objects/"+key+".zip","sale_enabled":False,"commercial_review_required":True}
+        result["items"].append(record)
+        dest=objects/(key+".zip")
+        try:
+            if dest.is_symlink() or dest.resolve()!=dest:
+                record["status"]="unsafe_object";continue
+            if dest.exists():
+                record["status"]="staged_exact_zip" if dest.is_file() and digest(dest)==key else "object_conflict"
+                continue
+            if attempts>=limit:
+                record["status"]="queued";continue
+            candidates=sources.get((sku,key),[])
+            if not candidates:
+                record["status"]="source_unavailable";continue
+            attempts+=1
+            source=next((p for p in candidates if p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(state/"output"/"utilities") and digest(p)==key),None)
+            if source is None:
+                record["status"]="source_changed";continue
+            # Copy, verify, then install without overwriting an existing immutable object.
+            with tempfile.TemporaryDirectory(dir=objects) as d:
+                staged=Path(d)/"archive.zip"
+                shutil.copyfile(source,staged)
+                if digest(staged)!=key:
+                    record["status"]="source_changed";continue
+                with zipfile.ZipFile(staged) as z:
+                    privacy_gate(z)
+                try:os.link(staged,dest)
+                except FileExistsError:pass
+                record["status"]="staged_exact_zip" if not dest.is_symlink() and dest.is_file() and digest(dest)==key else "object_conflict"
+        except (OSError,ValueError,zipfile.BadZipFile,RuntimeError):
+            record["status"]="staging_deferred"
+    return finish()
+
 def sales_preparation():
-    """Read existing commercial database only; never activate payments."""
+    """Stage local candidates and read existing commercial database only; never activate payments."""
     import subprocess
+    staging=stage_private_delivery()
+    stage_summary={"local_staging_status":staging["status"],"local_staging_counts":staging["counts"]}
     database=os.environ.get("FLUX_MARKET_DB")
     private_root=os.environ.get("FLUX_PRIVATE_FILES")
     if not database or not private_root or not Path(database).is_file() or not Path(private_root).is_dir():
-        control_api.atomic_json(STATE/"sales-status.json",{"status":"awaiting_private_commerce_storage","updated_at":time.time(),"payment_enabled":False})
+        control_api.atomic_json(STATE/"sales-status.json",{**stage_summary,"status":"awaiting_private_commerce_storage","updated_at":time.time(),"payment_enabled":False})
         print(json.dumps({"sales_preparation":"awaiting_private_commerce_storage"}),flush=True)
         return
     script=ROOT/"flux"/"marketplace"/"prepare_sales.py"
@@ -392,10 +470,10 @@ def sales_preparation():
         proc=subprocess.run([sys.executable,str(script),database,private_root,str(report)],capture_output=True,timeout=180,check=True)
         data=json.loads(report.read_text(encoding="utf8"))
         from collections import Counter
-        control_api.atomic_json(STATE/"sales-status.json",{"status":"completed","updated_at":time.time(),"items":len(data["items"]),"payment_enabled":False})
+        control_api.atomic_json(STATE/"sales-status.json",{**stage_summary,"status":"completed","updated_at":time.time(),"items":len(data["items"]),"payment_enabled":False})
         print(json.dumps({"sales_preparation":"completed","items":len(data["items"]),"statuses":dict(Counter(x["status"] for x in data["items"])),"payment_activation":False}),flush=True)
     except (OSError,ValueError,subprocess.SubprocessError) as e:
-        control_api.atomic_json(STATE/"sales-status.json",{"status":"deferred","updated_at":time.time(),"error":type(e).__name__,"payment_enabled":False})
+        control_api.atomic_json(STATE/"sales-status.json",{**stage_summary,"status":"deferred","updated_at":time.time(),"error":type(e).__name__,"payment_enabled":False})
         print(json.dumps({"sales_preparation":"deferred","error":type(e).__name__}),flush=True)
 
 def titan_selftest():

@@ -87,3 +87,33 @@ class ControlTests(unittest.TestCase):
             self.assertNotIn("evidence",public)
             self.assertFalse(public["payment_enabled"])
             self.assertEqual(json.loads((root/"metrics.json").read_text())["commercially_qualified"],0)
+
+    def test_private_staging_exact_archive_and_no_overwrite(self):
+        import build_utilities,hashlib
+        with tempfile.TemporaryDirectory() as d, patch.object(factory,"STATE",Path(d)), patch.object(factory,"discover",return_value=[]):
+            root=Path(d)
+            out=root/"output"/"utilities"
+            out.mkdir(parents=True)
+            sku,spec=next(iter(build_utilities.PROGRAMS.items()))
+            build_utilities.build_one(out,sku,spec)
+            factory.cycle(publish=False)
+            source=out/(sku+".zip")
+            original=source.read_bytes()
+            digest=hashlib.sha256(original).hexdigest()
+            self.assertEqual(factory.stage_private_delivery(limit=0)["counts"],{"queued":1})
+            self.assertEqual(factory.stage_private_delivery()["counts"],{"staged_exact_zip":1})
+            dest=root/"commerce-staging"/"objects"/(digest+".zip")
+            self.assertEqual(dest.read_bytes(),original)
+            self.assertEqual(factory.stage_private_delivery()["counts"],{"staged_exact_zip":1})
+            self.assertEqual(len(list(dest.parent.glob("*.zip"))),1)
+            dest.write_bytes(b"corrupted")
+            self.assertEqual(factory.stage_private_delivery()["counts"],{"object_conflict":1})
+            self.assertEqual(dest.read_bytes(),b"corrupted")
+            self.assertEqual(source.read_bytes(),original)
+            dest.unlink()
+            source.write_bytes(b"changed")
+            self.assertEqual(factory.stage_private_delivery()["counts"],{"source_changed":1})
+            self.assertFalse(dest.exists())
+            with patch.object(factory,"ROOT",root):
+                self.assertEqual(factory.stage_private_delivery()["status"],"external_private_data_required")
+            self.assertFalse(json.loads((root/"delivery-staging.json").read_text())["commercial_release"])
