@@ -28,7 +28,7 @@ try:
             expect(page.locator(".levif-skip")).to_be_focused()
             page.locator(".choice.artistic").click()
             expect(page).to_have_url(base+"/index-carickat.html")
-            expect(page.locator(".site-logo")).to_have_text("CariCkat")
+            expect(page.locator("header .site-logo")).to_have_text("CariCkat")
             expect(page.locator(".levif-cinematic-v5")).to_have_count(0)
             page.goto(base+"/flux/",wait_until="domcontentloaded")
             trigger=page.locator(".fd-trigger")
