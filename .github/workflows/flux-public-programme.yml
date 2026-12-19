@@ -5,6 +5,11 @@ on:
       - 'flux/programme/**'
       - 'flux/index.html'
       - 'flux/titan-next/index.html'
+      - 'flux/visitor-guide.js'
+      - 'flux/flux-unified.css'
+      - 'site-transition.js'
+      - 'site-transition.css'
+      - 'sitemap.xml'
       - '.github/workflows/flux-public-programme.yml'
   workflow_dispatch:
 permissions:
