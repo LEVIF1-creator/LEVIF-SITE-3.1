@@ -293,3 +293,108 @@
   .cc-wall-note { font-size: 15px; }
   .cc-atelier-wall .cc-wall-print figcaption { font-size: 11px; }
 }
+
+
+/* Placement demandé : le dessin scotché juste sous le menu, en haut à gauche. */
+.cc-atelier-wall .cc-wall-left {
+  align-self: start;
+  justify-items: start;
+}
+.cc-atelier-wall .cc-wall-left .cc-wall-note { justify-self: center; }
+@media (max-width: 680px) {
+  .cc-atelier-wall {
+    padding: 8px 0 24px;
+  }
+  .cc-atelier-wall .hero-grid {
+    width: calc(100% - 32px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "left" "copy" "art";
+    gap: 12px;
+    align-items: start;
+  }
+  .cc-atelier-wall .cc-wall-left {
+    grid-template-columns: clamp(94px, 30vw, 124px) minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-items: center;
+    justify-items: start;
+    gap: 12px;
+    padding: 10px 6px 6px;
+  }
+  .cc-atelier-wall .cc-wall-left .cc-taped-sketch {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    max-width: 124px;
+    --cc-tilt: -7deg;
+    margin: 0;
+  }
+  .cc-atelier-wall .cc-wall-left .cc-taped-sketch figcaption {
+    font-size: 13px;
+  }
+  .cc-atelier-wall .cc-wall-left .cc-wall-note {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+    align-self: center;
+    margin-top: 40px;
+    font-size: clamp(17px, 5vw, 22px);
+    text-align: left;
+    transform: rotate(-4deg);
+  }
+  .cc-atelier-wall .cc-wall-left .cc-wall-note::after {
+    margin: 4px 0 0 8px;
+  }
+  .cc-atelier-wall .trace-counter-widget {
+    top: 10px;
+    right: 14px;
+    transform: scale(.72);
+    transform-origin: top right;
+  }
+  .cc-atelier-wall .hero-content {
+    text-align: left;
+    padding-top: 0;
+  }
+  .cc-atelier-wall .hero-content h1 {
+    margin-left: 0;
+    margin-right: 0;
+    font-size: clamp(2rem, 8vw, 3.25rem);
+  }
+  .cc-atelier-wall .hero-content h1::after {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .cc-atelier-wall .hero-content p {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .cc-atelier-wall .hero-actions,
+  .cc-atelier-wall .hero-trust {
+    justify-content: flex-start;
+  }
+  .cc-atelier-wall .cc-carnet-collage {
+    grid-template-columns: minmax(0, 1.1fr) repeat(2, minmax(0, .8fr));
+    grid-template-rows: auto;
+    gap: 8px;
+    padding: 16px 3px 12px;
+    align-items: center;
+  }
+  .cc-atelier-wall .cc-carnet-collage .main-frame {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    max-width: 140px;
+  }
+  .cc-atelier-wall .cc-carnet-collage .cc-wall-print-a {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .cc-atelier-wall .cc-carnet-collage .cc-wall-print-b {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+@media (max-width: 360px) {
+  .cc-atelier-wall .hero-grid { width: calc(100% - 24px); }
+  .cc-atelier-wall .trace-counter-widget { transform: scale(.64); right: 9px; }
+  .cc-atelier-wall .cc-wall-left { gap: 8px; }
+}
