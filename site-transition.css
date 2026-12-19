@@ -92,3 +92,7 @@ html.branch-leaving body>*:not(#transition-signal):not(.levif-fragments),html.br
 .levif-fragments *{pointer-events:none!important}
 .levif-fragments>div{will-change:transform,opacity;transform-origin:center}
 @media(prefers-reduced-motion:reduce){.levif-fragments{display:none!important}}
+
+/* V5: a single viewport canvas; no cloned DOM, no rapid flashes. */
+.levif-cinematic-v5{touch-action:none;overscroll-behavior:contain}
+@media(prefers-reduced-motion:reduce){.levif-cinematic-v5{display:none!important}}
