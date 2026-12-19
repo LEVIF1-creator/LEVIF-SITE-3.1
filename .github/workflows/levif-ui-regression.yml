@@ -1,0 +1,32 @@
+name: LEVIF public UI regression
+on:
+  push:
+    paths:
+      - 'index*.html'
+      - 'site-transition.*'
+      - 'carickat-*.css'
+      - 'flux/flux-unified.css'
+      - 'flux/visitor-guide.js'
+      - 'scripts/levif_ui_*.py'
+      - '.github/workflows/levif-ui-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Static site checks
+        run: python scripts/levif_ui_static.py
+      - name: Install browser test dependency
+        run: pip install playwright==1.51.0
+      - name: Local browser smoke tests
+        run: python scripts/levif_ui_browser.py
