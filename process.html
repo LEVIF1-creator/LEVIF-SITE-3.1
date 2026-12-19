@@ -37,6 +37,7 @@
 <meta name="twitter:image" content="https://levif-art.fr/images/mascotte/media-9.jpg">
 <link rel="stylesheet" href="/site-transition.css"><script defer src="/site-transition.js"></script>  <link rel="stylesheet" href="carickat-white.css?v=2">
   <link rel="stylesheet" href="carickat-studio.css?v=1">
+  <link rel="stylesheet" href="carickat-sidebar.css?v=1">
 </head>
 
 <body class="cc-studio" data-cc-page="process">
@@ -605,5 +606,47 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 </script>
+
+<!-- CariCkat : sommaire latéral indépendant -->
+<div class="cc-side-index" id="cc-side-index" hidden>
+  <div class="cc-side-edge" aria-hidden="true"></div>
+  <div class="cc-side-scrim" aria-hidden="true"></div>
+  <button type="button" class="cc-side-tab" aria-label="Ouvrir le sommaire CariCkat" aria-controls="cc-side-panel" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m4-11 3 3-3 3"/></svg>
+    <span>Sommaire</span>
+  </button>
+  <div class="cc-side-panel" id="cc-side-panel" aria-hidden="true" inert>
+    <div class="cc-side-head">
+      <div><p class="cc-side-brand">LEVIF CariCkat</p><p class="cc-side-title">Sommaire</p></div>
+      <button type="button" class="cc-side-close" aria-label="Fermer le sommaire"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <nav class="cc-side-links" aria-label="Sommaire CariCkat">
+      <div class="cc-side-group"><p class="cc-side-label">Découvrir</p><ul>
+        <li><a href="index-carickat.html"><span>Accueil</span><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></a></li>
+        <li><a href="galerie.html"><span>Galerie</span><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></a></li>
+      </ul></div>
+      <div class="cc-side-group"><p class="cc-side-label">Les collections</p><ul>
+        <li><a href="caricatures.html"><span>Caricatures</span><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></a></li>
+        <li><a href="animaux.html"><span>Animaux &amp; créatures</span><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></a></li>
+        <li><a href="expression-corporelle.html"><span>Expression corporelle</span><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></a></li>
+        <li><a href="heros.html"><span>Héros &amp; inspirations</span><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></a></li>
+        <li><a href="originaux.html"><span>Originaux</span><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></a></li>
+      </ul></div>
+      <div class="cc-side-group"><p class="cc-side-label">L’atelier</p><ul>
+        <li><a href="boutique.html"><span>Boutique</span><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></a></li>
+        <li><a href="commande.html"><span>Commandes personnalisées</span><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></a></li>
+        <li><a href="process.html" aria-current="page"><span>Process artistique</span><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></a></li>
+        <li><a href="projet-le-chat.html"><span>Le Chat — projet en cours</span><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></a></li>
+      </ul></div>
+      <div class="cc-side-group"><p class="cc-side-label">Rencontrer l’artiste</p><ul>
+        <li><a href="a-propos.html"><span>À propos</span><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></a></li>
+        <li><a href="soutien.html"><span>Soutenir</span><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></a></li>
+        <li><a href="contact.html"><span>Contact</span><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></a></li>
+      </ul></div>
+    </nav>
+    <div class="cc-side-foot">Un trait, une grimace, une histoire.</div>
+  </div>
+</div>
+<script src="carickat-sidebar.js?v=1" defer></script>
 </body>
 </html>
