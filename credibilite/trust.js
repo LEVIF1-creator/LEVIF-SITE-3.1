@@ -60,5 +60,6 @@ for(const slot of document.querySelectorAll("[data-levif-trust]")){
  if(!content.childNodes.length)continue;
  slot.append(node("h2","Confiance et références — "+brands[brand]),content);
  slot.hidden=false;
+ const container=slot.closest('[data-levif-trust-container]');if(container){container.hidden=false;document.querySelector('[data-levif-trust-nav]')?.removeAttribute('hidden');}
 }
 })();

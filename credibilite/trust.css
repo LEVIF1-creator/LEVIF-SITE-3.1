@@ -21,3 +21,5 @@
 [data-levif-trust] a:focus-visible{outline:2px solid var(--lt-accent);outline-offset:3px}
 [data-levif-trust] .lt-stars{color:var(--lt-accent);letter-spacing:.1em}
 [data-levif-trust] .lt-disclosure{margin:0 0 8px;font-weight:700}
+
+[data-levif-trust-container][hidden],[data-levif-trust-nav][hidden], [data-levif-trust-container] #google[hidden]{display:none!important}

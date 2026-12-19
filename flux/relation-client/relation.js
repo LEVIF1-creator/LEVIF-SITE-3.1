@@ -24,7 +24,7 @@ for(const [id,k] of [['google-maps','fiche'],['google-avis','avis']]){
  const link=googleSafe(cfg.google?.[k],k);if(!link)continue;
  const a=el(id);a.href=link;a.rel='noopener noreferrer';a.target='_blank';a.hidden=false;
 }
-if(!el('google-maps').hidden||!el('google-avis').hidden)el('google-info').textContent='Les avis Google s’ouvrent sur Google. Ils sont distincts des retours privés adressés à FLUX.';
+if(!el('google-maps').hidden||!el('google-avis').hidden){el('google').hidden=false;el('google-info').textContent='Les avis Google s’ouvrent sur Google. Ils sont distincts des retours privés adressés à FLUX.';}
 for(const item of Array.isArray(cfg.temoignages)?cfg.temoignages:[]){
  if(item?.autorise!==true||typeof item.texte!=='string'||typeof item.auteur!=='string')continue;
  const a=document.createElement('article'), block=document.createElement('blockquote'), auteur=document.createElement('p');
@@ -34,6 +34,7 @@ for(const item of Array.isArray(cfg.temoignages)?cfg.temoignages:[]){
  }
  el('liste-avis').append(a);el('temoignages').hidden=false;
 }
+if(!el('google').hidden||!el('temoignages').hidden){el('avis').hidden=false;document.querySelector('[data-levif-trust-nav]').hidden=false;}
 const preview=cfg.depotPrive===true&&location.protocol==='https:'&&location.hostname.endsWith('.vercel.app')&&location.hostname.includes('git-');
 const photo=form.elements.photo;let viewUrl='';
 if(preview){
