@@ -186,7 +186,7 @@
 
   <main>
 
-  <section class="hero-carnet cc-carnet-hero">
+  <section class="hero-carnet cc-carnet-hero cc-atelier-wall">
 
     <div class="trace-counter-widget">
 
@@ -206,6 +206,15 @@
     </div>
 
     <div class="container hero-grid">
+      <div class="cc-wall-left">
+        <span class="cc-wall-note" aria-hidden="true">Sorti du carnet…</span>
+        <figure class="cc-taped-sketch">
+          <a href="images/carickat-carnet-001.webp" target="_blank" rel="noopener noreferrer" aria-label="Agrandir le dessin original de trois visages caricaturés">
+            <img src="images/carickat-carnet-001.webp" alt="Dessin original au stylo : trois personnages aux visages déformés et expressifs" width="865" height="1536" loading="eager" decoding="async">
+          </a>
+          <figcaption>fragment du carnet</figcaption>
+        </figure>
+      </div>
 
       <div class="hero-content">
         <div class="kicker">galerie · boutique · carnet vivant</div>
@@ -240,13 +249,20 @@
           <img src="logo.jpg" alt="Logo Carickat">
         </div>
 
-        <figure class="cc-taped-sketch">
-          <a href="images/carickat-carnet-001.webp" target="_blank" rel="noopener noreferrer" aria-label="Agrandir le dessin original de trois visages caricaturés">
-            <img src="images/carickat-carnet-001.webp" alt="Dessin original au stylo : trois personnages aux visages déformés et expressifs" width="865" height="1536" loading="eager" decoding="async">
-          </a>
-          <figcaption>fragment du carnet</figcaption>
-        </figure>
+        
 
+        <figure class="cc-taped-sketch cc-wall-print cc-wall-print-a">
+          <a href="galerie-1.jpg" target="_blank" rel="noopener noreferrer" aria-label="Agrandir : Dessin expressif CariCkat">
+            <img src="galerie-1.jpg" alt="Dessin expressif CariCkat" loading="eager" decoding="async">
+          </a>
+          <figcaption>expression</figcaption>
+        </figure>
+        <figure class="cc-taped-sketch cc-wall-print cc-wall-print-b">
+          <a href="originaux-1.jpg" target="_blank" rel="noopener noreferrer" aria-label="Agrandir : Œuvre originale Constitution">
+            <img src="originaux-1.jpg" alt="Œuvre originale Constitution" loading="eager" decoding="async">
+          </a>
+          <figcaption>constitution</figcaption>
+        </figure>
         <div class="floating-label label-one">visage → histoire</div>
         <div class="floating-label label-two">trait vivant</div>
       </div>
@@ -784,7 +800,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   setTimeout(() => {
     showPopup();
-  }, 800);
+  }, 10000);
 
   window.addEventListener("scroll", () => {
     if (!softClosedOnce) return;
