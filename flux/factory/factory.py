@@ -443,6 +443,8 @@ def titan_plan(settings=None):
             except Exception as e:
                 report['local_design']={'status':'deferred','error':type(e).__name__}
         else:report['local_design']={'status':'disabled_or_source_missing'}
+        # Counters must remain accurate even when approved manufacturing is paused.
+        titan_innovation.load_approved(db,build_utilities.PROGRAMS)
         report['innovation']=titan_innovation.metrics(db,STATE,build_utilities.PROGRAMS)
         design_status('cycle','returned')
     tmp=STATE/"titan-plan.tmp"
