@@ -1,4 +1,4 @@
-"""Read-only Windows cockpit for the existing FLUX TITAN data directory."""
+"""Windows cockpit and bounded operator controls for the existing FLUX TITAN engine."""
 import argparse, base64, json, os, subprocess, sys, time
 from pathlib import Path
 from datetime import datetime
@@ -7,7 +7,7 @@ HERE = Path(__file__).resolve().parent
 NAME = "FLUX TITAN - Factory"
 REPORTS = ("metrics", "titan-plan", "titan-selftest", "integrated-cycle",
            "titan-storage", "runner-status", "sales-preparation", "catalog-candidates",
-           "qualification-queue", "publication-status", "sales-status", "family-status")
+           "qualification-queue", "publication-status", "sales-status", "family-status", "design-status")
 MAX_REPORT = 16 * 1024 * 1024
 import factory_control as control_api
 
@@ -112,6 +112,7 @@ def launch(data):
     root.title(NAME)
     root.geometry("1050x700")
     root.minsize(760, 500)
+    if os.name=="nt":root.state("zoomed")
     bg, panel, fg, muted, accent = "#11151b", "#1c232d", "#f0f3f7", "#a9b5c3", "#f4ce48"
     root.configure(bg=bg)
     style = ttk.Style(root)
@@ -219,7 +220,9 @@ def launch(data):
         frame.pack(fill="both",expand=True)
         tree=ttk.Treeview(frame,columns=columns,show="headings")
         bar=ttk.Scrollbar(frame,orient="vertical",command=tree.yview)
-        tree.configure(yscrollcommand=bar.set)
+        hbar=ttk.Scrollbar(frame,orient="horizontal",command=tree.xview)
+        tree.configure(yscrollcommand=bar.set,xscrollcommand=hbar.set)
+        hbar.pack(side="bottom",fill="x")
         for col,width in zip(columns,widths):
             tree.heading(col,text=col)
             tree.column(col,width=width,anchor="w")
@@ -276,6 +279,8 @@ def launch(data):
             stage_tree.insert("","end",values=(key,v.get("status","—"),v.get("error",str(v.get("seconds","—"))+" s")))
         local=mapping(plan.get("local_design"))
         if local:stage_tree.insert("","end",values=("Ollama",local.get("status","rapport")," / ".join(str(local.get(k,"—")) for k in ("accepted","rejected","duplicate"))+" (acceptés/rejetés/doublons)"))
+        design=mapping(current.get("design-status"))
+        if design:stage_tree.insert("","end",values=("TITAN : "+str(design.get("step","—")),design.get("status","—"),stamp(design.get("updated_at"))))
         family=mapping(current.get("family-status"))
         for key,value in mapping(family.get("families")).items():
             v=mapping(value)

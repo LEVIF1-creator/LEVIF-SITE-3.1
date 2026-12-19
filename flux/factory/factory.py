@@ -391,6 +391,9 @@ def titan_plan(settings=None):
     with closing(sqlite3.connect(STATE/"titan-queue.db",timeout=30)) as db:
         import titan_build,titan_queue,build_utilities
         report={}
+        def design_status(step,status='running'):
+            control_api.atomic_json(STATE/'design-status.json',{'step':step,'status':status,'updated_at':time.time()})
+        design_status('intake')
         import titan_innovation
         titan_innovation.init(db)
         for kind,contracts in [('rule',build_utilities.RULE_CONTRACTS),('aggregate',build_utilities.AGGREGATE_CONTRACTS),('integrity',build_utilities.INTEGRITY_CONTRACTS),('allocation',build_utilities.ALLOCATION_CONTRACTS),('curated',build_utilities.CURATED_WORKFLOW_CONTRACTS)]:
@@ -398,16 +401,19 @@ def titan_plan(settings=None):
                 titan_innovation.intake(db,dict(contract,kind=kind,evidence=('Curated new technical design: ' if kind in ('allocation','curated') else 'Existing curated contract: ')+sku))
         report['innovation_intake']=titan_innovation.import_needs(db,STATE/'innovation-needs.jsonl')
         import titan_discovery
+        design_status("discovery")
         if control_api.enabled(settings,"discovery"):
             report['discovery']=titan_discovery.discover(db,ROOT)
             if not report['discovery'].get('source_missing'):
                 report['discovery_triage']=titan_discovery.classify(db)
                 report['design_backlog']=titan_discovery.design_backlog(db)
         else:report['discovery']={'status':'paused'}
+        design_status("innovation_evaluation")
         if control_api.enabled(settings,"innovation_evaluation"):
             report['innovation_evaluation']=titan_innovation.evaluate_pending(db,STATE,limit=settings["batch"])
             report['innovation_review']=titan_innovation.auto_review(db,build_utilities.RULE_CONTRACTS,build_utilities.AGGREGATE_CONTRACTS,curated_integrity=build_utilities.INTEGRITY_CONTRACTS,curated_allocation=build_utilities.ALLOCATION_CONTRACTS,curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)
         else:report['innovation_evaluation']={'status':'paused'}
+        design_status("queue_and_build")
         titan_design.seed(db)
         import titan_build,titan_queue
         results=titan_build.run(db,STATE,inspect,privacy_gate,limit=settings["batch"]) if control_api.enabled(settings,"approved_build") else []
@@ -415,12 +421,14 @@ def titan_plan(settings=None):
         report['last_batch']=results
         import titan_unique,build_utilities
         report['functional_uniqueness']=titan_unique.audit(build_utilities.PROGRAMS)
+        design_status('experimental')
         try:
             report['experimental_batch']=titan_build.run_experimental(db,STATE,inspect,privacy_gate,limit=settings['prototypes']) if control_api.enabled(settings,'experimental') else {'status':'paused'}
             db.execute('CREATE TABLE IF NOT EXISTS experimental_builds(sku TEXT PRIMARY KEY,digest TEXT NOT NULL)')
             report['experimental_archives']=db.execute('SELECT count(*) FROM experimental_builds').fetchone()[0]
         except Exception as e:
             report['experimental_batch']={'status':'deferred','error':type(e).__name__}
+        design_status('ollama')
         if control_api.ollama_enabled(settings,STATE) and not report['discovery'].get('source_missing'):
             try:
                 import titan_local_design
@@ -429,6 +437,7 @@ def titan_plan(settings=None):
                 report['local_design']={'status':'deferred','error':type(e).__name__}
         else:report['local_design']={'status':'disabled_or_source_missing'}
         report['innovation']=titan_innovation.metrics(db,STATE,build_utilities.PROGRAMS)
+        design_status('cycle','returned')
     tmp=STATE/"titan-plan.tmp"
     tmp.write_text(json.dumps(report,indent=2),encoding="utf8")
     tmp.replace(STATE/"titan-plan.json")
