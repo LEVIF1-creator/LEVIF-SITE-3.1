@@ -356,6 +356,126 @@ ALLOCATION_CONTRACTS={
     "STOCK-PRIORITY-ALLOCATION":dict(identifier="request_id",resource="sku",available="stock",requested="requested_units",priority="priority_rank"),
 }
 
+CURATED_WORKFLOWS={
+    "STOCK-MOVEMENT-LEDGER": ("sku,sequence,direction,units","sku,sequence,balance,shortage","X,3,out,8\nX,1,in,10\nX,2,out,5\nY,1,in,2\n",[["X","1","10","0"],["X","2","5","0"],["X","3","0","3"],["Y","1","2","0"]],"""
+balances={}
+seen=set()
+events=[]
+for r in rows:
+    sku=r["sku"].strip()
+    seq=integer(r["sequence"])
+    direction=r["direction"]
+    if not sku or (sku,seq) in seen or direction not in ("in","out"):raise ValueError("invalid movement")
+    seen.add((sku,seq))
+    events.append((sku,seq,direction,integer(r["units"])))
+for sku,seq,direction,units in sorted(events):
+    balance=balances.get(sku,0)
+    shortage=max(0,units-balance) if direction=="out" else 0
+    balance=balance+units if direction=="in" else max(0,balance-units)
+    balances[sku]=balance
+    out.append([sku,seq,balance,shortage])
+"""),
+    "MACHINE-DOWNTIME-UNION": ("machine,start_minute,end_minute","machine,downtime_minutes,merged_intervals","M,10,30\nM,20,40\nM,45,50\nN,0,10\n",[["M","35","2"],["N","10","1"]],"""
+groups={}
+for r in rows:
+    machine=r["machine"].strip()
+    a,b=integer(r["start_minute"]),integer(r["end_minute"])
+    if not machine or b<=a:raise ValueError("invalid interval")
+    groups.setdefault(machine,[]).append((a,b))
+for machine,intervals in sorted(groups.items()):
+    merged=[]
+    for a,b in sorted(intervals):
+        if merged and a<=merged[-1][1]:
+            merged[-1]=(merged[-1][0],max(b,merged[-1][1]))
+        else:merged.append((a,b))
+    out.append([machine,sum(b-a for a,b in merged),len(merged)])
+"""),
+    "INVOICE-INSTALLMENT-SCHEDULE": ("invoice,total_cents,installments,first_due,interval_days","invoice,installment,due_date,amount_cents","A,100,3,2026-01-01,10\nB,50,1,2026-02-01,30\n",[["A","1","2026-01-01","34"],["A","2","2026-01-11","33"],["A","3","2026-01-21","33"],["B","1","2026-02-01","50"]],"""
+from datetime import date,timedelta
+seen=set()
+for r in rows:
+    invoice=r["invoice"].strip()
+    total,n,days=(integer(r[k]) for k in ("total_cents","installments","interval_days"))
+    first=date.fromisoformat(r["first_due"])
+    if not invoice or invoice in seen or not 1<=n<=120 or not 1<=days<=366:raise ValueError("invalid schedule")
+    seen.add(invoice)
+    base,remainder=divmod(total,n)
+    for i in range(n):
+        out.append([invoice,i+1,(first+timedelta(days=i*days)).isoformat(),base+int(i<remainder)])
+"""),
+    "SUPPLIER-BID-LANDED-COST": ("request,supplier,units,unit_cents,shipping_cents,discount_cents,lead_days,max_lead_days","request,supplier,landed_cents,lead_days","R,A,10,100,200,0,3,5\nR,B,10,110,0,50,4,5\nR,C,10,50,0,0,8,5\nS,D,2,200,50,0,1,2\n",[["R","B","1050","4"],["S","D","450","1"]],"""
+groups={}
+seen=set()
+requirements={}
+for r in rows:
+    request,supplier=r["request"].strip(),r["supplier"].strip()
+    units,unit,shipping,discount,lead,maximum=(integer(r[k]) for k in ("units","unit_cents","shipping_cents","discount_cents","lead_days","max_lead_days"))
+    gross=units*unit+shipping
+    if not request or not supplier or (request,supplier) in seen or units==0 or discount>gross:raise ValueError("invalid bid")
+    seen.add((request,supplier))
+    if request in requirements and requirements[request]!=(units,maximum):raise ValueError("inconsistent request")
+    requirements[request]=(units,maximum)
+    if lead<=maximum:groups.setdefault(request,[]).append((gross-discount,lead,supplier))
+for request,bids in sorted(groups.items()):
+    cost,lead,supplier=min(bids)
+    out.append([request,supplier,cost,lead])
+"""),
+    "LOT-TRACEABILITY-IMPACT": ("parent_lot,child_lot,affected_source","source_lot,affected_lot,depth","A,B,yes\nB,C,no\nA,D,yes\nD,C,no\nX,Y,no\n",[["A","A","0"],["A","B","1"],["A","D","1"],["A","C","2"]],"""
+from collections import deque
+edges={}
+sources=set()
+for r in rows:
+    a,b=r["parent_lot"].strip(),r["child_lot"].strip()
+    flag=r["affected_source"]
+    if not a or not b or a==b or flag not in ("yes","no"):raise ValueError("invalid trace link")
+    edges.setdefault(a,set()).add(b)
+    if flag=="yes":sources.add(a)
+for source in sorted(sources):
+    queue=deque([(source,0)])
+    seen={source}
+    while queue:
+        lot,depth=queue.popleft()
+        out.append([source,lot,depth])
+        for child in sorted(edges.get(lot,())):
+            if child not in seen:
+                seen.add(child)
+                queue.append((child,depth+1))
+"""),
+    "PROJECT-DEPENDENCY-SCHEDULE": ("task,predecessor,duration_days","task,earliest_start,earliest_finish","C,A,4\nC,B,4\nA,,2\nB,A,3\nD,,1\n",[["A","0","2"],["B","2","5"],["C","5","9"],["D","0","1"]],"""
+durations={}
+deps={}
+for r in rows:
+    task,previous=r["task"].strip(),r["predecessor"].strip()
+    duration=integer(r["duration_days"])
+    if not task or task==previous or (task in durations and durations[task]!=duration):raise ValueError("invalid task")
+    durations[task]=duration
+    deps.setdefault(task,set())
+    if previous:deps[task].add(previous)
+if any(p not in durations for values in deps.values() for p in values):raise ValueError("unknown predecessor")
+from collections import defaultdict
+import heapq
+followers=defaultdict(list)
+remaining={task:len(values) for task,values in deps.items()}
+for task,values in deps.items():
+    for previous in values:followers[previous].append(task)
+ready=[task for task,n in remaining.items() if n==0]
+heapq.heapify(ready)
+finish={}
+starts={}
+while ready:
+    task=heapq.heappop(ready)
+    start=max((finish[p] for p in deps[task]),default=0)
+    starts[task]=start
+    finish[task]=start+durations[task]
+    for next_task in followers[task]:
+        remaining[next_task]-=1
+        if remaining[next_task]==0:heapq.heappush(ready,next_task)
+if len(finish)!=len(durations):raise ValueError("dependency cycle")
+for task in sorted(finish):out.append([task,starts[task],finish[task]])
+"""),
+}
+CURATED_WORKFLOW_CONTRACTS={name:dict(workflow=name) for name in CURATED_WORKFLOWS}
+
 def source(header, output, body):
     return """import csv,sys
 from pathlib import Path

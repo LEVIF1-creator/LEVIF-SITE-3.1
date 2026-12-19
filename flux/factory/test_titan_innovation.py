@@ -172,3 +172,38 @@ class InnovationTests(unittest.TestCase):
                 self.assertTrue(batch[0]["built"],batch)
                 self.assertTrue((root/"output"/"utilities"/("FLUX-PY-INNOV-"+key.upper()+".zip")).is_file())
                 self.assertEqual(innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_products"],1)
+
+    def test_curated_workflow_batch_and_restart(self):
+        from unittest.mock import patch
+        import hashlib, build_utilities, titan_design, titan_build, factory
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            db=sqlite3.connect(root/"queue.db")
+            try:
+                contracts=build_utilities.CURATED_WORKFLOW_CONTRACTS
+                self.assertEqual(len(contracts),6)
+                keys=[innovation.intake(db,dict(spec,kind="curated",evidence="Curated technical design: "+name)) for name,spec in contracts.items()]
+                self.assertEqual(innovation.evaluate_pending(db,root,limit=20)["fixture_passed"],6)
+                self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=contracts)["approved"],6)
+                with patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                    titan_design.seed(db)
+                    batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate,limit=20)
+                    self.assertEqual(len(batch),6)
+                    self.assertTrue(all(item["built"] for item in batch),batch)
+                    paths=[root/"output"/"utilities"/("FLUX-PY-INNOV-"+key.upper()+".zip") for key in keys]
+                    hashes=[hashlib.sha256(path.read_bytes()).hexdigest() for path in paths]
+                    self.assertEqual(len(set(hashes)),6)
+                    self.assertEqual(innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_products"],6)
+                    db.close()
+                    db=sqlite3.connect(root/"queue.db")
+                    titan_design.seed(db)
+                    self.assertEqual(titan_build.run(db,root,factory.inspect,factory.privacy_gate),[])
+                    self.assertEqual([hashlib.sha256(path.read_bytes()).hexdigest() for path in paths],hashes)
+            finally:
+                db.close()
+
+    def test_curated_unknown_workflow_rejected(self):
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        with self.assertRaises(ValueError):
+            innovation.intake(db,dict(kind="curated",workflow="not-registered",evidence="test"))
