@@ -31,7 +31,7 @@ jobs:
       - name: Local browser smoke tests
         run: python scripts/levif_ui_browser.py
       - name: Verify public deployment (read-only GET)
-        if: github.ref == 'refs/heads/main'
+        if: always() && github.ref == 'refs/heads/main'
         run: |
           for i in $(seq 1 12); do
             if curl -fsSL --max-time 12 https://levif-art.fr/ -o /tmp/levif-home.html &&
