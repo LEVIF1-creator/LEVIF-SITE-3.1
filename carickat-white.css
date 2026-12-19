@@ -259,3 +259,12 @@ aside[aria-label="Projet artistique en cours"] > a > img { border-radius:10px !i
 @media(forced-colors:active) {
   .site-menu a,.menu a,.btn,.contact-form input,.contact-form textarea,.contact-form select { border:1px solid ButtonText; }
 }
+
+/* Suppression des traits decoratifs des titres, toutes vitrines et tailles. */
+h1::after,
+h2::after,
+.section-intro::before,
+#mascotte-chat .mc-row > div:last-child h3::after {
+  content: none !important;
+  display: none !important;
+}
