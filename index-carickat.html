@@ -38,7 +38,15 @@
   <link rel="stylesheet" href="carickat-sidebar.css?v=1">
   <link rel="stylesheet" href="carickat-mashup.css?v=5">
   <script defer src="/carickat-original-viewer.js?v=1"></script>
-<link rel="stylesheet" href="/credibilite/trust.css?v=1"><script defer src="/credibilite/config.js?v=1"></script><script defer src="/credibilite/trust.js?v=1"></script></head>
+<link rel="stylesheet" href="/credibilite/trust.css?v=1"><script defer src="/credibilite/config.js?v=1"></script><script defer src="/credibilite/trust.js?v=1"></script><style id="cc-trace-guide-fix">
+body.cc-studio .cc-atelier-wall .trace-counter-widget .trace-guide{display:flex;position:static;align-items:center;gap:6px;flex:0 0 auto;color:#a92a22;animation:none;pointer-events:none}
+body.cc-studio .cc-atelier-wall .trace-guide-text{font-size:1.55rem;line-height:1.05;max-width:118px;text-align:center;white-space:normal}
+body.cc-studio .cc-atelier-wall .trace-guide-arrow{font-size:2.6rem;line-height:1;animation:ccTracePoint 1.8s ease-in-out infinite}
+@keyframes ccTracePoint{0%,100%{transform:translateX(-2px)}50%{transform:translateX(3px)}}
+@media(max-width:600px){body.cc-studio .cc-atelier-wall .trace-counter-widget{gap:8px;padding:8px 12px}body.cc-studio .cc-atelier-wall .trace-guide-text{font-size:1.65rem;max-width:120px}}
+@media(prefers-reduced-motion:reduce){body.cc-studio .cc-atelier-wall .trace-guide-arrow{animation:none}}
+</style>
+</head>
 
 <body class="cc-studio" data-cc-page="index-carickat">
   <div class="poster-popup" id="posterPopup" aria-hidden="true">
@@ -194,12 +202,12 @@
 
     <div class="trace-counter-widget">
 
-      <div class="trace-guide">
-        <span class="trace-guide-text">clique</span>
+      <div class="trace-guide" aria-hidden="true">
+        <span class="trace-guide-text">Clique pour laisser ta trace</span>
         <span class="trace-guide-arrow">➜</span>
       </div>
 
-     <button id="traceClickButton" class="trace-click-button" type="button">
+     <button id="traceClickButton" class="trace-click-button" type="button" aria-label="Clique pour laisser ta trace (+1)">
         +1
       </button>
 
