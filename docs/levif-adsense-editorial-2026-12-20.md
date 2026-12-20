@@ -26,3 +26,6 @@ Le run 50624465808 a confirmé 9 pages courtes indexables (contre 577), aucun gr
 - Dans AdSense, vérifier la CMP certifiée et son message européen, les choix de consentement et les exclusions des pages non éditoriales. Le code public ne permet pas de confirmer l'état du compte ni les paramètres de diffusion automatique. 
 - Les pages courtes restantes sont imprimées dans les journaux et conservées dans le rapport JSON. Un seuil de mots n'est pas un critère d'acceptation Google ; évaluer l'utilité réelle.
 Aucun réexamen demandé, aucun changement de paiement, de code AdSense ou de produit.
+
+## Troisième contrôle
+Le run 50631885721 sur 74b8525 confirme zéro page courte indexable signalée, zéro doublon exact et zéro page avec chargeur AdSense signalée par les heuristiques. Sept images manquantes demeurent. Le test navigateur historique attendait cinq portraits au premier plan, alors que la refonte demandée les a déplacés dans le fond. Le test est aligné sur le dessin original du carnet, sa visionneuse, son intégrité visuelle, le clavier et les trois tailles d'écran ; aucune modification de l'interface ni des œuvres. Les mentions légales et le consentement certifié restent à vérifier avec les données réelles et le compte Google. Aucun réexamen demandé.
