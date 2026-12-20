@@ -25,7 +25,7 @@ try {
         py -3.12 flux/factory/factory.py --progressive
         $status = @{ utc = [DateTime]::UtcNow.ToString('o'); exit_code = $LASTEXITCODE }
         $status | ConvertTo-Json | Set-Content -Encoding UTF8 "$env:FLUX_TITAN_DATA\runner-status.json"
-        Start-Sleep -Seconds 60
+        Start-Sleep -Seconds 300
     }
 } finally {
     if ($null -ne $lock) { $lock.Dispose() }

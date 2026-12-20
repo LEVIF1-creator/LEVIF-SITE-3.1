@@ -1,0 +1,50 @@
+# Activate only at a controlled stop. Never stop a running production task.
+param([switch]$Activate)
+$ErrorActionPreference = 'Stop'
+$repo = 'D:\FLUX-TITAN-RUNTIME'
+$data = 'D:\LEVIF-SITE-3.1-main\TITAN-DATA'
+$taskName = 'LEVIF FLUX TITAN'
+$watchName = 'LEVIF FLUX TITAN Watchdog'
+if (!(Test-Path "$repo\flux\factory\isolated_cycle.py")) { throw 'Isolated runtime missing' }
+if (!(Test-Path "$data\run-factory.ps1")) { throw 'Existing runner missing' }
+$env:PYTHONDONTWRITEBYTECODE = '1'
+py -3.12 "$repo\flux\factory\runtime_isolation.py" verify $repo
+if ($LASTEXITCODE -ne 0) { throw 'Isolated runtime verification failed' }
+if (!$Activate) { Write-Host 'Verified only; no task changed.'; return }
+$task = Get-ScheduledTask -TaskName $taskName
+$watch = Get-ScheduledTask -TaskName $watchName
+if ($task.State -ne 'Ready' -or $watch.State -ne 'Disabled') {
+    throw 'Require stopped production task and disabled watchdog during controlled migration'
+}
+$lock = [System.IO.File]::Open("$data\runner.lock", 'OpenOrCreate', 'ReadWrite', 'None')
+try {
+    $runner = Join-Path $data 'run-factory-isolated.ps1'
+    @'
+$env:FLUX_TITAN_DATA = 'D:\LEVIF-SITE-3.1-main\TITAN-DATA'
+$env:TEMP = "$env:FLUX_TITAN_DATA\temp"
+$env:TMP = $env:TEMP
+$env:PYTHONDONTWRITEBYTECODE = '1'
+$credential = Join-Path $env:FLUX_TITAN_DATA 'catalog-token.dpapi'
+if (Test-Path $credential) {
+    $secure = (Get-Content $credential -Raw).Trim() | ConvertTo-SecureString -ErrorAction Stop
+    $env:FLUX_CATALOG_TOKEN = [System.Net.NetworkCredential]::new('', $secure).Password
+}
+Start-Transcript -Path "$env:FLUX_TITAN_DATA\runner.log" -Append
+$lock = $null
+try {
+    $lock = [System.IO.File]::Open("$env:FLUX_TITAN_DATA\runner.lock", 'OpenOrCreate', 'ReadWrite', 'None')
+    while ($true) {
+        py -3.12 'D:\FLUX-TITAN-RUNTIME\flux\factory\isolated_cycle.py' --data $env:FLUX_TITAN_DATA
+        Start-Sleep -Seconds 300
+    }
+} finally {
+    if ($null -ne $lock) { $lock.Dispose() }
+    Stop-Transcript
+}
+'@ | Set-Content -Encoding UTF8 $runner
+    $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -ExecutionPolicy Bypass -File "' + $runner + '"')
+    Set-ScheduledTask -TaskName $taskName -Action $action | Out-Null
+} finally {
+    $lock.Dispose()
+}
+Write-Host 'Action switched; original runner retained. Re-enable watchdog and start existing task.'

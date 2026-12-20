@@ -12,3 +12,8 @@ py -3.12 flux/factory/runtime_isolation.py verify D:\FLUX-TITAN-RUNTIME
 
 Ne pas lancer une seconde usine. Le clone n'est pas activé par ces commandes. Les tâches existantes, les archives, le jeton DPAPI et les raccourcis ne sont pas modifiés.
 Le basculement du lanceur doit être testé séparément, avec arrêt contrôlé entre cycles et conservation du verrou existant. En cas d'échec de synchronisation réseau, sync retourne offline_cached uniquement si le checkout reste propre et identique; un conflit de fusion bloque la mise à jour. Aucun paiement, transfert de ZIP ou modification des autres univers.
+
+## Basculement contrôlé
+Le script install-isolated-runner.ps1 sans argument vérifie seulement le clone. Avec -Activate, il exige que la tâche principale soit Ready, que le watchdog soit Disabled et que le verrou soit libre. Il conserve le lanceur original et modifie uniquement l'action de la tâche existante. Réactiver le watchdog et démarrer la tâche après le basculement. Pour revenir en arrière, rétablir l'action vers run-factory.ps1 lors d'un arrêt contrôlé. Ne jamais lancer deux moteurs.
+Le lanceur isolé actualise runner-status.json toutes les 15 secondes et signale une absence de progression de 90 minutes, sans tuer un traitement potentiellement légitime. Les sous-processus de fabrication conservent leurs délais existants. Un blocage réel doit encore être diagnostiqué; aucun arrêt forcé automatique.
+Le raccourci historique peut continuer à lire les mêmes données mais reste lié à l'ancien checkout. Sa migration est distincte.
