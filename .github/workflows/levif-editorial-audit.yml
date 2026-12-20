@@ -1,0 +1,46 @@
+name: LEVIF editorial quality and AdSense readiness
+on:
+  push:
+    paths:
+      - '**/*.html'
+      - 'guides/**'
+      - 'sitemap.xml'
+      - 'robots.txt'
+      - 'scripts/levif_editorial_audit.py'
+      - '.github/workflows/levif-editorial-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Inventory all tracked HTML and test editorial release
+        run: python scripts/levif_editorial_audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levif-editorial-audit
+          path: editorial-audit.json
+      - name: Verify live editorial pages without requesting ads
+        if: github.ref == 'refs/heads/main'
+        run: |
+          for i in $(seq 1 12); do
+            ok=1
+            for slug in carickat flux yossy beb; do
+              curl -fsSL --max-time 15 "https://levif-art.fr/guides/$slug.html" -o /tmp/guide.html || { ok=0; break; }
+              grep -q "https://levif-art.fr/guides/$slug.html" /tmp/guide.html || { ok=0; break; }
+              grep -q 'GUIDE DE LECTURE' /tmp/guide.html || { ok=0; break; }
+            done
+            if [ "$ok" = 1 ] && curl -fsSL --max-time 15 https://levif-art.fr/decouvrir.html | grep -q 'LEVIF : de la création' && curl -fsSL --max-time 15 https://levif-art.fr/ads.txt | grep -q 'pub-7615927970609037'; then
+              echo 'PASS public guides, LEVIF overview and ads.txt'
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
