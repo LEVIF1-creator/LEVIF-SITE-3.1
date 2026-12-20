@@ -4,6 +4,8 @@ on:
     paths:
       - 'credibilite/**'
       - 'scripts/levif_trust_test.py'
+      - 'scripts/levif_monetization_audit.py'
+      - 'ads.txt'
       - '.github/workflows/levif-trust-regression.yml'
       - 'index*.html'
       - 'flux/relation-client/**'
@@ -25,6 +27,12 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install playwright==1.51.0
+      - name: Inventory monetization by universe
+        run: python scripts/levif_monetization_audit.py | tee monetization-inventory.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: levif-monetization-inventory
+          path: monetization-inventory.json
       - name: Static and browser safeguards
         run: python scripts/levif_trust_test.py
       - name: Verify public monetization deployment

@@ -17,3 +17,14 @@ Le workflow GitHub vérifie les espaces vides masqués, les balises AdSense, les
 
 ## Suivi des revenus
 AdSense : consulter les rapports par URL et canaux personnalisés dans le compte existant, distinguer les quatre univers ; suivre impressions, RPM, clics et revenus estimés, sans ajouter de pixel. Sponsors et affiliation : enregistrer les contrats et paiements dans un registre privé, pas dans ce dépôt public. Aucun revenu ni annonce fictive. Les emplacements contextuels sont réservés aux offres rémunérées validées.
+
+## Exploitation commerciale — contrôle avant diffusion
+Le rapport automatique `python scripts/levif_monetization_audit.py` inventorie les pages, contextes, chargeurs AdSense, interrupteurs et preuves approuvées par univers. Il est également téléchargeable dans les artefacts du workflow LEVIF credibility and advertising safeguards. Il ne contient aucun revenu supposé ni donnée privée.
+
+Dans le compte AdSense existant :
+1. Sites : vérifier que levif-art.fr est prêt et que ads.txt est autorisé. Ne pas créer un deuxième compte.
+2. Annonces : configurer la densité, privilégier les annonces intégrées au contenu ; exclure les formats vignette, ancrage et autres formats intrusifs si incompatibles avec la direction artistique. Exclure les parcours de commande et contact des annonces automatiques. Utiliser les exclusions de pages, sans désactiver la monétisation du domaine.
+3. Confidentialité et messages : vérifier le message de consentement européen et la CMP certifiée ; tester accepter, refuser et modifier le choix. Le site ne simule pas de consentement.
+4. Rapports : créer les groupes d'URL distincts CariCkat, FLUX, YOSSY et BÉB ; suivre impressions, RPM et revenus estimés. Ne jamais cliquer sur ses propres annonces pour tester.
+5. Si les annonces automatiques ne permettent pas le placement souhaité, créer les unités réelles dans AdSense et transmettre uniquement leurs identifiants publics pour une intégration manuelle. Aucun identifiant inventé.
+6. Google Business Profile : vérifier l'éligibilité de chaque activité, récupérer les liens officiels d'avis, ne pas créer de fiches fictives pour des marques exclusivement en ligne. Renseigner les données réelles dans le registre.
