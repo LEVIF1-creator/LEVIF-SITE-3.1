@@ -322,7 +322,7 @@ def progressive(settings=None):
             print("Production paused: less than 2 GiB free",flush=True);return
         with concurrent.futures.ThreadPoolExecutor(max_workers=min(settings['workers'],max(1,(os.cpu_count() or 2)//2))) as pool:
             family_report={f:{"status":"scheduled" if f in jobs else ("paused" if not control_api.enabled(settings,f) else "no_new_job")} for f in sources}
-            control_api.atomic_json(STATE/"family-status.json",{"updated_at":time.time(),"families":family_report})
+            control_api.atomic_json(STATE/"family-status.json",{"updated_at":time.time(),"pid":os.getpid(),"families":family_report})
             pending={pool.submit(execute,f):f for f in jobs}
             for future in concurrent.futures.as_completed(pending):
                 family=pending[future];fp,attempts=jobs[family]
@@ -343,7 +343,7 @@ def progressive(settings=None):
                 db.execute("insert or replace into production_jobs values(?,?,?,?)",(family,fp,status,json.dumps(detail)))
                 db.commit()
                 family_report[family]={"status":status,"added":detail.get("added",0),"error":detail.get("error")}
-                control_api.atomic_json(STATE/"family-status.json",{"updated_at":time.time(),"families":family_report})
+                control_api.atomic_json(STATE/"family-status.json",{"updated_at":time.time(),"pid":os.getpid(),"families":family_report})
                 print(json.dumps({"family":family,"status":status,**detail}),flush=True)
 def commerce_audit():
     """Run offline commerce checks once per source revision; retry failures."""
@@ -513,7 +513,7 @@ def titan_plan(settings=None):
         import titan_build,titan_queue,build_utilities
         report={}
         def design_status(step,status='running'):
-            control_api.atomic_json(STATE/'design-status.json',{'step':step,'status':status,'updated_at':time.time()})
+            control_api.atomic_json(STATE/'design-status.json',{'step':step,'status':status,'updated_at':time.time(),'pid':os.getpid()})
         design_status('intake')
         import titan_innovation
         titan_innovation.init(db)
