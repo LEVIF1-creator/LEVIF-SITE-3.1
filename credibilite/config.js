@@ -6,7 +6,14 @@ window.LEVIF_TRUST_CONFIG = {
   "universes": {
     "carickat": {
       "enabled": true,
-      "google": null,
+      "google": {
+        "brand": "carickat",
+        "approved": true,
+        "verifiedOn": "2026-12-20",
+        "profileName": "LEVIF Art",
+        "profileUrl": "https://maps.google.com/maps?cid=10821397987266649404",
+        "reviewUrl": "https://search.google.com/local/writereview?placeid=ChIJhSifUolYIyIRPN0nnCJULZY"
+      },
       "testimonials": [],
       "partners": [],
       "certifications": [],

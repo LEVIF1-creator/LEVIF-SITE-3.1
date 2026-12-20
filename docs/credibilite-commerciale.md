@@ -28,3 +28,6 @@ Dans le compte AdSense existant :
 4. Rapports : créer les groupes d'URL distincts CariCkat, FLUX, YOSSY et BÉB ; suivre impressions, RPM et revenus estimés. Ne jamais cliquer sur ses propres annonces pour tester.
 5. Si les annonces automatiques ne permettent pas le placement souhaité, créer les unités réelles dans AdSense et transmettre uniquement leurs identifiants publics pour une intégration manuelle. Aucun identifiant inventé.
 6. Google Business Profile : vérifier l'éligibilité de chaque activité, récupérer les liens officiels d'avis, ne pas créer de fiches fictives pour des marques exclusivement en ligne. Renseigner les données réelles dans le registre.
+
+## Raccordement réel du 20 décembre 2026
+Fiche Google Business Profile LEVIF Art (catégorie Artiste, site https://levif-art.fr/, Voice of Merchant confirmé) : liens Maps et dépôt d'avis lus via le compte connecté. Affichage dans CariCkat sous le nom exact LEVIF Art, sans note ni témoignage non vérifié. La fiche levif-production ne fournit aucun lien public ni Voice of Merchant confirmé ; aucune association aux autres univers. Les liens ne sont pas des avis inventés et ne déclenchent aucune requête Google avant clic. Les autres emplacements restent masqués en l'absence de données.

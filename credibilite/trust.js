@@ -10,7 +10,7 @@ const url=v=>{try{const u=new URL(v);return u.protocol==="https:"&&!u.username&&
 const google=(v,kind)=>{const s=url(v);if(!s)return null;const u=new URL(s);
  if(u.hostname==="g.page"&&u.pathname.length>1&&(kind==="profile"||u.pathname.endsWith("/review")))return s;
  if(kind==="profile"&&u.hostname==="maps.app.goo.gl"&&u.pathname.length>1)return s;
- if(kind==="profile"&&["google.com","www.google.com","maps.google.com"].includes(u.hostname)&&u.pathname.startsWith("/maps/"))return s;
+ if(kind==="profile"&&["google.com","www.google.com","maps.google.com"].includes(u.hostname)&&(u.pathname.startsWith("/maps/")||(u.pathname==="/maps"&&/^\d+$/.test(u.searchParams.get("cid")||""))))return s;
  if(kind==="review"&&["search.google.com","www.google.com"].includes(u.hostname)&&u.pathname==="/local/writereview"&&u.searchParams.get("placeid"))return s;
  return null;
 };
@@ -32,6 +32,7 @@ for(const slot of document.querySelectorAll("[data-levif-trust]")){
   const profile=google(g.profileUrl,"profile"),review=google(g.reviewUrl,"review");
   if(profile||review){
    const el=section("Avis Google"),rating=g.rating,count=g.reviewCount;
+   if(text(g.profileName,120))el.append(node("p","Fiche Google : "+g.profileName));
    // Aggregate only, never inferred from selected testimonials. A dated snapshot, not live.
    if(profile&&typeof rating==="number"&&Number.isFinite(rating)&&rating>=1&&rating<=5&&Number.isSafeInteger(count)&&count>0&&date(g.ratingAsOf)){
     const row=node("p",null,"lt-rating");const stars=node("span","★","lt-stars");stars.setAttribute("aria-hidden","true");row.append(stars,node("strong",new Intl.NumberFormat("fr-FR",{maximumFractionDigits:1}).format(rating)+" / 5"),node("span","· "+count+" avis Google"));el.append(row,node("small","Note globale relevée le "+dateLabel(g.ratingAsOf)+" — non actualisée en direct."));

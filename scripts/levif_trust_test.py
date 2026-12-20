@@ -19,9 +19,12 @@ cfg=json.loads(raw.split("window.LEVIF_TRUST_CONFIG = ",1)[1].strip().rstrip(";"
 assert cfg["publicationEnabled"] is True and cfg["advertisingEnabled"] is True
 assert set(cfg["universes"])=={"carickat","flux","yossy","beb"}
 for v in cfg["universes"].values():
-    assert v["enabled"] is True and v["google"] is None
+    assert v["enabled"] is True
     assert all(v[k]==[] for k in ["testimonials","partners","certifications","references","press"])
     assert v["advertising"]=={"enabled":True,"placements":[]}
+assert cfg["universes"]["carickat"]["google"]["profileName"] == "LEVIF Art"
+assert cfg["universes"]["carickat"]["google"]["reviewUrl"].startswith("https://search.google.com/local/writereview?placeid=")
+assert all(cfg["universes"][b]["google"] is None for b in ("flux","yossy","beb"))
 for p,brand in PAGES.items():
     html=(ROOT/p).read_text()
     assert f'<section hidden data-levif-trust="{brand}"' in html,p
@@ -60,8 +63,15 @@ try:
             page.goto(base+"/"+p,wait_until="domcontentloaded")
             slot=page.locator("[data-levif-trust]")
             expect(slot).to_have_count(1)
-            expect(slot).to_be_hidden()
-            assert slot.evaluate("(e)=>e.getBoundingClientRect().height===0 && e.children.length===0"),p
+            if PAGES[p]=="carickat":
+                expect(slot).to_be_visible()
+                expect(slot).to_contain_text("Fiche Google : LEVIF Art")
+                expect(slot.get_by_role("link",name="Donner votre avis sur Google")).to_have_attribute("href",cfg["universes"]["carickat"]["google"]["reviewUrl"])
+                expect(slot.get_by_role("link",name="Consulter les avis Google")).to_have_attribute("href",cfg["universes"]["carickat"]["google"]["profileUrl"])
+                expect(slot.locator(".lt-rating")).to_have_count(0)
+            else:
+                expect(slot).to_be_hidden()
+                assert slot.evaluate("(e)=>e.getBoundingClientRect().height===0 && e.children.length===0"),p
         page.goto(base+"/flux/relation-client/",wait_until="domcontentloaded")
         expect(page.locator("#avis")).to_be_hidden()
         expect(page.locator("#retour")).to_be_visible()
@@ -69,7 +79,7 @@ try:
         page.goto(base+"/",wait_until="domcontentloaded")
         expect(page.locator("[data-levif-trust]")).to_have_count(0)
         ctx.close()
-        print("PASS actual default pages, zero empty slot layout, private support intact")
+        print("PASS actual LEVIF Art review links, zero empty slot layout elsewhere, private support intact")
         fixture=copy.deepcopy(cfg)
         fixture["publicationEnabled"]=True
         fixture["advertisingEnabled"]=False
