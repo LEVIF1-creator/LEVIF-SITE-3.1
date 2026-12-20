@@ -35,6 +35,8 @@ jobs:
       - name: Verify public deployment (read-only GET)
         if: always() && github.ref == 'refs/heads/main'
         run: |
+          mashup=$(grep -oE 'carickat-mashup\.css\?v=[0-9]+' index-carickat.html | head -1)
+          test -n "$mashup"
           for i in $(seq 1 12); do
             if curl -fsSL --max-time 12 https://levif-art.fr/ -o /tmp/levif-home.html &&
                curl -fsSL --max-time 12 https://levif-art.fr/index-carickat.html -o /tmp/levif-cc.html &&
@@ -43,7 +45,7 @@ jobs:
                grep -q '<header>LEVIF</header>' /tmp/levif-home.html &&
                grep -q 'site-transition.js?v=6' /tmp/levif-home.html &&
                grep -q '>CariCkat</a>' /tmp/levif-cc.html &&
-               grep -q 'carickat-mashup.css?v=2' /tmp/levif-cc.html &&
+               grep -Fq "$mashup" /tmp/levif-cc.html &&
                grep -q 'carickat-original-viewer.js?v=1' /tmp/levif-cc.html &&
                grep -q 'visitor-guide.js?v=9' /tmp/levif-flux.html &&
                grep -q 'syncVideo' /tmp/levif-yossy.html; then
