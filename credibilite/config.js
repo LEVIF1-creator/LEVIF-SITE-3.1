@@ -1,11 +1,11 @@
-/* Public data only. No private customer records or secrets. Activation requires explicit approval. */
+/* Public data only. Monetization authorized; individual placements require real approved records. */
 window.LEVIF_TRUST_CONFIG = {
   "version": 1,
-  "publicationEnabled": false,
-  "advertisingEnabled": false,
+  "publicationEnabled": true,
+  "advertisingEnabled": true,
   "universes": {
     "carickat": {
-      "enabled": false,
+      "enabled": true,
       "google": null,
       "testimonials": [],
       "partners": [],
@@ -13,12 +13,12 @@ window.LEVIF_TRUST_CONFIG = {
       "references": [],
       "press": [],
       "advertising": {
-        "enabled": false,
+        "enabled": true,
         "placements": []
       }
     },
     "flux": {
-      "enabled": false,
+      "enabled": true,
       "google": null,
       "testimonials": [],
       "partners": [],
@@ -26,12 +26,12 @@ window.LEVIF_TRUST_CONFIG = {
       "references": [],
       "press": [],
       "advertising": {
-        "enabled": false,
+        "enabled": true,
         "placements": []
       }
     },
     "yossy": {
-      "enabled": false,
+      "enabled": true,
       "google": null,
       "testimonials": [],
       "partners": [],
@@ -39,12 +39,12 @@ window.LEVIF_TRUST_CONFIG = {
       "references": [],
       "press": [],
       "advertising": {
-        "enabled": false,
+        "enabled": true,
         "placements": []
       }
     },
     "beb": {
-      "enabled": false,
+      "enabled": true,
       "google": null,
       "testimonials": [],
       "partners": [],
@@ -52,7 +52,7 @@ window.LEVIF_TRUST_CONFIG = {
       "references": [],
       "press": [],
       "advertising": {
-        "enabled": false,
+        "enabled": true,
         "placements": []
       }
     }

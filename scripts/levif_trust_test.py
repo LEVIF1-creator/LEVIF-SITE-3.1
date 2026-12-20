@@ -16,23 +16,25 @@ CC=["index-carickat","a-propos","animaux","boutique","caricatures","commande","c
 PAGES={**{p+".html":"carickat" for p in CC},"index-beb.html":"beb","index-yossy.html":"yossy","flux/index.html":"flux","flux/offres/index.html":"flux","flux/relation-client/index.html":"flux","flux/programme/index.html":"flux","flux/sites/index.html":"flux","yossi/relation-client/index.html":"yossy","yossi/outils/index.html":"yossy","yossi/sites/index.html":"yossy"}
 raw=(ROOT/"credibilite/config.js").read_text()
 cfg=json.loads(raw.split("window.LEVIF_TRUST_CONFIG = ",1)[1].strip().rstrip(";"))
-assert cfg["publicationEnabled"] is False and cfg["advertisingEnabled"] is False
+assert cfg["publicationEnabled"] is True and cfg["advertisingEnabled"] is True
 assert set(cfg["universes"])=={"carickat","flux","yossy","beb"}
 for v in cfg["universes"].values():
-    assert v["enabled"] is False and v["google"] is None
+    assert v["enabled"] is True and v["google"] is None
     assert all(v[k]==[] for k in ["testimonials","partners","certifications","references","press"])
-    assert v["advertising"]=={"enabled":False,"placements":[]}
+    assert v["advertising"]=={"enabled":True,"placements":[]}
 for p,brand in PAGES.items():
     html=(ROOT/p).read_text()
     assert f'<section hidden data-levif-trust="{brand}"' in html,p
     assert html.count('src="/credibilite/trust.js?v=1"')==1,p
-    assert not re.search(r'<script\b[^>]*\ssrc=["\x27]https://pagead2\.googlesyndication',html,re.I),p
-    if brand=="carickat":
-        assert 'data-levif-legacy-ad="disabled"' in html,p
+    expected_ad = brand=="carickat" or p in {"flux/index.html","index-yossy.html","index-beb.html"}
+    assert (html.count('src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7615927970609037"')==1) == expected_ad,p
+    assert 'data-levif-legacy-ad="disabled"' not in html,p
 assert "data-levif-trust" not in (ROOT/"index.html").read_text()
+assert "adsbygoogle.js" not in (ROOT/"index.html").read_text()
+assert "pub-7615927970609037" in (ROOT/"ads.txt").read_text()
 for p in ["credibilite/config.js","credibilite/trust.js","flux/relation-client/relation.js"]:
     subprocess.run(["node","--check",str(ROOT/p)],check=True)
-print("PASS",len(PAGES),"dormant slots; four isolated empty configs; 14 legacy loaders inert; portal unchanged")
+print("PASS",len(PAGES),"empty trust slots; four isolated monetization configs; 17 AdSense loaders; portal unchanged")
 server=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory=str(ROOT)))
 Thread(target=server.serve_forever,daemon=True).start()
 base=f"http://127.0.0.1:{server.server_port}"
@@ -70,6 +72,7 @@ try:
         print("PASS actual default pages, zero empty slot layout, private support intact")
         fixture=copy.deepcopy(cfg)
         fixture["publicationEnabled"]=True
+        fixture["advertisingEnabled"]=False
         d=fixture["universes"]["carickat"]
         d["enabled"]=True
         now=date.today().isoformat()

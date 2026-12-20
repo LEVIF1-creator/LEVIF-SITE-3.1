@@ -27,7 +27,7 @@ jobs:
       - run: pip install playwright==1.51.0
       - name: Static and browser safeguards
         run: python scripts/levif_trust_test.py
-      - name: Verify public dormant deployment
+      - name: Verify public monetization deployment
         if: always() && github.ref == 'refs/heads/main'
         run: |
           for i in $(seq 1 12); do
@@ -36,10 +36,10 @@ jobs:
               set -- $pair
               curl -fsSL --max-time 12 "https://levif-art.fr/$1" -o /tmp/trust-page.html || { ok=0; break; }
               grep -q "hidden data-levif-trust=\"$2\"" /tmp/trust-page.html || { ok=0; break; }
-              if grep -Eq '<script[^>]*[[:space:]]src="https://pagead2\.googlesyndication' /tmp/trust-page.html; then ok=0; break; fi
+              grep -q 'src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7615927970609037"' /tmp/trust-page.html || { ok=0; break; }
             done
-            if [ "$ok" = 1 ] && curl -fsSL --max-time 12 https://levif-art.fr/credibilite/config.js -o /tmp/trust-config.js && grep -q '"publicationEnabled": false' /tmp/trust-config.js && grep -q '"advertisingEnabled": false' /tmp/trust-config.js; then
-              echo 'PASS public four universes dormant; advertising disabled'
+            if [ "$ok" = 1 ] && curl -fsSL --max-time 12 https://levif-art.fr/credibilite/config.js -o /tmp/trust-config.js && grep -q '"publicationEnabled": true' /tmp/trust-config.js && grep -q '"advertisingEnabled": true' /tmp/trust-config.js; then
+              echo 'PASS public four universes: AdSense tag and contextual monetization enabled, empty trust slots hidden'
               exit 0
             fi
             sleep 10
