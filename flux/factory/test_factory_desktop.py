@@ -53,4 +53,18 @@ class DesktopTests(unittest.TestCase):
             with patch.object(tkinter.Tk,"mainloop",run_once):
                 desktop.launch(Path(tmp))
 
+
+class RunnerHealthTest(unittest.TestCase):
+    def test_report_freshness_and_stall(self):
+        from factory_desktop import runner_health
+        from datetime import datetime, timezone
+        stamp = datetime.fromtimestamp(100, timezone.utc).isoformat()
+        report = {"utc": stamp, "phase": "running", "suspected_stall": True,
+                  "stage": "production", "stage_age_seconds": 5500}
+        self.assertEqual(runner_health(report, 110)[0], "Blocage suspecté")
+        self.assertEqual(runner_health(report, 2000)[0], "Rapport ancien")
+        self.assertEqual(runner_health({}, 110)[0], "Non confirmé")
+        report["suspected_stall"] = False
+        self.assertEqual(runner_health(report, 110)[0], "running")
+
 if __name__=="__main__":unittest.main()
