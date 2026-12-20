@@ -60,6 +60,8 @@ def bucket(path):
 sitemap=ET.parse(ROOT/"sitemap.xml")
 urls=[e.text for e in sitemap.iter() if e.tag.endswith("}loc")]
 sitemap_paths={target("index.html",u) for u in urls}
+header_rules=json.loads((ROOT/"vercel.json").read_text()).get("headers",[])
+header_prefixes=[r["source"].removeprefix("/").removesuffix(":path*") for r in header_rules if r["source"].endswith(":path*") and any(h["key"].lower()=="x-robots-tag" and "noindex" in h["value"] for h in r["headers"])]
 counts=defaultdict(Counter); issues=defaultdict(list); issue_counts=Counter(); hashes=defaultdict(list); titles=defaultdict(list); summary={}
 def issue(kind,detail):
     issue_counts[kind]+=1
@@ -73,6 +75,9 @@ for path in pages:
     n=len(re.findall(r"\b[\wÀ-ÿ]+\b",body))
     title=" ".join(" ".join(p.title).split())
     group=counts[bucket(path)];group["html"]+=1
+    header_noindex=any(path.startswith(prefix) for prefix in header_prefixes)
+    if header_noindex: group["configured_header_noindex"]+=1
+    p.noindex=p.noindex or header_noindex
     if p.noindex: group["noindex"]+=1
     if p.ads: group["adsense"]+=1
     if n<120: group["short_text_heuristic"]+=1
@@ -99,7 +104,7 @@ for kind,groups in (("duplicate_visible_text",hashes),("duplicate_title",titles)
         if len(paths)>1: issue(kind,{"count":len(paths),"paths":paths[:15]})
 for path in sitemap_paths:
     if path not in summary: issue("sitemap_missing",path)
-report={"tracked_html":len(pages),"scope":"All tracked HTML, including internal archives and generated files; not a crawl or Google index. Word counts include navigation and are diagnostic only.","groups":{k:dict(v) for k,v in sorted(counts.items())},"issue_counts":dict(issue_counts),"issue_samples":dict(issues),"sitemap":summary}
+report={"tracked_html":len(pages),"scope":"All tracked HTML, including internal archives and generated files; not a crawl or Google index. Configured X-Robots-Tag is counted as noindex and verified separately on deployment. Word counts include navigation and are diagnostic only.","groups":{k:dict(v) for k,v in sorted(counts.items())},"issue_counts":dict(issue_counts),"issue_samples":dict(issues),"sitemap":summary}
 (ROOT/"editorial-audit.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
 print(json.dumps({"tracked_html":len(pages),"groups":report["groups"],"issue_counts":report["issue_counts"]},ensure_ascii=False,indent=2))
 # Hard checks for this release only; legacy findings are reported, not silently deleted.

@@ -6,6 +6,7 @@ on:
       - 'guides/**'
       - 'sitemap.xml'
       - 'robots.txt'
+      - 'vercel.json'
       - 'scripts/levif_editorial_audit.py'
       - '.github/workflows/levif-editorial-audit.yml'
   workflow_dispatch:
@@ -38,7 +39,8 @@ jobs:
               grep -q 'GUIDE DE LECTURE' /tmp/guide.html || { ok=0; break; }
             done
             if [ "$ok" = 1 ] && curl -fsSL --max-time 15 https://levif-art.fr/decouvrir.html | grep -q 'LEVIF : de la création' && curl -fsSL --max-time 15 https://levif-art.fr/ads.txt | grep -q 'pub-7615927970609037'; then
-              echo 'PASS public guides, LEVIF overview and ads.txt'
+              if ! curl -fsSI --max-time 15 https://levif-art.fr/flux/titan-catalogue/titan-complement-01-01.html | grep -iq '^x-robots-tag:.*noindex'; then sleep 10; continue; fi
+              echo 'PASS public guides, LEVIF overview, ads.txt and prototype noindex header'
               exit 0
             fi
             sleep 10
