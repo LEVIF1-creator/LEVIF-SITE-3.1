@@ -21,11 +21,11 @@ $lock = $null
 try {
     $lock = [System.IO.File]::Open("$env:FLUX_TITAN_DATA\runner.lock", 'OpenOrCreate', 'ReadWrite', 'None')
     while ($true) {
-        git pull --ff-only
+        git pull --ff-only --quiet
         py -3.12 flux/factory/factory.py --progressive
         $status = @{ utc = [DateTime]::UtcNow.ToString('o'); exit_code = $LASTEXITCODE }
         $status | ConvertTo-Json | Set-Content -Encoding UTF8 "$env:FLUX_TITAN_DATA\runner-status.json"
-        Start-Sleep -Seconds 300
+        Start-Sleep -Seconds 60
     }
 } finally {
     if ($null -ne $lock) { $lock.Dispose() }
@@ -37,3 +37,9 @@ $trigger = New-ScheduledTaskTrigger -AtLogOn -User ([System.Security.Principal.W
 $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 Register-ScheduledTask -TaskName 'LEVIF FLUX TITAN' -Action $action -Trigger $trigger -Settings $settings -Description 'Resume local FLUX production at Windows sign-in' -Force
 Write-Host 'Installed. Stop the previous manual loop before starting this task. Publication credentials must be configured separately.'
+
+# Independent periodic recovery: never terminate a running factory.
+$watch = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -NonInteractive -Command "if ((Get-ScheduledTask -TaskName ''LEVIF FLUX TITAN'' -ErrorAction Stop).State -eq ''Ready'') { Start-ScheduledTask -TaskName ''LEVIF FLUX TITAN'' }"'
+$watchTrigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 2)
+$watchSettings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName 'LEVIF FLUX TITAN Watchdog' -Action $watch -Trigger $watchTrigger -Settings $watchSettings -Description 'Recover stopped FLUX runner; does not kill active cycles' -Force
