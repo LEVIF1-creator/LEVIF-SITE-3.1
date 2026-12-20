@@ -43,6 +43,25 @@ def stamp(value):
     except (ValueError, TypeError, OSError, OverflowError):
         return "—"
 
+def runner_health(report, now=None):
+    """Report freshness, never claim a process is alive from a file alone."""
+    report = mapping(report)
+    now = time.time() if now is None else now
+    try:
+        updated = datetime.fromisoformat(report["utc"].replace("Z", "+00:00"))
+        if updated.tzinfo is None:
+            raise ValueError("timezone missing")
+        age = now - updated.timestamp()
+    except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
+        return ("Non confirmé", "Aucun rapport du lanceur")
+    if age < 0 or age > 1200:
+        return ("Rapport ancien", "Dernier signal : " + str(round(age)) + " s")
+    if report.get("suspected_stall") is True:
+        return ("Blocage suspecté", "Étape : " + str(report.get("stage") or "inconnue") +
+                " / " + str(report.get("stage_age_seconds", "—")) + " s sans changement d'étape")
+    return (str(report.get("phase", "rapport historique")),
+            "Synchronisation : " + str(report.get("sync", "—")) + " / signal : " + str(round(age)) + " s")
+
 def summary(reports, now=None):
     metrics = mapping(reports.get("metrics"))
     plan = mapping(reports.get("titan-plan"))
@@ -321,6 +340,9 @@ def launch(data):
         detail.set("Dernier état moteur : "+str(cycle.get("phase","—"))+" / "+str(cycle.get("current_stage") or "—")+" · "+s["cycle_updated"]+
                    "\nÉtat rapporté, pas une preuve de présence du processus. Paiements non pilotés.")
         stage_tree.delete(*stage_tree.get_children())
+        health, explanation = runner_health(current.get("runner-status"))
+        stage_tree.insert("", "end", values=("Superviseur FLUX", health, explanation))
+
         plan=mapping(current.get("titan-plan"))
         for key,value in mapping(plan.get("tasks")).items():
             stage_tree.insert("","end",values=("File : "+key,count(value),"Tâches persistantes"))
