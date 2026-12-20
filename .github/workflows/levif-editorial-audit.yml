@@ -40,7 +40,18 @@ jobs:
             done
             if [ "$ok" = 1 ] && curl -fsSL --max-time 15 https://levif-art.fr/decouvrir.html | grep -q 'LEVIF : de la création' && curl -fsSL --max-time 15 https://levif-art.fr/ads.txt | grep -q 'pub-7615927970609037'; then
               if ! curl -fsSI --max-time 15 https://levif-art.fr/flux/titan-catalogue/titan-complement-01-01.html | grep -iq '^x-robots-tag:.*noindex'; then sleep 10; continue; fi
-              echo 'PASS public guides, LEVIF overview, ads.txt and prototype noindex header'
+              if ! curl -fsSL --max-time 15 https://levif-art.fr/ | grep -q 'id="levif-orientation"'; then sleep 10; continue; fi
+              if ! curl -fsSL --max-time 15 https://levif-art.fr/flux/industrial/ | grep -q 'id="lecture-inventaire"'; then sleep 10; continue; fi
+              for slug in bio-liens kit-media lancement-serie portfolio-video; do
+                curl -fsSL --max-time 15 "https://levif-art.fr/yossi/sites/$slug/" -o /tmp/demo.html || { ok=0; break; }
+                grep -q 'id="mode-emploi"' /tmp/demo.html || { ok=0; break; }
+              done
+              for route in flux/marketplace/commande.html flux/marketplace/produit.html flux/marketplace/web-9000.html flux/recherche/cockpit.html flux/titan-next/; do
+                curl -fsSL --max-time 15 "https://levif-art.fr/$route" -o /tmp/route.html || { ok=0; break; }
+                grep -q 'name="robots" content="noindex, follow"' /tmp/route.html || { ok=0; break; }
+              done
+              if [ "$ok" != 1 ]; then sleep 10; continue; fi
+              echo 'PASS live guides, orientation, four YOSSY demos, FLUX inventory, technical route noindex and ads.txt'
               exit 0
             fi
             sleep 10
