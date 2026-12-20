@@ -105,3 +105,52 @@ body.cc-studio .cc-original-dialog [hidden]{display:none!important}
 
 @media(max-width:480px){.cc-original-dialog .cc-original-bar{padding:8px 10px}body.cc-studio .cc-original-dialog .cc-original-image{max-height:60dvh}}
 @media(max-height:500px) and (orientation:landscape){body.cc-studio .cc-original-dialog .cc-original-image{max-height:calc(100dvh - 150px)}}
+
+/* Accueil : priorité au carnet, puis composition artistique généreuse.
+   Le fond immersif, les effets de verre et les autres pages restent inchangés. */
+body.cc-studio[data-cc-page="index-carickat"] .cc-atelier-wall .cc-wall-left{
+ align-self:start;justify-items:center;align-content:start;gap:14px;
+}
+body.cc-studio[data-cc-page="index-carickat"] .cc-atelier-wall .cc-wall-left .cc-taped-sketch{
+ width:min(100%,228px);max-width:none;
+}
+body.cc-studio[data-cc-page="index-carickat"] .cc-atelier-wall .cc-wall-left .cc-wall-note{
+ position:relative;inset:auto;z-index:2;margin:0;white-space:normal;overflow-wrap:normal;
+}
+body.cc-studio[data-cc-page="index-carickat"] .cc-atelier-wall .cc-carnet-collage{
+ align-self:center;width:100%;min-width:0;
+}
+body.cc-studio[data-cc-page="index-carickat"] .cc-atelier-wall .cc-carnet-collage .sketch-frame.main-frame{
+ width:min(88%,260px);max-width:none;min-width:0;
+}
+body.cc-studio[data-cc-page="index-carickat"] .cc-atelier-wall .cc-carnet-collage .cc-wall-print{
+ width:100%;max-width:none;min-width:0;margin:0;
+}
+@media(min-width:1051px){
+ body.cc-studio[data-cc-page="index-carickat"] .cc-atelier-wall .hero-grid{
+ grid-template-columns:minmax(0,.8fr) minmax(0,1.65fr) minmax(0,1.15fr);align-items:start;
+ }
+}
+@media(max-width:1050px){
+ body.cc-studio[data-cc-page="index-carickat"] .cc-atelier-wall .hero-grid{
+ grid-template-columns:minmax(0,1fr);grid-template-areas:"left" "copy" "art";align-items:start;gap:clamp(20px,4vw,36px);
+ }
+ body.cc-studio[data-cc-page="index-carickat"] .cc-atelier-wall .cc-wall-left{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;align-items:center;justify-items:center;padding:8px 10px 12px;gap:clamp(12px,4vw,32px);
+ }
+ body.cc-studio[data-cc-page="index-carickat"] .cc-atelier-wall .cc-wall-left .cc-taped-sketch{
+ grid-column:1;grid-row:1;width:min(100%,228px);margin:0;
+ }
+ body.cc-studio[data-cc-page="index-carickat"] .cc-atelier-wall .cc-wall-left .cc-wall-note{
+ grid-column:2;grid-row:1;align-self:center;justify-self:center;text-align:center;font-size:clamp(24px,6vw,42px);line-height:1.15;transform:rotate(-4deg);
+ }
+ body.cc-studio[data-cc-page="index-carickat"] .cc-atelier-wall .cc-carnet-collage{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;gap:clamp(14px,4vw,28px);padding:clamp(16px,5vw,36px);box-sizing:border-box;
+ }
+ body.cc-studio[data-cc-page="index-carickat"] .cc-atelier-wall .cc-carnet-collage .sketch-frame.main-frame{
+ grid-column:1/-1;grid-row:1;width:min(76%,300px);max-width:none;
+ }
+ body.cc-studio[data-cc-page="index-carickat"] .cc-atelier-wall .cc-carnet-collage .cc-wall-print-a{grid-column:1;grid-row:2}
+ body.cc-studio[data-cc-page="index-carickat"] .cc-atelier-wall .cc-carnet-collage .cc-wall-print-b{grid-column:2;grid-row:2}
+ body.cc-studio[data-cc-page="index-carickat"] .cc-atelier-wall .cc-carnet-collage .cc-wall-print figcaption{font-size:clamp(16px,4vw,23px)}
+}
