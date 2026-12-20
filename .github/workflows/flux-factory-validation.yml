@@ -47,3 +47,6 @@ jobs:
       - name: Validate exact ZIP staging on Windows
         working-directory: flux/factory
         run: python -m unittest test_factory_control
+      - name: Validate isolated FLUX checkout on Windows
+        working-directory: flux/factory
+        run: python -m unittest test_runtime_isolation
