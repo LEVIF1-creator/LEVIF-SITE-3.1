@@ -106,7 +106,7 @@ for path in sitemap_paths:
     if path not in summary: issue("sitemap_missing",path)
 report={"tracked_html":len(pages),"scope":"All tracked HTML, including internal archives and generated files; not a crawl or Google index. Configured X-Robots-Tag is counted as noindex and verified separately on deployment. Word counts include navigation and are diagnostic only.","groups":{k:dict(v) for k,v in sorted(counts.items())},"issue_counts":dict(issue_counts),"issue_samples":dict(issues),"sitemap":summary}
 (ROOT/"editorial-audit.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
-print(json.dumps({"tracked_html":len(pages),"groups":report["groups"],"issue_counts":report["issue_counts"]},ensure_ascii=False,indent=2))
+print(json.dumps({"tracked_html":len(pages),"groups":report["groups"],"issue_counts":report["issue_counts"],"remaining_short_indexable":issues["short_indexable"],"adsense_review":issues["adsense_review"]},ensure_ascii=False,indent=2))
 # Hard checks for this release only; legacy findings are reported, not silently deleted.
 for slug,home in (("carickat","index-carickat.html"),("flux","flux/index.html"),("yossy","index-yossy.html"),("beb","index-beb.html")):
     path="guides/"+slug+".html"
@@ -123,3 +123,17 @@ assert "decouvrir.html" in summary and "/decouvrir.html" in (ROOT/"index.html").
 assert len(urls)==len(set(urls))
 assert "google.com, pub-7615927970609037, DIRECT, f08c47fec0942fa0" in (ROOT/"ads.txt").read_text()
 print("PASS editorial guides, sitemap, navigation, local assets and preserved ads.txt")
+
+# Technical route classification is deliberate; preserve availability and exclude generic shells.
+for path in ["flux/marketplace/commande.html","flux/marketplace/produit.html","flux/marketplace/web-9000.html","flux/recherche/cockpit.html","flux/titan-next/index.html"]:
+    p=Page();p.feed((ROOT/path).read_text())
+    assert p.noindex and not p.ads and path not in sitemap_paths, path
+for slug in ["bio-liens","kit-media","lancement-serie","portfolio-video"]:
+    path="yossi/sites/"+slug+"/index.html"
+    raw=(ROOT/path).read_text()
+    p=Page();p.feed(raw)
+    assert 'id="mode-emploi"' in raw and p.canonical=="https://levif-art.fr/yossi/sites/"+slug+"/", path
+    assert p.description and not p.noindex, path
+assert 'id="levif-orientation"' in (ROOT/"index.html").read_text()
+assert 'id="lecture-inventaire"' in (ROOT/"flux/industrial/index.html").read_text()
+print("PASS orientation, four YOSSY practical demo guides and technical route isolation")
