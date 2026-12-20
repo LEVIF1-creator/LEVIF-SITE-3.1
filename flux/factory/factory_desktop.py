@@ -58,7 +58,7 @@ def runner_health(report, now=None):
         return ("Rapport ancien", "Dernier signal : " + str(round(age)) + " s")
     if report.get("suspected_stall") is True:
         return ("Blocage suspecté", "Étape : " + str(report.get("stage") or "inconnue") +
-                " / " + str(report.get("stage_age_seconds", "—")) + " s sans changement d'étape")
+                " / " + str(report.get("progress_age_seconds", report.get("stage_age_seconds", "—"))) + " s sans progression observée")
     return (str(report.get("phase", "rapport historique")),
             "Synchronisation : " + str(report.get("sync", "—")) + " / signal : " + str(round(age)) + " s")
 

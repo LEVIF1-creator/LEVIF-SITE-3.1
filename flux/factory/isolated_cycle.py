@@ -22,8 +22,31 @@ def progress(data, pid, started, now):
         report = json.loads((data / "integrated-cycle.json").read_text(encoding="utf-8-sig"))
         stamp = float(report["updated_at"])
         if report["pid"] == pid and started <= stamp <= now:
-            return {"stage": report.get("current_stage"), "stage_age_seconds": round(now-stamp),
-                    "suspected_stall": now-stamp > 5400}
+            stage = report.get("current_stage")
+            latest = stamp
+            source = "integrated-cycle"
+            detail = None
+            # Only evidence from this process and current stage can extend freshness.
+            subfile = {"design_and_build": "design-status", "production": "family-status"}.get(stage)
+            if subfile:
+                try:
+                    sub = json.loads((data / (subfile + ".json")).read_text(encoding="utf-8-sig"))
+                    sub_stamp = float(sub["updated_at"])
+                    if sub["pid"] == pid and stamp <= sub_stamp <= now:
+                        latest = sub_stamp
+                        source = subfile
+                        if stage == "design_and_build":
+                            detail = sub.get("step")
+                        else:
+                            families = sub.get("families", {})
+                            if isinstance(families, dict):
+                                detail = ", ".join(sorted(k for k, v in families.items()
+                                    if isinstance(v, dict) and v.get("status") in ("completed", "failed")))
+                except (OSError, ValueError, TypeError, KeyError):
+                    pass
+            return {"stage": stage, "stage_age_seconds": round(now-stamp),
+                    "progress_age_seconds": round(now-latest), "progress_source": source,
+                    "progress_detail": detail, "suspected_stall": now-latest > 5400}
     except (OSError, ValueError, TypeError, KeyError):
         pass
     return {"stage": None, "stage_age_seconds": round(max(0, now-started)),
