@@ -686,3 +686,71 @@ class InnovationTests(unittest.TestCase):
             verify_group_formula(spec,(*definition[:4],definition[4].replace("sum(values)","min(values)")))
         with self.assertRaises(ValueError):
             compile_group_formula(dict(spec,reduction="exec"))
+
+
+    def test_ecc_roles_share_budget_persist_and_gate_intake(self):
+        import json,titan_local_design
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)")
+        db.execute("INSERT INTO discovery_needs VALUES('a','Stock restant','Calcul après demande','LOG')")
+        db.commit()
+        proposal={"kind":"formula","expression":["a","b","sub","0","max"]}
+        def response(value):
+            r=MagicMock()
+            r.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps(value)}).encode()
+            return r
+        with patch("titan_local_design.urllib.request.urlopen",return_value=response(proposal)) as url:
+            out=titan_local_design.run(db,limit=1,review_enabled=True)
+            self.assertEqual(out["review_pending"],1)
+            self.assertEqual(url.call_count,1)
+            self.assertIn(titan_local_design.PLANNER_ROLE,json.loads(url.call_args.args[0].data)["prompt"])
+        self.assertEqual(db.execute("SELECT count(*) FROM innovation_needs").fetchone()[0],0)
+        with patch("titan_local_design.urllib.request.urlopen",side_effect=OSError("offline")) as url:
+            out=titan_local_design.run(db,limit=1,review_enabled=True)
+            self.assertEqual(out["status"],"service_deferred")
+            self.assertEqual(url.call_count,1)
+        self.assertEqual(db.execute("SELECT attempts FROM ecc_design_reviews").fetchone()[0],0)
+        with db:db.execute("UPDATE ecc_design_reviews SET retry_after=0")
+        with patch("titan_local_design.urllib.request.urlopen",return_value=response({"decision":"accept","reason":"fit"})) as url:
+            out=titan_local_design.run(db,limit=1,review_enabled=True)
+            self.assertEqual(out["accepted"],1)
+            self.assertEqual(out["review_requests"],1)
+            self.assertEqual(url.call_count,1)
+            self.assertIn(titan_local_design.REVIEWER_ROLE,json.loads(url.call_args.args[0].data)["prompt"])
+        key,status=db.execute("SELECT id,status FROM innovation_needs").fetchone()
+        self.assertEqual(status,"review_required")
+        self.assertEqual(db.execute("SELECT status,reason FROM ecc_design_reviews").fetchone(),("accept","fit"))
+        self.assertFalse(innovation.approve(db,key))
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+        with patch("titan_local_design.urllib.request.urlopen") as url:
+            titan_local_design.run(db,limit=1,review_enabled=True)
+            url.assert_not_called()
+
+    def test_ecc_review_rejection_and_malformed_response_do_not_admit(self):
+        import json,titan_local_design
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT)")
+        db.execute("INSERT INTO discovery_needs VALUES('a','Stock restant','Calcul après demande')")
+        db.commit()
+        def response(value):
+            r=MagicMock()
+            r.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps(value)}).encode()
+            return r
+        proposal={"kind":"formula","expression":["a","b","sub","0","max"]}
+        with patch("titan_local_design.urllib.request.urlopen",return_value=response(proposal)):
+            titan_local_design.run(db,limit=1,review_enabled=True)
+        with patch("titan_local_design.urllib.request.urlopen",return_value=response({"decision":"accept","reason":"need_mismatch"})):
+            self.assertEqual(titan_local_design.run(db,limit=1,review_enabled=True)["review_deferred"],1)
+        self.assertEqual(db.execute("SELECT status FROM ecc_design_reviews").fetchone()[0],"pending")
+        with db:db.execute("UPDATE ecc_design_reviews SET retry_after=0")
+        with patch("titan_local_design.urllib.request.urlopen",return_value=response({"decision":"reject","reason":"need_mismatch"})):
+            self.assertEqual(titan_local_design.run(db,limit=1,review_enabled=True)["rejected"],1)
+        self.assertEqual(db.execute("SELECT count(*) FROM innovation_needs").fetchone()[0],0)
+        self.assertEqual(db.execute("SELECT status FROM local_design_attempts").fetchone()[0],"rejected")
+        self.assertEqual(db.execute("SELECT status FROM ecc_design_reviews").fetchone()[0],"reject")
