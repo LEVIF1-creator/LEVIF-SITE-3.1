@@ -16,6 +16,7 @@ def init(db):
     status TEXT NOT NULL DEFAULT 'review_required')""")
     db.execute("""CREATE TABLE IF NOT EXISTS discovery_contract_links(
         need_id TEXT NOT NULL, contract_id TEXT NOT NULL, PRIMARY KEY(need_id,contract_id))""")
+    db.execute("CREATE INDEX IF NOT EXISTS discovery_contract_reverse ON discovery_contract_links(contract_id,need_id)")
     db.execute("""CREATE TABLE IF NOT EXISTS innovation_eval_retry(
         id TEXT PRIMARY KEY, attempts INTEGER NOT NULL, retry_after REAL NOT NULL, error TEXT NOT NULL)""")
     db.commit()
