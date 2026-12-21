@@ -169,9 +169,10 @@ class ControlTests(unittest.TestCase):
 
     def test_local_webapp_edition_real_http_and_idempotence(self):
         import sqlite3,zipfile,hashlib,build_apps,build_utilities,titan_innovation,titan_design,titan_build
+        from contextlib import closing
         with tempfile.TemporaryDirectory() as d,patch.object(factory,"STATE",Path(d)),patch.object(factory,"discover",return_value=[]):
             root=Path(d)
-            with sqlite3.connect(root/"titan-queue.db") as db:
+            with closing(sqlite3.connect(root/"titan-queue.db")) as db:
                 key=titan_innovation.intake(db,{"kind":"curated","workflow":"REGISTER-VERSION-CHECK","evidence":"synthetic acceptance"})
                 self.assertEqual(titan_innovation.evaluate_pending(db,root)["fixture_passed"],1)
                 self.assertTrue(titan_innovation.approve(db,key))
