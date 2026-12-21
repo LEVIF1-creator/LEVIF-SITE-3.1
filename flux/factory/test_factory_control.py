@@ -354,3 +354,44 @@ class ControlTests(unittest.TestCase):
             self.assertEqual(web.call_args.kwargs["limit"],2)
             self.assertEqual(experimental.call_args.kwargs["limit"],2)
             self.assertEqual((root/"factory-control.json").read_bytes(),original)
+
+
+    def test_analysis_application_two_views_and_stale_certificate(self):
+        import sqlite3,zipfile,hashlib,build_apps,build_utilities,titan_innovation,titan_design,titan_build
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as d,patch.object(factory,"STATE",Path(d)),patch.object(factory,"discover",return_value=[]):
+            root=Path(d)
+            with closing(sqlite3.connect(root/"titan-queue.db")) as db,patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                key=titan_innovation.intake(db,{"kind":"group_formula","expression":["a","b","mul","1","add"],"reduction":"sum","evidence":"synthetic acceptance"})
+                self.assertEqual(titan_innovation.evaluate_pending(db,root)["fixture_passed"],1)
+                self.assertTrue(titan_innovation.approve(db,key))
+                titan_design.seed(db)
+                self.assertTrue(titan_build.run(db,root,factory.inspect,factory.privacy_gate)[0]["built"])
+                sku="FLUX-PY-INNOV-"+key.upper()
+                report=build_apps.produce_webapps(db,root,factory.inspect,factory.privacy_gate,limit=1)
+                self.assertEqual(report["new"],1)
+                self.assertEqual(report["verified_analysis_editions"],1)
+                archive=root/"output"/"local-webapps"/(sku+"-ANALYSIS-V1.zip")
+                before=hashlib.sha256(archive.read_bytes()).hexdigest()
+                report=build_apps.produce_webapps(db,root,factory.inspect,factory.privacy_gate,limit=2)
+                self.assertEqual(report["new"],1) # Only the existing-style web edition is new.
+                self.assertEqual(report["verified_analysis_editions"],1)
+                self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(),before)
+                self.assertEqual(build_apps.produce_webapps(db,root,factory.inspect,factory.privacy_gate)["new"],0)
+                factory.cycle(publish=False)
+                q=json.loads((root/"qualification-queue.json").read_text())
+                item=next(x for x in q["items"] if x["sku"].endswith("-ANALYSIS-V1"))
+                self.assertEqual(item["status"],"analysis_app_candidate_browser_review_required")
+                self.assertIn("browser_ui_test",item["pending_checks"])
+                self.assertFalse(item["sale_enabled"])
+                self.assertIn("independent_detail_output",item["evidence"][0]["runtime_checks"])
+                self.assertEqual(json.loads((root/"metrics.json").read_text())["analysis_apps"],1)
+                self.assertFalse(any(x["sku"].endswith("-ANALYSIS-V1") for x in json.loads((root/"public-catalog.json").read_text())["products"]))
+                with db:db.execute("UPDATE capability_reviews SET code_sha256='stale' WHERE id=?",(key,))
+                factory.cycle(publish=False)
+                q=json.loads((root/"qualification-queue.json").read_text())
+                item=next(x for x in q["items"] if x["sku"].endswith("-ANALYSIS-V1"))
+                self.assertNotEqual(item["status"],"analysis_app_candidate_browser_review_required")
+                self.assertEqual(json.loads((root/"metrics.json").read_text())["analysis_apps"],0)
+                self.assertFalse(any(x["sku"]==sku for x in json.loads((root/"public-catalog.json").read_text())["products"]))
+                self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(),before)

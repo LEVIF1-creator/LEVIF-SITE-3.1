@@ -100,6 +100,18 @@ def quality(p):
                 checks=build_apps.verify_webapp(p,sku,spec)
                 report.update({"status":"webapp_candidate_browser_review_required","runtime_fixture_passed":True,
                                "runtime_checks":checks,"input_columns":spec[0].split(","),"output_columns":spec[1].split(",")})
+        if p.parent.name=="local-webapps" and p.stem.endswith("-ANALYSIS-V1"):
+            import build_apps,build_utilities
+            from contextlib import closing
+            sku=p.stem.removesuffix("-ANALYSIS-V1")
+            spec=build_utilities.PROGRAMS.get(sku)
+            if spec and (STATE/"titan-queue.db").is_file():
+                with closing(sqlite3.connect(STATE/"titan-queue.db",timeout=30)) as queue_db:
+                    contract=build_apps.analysis_contracts(queue_db).get(sku)
+                if contract:
+                    checks=build_apps.verify_webapp(p,sku,spec,contract)
+                    report.update(status="analysis_app_candidate_browser_review_required",runtime_fixture_passed=True,
+                                  runtime_checks=checks,input_columns=spec[0].split(","),output_columns=spec[1].split(","))
         if p.parent.name=="make-editions" and p.stem.endswith("-MAKE-V1"):
             import build_make
             from contextlib import closing
@@ -191,10 +203,21 @@ def cycle(publish=True):
         cached={p:(size,mtime,version) for p,size,mtime,version in db.execute("select path,size,mtime_ns,policy from quality_cache")}
         valid={p for p,r,updated in db.execute("select path,report,updated from inventory") if json.loads(r).get("status")!="rejected" and time.time()-updated<7*86400}
         pending={}
+        # Include admission state in cache identity per innovation archive, not
+        # globally. A stale certificate invalidates the old positive report.
+        import build_utilities
+        def archive_policy(p):
+            stem=p.stem
+            if stem.startswith("FLUX-PY-INNOV-"):
+                base=stem
+                for suffix in ("-DESKTOP-V1","-WEBAPP-V1","-ANALYSIS-V1","-SITE-V1","-MAKE-V1"):
+                    base=base.removesuffix(suffix)
+                return policy+(":active" if base in build_utilities.PROGRAMS else ":inactive")
+            return policy
         for p in paths:
             try:
                 st=p.stat()
-                signature=(st.st_size,st.st_mtime_ns,policy)
+                signature=(st.st_size,st.st_mtime_ns,archive_policy(p))
                 if str(p) not in valid or cached.get(str(p))!=signature: pending[p]=signature
             except OSError: continue
         with concurrent.futures.ThreadPoolExecutor(max_workers=min(8,max(1,(os.cpu_count() or 2)//2))) as pool:
@@ -204,7 +227,7 @@ def cycle(publish=True):
                 try:
                     report=job.result()
                     st=p.stat()
-                    if (st.st_size,st.st_mtime_ns,policy)!=pending[p]: raise ValueError("archive changed during verification")
+                    if (st.st_size,st.st_mtime_ns,archive_policy(p))!=pending[p]: raise ValueError("archive changed during verification")
                     db.execute("insert or replace into quality_cache values(?,?,?,?)",(str(p),*pending[p]))
                 except Exception as e:
                     report={"status":"rejected","error":str(e)}
@@ -247,7 +270,7 @@ def cycle(publish=True):
             checks.extend(["browser_ui_test","business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
         elif status=="make_candidate_import_review_required":
             checks.extend(["make_import_test","make_execution_test","business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
-        elif status=="webapp_candidate_browser_review_required":
+        elif status in ("webapp_candidate_browser_review_required","analysis_app_candidate_browser_review_required"):
             checks.extend(["browser_ui_test","business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
         elif status!="version_conflict":
             checks.extend(["functional_runtime_test","business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
@@ -292,7 +315,7 @@ def cycle(publish=True):
         tables={r[0] for r in db.execute("select name from sqlite_master where type='table'")}
         jobs=[{"family":f,"fingerprint":fp,"status":st,"detail":json.loads(d)} for f,fp,st,d in db.execute("select family,fingerprint,status,detail from production_jobs")] if "production_jobs" in tables else []
     from collections import Counter
-    metrics={"timestamp":time.time(),"unique_skus":catalog["unique_skus"],"unique_archives":catalog["unique_archives"],"status_counts":dict(Counter(r["status"] for r in catalog["products"])),"functional_candidates":sum(r["status"]=="functional_candidate_business_review_required" for r in catalog["products"]),"webapp_editions":sum(r["status"]=="webapp_candidate_browser_review_required" for r in catalog["products"]),"make_editions":sum(r["status"]=="make_candidate_import_review_required" for r in catalog["products"]),"static_sites":sum(r["status"]=="site_candidate_browser_review_required" for r in catalog["products"]),"commercially_qualified":0,"disk_free_bytes":shutil.disk_usage(STATE).free,"jobs":jobs}
+    metrics={"timestamp":time.time(),"unique_skus":catalog["unique_skus"],"unique_archives":catalog["unique_archives"],"status_counts":dict(Counter(r["status"] for r in catalog["products"])),"functional_candidates":sum(r["status"]=="functional_candidate_business_review_required" for r in catalog["products"]),"webapp_editions":sum(r["status"]=="webapp_candidate_browser_review_required" for r in catalog["products"]),"analysis_apps":sum(r["status"]=="analysis_app_candidate_browser_review_required" for r in catalog["products"]),"make_editions":sum(r["status"]=="make_candidate_import_review_required" for r in catalog["products"]),"static_sites":sum(r["status"]=="site_candidate_browser_review_required" for r in catalog["products"]),"commercially_qualified":0,"disk_free_bytes":shutil.disk_usage(STATE).free,"jobs":jobs}
     tmp=STATE/"metrics.tmp"
     tmp.write_text(json.dumps(metrics,ensure_ascii=False,indent=2),encoding="utf8")
     tmp.replace(STATE/"metrics.json")
@@ -826,7 +849,7 @@ def throughput_report(stages,started_cycle):
               "business_review_pending":needs.get("business_review_pending",0) if plan else None,
               "commercially_qualified":metrics.get("commercially_qualified"),
               "verified_new_capabilities":innovation.get("verified_new_capabilities"),
-              "webapp_editions":metrics.get("webapp_editions"),"make_editions":metrics.get("make_editions"),
+              "webapp_editions":metrics.get("webapp_editions"),"analysis_apps":metrics.get("analysis_apps"),"make_editions":metrics.get("make_editions"),
               "static_sites":metrics.get("static_sites")}
     previous=prev.get("counters",{})
     delta={k:v-previous[k] if type(v) is int and type(previous.get(k)) is int else None for k,v in counters.items()}
