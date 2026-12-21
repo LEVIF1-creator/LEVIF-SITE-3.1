@@ -47,9 +47,13 @@ def classify(db,limit=250):
 
 def design_backlog(db,limit=20):
     """Rank unresolved functional families by catalogue coverage, not market demand."""
+    import titan_innovation
+    titan_innovation.init(db)
     rows=db.execute("""SELECT t.family,count(*),count(DISTINCT n.occupation)
         FROM discovery_triage t JOIN discovery_needs n ON n.id=t.id
         WHERE t.state='schema_required'
+        AND NOT EXISTS (SELECT 1 FROM discovery_contract_links l JOIN innovation_needs i ON i.id=l.contract_id
+            WHERE l.need_id=n.id AND i.status='design_approved')
         GROUP BY t.family ORDER BY count(DISTINCT n.occupation) DESC,t.family LIMIT ?""",
         (min(100,max(1,limit)),)).fetchall()
     return [{"family":family,"descriptions":count,"occupations":jobs,
@@ -106,3 +110,24 @@ def route_contracts(db,limit=500):
         LEFT JOIN discovery_routes r ON r.need_id=n.id WHERE r.need_id IS NULL OR r.revision<?""",(ROUTER_REVISION,)).fetchone()[0]
     result["covered_needs"]=db.execute("SELECT count(DISTINCT need_id) FROM discovery_contract_links").fetchone()[0]
     return result
+
+
+def design_coverage(db):
+    """Disjoint coverage counts; a linked proposal is not a fabricated product."""
+    import titan_innovation
+    titan_innovation.init(db)
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='discovery_needs'").fetchone():return {"source_missing":True}
+    rows=db.execute("""SELECT state,count(*) FROM (
+        SELECT CASE
+          WHEN MAX(CASE WHEN i.status='design_approved' THEN 1 ELSE 0 END)=1 THEN 'technically_covered'
+          WHEN MAX(CASE WHEN i.status IN ('review_required','fixture_passed') THEN 1 ELSE 0 END)=1 THEN 'evaluation_pending'
+          WHEN MAX(CASE WHEN i.status='business_review_pending' THEN 1 ELSE 0 END)=1 THEN 'prototype_review'
+          WHEN MAX(CASE WHEN i.status='fixture_failed' THEN 1 ELSE 0 END)=1 THEN 'failed_only'
+          ELSE 'no_linked_contract' END AS state
+        FROM discovery_needs n LEFT JOIN discovery_contract_links l ON l.need_id=n.id
+        LEFT JOIN innovation_needs i ON i.id=l.contract_id GROUP BY n.id)
+        GROUP BY state""").fetchall()
+    counts={k:0 for k in ("technically_covered","evaluation_pending","prototype_review","failed_only","no_linked_contract")}
+    counts.update(dict(rows))
+    return {"indexed_needs":sum(counts.values()),"counts":counts,"unresolved_needs":sum(counts.values())-counts["technically_covered"],
+            "market_demand_verified":False}

@@ -219,3 +219,56 @@ for r in rows:
     if "reference_match" in checks:body+='    a,b=r["source_reference"].strip(),r["target_reference"].strip()\n    if not a or not b or a!=b:out.append([record,"reference_match"])\n'
     if "unique" in checks:body+='    if record in seen:out.append([record,"unique"])\n    seen.add(record)\n'
     return ",".join(fields),"record_id,issue",fixture.getvalue(),expected,body
+
+
+# Compare two independent data sources; missing records and ambiguity are explicit.
+RECONCILE_CHECKS=("presence","amount","reference")
+RECONCILE_LABELS={"presence":"présence des écritures","amount":"écarts de montants","reference":"écarts de références"}
+def reconcile_checks(spec):
+    checks=spec["checks"]
+    if not isinstance(checks,list) or not checks or any(type(c) is not str or c not in RECONCILE_CHECKS for c in checks):
+        raise ValueError("invalid reconciliation checks")
+    if checks!=[c for c in RECONCILE_CHECKS if c in checks]:raise ValueError("noncanonical reconciliation")
+    return checks
+
+def compile_reconcile(spec):
+    """Full outer comparison with ambiguity reporting, no arbitrary matching."""
+    import csv,io
+    checks=reconcile_checks(spec)
+    fields=["side","record_id"]
+    if "amount" in checks:fields.append("amount_cents")
+    if "reference" in checks:fields.append("reference")
+    rows=[("left","A",100,"v1"),("right","A",100,"v1"),
+          ("left","B",200,"v1"),("right","B",190,"v2"),
+          ("left","C",30,"v1"),("right","D",40,"v1"),
+          ("left","E",1,"v1"),("left","E",2,"v2"),("right","E",1,"v1")]
+    fixture=io.StringIO(newline="")
+    writer=csv.writer(fixture,lineterminator="\n")
+    for row in rows:
+        writer.writerow([row[0],row[1]]+([row[2]] if "amount" in checks else [])+([row[3]] if "reference" in checks else []))
+    expected=[]
+    if "amount" in checks:expected.append(["B","amount_mismatch","200","190"])
+    if "reference" in checks:expected.append(["B","reference_mismatch","v1","v2"])
+    if "presence" in checks:expected.extend([["C","missing_right","1","0"],["D","missing_left","0","1"]])
+    expected.append(["E","ambiguous_duplicate","2","1"])
+    body="""from collections import defaultdict
+groups=defaultdict(lambda:{"left":[],"right":[]})
+for r in rows:
+    side,key=r["side"].strip(),r["record_id"].strip()
+    if side not in ("left","right") or not key:raise ValueError("invalid source or identifier")
+"""
+    if "amount" in checks:body+='    integer(r["amount_cents"])\n'
+    if "reference" in checks:body+='    if not r["reference"].strip():raise ValueError("missing reference")\n'
+    body+='''    groups[key][side].append(r)
+for key,sides in sorted(groups.items()):
+    left,right=sides["left"],sides["right"]
+    if len(left)>1 or len(right)>1:
+        out.append([key,"ambiguous_duplicate",len(left),len(right)])
+        continue
+    if not left or not right:
+'''
+    if "presence" in checks:body+='        out.append([key,"missing_right" if left else "missing_left",len(left),len(right)])\n'
+    body+='        continue\n    a,b=left[0],right[0]\n'
+    if "amount" in checks:body+='    if integer(a["amount_cents"])!=integer(b["amount_cents"]):out.append([key,"amount_mismatch",integer(a["amount_cents"]),integer(b["amount_cents"])])\n'
+    if "reference" in checks:body+='    if a["reference"].strip()!=b["reference"].strip():out.append([key,"reference_mismatch",a["reference"].strip(),b["reference"].strip()])\n'
+    return ",".join(fields),"record_id,issue,left_value,right_value",fixture.getvalue(),expected,body
