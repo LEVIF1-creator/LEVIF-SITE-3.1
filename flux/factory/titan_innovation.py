@@ -102,14 +102,20 @@ def approve(db,key):
 def load_approved(db,programs):
     init(db)
     added=0
+    # Canonical definitions in a set avoid quadratic comparisons as stock grows.
+    def signature(definition):
+        return json.dumps(definition,ensure_ascii=False,separators=(",",":"),sort_keys=True)
+    known={signature(definition) for definition in programs.values()}
     for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved' ORDER BY id"):
         spec=json.loads(raw)
         compiler=COMPILERS[spec["kind"]]
         definition=compiler(spec)
-        if any(existing==definition for existing in programs.values()):continue
+        sig=signature(definition)
+        if sig in known:continue
         sku="FLUX-PY-INNOV-"+key.upper()
         if sku not in programs:
             programs[sku]=definition
+            known.add(sig)
             added+=1
     return added
 

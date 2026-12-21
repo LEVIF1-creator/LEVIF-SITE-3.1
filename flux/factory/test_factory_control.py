@@ -230,3 +230,30 @@ class ControlTests(unittest.TestCase):
             self.assertNotIn(str(root),json.dumps(result))
             (objects/(sha+".zip")).write_bytes(b"changed")
             self.assertEqual(factory.private_cloud_preflight(staging)["status"],"archive_review_required")
+
+
+    def test_make_editions_offline_fabrication_and_qualification(self):
+        import sqlite3,build_make,build_utilities,titan_design,titan_build,hashlib
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as d,patch.object(factory,"STATE",Path(d)),patch.object(factory,"discover",return_value=[]):
+            root=Path(d)
+            base,contract=next(iter(build_utilities.RULE_CONTRACTS.items()))
+            with closing(sqlite3.connect(root/"titan-queue.db")) as db,patch.dict(build_utilities.PROGRAMS,{base:build_utilities.PROGRAMS[base]},clear=True):
+                titan_design.seed(db)
+                self.assertTrue(titan_build.run(db,root,factory.inspect,factory.privacy_gate)[0]["built"])
+                report=build_make.produce_rule_editions(db,root,factory.inspect,factory.privacy_gate)
+                self.assertEqual(report["new"],1)
+                self.assertFalse(report["make_import_verified"])
+                path=root/"output"/"make-editions"/(base+"-MAKE-V1.zip")
+                before=hashlib.sha256(path.read_bytes()).hexdigest()
+                self.assertEqual(build_make.produce_rule_editions(db,root,factory.inspect,factory.privacy_gate)["new"],0)
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),before)
+                factory.cycle(publish=False)
+                q=json.loads((root/"qualification-queue.json").read_text())
+                item=next(x for x in q["items"] if x["sku"].endswith("-MAKE-V1"))
+                self.assertEqual(item["status"],"make_candidate_import_review_required")
+                self.assertIn("make_execution_test",item["pending_checks"])
+                self.assertFalse(item["sale_enabled"])
+                self.assertFalse(item["evidence"][0]["runtime_fixture_passed"])
+                self.assertEqual(json.loads((root/"metrics.json").read_text())["make_editions"],1)
+                self.assertFalse(any(x["sku"].endswith("-MAKE-V1") for x in json.loads((root/"public-catalog.json").read_text())["products"]))
