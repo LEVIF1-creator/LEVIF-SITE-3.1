@@ -474,7 +474,7 @@ class InnovationTests(unittest.TestCase):
 
     def test_capability_review_rejects_bad_calculation_and_dead_input(self):
         from titan_intelligence import compile_formula
-        from titan_capability_review import verify
+        from titan_unique import verify
         spec={"expression":["a","b","mul","c","add"]}
         definition=compile_formula(spec)
         self.assertGreaterEqual(verify(spec,definition)["valid_cases"],100)
@@ -495,3 +495,61 @@ class InnovationTests(unittest.TestCase):
             r=innovation.evaluate_pending(db,d)
             self.assertEqual(r,{"fixture_passed":1,"fixture_failed":1})
             self.assertEqual(db.execute("SELECT count(*) FROM capability_reviews").fetchone()[0],1)
+
+
+    def test_capability_learning_feedback_and_reuse(self):
+        import json,titan_local_design,sys
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)")
+        db.execute("INSERT INTO discovery_needs VALUES('a','Stock restant','Calcul après demande','LOG')")
+        db.commit()
+        def response(expression):
+            result=MagicMock()
+            result.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps({"kind":"formula","expression":expression})}).encode()
+            return result
+        dead=["a","b","sub","b","add"]
+        good=["a","b","add","c","sub","0","max"]
+        # The old downloader does not include titan_capability_review.py.
+        # This entire lifecycle must work without importing that module.
+        with patch.dict(sys.modules,{"titan_capability_review":None}),tempfile.TemporaryDirectory() as d:
+            with patch("titan_local_design.urllib.request.urlopen",return_value=response(dead)):
+                self.assertEqual(titan_local_design.run(db)["accepted"],1)
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_failed"],1)
+            self.assertEqual(db.execute("SELECT reason FROM capability_feedback").fetchone()[0],"unused_input_role")
+            with db:db.execute("UPDATE local_design_attempts SET retry_after=0 WHERE need_id='a'")
+            with patch("titan_local_design.urllib.request.urlopen",return_value=response(good)) as url:
+                self.assertEqual(titan_local_design.run(db)["accepted"],1)
+                prompt=json.loads(url.call_args.args[0].data)["prompt"]
+                self.assertIn("unused_input_role",prompt)
+                self.assertIn("previous_rejections",prompt)
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            db.execute("INSERT INTO discovery_needs VALUES('b','Stock disponible','Même calcul','LOG')")
+            db.commit()
+            with patch("titan_local_design.urllib.request.urlopen",return_value=response(good)) as url:
+                self.assertEqual(titan_local_design.run(db)["duplicate"],1)
+                prompt=json.loads(url.call_args.args[0].data)["prompt"]
+                self.assertIn('"certified_calculations_same_occupation": [{"expression":',prompt)
+            self.assertEqual(innovation.metrics(db)["verified_new_capabilities"],1)
+            self.assertEqual(db.execute("SELECT count(*) FROM innovation_needs").fetchone()[0],2)
+            self.assertEqual(db.execute("SELECT count(*) FROM discovery_contract_links WHERE need_id='b'").fetchone()[0],1)
+
+    def test_stale_capability_is_revalidated_without_new_identity(self):
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY)")
+        db.execute("INSERT INTO discovery_needs VALUES('real')")
+        db.commit()
+        key=innovation.intake(db,dict(kind="formula",expression=["a","b","mul","c","add"],evidence="synthetic test"))
+        with db:db.execute("INSERT INTO discovery_contract_links VALUES(?,?)",("real",key))
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            with db:db.execute("UPDATE capability_reviews SET code_sha256='stale' WHERE id=?",(key,))
+            self.assertEqual(innovation.metrics(db)["verified_new_capabilities"],0)
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            self.assertEqual(innovation.metrics(db)["verified_new_capabilities"],1)
+            self.assertEqual(db.execute("SELECT count(*) FROM innovation_needs").fetchone()[0],1)
