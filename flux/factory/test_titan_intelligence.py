@@ -20,4 +20,39 @@ class CompilerTests(unittest.TestCase):
         with self.assertRaises(ValueError):compile_rule(dict(identifier="x;bad()",actual="a",threshold="b",operator="gt"))
     def test_reject_operator(self):
         with self.assertRaises(ValueError):compile_rule(dict(identifier="x",actual="a",threshold="b",operator="exec"))
+
+    def test_pipeline_all_topologies_independent_oracle(self):
+        import itertools,random
+        from titan_intelligence import compile_pipeline,pipeline_reference,PIPELINE_ORDER
+        rng=random.Random(741)
+        rows=[(str(n),str(n%4),rng.randrange(10),5) for n in range(24)]
+        rows.append(rows[0])
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for mask in itertools.product((False,True),repeat=4):
+                stages=[s for s in PIPELINE_ORDER if s=="aggregate" or mask[("unique","share","alert","rank").index(s)]]
+                if not any(s in stages for s in ("unique","share","rank")):continue
+                with self.subTest(stages=stages):
+                    h,c,_,_,body=compile_pipeline({"stages":stages})
+                    (root/"app.py").write_text(source(h,c,body),encoding="utf8")
+                    (root/"input.csv").write_text(h+"\n"+"".join(",".join(map(str,row))+"\n" for row in reversed(rows)),encoding="utf8")
+                    dest=root/"result.csv"
+                    subprocess.run([sys.executable,str(root/"app.py"),str(root/"input.csv"),str(dest)],check=True,timeout=20,capture_output=True)
+                    with dest.open(encoding="utf8",newline="") as file:self.assertEqual(list(csv.reader(file)),[c.split(",")]+pipeline_reference(stages,rows))
+                    dest.unlink()
+
+    def test_pipeline_rejects_noncanonical_and_conflicting_rows(self):
+        from titan_intelligence import compile_pipeline
+        for stages in (["aggregate"],["rank","aggregate"],["aggregate","rank","rank"],["aggregate","exec"],["aggregate","alert"]):
+            with self.assertRaises(ValueError):compile_pipeline({"stages":stages})
+        h,c,_,_,body=compile_pipeline({"stages":["unique","aggregate","rank"]})
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            (root/"app.py").write_text(source(h,c,body),encoding="utf8")
+            (root/"input.csv").write_text(h+"\nA,G,1,5\nA,G,2,5\n",encoding="utf8")
+            dest=root/"result.csv"
+            p=subprocess.run([sys.executable,str(root/"app.py"),str(root/"input.csv"),str(dest)],timeout=20,capture_output=True)
+            self.assertNotEqual(p.returncode,0)
+            self.assertFalse(dest.exists())
+
 if __name__=="__main__":unittest.main()

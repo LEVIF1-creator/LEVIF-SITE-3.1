@@ -54,7 +54,7 @@ def run(db,state,inspect,privacy_gate,limit=10):
 
 def run_experimental(db,state,inspect,privacy_gate,limit=5):
     """Build prototypes outside public output, with persistent per-contract results."""
-    import titan_innovation
+    import titan_innovation,time
     root=Path(state)/"experimental"
     root.mkdir(parents=True,exist_ok=True)
     db.execute("CREATE TABLE IF NOT EXISTS experimental_builds(sku TEXT PRIMARY KEY,digest TEXT NOT NULL)")
@@ -77,7 +77,14 @@ def run_experimental(db,state,inspect,privacy_gate,limit=5):
                     with zipfile.ZipFile(archive) as a:
                         if sorted(z.namelist())!=sorted(a.namelist()) or any(z.read(n)!=a.read(n) for n in a.namelist()):raise ValueError("archive conflict")
                 digest=hashlib.sha256(dest.read_bytes()).hexdigest()
-                with db:db.execute("INSERT OR IGNORE INTO experimental_builds VALUES(?,?)",(sku,digest))
+                with db:
+                    db.execute("INSERT OR IGNORE INTO experimental_builds VALUES(?,?)",(sku,digest))
+                    db.execute("DELETE FROM experimental_retry WHERE sku=?",(sku,))
             results.append({"sku":sku,"built":True})
-        except Exception as e:results.append({"sku":sku,"built":False,"error":type(e).__name__})
+        except Exception as e:
+            old=db.execute("SELECT attempts FROM experimental_retry WHERE sku=?",(sku,)).fetchone()
+            attempts=(old[0] if old else 0)+1
+            with db:
+                db.execute("INSERT OR REPLACE INTO experimental_retry VALUES(?,?,?,?)",(sku,attempts,time.time()+min(3600,60*2**attempts),type(e).__name__))
+            results.append({"sku":sku,"built":False,"error":type(e).__name__,"attempts":attempts})
     return results

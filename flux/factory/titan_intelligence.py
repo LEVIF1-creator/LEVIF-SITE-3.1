@@ -86,3 +86,93 @@ for priority,key,resource,requested in sorted(requests,key=lambda x:x[0]):
     out.append([key,allocated,requested-allocated,stock[resource]])
 """
     return ",".join(fields),f"{key},allocated,shortage,remaining","A,X,10,8,2\nB,X,10,5,1\nC,Y,0,3,1\nD,Z,9,2,1\n",[["B","5","0","5"],["C","0","3","0"],["D","2","0","7"],["A","5","3","0"]],body
+
+# Each canonical pipeline has a genuinely different transformation or output.
+# Thresholds and labels are input data, not separate products.
+PIPELINE_ORDER=("unique","aggregate","share","alert","rank")
+PIPELINE_LABELS={"unique":"déduplication contrôlée","aggregate":"agrégation par groupe",
+                 "share":"part du total","alert":"alertes de dépassement","rank":"classement"}
+
+def pipeline_stages(spec):
+    stages=spec["stages"]
+    if not isinstance(stages,list) or any(type(s) is not str or s not in PIPELINE_ORDER for s in stages):
+        raise ValueError("invalid pipeline stages")
+    if stages!=[s for s in PIPELINE_ORDER if s in stages] or "aggregate" not in stages:
+        raise ValueError("noncanonical or duplicate stages")
+    if not any(s in stages for s in ("unique","share","rank")):
+        raise ValueError("simple aggregate is already supported")
+    return stages
+
+def pipeline_reference(stages,rows):
+    """Independent small-data oracle; not part of generated executable."""
+    from collections import defaultdict
+    from fractions import Fraction
+    if "unique" in stages:
+        by_id=defaultdict(set)
+        for row in rows:by_id[row[0]].add(tuple(row))
+        if any(len(v)!=1 for v in by_id.values()):raise ValueError("conflicting duplicate")
+        rows=[next(iter(v)) for v in by_id.values()]
+    groups=defaultdict(list)
+    for record,group,value,limit in rows:
+        groups[group].append((int(value),int(limit)))
+    result=[]
+    overall=sum(v for group in groups.values() for v,_ in group)
+    for group,values in groups.items():
+        limits={l for _,l in values}
+        if len(limits)!=1:raise ValueError("inconsistent group limit")
+        total=sum(v for v,_ in values)
+        limit=next(iter(limits))
+        if "alert" in stages and total<=limit:continue
+        row=[group,total,len(values),min(v for v,_ in values),max(v for v,_ in values),limit]
+        if "share" in stages:row.append(int(Fraction(total*10000,overall)) if overall else 0)
+        if "alert" in stages:row.append(total-limit)
+        result.append(row)
+    result.sort(key=(lambda row:(-row[1],row[0])) if "rank" in stages else (lambda row:row[0]))
+    if "rank" in stages:
+        for i,row in enumerate(result,1):row.append(i)
+    return [[str(v) for v in row] for row in result]
+
+def compile_pipeline(spec):
+    """Compose deterministic, bounded CSV operations selected from a closed grammar."""
+    stages=pipeline_stages(spec)
+    header="record_id,group_id,value,limit"
+    columns="group_id,total,count,minimum,maximum,limit"
+    if "share" in stages:columns+=",share_bps"
+    if "alert" in stages:columns+=",excess"
+    if "rank" in stages:columns+=",rank"
+    fixture_rows=[("R1","A",4,5),("R1","A",4,5),("R2","A",3,5),
+                  ("R3","B",5,5),("R4","C",0,0),("R5","D",7,2),
+                  ("R6","E",1,9),("R7","F",7,2)]
+    fixture="".join(",".join(map(str,row))+"\n" for row in fixture_rows)
+    body="""groups={}
+seen={}
+for r in rows:
+    record,group=r["record_id"].strip(),r["group_id"].strip()
+    value,limit=integer(r["value"]),integer(r["limit"])
+    if not record or not group:raise ValueError("missing identifier")
+"""
+    if "unique" in stages:
+        body+="""    current=(group,value,limit)
+    if record in seen:
+        if seen[record]!=current:raise ValueError("conflicting duplicate")
+        continue
+    seen[record]=current
+"""
+    body+="""    total,count,low,high,old=groups.get(group,(0,0,value,value,limit))
+    if old!=limit:raise ValueError("inconsistent group limit")
+    groups[group]=(total+value,count+1,min(low,value),max(high,value),limit)
+overall=sum(v[0] for v in groups.values())
+results=[]
+for group,(total,count,low,high,limit) in groups.items():
+"""
+    if "alert" in stages:body+="    if total<=limit:continue\n"
+    body+="    result=[group,total,count,low,high,limit]\n"
+    if "share" in stages:body+="    result.append(total*10000//overall if overall else 0)\n"
+    if "alert" in stages:body+="    result.append(total-limit)\n"
+    body+="    results.append(result)\n"
+    if "rank" in stages:
+        body+="""results.sort(key=lambda row:(-row[1],row[0]))
+for index,result in enumerate(results,1):out.append(result+[index])
+"""
+    else:body+="out.extend(sorted(results,key=lambda row:row[0]))\n"
+    return header,columns,fixture,pipeline_reference(stages,fixture_rows),body

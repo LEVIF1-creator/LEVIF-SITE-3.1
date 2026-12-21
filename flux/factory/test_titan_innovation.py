@@ -241,3 +241,46 @@ class InnovationTests(unittest.TestCase):
         with patch("titan_local_design.urllib.request.urlopen") as url:
             self.assertEqual(titan_local_design.run(db,should_continue=lambda:False)["status"],"paused")
             url.assert_not_called()
+
+    def test_linked_pipeline_real_build_without_commercial_approval(self):
+        import build_utilities,titan_design,titan_build,factory
+        from unittest.mock import patch
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT)")
+        db.execute("INSERT INTO discovery_needs VALUES('real','Group reconciliation','Group and rank')");db.commit()
+        spec={"kind":"pipeline","stages":["unique","aggregate","share","rank"],"evidence":"Local model proposal from catalogue need real"}
+        key=innovation.intake(db,spec)
+        self.assertEqual(key,innovation.intake(db,dict(spec,evidence="renamed concept")))
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["business_review_pending"],1)
+            with db:db.execute("INSERT INTO discovery_contract_links VALUES(?,?)",("real",key))
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            with patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                titan_design.seed(db)
+                batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate)
+                self.assertEqual(len(batch),1)
+                self.assertTrue(batch[0]["built"],batch)
+                self.assertEqual(innovation.metrics(db,root,build_utilities.PROGRAMS)["composed_workflows"],1)
+                self.assertEqual(titan_build.run(db,root,factory.inspect,factory.privacy_gate),[])
+
+    def test_experimental_failure_does_not_starve_next_candidate(self):
+        import titan_build,factory,build_utilities
+        from unittest.mock import patch
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        for name in ("warehouse","project","shipment"):
+            innovation.intake(db,dict(kind="aggregate",identifier=name,actual="units",threshold="capacity",evidence="Local model proposal from catalogue need test"))
+        with db:db.execute("UPDATE innovation_needs SET status='fixture_passed'")
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            with patch.object(build_utilities,"build_one",side_effect=OSError("test")):
+                failed=titan_build.run_experimental(db,root,factory.inspect,factory.privacy_gate,limit=1)
+            self.assertEqual(len(failed),1)
+            self.assertFalse(failed[0]["built"])
+            next_batch=titan_build.run_experimental(db,root,factory.inspect,factory.privacy_gate,limit=1)
+            self.assertEqual(len(next_batch),1)
+            self.assertNotEqual(next_batch[0]["sku"],failed[0]["sku"])
+            self.assertTrue(next_batch[0]["built"],next_batch)
