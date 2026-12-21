@@ -31,10 +31,10 @@ def webapp_members(sku,spec):
         "README.txt":"LEVIF FLUX — édition web locale du produit "+sku+"\nPython 3.12 requis. Extraire le ZIP puis lancer START.bat. Sous Linux/macOS : python3 server.py. Interface accessible uniquement sur 127.0.0.1; aucun serveur distant, compte ou abonnement. Fermer le terminal pour arrêter. Import CSV de 256 Kio maximum. Exemple fourni; résultats à vérifier. Recette navigateur et revue commerciale requises."
     }.items()}
 
-def verify_webapp(path,sku,spec):
+def verify_webapp(path,sku,spec,analysis_contract=None):
     """Test exact trusted archive members via HTTP; do not execute arbitrary ZIP code."""
     import csv,io,re,runpy,threading,urllib.request,urllib.error,zipfile
-    expected=webapp_members(sku,spec)
+    expected=analysis_members(sku,spec,analysis_contract) if analysis_contract is not None else webapp_members(sku,spec)
     with zipfile.ZipFile(path) as z:
         if sorted(z.namelist())!=sorted(expected) or any(z.read(n)!=data for n,data in expected.items()):
             raise ValueError("web edition differs from trusted generator")
@@ -70,14 +70,29 @@ def verify_webapp(path,sku,spec):
                 if request("/run",expected["example.csv"],token,"https://example.invalid")[0]!=403:raise ValueError("foreign origin accepted")
                 if request("/",host="example.invalid")[0]!=403:raise ValueError("foreign host accepted")
                 if request("/app.py")[0]!=404:raise ValueError("source route exposed")
+                if analysis_contract is not None:
+                    from titan_unique import oracle
+                    rows=list(csv.DictReader(io.StringIO(expected["example.csv"].decode("utf8"))))
+                    roles=spec[0].split(",")[2:]
+                    want=[["group_id","record_id","result"]]+[
+                        [r["group_id"].strip(),r["record_id"].strip(),str(oracle(analysis_contract["expression"],{k:int(r[k]) for k in roles}))] for r in rows]
+                    code,data=request("/detail",expected["example.csv"],token)
+                    if code!=200 or list(csv.reader(io.StringIO(data.decode("utf8"))))!=want:
+                        raise ValueError("HTTP detail mismatch")
+                    if request("/detail",b"bad\n1\n",token)[0]!=422:raise ValueError("invalid detail accepted")
+                    if request("/detail",expected["example.csv"])[0]!=403:raise ValueError("missing detail token accepted")
+                    if request("/detail",expected["example.csv"],token,"https://example.invalid")[0]!=403:raise ValueError("foreign detail origin accepted")
+                    if request("/detail.py")[0]!=404:raise ValueError("detail source exposed")
             finally:
                 server.shutdown()
                 thread.join(timeout=5)
-    return ["interface_http","javascript_served","example_served","expected_output_http","invalid_input_rejected","token_required","origin_restricted","host_restricted","no_source_route"]
+    checks=["interface_http","javascript_served","example_served","expected_output_http","invalid_input_rejected","token_required","origin_restricted","host_restricted","no_source_route"]
+    if analysis_contract is not None:checks.extend(["independent_detail_output","detail_invalid_input_rejected","detail_token_required","detail_origin_restricted","detail_source_not_exposed"])
+    return checks
 
 def produce_webapps(db,state,inspect,privacy_gate,limit=5):
     """Produce bounded, resumable editions from existing verified innovation ZIPs."""
-    import hashlib,os,re,time,zipfile,build_utilities,titan_queue
+    import hashlib,os,re,time,zipfile,build_utilities,titan_queue,titan_innovation
     state=Path(state)
     out=state/"output"/"local-webapps"
     out.mkdir(parents=True,exist_ok=True)
@@ -89,20 +104,25 @@ def produce_webapps(db,state,inspect,privacy_gate,limit=5):
     db.commit()
     built={r[0] for r in db.execute("SELECT artifact_sha256 FROM titan_tasks WHERE state='built'")}
     results=[]
-    for sku,spec in sorted(build_utilities.PROGRAMS.items()):
+    titan_innovation.load_approved(db,build_utilities.PROGRAMS)
+    grouped=analysis_contracts(db)
+    # Specialized analysis editions have priority, but share the same bounded budget.
+    candidates=[(sku,build_utilities.PROGRAMS[sku],contract) for sku,contract in grouped.items() if sku in build_utilities.PROGRAMS]
+    candidates.extend((sku,spec,None) for sku,spec in sorted(build_utilities.PROGRAMS.items()))
+    for sku,spec,contract in candidates:
         if len(results)>=max(1,min(10,limit)):break
         if not re.fullmatch(r"FLUX-PY-INNOV-[A-F0-9]{64}",sku):continue
-        edition=sku+"-WEBAPP-V1"
+        edition=sku+("-ANALYSIS-V1" if contract is not None else "-WEBAPP-V1")
         dest=out/(edition+".zip")
         old=db.execute("SELECT digest,attempts,retry_after FROM webapp_editions WHERE sku=?",(edition,)).fetchone()
-        if old and old[0] and dest.is_file() and hashlib.sha256(dest.read_bytes()).hexdigest()==old[0]:continue
+        if old and old[0] and dest.is_file() and not dest.is_symlink() and hashlib.sha256(dest.read_bytes()).hexdigest()==old[0]:continue
         if old and (old[1]>=5 or old[2]>time.time()):continue
         source=state/"output"/"utilities"/(sku+".zip")
         if not source.is_file() or source.is_symlink() or hashlib.sha256(source.read_bytes()).hexdigest() not in built:continue
         attempts=(old[1] if old else 0)+1
         try:
             inspect(source)
-            members=webapp_members(sku,spec)
+            members=analysis_members(sku,spec,contract) if contract is not None else webapp_members(sku,spec)
             with zipfile.ZipFile(source) as z:
                 privacy_gate(z)
                 if z.read("app.py")!=members["app.py"] or z.read("example.csv")!=members["example.csv"]:
@@ -116,9 +136,9 @@ def produce_webapps(db,state,inspect,privacy_gate,limit=5):
                 # Reuse an existing identical edition, never replace a different ZIP.
                 if dest.is_symlink():raise ValueError("unsafe destination")
                 if dest.exists():
-                    verify_webapp(dest,sku,spec)
+                    verify_webapp(dest,sku,spec,contract)
                 else:
-                    verify_webapp(staged,sku,spec)
+                    verify_webapp(staged,sku,spec,contract)
                     try:os.link(staged,dest)
                     except FileExistsError:raise ValueError("concurrent edition")
                 digest=hashlib.sha256(dest.read_bytes()).hexdigest()
@@ -128,7 +148,54 @@ def produce_webapps(db,state,inspect,privacy_gate,limit=5):
             with db:db.execute("INSERT OR REPLACE INTO webapp_editions VALUES(?,NULL,?,?,?)",(edition,attempts,time.time()+min(3600,60*2**attempts),type(e).__name__))
             results.append({"sku":edition,"status":"deferred","error":type(e).__name__})
     verified=0
+    verified_analysis=0
     for sku,digest in db.execute("SELECT sku,digest FROM webapp_editions WHERE digest IS NOT NULL"):
         path=out/(sku+".zip")
-        if path.is_file() and not path.is_symlink() and hashlib.sha256(path.read_bytes()).hexdigest()==digest:verified+=1
-    return {"status":"completed","new":sum(x.get("new",False) for x in results),"verified_editions":verified,"items":results,"commercially_qualified":0}
+        is_analysis=sku.endswith("-ANALYSIS-V1")
+        base=sku.removesuffix("-ANALYSIS-V1" if is_analysis else "-WEBAPP-V1")
+        if base not in build_utilities.PROGRAMS or (is_analysis and base not in grouped):continue
+        if path.is_file() and not path.is_symlink() and hashlib.sha256(path.read_bytes()).hexdigest()==digest:
+            verified+=1
+            verified_analysis+=int(is_analysis)
+    return {"status":"completed","new":sum(x.get("new",False) for x in results),"verified_editions":verified,"verified_analysis_editions":verified_analysis,"items":results,"commercially_qualified":0}
+
+
+ANALYSIS_JS="\"use strict\";\nconst $=id=>document.getElementById(id);\nlet generation=0,result=\"\",mode=\"\";\nfunction status(s){$(\"status\").textContent=s;}\nfunction reset(){generation++;result=\"\";mode=\"\";$(\"result\").value=\"\";$(\"download\").disabled=true;return generation;}\n$(\"data\").addEventListener(\"input\",()=>{reset();status(\"Données modifiées.\");});\n$(\"file\").addEventListener(\"change\",async()=>{const job=reset();const f=$(\"file\").files[0];if(!f)return;if(f.size>262144){status(\"Fichier trop volumineux.\");return;}try{const data=await f.text();if(job!==generation)return;$(\"data\").value=data;status(\"Fichier chargé.\");}catch{if(job===generation)status(\"Lecture impossible.\");}});\n$(\"sample\").addEventListener(\"click\",async()=>{const job=reset();try{const r=await fetch(\"/example\");if(!r.ok)throw Error();const data=await r.text();if(job!==generation)return;$(\"data\").value=data;status(\"Exemple chargé.\");}catch{if(job===generation)status(\"Exemple indisponible.\");}});\nasync function execute(path,label){const job=reset();status(\"Traitement en cours…\");try{const r=await fetch(path,{method:\"POST\",headers:{\"Content-Type\":\"text/plain;charset=UTF-8\",\"X-Local-Token\":document.querySelector('meta[name=\"local-token\"]').content},body:$(\"data\").value});if(!r.ok){const e=await r.json();throw Error(e.error||\"Traitement refusé\");}const data=await r.text();if(job!==generation)return;result=data;mode=label;$(\"result\").value=result;$(\"download\").disabled=false;status(label+\" — traitement terminé.\");}catch(e){if(job===generation)status(e.message||\"Traitement impossible.\");}}\n$(\"run\").addEventListener(\"click\",()=>execute(\"/run\",\"synthese\"));\n$(\"detail\").addEventListener(\"click\",()=>execute(\"/detail\",\"detail\"));\n$(\"download\").addEventListener(\"click\",()=>{if(!result)return;const url=URL.createObjectURL(new Blob([result],{type:\"text/csv;charset=utf-8\"}));const a=document.createElement(\"a\");a.href=url;a.download=\"flux-\"+mode+\".csv\";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});\n"
+
+def analysis_members(sku,spec,contract):
+    """Two consistent views of a certified grouped calculation. V1 ZIPs unchanged."""
+    import build_utilities
+    from titan_intelligence import compile_group_formula,GROUP_LABELS
+    if contract.get("kind")!="group_formula" or compile_group_formula(contract)!=spec:
+        raise ValueError("unrecognized analysis definition")
+    h,c,fixture,expected,body=spec
+    marker='    groups.setdefault(group,[]).append(value)\n'
+    if body.count(marker)!=1:raise ValueError("incompatible trusted grouped compiler")
+    detail=body.split(marker,1)[0]+'    out.append([group,record,value])\n'
+    members=webapp_members(sku,spec)
+    members["detail.py"]=build_utilities.source(h,"group_id,record_id,result",detail).encode("utf8")
+    server=WEBAPP_SERVER.replace('if self.path!="/run":','if self.path not in ("/run","/detail"):')
+    server=server.replace('str(ROOT/"app.py")','str(ROOT/("detail.py" if self.path=="/detail" else "app.py"))')
+    if server==WEBAPP_SERVER or 'self.path=="/detail"' not in server:raise ValueError("incompatible trusted server")
+    members["server.py"]=server.encode("utf8")
+    page=members["index.html"].decode("utf8").replace("Exécuter le traitement","Calculer la synthèse")
+    page=page.replace('id="run">Calculer la synthèse</button>','id="run">Calculer la synthèse</button><button id="detail">Voir les détails par enregistrement</button>')
+    page=page.replace("Colonnes : <code>group_id,count,result</code>","Synthèse : <code>group_id,count,result</code>. Détail : <code>group_id,record_id,result</code>.")
+    page=page.replace("Importer les données, exécuter le traitement et récupérer le résultat CSV.","Calculer le résultat de chaque enregistrement et le consolider par groupe ("+GROUP_LABELS[contract["reduction"]]+"). Exporter les deux vues séparément.")
+    page=page.replace("Vérifiez le résultat avant usage métier.","Vérifiez le résultat avant usage métier. Les exports sont des CSV bruts : importer les identifiants en texte dans un tableur.")
+    if 'id="detail"' not in page:raise ValueError("incompatible trusted interface")
+    members["index.html"]=page.encode("utf8")
+    members["app.js"]=ANALYSIS_JS.encode("utf8")
+    members["README.txt"]+=b"\nEdition analyse: charger un seul CSV, calculer la synthese ou le detail, exporter chaque vue. Les deux utilisent la meme definition certifiee. Les fichiers V1 originaux restent inchanges. Le test HTTP ne remplace pas une recette dans un navigateur."
+    return members
+
+def analysis_contracts(db):
+    import titan_innovation
+    titan_innovation.init(db)
+    result={}
+    for key,raw in db.execute("""SELECT id,contract FROM innovation_needs WHERE status='design_approved'
+                                AND contract LIKE '%"kind":"group_formula"%' ORDER BY id"""):
+        contract=json.loads(raw)
+        if titan_innovation.capability_verified(db,key,contract):
+            result["FLUX-PY-INNOV-"+key.upper()]=contract
+    return result
