@@ -553,3 +553,76 @@ class InnovationTests(unittest.TestCase):
             self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
             self.assertEqual(innovation.metrics(db)["verified_new_capabilities"],1)
             self.assertEqual(db.execute("SELECT count(*) FROM innovation_needs").fetchone()[0],1)
+
+
+    def test_certified_capability_composition_lifecycle(self):
+        import json,titan_local_design,titan_design,titan_build,build_utilities,factory
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)")
+        db.executemany("INSERT INTO discovery_needs VALUES(?,?,?,?)",[
+            ("a","Stock disponible","Stock moins réservations","LOG"),
+            ("b","Coût total","Quantité multipliée par prix","LOG"),
+            ("c","Valorisation restante","Combiner stock et coût","LOG")])
+        db.commit()
+        first=innovation.intake(db,dict(kind="formula",expression=["a","b","sub","0","max"],evidence="synthetic test"))
+        second=innovation.intake(db,dict(kind="formula",expression=["a","b","mul","1","add"],evidence="synthetic test"))
+        with db:db.executemany("INSERT INTO discovery_contract_links VALUES(?,?)",[("a",first),("b",second)])
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],2)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],2)
+            memory=innovation.capability_memory(db,"c","LOG")
+            handles={item["contract_id"]:item["handle"] for item in memory["certified_calculations_same_occupation"]}
+            proposal={"kind":"compose","composition":[
+                {"capability":handles[first],"arguments":["a","b"]},
+                {"capability":handles[second],"arguments":["s1","c"]}]}
+            spec,trace=innovation.compose_capabilities(db,proposal,memory)
+            self.assertEqual(len(trace),2)
+            from titan_unique import oracle
+            self.assertEqual(oracle(spec["expression"],{"a":10,"b":3,"c":5}),36)
+            response=MagicMock()
+            response.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps(proposal)}).encode()
+            with patch("titan_local_design.urllib.request.urlopen",return_value=response) as url:
+                self.assertEqual(titan_local_design.run(db)["accepted"],1)
+                self.assertIn("certified_calculations_same_occupation",json.loads(url.call_args.args[0].data)["prompt"])
+            key=db.execute("SELECT contract_id FROM discovery_contract_links WHERE need_id='c'").fetchone()[0]
+            self.assertNotIn(key,(first,second))
+            self.assertEqual(innovation.metrics(db)["verified_composed_capabilities"],0)
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            self.assertEqual(innovation.metrics(db)["verified_composed_capabilities"],1)
+            self.assertEqual(innovation.intake(db,dict(spec,evidence="same calculation without composition")),key)
+            innovation.record_composition(db,key,"c",trace)
+            self.assertEqual(db.execute("SELECT count(*) FROM capability_compositions").fetchone()[0],1)
+            with patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                titan_design.seed(db)
+                batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate,limit=3)
+                self.assertEqual(len(batch),3)
+                self.assertTrue(all(x["built"] for x in batch),batch)
+                self.assertTrue((root/"output"/"utilities"/("FLUX-PY-INNOV-"+key.upper()+".zip")).is_file())
+            with db:db.execute("UPDATE capability_reviews SET code_sha256='stale' WHERE id=?",(first,))
+            with self.assertRaises(ValueError):innovation.compose_capabilities(db,proposal,memory)
+            # The flattened composition has an independent proof and does not
+            # execute the source tools at runtime.
+            self.assertEqual(innovation.metrics(db)["verified_composed_capabilities"],1)
+            with db:db.execute("UPDATE capability_reviews SET code_sha256='stale' WHERE id=?",(key,))
+            self.assertEqual(innovation.metrics(db)["verified_composed_capabilities"],0)
+
+    def test_composition_refuses_untrusted_and_disconnected_stages(self):
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        key=innovation.intake(db,dict(kind="formula",expression=["a","b","add","1","add"],evidence="synthetic"))
+        memory={"certified_calculations_same_occupation":[{"handle":"c1","contract_id":key}]}
+        stage={"capability":"c1","arguments":["a","b"]}
+        with self.assertRaises(ValueError):innovation.compose_capabilities(db,{"kind":"compose","composition":[stage,{"capability":"c1","arguments":["s1","c"]}]},memory)
+        with self.assertRaises(ValueError):innovation.compose_capabilities(db,{"kind":"compose","composition":[stage,stage]}, {})
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],1)
+            self.assertTrue(innovation.approve(db,key))
+            for bad in ([stage,stage],[stage,{"capability":"c1","arguments":["s2","c"]}],
+                        [stage,{"capability":"c1","arguments":["s1","exec"]}],
+                        [stage,{"capability":"c1","arguments":["s1","c"]}],
+                        [{"capability":"c2","arguments":["a","b"]},stage]):
+                with self.assertRaises(ValueError):innovation.compose_capabilities(db,{"kind":"compose","composition":bad},memory)
