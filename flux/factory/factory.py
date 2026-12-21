@@ -645,6 +645,13 @@ def titan_plan(settings=None):
     with closing(sqlite3.connect(STATE/"titan-queue.db",timeout=30)) as db:
         import titan_build,titan_queue,build_utilities
         report={}
+        resource_decisions={}
+        def budget(step,current):
+            pending=db.execute("SELECT count(*) FROM innovation_needs WHERE status='review_required'").fetchone()[0]
+            decision=control_api.adaptive_budget(current,control_api.resource_snapshot(STATE),pending)
+            resource_decisions[step]=decision
+            control_api.atomic_json(STATE/"resource-status.json",{"updated_at":time.time(),"stage":step,**decision})
+            return decision["limits"]
         def design_status(step,status='running'):
             control_api.atomic_json(STATE/'design-status.json',{'step':step,'status':status,'updated_at':time.time(),'pid':os.getpid()})
         design_status('intake')
@@ -668,73 +675,82 @@ def titan_plan(settings=None):
         else:report['discovery']={'status':'paused'}
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status("innovation_evaluation")
-        if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,"innovation_evaluation"):
-            report['innovation_evaluation']=titan_innovation.evaluate_pending(db,STATE,limit=settings["batch"],priority_keys=priority_keys)
+        limits=budget("innovation_evaluation",settings)
+        if limits["batch"] and control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,"innovation_evaluation"):
+            report['innovation_evaluation']=titan_innovation.evaluate_pending(db,STATE,limit=limits["batch"],priority_keys=priority_keys)
             report['innovation_review']=titan_innovation.auto_review(db,build_utilities.RULE_CONTRACTS,build_utilities.AGGREGATE_CONTRACTS,curated_integrity=build_utilities.INTEGRITY_CONTRACTS,curated_allocation=build_utilities.ALLOCATION_CONTRACTS,curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)
         else:report['innovation_evaluation']={'status':'paused'}
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status("queue_and_build")
-        if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,'approved_build'):titan_design.seed(db)
+        limits=budget("queue_and_build",settings)
+        if limits["batch"] and control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,'approved_build'):titan_design.seed(db)
         import titan_build,titan_queue
         titan_queue.init(db)
         def build_enabled():
             current=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
             return control_api.enabled(current,"design_and_build") and control_api.enabled(current,"approved_build")
-        results=titan_build.run(db,STATE,inspect,privacy_gate,limit=settings["batch"],workers=settings["workers"],should_continue=build_enabled) if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,"approved_build") else []
+        results=titan_build.run(db,STATE,inspect,privacy_gate,limit=limits["batch"],workers=limits["workers"],should_continue=build_enabled) if limits["batch"] and control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,"approved_build") else []
         report.update(titan_queue.metrics(db))
         report['last_batch']=results
         import titan_unique,build_utilities
         report['functional_uniqueness']=titan_unique.audit(build_utilities.PROGRAMS)
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status('ollama')
-        if control_api.ollama_enabled(settings,STATE) and db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='discovery_needs'").fetchone():
+        limits=budget("ollama",settings)
+        if limits["proposals"] and control_api.ollama_enabled(settings,STATE) and db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='discovery_needs'").fetchone():
             try:
                 import titan_local_design
-                report['local_design']=titan_local_design.run(db,limit=settings['proposals'],model=os.environ.get('FLUX_LOCAL_MODEL','qwen3:4b'),should_continue=lambda:control_api.ollama_enabled(control_api.load(STATE),STATE))
+                report['local_design']=titan_local_design.run(db,limit=limits['proposals'],model=os.environ.get('FLUX_LOCAL_MODEL','qwen3:4b'),should_continue=lambda:control_api.ollama_enabled(control_api.load(STATE),STATE))
             except Exception as e:
                 report['local_design']={'status':'deferred','error':type(e).__name__}
-        else:report['local_design']={'status':'disabled_or_source_missing'}
+        else:report['local_design']={'status':'resource_deferred' if not limits["proposals"] and control_api.ollama_enabled(settings,STATE) else 'disabled_or_source_missing'}
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         # A newly accepted local contract need not wait for another full scan.
-        remaining=max(0,settings["batch"]-sum(report.get("innovation_evaluation",{}).get(k,0) for k in ("fixture_passed","fixture_failed","deferred")))
+        limits=budget("local_proposal_evaluation",settings)
+        remaining=max(0,limits["batch"]-sum(report.get("innovation_evaluation",{}).get(k,0) for k in ("fixture_passed","fixture_failed","deferred")))
         if remaining and report.get("local_design",{}).get("accepted",0) and control_api.enabled(settings,"innovation_evaluation") and control_api.enabled(settings,"design_and_build"):
             design_status("local_proposal_evaluation")
             report["local_proposal_evaluation"]=titan_innovation.evaluate_pending(db,STATE,limit=remaining)
             report["local_proposal_review"]=titan_innovation.auto_review(db,build_utilities.RULE_CONTRACTS,build_utilities.AGGREGATE_CONTRACTS,curated_integrity=build_utilities.INTEGRITY_CONTRACTS,curated_allocation=build_utilities.ALLOCATION_CONTRACTS,curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)
-            remaining_build=max(0,settings["batch"]-len(results))
             settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
+            limits=budget("local_proposal_build",settings)
+            remaining_build=max(0,limits["batch"]-len(results))
             if remaining_build and control_api.enabled(settings,"design_and_build") and control_api.enabled(settings,"approved_build"):
                 design_status("local_proposal_build")
                 titan_design.seed(db)
-                results.extend(titan_build.run(db,STATE,inspect,privacy_gate,limit=remaining_build,workers=settings["workers"],should_continue=build_enabled))
+                results.extend(titan_build.run(db,STATE,inspect,privacy_gate,limit=remaining_build,workers=limits["workers"],should_continue=build_enabled))
                 report.update(titan_queue.metrics(db))
                 report["last_batch"]=results
                 report["functional_uniqueness"]=titan_unique.audit(build_utilities.PROGRAMS)
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status("webapp_editions")
-        if control_api.enabled(settings,"design_and_build") and control_api.enabled(settings,"apps") and control_api.enabled(settings,"web"):
+        limits=budget("webapp_editions",settings)
+        if limits["prototypes"] and control_api.enabled(settings,"design_and_build") and control_api.enabled(settings,"apps") and control_api.enabled(settings,"web"):
             import build_apps
-            try:report["webapp_editions"]=build_apps.produce_webapps(db,STATE,inspect,privacy_gate,limit=settings["prototypes"])
+            try:report["webapp_editions"]=build_apps.produce_webapps(db,STATE,inspect,privacy_gate,limit=limits["prototypes"])
             except (OSError,ValueError,sqlite3.Error) as e:report["webapp_editions"]={"status":"deferred","error":type(e).__name__}
         else:report["webapp_editions"]={"status":"paused"}
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status("make_editions")
-        if control_api.enabled(settings,"design_and_build") and control_api.enabled(settings,"make"):
+        limits=budget("make_editions",settings)
+        if limits["prototypes"] and control_api.enabled(settings,"design_and_build") and control_api.enabled(settings,"make"):
             import build_make
-            try:report["make_editions"]=build_make.produce_rule_editions(db,STATE,inspect,privacy_gate,limit=settings["prototypes"])
+            try:report["make_editions"]=build_make.produce_rule_editions(db,STATE,inspect,privacy_gate,limit=limits["prototypes"])
             except (OSError,ValueError,sqlite3.Error) as e:report["make_editions"]={"status":"deferred","error":type(e).__name__}
         else:report["make_editions"]={"status":"paused"}
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status("static_sites")
-        if control_api.enabled(settings,"design_and_build") and control_api.enabled(settings,"web"):
+        limits=budget("static_sites",settings)
+        if limits["prototypes"] and control_api.enabled(settings,"design_and_build") and control_api.enabled(settings,"web"):
             import build_web
-            try:report["static_sites"]=build_web.produce_sites(db,STATE,inspect,privacy_gate,limit=settings["prototypes"])
+            try:report["static_sites"]=build_web.produce_sites(db,STATE,inspect,privacy_gate,limit=limits["prototypes"])
             except (OSError,ValueError,sqlite3.Error) as e:report["static_sites"]={"status":"deferred","error":type(e).__name__}
         else:report["static_sites"]={"status":"paused"}
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status('experimental')
+        limits=budget("experimental",settings)
         try:
-            report['experimental_batch']=titan_build.run_experimental(db,STATE,inspect,privacy_gate,limit=settings['prototypes']) if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,'experimental') else {'status':'paused'}
+            report['experimental_batch']=titan_build.run_experimental(db,STATE,inspect,privacy_gate,limit=limits['prototypes']) if limits["prototypes"] and control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,'experimental') else {'status':'paused'}
             db.execute('CREATE TABLE IF NOT EXISTS experimental_builds(sku TEXT PRIMARY KEY,digest TEXT NOT NULL)')
             report['experimental_archives']=db.execute('SELECT count(*) FROM experimental_builds').fetchone()[0]
         except Exception as e:
@@ -745,6 +761,7 @@ def titan_plan(settings=None):
         report['innovation']=titan_innovation.metrics(db,STATE,build_utilities.PROGRAMS)
         report["design_coverage"]=titan_discovery.design_coverage(db)
         report["design_sources"]=titan_discovery.design_source_counts(db)
+        report["resource_decisions"]=resource_decisions
         design_status('cycle','returned')
     report["generated_at"]=time.time()
     tmp=STATE/"titan-plan.tmp"
@@ -807,7 +824,10 @@ def throughput_report(stages,started_cycle):
     counters={"unique_skus":metrics.get("unique_skus"),"functional_candidates":metrics.get("functional_candidates"),
               "manufactured_products":innovation.get("manufactured_products"),"verified_experimental_archives":innovation.get("verified_experimental_archives"),
               "business_review_pending":needs.get("business_review_pending",0) if plan else None,
-              "commercially_qualified":metrics.get("commercially_qualified")}
+              "commercially_qualified":metrics.get("commercially_qualified"),
+              "verified_new_capabilities":innovation.get("verified_new_capabilities"),
+              "webapp_editions":metrics.get("webapp_editions"),"make_editions":metrics.get("make_editions"),
+              "static_sites":metrics.get("static_sites")}
     previous=prev.get("counters",{})
     delta={k:v-previous[k] if type(v) is int and type(previous.get(k)) is int else None for k,v in counters.items()}
     known=delta["manufactured_products"] is not None and delta["unique_skus"] is not None
@@ -816,7 +836,11 @@ def throughput_report(stages,started_cycle):
     if plan.get("discovery",{}).get("complete"):reasons.append("catalogue_discovery_complete")
     if plan and not plan.get("last_batch"):reasons.append("no_approved_build_returned")
     if needs.get("business_review_pending",0):reasons.append("business_review_pending")
-    if plan.get("local_design",{}).get("status") in ("service_deferred","disabled_or_source_missing"):reasons.append("local_design_"+plan["local_design"]["status"])
+    if plan.get("local_design",{}).get("status") in ("service_deferred","disabled_or_source_missing","resource_deferred"):reasons.append("local_design_"+plan["local_design"]["status"])
+    for decision in plan.get("resource_decisions",{}).values():
+        for reason in decision.get("reasons",[]):
+            code="resource_"+reason
+            if code not in reasons:reasons.append(code)
     sales=read("sales-status.json") if stages.get("sales_preparation",{}).get("status")=="returned" else {}
     if sales.get("updated_at",0)<started_cycle:sales={}
     if sales.get("status")=="awaiting_private_commerce_storage":reasons.append("awaiting_server_private_storage")

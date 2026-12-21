@@ -284,3 +284,73 @@ class ControlTests(unittest.TestCase):
                 self.assertFalse(item["sale_enabled"])
                 self.assertEqual(json.loads((root/"metrics.json").read_text())["static_sites"],1)
                 self.assertFalse(any(x["sku"].endswith("-SITE-V1") for x in json.loads((root/"public-catalog.json").read_text())["products"]))
+
+
+    def test_adaptive_limits_never_exceed_operator_configuration(self):
+        c=control.defaults()
+        c.update(batch=40,workers=3,prototypes=8,proposals=5)
+        before=json.dumps(c,sort_keys=True)
+        ample={"available_memory_bytes":12*control.GIB,"cpu_count":8,"load_per_cpu":0.1,"disk_free_bytes":100*control.GIB}
+        self.assertEqual(control.adaptive_budget(c,ample)["limits"],{k:c[k] for k in control.LIMITS})
+        moderate=control.adaptive_budget(c,dict(ample,available_memory_bytes=4*control.GIB))
+        self.assertEqual(moderate["limits"],{"batch":10,"workers":2,"prototypes":2,"proposals":1})
+        low=control.adaptive_budget(c,dict(ample,available_memory_bytes=2*control.GIB))
+        self.assertEqual(low["limits"],{"batch":5,"workers":1,"prototypes":1,"proposals":0})
+        critical=control.adaptive_budget(c,dict(ample,available_memory_bytes=control.GIB//2))
+        self.assertEqual(critical["limits"]["batch"],0)
+        self.assertEqual(critical["limits"]["prototypes"],0)
+        self.assertEqual(critical["limits"]["proposals"],0)
+        self.assertEqual(control.adaptive_budget(c,ample,pending_evaluations=80)["limits"]["proposals"],0)
+        unknown=control.adaptive_budget(c,dict(ample,available_memory_bytes=None))
+        self.assertEqual(unknown["limits"]["workers"],1)
+        self.assertEqual(unknown["limits"]["proposals"],1)
+        self.assertEqual(json.dumps(c,sort_keys=True),before)
+        c["modules"]["innovation_evaluation"]=False
+        self.assertEqual(control.adaptive_budget(c,ample)["limits"]["proposals"],0)
+        c["paused"]=True
+        self.assertEqual(control.adaptive_budget(c,ample)["limits"]["batch"],0)
+        self.assertEqual(control.adaptive_budget(c,ample)["limits"]["prototypes"],0)
+
+    def test_adaptive_budget_is_applied_to_real_design_dispatch(self):
+        import build_utilities,titan_innovation,titan_build,titan_discovery,titan_design,titan_local_design
+        import build_apps,build_make,build_web
+        from contextlib import ExitStack
+        with tempfile.TemporaryDirectory() as d,ExitStack() as stack:
+            root=Path(d)
+            stack.enter_context(patch.object(factory,"STATE",root))
+            stack.enter_context(patch.object(factory,"titan_selftest",return_value=True))
+            for name in ("RULE_CONTRACTS","AGGREGATE_CONTRACTS","INTEGRITY_CONTRACTS","ALLOCATION_CONTRACTS","CURATED_WORKFLOW_CONTRACTS"):
+                stack.enter_context(patch.object(build_utilities,name,{}))
+            stack.enter_context(patch.object(build_utilities,"PROGRAMS",{}))
+            stack.enter_context(patch.object(titan_discovery,"discover",return_value={"source_missing":True}))
+            stack.enter_context(patch.object(titan_discovery,"discover_occupations",return_value={"source_missing":True}))
+            evaluation=stack.enter_context(patch.object(titan_innovation,"evaluate_pending",return_value={"fixture_passed":0,"fixture_failed":0}))
+            review=stack.enter_context(patch.object(titan_innovation,"auto_review",return_value={}))
+            seed=stack.enter_context(patch.object(titan_design,"seed"))
+            build=stack.enter_context(patch.object(titan_build,"run",return_value=[]))
+            model=stack.enter_context(patch.object(titan_local_design,"run"))
+            webapp=stack.enter_context(patch.object(build_apps,"produce_webapps",return_value={}))
+            make=stack.enter_context(patch.object(build_make,"produce_rule_editions",return_value={}))
+            web=stack.enter_context(patch.object(build_web,"produce_sites",return_value={}))
+            experimental=stack.enter_context(patch.object(titan_build,"run_experimental",return_value={}))
+            c=control.defaults()
+            c["ollama"]="on"
+            control.save(root,c)
+            original=(root/"factory-control.json").read_bytes()
+            low={"available_memory_bytes":control.GIB//2,"cpu_count":8,"load_per_cpu":0,"disk_free_bytes":100*control.GIB}
+            with patch.object(control,"resource_snapshot",return_value=low):
+                factory.titan_plan()
+            for mock in (evaluation,review,seed,build,model,webapp,make,web,experimental):mock.assert_not_called()
+            self.assertIn("critical_memory_pressure",json.loads((root/"resource-status.json").read_text())["reasons"])
+            self.assertEqual((root/"factory-control.json").read_bytes(),original)
+            ample=dict(low,available_memory_bytes=4*control.GIB)
+            with patch.object(control,"resource_snapshot",return_value=ample):
+                factory.titan_plan()
+            self.assertEqual(evaluation.call_args.kwargs["limit"],10)
+            self.assertEqual(build.call_args.kwargs["workers"],2)
+            self.assertEqual(build.call_args.kwargs["limit"],10)
+            self.assertEqual(webapp.call_args.kwargs["limit"],2)
+            self.assertEqual(make.call_args.kwargs["limit"],2)
+            self.assertEqual(web.call_args.kwargs["limit"],2)
+            self.assertEqual(experimental.call_args.kwargs["limit"],2)
+            self.assertEqual((root/"factory-control.json").read_bytes(),original)
