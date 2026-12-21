@@ -3,9 +3,13 @@ import json,urllib.request,time
 import titan_innovation
 
 def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True):
+    titan_innovation.init(db)
     rows=db.execute("""SELECT n.id,n.title,n.benefit FROM discovery_needs n
         LEFT JOIN local_design_attempts a ON a.need_id=n.id
-        WHERE a.need_id IS NULL OR (a.status!='accepted' AND a.attempts<3 AND a.retry_after<=?)
+        WHERE (a.need_id IS NULL OR (a.status!='accepted' AND a.attempts<3 AND a.retry_after<=?))
+        AND NOT EXISTS (SELECT 1 FROM discovery_contract_links l
+            JOIN innovation_needs i ON i.id=l.contract_id
+            WHERE l.need_id=n.id AND i.status='design_approved')
         ORDER BY COALESCE(a.attempts,0),n.id LIMIT ?""",(int(time.time()),min(10,max(1,limit)))).fetchall()
     result={"accepted":0,"rejected":0,"duplicate":0}
     for index,(key,title,benefit) in enumerate(rows):

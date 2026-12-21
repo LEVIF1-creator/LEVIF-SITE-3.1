@@ -184,11 +184,11 @@ class InnovationTests(unittest.TestCase):
                 self.assertGreaterEqual(len(contracts),16)
                 self.assertTrue(set(["PURCHASE-THREE-WAY-MATCH","MULTILEVEL-BOM-EXPLOSION","FIFO-STOCK-ISSUE-COST","SHIPMENT-WEIGHT-BINNING","RECURRING-SERVICE-CALENDAR","CUSTOMER-REPEAT-ORDER-COHORT"]).issubset(contracts))
                 keys=[innovation.intake(db,dict(spec,kind="curated",evidence="Curated technical design: "+name)) for name,spec in contracts.items()]
-                self.assertEqual(innovation.evaluate_pending(db,root,limit=20)["fixture_passed"],len(contracts))
+                self.assertEqual(innovation.evaluate_pending(db,root,limit=50)["fixture_passed"],len(contracts))
                 self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=contracts)["approved"],len(contracts))
                 with patch.dict(build_utilities.PROGRAMS,{},clear=True):
                     titan_design.seed(db)
-                    batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate,limit=20)
+                    batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate,limit=50)
                     self.assertEqual(len(batch),len(contracts))
                     self.assertTrue(all(item["built"] for item in batch),batch)
                     paths=[root/"output"/"utilities"/("FLUX-PY-INNOV-"+key.upper()+".zip") for key in keys]
