@@ -431,3 +431,67 @@ class InnovationTests(unittest.TestCase):
             self.assertIn('"occupation": "B"',prompts[1])
             self.assertNotIn('"title": "Pending"'," ".join(prompts))
         self.assertEqual(db.execute("SELECT need_id FROM local_design_attempts ORDER BY need_id").fetchall(),[("a",),("c",)])
+
+
+    def test_self_extension_formula_independent_review_and_real_manufacture(self):
+        import json,build_utilities,titan_design,titan_build,factory,titan_local_design
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT)")
+        db.execute("INSERT INTO discovery_needs VALUES('real','Stock après réception','Calculer le stock non négatif après la demande')");db.commit()
+        spec={"kind":"formula","expression":["a","b","add","c","sub","0","max"]}
+        response=MagicMock()
+        response.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps(spec)}).encode()
+        with patch("titan_local_design.urllib.request.urlopen",return_value=response):
+            self.assertEqual(titan_local_design.run(db)["accepted"],1)
+        key=innovation.intake(db,dict(spec,evidence="second observation"))
+        self.assertEqual(key,innovation.intake(db,dict(kind="formula",expression=["b","a","add","c","sub","0","max"],evidence="reordered")))
+        with db:db.execute("UPDATE innovation_needs SET status='fixture_passed' WHERE id=?",(key,))
+        self.assertFalse(innovation.approve(db,key))
+        with db:db.execute("UPDATE innovation_needs SET status='review_required' WHERE id=?",(key,))
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+            proof=db.execute("SELECT cases,valid_cases FROM capability_reviews WHERE id=?",(key,)).fetchone()
+            self.assertGreaterEqual(proof[0],100)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            self.assertEqual(innovation.metrics(db)["verified_new_capabilities"],1)
+            with patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                titan_design.seed(db)
+                batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate)
+                self.assertEqual(len(batch),1)
+                self.assertTrue(batch[0]["built"],batch)
+                self.assertEqual(innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_products"],1)
+                self.assertEqual(titan_build.run(db,root,factory.inspect,factory.privacy_gate),[])
+            loaded={}
+            self.assertEqual(innovation.load_approved(db,loaded),1)
+            with db:db.execute("UPDATE capability_reviews SET code_sha256='wrong' WHERE id=?",(key,))
+            self.assertEqual(innovation.load_approved(db,loaded),0)
+            self.assertEqual(loaded,{})
+            self.assertEqual(innovation.metrics(db)["verified_new_capabilities"],0)
+            self.assertTrue((root/"output"/"utilities"/("FLUX-PY-INNOV-"+key.upper()+".zip")).is_file())
+
+    def test_capability_review_rejects_bad_calculation_and_dead_input(self):
+        from titan_intelligence import compile_formula
+        from titan_capability_review import verify
+        spec={"expression":["a","b","mul","c","add"]}
+        definition=compile_formula(spec)
+        self.assertGreaterEqual(verify(spec,definition)["valid_cases"],100)
+        bad=(*definition[:4],definition[4].replace("*","+"))
+        with self.assertRaises(ValueError):verify(spec,bad)
+        dead={"expression":["a","b","sub","b","add"]}
+        with self.assertRaises(ValueError):verify(dead,compile_formula(dead))
+        for expression in (["a","b","exec","1","add"],["a","d","add","1","add"],["a","b","add","1","add","add"]):
+            with self.assertRaises(ValueError):compile_formula({"expression":expression})
+
+    def test_sampled_equivalence_is_not_second_capability(self):
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        # Different expression trees, equivalent calculations on the audit corpus.
+        for expression in (["a","b","add","c","add"],["a","b","c","add","add"]):
+            innovation.intake(db,dict(kind="formula",expression=expression,evidence="synthetic test"))
+        with tempfile.TemporaryDirectory() as d:
+            r=innovation.evaluate_pending(db,d)
+            self.assertEqual(r,{"fixture_passed":1,"fixture_failed":1})
+            self.assertEqual(db.execute("SELECT count(*) FROM capability_reviews").fetchone()[0],1)

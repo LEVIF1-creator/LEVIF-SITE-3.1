@@ -272,3 +272,66 @@ for key,sides in sorted(groups.items()):
     if "amount" in checks:body+='    if integer(a["amount_cents"])!=integer(b["amount_cents"]):out.append([key,"amount_mismatch",integer(a["amount_cents"]),integer(b["amount_cents"])])\n'
     if "reference" in checks:body+='    if a["reference"].strip()!=b["reference"].strip():out.append([key,"reference_mismatch",a["reference"].strip(),b["reference"].strip()])\n'
     return ",".join(fields),"record_id,issue,left_value,right_value",fixture.getvalue(),expected,body
+
+
+# Capability grammar V1: novel arithmetic expressions, not arbitrary model code.
+FORMULA_INPUTS=("a","b","c","d")
+FORMULA_CONSTANTS=("0","1","100","10000")
+FORMULA_OPERATORS=("add","sub","mul","floor_div","min","max")
+FORMULA_BOUND=10**9
+FORMULA_LABELS={"add":"addition","sub":"soustraction","mul":"multiplication","floor_div":"division entière","min":"minimum","max":"maximum"}
+
+def formula_tree(spec):
+    tokens=spec["expression"]
+    if not isinstance(tokens,list) or not 5<=len(tokens)<=31 or any(type(t) is not str for t in tokens):
+        raise ValueError("invalid expression")
+    stack=[]
+    for token in tokens:
+        if token in FORMULA_INPUTS or token in FORMULA_CONSTANTS:stack.append(token)
+        elif token in FORMULA_OPERATORS and len(stack)>=2:
+            right,left=stack.pop(),stack.pop()
+            if token in ("add","mul","min","max") and repr(left)>repr(right):left,right=right,left
+            stack.append((token,left,right))
+        else:raise ValueError("unknown token or incomplete expression")
+    if len(stack)!=1:raise ValueError("unbalanced expression")
+    used={t for t in tokens if t in FORMULA_INPUTS}
+    if not 2<=len(used)<=4 or used!=set(FORMULA_INPUTS[:len(used)]):
+        raise ValueError("use contiguous input roles a,b,c,d")
+    return stack[0],FORMULA_INPUTS[:len(used)]
+
+def canonical_formula(spec):
+    tree,_=formula_tree(spec)
+    def flatten(node):
+        if isinstance(node,str):return [node]
+        return flatten(node[1])+flatten(node[2])+[node[0]]
+    return flatten(tree)
+
+def compile_formula(spec):
+    import csv,io,itertools
+    tree,fields=formula_tree(spec)
+    def render(node):
+        if isinstance(node,str):return node
+        op,left,right=node
+        a,b=render(left),render(right)
+        if op in ("min","max"):return op+"("+a+","+b+")"
+        return "("+a+{"add":"+","sub":"-","mul":"*","floor_div":"//"}[op]+b+")"
+    def calculate(node,values):
+        if isinstance(node,str):return int(node) if node in FORMULA_CONSTANTS else values[node]
+        op,left,right=node
+        a,b=calculate(left,values),calculate(right,values)
+        return {"add":operator.add,"sub":operator.sub,"mul":operator.mul,"floor_div":operator.floordiv,"min":min,"max":max}[op](a,b)
+    fixture=io.StringIO(newline="")
+    writer=csv.writer(fixture,lineterminator="\n")
+    expected=[]
+    for row in itertools.product((0,1,7,100),repeat=len(fields)):
+        try:result=calculate(tree,dict(zip(fields,row)))
+        except ZeroDivisionError:continue
+        record="T"+str(len(expected))
+        writer.writerow([record,*row])
+        expected.append([record,str(result)])
+        if len(expected)==8:break
+    if not expected:raise ValueError("no valid fixture")
+    body='seen=set()\nfor r in rows:\n    record=r["record_id"].strip()\n    if not record or record in seen:raise ValueError("invalid record identifier")\n    seen.add(record)\n'
+    for field in fields:body+='    '+field+'=integer(r["'+field+'"])\n    if '+field+'>1000000000:raise ValueError("input above bound")\n'
+    body+='    out.append([record,'+render(tree)+'])\n'
+    return ",".join(("record_id",*fields)),"record_id,result",fixture.getvalue(),expected,body

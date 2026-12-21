@@ -47,6 +47,9 @@ jobs:
       - name: Validate exact ZIP staging on Windows
         working-directory: flux/factory
         run: python -m unittest test_factory_control
+      - name: Validate autonomous capabilities and independent review on Windows
+        working-directory: flux/factory
+        run: python -m unittest test_titan_innovation.InnovationTests.test_self_extension_formula_independent_review_and_real_manufacture test_titan_innovation.InnovationTests.test_capability_review_rejects_bad_calculation_and_dead_input test_titan_innovation.InnovationTests.test_sampled_equivalence_is_not_second_capability
       - name: Validate isolated FLUX checkout on Windows
         working-directory: flux/factory
         run: python -m unittest test_runtime_isolation
