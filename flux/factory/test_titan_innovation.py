@@ -343,3 +343,16 @@ class InnovationTests(unittest.TestCase):
             self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],1)
             self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
             self.assertEqual(innovation.metrics(db)["needs"],{"design_approved":1,"fixture_failed":1})
+
+
+    def test_make_rule_all_operators_and_refusal_of_unknown_mapping(self):
+        import build_make,json
+        for op in ("gt","lt","ge","le","eq"):
+            spec={"identifier":"record","actual":"units","threshold":"limit","operator":op}
+            members=build_make.rule_edition_members("FLUX-PY-TEST",spec)
+            cases=json.loads(members["test-cases.json"])
+            self.assertEqual(len(cases["cases"]),6)
+            self.assertFalse(cases["make_execution_verified"])
+            blueprint=json.loads(members["blueprint.json"])
+            blueprint["flow"][1]["mapper"]["variables"][-1]["value"]="{{unexpected()}}"
+            with self.assertRaises(ValueError):build_make.simulate_rule_blueprint(blueprint)
