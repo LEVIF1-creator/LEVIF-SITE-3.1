@@ -23,6 +23,9 @@ def init(db):
     db.execute("CREATE UNIQUE INDEX IF NOT EXISTS capability_fingerprint ON capability_reviews(validator,fingerprint)")
     db.execute("""CREATE TABLE IF NOT EXISTS capability_feedback(
         id TEXT PRIMARY KEY, reason TEXT NOT NULL, recorded_at REAL NOT NULL)""")
+    db.execute("""CREATE TABLE IF NOT EXISTS capability_compositions(
+        contract_id TEXT NOT NULL, need_id TEXT NOT NULL, trace_sha256 TEXT NOT NULL,
+        trace TEXT NOT NULL, PRIMARY KEY(contract_id,need_id,trace_sha256))""")
     db.execute("""CREATE TABLE IF NOT EXISTS innovation_eval_retry(
         id TEXT PRIMARY KEY, attempts INTEGER NOT NULL, retry_after REAL NOT NULL, error TEXT NOT NULL)""")
     db.commit()
@@ -50,6 +53,8 @@ def metrics(db,state=None,programs=None):
     result={"needs":dict(db.execute("SELECT status,count(*) FROM innovation_needs GROUP BY status")),
             "manufactured_products":0,"verified_experimental_archives":0,"composed_workflows":0}
     result["verified_new_capabilities"]=sum(capability_verified(db,key,json.loads(raw)) for key,raw in db.execute("SELECT i.id,i.contract FROM capability_reviews r JOIN innovation_needs i ON i.id=r.id WHERE i.status='design_approved'"))
+    result["verified_composed_capabilities"]=sum(capability_verified(db,key,json.loads(raw)) for key,raw in db.execute("""SELECT DISTINCT i.id,i.contract FROM innovation_needs i
+        JOIN capability_compositions c ON c.contract_id=i.id WHERE i.status='design_approved'"""))
     if state is None:
         return result
     import titan_queue
@@ -354,6 +359,61 @@ def capability_memory(db,need_id,occupation=""):
         for key,raw in rows:
             spec=json.loads(raw)
             if spec.get("kind")=="formula" and capability_verified(db,key,spec):
-                known.append({"expression":spec["expression"]})
+                known.append({"expression":spec["expression"],"handle":"c"+str(len(known)+1),"contract_id":key})
             if len(known)>=3:break
     return {"previous_rejections":rejected,"certified_calculations_same_occupation":known}
+
+
+def compose_capabilities(db,proposal,memory):
+    """Expand a bounded chain of certified arithmetic expressions, never source code.
+
+    Intermediate values are arithmetic subexpressions, not calls to the original
+    CSV tools. The resulting formula requires its own independent proof.
+    """
+    from titan_intelligence import FORMULA_INPUTS,FORMULA_CONSTANTS,formula_tree,canonical_formula
+    init(db)
+    if not isinstance(proposal,dict) or set(proposal)!={"kind","composition"} or proposal["kind"]!="compose":
+        raise ValueError("invalid composition proposal")
+    stages=proposal["composition"]
+    if not isinstance(stages,list) or not 2<=len(stages)<=3:raise ValueError("invalid composition length")
+    available={item["handle"]:item["contract_id"] for item in memory.get("certified_calculations_same_occupation",[])}
+    expanded={}
+    trace=[]
+    used=set()
+    for index,stage in enumerate(stages,1):
+        if not isinstance(stage,dict) or set(stage)!={"capability","arguments"}:raise ValueError("invalid composition stage")
+        handle=stage["capability"]
+        args=stage["arguments"]
+        if not isinstance(handle,str) or handle not in available:raise ValueError("unknown capability")
+        key=available[handle]
+        row=db.execute("SELECT contract FROM innovation_needs WHERE id=? AND status='design_approved'",(key,)).fetchone()
+        if not row:raise ValueError("unapproved capability")
+        spec=json.loads(row[0])
+        if spec.get("kind")!="formula" or not capability_verified(db,key,spec):
+            raise ValueError("uncertified capability")
+        _,roles=formula_tree(spec)
+        if not isinstance(args,list) or len(args)!=len(roles) or any(type(a) is not str for a in args):
+            raise ValueError("incorrect capability arity")
+        if index>1 and "s"+str(index-1) not in args:raise ValueError("disconnected composition")
+        mapped={}
+        for role,arg in zip(roles,args):
+            if arg in FORMULA_INPUTS or arg in FORMULA_CONSTANTS:mapped[role]=[arg]
+            elif arg in expanded:mapped[role]=expanded[arg]
+            else:raise ValueError("unknown input or forward reference")
+        tokens=[]
+        for token in spec["expression"]:
+            tokens.extend(mapped.get(token,[token]))
+            if len(tokens)>31:raise ValueError("expanded expression too large")
+        expanded["s"+str(index)]=tokens
+        proof=db.execute("SELECT validator,code_sha256 FROM capability_reviews WHERE id=?",(key,)).fetchone()
+        trace.append({"source_contract":key,"source_validator":proof[0],"source_code_sha256":proof[1],"arguments":args})
+        used.add(key)
+    if len(used)<2:raise ValueError("composition requires distinct capabilities")
+    result={"kind":"formula","expression":canonical_formula({"expression":expanded["s"+str(len(stages))]})}
+    return result,trace
+
+def record_composition(db,key,need_id,trace):
+    raw=json.dumps(trace,sort_keys=True,separators=(",",":"))
+    digest=hashlib.sha256(raw.encode("utf8")).hexdigest()
+    with db:
+        db.execute("INSERT OR IGNORE INTO capability_compositions VALUES(?,?,?,?)",(key,need_id,digest,raw))
