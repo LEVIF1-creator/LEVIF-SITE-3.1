@@ -29,6 +29,8 @@ def submit(root, db, model):
     # Route failed real builds to diagnostic review; never execute model output.
     if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='builds'").fetchone():
         for lot_id,lane,attempts in db.execute("SELECT lot,lane,attempts FROM builds WHERE status='failed'").fetchall():
+            if lane not in ("python","web") or not lot_id.isdigit():
+                continue
             script=root/(("package" if lane=="python" else "sites")+lot_id+".py")
             if not script.is_file():
                 continue
@@ -38,7 +40,7 @@ def submit(root, db, model):
                 supervisor.enqueue(db,"build-error-resolver",model,task)
                 count+=1
     for row in inventory(root):
-        if not row["script_present"]:
+        if row.get("artifact") or not row["script_present"]:
             continue
         p=(root/row["script"]).resolve()
         data=p.read_bytes()
