@@ -199,3 +199,34 @@ class ControlTests(unittest.TestCase):
                     self.assertFalse(any(x["sku"].endswith("-WEBAPP-V1") for x in json.loads((root/"public-catalog.json").read_text())["products"]))
                     with zipfile.ZipFile(archive,"a") as z:z.writestr("extra.py","raise RuntimeError('untrusted')")
                     with self.assertRaises(ValueError):build_apps.verify_webapp(archive,sku,build_utilities.PROGRAMS[sku])
+
+
+    def test_cloud_preflight_uses_external_staging_without_network(self):
+        import hashlib,os,zipfile
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve()
+            stage=root/"commerce-staging"
+            objects=stage/"objects"
+            objects.mkdir(parents=True)
+            tmp=objects/"fixture.zip"
+            with zipfile.ZipFile(tmp,"w") as z:z.writestr("README.txt","synthetic acceptance")
+            sha=hashlib.sha256(tmp.read_bytes()).hexdigest()
+            tmp.rename(objects/(sha+".zip"))
+            sku="FLUX-PY-FIXTURE-001"
+            item={"sku":sku,"sha256":sha,"object_key":"objects/"+sha+".zip","status":"staged_exact_zip","sale_enabled":False,"commercial_review_required":True}
+            control.atomic_json(stage/"delivery-staging.json",{"schema":1,"items":[item],"commercial_release":False,"payment_activation":False})
+            staging={"status":"completed","transfer_manifest_status":"ready","local_staging_root":str(stage)}
+            with patch.dict(os.environ,{"FLUX_BLOB_STORE_ID":"","FLUX_BLOB_TRANSFER_TOKEN":""}):
+                result=factory.private_cloud_preflight(staging)
+            self.assertEqual(result["status"],"awaiting_transfer_approvals",result)
+            self.assertEqual(result["counts"],{"awaiting_transfer_approval":1})
+            self.assertFalse(result["network_access"])
+            self.assertFalse(result["payment_enabled"])
+            control.atomic_json(root/"blob-transfer-approvals.json",{"schema":1,"items":[{"sku":sku,"sha256":sha,"cloud_transfer_authorized":True,"privacy_review":True,"ip_disclosure_review":True}]})
+            with patch.dict(os.environ,{"FLUX_BLOB_STORE_ID":"","FLUX_BLOB_TRANSFER_TOKEN":""}),patch.object(factory.shutil,"which",return_value="synthetic-node"):
+                result=factory.private_cloud_preflight(staging)
+            self.assertEqual(result["counts"],{"ready":1})
+            self.assertEqual(result["status"],"awaiting_private_store_configuration")
+            self.assertNotIn(str(root),json.dumps(result))
+            (objects/(sha+".zip")).write_bytes(b"changed")
+            self.assertEqual(factory.private_cloud_preflight(staging)["status"],"archive_review_required")
