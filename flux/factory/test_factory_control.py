@@ -117,3 +117,46 @@ class ControlTests(unittest.TestCase):
             with patch.object(factory,"ROOT",root):
                 self.assertEqual(factory.stage_private_delivery()["status"],"external_private_data_required")
             self.assertFalse(json.loads((root/"delivery-staging.json").read_text())["commercial_release"])
+
+    def test_legacy_checkout_stages_outside_git(self):
+        import build_utilities,hashlib
+        with tempfile.TemporaryDirectory() as d:
+            checkout=Path(d)/"checkout"
+            (checkout/".git").mkdir(parents=True)
+            state=checkout/"TITAN-DATA"
+            out=state/"output"/"utilities"
+            out.mkdir(parents=True)
+            sku,spec=next(iter(build_utilities.PROGRAMS.items()))
+            build_utilities.build_one(out,sku,spec)
+            original=(out/(sku+".zip")).read_bytes()
+            digest=hashlib.sha256(original).hexdigest()
+            with patch.object(factory,"STATE",state),patch.object(factory,"ROOT",checkout),patch.object(factory,"discover",return_value=[]):
+                factory.cycle(publish=False)
+                result=factory.stage_private_delivery()
+                self.assertEqual(result["storage_location"],"external_checkout_sibling")
+                self.assertEqual(result["counts"],{"staged_exact_zip":1})
+                target=Path(result["local_staging_root"])
+                self.assertFalse(target.is_relative_to(checkout))
+                self.assertEqual((target/"objects"/(digest+".zip")).read_bytes(),original)
+                self.assertEqual(factory.stage_private_delivery()["counts"],{"staged_exact_zip":1})
+                self.assertEqual((out/(sku+".zip")).read_bytes(),original)
+                self.assertFalse((state/"commerce-staging").exists())
+                self.assertFalse(result["commercial_release"])
+
+    def test_throughput_distinguishes_stagnation_and_missing_data(self):
+        import time
+        with tempfile.TemporaryDirectory() as d,patch.object(factory,"STATE",Path(d)):
+            root=Path(d)
+            started=time.time()-1
+            stages={"design_and_build":{"status":"returned"},"inventory_and_publication":{"status":"returned"}}
+            control.atomic_json(root/"metrics.json",{"timestamp":time.time(),"unique_skus":357,"functional_candidates":54,"commercially_qualified":0})
+            control.atomic_json(root/"titan-plan.json",{"generated_at":time.time(),"innovation":{"manufactured_products":11,"verified_experimental_archives":65,"needs":{"business_review_pending":65}},"discovery":{"complete":True},"last_batch":[]})
+            a=factory.throughput_report(stages,started)
+            self.assertIsNone(a["delta"]["manufactured_products"])
+            b=factory.throughput_report(stages,started)
+            self.assertEqual(b["delta"]["manufactured_products"],0)
+            self.assertEqual(b["cycles_without_growth"],1)
+            self.assertIn("business_review_pending",b["reasons"])
+            c=factory.throughput_report({},started)
+            self.assertIsNone(c["delta"]["manufactured_products"])
+            self.assertEqual(c["cycles_without_growth"],0)

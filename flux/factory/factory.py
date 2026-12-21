@@ -397,16 +397,27 @@ def stage_private_delivery(limit=20):
     import re,tempfile
     state=STATE.resolve()
     target=state/"commerce-staging"
-    result={"schema":1,"updated_at":time.time(),"status":"completed","items":[],"payment_activation":False,"commercial_release":False}
+    result={"schema":1,"updated_at":time.time(),"status":"completed","items":[],"payment_activation":False,"commercial_release":False,"storage_location":"data_directory"}
     def finish():
         from collections import Counter
         result["counts"]=dict(Counter(x["status"] for x in result["items"]))
         control_api.atomic_json(STATE/"delivery-staging.json",result)
         return result
-    # Never stage archives in a Git working tree or follow a redirected staging folder.
-    if state.is_relative_to(ROOT.resolve()) or any((p/".git").exists() for p in (state,*state.parents)) or target.resolve()!=target:
+    # The legacy launcher places TITAN-DATA inside the checkout. Preserve its
+    # databases and source archives, but stage exact copies outside every Git tree.
+    checkout=next((p for p in (state,*state.parents) if (p/".git").exists()),None)
+    if state.is_relative_to(ROOT.resolve()) or checkout is not None:
+        checkout=checkout or ROOT.resolve()
+        if state==checkout or state==ROOT.resolve():
+            result["status"]="external_private_data_required"
+            return finish()
+        namespace=hashlib.sha256(os.path.normcase(str(state)).encode("utf8")).hexdigest()[:16]
+        target=checkout.parent/(checkout.name+"-TITAN-PRIVATE")/namespace/"commerce-staging"
+        result["storage_location"]="external_checkout_sibling"
+    if target.resolve()!=target or target.is_relative_to(ROOT.resolve()) or any((p/".git").exists() for p in (target,*target.parents)):
         result["status"]="external_private_data_required"
         return finish()
+    result["local_staging_root"]=str(target)
     try:
         queue=json.loads((STATE/"qualification-queue.json").read_text(encoding="utf8"))
         inventory=json.loads((STATE/"report.json").read_text(encoding="utf8"))
@@ -425,7 +436,10 @@ def stage_private_delivery(limit=20):
     if objects.resolve()!=objects:
         result["status"]="unsafe_staging_path"
         return finish()
-    objects.mkdir(parents=True,exist_ok=True)
+    try:objects.mkdir(parents=True,exist_ok=True)
+    except OSError:
+        result["status"]="staging_directory_unavailable"
+        return finish()
     attempts=0
     def digest(p):
         with p.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
@@ -478,12 +492,12 @@ def sales_preparation():
     """Stage local candidates and read existing commercial database only; never activate payments."""
     import subprocess
     staging=stage_private_delivery()
-    stage_summary={"local_staging_status":staging["status"],"local_staging_counts":staging["counts"]}
+    stage_summary={"local_staging_status":staging["status"],"local_staging_counts":staging["counts"],"local_storage_location":staging["storage_location"]}
     database=os.environ.get("FLUX_MARKET_DB")
     private_root=os.environ.get("FLUX_PRIVATE_FILES")
     if not database or not private_root or not Path(database).is_file() or not Path(private_root).is_dir():
         control_api.atomic_json(STATE/"sales-status.json",{**stage_summary,"status":"awaiting_private_commerce_storage","updated_at":time.time(),"payment_enabled":False})
-        print(json.dumps({"sales_preparation":"awaiting_private_commerce_storage"}),flush=True)
+        print(json.dumps({"sales_preparation":"awaiting_private_commerce_storage",**stage_summary}),flush=True)
         return
     script=ROOT/"flux"/"marketplace"/"prepare_sales.py"
     report=STATE/"sales-preparation.json"
@@ -582,10 +596,12 @@ def titan_plan(settings=None):
         titan_innovation.load_approved(db,build_utilities.PROGRAMS)
         report['innovation']=titan_innovation.metrics(db,STATE,build_utilities.PROGRAMS)
         design_status('cycle','returned')
+    report["generated_at"]=time.time()
     tmp=STATE/"titan-plan.tmp"
     tmp.write_text(json.dumps(report,indent=2),encoding="utf8")
     tmp.replace(STATE/"titan-plan.json")
-    print(json.dumps({"titan_plan":report}),flush=True)
+    innovation=report["innovation"]
+    print("TITAN | fabrication="+str(innovation["manufactured_products"])+" | prototypes="+str(innovation["verified_experimental_archives"])+" | nouveaux besoins="+str(report.get("discovery",{}).get("new_candidates","-"))+" | revue métier="+str(innovation["needs"].get("business_review_pending",0)),flush=True)
 
 def titan_storage_audit():
     from contextlib import closing
@@ -623,6 +639,46 @@ def titan_capacity_audit():
     tmp.write_text(json.dumps(data,indent=2),encoding="utf8")
     tmp.replace(report)
     print(json.dumps({"titan_capacity":data}),flush=True)
+
+def throughput_report(stages,started_cycle):
+    """Report observed growth, never count a repeated scan as production."""
+    def read(name):
+        try:
+            data=json.loads((STATE/name).read_text(encoding="utf8"))
+            return data if isinstance(data,dict) else {}
+        except (OSError,ValueError,TypeError):return {}
+    prev=read("throughput-status.json")
+    metrics=read("metrics.json") if stages.get("inventory_and_publication",{}).get("status")=="returned" else {}
+    plan=read("titan-plan.json") if stages.get("design_and_build",{}).get("status")=="returned" else {}
+    if metrics.get("timestamp",0)<started_cycle:metrics={}
+    if plan.get("generated_at",0)<started_cycle:plan={}
+    innovation=plan.get("innovation",{})
+    needs=innovation.get("needs",{})
+    counters={"unique_skus":metrics.get("unique_skus"),"functional_candidates":metrics.get("functional_candidates"),
+              "manufactured_products":innovation.get("manufactured_products"),"verified_experimental_archives":innovation.get("verified_experimental_archives"),
+              "business_review_pending":needs.get("business_review_pending",0) if plan else None,
+              "commercially_qualified":metrics.get("commercially_qualified")}
+    previous=prev.get("counters",{})
+    delta={k:v-previous[k] if type(v) is int and type(previous.get(k)) is int else None for k,v in counters.items()}
+    known=delta["manufactured_products"] is not None and delta["unique_skus"] is not None
+    stalled=(int(prev.get("cycles_without_growth",0))+1 if known and delta["manufactured_products"]==0 and delta["unique_skus"]==0 else 0)
+    reasons=[]
+    if plan.get("discovery",{}).get("complete"):reasons.append("catalogue_discovery_complete")
+    if plan and not plan.get("last_batch"):reasons.append("no_approved_build_returned")
+    if needs.get("business_review_pending",0):reasons.append("business_review_pending")
+    if plan.get("local_design",{}).get("status") in ("service_deferred","disabled_or_source_missing"):reasons.append("local_design_"+plan["local_design"]["status"])
+    sales=read("sales-status.json") if stages.get("sales_preparation",{}).get("status")=="returned" else {}
+    if sales.get("updated_at",0)<started_cycle:sales={}
+    if sales.get("status")=="awaiting_private_commerce_storage":reasons.append("awaiting_server_private_storage")
+    if sales.get("local_staging_status") not in (None,"completed"):reasons.append("local_staging_"+str(sales["local_staging_status"]))
+    now=time.time()
+    elapsed=now-prev.get("updated_at",now)
+    rate=round(delta["manufactured_products"]*3600/elapsed,2) if known and elapsed>0 and delta["manufactured_products"]>=0 else None
+    result={"updated_at":now,"counters":counters,"delta":delta,"cycles_without_growth":stalled,"manufactured_per_hour_observed":rate,"reasons":reasons,
+            "local_staging_counts":sales.get("local_staging_counts",{}),"payment_enabled":False}
+    control_api.atomic_json(STATE/"throughput-status.json",result)
+    print("TITAN | references="+str(counters["unique_skus"])+" | nouveaux produits="+str(delta["manufactured_products"])+" | cycles sans hausse="+str(stalled)+" | causes="+",".join(reasons),flush=True)
+    return result
 
 def integrated_cycle():
     """Single ordered production cycle; independent failures are visible and retried."""
@@ -668,6 +724,7 @@ def integrated_cycle():
             print(json.dumps({"stage":name,**stages[name]}),flush=True)
         report_cycle(None,"between_stages",settings)
     report_cycle(None,"paused" if settings["paused"] else "cycle_finished",settings)
+    throughput_report(stages,started_cycle)
 
 def main():
     parser=argparse.ArgumentParser()
