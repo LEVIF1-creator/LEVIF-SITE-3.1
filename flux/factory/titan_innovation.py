@@ -1,14 +1,14 @@
 """Private business-needs intake. Ideas never count as manufactured products."""
 import hashlib,json,re
-from titan_intelligence import compile_rule,compile_aggregate,compile_integrity,compile_allocation,compile_pipeline,pipeline_stages,compile_audit,audit_checks,compile_reconcile,reconcile_checks,compile_formula,canonical_formula,FORMULA_LABELS
+from titan_intelligence import compile_rule,compile_aggregate,compile_integrity,compile_allocation,compile_pipeline,pipeline_stages,compile_audit,audit_checks,compile_reconcile,reconcile_checks,compile_formula,canonical_formula,FORMULA_LABELS,compile_group_formula,GROUP_LABELS
 def compile_curated(spec):
     from build_utilities import CURATED_WORKFLOWS
     name=spec["workflow"]
     if not isinstance(name,str) or name not in CURATED_WORKFLOWS:raise ValueError("unknown curated workflow")
     return CURATED_WORKFLOWS[name]
 
-COMPILERS={'curated':compile_curated,'rule':compile_rule,'aggregate':compile_aggregate,'integrity':compile_integrity,'allocation':compile_allocation,'pipeline':compile_pipeline,'audit':compile_audit,'reconcile':compile_reconcile,'formula':compile_formula}
-FIELDS={'formula':('expression',),'reconcile':('checks',),'audit':('checks',),'pipeline':('stages',),'curated':('workflow',),'rule':('identifier','actual','threshold','operator'),'aggregate':('identifier','actual','threshold'),'integrity':('identifier','required','quantity','unit','declared'),'allocation':('identifier','resource','available','requested','priority')}
+COMPILERS={'curated':compile_curated,'rule':compile_rule,'aggregate':compile_aggregate,'integrity':compile_integrity,'allocation':compile_allocation,'pipeline':compile_pipeline,'audit':compile_audit,'reconcile':compile_reconcile,'formula':compile_formula,'group_formula':compile_group_formula}
+FIELDS={'group_formula':('expression','reduction'),'formula':('expression',),'reconcile':('checks',),'audit':('checks',),'pipeline':('stages',),'curated':('workflow',),'rule':('identifier','actual','threshold','operator'),'aggregate':('identifier','actual','threshold'),'integrity':('identifier','required','quantity','unit','declared'),'allocation':('identifier','resource','available','requested','priority')}
 
 def init(db):
     db.execute("""CREATE TABLE IF NOT EXISTS innovation_needs(
@@ -38,7 +38,7 @@ def intake(db,need):
     if not isinstance(evidence,str) or not evidence.strip() or len(evidence)>500:raise ValueError("evidence required")
     fields={k:need[k] for k in FIELDS[kind]}
     compiler=COMPILERS[kind]
-    if kind=="formula":fields={"expression":canonical_formula(fields)}
+    if kind in ("formula","group_formula"):fields["expression"]=canonical_formula(fields)
     compiler(fields)
     canonical=json.dumps({"kind":kind,**fields},sort_keys=True,separators=(",",":"))
     key=hashlib.sha256(canonical.encode()).hexdigest()
@@ -55,6 +55,7 @@ def metrics(db,state=None,programs=None):
     result["verified_new_capabilities"]=sum(capability_verified(db,key,json.loads(raw)) for key,raw in db.execute("SELECT i.id,i.contract FROM capability_reviews r JOIN innovation_needs i ON i.id=r.id WHERE i.status='design_approved'"))
     result["verified_composed_capabilities"]=sum(capability_verified(db,key,json.loads(raw)) for key,raw in db.execute("""SELECT DISTINCT i.id,i.contract FROM innovation_needs i
         JOIN capability_compositions c ON c.contract_id=i.id WHERE i.status='design_approved'"""))
+    result["verified_grouped_capabilities"]=sum(capability_verified(db,key,json.loads(raw)) for key,raw in db.execute("""SELECT i.id,i.contract FROM capability_reviews r JOIN innovation_needs i ON i.id=r.id WHERE i.status='design_approved' AND i.contract LIKE '%"kind":"group_formula"%'"""))
     if state is None:
         return result
     import titan_queue
@@ -108,11 +109,13 @@ def import_needs(db,path,limit=100):
     return {"accepted":accepted,"rejected":rejected}
 
 def capability_verified(db,key,spec,definition=None):
-    if spec.get("kind")!="formula":return True
-    from titan_unique import VALIDATOR_VERSION,digest_source
-    definition=definition or compile_formula(spec)
+    if spec.get("kind") not in ("formula","group_formula"):return True
+    from titan_unique import VALIDATOR_VERSION,GROUP_VALIDATOR_VERSION,digest_source
+    grouped=spec["kind"]=="group_formula"
+    version=GROUP_VALIDATOR_VERSION if grouped else VALIDATOR_VERSION
+    definition=definition or COMPILERS[spec["kind"]](spec)
     row=db.execute("SELECT validator,code_sha256,cases,valid_cases FROM capability_reviews WHERE id=?",(key,)).fetchone()
-    return bool(row and row[0]==VALIDATOR_VERSION and row[1]==digest_source(definition) and row[2]>=100 and row[3]>=16)
+    return bool(row and row[0]==version and row[1]==digest_source(definition) and row[2]>=100 and row[3]>=(100 if grouped else 16))
 
 def approve(db,key):
     """Explicit local review decision; no commercial approval."""
@@ -127,7 +130,7 @@ def load_approved(db,programs):
     added=0
     # Revoke only active registrations whose capability proof is missing or stale.
     # Preserve the SQLite history, built ZIPs and published records.
-    for key,raw,status in db.execute("SELECT id,contract,status FROM innovation_needs WHERE contract LIKE '%\"kind\":\"formula\"%'"):
+    for key,raw,status in db.execute("SELECT id,contract,status FROM innovation_needs WHERE (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%')"):
         sku="FLUX-PY-INNOV-"+key.upper()
         if sku in programs and (status!="design_approved" or not capability_verified(db,key,json.loads(raw))):
             programs.pop(sku)
@@ -160,7 +163,7 @@ def evaluate_pending(db,state,limit=10,priority_keys=()):
     # Existing certificates are immutable evidence. Revalidate a stale proof
     # rather than leaving its design silently approved but impossible to build.
     stale=[]
-    for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved' AND contract LIKE '%\"kind\":\"formula\"%' ORDER BY id"):
+    for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved' AND (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%') ORDER BY id"):
         if not capability_verified(db,key,json.loads(raw)):
             stale.append(key)
             if len(stale)>=limit:break
@@ -187,9 +190,9 @@ def evaluate_pending(db,state,limit=10,priority_keys=()):
             with tempfile.TemporaryDirectory(dir=state) as d:
                 result=build_one(Path(d),"TEST-INNOVATION",definition)
                 if result.get("tests",0)<6:raise ValueError("incomplete acceptance")
-            if spec["kind"]=="formula":
-                from titan_unique import verify
-                proof=verify(spec,definition)
+            if spec["kind"] in ("formula","group_formula"):
+                from titan_unique import verify,verify_group_formula
+                proof=(verify_group_formula if spec["kind"]=="group_formula" else verify)(spec,definition)
                 with db:
                     duplicate=db.execute("SELECT id FROM capability_reviews WHERE validator=? AND fingerprint=? AND id!=?",(proof["validator"],proof["fingerprint"],key)).fetchone()
                     if duplicate:raise ValueError("sampled functional duplicate")
@@ -202,7 +205,7 @@ def evaluate_pending(db,state,limit=10,priority_keys=()):
                 db.execute("INSERT OR REPLACE INTO innovation_eval_retry VALUES(?,?,?,?)",(key,attempts,time.time()+min(3600,60*2**min(attempts,6)),type(exc).__name__))
                 if attempts>=5:
                     db.execute("UPDATE innovation_needs SET status='fixture_failed' WHERE id=?",(key,))
-                    if spec["kind"]=="formula":
+                    if spec["kind"] in ("formula","group_formula"):
                         db.execute("INSERT OR REPLACE INTO capability_feedback VALUES(?,?,?)",(key,"runtime_retry_exhausted",time.time()))
             category="fixture_failed" if attempts>=5 else "deferred"
             results[category]=results.get(category,0)+1
@@ -219,9 +222,9 @@ def evaluate_pending(db,state,limit=10,priority_keys=()):
         with db:
             db.execute("UPDATE innovation_needs SET status=? WHERE id=? AND status='review_required'",(status,key))
             db.execute("DELETE FROM innovation_eval_retry WHERE id=?",(key,))
-            if spec["kind"]=="formula" and reason:
+            if spec["kind"] in ("formula","group_formula") and reason:
                 db.execute("INSERT OR REPLACE INTO capability_feedback VALUES(?,?,?)",(key,reason,time.time()))
-            elif spec["kind"]=="formula":
+            elif spec["kind"] in ("formula","group_formula"):
                 db.execute("DELETE FROM capability_feedback WHERE id=?",(key,))
         results[status]+=1
     return results
@@ -248,9 +251,9 @@ def auto_review(db,curated_rules,curated_aggregates,limit=100,curated_integrity=
     def linked_pipeline(key,raw):
         if not has_discovery:return False
         spec=json.loads(raw)
-        if spec.get("kind") not in ("pipeline","audit","reconcile","formula"):return False
+        if spec.get("kind") not in ("pipeline","audit","reconcile","formula","group_formula"):return False
         try:
-            if spec["kind"]=="formula":
+            if spec["kind"] in ("formula","group_formula"):
                 if not capability_verified(db,key,spec):return False
             else:{"pipeline":pipeline_stages,"audit":audit_checks,"reconcile":reconcile_checks}[spec["kind"]](spec)
         except (ValueError,TypeError,KeyError):return False
@@ -258,7 +261,7 @@ def auto_review(db,curated_rules,curated_aggregates,limit=100,curated_integrity=
             JOIN discovery_needs n ON n.id=l.need_id WHERE l.contract_id=? LIMIT 1""",(key,)).fetchone())
     if has_discovery:
         with db:
-            for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='business_review_pending' AND (contract LIKE '%\"kind\":\"pipeline\"%' OR contract LIKE '%\"kind\":\"audit\"%' OR contract LIKE '%\"kind\":\"reconcile\"%' OR contract LIKE '%\"kind\":\"formula\"%')").fetchall():
+            for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='business_review_pending' AND (contract LIKE '%\"kind\":\"pipeline\"%' OR contract LIKE '%\"kind\":\"audit\"%' OR contract LIKE '%\"kind\":\"reconcile\"%' OR (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%'))").fetchall():
                 if linked_pipeline(key,raw):
                     db.execute("UPDATE innovation_needs SET status='fixture_passed' WHERE id=?",(key,))
     rows=db.execute("SELECT id,contract FROM innovation_needs WHERE status='fixture_passed' ORDER BY id LIMIT ?",(min(1000,max(1,limit)),)).fetchall()
@@ -292,6 +295,7 @@ def experimental_programs(db,limit=20):
     for key,raw in rows:
         spec=json.loads(raw)
         definition=COMPILERS[spec["kind"]](spec)
+        if not capability_verified(db,key,spec,definition):continue
         signature=hashlib.sha256(json.dumps(definition,sort_keys=True).encode()).hexdigest()
         if signature in signatures:continue
         signatures.add(signature)
@@ -327,9 +331,9 @@ def public_titles(db):
             title="Audit CSV — "+", ".join(AUDIT_LABELS[c] for c in audit_checks(spec))
         elif kind=="reconcile":
             title="Rapprochement de sources — "+", ".join(RECONCILE_LABELS[c] for c in reconcile_checks(spec))
-        elif kind=="formula":
+        elif kind in ("formula","group_formula"):
             if not capability_verified(db,key,spec):continue
-            title="Calcul composé — "+", ".join(FORMULA_LABELS[t] for t in spec["expression"] if t in FORMULA_LABELS)
+            title=("Analyse groupée — "+GROUP_LABELS[spec["reduction"]]+" — " if kind=="group_formula" else "Calcul composé — ")+", ".join(FORMULA_LABELS[t] for t in spec["expression"] if t in FORMULA_LABELS)
         elif kind in ("rule","aggregate","integrity","allocation"):
             prefix={"rule":"Contrôle de seuil","aggregate":"Agrégation et dépassement","integrity":"Contrôle d’intégrité","allocation":"Allocation de ressources"}[kind]
             title=prefix+" — "+spec["identifier"].replace("_"," ")
@@ -346,7 +350,10 @@ def capability_memory(db,need_id,occupation=""):
         JOIN innovation_needs i ON i.id=l.contract_id JOIN capability_feedback f ON f.id=i.id
         WHERE l.need_id=? AND i.status='fixture_failed'
         ORDER BY f.recorded_at DESC,i.id LIMIT 3""",(need_id,)):
-        rejected.append({"expression":json.loads(raw)["expression"],"reason":reason})
+        failed=json.loads(raw)
+        item={"expression":failed["expression"],"reason":reason}
+        if failed.get("kind")=="group_formula":item["reduction"]=failed["reduction"]
+        rejected.append(item)
     known=[]
     columns={r[1] for r in db.execute("PRAGMA table_info(discovery_needs)")}
     if occupation and "occupation" in columns:
@@ -417,3 +424,23 @@ def record_composition(db,key,need_id,trace):
     digest=hashlib.sha256(raw.encode("utf8")).hexdigest()
     with db:
         db.execute("INSERT OR IGNORE INTO capability_compositions VALUES(?,?,?,?)",(key,need_id,digest,raw))
+
+
+def group_capability(db,proposal,memory):
+    """Use a current certified scalar capability as the map phase."""
+    if not isinstance(proposal,dict) or set(proposal)!={"kind","capability","reduction"} or proposal["kind"]!="group":
+        raise ValueError("invalid grouped proposal")
+    handle=proposal["capability"]
+    if not isinstance(handle,str):raise ValueError("invalid capability handle")
+    available={item["handle"]:item["contract_id"] for item in memory.get("certified_calculations_same_occupation",[])}
+    if handle not in available:raise ValueError("unknown capability")
+    key=available[handle]
+    row=db.execute("SELECT contract FROM innovation_needs WHERE id=? AND status='design_approved'",(key,)).fetchone()
+    if not row:raise ValueError("unapproved capability")
+    spec=json.loads(row[0])
+    if spec.get("kind")!="formula" or not capability_verified(db,key,spec):
+        raise ValueError("uncertified capability")
+    result={"kind":"group_formula","expression":spec["expression"],"reduction":proposal["reduction"]}
+    compile_group_formula(result)
+    proof=db.execute("SELECT validator,code_sha256 FROM capability_reviews WHERE id=?",(key,)).fetchone()
+    return result,[{"source_contract":key,"source_validator":proof[0],"source_code_sha256":proof[1],"reduction":proposal["reduction"]}]

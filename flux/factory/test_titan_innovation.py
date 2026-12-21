@@ -626,3 +626,63 @@ class InnovationTests(unittest.TestCase):
                         [stage,{"capability":"c1","arguments":["s1","c"]}],
                         [{"capability":"c2","arguments":["a","b"]},stage]):
                 with self.assertRaises(ValueError):innovation.compose_capabilities(db,{"kind":"compose","composition":bad},memory)
+
+
+    def test_grouped_capability_lifecycle(self):
+        import json,titan_local_design,titan_design,titan_build,build_utilities,factory
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)")
+        db.executemany("INSERT INTO discovery_needs VALUES(?,?,?,?)",[
+            ("a","Valorisation unitaire","Calcul par article","LOG"),
+            ("b","Valorisation par entrepôt","Total par entrepôt","LOG")])
+        db.commit()
+        first=innovation.intake(db,dict(kind="formula",expression=["a","b","mul","1","add"],evidence="synthetic test"))
+        with db:db.execute("INSERT INTO discovery_contract_links VALUES(?,?)",("a",first))
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            memory=innovation.capability_memory(db,"b","LOG")
+            proposal={"kind":"group","capability":memory["certified_calculations_same_occupation"][0]["handle"],"reduction":"sum"}
+            response=MagicMock()
+            response.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps(proposal)}).encode()
+            with patch("titan_local_design.urllib.request.urlopen",return_value=response):
+                self.assertEqual(titan_local_design.run(db)["accepted"],1)
+            key=db.execute("SELECT contract_id FROM discovery_contract_links WHERE need_id='b'").fetchone()[0]
+            self.assertNotEqual(first,key)
+            self.assertEqual(innovation.metrics(db)["verified_grouped_capabilities"],0)
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            self.assertEqual(innovation.metrics(db)["verified_grouped_capabilities"],1)
+            self.assertIn("Analyse groupée",innovation.public_titles(db)["FLUX-PY-INNOV-"+key.upper()])
+            self.assertEqual(db.execute("SELECT count(*) FROM capability_compositions WHERE contract_id=?",(key,)).fetchone()[0],1)
+            with patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                titan_design.seed(db)
+                batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate,limit=2)
+                self.assertEqual(len(batch),2)
+                self.assertTrue(all(x["built"] for x in batch),batch)
+                self.assertEqual(innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_products"],2)
+            with db:db.execute("UPDATE capability_reviews SET code_sha256='wrong' WHERE id=?",(key,))
+            self.assertEqual(innovation.metrics(db)["verified_grouped_capabilities"],0)
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            self.assertEqual(innovation.metrics(db)["verified_grouped_capabilities"],1)
+
+    def test_grouped_capability_independent_reductions_and_tamper(self):
+        from titan_intelligence import compile_group_formula
+        from titan_unique import verify_group_formula
+        for reduction in ("sum","min","max","mean_floor"):
+            with self.subTest(reduction=reduction):
+                spec={"expression":["a","b","sub","1","add"],"reduction":reduction}
+                definition=compile_group_formula(spec)
+                proof=verify_group_formula(spec,definition)
+                self.assertGreaterEqual(proof["valid_cases"],100)
+                self.assertFalse(proof["commercial_approval"])
+        spec={"expression":["a","b","mul","1","add"],"reduction":"sum"}
+        definition=compile_group_formula(spec)
+        with self.assertRaises(ValueError):
+            verify_group_formula(spec,(*definition[:4],definition[4].replace("sum(values)","min(values)")))
+        with self.assertRaises(ValueError):
+            compile_group_formula(dict(spec,reduction="exec"))
