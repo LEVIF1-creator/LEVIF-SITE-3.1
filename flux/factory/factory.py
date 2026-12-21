@@ -92,6 +92,14 @@ def quality(p):
                             if list(csv.reader(f))!=[columns.split(",")]+expected:raise ValueError("BOM input mismatch")
                         checks.append("utf8_bom")
                         report.update({"runtime_fixture_passed":True,"runtime_checks":checks,"runtime_ms":round((time.perf_counter()-start)*1000),"input_columns":header.split(","),"output_columns":columns.split(","),"status":"desktop_candidate_gui_review_required" if "desktop.py" in names else "functional_candidate_business_review_required"})
+        if p.parent.name=="local-webapps" and p.stem.endswith("-WEBAPP-V1"):
+            import build_apps,build_utilities
+            sku=p.stem.removesuffix("-WEBAPP-V1")
+            spec=build_utilities.PROGRAMS.get(sku)
+            if spec:
+                checks=build_apps.verify_webapp(p,sku,spec)
+                report.update({"status":"webapp_candidate_browser_review_required","runtime_fixture_passed":True,
+                               "runtime_checks":checks,"input_columns":spec[0].split(","),"output_columns":spec[1].split(",")})
     return report
 def publish_catalog(export):
     """Additive authenticated GitHub publication; no secrets in repository or logs."""
@@ -157,7 +165,7 @@ def cycle(publish=True):
         db.execute("create table if not exists inventory(path text primary key, report text, updated real)")
         paths=discover()+sorted((STATE/"output").rglob("*.zip"))
         db.execute("create table if not exists quality_cache (path text primary key, size integer, mtime_ns integer, policy text)")
-        policy=hashlib.sha256(Path(__file__).read_bytes()+Path(__file__).with_name("build_utilities.py").read_bytes()).hexdigest()
+        policy=hashlib.sha256(Path(__file__).read_bytes()+Path(__file__).with_name("build_utilities.py").read_bytes()+Path(__file__).with_name("build_apps.py").read_bytes()).hexdigest()
         cached={p:(size,mtime,version) for p,size,mtime,version in db.execute("select path,size,mtime_ns,policy from quality_cache")}
         valid={p for p,r,updated in db.execute("select path,report,updated from inventory") if json.loads(r).get("status")!="rejected" and time.time()-updated<7*86400}
         pending={}
@@ -213,6 +221,8 @@ def cycle(publish=True):
             checks.extend(["business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
         elif status=="desktop_candidate_gui_review_required":
             checks.extend(["windows_gui_test","business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
+        elif status=="webapp_candidate_browser_review_required":
+            checks.extend(["browser_ui_test","business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
         elif status!="version_conflict":
             checks.extend(["functional_runtime_test","business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
         queue.append({"sku":record["sku"],"status":status,"archive_digests":[v["sha256"] for v in record["variants"]],"pending_checks":checks,"sale_enabled":False,
@@ -257,7 +267,7 @@ def cycle(publish=True):
         jobs=[{"family":f,"fingerprint":fp,"status":st,"detail":json.loads(d)} for f,fp,st,d in db.execute("select family,fingerprint,status,detail from production_jobs")] if "production_jobs" in tables else []
     import shutil
     from collections import Counter
-    metrics={"timestamp":time.time(),"unique_skus":catalog["unique_skus"],"unique_archives":catalog["unique_archives"],"status_counts":dict(Counter(r["status"] for r in catalog["products"])),"functional_candidates":sum(r["status"]=="functional_candidate_business_review_required" for r in catalog["products"]),"commercially_qualified":0,"disk_free_bytes":shutil.disk_usage(STATE).free,"jobs":jobs}
+    metrics={"timestamp":time.time(),"unique_skus":catalog["unique_skus"],"unique_archives":catalog["unique_archives"],"status_counts":dict(Counter(r["status"] for r in catalog["products"])),"functional_candidates":sum(r["status"]=="functional_candidate_business_review_required" for r in catalog["products"]),"webapp_editions":sum(r["status"]=="webapp_candidate_browser_review_required" for r in catalog["products"]),"commercially_qualified":0,"disk_free_bytes":shutil.disk_usage(STATE).free,"jobs":jobs}
     tmp=STATE/"metrics.tmp"
     tmp.write_text(json.dumps(metrics,ensure_ascii=False,indent=2),encoding="utf8")
     tmp.replace(STATE/"metrics.json")
@@ -368,7 +378,7 @@ def progressive(settings=None):
                 db.commit()
                 family_report[family]={"status":status,"added":detail.get("added",0),"error":detail.get("error")}
                 control_api.atomic_json(STATE/"family-status.json",{"updated_at":time.time(),"pid":os.getpid(),"families":family_report})
-                print(json.dumps({"family":family,"status":status,**detail}),flush=True)
+                print(json.dumps({"family":family,"status":status,"added":detail.get("added",0),"archives":detail.get("archives",0),"error":detail.get("error")}),flush=True)
 def commerce_audit():
     """Run offline commerce checks once per source revision; retry failures."""
     root=ROOT/"flux"/"marketplace"
@@ -633,6 +643,13 @@ def titan_plan(settings=None):
                 report.update(titan_queue.metrics(db))
                 report["last_batch"]=results
                 report["functional_uniqueness"]=titan_unique.audit(build_utilities.PROGRAMS)
+        settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
+        design_status("webapp_editions")
+        if control_api.enabled(settings,"design_and_build") and control_api.enabled(settings,"apps") and control_api.enabled(settings,"web"):
+            import build_apps
+            try:report["webapp_editions"]=build_apps.produce_webapps(db,STATE,inspect,privacy_gate,limit=settings["prototypes"])
+            except (OSError,ValueError,sqlite3.Error) as e:report["webapp_editions"]={"status":"deferred","error":type(e).__name__}
+        else:report["webapp_editions"]={"status":"paused"}
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status('experimental')
         try:
