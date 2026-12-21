@@ -147,7 +147,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-0220E5592CCB1DCEADB263FA449C5AC759C92C98DEBCAA06067FB4F8FCCC9021",
-      "title": "Innov 0220E5592Ccb1Dceadb263Fa449C5Ac759C92C98Debcaa06067Fb4F8Fccc9021",
+      "title": "Rapprochement commandes, réceptions et factures",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -156,7 +156,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-08EABB59BB311E8E38EBA12C1FDE38CB28674523EAB547AF82DC07068DABB71C",
-      "title": "Innov 08Eabb59Bb311E8E38Eba12C1Fde38Cb28674523Eab547Af82Dc07068Dabb71C",
+      "title": "Valorisation FIFO des sorties de stock",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -165,7 +165,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-15B5B8AC78D45C97E7B6C808BCD28C08D8B6A37196ACA4A7683D844DE7351413",
-      "title": "Innov 15B5B8Ac78D45C97E7B6C808Bcd28C08D8B6A37196Aca4A7683D844De7351413",
+      "title": "Calendrier des interventions récurrentes",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -174,7 +174,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-1EE6F0AD7289660496C33D16A2EEDFF2A180193DB41F91F0AB34E9ADFB29F078",
-      "title": "Innov 1Ee6F0Ad7289660496C33D16A2Eedff2A180193Db41F91F0Ab34E9Adfb29F078",
+      "title": "Project dependency schedule",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -183,7 +183,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-248F195FCCB256A3B98FC814EB5F00D7EAB789FA756DE95E85354CE73AFA8DA0",
-      "title": "Innov 248F195Fccb256A3B98Fc814Eb5F00D7Eab789Fa756De95E85354Ce73Afa8Da0",
+      "title": "Invoice installment schedule",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -191,8 +191,26 @@
       "sha256": "db84ed667fa80ec199a41a60389bf78ef68cffe15a8fcb904c132c2d9387191b"
     },
     {
+      "sku": "FLUX-PY-INNOV-24E05400C585F4BBE836A2CAFD259122619179650F97388F115AC9F6D4624BCF",
+      "title": "Contrôle conditionnel des justificatifs",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "71d22b265065a5ea4269745b5ed39f4a2b01d8acad9daf51656748d0f542e55f"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-421963C16E9E74318561E4470FC35F0097E7CDE0DF12D6500ADC92A0367F2EE8",
+      "title": "Suivi des revues en retard",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "9470b64a50e402b1e30f8861b25699bf77d3b11c04dd8f004f076c7e89b1ddf9"
+    },
+    {
       "sku": "FLUX-PY-INNOV-5507F51DDB3B38A01274BA0D8737788DDC514BABCE949D4187B19E73C32B3384",
-      "title": "Innov 5507F51Ddb3B38A01274Ba0D8737788Ddc514Babce949D4187B19E73C32B3384",
+      "title": "Machine downtime union",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -201,7 +219,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-61467AF93013852D403418BA89E8336B794AC027B0F50E73B329E4BC37BCC9E2",
-      "title": "Innov 61467Af93013852D403418Ba89E8336B794Ac027B0F50E73B329E4Bc37Bcc9E2",
+      "title": "Packing carton allocation",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -209,8 +227,44 @@
       "sha256": "f1a029c64f3520982cd1c39dfb977e7dc11e1d2df9585b49ca21d611f6272730"
     },
     {
+      "sku": "FLUX-PY-INNOV-63033CABC26C027ED9A64733A68C83B345354598B73FE22172B6A7588268D2A2",
+      "title": "Rapprochement des références de deux registres",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "d460271ba02935d617016e6eb71f19eb1ec27d6e358ad3d9b33575de9b878517"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-65D43CBED647A8AB559FB845DE44240AA2C5587F0858B07C290EC29E14484088",
+      "title": "Rapprochement de montants avec tolérance",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "ea8c6819fd3448d392e128d032a328d9759f13ec02766af5d82f91f33930a691"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-7F6CA7D51ADB7D2ED77367BBC39489ADB968CECAAA4001278DBD6CFC3F4E7F9E",
+      "title": "Contrôle des versions de registres",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "d2b30607880c11ef91275482ad9b071bf75aacc3364d984531a2a16a22c1e6a0"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-8F5ED44C3628B90778786AD75F9592FA6A35CC54CE9960FBF1623B1603098ADD",
+      "title": "Analyse CSV — déduplication contrôlée, agrégation par groupe, alertes de dépassement, classement",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "57b2cc9274cd56fb8e129e53c2ac6d7032c3009c2c06a4c19898d7863b44af2a"
+    },
+    {
       "sku": "FLUX-PY-INNOV-AC798BF010C7BFBA3B5C5A3C04577C234F664AE9A7C7717459D6F17034A13188",
-      "title": "Innov Ac798Bf010C7Bfba3B5C5A3C04577C234F664Ae9A7C7717459D6F17034A13188",
+      "title": "Analyse des commandes répétées par cohorte",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -219,7 +273,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-B26CE5D1B0AFCAADD448E684418D01FBE52533DFCD7A7F0CFC0D33CFB228813D",
-      "title": "Innov B26Ce5D1B0Afcaadd448E684418D01Fbe52533Dfcd7A7F0Cfc0D33Cfb228813D",
+      "title": "Répartition des colis par poids",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -228,7 +282,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-B70D329B16A119F2D0DADC5AD4768C48C127111E5E0FC300CD3134E364FA031E",
-      "title": "Innov B70D329B16A119F2D0Dadc5Ad4768C48C127111E5E0Fc300Cd3134E364Fa031E",
+      "title": "Lot traceability impact",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -237,7 +291,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-C14E4E8AB944C8D5402B72FC23156B9DD9BB32079758308D2B8E1EEF6A7780DD",
-      "title": "Innov C14E4E8Ab944C8D5402B72Fc23156B9Dd9Bb32079758308D2B8E1Eef6A7780Dd",
+      "title": "Service appointment conflicts",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -246,7 +300,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-C8FC17A2FF944D45DAEEAFB567029062F71D28D64A90F8D3A6814EE489C51BDF",
-      "title": "Innov C8Fc17A2Ff944D45Daeeafb567029062F71D28D64A90F8D3A6814Ee489C51Bdf",
+      "title": "Calcul des besoins de nomenclature multiniveau",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -255,7 +309,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-D0B33DEDDD492C0E08ED70E18509291E98469AFB531E9F48C069F7F28504F832",
-      "title": "Innov D0B33Deddd492C0E08Ed70E18509291E98469Afb531E9F48C069F7F28504F832",
+      "title": "Stock movement ledger",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -264,7 +318,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-D12B4A86D49298ACD04A6B4A1121D3759AE1ADA0FC4926D20F886262D0DF1CB7",
-      "title": "Innov D12B4A86D49298Acd04A6B4A1121D3759Ae1Ada0Fc4926D20F886262D0Df1Cb7",
+      "title": "Fefo lot picking",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -273,7 +327,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-D7F528A87C67FEF1C1AC45B1C616F14429F3B53006C306DF6AB2B7D8F0D9CD8F",
-      "title": "Innov D7F528A87C67Fef1C1Ac45B1C616F14429F3B53006C306Df6Ab2B7D8F0D9Cd8F",
+      "title": "Supplier bid landed cost",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -282,7 +336,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-DF08488A287C84E896FC6AD1F6EB507010EE0F1B81BD76D6DBF995051057C554",
-      "title": "Innov Df08488A287C84E896Fc6Ad1F6Eb507010Ee0F1B81Bd76D6Dbf995051057C554",
+      "title": "Allocation de ressources — request id",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -291,12 +345,21 @@
     },
     {
       "sku": "FLUX-PY-INNOV-E42C7D3CBA6A0D0DADF05EE16DF176266E25C4266805791B551553582372123E",
-      "title": "Innov E42C7D3Cba6A0D0Dadf05Ee16Df176266E25C4266805791B551553582372123E",
+      "title": "Payment reconciliation",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "4eec1dcb6b7e347018279405afae77747a34e2153b81241b54a3cd11392ea31d"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-FBC73D350878F81B03EFB43EB79FFD0C9960F898C02466A2E206972BCDFA248F",
+      "title": "Détection des déclarations contradictoires",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "3c3f735fa1dc0f44975bc9924e79741b99b8c1aa693b9266d2cd8e0695c4700a"
     },
     {
       "sku": "FLUX-PY-INVOICE-DUPLICATES-001",
