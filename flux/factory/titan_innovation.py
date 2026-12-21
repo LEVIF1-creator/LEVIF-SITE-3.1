@@ -1,14 +1,14 @@
 """Private business-needs intake. Ideas never count as manufactured products."""
 import hashlib,json,re
-from titan_intelligence import compile_rule,compile_aggregate,compile_integrity,compile_allocation,compile_pipeline,pipeline_stages,compile_audit,audit_checks
+from titan_intelligence import compile_rule,compile_aggregate,compile_integrity,compile_allocation,compile_pipeline,pipeline_stages,compile_audit,audit_checks,compile_reconcile,reconcile_checks
 def compile_curated(spec):
     from build_utilities import CURATED_WORKFLOWS
     name=spec["workflow"]
     if not isinstance(name,str) or name not in CURATED_WORKFLOWS:raise ValueError("unknown curated workflow")
     return CURATED_WORKFLOWS[name]
 
-COMPILERS={'curated':compile_curated,'rule':compile_rule,'aggregate':compile_aggregate,'integrity':compile_integrity,'allocation':compile_allocation,'pipeline':compile_pipeline,'audit':compile_audit}
-FIELDS={'audit':('checks',),'pipeline':('stages',),'curated':('workflow',),'rule':('identifier','actual','threshold','operator'),'aggregate':('identifier','actual','threshold'),'integrity':('identifier','required','quantity','unit','declared'),'allocation':('identifier','resource','available','requested','priority')}
+COMPILERS={'curated':compile_curated,'rule':compile_rule,'aggregate':compile_aggregate,'integrity':compile_integrity,'allocation':compile_allocation,'pipeline':compile_pipeline,'audit':compile_audit,'reconcile':compile_reconcile}
+FIELDS={'reconcile':('checks',),'audit':('checks',),'pipeline':('stages',),'curated':('workflow',),'rule':('identifier','actual','threshold','operator'),'aggregate':('identifier','actual','threshold'),'integrity':('identifier','required','quantity','unit','declared'),'allocation':('identifier','resource','available','requested','priority')}
 
 def init(db):
     db.execute("""CREATE TABLE IF NOT EXISTS innovation_needs(
@@ -187,15 +187,15 @@ def auto_review(db,curated_rules,curated_aggregates,limit=100,curated_integrity=
     def linked_pipeline(key,raw):
         if not has_discovery:return False
         spec=json.loads(raw)
-        if spec.get("kind") not in ("pipeline","audit"):return False
+        if spec.get("kind") not in ("pipeline","audit","reconcile"):return False
         try:
-            (pipeline_stages if spec["kind"]=="pipeline" else audit_checks)(spec)
+            {"pipeline":pipeline_stages,"audit":audit_checks,"reconcile":reconcile_checks}[spec["kind"]](spec)
         except (ValueError,TypeError,KeyError):return False
         return bool(db.execute("""SELECT 1 FROM discovery_contract_links l
             JOIN discovery_needs n ON n.id=l.need_id WHERE l.contract_id=? LIMIT 1""",(key,)).fetchone())
     if has_discovery:
         with db:
-            for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='business_review_pending' AND (contract LIKE '%\"kind\":\"pipeline\"%' OR contract LIKE '%\"kind\":\"audit\"%')").fetchall():
+            for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='business_review_pending' AND (contract LIKE '%\"kind\":\"pipeline\"%' OR contract LIKE '%\"kind\":\"audit\"%' OR contract LIKE '%\"kind\":\"reconcile\"%')").fetchall():
                 if linked_pipeline(key,raw):
                     db.execute("UPDATE innovation_needs SET status='fixture_passed' WHERE id=?",(key,))
     rows=db.execute("SELECT id,contract FROM innovation_needs WHERE status='fixture_passed' ORDER BY id LIMIT ?",(min(1000,max(1,limit)),)).fetchall()
@@ -237,7 +237,7 @@ def experimental_programs(db,limit=20):
 
 def public_titles(db):
     """Titles are derived from trusted contract definitions, never raw model text."""
-    from titan_intelligence import PIPELINE_LABELS,AUDIT_LABELS
+    from titan_intelligence import PIPELINE_LABELS,AUDIT_LABELS,RECONCILE_LABELS
     labels={"REGISTER-VERSION-CHECK":"Contrôle des versions de registres",
       "AMOUNT-TOLERANCE-RECONCILIATION":"Rapprochement de montants avec tolérance",
       "CONDITIONAL-TRACE-CHECK":"Contrôle conditionnel des justificatifs",
@@ -262,6 +262,8 @@ def public_titles(db):
             title="Analyse CSV — "+", ".join(PIPELINE_LABELS[s] for s in pipeline_stages(spec))
         elif kind=="audit":
             title="Audit CSV — "+", ".join(AUDIT_LABELS[c] for c in audit_checks(spec))
+        elif kind=="reconcile":
+            title="Rapprochement de sources — "+", ".join(RECONCILE_LABELS[c] for c in reconcile_checks(spec))
         elif kind in ("rule","aggregate","integrity","allocation"):
             prefix={"rule":"Contrôle de seuil","aggregate":"Agrégation et dépassement","integrity":"Contrôle d’intégrité","allocation":"Allocation de ressources"}[kind]
             title=prefix+" — "+spec["identifier"].replace("_"," ")

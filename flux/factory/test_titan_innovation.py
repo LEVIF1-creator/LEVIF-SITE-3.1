@@ -356,3 +356,54 @@ class InnovationTests(unittest.TestCase):
             blueprint=json.loads(members["blueprint.json"])
             blueprint["flow"][1]["mapper"]["variables"][-1]["value"]="{{unexpected()}}"
             with self.assertRaises(ValueError):build_make.simulate_rule_blueprint(blueprint)
+
+
+    def test_reconcile_compiler_and_technical_gate(self):
+        import build_utilities
+        from titan_intelligence import compile_reconcile
+        from itertools import combinations
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for n in (1,2,3):
+                for checks in combinations(("presence","amount","reference"),n):
+                    spec={"checks":list(checks)}
+                    result=build_utilities.build_one(root,"RECONCILE-"+str(n)+"-"+"-".join(checks),compile_reconcile(spec))
+                    self.assertEqual(result["tests"],6)
+            db=sqlite3.connect(":memory:")
+            self.addCleanup(db.close)
+            db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY)")
+            db.execute("INSERT INTO discovery_needs VALUES('real')");db.commit()
+            key=innovation.intake(db,{"kind":"reconcile","checks":["presence","amount","reference"],"evidence":"synthetic test"})
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["business_review_pending"],1)
+            with db:db.execute("INSERT INTO discovery_contract_links VALUES(?,?)",("real",key))
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            self.assertIn("Rapprochement de sources",innovation.public_titles(db)["FLUX-PY-INNOV-"+key.upper()])
+        for checks in ([],["amount","presence"],["presence","presence"],["exec"]):
+            with self.assertRaises(ValueError):compile_reconcile({"checks":checks})
+
+    def test_grammar_revision_reopens_exhausted_without_erasing_history(self):
+        import titan_local_design,json
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT)")
+        db.executemany("INSERT INTO discovery_needs VALUES(?,?,?)",[("a","Compare two sources","Amount and presence"),("b","Already covered","Audit")])
+        db.execute("CREATE TABLE local_design_attempts(need_id TEXT PRIMARY KEY,status TEXT NOT NULL,attempts INTEGER NOT NULL,retry_after INTEGER NOT NULL)")
+        db.executemany("INSERT INTO local_design_attempts VALUES(?,?,?,?)",[("a","rejected",3,0),("b","accepted",3,0)])
+        db.commit()
+        old=innovation.intake(db,dict(kind="audit",checks=["required","unique"],evidence="synthetic test"))
+        with db:
+            db.execute("UPDATE innovation_needs SET status='design_approved' WHERE id=?",(old,))
+            db.execute("INSERT INTO discovery_contract_links VALUES(?,?)",("b",old))
+        response=MagicMock()
+        response.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps({"kind":"reconcile","checks":["presence","amount"]})}).encode()
+        with patch("titan_local_design.urllib.request.urlopen",return_value=response) as url:
+            self.assertEqual(titan_local_design.run(db)["accepted"],1)
+            self.assertEqual(url.call_count,1)
+        self.assertEqual(db.execute("SELECT need_id,status,attempts FROM local_design_history").fetchall(),[("a","rejected",3)])
+        self.assertEqual(db.execute("SELECT attempts,design_revision FROM local_design_attempts WHERE need_id='a'").fetchone(),(1,titan_local_design.DESIGN_REVISION))
+        with patch("titan_local_design.urllib.request.urlopen") as url:
+            titan_local_design.run(db)
+            url.assert_not_called()
+        self.assertEqual(db.execute("SELECT count(*) FROM local_design_history").fetchone()[0],1)

@@ -742,6 +742,7 @@ def titan_plan(settings=None):
         # Counters must remain accurate even when approved manufacturing is paused.
         titan_innovation.load_approved(db,build_utilities.PROGRAMS)
         report['innovation']=titan_innovation.metrics(db,STATE,build_utilities.PROGRAMS)
+        report["design_coverage"]=titan_discovery.design_coverage(db)
         design_status('cycle','returned')
     report["generated_at"]=time.time()
     tmp=STATE/"titan-plan.tmp"

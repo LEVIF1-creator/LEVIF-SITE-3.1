@@ -48,3 +48,22 @@ class DiscoveryTests(unittest.TestCase):
         self.assertIsNone(route_title("Inventaire incomplet","Comparer le nombre de fiches"))
         self.assertIsNone(route_title("Risque technique","Calculer une décision de sécurité"))
         self.assertEqual(route_title("Dossier clos sans bordereau","Contrôler la référence"),"CONDITIONAL-TRACE-CHECK")
+
+
+    def test_coverage_counts_needs_not_contracts(self):
+        from titan_discovery import design_coverage
+        import titan_innovation
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY)")
+        db.executemany("INSERT INTO discovery_needs VALUES(?)",[(x,) for x in ("a","b","c","d","e")])
+        db.commit()
+        for index,(status,needs) in enumerate([("design_approved",("a","b")),("fixture_failed",("b","c")),("business_review_pending",("d",))]):
+            key=titan_innovation.intake(db,dict(kind="rule",identifier="record"+str(index),actual="units",threshold="limit",operator="gt",evidence="synthetic"))
+            with db:
+                db.execute("UPDATE innovation_needs SET status=? WHERE id=?",(status,key))
+                db.executemany("INSERT INTO discovery_contract_links VALUES(?,?)",[(need,key) for need in needs])
+        report=design_coverage(db)
+        self.assertEqual(report["indexed_needs"],5)
+        self.assertEqual(report["unresolved_needs"],3)
+        self.assertEqual(report["counts"],{"technically_covered":2,"evaluation_pending":0,"prototype_review":1,"failed_only":1,"no_linked_contract":1})
