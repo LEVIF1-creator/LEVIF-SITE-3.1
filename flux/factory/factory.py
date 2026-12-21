@@ -401,6 +401,14 @@ def stage_private_delivery(limit=20):
     def finish():
         from collections import Counter
         result["counts"]=dict(Counter(x["status"] for x in result["items"]))
+        # A transfer snapshot belongs next to the exact objects, without local paths.
+        if result["status"]=="completed" and result.get("local_staging_root") and (target/"objects").is_dir():
+            try:
+                control_api.atomic_json(target/"delivery-staging.json",{
+                    "schema":1,"commercial_release":False,"payment_activation":False,
+                    "items":[x for x in result["items"] if x.get("status")=="staged_exact_zip"]})
+                result["transfer_manifest_status"]="ready"
+            except OSError:result["transfer_manifest_status"]="deferred"
         control_api.atomic_json(STATE/"delivery-staging.json",result)
         return result
     # The legacy launcher places TITAN-DATA inside the checkout. Preserve its
@@ -492,13 +500,27 @@ def sales_preparation():
     """Stage local candidates and read existing commercial database only; never activate payments."""
     import subprocess
     staging=stage_private_delivery()
-    stage_summary={"local_staging_status":staging["status"],"local_staging_counts":staging["counts"],"local_storage_location":staging["storage_location"]}
+    stage_summary={"local_staging_status":staging["status"],"local_staging_counts":staging["counts"],"local_storage_location":staging["storage_location"],"transfer_manifest_status":staging.get("transfer_manifest_status","not_ready")}
     database=os.environ.get("FLUX_MARKET_DB")
     private_root=os.environ.get("FLUX_PRIVATE_FILES")
     if not database or not private_root or not Path(database).is_file() or not Path(private_root).is_dir():
         control_api.atomic_json(STATE/"sales-status.json",{**stage_summary,"status":"awaiting_private_commerce_storage","updated_at":time.time(),"payment_enabled":False})
         print(json.dumps({"sales_preparation":"awaiting_private_commerce_storage",**stage_summary}),flush=True)
         return
+    # An explicitly configured private filesystem can receive verified staged
+    # archives automatically. Never infer an upload target or use public storage.
+    if os.environ.get("FLUX_PRIVATE_IMPORT")=="1":
+        webroot=os.environ.get("FLUX_PRIVATE_WEBROOT")
+        stage_summary["private_import_status"]="awaiting_explicit_paths"
+        if webroot and staging.get("transfer_manifest_status")=="ready":
+            try:
+                importer=ROOT/"flux"/"marketplace"/"import_private_staging.py"
+                proc=subprocess.run([sys.executable,str(importer),"--inbox",staging["local_staging_root"],
+                     "--private-root",private_root,"--webroot",webroot,"--apply"],capture_output=True,timeout=180,check=False)
+                imported=json.loads(proc.stdout.decode("utf8"))
+                stage_summary["private_import_counts"]=imported.get("counts",{})
+                stage_summary["private_import_status"]="completed" if proc.returncode==0 else "partial_or_deferred"
+            except (OSError,ValueError,TypeError,subprocess.SubprocessError):stage_summary["private_import_status"]="deferred"
     script=ROOT/"flux"/"marketplace"/"prepare_sales.py"
     report=STATE/"sales-preparation.json"
     try:
@@ -576,14 +598,6 @@ def titan_plan(settings=None):
         import titan_unique,build_utilities
         report['functional_uniqueness']=titan_unique.audit(build_utilities.PROGRAMS)
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
-        design_status('experimental')
-        try:
-            report['experimental_batch']=titan_build.run_experimental(db,STATE,inspect,privacy_gate,limit=settings['prototypes']) if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,'experimental') else {'status':'paused'}
-            db.execute('CREATE TABLE IF NOT EXISTS experimental_builds(sku TEXT PRIMARY KEY,digest TEXT NOT NULL)')
-            report['experimental_archives']=db.execute('SELECT count(*) FROM experimental_builds').fetchone()[0]
-        except Exception as e:
-            report['experimental_batch']={'status':'deferred','error':type(e).__name__}
-        settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status('ollama')
         if control_api.ollama_enabled(settings,STATE) and not report['discovery'].get('source_missing'):
             try:
@@ -592,6 +606,31 @@ def titan_plan(settings=None):
             except Exception as e:
                 report['local_design']={'status':'deferred','error':type(e).__name__}
         else:report['local_design']={'status':'disabled_or_source_missing'}
+        settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
+        # A newly accepted local contract need not wait for another full scan.
+        remaining=max(0,settings["batch"]-sum(report.get("innovation_evaluation",{}).get(k,0) for k in ("fixture_passed","fixture_failed")))
+        if remaining and report.get("local_design",{}).get("accepted",0) and control_api.enabled(settings,"innovation_evaluation") and control_api.enabled(settings,"design_and_build"):
+            design_status("local_proposal_evaluation")
+            report["local_proposal_evaluation"]=titan_innovation.evaluate_pending(db,STATE,limit=remaining)
+            report["local_proposal_review"]=titan_innovation.auto_review(db,build_utilities.RULE_CONTRACTS,build_utilities.AGGREGATE_CONTRACTS,curated_integrity=build_utilities.INTEGRITY_CONTRACTS,curated_allocation=build_utilities.ALLOCATION_CONTRACTS,curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)
+            remaining_build=max(0,settings["batch"]-len(results))
+            settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
+            if remaining_build and control_api.enabled(settings,"design_and_build") and control_api.enabled(settings,"approved_build"):
+                design_status("local_proposal_build")
+                titan_design.seed(db)
+                results.extend(titan_build.run(db,STATE,inspect,privacy_gate,limit=remaining_build))
+                report.update(titan_queue.metrics(db))
+                report["last_batch"]=results
+                report["functional_uniqueness"]=titan_unique.audit(build_utilities.PROGRAMS)
+        settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
+        design_status('experimental')
+        try:
+            report['experimental_batch']=titan_build.run_experimental(db,STATE,inspect,privacy_gate,limit=settings['prototypes']) if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,'experimental') else {'status':'paused'}
+            db.execute('CREATE TABLE IF NOT EXISTS experimental_builds(sku TEXT PRIMARY KEY,digest TEXT NOT NULL)')
+            report['experimental_archives']=db.execute('SELECT count(*) FROM experimental_builds').fetchone()[0]
+        except Exception as e:
+            report['experimental_batch']={'status':'deferred','error':type(e).__name__}
+        settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         # Counters must remain accurate even when approved manufacturing is paused.
         titan_innovation.load_approved(db,build_utilities.PROGRAMS)
         report['innovation']=titan_innovation.metrics(db,STATE,build_utilities.PROGRAMS)

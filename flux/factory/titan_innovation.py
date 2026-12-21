@@ -1,19 +1,21 @@
 """Private business-needs intake. Ideas never count as manufactured products."""
 import hashlib,json,re
-from titan_intelligence import compile_rule,compile_aggregate,compile_integrity,compile_allocation
+from titan_intelligence import compile_rule,compile_aggregate,compile_integrity,compile_allocation,compile_pipeline,pipeline_stages
 def compile_curated(spec):
     from build_utilities import CURATED_WORKFLOWS
     name=spec["workflow"]
     if not isinstance(name,str) or name not in CURATED_WORKFLOWS:raise ValueError("unknown curated workflow")
     return CURATED_WORKFLOWS[name]
 
-COMPILERS={'curated':compile_curated,'rule':compile_rule,'aggregate':compile_aggregate,'integrity':compile_integrity,'allocation':compile_allocation}
-FIELDS={'curated':('workflow',),'rule':('identifier','actual','threshold','operator'),'aggregate':('identifier','actual','threshold'),'integrity':('identifier','required','quantity','unit','declared'),'allocation':('identifier','resource','available','requested','priority')}
+COMPILERS={'curated':compile_curated,'rule':compile_rule,'aggregate':compile_aggregate,'integrity':compile_integrity,'allocation':compile_allocation,'pipeline':compile_pipeline}
+FIELDS={'pipeline':('stages',),'curated':('workflow',),'rule':('identifier','actual','threshold','operator'),'aggregate':('identifier','actual','threshold'),'integrity':('identifier','required','quantity','unit','declared'),'allocation':('identifier','resource','available','requested','priority')}
 
 def init(db):
     db.execute("""CREATE TABLE IF NOT EXISTS innovation_needs(
     id TEXT PRIMARY KEY, contract TEXT NOT NULL, evidence TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'review_required')""")
+    db.execute("""CREATE TABLE IF NOT EXISTS discovery_contract_links(
+        need_id TEXT NOT NULL, contract_id TEXT NOT NULL, PRIMARY KEY(need_id,contract_id))""")
     db.commit()
 
 def intake(db,need):
@@ -36,7 +38,7 @@ def metrics(db,state=None,programs=None):
     from pathlib import Path
     init(db)
     result={"needs":dict(db.execute("SELECT status,count(*) FROM innovation_needs GROUP BY status")),
-            "manufactured_products":0,"verified_experimental_archives":0}
+            "manufactured_products":0,"verified_experimental_archives":0,"composed_workflows":0}
     if state is None:
         return result
     import titan_queue
@@ -49,6 +51,9 @@ def metrics(db,state=None,programs=None):
         path=root/"output"/"utilities"/(sku+".zip")
         if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() in built:
             result["manufactured_products"]+=1
+            row=db.execute("SELECT contract FROM innovation_needs WHERE id=?",(sku.removeprefix("FLUX-PY-INNOV-").lower(),)).fetchone()
+            if row and json.loads(row[0]).get("kind")=="pipeline":
+                result["composed_workflows"]+=1
     db.execute("CREATE TABLE IF NOT EXISTS experimental_builds(sku TEXT PRIMARY KEY,digest TEXT NOT NULL)")
     for sku,digest in db.execute("SELECT sku,digest FROM experimental_builds"):
         if not re.fullmatch(r"FLUX-EXPERIMENT-[A-F0-9]{64}",sku):
@@ -155,10 +160,27 @@ def auto_review(db,curated_rules,curated_aggregates,limit=100,curated_integrity=
         db.execute("CREATE INDEX IF NOT EXISTS innovation_contract ON innovation_needs(contract,status)")
         for raw in trusted:
             db.execute("UPDATE innovation_needs SET status='fixture_passed' WHERE status='business_review_pending' AND contract=?",(raw,))
+    # Only the closed, deterministic composition grammar can be admitted
+    # automatically from an actual discovered need. Unknown legacy proposals
+    # remain private prototypes; technical approval is never business approval.
+    has_discovery=db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='discovery_needs'").fetchone()
+    def linked_pipeline(key,raw):
+        if not has_discovery:return False
+        spec=json.loads(raw)
+        if spec.get("kind")!="pipeline":return False
+        try:pipeline_stages(spec)
+        except (ValueError,TypeError,KeyError):return False
+        return bool(db.execute("""SELECT 1 FROM discovery_contract_links l
+            JOIN discovery_needs n ON n.id=l.need_id WHERE l.contract_id=? LIMIT 1""",(key,)).fetchone())
+    if has_discovery:
+        with db:
+            for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='business_review_pending' AND contract LIKE '%\"kind\":\"pipeline\"%'").fetchall():
+                if linked_pipeline(key,raw):
+                    db.execute("UPDATE innovation_needs SET status='fixture_passed' WHERE id=?",(key,))
     rows=db.execute("SELECT id,contract FROM innovation_needs WHERE status='fixture_passed' ORDER BY id LIMIT ?",(min(1000,max(1,limit)),)).fetchall()
     result={"approved":0,"business_review_pending":0}
     for key,raw in rows:
-        if raw in trusted and approve(db,key):
+        if (raw in trusted or linked_pipeline(key,raw)) and approve(db,key):
             result["approved"]+=1
         else:
             with db:
@@ -170,14 +192,19 @@ def experimental_programs(db,limit=20):
     """Technical prototypes only; never grant business or commercial approval."""
     init(db)
     db.execute("CREATE TABLE IF NOT EXISTS experimental_builds(sku TEXT PRIMARY KEY,digest TEXT NOT NULL)")
+    db.execute("""CREATE TABLE IF NOT EXISTS experimental_retry(
+        sku TEXT PRIMARY KEY, attempts INTEGER NOT NULL, retry_after REAL NOT NULL, error TEXT NOT NULL)""")
     db.commit()
     programs={}
     signatures=set()
+    import time
     rows=db.execute("""SELECT id,contract FROM innovation_needs
         WHERE status IN ('fixture_passed','business_review_pending')
         AND evidence LIKE 'Local model proposal from catalogue need %'
         AND NOT EXISTS (SELECT 1 FROM experimental_builds b WHERE b.sku='FLUX-EXPERIMENT-'||upper(innovation_needs.id))
-        ORDER BY id LIMIT ?""",(min(100,max(1,limit)),)).fetchall()
+        AND NOT EXISTS (SELECT 1 FROM experimental_retry r WHERE r.sku='FLUX-EXPERIMENT-'||upper(innovation_needs.id)
+                        AND (r.attempts>=5 OR r.retry_after>?))
+        ORDER BY id LIMIT ?""",(time.time(),min(100,max(1,limit)))).fetchall()
     for key,raw in rows:
         spec=json.loads(raw)
         definition=COMPILERS[spec["kind"]](spec)

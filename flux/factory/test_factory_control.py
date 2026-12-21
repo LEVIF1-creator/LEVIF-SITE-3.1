@@ -142,6 +142,11 @@ class ControlTests(unittest.TestCase):
                 self.assertEqual((out/(sku+".zip")).read_bytes(),original)
                 self.assertFalse((state/"commerce-staging").exists())
                 self.assertFalse(result["commercial_release"])
+                manifest=json.loads((target/"delivery-staging.json").read_text())
+                self.assertEqual(result["transfer_manifest_status"],"ready")
+                self.assertEqual(manifest["items"][0]["sha256"],digest)
+                self.assertNotIn("local_staging_root",manifest)
+                self.assertFalse(manifest["payment_activation"])
 
     def test_throughput_distinguishes_stagnation_and_missing_data(self):
         import time
