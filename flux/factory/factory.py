@@ -98,30 +98,44 @@ def publish_catalog(export):
     import urllib.request, urllib.error, base64
     token=os.environ.get("FLUX_CATALOG_TOKEN")
     if not token:
-        print("Catalog publication awaiting FLUX_CATALOG_TOKEN",flush=True)
-        return
+        raise RuntimeError("catalog token missing")
     url="https://api.github.com/repos/LEVIF1-creator/LEVIF-SITE-3.1/contents/flux/marketplace/public-catalog.json"
     headers={"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","User-Agent":"LEVIF-FLUX-TITAN"}
-    old={};sha=None
-    try:
-        with urllib.request.urlopen(urllib.request.Request(url+"?ref=main",headers=headers),timeout=30) as response:
-            data=json.load(response)
-        sha=data["sha"]
-        old=json.loads(base64.b64decode(data["content"]))
-        if old.get("schema")!=1 or not isinstance(old.get("products"),list): raise ValueError("unexpected existing feed")
-    except urllib.error.HTTPError as e:
-        if e.code!=404: raise
-    merged={p["sku"]:p for p in old.get("products",[])}
-    for p in export["products"]: merged.setdefault(p["sku"],p)
-    feed={"schema":1,"products":sorted(merged.values(),key=lambda p:p["sku"])}
-    if feed==old or not feed["products"]:
-        print("Catalog metadata synchronized: "+str(len(feed["products"]))+" (no changes)",flush=True)
-        return
-    payload={"message":"FLUX: publish verified production metadata","branch":"main","content":base64.b64encode(json.dumps(feed,ensure_ascii=False,indent=2).encode("utf8")).decode("ascii")}
-    if sha: payload["sha"]=sha
-    request=urllib.request.Request(url,data=json.dumps(payload).encode("utf8"),headers={**headers,"Content-Type":"application/json"},method="PUT")
-    with urllib.request.urlopen(request,timeout=30) as response: json.load(response)
-    print("Catalog metadata published: "+str(len(feed["products"])),flush=True)
+    for attempt in range(3):
+        old={};sha=None
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url+"?ref=main",headers=headers),timeout=30) as response:
+                data=json.load(response)
+            sha=data["sha"]
+            old=json.loads(base64.b64decode(data["content"]))
+            if old.get("schema")!=1 or not isinstance(old.get("products"),list): raise ValueError("unexpected existing feed")
+        except urllib.error.HTTPError as e:
+            if e.code!=404: raise
+        merged={p["sku"]:p for p in old.get("products",[])}
+        if len(merged)!=len(old.get("products",[])): raise ValueError("duplicate existing SKU")
+        conflicts=[]
+        added=0
+        for p in export["products"]:
+            if p["sku"] in merged:
+                if merged[p["sku"]].get("sha256")!=p.get("sha256"): conflicts.append(p["sku"])
+            else:
+                merged[p["sku"]]=p
+                added+=1
+        feed={"schema":1,"products":sorted(merged.values(),key=lambda p:p["sku"])}
+        result={"remote_count":len(merged),"added_metadata":added,"version_conflicts":sorted(set(conflicts)),"attempts":attempt+1}
+        if feed==old or not feed["products"]:
+            return result
+        payload={"message":"FLUX: publish verified production metadata","branch":"main","content":base64.b64encode(json.dumps(feed,ensure_ascii=False,indent=2).encode("utf8")).decode("ascii")}
+        if sha: payload["sha"]=sha
+        request=urllib.request.Request(url,data=json.dumps(payload).encode("utf8"),headers={**headers,"Content-Type":"application/json"},method="PUT")
+        try:
+            with urllib.request.urlopen(request,timeout=30) as response: json.load(response)
+            return result
+        except urllib.error.HTTPError as e:
+            if e.code!=409 or attempt==2: raise
+            time.sleep(attempt+1)
+    raise RuntimeError("catalog retry exhausted")
+
 def cycle(publish=True):
     from contextlib import closing
     STATE.mkdir(parents=True,exist_ok=True)
@@ -219,8 +233,8 @@ def cycle(publish=True):
         publication["status"]="awaiting_catalog_token"
     else:
         try:
-            publish_catalog(export)
-            publication["status"]="synchronized"
+            publication.update(publish_catalog(export))
+            publication["status"]="version_conflicts" if publication["version_conflicts"] else "synchronized"
         except Exception as e:
             publication.update(status="deferred",error=type(e).__name__)
             if isinstance(getattr(e,"code",None),int):publication["http_code"]=e.code
