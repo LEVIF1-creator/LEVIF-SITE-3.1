@@ -67,4 +67,21 @@ class CompilerTests(unittest.TestCase):
         for invalid in (["required"],["unique","required"],["required","required"],["required","exec"]):
             with self.assertRaises(ValueError):compile_audit({"checks":invalid})
 
+    def test_static_engine_matches_python_fixtures(self):
+        import build_web,shutil,zipfile
+        if not shutil.which("node"):self.skipTest("Node runtime unavailable")
+        contracts=[dict(kind="rule",identifier="record",actual="units",threshold="limit",operator=op) for op in ("gt","lt","ge","le","eq")]
+        contracts.extend([dict(kind="audit",checks=["required","numeric_range","date_order","reference_match","unique"]),
+                          dict(kind="pipeline",stages=["unique","aggregate","share","alert","rank"])])
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for i,contract in enumerate(contracts):
+                with self.subTest(contract=contract):
+                    path=root/("site-"+str(i)+".zip")
+                    with zipfile.ZipFile(path,"w") as z:
+                        for name,data in build_web.site_members("FLUX-PY-TEST",contract).items():z.writestr(name,data)
+                    self.assertEqual(len(build_web.verify_site(path,"FLUX-PY-TEST",contract)),9)
+                    with zipfile.ZipFile(path,"a") as z:z.writestr("unexpected.js","throw Error('not trusted')")
+                    with self.assertRaises(ValueError):build_web.verify_site(path,"FLUX-PY-TEST",contract)
+
 if __name__=="__main__":unittest.main()
