@@ -110,6 +110,18 @@ def quality(p):
                 if contract:
                     checks=build_make.verify_rule_edition(p,base,contract)
                     report.update(status="make_candidate_import_review_required",runtime_checks=checks,make_import_verified=False)
+        if p.parent.name=="static-sites" and p.stem.endswith("-SITE-V1"):
+            import build_web
+            from contextlib import closing
+            base=p.stem.removesuffix("-SITE-V1")
+            if (STATE/"titan-queue.db").is_file():
+                with closing(sqlite3.connect(STATE/"titan-queue.db",timeout=30)) as queue_db:
+                    contract=build_web.approved_sites(queue_db).get(base)
+                if contract:
+                    if shutil.which("node"):
+                        checks=build_web.verify_site(p,base,contract)
+                        report.update(status="site_candidate_browser_review_required",runtime_checks=checks)
+                    else:report.update(status="site_candidate_node_runtime_required")
     return report
 def publish_catalog(export):
     """Additive authenticated GitHub publication; no secrets in repository or logs."""
@@ -175,7 +187,7 @@ def cycle(publish=True):
         db.execute("create table if not exists inventory(path text primary key, report text, updated real)")
         paths=discover()+sorted((STATE/"output").rglob("*.zip"))
         db.execute("create table if not exists quality_cache (path text primary key, size integer, mtime_ns integer, policy text)")
-        policy=hashlib.sha256(Path(__file__).read_bytes()+Path(__file__).with_name("build_utilities.py").read_bytes()+Path(__file__).with_name("build_apps.py").read_bytes()+Path(__file__).with_name("build_make.py").read_bytes()).hexdigest()
+        policy=hashlib.sha256(Path(__file__).read_bytes()+Path(__file__).with_name("build_utilities.py").read_bytes()+Path(__file__).with_name("build_apps.py").read_bytes()+Path(__file__).with_name("build_make.py").read_bytes()+Path(__file__).with_name("build_web.py").read_bytes()+str(shutil.which("node") or "").encode("utf8")).hexdigest()
         cached={p:(size,mtime,version) for p,size,mtime,version in db.execute("select path,size,mtime_ns,policy from quality_cache")}
         valid={p for p,r,updated in db.execute("select path,report,updated from inventory") if json.loads(r).get("status")!="rejected" and time.time()-updated<7*86400}
         pending={}
@@ -231,6 +243,8 @@ def cycle(publish=True):
             checks.extend(["business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
         elif status=="desktop_candidate_gui_review_required":
             checks.extend(["windows_gui_test","business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
+        elif status=="site_candidate_browser_review_required":
+            checks.extend(["browser_ui_test","business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
         elif status=="make_candidate_import_review_required":
             checks.extend(["make_import_test","make_execution_test","business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
         elif status=="webapp_candidate_browser_review_required":
@@ -277,9 +291,8 @@ def cycle(publish=True):
     with closing(sqlite3.connect(STATE/"factory.db")) as db:
         tables={r[0] for r in db.execute("select name from sqlite_master where type='table'")}
         jobs=[{"family":f,"fingerprint":fp,"status":st,"detail":json.loads(d)} for f,fp,st,d in db.execute("select family,fingerprint,status,detail from production_jobs")] if "production_jobs" in tables else []
-    import shutil
     from collections import Counter
-    metrics={"timestamp":time.time(),"unique_skus":catalog["unique_skus"],"unique_archives":catalog["unique_archives"],"status_counts":dict(Counter(r["status"] for r in catalog["products"])),"functional_candidates":sum(r["status"]=="functional_candidate_business_review_required" for r in catalog["products"]),"webapp_editions":sum(r["status"]=="webapp_candidate_browser_review_required" for r in catalog["products"]),"make_editions":sum(r["status"]=="make_candidate_import_review_required" for r in catalog["products"]),"commercially_qualified":0,"disk_free_bytes":shutil.disk_usage(STATE).free,"jobs":jobs}
+    metrics={"timestamp":time.time(),"unique_skus":catalog["unique_skus"],"unique_archives":catalog["unique_archives"],"status_counts":dict(Counter(r["status"] for r in catalog["products"])),"functional_candidates":sum(r["status"]=="functional_candidate_business_review_required" for r in catalog["products"]),"webapp_editions":sum(r["status"]=="webapp_candidate_browser_review_required" for r in catalog["products"]),"make_editions":sum(r["status"]=="make_candidate_import_review_required" for r in catalog["products"]),"static_sites":sum(r["status"]=="site_candidate_browser_review_required" for r in catalog["products"]),"commercially_qualified":0,"disk_free_bytes":shutil.disk_usage(STATE).free,"jobs":jobs}
     tmp=STATE/"metrics.tmp"
     tmp.write_text(json.dumps(metrics,ensure_ascii=False,indent=2),encoding="utf8")
     tmp.replace(STATE/"metrics.json")
@@ -710,6 +723,13 @@ def titan_plan(settings=None):
             try:report["make_editions"]=build_make.produce_rule_editions(db,STATE,inspect,privacy_gate,limit=settings["prototypes"])
             except (OSError,ValueError,sqlite3.Error) as e:report["make_editions"]={"status":"deferred","error":type(e).__name__}
         else:report["make_editions"]={"status":"paused"}
+        settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
+        design_status("static_sites")
+        if control_api.enabled(settings,"design_and_build") and control_api.enabled(settings,"web"):
+            import build_web
+            try:report["static_sites"]=build_web.produce_sites(db,STATE,inspect,privacy_gate,limit=settings["prototypes"])
+            except (OSError,ValueError,sqlite3.Error) as e:report["static_sites"]={"status":"deferred","error":type(e).__name__}
+        else:report["static_sites"]={"status":"paused"}
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status('experimental')
         try:
