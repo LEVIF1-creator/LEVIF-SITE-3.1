@@ -47,7 +47,7 @@ def metrics(db,state=None,programs=None):
     init(db)
     result={"needs":dict(db.execute("SELECT status,count(*) FROM innovation_needs GROUP BY status")),
             "manufactured_products":0,"verified_experimental_archives":0,"composed_workflows":0}
-    result["verified_new_capabilities"]=db.execute("SELECT count(*) FROM capability_reviews r JOIN innovation_needs i ON i.id=r.id WHERE i.status='design_approved'").fetchone()[0]
+    result["verified_new_capabilities"]=sum(capability_verified(db,key,json.loads(raw)) for key,raw in db.execute("SELECT i.id,i.contract FROM capability_reviews r JOIN innovation_needs i ON i.id=r.id WHERE i.status='design_approved'"))
     if state is None:
         return result
     import titan_queue
@@ -118,6 +118,12 @@ def approve(db,key):
 def load_approved(db,programs):
     init(db)
     added=0
+    # Revoke only active registrations whose capability proof is missing or stale.
+    # Preserve the SQLite history, built ZIPs and published records.
+    for key,raw,status in db.execute("SELECT id,contract,status FROM innovation_needs WHERE contract LIKE '%\"kind\":\"formula\"%'"):
+        sku="FLUX-PY-INNOV-"+key.upper()
+        if sku in programs and (status!="design_approved" or not capability_verified(db,key,json.loads(raw))):
+            programs.pop(sku)
     # Canonical definitions in a set avoid quadratic comparisons as stock grows.
     def signature(definition):
         return json.dumps(definition,ensure_ascii=False,separators=(",",":"),sort_keys=True)

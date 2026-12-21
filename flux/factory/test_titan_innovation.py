@@ -464,8 +464,13 @@ class InnovationTests(unittest.TestCase):
                 self.assertTrue(batch[0]["built"],batch)
                 self.assertEqual(innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_products"],1)
                 self.assertEqual(titan_build.run(db,root,factory.inspect,factory.privacy_gate),[])
+            loaded={}
+            self.assertEqual(innovation.load_approved(db,loaded),1)
             with db:db.execute("UPDATE capability_reviews SET code_sha256='wrong' WHERE id=?",(key,))
-            self.assertEqual(innovation.load_approved(db,{}),0)
+            self.assertEqual(innovation.load_approved(db,loaded),0)
+            self.assertEqual(loaded,{})
+            self.assertEqual(innovation.metrics(db)["verified_new_capabilities"],0)
+            self.assertTrue((root/"output"/"utilities"/("FLUX-PY-INNOV-"+key.upper()+".zip")).is_file())
 
     def test_capability_review_rejects_bad_calculation_and_dead_input(self):
         from titan_intelligence import compile_formula
