@@ -213,3 +213,35 @@ def experimental_programs(db,limit=20):
         signatures.add(signature)
         programs["FLUX-EXPERIMENT-"+key.upper()]=definition
     return programs
+
+def public_titles(db):
+    """Titles are derived from trusted contract definitions, never raw model text."""
+    from titan_intelligence import PIPELINE_LABELS
+    labels={"REGISTER-VERSION-CHECK":"Contrôle des versions de registres",
+      "AMOUNT-TOLERANCE-RECONCILIATION":"Rapprochement de montants avec tolérance",
+      "CONDITIONAL-TRACE-CHECK":"Contrôle conditionnel des justificatifs",
+      "OPEN-REVIEW-DEADLINE":"Suivi des revues en retard",
+      "REGISTER-MEMBERSHIP-RECONCILIATION":"Rapprochement des références de deux registres",
+      "DECLARED-REFERENCE-CONFLICT":"Détection des déclarations contradictoires",
+      "PURCHASE-THREE-WAY-MATCH":"Rapprochement commandes, réceptions et factures",
+      "MULTILEVEL-BOM-EXPLOSION":"Calcul des besoins de nomenclature multiniveau",
+      "FIFO-STOCK-ISSUE-COST":"Valorisation FIFO des sorties de stock",
+      "SHIPMENT-WEIGHT-BINNING":"Répartition des colis par poids",
+      "RECURRING-SERVICE-CALENDAR":"Calendrier des interventions récurrentes",
+      "CUSTOMER-REPEAT-ORDER-COHORT":"Analyse des commandes répétées par cohorte"}
+    init(db)
+    titles={}
+    for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved'"):
+        spec=json.loads(raw)
+        kind=spec.get("kind")
+        if kind=="curated":
+            workflow=spec["workflow"]
+            title=labels.get(workflow,workflow.replace("-"," ").capitalize())
+        elif kind=="pipeline":
+            title="Analyse CSV — "+", ".join(PIPELINE_LABELS[s] for s in pipeline_stages(spec))
+        elif kind in ("rule","aggregate","integrity","allocation"):
+            prefix={"rule":"Contrôle de seuil","aggregate":"Agrégation et dépassement","integrity":"Contrôle d’intégrité","allocation":"Allocation de ressources"}[kind]
+            title=prefix+" — "+spec["identifier"].replace("_"," ")
+        else:continue
+        titles["FLUX-PY-INNOV-"+key.upper()]=title[:180]
+    return titles

@@ -117,7 +117,15 @@ def publish_catalog(export):
         added=0
         for p in export["products"]:
             if p["sku"] in merged:
-                if merged[p["sku"]].get("sha256")!=p.get("sha256"): conflicts.append(p["sku"])
+                existing=merged[p["sku"]]
+                if existing.get("sha256")!=p.get("sha256"): conflicts.append(p["sku"])
+                elif (existing.get("payment_enabled") is False and p.get("payment_enabled") is False
+                      and existing.get("status")==p.get("status")=="fixture_tested"
+                      and p["sku"].startswith("FLUX-PY-INNOV-")
+                      and existing.get("title","")==p["sku"].removeprefix("FLUX-PY-").replace("-"," ").title()
+                      and isinstance(p.get("title"),str) and p["title"].strip()):
+                    # Replace only the old hash placeholder; retain every other field.
+                    merged[p["sku"]]={**existing,"title":p["title"]}
             else:
                 merged[p["sku"]]=p
                 added+=1
@@ -139,10 +147,12 @@ def publish_catalog(export):
 def cycle(publish=True):
     from contextlib import closing
     STATE.mkdir(parents=True,exist_ok=True)
+    innovation_titles={}
     if (STATE/'titan-queue.db').is_file():
         import titan_innovation,build_utilities
         with closing(sqlite3.connect(STATE/'titan-queue.db',timeout=30)) as queue_db:
             titan_innovation.load_approved(queue_db,build_utilities.PROGRAMS)
+            innovation_titles=titan_innovation.public_titles(queue_db)
     with closing(sqlite3.connect(STATE/"factory.db")) as db:
         db.execute("create table if not exists inventory(path text primary key, report text, updated real)")
         paths=discover()+sorted((STATE/"output").rglob("*.zip"))
@@ -221,7 +231,7 @@ def cycle(publish=True):
         sku=record["sku"]
         if not re.fullmatch(r"FLUX-[A-Z0-9-]{1,180}",sku): continue
         if record["status"]!="functional_candidate_business_review_required": continue
-        public.append({"sku":sku,"title":sku.removeprefix("FLUX-PY-").removesuffix("-001").replace("-"," ").title(),"brand":"LEVIF FLUX","family":"Python","status":"fixture_tested","payment_enabled":False,"sha256":record["variants"][0]["sha256"]})
+        public.append({"sku":sku,"title":innovation_titles.get(sku,sku.removeprefix("FLUX-PY-").removesuffix("-001").replace("-"," ").title()),"brand":"LEVIF FLUX","family":"Python","status":"fixture_tested","payment_enabled":False,"sha256":record["variants"][0]["sha256"]})
     export={"schema":1,"products":public}
     tmp=STATE/"public-catalog.tmp"
     tmp.write_text(json.dumps(export,ensure_ascii=False,indent=2),encoding="utf8")
@@ -579,6 +589,7 @@ def titan_plan(settings=None):
             report['discovery']=titan_discovery.discover(db,ROOT)
             if not report['discovery'].get('source_missing'):
                 report['discovery_triage']=titan_discovery.classify(db)
+                report['deterministic_routing']=titan_discovery.route_contracts(db)
                 report['design_backlog']=titan_discovery.design_backlog(db)
         else:report['discovery']={'status':'paused'}
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
