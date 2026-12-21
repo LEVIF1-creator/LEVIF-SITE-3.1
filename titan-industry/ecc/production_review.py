@@ -35,7 +35,12 @@ def submit(root, db, model):
             if not script.is_file():
                 continue
             data=script.read_bytes()
-            task=("Diagnose failed FLUX generator "+lot_id+"/"+lane+" attempt "+str(attempts)+". Propose a minimal correction and regression tests; do not execute or publish. SHA256: "+hashlib.sha256(data).hexdigest()+"\n"+data.decode("utf-8")[:12000])
+            detail=""
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='build_diagnostics'").fetchone():
+                failure=db.execute("SELECT detail FROM build_diagnostics WHERE lot=? AND lane=? AND attempt=?",(lot_id,lane,attempts)).fetchone()
+                if failure:
+                    detail=failure[0]
+            task=("Diagnose failed FLUX generator "+lot_id+"/"+lane+" attempt "+str(attempts)+". Failure: "+detail+". Propose a minimal correction and regression tests; do not execute or publish. SHA256: "+hashlib.sha256(data).hexdigest()+"\n"+data.decode("utf-8")[:12000])
             if not db.execute("SELECT 1 FROM jobs WHERE agent=? AND model=? AND task=?",("build-error-resolver",model,task)).fetchone():
                 supervisor.enqueue(db,"build-error-resolver",model,task)
                 count+=1
