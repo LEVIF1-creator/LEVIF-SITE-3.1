@@ -209,6 +209,15 @@
       "sha256": "9470b64a50e402b1e30f8861b25699bf77d3b11c04dd8f004f076c7e89b1ddf9"
     },
     {
+      "sku": "FLUX-PY-INNOV-4C96F841218BA33C3FB6E0B0A86E184C97EF41731879303D83D28947C68A2FB4",
+      "title": "Analyse CSV — déduplication contrôlée, agrégation par groupe, alertes de dépassement",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "e28a305e197ee35bd824af8519ad80c01edbb7ca5c39513d9bf75423b6c9c2df"
+    },
+    {
       "sku": "FLUX-PY-INNOV-5507F51DDB3B38A01274BA0D8737788DDC514BABCE949D4187B19E73C32B3384",
       "title": "Machine downtime union",
       "brand": "LEVIF FLUX",
