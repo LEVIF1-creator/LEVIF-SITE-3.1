@@ -660,7 +660,8 @@ def titan_plan(settings=None):
         design_status("discovery")
         if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,"discovery"):
             report['discovery']=titan_discovery.discover(db,ROOT)
-            if not report['discovery'].get('source_missing'):
+            report["occupation_discovery"]=titan_discovery.discover_occupations(db,ROOT)
+            if not report['discovery'].get('source_missing') or not report["occupation_discovery"].get("source_missing"):
                 report['discovery_triage']=titan_discovery.classify(db)
                 report['deterministic_routing']=titan_discovery.route_contracts(db)
                 report['design_backlog']=titan_discovery.design_backlog(db)
@@ -686,7 +687,7 @@ def titan_plan(settings=None):
         report['functional_uniqueness']=titan_unique.audit(build_utilities.PROGRAMS)
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status('ollama')
-        if control_api.ollama_enabled(settings,STATE) and not report['discovery'].get('source_missing'):
+        if control_api.ollama_enabled(settings,STATE) and db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='discovery_needs'").fetchone():
             try:
                 import titan_local_design
                 report['local_design']=titan_local_design.run(db,limit=settings['proposals'],model=os.environ.get('FLUX_LOCAL_MODEL','qwen3:4b'),should_continue=lambda:control_api.ollama_enabled(control_api.load(STATE),STATE))
@@ -743,6 +744,7 @@ def titan_plan(settings=None):
         titan_innovation.load_approved(db,build_utilities.PROGRAMS)
         report['innovation']=titan_innovation.metrics(db,STATE,build_utilities.PROGRAMS)
         report["design_coverage"]=titan_discovery.design_coverage(db)
+        report["design_sources"]=titan_discovery.design_source_counts(db)
         design_status('cycle','returned')
     report["generated_at"]=time.time()
     tmp=STATE/"titan-plan.tmp"

@@ -407,3 +407,27 @@ class InnovationTests(unittest.TestCase):
             titan_local_design.run(db)
             url.assert_not_called()
         self.assertEqual(db.execute("SELECT count(*) FROM local_design_history").fetchone()[0],1)
+
+
+    def test_local_design_occupation_fairness_and_pending_gate(self):
+        import json,titan_local_design
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)")
+        db.executemany("INSERT INTO discovery_needs VALUES(?,?,?,?)",[
+            ("a","A1","Need one","A"),("b","A2","Need two","A"),
+            ("c","B1","Need three","B"),("d","C1","Pending","C")])
+        db.commit()
+        old=innovation.intake(db,dict(kind="aggregate",identifier="job",actual="units",threshold="capacity",evidence="synthetic"))
+        with db:db.execute("INSERT INTO discovery_contract_links VALUES(?,?)",("d",old))
+        response=MagicMock()
+        response.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps({"kind":"reconcile","checks":["presence","amount"]})}).encode()
+        with patch("titan_local_design.urllib.request.urlopen",return_value=response) as url:
+            self.assertEqual(titan_local_design.run(db,limit=2)["accepted"],1)
+            prompts=[json.loads(c.args[0].data)["prompt"] for c in url.call_args_list]
+            self.assertEqual(len(prompts),2)
+            self.assertIn('"occupation": "A"',prompts[0])
+            self.assertIn('"occupation": "B"',prompts[1])
+            self.assertNotIn('"title": "Pending"'," ".join(prompts))
+        self.assertEqual(db.execute("SELECT need_id FROM local_design_attempts ORDER BY need_id").fetchall(),[("a",),("c",)])

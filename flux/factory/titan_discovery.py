@@ -131,3 +131,46 @@ def design_coverage(db):
     counts.update(dict(rows))
     return {"indexed_needs":sum(counts.values()),"counts":counts,"unresolved_needs":sum(counts.values())-counts["technically_covered"],
             "market_demand_verified":False}
+
+
+def discover_occupations(db,root,limit=250):
+    """Ingest existing occupation descriptions as design prompts, not market observations."""
+    source=Path(root)/"flux/metiers/lots.json"
+    if not source.is_file():return {"source_missing":True}
+    raw=source.read_bytes()
+    if len(raw)>8*1024*1024:raise ValueError("occupation source exceeds safe bound")
+    revision=hashlib.sha256(raw).hexdigest()
+    data=json.loads(raw)
+    if not isinstance(data,list) or any(not isinstance(group,list) for group in data):
+        raise ValueError("invalid occupation catalogue")
+    entries=[entry for group in data for entry in group]
+    if len(entries)>100000:raise ValueError("too many occupation entries")
+    if any(not isinstance(entry,list) or len(entry)!=3 or any(not isinstance(x,str) or not x.strip() or len(x)>1000 for x in entry) for entry in entries):
+        raise ValueError("invalid occupation description")
+    db.execute("CREATE TABLE IF NOT EXISTS discovery_needs(id TEXT PRIMARY KEY, occupation TEXT, title TEXT, benefit TEXT, source_revision TEXT)")
+    db.execute("CREATE TABLE IF NOT EXISTS discovery_progress(revision TEXT PRIMARY KEY, position INTEGER)")
+    db.execute("CREATE TABLE IF NOT EXISTS discovery_occupation_context(need_id TEXT PRIMARY KEY, occupation_code TEXT NOT NULL)")
+    cursor="occupations:"+revision
+    row=db.execute("SELECT position FROM discovery_progress WHERE revision=?",(cursor,)).fetchone()
+    start=row[0] if row else 0
+    end=min(len(entries),start+max(1,min(1000,int(limit))))
+    added=0
+    with db:
+        for code,name,summary in entries[start:end]:
+            code,name,summary=code.strip(),name.strip(),summary.strip()
+            title="Activités métier — "+name
+            # The exact source text is the design context. Do not invent extra tasks.
+            key=hashlib.sha256(json.dumps([code,title,summary],ensure_ascii=False).encode()).hexdigest()
+            added+=db.execute("INSERT OR IGNORE INTO discovery_needs VALUES(?,?,?,?,?)",(key,code,title,summary,revision)).rowcount
+            db.execute("INSERT OR IGNORE INTO discovery_occupation_context VALUES(?,?)",(key,code))
+        db.execute("INSERT OR REPLACE INTO discovery_progress VALUES(?,?)",(cursor,end))
+    return {"source_descriptions":len(entries),"processed":end,"new_candidates":added,"complete":end==len(entries),
+            "source_kind":"occupation_context","market_demand_verified":False}
+
+def design_source_counts(db):
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='discovery_needs'").fetchone():return {}
+    total=db.execute("SELECT count(*) FROM discovery_needs").fetchone()[0]
+    contextual=0
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='discovery_occupation_context'").fetchone():
+        contextual=db.execute("SELECT count(*) FROM discovery_occupation_context c JOIN discovery_needs n ON n.id=c.need_id").fetchone()[0]
+    return {"occupation_contexts":contextual,"other_catalogue_descriptions":total-contextual}

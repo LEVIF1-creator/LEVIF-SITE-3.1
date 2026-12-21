@@ -67,3 +67,23 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(report["indexed_needs"],5)
         self.assertEqual(report["unresolved_needs"],3)
         self.assertEqual(report["counts"],{"technically_covered":2,"evaluation_pending":0,"prototype_review":1,"failed_only":1,"no_linked_contract":1})
+
+
+    def test_occupation_context_ingestion_resume_and_source_counts(self):
+        from titan_discovery import discover_occupations,design_source_counts
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            source=root/"flux/metiers/lots.json"
+            source.parent.mkdir(parents=True)
+            source.write_text(json.dumps([[["A","Logistique","Stocks et inventaires."],["B","Achat","Réceptions et confirmations."]]]),encoding="utf8")
+            db=sqlite3.connect(":memory:")
+            self.addCleanup(db.close)
+            self.assertEqual(discover_occupations(db,root,1)["new_candidates"],1)
+            self.assertEqual(discover_occupations(db,root,1)["new_candidates"],1)
+            self.assertEqual(discover_occupations(db,root,1)["new_candidates"],0)
+            self.assertEqual(design_source_counts(db),{"occupation_contexts":2,"other_catalogue_descriptions":0})
+            self.assertEqual(db.execute("SELECT occupation,benefit FROM discovery_needs ORDER BY occupation").fetchall(),
+                [("A","Stocks et inventaires."),("B","Réceptions et confirmations.")])
+            source.write_text(json.dumps([[["B","Achat","Réceptions et confirmations."],["A","Logistique","Stocks et inventaires."]]]),encoding="utf8")
+            self.assertEqual(discover_occupations(db,root)["new_candidates"],0)
+            self.assertEqual(db.execute("SELECT count(*) FROM discovery_needs").fetchone()[0],2)
