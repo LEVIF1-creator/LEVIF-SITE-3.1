@@ -146,6 +146,33 @@
       "sha256": "8e7efd5a8b07815baea6337b8564e9f1dbfb0ed5605f7a496a357377bd4a33c9"
     },
     {
+      "sku": "FLUX-PY-INNOV-0220E5592CCB1DCEADB263FA449C5AC759C92C98DEBCAA06067FB4F8FCCC9021",
+      "title": "Innov 0220E5592Ccb1Dceadb263Fa449C5Ac759C92C98Debcaa06067Fb4F8Fccc9021",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "cb3b0e7e37620da57e554667b721254976bc04f5525c3dd1215622b33f924859"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-08EABB59BB311E8E38EBA12C1FDE38CB28674523EAB547AF82DC07068DABB71C",
+      "title": "Innov 08Eabb59Bb311E8E38Eba12C1Fde38Cb28674523Eab547Af82Dc07068Dabb71C",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "d8997aa5337d72d30fdc86a24f2cd18d1e00f1093a589ed38ebb2745cd1d420c"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-15B5B8AC78D45C97E7B6C808BCD28C08D8B6A37196ACA4A7683D844DE7351413",
+      "title": "Innov 15B5B8Ac78D45C97E7B6C808Bcd28C08D8B6A37196Aca4A7683D844De7351413",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "129bd0c5f8b2867ad673df2527826ddf66e032bc7124ad3fb02c558c30758749"
+    },
+    {
       "sku": "FLUX-PY-INNOV-1EE6F0AD7289660496C33D16A2EEDFF2A180193DB41F91F0AB34E9ADFB29F078",
       "title": "Innov 1Ee6F0Ad7289660496C33D16A2Eedff2A180193Db41F91F0Ab34E9Adfb29F078",
       "brand": "LEVIF FLUX",
@@ -182,6 +209,24 @@
       "sha256": "f1a029c64f3520982cd1c39dfb977e7dc11e1d2df9585b49ca21d611f6272730"
     },
     {
+      "sku": "FLUX-PY-INNOV-AC798BF010C7BFBA3B5C5A3C04577C234F664AE9A7C7717459D6F17034A13188",
+      "title": "Innov Ac798Bf010C7Bfba3B5C5A3C04577C234F664Ae9A7C7717459D6F17034A13188",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "f92c453fcb1bcdcd45dd23af051c3cb29b5ea01edfc9519d0052108d80e94e06"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-B26CE5D1B0AFCAADD448E684418D01FBE52533DFCD7A7F0CFC0D33CFB228813D",
+      "title": "Innov B26Ce5D1B0Afcaadd448E684418D01Fbe52533Dfcd7A7F0Cfc0D33Cfb228813D",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "ba980a013608e5cb3e0ce264a37effcf36b6b0192030b6ecd502774229cb937d"
+    },
+    {
       "sku": "FLUX-PY-INNOV-B70D329B16A119F2D0DADC5AD4768C48C127111E5E0FC300CD3134E364FA031E",
       "title": "Innov B70D329B16A119F2D0Dadc5Ad4768C48C127111E5E0Fc300Cd3134E364Fa031E",
       "brand": "LEVIF FLUX",
@@ -198,6 +243,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "00e3f71d734cc1fd2e09d6bed075f0f22b5821e4a4941f43454d116aab9978bf"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-C8FC17A2FF944D45DAEEAFB567029062F71D28D64A90F8D3A6814EE489C51BDF",
+      "title": "Innov C8Fc17A2Ff944D45Daeeafb567029062F71D28D64A90F8D3A6814Ee489C51Bdf",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "0c3ec0ede40151594069c8a0a3f54ebf68beffdcc42831557ed116af78464e22"
     },
     {
       "sku": "FLUX-PY-INNOV-D0B33DEDDD492C0E08ED70E18509291E98469AFB531E9F48C069F7F28504F832",
