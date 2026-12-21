@@ -21,6 +21,8 @@ def init(db):
         id TEXT PRIMARY KEY, validator TEXT NOT NULL, code_sha256 TEXT NOT NULL,
         fingerprint TEXT NOT NULL, cases INTEGER NOT NULL, valid_cases INTEGER NOT NULL)""")
     db.execute("CREATE UNIQUE INDEX IF NOT EXISTS capability_fingerprint ON capability_reviews(validator,fingerprint)")
+    db.execute("""CREATE TABLE IF NOT EXISTS capability_feedback(
+        id TEXT PRIMARY KEY, reason TEXT NOT NULL, recorded_at REAL NOT NULL)""")
     db.execute("""CREATE TABLE IF NOT EXISTS innovation_eval_retry(
         id TEXT PRIMARY KEY, attempts INTEGER NOT NULL, retry_after REAL NOT NULL, error TEXT NOT NULL)""")
     db.commit()
@@ -102,7 +104,7 @@ def import_needs(db,path,limit=100):
 
 def capability_verified(db,key,spec,definition=None):
     if spec.get("kind")!="formula":return True
-    from titan_capability_review import VALIDATOR_VERSION,digest_source
+    from titan_unique import VALIDATOR_VERSION,digest_source
     definition=definition or compile_formula(spec)
     row=db.execute("SELECT validator,code_sha256,cases,valid_cases FROM capability_reviews WHERE id=?",(key,)).fetchone()
     return bool(row and row[0]==VALIDATOR_VERSION and row[1]==digest_source(definition) and row[2]>=100 and row[3]>=16)
@@ -150,6 +152,15 @@ def evaluate_pending(db,state,limit=10,priority_keys=()):
     init(db)
     limit=min(100,max(1,limit))
     now=time.time()
+    # Existing certificates are immutable evidence. Revalidate a stale proof
+    # rather than leaving its design silently approved but impossible to build.
+    stale=[]
+    for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved' AND contract LIKE '%\"kind\":\"formula\"%' ORDER BY id"):
+        if not capability_verified(db,key,json.loads(raw)):
+            stale.append(key)
+            if len(stale)>=limit:break
+    with db:
+        db.executemany("UPDATE innovation_needs SET status='review_required' WHERE id=? AND status='design_approved'",[(key,) for key in stale])
     eligible="status='review_required' AND NOT EXISTS (SELECT 1 FROM innovation_eval_retry r WHERE r.id=innovation_needs.id AND r.retry_after>?)"
     # Trusted registry IDs get technical evaluation first, not automatic approval.
     rows=[]
@@ -164,14 +175,15 @@ def evaluate_pending(db,state,limit=10,priority_keys=()):
         rows=rows[:limit]
     results={"fixture_passed":0,"fixture_failed":0}
     for key,raw in rows:
+        spec=json.loads(raw)
+        reason=None
         try:
-            spec=json.loads(raw)
             definition=COMPILERS[spec["kind"]](spec)
             with tempfile.TemporaryDirectory(dir=state) as d:
                 result=build_one(Path(d),"TEST-INNOVATION",definition)
                 if result.get("tests",0)<6:raise ValueError("incomplete acceptance")
             if spec["kind"]=="formula":
-                from titan_capability_review import verify
+                from titan_unique import verify
                 proof=verify(spec,definition)
                 with db:
                     duplicate=db.execute("SELECT id FROM capability_reviews WHERE validator=? AND fingerprint=? AND id!=?",(proof["validator"],proof["fingerprint"],key)).fetchone()
@@ -183,15 +195,29 @@ def evaluate_pending(db,state,limit=10,priority_keys=()):
             attempts=(previous[0] if previous else 0)+1
             with db:
                 db.execute("INSERT OR REPLACE INTO innovation_eval_retry VALUES(?,?,?,?)",(key,attempts,time.time()+min(3600,60*2**min(attempts,6)),type(exc).__name__))
-                if attempts>=5:db.execute("UPDATE innovation_needs SET status='fixture_failed' WHERE id=?",(key,))
+                if attempts>=5:
+                    db.execute("UPDATE innovation_needs SET status='fixture_failed' WHERE id=?",(key,))
+                    if spec["kind"]=="formula":
+                        db.execute("INSERT OR REPLACE INTO capability_feedback VALUES(?,?,?)",(key,"runtime_retry_exhausted",time.time()))
             category="fixture_failed" if attempts>=5 else "deferred"
             results[category]=results.get(category,0)+1
             continue
-        except Exception:
+        except Exception as exc:
             status="fixture_failed"
+            # Only fixed diagnostic codes are shared with the designer.
+            reason={"input role has no demonstrated effect":"unused_input_role",
+                    "insufficient valid and varied outputs":"insufficient_output_variation",
+                    "sampled functional duplicate":"sampled_duplicate",
+                    "independent result mismatch":"independent_result_mismatch",
+                    "independent execution failed":"independent_execution_failed",
+                    "invalid input accepted":"invalid_input_accepted"}.get(str(exc),"fixture_or_contract_failed")
         with db:
             db.execute("UPDATE innovation_needs SET status=? WHERE id=? AND status='review_required'",(status,key))
             db.execute("DELETE FROM innovation_eval_retry WHERE id=?",(key,))
+            if spec["kind"]=="formula" and reason:
+                db.execute("INSERT OR REPLACE INTO capability_feedback VALUES(?,?,?)",(key,reason,time.time()))
+            elif spec["kind"]=="formula":
+                db.execute("DELETE FROM capability_feedback WHERE id=?",(key,))
         results[status]+=1
     return results
 
@@ -305,3 +331,29 @@ def public_titles(db):
         else:continue
         titles["FLUX-PY-INNOV-"+key.upper()]=title[:180]
     return titles
+
+
+def capability_memory(db,need_id,occupation=""):
+    """Read-only bounded context: certified calculations and prior rejection codes."""
+    init(db)
+    rejected=[]
+    for raw,reason in db.execute("""SELECT i.contract,f.reason FROM discovery_contract_links l
+        JOIN innovation_needs i ON i.id=l.contract_id JOIN capability_feedback f ON f.id=i.id
+        WHERE l.need_id=? AND i.status='fixture_failed'
+        ORDER BY f.recorded_at DESC,i.id LIMIT 3""",(need_id,)):
+        rejected.append({"expression":json.loads(raw)["expression"],"reason":reason})
+    known=[]
+    columns={r[1] for r in db.execute("PRAGMA table_info(discovery_needs)")}
+    if occupation and "occupation" in columns:
+        rows=db.execute("""SELECT DISTINCT i.id,i.contract FROM discovery_needs n
+            JOIN discovery_contract_links l ON l.need_id=n.id
+            JOIN innovation_needs i ON i.id=l.contract_id
+            JOIN capability_reviews r ON r.id=i.id
+            WHERE n.occupation=? AND i.status='design_approved'
+            ORDER BY i.id LIMIT 12""",(occupation,))
+        for key,raw in rows:
+            spec=json.loads(raw)
+            if spec.get("kind")=="formula" and capability_verified(db,key,spec):
+                known.append({"expression":spec["expression"]})
+            if len(known)>=3:break
+    return {"previous_rejections":rejected,"certified_calculations_same_occupation":known}
