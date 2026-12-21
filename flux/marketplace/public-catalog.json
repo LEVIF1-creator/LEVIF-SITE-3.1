@@ -263,6 +263,15 @@
       "sha256": "d2b30607880c11ef91275482ad9b071bf75aacc3364d984531a2a16a22c1e6a0"
     },
     {
+      "sku": "FLUX-PY-INNOV-814A706002EEA49EB57557CA41B08323E7AFB203E78429CA9B5AF84899E75941",
+      "title": "Audit CSV — champ obligatoire, concordance des références, identifiant unique",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "bdf8552b2d6023ccd62047fdf1f3a1b0c421a802d85b260fcd06b12dcad00657"
+    },
+    {
       "sku": "FLUX-PY-INNOV-8F5ED44C3628B90778786AD75F9592FA6A35CC54CE9960FBF1623B1603098ADD",
       "title": "Analyse CSV — déduplication contrôlée, agrégation par groupe, alertes de dépassement, classement",
       "brand": "LEVIF FLUX",
