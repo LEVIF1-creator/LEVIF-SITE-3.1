@@ -516,11 +516,49 @@ def stage_private_delivery(limit=20):
             record["status"]="staging_deferred"
     return finish()
 
+def private_cloud_preflight(staging):
+    """Read-only bridge to the existing Vercel planner; never transfer or approve."""
+    result={"status":"awaiting_local_staging","counts":{},"network_access":False,"payment_enabled":False}
+    if staging.get("status")!="completed" or staging.get("transfer_manifest_status")!="ready":
+        return result
+    script=ROOT/"flux"/"marketplace"/"vercel"/"plan_blob_transfer.py"
+    if not script.is_file():
+        result["status"]="planner_missing"
+        return result
+    try:
+        target=Path(staging["local_staging_root"])
+        if target.name!="commerce-staging" or target.resolve()!=target:
+            raise ValueError("invalid private staging root")
+        proc=subprocess.run([sys.executable,str(script),str(target.parent),"--summary"],
+            capture_output=True,timeout=180,check=True)
+        data=json.loads(proc.stdout.decode("utf8"))
+        counts=data["counts"]
+        allowed={"ready","awaiting_transfer_approval","invalid_archive"}
+        if data.get("schema")!=1 or data.get("commercial_release") is not False or data.get("payment_activation") is not False or not isinstance(counts,dict) or any(k not in allowed or type(v) is not int or v<0 for k,v in counts.items()):
+            raise ValueError("invalid private transfer plan")
+        result["counts"]=counts
+        result["node_available"]=bool(shutil.which("node"))
+        result["store_credentials_present"]=bool(os.environ.get("FLUX_BLOB_STORE_ID") and os.environ.get("FLUX_BLOB_TRANSFER_TOKEN"))
+        result["transfer_flag_present"]=os.environ.get("FLUX_BLOB_TRANSFER_ENABLED")=="true"
+        result["release_sync_flag_present"]=os.environ.get("FLUX_RELEASE_SYNC_ENABLED")=="true"
+        result["release_database_configured"]=bool(os.environ.get("FLUX_MARKET_ADMIN_DATABASE_URL"))
+        if counts.get("invalid_archive"):result["status"]="archive_review_required"
+        elif not counts:result["status"]="no_staged_candidates"
+        elif not counts.get("ready"):result["status"]="awaiting_transfer_approvals"
+        elif not result["node_available"]:result["status"]="awaiting_node_runtime"
+        elif not result["store_credentials_present"]:result["status"]="awaiting_private_store_configuration"
+        elif not result["transfer_flag_present"]:result["status"]="awaiting_explicit_transfer_authorization"
+        else:result["status"]="local_plan_ready_remote_not_verified"
+    except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError) as exc:
+        result.update(status="preflight_deferred",error=type(exc).__name__)
+    return result
+
 def sales_preparation():
     """Stage local candidates and read existing commercial database only; never activate payments."""
     import subprocess
     staging=stage_private_delivery()
     stage_summary={"local_staging_status":staging["status"],"local_staging_counts":staging["counts"],"local_storage_location":staging["storage_location"],"transfer_manifest_status":staging.get("transfer_manifest_status","not_ready")}
+    stage_summary["cloud_preflight"]=private_cloud_preflight(staging)
     database=os.environ.get("FLUX_MARKET_DB")
     private_root=os.environ.get("FLUX_PRIVATE_FILES")
     if not database or not private_root or not Path(database).is_file() or not Path(private_root).is_dir():
@@ -740,6 +778,9 @@ def throughput_report(stages,started_cycle):
     sales=read("sales-status.json") if stages.get("sales_preparation",{}).get("status")=="returned" else {}
     if sales.get("updated_at",0)<started_cycle:sales={}
     if sales.get("status")=="awaiting_private_commerce_storage":reasons.append("awaiting_server_private_storage")
+    cloud=sales.get("cloud_preflight",{})
+    if isinstance(cloud,dict) and cloud.get("status") not in (None,"local_plan_ready_remote_not_verified"):
+        reasons.append("cloud_"+str(cloud["status"]))
     if sales.get("local_staging_status") not in (None,"completed"):reasons.append("local_staging_"+str(sales["local_staging_status"]))
     now=time.time()
     elapsed=now-prev.get("updated_at",now)
