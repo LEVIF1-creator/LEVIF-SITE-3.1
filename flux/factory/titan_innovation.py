@@ -26,6 +26,13 @@ def init(db):
     db.execute("""CREATE TABLE IF NOT EXISTS capability_compositions(
         contract_id TEXT NOT NULL, need_id TEXT NOT NULL, trace_sha256 TEXT NOT NULL,
         trace TEXT NOT NULL, PRIMARY KEY(contract_id,need_id,trace_sha256))""")
+    db.execute("""CREATE TABLE IF NOT EXISTS ecc_design_reviews(
+        need_id TEXT NOT NULL, proposal_sha256 TEXT NOT NULL, contract TEXT NOT NULL,
+        trace TEXT NOT NULL, context TEXT NOT NULL, status TEXT NOT NULL,
+        reason TEXT NOT NULL DEFAULT '', attempts INTEGER NOT NULL DEFAULT 0,
+        retry_after REAL NOT NULL DEFAULT 0, reviewer_model TEXT NOT NULL DEFAULT '',
+        role_revision TEXT NOT NULL, PRIMARY KEY(need_id,proposal_sha256))""")
+    db.execute("CREATE INDEX IF NOT EXISTS ecc_review_pending ON ecc_design_reviews(status,retry_after,need_id)")
     db.execute("""CREATE TABLE IF NOT EXISTS innovation_eval_retry(
         id TEXT PRIMARY KEY, attempts INTEGER NOT NULL, retry_after REAL NOT NULL, error TEXT NOT NULL)""")
     db.commit()
