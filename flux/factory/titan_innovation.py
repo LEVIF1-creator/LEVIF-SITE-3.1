@@ -1,14 +1,14 @@
 """Private business-needs intake. Ideas never count as manufactured products."""
 import hashlib,json,re
-from titan_intelligence import compile_rule,compile_aggregate,compile_integrity,compile_allocation,compile_pipeline,pipeline_stages,compile_audit,audit_checks,compile_reconcile,reconcile_checks
+from titan_intelligence import compile_rule,compile_aggregate,compile_integrity,compile_allocation,compile_pipeline,pipeline_stages,compile_audit,audit_checks,compile_reconcile,reconcile_checks,compile_formula,canonical_formula,FORMULA_LABELS
 def compile_curated(spec):
     from build_utilities import CURATED_WORKFLOWS
     name=spec["workflow"]
     if not isinstance(name,str) or name not in CURATED_WORKFLOWS:raise ValueError("unknown curated workflow")
     return CURATED_WORKFLOWS[name]
 
-COMPILERS={'curated':compile_curated,'rule':compile_rule,'aggregate':compile_aggregate,'integrity':compile_integrity,'allocation':compile_allocation,'pipeline':compile_pipeline,'audit':compile_audit,'reconcile':compile_reconcile}
-FIELDS={'reconcile':('checks',),'audit':('checks',),'pipeline':('stages',),'curated':('workflow',),'rule':('identifier','actual','threshold','operator'),'aggregate':('identifier','actual','threshold'),'integrity':('identifier','required','quantity','unit','declared'),'allocation':('identifier','resource','available','requested','priority')}
+COMPILERS={'curated':compile_curated,'rule':compile_rule,'aggregate':compile_aggregate,'integrity':compile_integrity,'allocation':compile_allocation,'pipeline':compile_pipeline,'audit':compile_audit,'reconcile':compile_reconcile,'formula':compile_formula}
+FIELDS={'formula':('expression',),'reconcile':('checks',),'audit':('checks',),'pipeline':('stages',),'curated':('workflow',),'rule':('identifier','actual','threshold','operator'),'aggregate':('identifier','actual','threshold'),'integrity':('identifier','required','quantity','unit','declared'),'allocation':('identifier','resource','available','requested','priority')}
 
 def init(db):
     db.execute("""CREATE TABLE IF NOT EXISTS innovation_needs(
@@ -17,6 +17,10 @@ def init(db):
     db.execute("""CREATE TABLE IF NOT EXISTS discovery_contract_links(
         need_id TEXT NOT NULL, contract_id TEXT NOT NULL, PRIMARY KEY(need_id,contract_id))""")
     db.execute("CREATE INDEX IF NOT EXISTS discovery_contract_reverse ON discovery_contract_links(contract_id,need_id)")
+    db.execute("""CREATE TABLE IF NOT EXISTS capability_reviews(
+        id TEXT PRIMARY KEY, validator TEXT NOT NULL, code_sha256 TEXT NOT NULL,
+        fingerprint TEXT NOT NULL, cases INTEGER NOT NULL, valid_cases INTEGER NOT NULL)""")
+    db.execute("CREATE UNIQUE INDEX IF NOT EXISTS capability_fingerprint ON capability_reviews(validator,fingerprint)")
     db.execute("""CREATE TABLE IF NOT EXISTS innovation_eval_retry(
         id TEXT PRIMARY KEY, attempts INTEGER NOT NULL, retry_after REAL NOT NULL, error TEXT NOT NULL)""")
     db.commit()
@@ -29,6 +33,7 @@ def intake(db,need):
     if not isinstance(evidence,str) or not evidence.strip() or len(evidence)>500:raise ValueError("evidence required")
     fields={k:need[k] for k in FIELDS[kind]}
     compiler=COMPILERS[kind]
+    if kind=="formula":fields={"expression":canonical_formula(fields)}
     compiler(fields)
     canonical=json.dumps({"kind":kind,**fields},sort_keys=True,separators=(",",":"))
     key=hashlib.sha256(canonical.encode()).hexdigest()
@@ -42,6 +47,7 @@ def metrics(db,state=None,programs=None):
     init(db)
     result={"needs":dict(db.execute("SELECT status,count(*) FROM innovation_needs GROUP BY status")),
             "manufactured_products":0,"verified_experimental_archives":0,"composed_workflows":0}
+    result["verified_new_capabilities"]=db.execute("SELECT count(*) FROM capability_reviews r JOIN innovation_needs i ON i.id=r.id WHERE i.status='design_approved'").fetchone()[0]
     if state is None:
         return result
     import titan_queue
@@ -94,9 +100,18 @@ def import_needs(db,path,limit=100):
                 db.execute("INSERT OR REPLACE INTO innovation_cursor VALUES(?,?)",(key,f.tell()))
     return {"accepted":accepted,"rejected":rejected}
 
+def capability_verified(db,key,spec,definition=None):
+    if spec.get("kind")!="formula":return True
+    from titan_capability_review import VALIDATOR_VERSION,digest_source
+    definition=definition or compile_formula(spec)
+    row=db.execute("SELECT validator,code_sha256,cases,valid_cases FROM capability_reviews WHERE id=?",(key,)).fetchone()
+    return bool(row and row[0]==VALIDATOR_VERSION and row[1]==digest_source(definition) and row[2]>=100 and row[3]>=16)
+
 def approve(db,key):
     """Explicit local review decision; no commercial approval."""
     init(db)
+    row=db.execute("SELECT contract FROM innovation_needs WHERE id=?",(key,)).fetchone()
+    if not row or not capability_verified(db,key,json.loads(row[0])):return False
     with db:
         return db.execute("UPDATE innovation_needs SET status='design_approved' WHERE id=? AND status='fixture_passed'",(key,)).rowcount==1
 
@@ -111,6 +126,7 @@ def load_approved(db,programs):
         spec=json.loads(raw)
         compiler=COMPILERS[spec["kind"]]
         definition=compiler(spec)
+        if not capability_verified(db,key,spec,definition):continue
         sig=signature(definition)
         if sig in known:continue
         sku="FLUX-PY-INNOV-"+key.upper()
@@ -148,6 +164,13 @@ def evaluate_pending(db,state,limit=10,priority_keys=()):
             with tempfile.TemporaryDirectory(dir=state) as d:
                 result=build_one(Path(d),"TEST-INNOVATION",definition)
                 if result.get("tests",0)<6:raise ValueError("incomplete acceptance")
+            if spec["kind"]=="formula":
+                from titan_capability_review import verify
+                proof=verify(spec,definition)
+                with db:
+                    duplicate=db.execute("SELECT id FROM capability_reviews WHERE validator=? AND fingerprint=? AND id!=?",(proof["validator"],proof["fingerprint"],key)).fetchone()
+                    if duplicate:raise ValueError("sampled functional duplicate")
+                    db.execute("INSERT OR REPLACE INTO capability_reviews VALUES(?,?,?,?,?,?)",(key,proof["validator"],proof["code_sha256"],proof["fingerprint"],proof["cases"],proof["valid_cases"]))
             status="fixture_passed"
         except (OSError,subprocess.TimeoutExpired) as exc:
             previous=db.execute("SELECT attempts FROM innovation_eval_retry WHERE id=?",(key,)).fetchone()
@@ -188,15 +211,17 @@ def auto_review(db,curated_rules,curated_aggregates,limit=100,curated_integrity=
     def linked_pipeline(key,raw):
         if not has_discovery:return False
         spec=json.loads(raw)
-        if spec.get("kind") not in ("pipeline","audit","reconcile"):return False
+        if spec.get("kind") not in ("pipeline","audit","reconcile","formula"):return False
         try:
-            {"pipeline":pipeline_stages,"audit":audit_checks,"reconcile":reconcile_checks}[spec["kind"]](spec)
+            if spec["kind"]=="formula":
+                if not capability_verified(db,key,spec):return False
+            else:{"pipeline":pipeline_stages,"audit":audit_checks,"reconcile":reconcile_checks}[spec["kind"]](spec)
         except (ValueError,TypeError,KeyError):return False
         return bool(db.execute("""SELECT 1 FROM discovery_contract_links l
             JOIN discovery_needs n ON n.id=l.need_id WHERE l.contract_id=? LIMIT 1""",(key,)).fetchone())
     if has_discovery:
         with db:
-            for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='business_review_pending' AND (contract LIKE '%\"kind\":\"pipeline\"%' OR contract LIKE '%\"kind\":\"audit\"%' OR contract LIKE '%\"kind\":\"reconcile\"%')").fetchall():
+            for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='business_review_pending' AND (contract LIKE '%\"kind\":\"pipeline\"%' OR contract LIKE '%\"kind\":\"audit\"%' OR contract LIKE '%\"kind\":\"reconcile\"%' OR contract LIKE '%\"kind\":\"formula\"%')").fetchall():
                 if linked_pipeline(key,raw):
                     db.execute("UPDATE innovation_needs SET status='fixture_passed' WHERE id=?",(key,))
     rows=db.execute("SELECT id,contract FROM innovation_needs WHERE status='fixture_passed' ORDER BY id LIMIT ?",(min(1000,max(1,limit)),)).fetchall()
@@ -265,6 +290,9 @@ def public_titles(db):
             title="Audit CSV — "+", ".join(AUDIT_LABELS[c] for c in audit_checks(spec))
         elif kind=="reconcile":
             title="Rapprochement de sources — "+", ".join(RECONCILE_LABELS[c] for c in reconcile_checks(spec))
+        elif kind=="formula":
+            if not capability_verified(db,key,spec):continue
+            title="Calcul composé — "+", ".join(FORMULA_LABELS[t] for t in spec["expression"] if t in FORMULA_LABELS)
         elif kind in ("rule","aggregate","integrity","allocation"):
             prefix={"rule":"Contrôle de seuil","aggregate":"Agrégation et dépassement","integrity":"Contrôle d’intégrité","allocation":"Allocation de ressources"}[kind]
             title=prefix+" — "+spec["identifier"].replace("_"," ")
