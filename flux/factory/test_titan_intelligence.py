@@ -55,4 +55,16 @@ class CompilerTests(unittest.TestCase):
             self.assertNotEqual(p.returncode,0)
             self.assertFalse(dest.exists())
 
+    def test_audit_exact_output_and_canonical_identity(self):
+        from titan_intelligence import compile_audit
+        from build_utilities import build_one
+        checks=["required","numeric_range","date_order","reference_match","unique"]
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            h,c,fixture,expected,body=compile_audit({"checks":checks})
+            self.assertEqual(expected,[["B","required"],["B","numeric_range"],["B","date_order"],["B","reference_match"],["A","unique"],["C","numeric_range"],["C","reference_match"]])
+            self.assertEqual(build_one(root,"TEST-AUDIT",(h,c,fixture,expected,body))["tests"],6)
+        for invalid in (["required"],["unique","required"],["required","required"],["required","exec"]):
+            with self.assertRaises(ValueError):compile_audit({"checks":invalid})
+
 if __name__=="__main__":unittest.main()

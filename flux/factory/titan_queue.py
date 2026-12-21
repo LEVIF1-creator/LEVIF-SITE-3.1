@@ -6,6 +6,8 @@ def init(db):
       id TEXT PRIMARY KEY, spec TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'pending',
       attempts INTEGER NOT NULL DEFAULT 0, lease_until REAL NOT NULL DEFAULT 0,
       lease_token TEXT, artifact_sha256 TEXT, error TEXT)""")
+    if "retry_after" not in {r[1] for r in db.execute("PRAGMA table_info(titan_tasks)")}:
+        db.execute("ALTER TABLE titan_tasks ADD COLUMN retry_after REAL NOT NULL DEFAULT 0")
     db.execute("CREATE INDEX IF NOT EXISTS titan_task_state ON titan_tasks(state,lease_until,id)")
     db.commit()
 def enqueue(db,spec):
@@ -26,16 +28,16 @@ def claim(db,limit=20,lease_seconds=1800):
         db.execute("BEGIN IMMEDIATE")
         db.execute("UPDATE titan_tasks SET state='pending',lease_token=NULL WHERE state='running' AND lease_until<=? AND attempts<5",(now,))
         db.execute("UPDATE titan_tasks SET state='review',lease_token=NULL WHERE state='running' AND lease_until<=? AND attempts>=5",(now,))
-        rows=db.execute("SELECT id,spec FROM titan_tasks WHERE state='pending' AND attempts<5 ORDER BY id LIMIT ?",(limit,)).fetchall()
+        rows=db.execute("SELECT id,spec FROM titan_tasks WHERE state='pending' AND attempts<5 AND retry_after<=? ORDER BY attempts,id LIMIT ?",(now,limit)).fetchall()
         db.executemany("UPDATE titan_tasks SET state='running',attempts=attempts+1,lease_until=?,lease_token=? WHERE id=?",[(now+lease_seconds,token,r[0]) for r in rows])
     return [{"id":r[0],"spec":json.loads(r[1]),"lease_token":token} for r in rows]
-def finish(db,key,token,digest=None,error=None):
+def finish(db,key,token,digest=None,error=None,retry_delay=0):
     if digest is not None and (len(digest)!=64 or any(c not in "0123456789abcdef" for c in digest)):
         raise ValueError("invalid archive digest")
     with db:
         cur=db.execute("""UPDATE titan_tasks SET state=CASE WHEN ? IS NOT NULL THEN 'built' WHEN attempts>=5 THEN 'review' ELSE 'pending' END,
-        artifact_sha256=?,error=?,lease_token=NULL,lease_until=0 WHERE id=? AND lease_token=? AND state='running' AND lease_until>?""",
-        (digest,digest,error,key,token,time.time()))
+        artifact_sha256=?,error=?,lease_token=NULL,lease_until=0,retry_after=? WHERE id=? AND lease_token=? AND state='running' AND lease_until>?""",
+        (digest,digest,error,0 if digest else time.time()+max(0,min(3600,retry_delay)),key,token,time.time()))
     return cur.rowcount==1
 def metrics(db):
     return {"target":TARGET,"tasks":dict(db.execute("SELECT state,count(*) FROM titan_tasks GROUP BY state")),"commercially_qualified":None}

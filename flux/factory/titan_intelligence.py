@@ -176,3 +176,46 @@ for index,result in enumerate(results,1):out.append(result+[index])
 """
     else:body+="out.extend(sorted(results,key=lambda row:row[0]))\n"
     return header,columns,fixture,pipeline_reference(stages,fixture_rows),body
+
+
+# Canonical row audits: each selected check has an independent typed input.
+# Values, thresholds and reference labels are data, never product identifiers.
+AUDIT_CHECKS=("required","numeric_range","date_order","reference_match","unique")
+AUDIT_LABELS={"required":"champ obligatoire","numeric_range":"intervalle numérique","date_order":"chronologie","reference_match":"concordance des références","unique":"identifiant unique"}
+def audit_checks(spec):
+    checks=spec["checks"]
+    if not isinstance(checks,list) or not 2<=len(checks)<=len(AUDIT_CHECKS) or any(type(c) is not str or c not in AUDIT_CHECKS for c in checks):
+        raise ValueError("invalid audit checks")
+    if checks!=[c for c in AUDIT_CHECKS if c in checks]:raise ValueError("noncanonical or duplicate checks")
+    return checks
+
+def compile_audit(spec):
+    """Compose independent validation steps into a consolidated issue register."""
+    import csv,io
+    checks=audit_checks(spec)
+    fields=["record_id"]
+    columns={"required":["required_value"],"numeric_range":["value","minimum","maximum"],"date_order":["start_date","end_date"],"reference_match":["source_reference","target_reference"],"unique":[]}
+    for check in checks:fields.extend(columns[check])
+    cases=[
+        ({"record_id":"A","required_value":"OK","value":"5","minimum":"2","maximum":"8","start_date":"2026-01-01","end_date":"2026-01-02","source_reference":"v1","target_reference":"v1"},[]),
+        ({"record_id":"B","required_value":"","value":"9","minimum":"2","maximum":"8","start_date":"2026-01-03","end_date":"2026-01-02","source_reference":"v1","target_reference":"v2"},["required","numeric_range","date_order","reference_match"]),
+        ({"record_id":"A","required_value":"OK","value":"2","minimum":"2","maximum":"8","start_date":"2026-01-01","end_date":"2026-01-01","source_reference":"v1","target_reference":"v1"},["unique"]),
+        ({"record_id":"C","required_value":"OK","value":"1","minimum":"2","maximum":"8","start_date":"2026-01-01","end_date":"2026-01-02","source_reference":"","target_reference":"v1"},["numeric_range","reference_match"])]
+    fixture=io.StringIO(newline="")
+    writer=csv.writer(fixture,lineterminator="\n")
+    expected=[]
+    for row,issues in cases:
+        writer.writerow([row[f] for f in fields])
+        expected.extend([[row["record_id"],check] for check in checks if check in issues])
+    body="""from datetime import date
+seen=set()
+for r in rows:
+    record=r["record_id"].strip()
+    if not record:raise ValueError("missing record identifier")
+"""
+    if "required" in checks:body+='    if not r["required_value"].strip():out.append([record,"required"])\n'
+    if "numeric_range" in checks:body+='    value,low,high=(integer(r[k]) for k in ("value","minimum","maximum"))\n    if low>high:raise ValueError("inverted range")\n    if not low<=value<=high:out.append([record,"numeric_range"])\n'
+    if "date_order" in checks:body+='    start,end=date.fromisoformat(r["start_date"]),date.fromisoformat(r["end_date"])\n    if end<start:out.append([record,"date_order"])\n'
+    if "reference_match" in checks:body+='    a,b=r["source_reference"].strip(),r["target_reference"].strip()\n    if not a or not b or a!=b:out.append([record,"reference_match"])\n'
+    if "unique" in checks:body+='    if record in seen:out.append([record,"unique"])\n    seen.add(record)\n'
+    return ",".join(fields),"record_id,issue",fixture.getvalue(),expected,body
