@@ -16,7 +16,7 @@ def stop(*args):
     STOP.set()
 
 def available(model):
-    # Fail closed if local Ollama is unavailable or any model is resident.
+    # Permit reuse of the requested resident model, but defer other models.
     # This is a conservative heuristic, not a cross-factory reservation.
     return all(m.get("name")==model for m in local_runner.request("/api/ps").get("models", []))
 
@@ -37,9 +37,14 @@ def production_once(root, destination, db):
             try:
                 stage_registered(root,destination,*key)
                 status="staged"
-            except Exception:
+            except Exception as exc:
                 logging.exception("Generator or quality gate failed: %s/%s",*key)
                 status="failed"
+                # Persist actionable failure context for the existing ECC reviewer.
+                with db:
+                    db.execute("CREATE TABLE IF NOT EXISTS build_diagnostics (lot TEXT,lane TEXT,attempt INTEGER,detail TEXT,PRIMARY KEY(lot,lane,attempt))")
+                    attempt=db.execute("SELECT attempts FROM builds WHERE lot=? AND lane=?",key).fetchone()[0]
+                    db.execute("INSERT OR REPLACE INTO build_diagnostics VALUES(?,?,?,?)",(*key,attempt,(type(exc).__name__+": "+str(exc))[:2000]))
             with db:
                 db.execute("UPDATE builds SET status=? WHERE lot=? AND lane=?",(status,*key))
             return True
