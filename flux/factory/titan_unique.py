@@ -108,3 +108,80 @@ def verify(spec,definition):
     fingerprint=hashlib.sha256(json.dumps([len(fields),expected],separators=(",",":")).encode()).hexdigest()
     return {"validator":VALIDATOR_VERSION,"code_sha256":digest_source(definition),"fingerprint":fingerprint,
             "cases":len(corpus),"valid_cases":len(valid),"commercial_approval":False}
+
+
+GROUP_VALIDATOR_VERSION="group-formula-v1-independent-corpus-1"
+
+def verify_group_formula(spec,definition):
+    """Check learned arithmetic independently, then differential dataset tests.
+
+    The reference groups independently calculated values, not the generated
+    program's output. Permutations, invalid rows and uneven groups are tested.
+    """
+    from titan_intelligence import compile_formula
+    from build_utilities import source
+    # Reuse the independent scalar proof to reject dead inputs and trivial output.
+    scalar=verify(spec,compile_formula(spec))
+    roles=definition[0].split(",")[2:]
+    if roles!=list("abcd"[:len(roles)]) or not 2<=len(roles)<=4:
+        raise ValueError("invalid roles")
+    reduction=spec["reduction"]
+    if reduction not in ("sum","min","max","mean_floor"):raise ValueError("invalid group reduction")
+    rng=random.Random(92113)
+    # This corpus is separate from the compiler fixtures and scalar verifier.
+    datasets=[]
+    attempts=0
+    for dataset_index in range(12):
+        data=[]
+        for index in range(25+dataset_index):
+            attempts+=1
+            values=tuple(rng.choice((0,1,7,100,10**9)) if index%3==0 else rng.randrange(0,100000) for _ in roles)
+            try:value=oracle(spec["expression"],dict(zip(roles,values)))
+            except ZeroDivisionError:continue
+            group=("A","B","C,quoted","Équipe")[index%4] if index%5 else "solo"
+            data.append(([group,"R"+str(index),*values],value))
+        if data:datasets.append(data)
+    if sum(map(len,datasets))<100:raise ValueError("insufficient valid and varied outputs")
+    def expected(data):
+        keys=sorted({row[0] for row,_ in data})
+        result=[["group_id","count","result"]]
+        for key in keys:
+            vals=sorted(value for row,value in data if row[0]==key)
+            total=sum(vals)
+            reduced={"sum":total,"min":vals[0],"max":vals[-1],"mean_floor":math.floor(Fraction(total,len(vals)))}[reduction]
+            result.append([key,str(len(vals)),str(reduced)])
+        return result
+    with tempfile.TemporaryDirectory() as d:
+        root=Path(d)
+        app=root/"app.py"
+        app.write_text(source(definition[0],definition[1],definition[4]),encoding="utf8")
+        def run(rows,name,accept=True):
+            inp=root/(name+".csv");out=root/(name+"-result.csv")
+            with inp.open("w",encoding="utf8",newline="") as f:
+                w=csv.writer(f);w.writerow(["group_id","record_id",*roles]);w.writerows(rows)
+            proc=subprocess.run([sys.executable,"-I",str(app),str(inp),str(out)],cwd=root,timeout=20,capture_output=True)
+            if not accept:
+                if proc.returncode==0 or out.exists():raise ValueError("invalid input accepted")
+                return None
+            if proc.returncode or not out.is_file():raise ValueError("independent execution failed")
+            with out.open(encoding="utf8",newline="") as f:return list(csv.reader(f))
+        fingerprints=[]
+        for index,data in enumerate(datasets):
+            want=expected(data)
+            if run([r for r,_ in data],"group"+str(index))!=want:
+                raise ValueError("independent result mismatch")
+            fingerprints.append(want)
+        sample=datasets[0]
+        if run([r for r,_ in reversed(sample)],"permutation")!=expected(sample):
+            raise ValueError("independent result mismatch")
+        if run([],"empty")!=[["group_id","count","result"]]:
+            raise ValueError("independent result mismatch")
+        row=sample[0][0]
+        run([row,row],"duplicate",False)
+        run([["","Z",*row[2:]]],"missing-group",False)
+        run([["A","Z",-1,*row[3:]]],"negative",False)
+        run([["A","Z",10**9+1,*row[3:]]],"bound",False)
+        run([["A",str(j),*row[2:]] for j in range(10001)],"row-limit",False)
+    fingerprint=hashlib.sha256(json.dumps([len(roles),fingerprints],ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
+    return {"validator":GROUP_VALIDATOR_VERSION,"code_sha256":digest_source(definition),"fingerprint":fingerprint,
+            "cases":attempts,"valid_cases":sum(map(len,datasets)),"scalar_cases":scalar["cases"],"commercial_approval":False}

@@ -335,3 +335,38 @@ def compile_formula(spec):
     for field in fields:body+='    '+field+'=integer(r["'+field+'"])\n    if '+field+'>1000000000:raise ValueError("input above bound")\n'
     body+='    out.append([record,'+render(tree)+'])\n'
     return ",".join(("record_id",*fields)),"record_id,result",fixture.getvalue(),expected,body
+
+
+# Dataset-level composition: map a learned calculation over rows, then reduce
+# by group. The compiler only uses the same fixed arithmetic token grammar.
+GROUP_REDUCTIONS=("sum","min","max","mean_floor")
+GROUP_LABELS={"sum":"total","min":"minimum","max":"maximum","mean_floor":"moyenne entière"}
+
+def compile_group_formula(spec):
+    import csv,io
+    reduction=spec["reduction"]
+    if not isinstance(reduction,str) or reduction not in GROUP_REDUCTIONS:
+        raise ValueError("invalid group reduction")
+    h,_,fixture,expected,body=compile_formula(spec)
+    fields=h.split(",")
+    # Keep the original row validation and expression unchanged.
+    expression_line=body.splitlines()[-1]
+    if not expression_line.startswith("    out.append([record,") or not expression_line.endswith("])"):
+        raise ValueError("incompatible trusted formula compiler")
+    expression=expression_line[len("    out.append([record,"):-2]
+    base_rows=list(csv.reader(io.StringIO(fixture)))
+    example=io.StringIO(newline="")
+    writer=csv.writer(example,lineterminator="\n")
+    groups={}
+    for index,(row,result) in enumerate(zip(base_rows,expected)):
+        group="A" if index%3 else "B"
+        writer.writerow([group,*row])
+        groups.setdefault(group,[]).append(int(result[1]))
+    reducers={"sum":sum,"min":min,"max":max,"mean_floor":lambda v:sum(v)//len(v)}
+    expected=[[key,str(len(values)),str(reducers[reduction](values))] for key,values in sorted(groups.items())]
+    body="if len(rows)>10000:raise ValueError('too many records')\ngroups={}\n"+body.rsplit(expression_line,1)[0]
+    body+='    group=r["group_id"].strip()\n    if not group or len(group)>128:raise ValueError("invalid group")\n'
+    body+='    value='+expression+'\n    groups.setdefault(group,[]).append(value)\n'
+    body+='for group,values in sorted(groups.items()):\n    out.append([group,len(values),'+{
+        "sum":"sum(values)","min":"min(values)","max":"max(values)","mean_floor":"sum(values)//len(values)"}[reduction]+'])\n'
+    return ",".join(["group_id",*fields]),"group_id,count,result",example.getvalue(),expected,body
