@@ -33,4 +33,14 @@ class QueueTests(unittest.TestCase):
         key=q.enqueue(self.db,self.spec)
         task=q.claim(self.db)[0]
         with self.assertRaises(ValueError):q.finish(self.db,key,task["lease_token"],"bad")
+
+    def test_retry_delay_does_not_block_other_work(self):
+        key=q.enqueue(self.db,self.spec)
+        task=q.claim(self.db)[0]
+        self.assertTrue(q.finish(self.db,key,task["lease_token"],error="OSError",retry_delay=300))
+        other=q.enqueue(self.db,dict(self.spec,generator_version="v2"))
+        self.assertEqual(q.claim(self.db)[0]["id"],other)
+        self.assertEqual(q.claim(self.db),[])
+        with self.db:self.db.execute("UPDATE titan_tasks SET retry_after=0 WHERE id=?",(key,))
+        self.assertEqual(q.claim(self.db)[0]["id"],key)
 if __name__=="__main__":unittest.main()

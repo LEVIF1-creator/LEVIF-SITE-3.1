@@ -613,7 +613,10 @@ def titan_plan(settings=None):
         if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,'approved_build'):titan_design.seed(db)
         import titan_build,titan_queue
         titan_queue.init(db)
-        results=titan_build.run(db,STATE,inspect,privacy_gate,limit=settings["batch"]) if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,"approved_build") else []
+        def build_enabled():
+            current=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
+            return control_api.enabled(current,"design_and_build") and control_api.enabled(current,"approved_build")
+        results=titan_build.run(db,STATE,inspect,privacy_gate,limit=settings["batch"],workers=settings["workers"],should_continue=build_enabled) if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,"approved_build") else []
         report.update(titan_queue.metrics(db))
         report['last_batch']=results
         import titan_unique,build_utilities
@@ -629,7 +632,7 @@ def titan_plan(settings=None):
         else:report['local_design']={'status':'disabled_or_source_missing'}
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         # A newly accepted local contract need not wait for another full scan.
-        remaining=max(0,settings["batch"]-sum(report.get("innovation_evaluation",{}).get(k,0) for k in ("fixture_passed","fixture_failed")))
+        remaining=max(0,settings["batch"]-sum(report.get("innovation_evaluation",{}).get(k,0) for k in ("fixture_passed","fixture_failed","deferred")))
         if remaining and report.get("local_design",{}).get("accepted",0) and control_api.enabled(settings,"innovation_evaluation") and control_api.enabled(settings,"design_and_build"):
             design_status("local_proposal_evaluation")
             report["local_proposal_evaluation"]=titan_innovation.evaluate_pending(db,STATE,limit=remaining)
@@ -639,7 +642,7 @@ def titan_plan(settings=None):
             if remaining_build and control_api.enabled(settings,"design_and_build") and control_api.enabled(settings,"approved_build"):
                 design_status("local_proposal_build")
                 titan_design.seed(db)
-                results.extend(titan_build.run(db,STATE,inspect,privacy_gate,limit=remaining_build))
+                results.extend(titan_build.run(db,STATE,inspect,privacy_gate,limit=remaining_build,workers=settings["workers"],should_continue=build_enabled))
                 report.update(titan_queue.metrics(db))
                 report["last_batch"]=results
                 report["functional_uniqueness"]=titan_unique.audit(build_utilities.PROGRAMS)

@@ -284,3 +284,62 @@ class InnovationTests(unittest.TestCase):
             self.assertEqual(len(next_batch),1)
             self.assertNotEqual(next_batch[0]["sku"],failed[0]["sku"])
             self.assertTrue(next_batch[0]["built"],next_batch)
+
+
+    def test_parallel_build_same_factory_pause_and_resume(self):
+        import build_utilities,titan_design,titan_build,factory
+        from unittest.mock import patch
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        for workflow in ("REGISTER-VERSION-CHECK","CONDITIONAL-TRACE-CHECK","OPEN-REVIEW-DEADLINE"):
+            innovation.intake(db,dict(kind="curated",workflow=workflow,evidence="synthetic acceptance"))
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],3)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)["approved"],3)
+            with patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                titan_design.seed(db)
+                self.assertEqual(titan_build.run(db,root,factory.inspect,factory.privacy_gate,workers=3,should_continue=lambda:False),[])
+                batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate,limit=3,workers=3)
+                self.assertEqual(len(batch),3)
+                self.assertTrue(all(x["built"] for x in batch),batch)
+                self.assertEqual(titan_build.run(db,root,factory.inspect,factory.privacy_gate,workers=3),[])
+                self.assertEqual(innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_products"],3)
+
+    def test_transient_fixture_failure_is_retried_without_fake_pass(self):
+        import build_utilities
+        from unittest.mock import patch
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        key=innovation.intake(db,dict(kind="aggregate",identifier="job",actual="units",threshold="capacity",evidence="synthetic acceptance"))
+        with tempfile.TemporaryDirectory() as d:
+            with patch.object(build_utilities,"build_one",side_effect=OSError("test transient")):
+                self.assertEqual(innovation.evaluate_pending(db,d)["deferred"],1)
+            self.assertEqual(innovation.metrics(db)["needs"],{"review_required":1})
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],0)
+            with db:db.execute("UPDATE innovation_eval_retry SET retry_after=0 WHERE id=?",(key,))
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],1)
+
+    def test_failed_local_design_gets_bounded_repair_and_new_contract(self):
+        import json,titan_local_design
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT)")
+        db.execute("INSERT INTO discovery_needs VALUES('a','Audit','Required references and unique records')");db.commit()
+        old=innovation.intake(db,dict(kind="aggregate",identifier="job",actual="units",threshold="capacity",evidence="previous proposal"))
+        db.execute("CREATE TABLE local_design_attempts(need_id TEXT PRIMARY KEY,status TEXT NOT NULL,attempts INTEGER NOT NULL,retry_after INTEGER NOT NULL)")
+        with db:
+            db.execute("INSERT INTO local_design_attempts VALUES('a','accepted',1,0)")
+            db.execute("INSERT INTO discovery_contract_links VALUES('a',?)",(old,))
+            db.execute("UPDATE innovation_needs SET status='fixture_failed' WHERE id=?",(old,))
+        response=MagicMock()
+        response.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps({"kind":"audit","checks":["required","reference_match","unique"]})}).encode()
+        with patch("titan_local_design.urllib.request.urlopen",return_value=response) as url:
+            self.assertEqual(titan_local_design.run(db)["accepted"],1)
+            self.assertIn("Previous design failed",json.loads(url.call_args.args[0].data)["prompt"])
+        self.assertEqual(db.execute("SELECT attempts FROM local_design_attempts").fetchone()[0],2)
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            self.assertEqual(innovation.metrics(db)["needs"],{"design_approved":1,"fixture_failed":1})
