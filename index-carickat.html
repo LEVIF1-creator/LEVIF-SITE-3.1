@@ -873,6 +873,33 @@ document.addEventListener("DOMContentLoaded", () => {
   </div>
 </div>
 <script src="carickat-sidebar.js?v=1" defer></script>
+
+<style>
+#cc-visitor-welcome{box-sizing:border-box;width:min(560px,calc(100% - 32px));max-height:85dvh;padding:clamp(28px,6vw,58px);border:1px solid rgba(255,255,255,.85);border-radius:8px;background:rgba(255,255,255,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 20px 70px rgba(20,35,55,.24);color:#182b3c;text-align:center;overflow:auto}
+#cc-visitor-welcome[open]{animation:cc-welcome-in .45s ease both}
+#cc-visitor-welcome::backdrop{background:rgba(18,30,44,.16)}
+#cc-visitor-welcome h2{font:400 clamp(26px,5vw,42px)/1.15 Georgia,serif;margin:12px 0 20px;color:inherit}
+#cc-visitor-welcome p{font:italic 400 clamp(18px,3vw,24px)/1.5 Georgia,serif;margin:0 0 28px;color:inherit}
+#cc-visitor-welcome button{font:inherit;color:inherit;background:rgba(255,255,255,.55);border:1px solid #182b3c55;border-radius:4px;padding:10px 24px;cursor:pointer}
+@keyframes cc-welcome-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#cc-visitor-welcome[open]{animation:none}}
+</style>
+<dialog id="cc-visitor-welcome" aria-labelledby="cc-visitor-welcome-title">
+<h2 id="cc-visitor-welcome-title">Bienvenue chez LEVIF Peinture</h2>
+<p>Tout est possible, rien n’est impossible.</p>
+<form method="dialog"><button autofocus>Entrer dans l’atelier</button></form>
+</dialog>
+<script>
+(function(){
+  var url=new URL(window.location.href);
+  if(url.searchParams.get('entree')!=='visiteur')return;
+  var dialog=document.getElementById('cc-visitor-welcome');
+  if(!dialog||typeof dialog.showModal!=='function')return;
+  dialog.showModal();
+  url.searchParams.delete('entree');
+  try{history.replaceState(history.state,'',url.pathname+url.search+url.hash);}catch(e){}
+})();
+</script>
 </body>
   
 </html>
