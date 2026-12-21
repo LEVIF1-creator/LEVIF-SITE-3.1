@@ -165,3 +165,36 @@ class ControlTests(unittest.TestCase):
             c=factory.throughput_report({},started)
             self.assertIsNone(c["delta"]["manufactured_products"])
             self.assertEqual(c["cycles_without_growth"],0)
+
+
+    def test_local_webapp_edition_real_http_and_idempotence(self):
+        import sqlite3,zipfile,hashlib,build_apps,build_utilities,titan_innovation,titan_design,titan_build
+        with tempfile.TemporaryDirectory() as d,patch.object(factory,"STATE",Path(d)),patch.object(factory,"discover",return_value=[]):
+            root=Path(d)
+            with sqlite3.connect(root/"titan-queue.db") as db:
+                key=titan_innovation.intake(db,{"kind":"curated","workflow":"REGISTER-VERSION-CHECK","evidence":"synthetic acceptance"})
+                self.assertEqual(titan_innovation.evaluate_pending(db,root)["fixture_passed"],1)
+                self.assertTrue(titan_innovation.approve(db,key))
+                with patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                    titan_design.seed(db)
+                    self.assertTrue(titan_build.run(db,root,factory.inspect,factory.privacy_gate)[0]["built"])
+                    sku="FLUX-PY-INNOV-"+key.upper()
+                    report=build_apps.produce_webapps(db,root,factory.inspect,factory.privacy_gate)
+                    self.assertEqual(report["new"],1)
+                    self.assertEqual(report["verified_editions"],1)
+                    archive=root/"output"/"local-webapps"/(sku+"-WEBAPP-V1.zip")
+                    before=hashlib.sha256(archive.read_bytes()).hexdigest()
+                    self.assertEqual(build_apps.produce_webapps(db,root,factory.inspect,factory.privacy_gate)["new"],0)
+                    self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(),before)
+                    self.assertEqual(titan_innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_products"],1)
+                    factory.cycle(publish=False)
+                    queue=json.loads((root/"qualification-queue.json").read_text())
+                    edition=next(x for x in queue["items"] if x["sku"].endswith("-WEBAPP-V1"))
+                    self.assertEqual(edition["status"],"webapp_candidate_browser_review_required")
+                    self.assertIn("browser_ui_test",edition["pending_checks"])
+                    self.assertFalse(edition["sale_enabled"])
+                    self.assertEqual(len(edition["evidence"][0]["runtime_checks"]),9)
+                    self.assertEqual(json.loads((root/"metrics.json").read_text())["webapp_editions"],1)
+                    self.assertFalse(any(x["sku"].endswith("-WEBAPP-V1") for x in json.loads((root/"public-catalog.json").read_text())["products"]))
+                    with zipfile.ZipFile(archive,"a") as z:z.writestr("extra.py","raise RuntimeError('untrusted')")
+                    with self.assertRaises(ValueError):build_apps.verify_webapp(archive,sku,build_utilities.PROGRAMS[sku])
