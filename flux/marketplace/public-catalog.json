@@ -389,6 +389,15 @@
       "sha256": "db84ed667fa80ec199a41a60389bf78ef68cffe15a8fcb904c132c2d9387191b"
     },
     {
+      "sku": "FLUX-PY-INNOV-248F195FCCB256A3B98FC814EB5F00D7EAB789FA756DE95E85354CE73AFA8DA0-WEBAPP-V1",
+      "title": "Innov 248F195Fccb256A3B98Fc814Eb5F00D7Eab789Fa756De95E85354Ce73Afa8Da0 Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "862e0d1b41aef7fe0264af559cbd994980d2f162fc5259a0798805df5b170191"
+    },
+    {
       "sku": "FLUX-PY-INNOV-24E05400C585F4BBE836A2CAFD259122619179650F97388F115AC9F6D4624BCF",
       "title": "Contrôle conditionnel des justificatifs",
       "brand": "LEVIF FLUX",
