@@ -603,12 +603,60 @@ def private_cloud_preflight(staging):
         result.update(status="preflight_deferred",error=type(exc).__name__)
     return result
 
+def encrypted_staging_preflight(staging, limit=20):
+    """Prepare encrypted candidates locally; never publish or activate sales."""
+    result={"status":"disabled","counts":{},"payment_enabled":False}
+    if os.environ.get("FLUX_ENCRYPTED_STAGING_ENABLED")!="true":return result
+    if staging.get("transfer_manifest_status")!="ready":
+        result["status"]="awaiting_staging";return result
+    import re
+    if not re.fullmatch(r"[a-fA-F0-9]{64}",os.environ.get("FLUX_ARCHIVE_MASTER_HEX","")):
+        result["status"]="awaiting_master_key";return result
+    node=shutil.which("node")
+    script=ROOT/"flux"/"marketplace"/"vercel"/"encrypted_cli_v14.mjs"
+    if not node or not script.is_file():
+        result["status"]="awaiting_runtime";return result
+    from collections import Counter
+    counts=Counter()
+    try:
+        target=Path(staging["local_staging_root"])
+        output=target/"encrypted"
+        if target.resolve()!=target or output.resolve()!=output or any((p/".git").exists() for p in (output,*output.parents)):
+            raise ValueError("unsafe staging")
+        output.mkdir(exist_ok=True)
+        attempts=0
+        for item in staging["items"]:
+            if item.get("status")!="staged_exact_zip":continue
+            sku,key=item["sku"],item["sha256"]
+            if not re.fullmatch(r"FLUX-[A-Z0-9-]{1,122}",sku) or not re.fullmatch(r"[a-f0-9]{64}",key):
+                counts["unsupported_identity"]+=1;continue
+            source=target/"objects"/(key+".zip")
+            ident=hashlib.sha256(json.dumps([sku,"v1",key],separators=(",",":")).encode()).hexdigest()
+            if (output/(ident+".json")).exists() or (output/(ident+".fluxenc")).exists():
+                counts["existing_review_required"]+=1;continue
+            if attempts>=limit:
+                counts["queued"]+=1;continue
+            attempts+=1
+            try:
+                if source.is_symlink() or source.resolve()!=source or not source.is_file():raise ValueError("unsafe source")
+                with source.open("rb") as stream:
+                    if hashlib.file_digest(stream,"sha256").hexdigest()!=key:raise ValueError("source changed")
+                proc=subprocess.run([node,str(script),str(source),str(output),str(ROOT),sku,"v1"],capture_output=True,timeout=60,check=True)
+                receipt=json.loads(proc.stdout)
+                if receipt.get("sha256")!=key or receipt.get("paymentEnabled") is not False:raise ValueError("invalid receipt")
+                counts["encrypted"]+=1
+            except (OSError,ValueError,subprocess.SubprocessError):counts["deferred"]+=1
+        result.update(status="local_preparation_complete",counts=dict(counts))
+    except (OSError,ValueError,KeyError,TypeError):result.update(status="deferred",counts=dict(counts))
+    return result
+
 def sales_preparation():
     """Stage local candidates and read existing commercial database only; never activate payments."""
     import subprocess
     staging=stage_private_delivery()
     stage_summary={"local_staging_status":staging["status"],"local_staging_counts":staging["counts"],"local_storage_location":staging["storage_location"],"transfer_manifest_status":staging.get("transfer_manifest_status","not_ready")}
     stage_summary["cloud_preflight"]=private_cloud_preflight(staging)
+    stage_summary["encrypted_staging"]=encrypted_staging_preflight(staging)
     database=os.environ.get("FLUX_MARKET_DB")
     private_root=os.environ.get("FLUX_PRIVATE_FILES")
     if not database or not private_root or not Path(database).is_file() or not Path(private_root).is_dir():
