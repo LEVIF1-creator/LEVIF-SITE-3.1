@@ -6,6 +6,7 @@ on:
       - 'guides/**'
       - 'sitemap.xml'
       - 'robots.txt'
+      - 'ads.txt'
       - 'vercel.json'
       - 'scripts/levif_editorial_audit.py'
       - '.github/workflows/levif-editorial-audit.yml'
@@ -23,6 +24,28 @@ jobs:
           python-version: '3.12'
       - name: Inventory all tracked HTML and test editorial release
         run: python scripts/levif_editorial_audit.py
+      - name: Reject structural regressions in the index and ad inventory
+        run: |
+          python - <<'PY'
+          import json
+          report = json.load(open("editorial-audit.json"))
+          counts = report["issue_counts"]
+          structural = ("parse_error", "sitemap_missing", "sitemap_noindex_or_redirect")
+          failures = {k: counts[k] for k in structural if counts.get(k, 0)}
+          # This is LEVIF's own exclusion policy, not a Google approval criterion.
+          # Rows: path, word count, noindex, pending qualification, redirect.
+          review = report["issue_samples"].get("adsense_review", [])
+          blocked = [row[0] for row in review if any(row[2:5])]
+          # The audit retains at most 100 detailed rows. Fail closed if decisive
+          # flags cannot be evaluated for every reported row.
+          if counts.get("adsense_review", 0) > len(review):
+              failures["adsense_review_truncated"] = True
+          if blocked:
+              failures["adsense_on_excluded_routes"] = blocked
+          if failures:
+              raise SystemExit(json.dumps(failures, ensure_ascii=False))
+          print("PASS sitemap and excluded-route ad regression gate")
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
