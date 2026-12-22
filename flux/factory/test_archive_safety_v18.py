@@ -16,8 +16,19 @@ class ArchiveSafety(unittest.TestCase):
         with archive(names,compression=zipfile.ZIP_DEFLATED) as z:
             self.assertEqual(inspect_members(z), names)
     def test_traversal_and_devices(self):
-        for name in ['../bad','/abs','a//b','a/./b','a/.. /b','C:/bad','a\\b','a/CON.txt','a/lpt².txt','a/NUL .txt','b.','b ','a:stream','a/\x01bad','a/CONOUT$']:
+        for name in ['../bad','/abs','a//b','a/./b','a/.. /b','C:/bad','a/CON.txt','a/lpt².txt','a/NUL .txt','b.','b ','a:stream','a/\x01bad','a/CONOUT$']:
             with self.subTest(name=name): self.assert_rejected([name])
+    def test_raw_backslash_member(self):
+        # ZipFile.writestr normalizes backslashes on Windows. Inject the raw
+        # name into both ZIP directory records to test identical bytes on all OSes.
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, 'w') as z:
+            z.writestr('a/b', b'x')
+        raw = data.getvalue().replace(b'a/b', b'a\\b')
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            self.assertEqual(z.infolist()[0].orig_filename, 'a\\b')
+            with self.assertRaises(ValueError):
+                inspect_members(z)
     def test_duplicate_and_aliases(self):
         for names in [['a','A'],['x/a','X/b'],['é','e\u0301'],['x/é/a','x/e\u0301/b'],['a','a/b'],['a/b','a'],['a/','a']]:
             with self.subTest(names=names): self.assert_rejected(names)

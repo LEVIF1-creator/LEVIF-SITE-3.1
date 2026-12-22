@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
-import {makeHandler} from '../../../api/flux-market/catalogue.mjs';
+import {makeHandler} from './catalogue.mjs';
 const indexes=['flux_published_sku_c','flux_published_family_sku_c','flux_published_occupation_sku_c','flux_published_tier_sku_c'];
 const respond=()=>{let value;let status;const res={setHeader(){},status(n){status=n;return this},json(x){value=x;return this}};return {res,get result(){return {status,value}}}};
 async function request(fn,query){const r=respond();await fn({method:'GET',query},r.res);return r.result}
