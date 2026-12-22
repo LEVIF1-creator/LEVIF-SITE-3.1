@@ -310,6 +310,7 @@ class ControlTests(unittest.TestCase):
                     self.assertEqual(titan_innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_products"],1)
                     factory.cycle(publish=False)
                     queue=json.loads((root/"qualification-queue.json").read_text())
+                    self.assertTrue(any(x["sku"].endswith("-WEBAPP-V1") for x in queue["items"]), [(Path(e["path"]).name,e.get("error")) for e in json.loads((root/"report.json").read_text())["inventory"]])
                     edition=next(x for x in queue["items"] if x["sku"].endswith("-WEBAPP-V1"))
                     self.assertEqual(edition["status"],"webapp_candidate_browser_review_required")
                     self.assertIn("browser_ui_test",edition["pending_checks"])
@@ -501,8 +502,12 @@ class ControlTests(unittest.TestCase):
                 self.assertEqual(report["verified_analysis_editions"],1)
                 self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(),before)
                 self.assertEqual(build_apps.produce_webapps(db,root,factory.inspect,factory.privacy_gate)["new"],0)
-                factory.cycle(publish=False)
+                # The two local HTTP editions are qualified in parallel.
+                # Avoid runpy's process-global mutation in worker threads.
+                with patch("runpy.run_path",side_effect=AssertionError("unsafe threaded execution")):
+                    factory.cycle(publish=False)
                 q=json.loads((root/"qualification-queue.json").read_text())
+                self.assertTrue(any(x["sku"].endswith("-ANALYSIS-V1") for x in q["items"]), [(Path(e["path"]).name,e.get("error")) for e in json.loads((root/"report.json").read_text())["inventory"]])
                 item=next(x for x in q["items"] if x["sku"].endswith("-ANALYSIS-V1"))
                 self.assertEqual(item["status"],"analysis_app_candidate_browser_review_required")
                 self.assertIn("browser_ui_test",item["pending_checks"])
