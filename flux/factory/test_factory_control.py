@@ -53,6 +53,44 @@ class ControlTests(unittest.TestCase):
             production.assert_not_called()
             inventory.assert_called_once_with(publish=False)
             self.assertEqual(json.loads((Path(d)/"integrated-cycle.json").read_text())["stages"]["production"]["status"],"paused")
+    def test_partial_family_failure_retries_without_stopping_other_stages(self):
+        import sqlite3, subprocess, sys
+        from contextlib import closing
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as d, patch.object(factory,"STATE",Path(d)), patch.object(factory.shutil,"disk_usage",return_value=SimpleNamespace(free=4*1024**3)):
+            # Use an actual existing builder and its output, but make the first
+            # subprocess fail, without network, credentials or other families.
+            root=Path(d)
+            settings=control.defaults()
+            for family in ("utilities","python","web","make","apps"):
+                settings["modules"][family]=(family=="utilities")
+            control.save(root,settings)
+            real_run=subprocess.run
+            attempts=[]
+            def run_once(*args,**kwargs):
+                attempts.append(1)
+                if len(attempts)==1:
+                    raise subprocess.CalledProcessError(1,args[0],stderr="ValueError: fixture")
+                command=list(args[0])
+                command[2]="import build_utilities,sys,json; from pathlib import Path; sku,spec=next(iter(build_utilities.PROGRAMS.items())); build_utilities.build_one(Path(sys.argv[2]),sku,spec); print(json.dumps({'built':1}))"
+                return real_run(command,**kwargs)
+            with patch.object(factory.subprocess,"run",side_effect=run_once), patch.object(factory,"titan_plan"), patch.object(factory,"cycle") as inventory, patch.object(factory,"titan_storage_audit"), patch.object(factory,"commerce_audit"), patch.object(factory,"sales_preparation"), patch.object(factory,"titan_capacity_audit"), patch.object(factory,"throughput_report"):
+                with patch.object(sys,"argv",["factory.py","--progressive"]):
+                    self.assertEqual(factory.main(),1)
+                report=json.loads((root/"integrated-cycle.json").read_text())
+                self.assertEqual(report["stages"]["production"]["failed_families"],["utilities"])
+                inventory.assert_called_once()
+                with closing(sqlite3.connect(root/"factory.db")) as db, db:
+                    self.assertEqual(db.execute("SELECT attempts FROM retry_state").fetchone()[0],1)
+                    db.execute("UPDATE retry_state SET next_retry=0")
+                with patch.object(sys,"argv",["factory.py","--progressive"]):
+                    self.assertEqual(factory.main(),0)
+                self.assertEqual(len(attempts),2)
+                self.assertTrue(any((root/"output"/"utilities").rglob("*.zip")))
+                self.assertEqual(inventory.call_count,2)
+                with closing(sqlite3.connect(root/"factory.db")) as db, db:
+                    self.assertEqual(db.execute("SELECT count(*) FROM retry_state").fetchone()[0],0)
+
     def test_individual_family_dispatch(self):
         with tempfile.TemporaryDirectory() as d, patch.object(factory,"STATE",Path(d)), patch.object(factory.subprocess,"run") as run:
             c=control.defaults()

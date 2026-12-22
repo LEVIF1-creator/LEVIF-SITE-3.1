@@ -498,11 +498,13 @@ def progressive(settings=None):
         db.execute("create table if not exists production_jobs (family text, fingerprint text, status text, detail text, primary key(family,fingerprint))")
         db.execute("create table if not exists retry_state (family text, fingerprint text, attempts integer, next_retry real, primary key(family,fingerprint))")
         jobs={}
+        fingerprint_errors={}
         for family,roots in sources.items():
             if not control_api.enabled(settings,family):continue
             try: fp=fingerprint(family,roots)
             except OSError as e:
-                print(family,str(e),flush=True);continue
+                fingerprint_errors[family]=type(e).__name__
+                print(json.dumps({"family":family,"status":"failed","error":type(e).__name__}),flush=True);continue
             if db.execute("select 1 from production_jobs where family=? and fingerprint=? and status='completed'",(family,fp)).fetchone(): continue
             retry=db.execute("select attempts,next_retry from retry_state where family=? and fingerprint=?",(family,fp)).fetchone()
             if retry and retry[1]>time.time(): continue
@@ -511,6 +513,8 @@ def progressive(settings=None):
             print("Production paused: less than 2 GiB free",flush=True);return
         with concurrent.futures.ThreadPoolExecutor(max_workers=min(settings['workers'],max(1,(os.cpu_count() or 2)//2))) as pool:
             family_report={f:{"status":"scheduled" if f in jobs else ("paused" if not control_api.enabled(settings,f) else "no_new_job")} for f in sources}
+            for family,error in fingerprint_errors.items():
+                family_report[family]={"status":"failed","error":error,"added":0}
             control_api.atomic_json(STATE/"family-status.json",{"updated_at":time.time(),"pid":os.getpid(),"families":family_report})
             pending={pool.submit(execute,f):f for f in jobs}
             for future in concurrent.futures.as_completed(pending):
@@ -534,6 +538,7 @@ def progressive(settings=None):
                 family_report[family]={"status":status,"added":detail.get("added",0),"error":detail.get("error")}
                 control_api.atomic_json(STATE/"family-status.json",{"updated_at":time.time(),"pid":os.getpid(),"families":family_report})
                 print(json.dumps({"family":family,"status":status,"added":detail.get("added",0),"archives":detail.get("archives",0),"error":detail.get("error")}),flush=True)
+        return family_report
 def commerce_audit():
     """Run offline commerce checks once per source revision; retry failures."""
     root=ROOT/"flux"/"marketplace"
@@ -1164,7 +1169,7 @@ def integrated_cycle():
     settings=control_api.load(STATE)
     if shutil.disk_usage(STATE).free<2*1024**3:
         report_cycle(None,"paused_low_disk",settings)
-        return
+        return 0
     for name,action in (("design_and_build",lambda s:titan_plan(s)),("production",lambda s:progressive(s)),
                         ("inventory_and_publication",lambda s:cycle(publish=control_api.enabled(s,"publication"))),
                         ("storage",lambda s:titan_storage_audit()),("commerce_tests",lambda s:commerce_audit()),
@@ -1178,14 +1183,19 @@ def integrated_cycle():
         stages[name]={"status":"running","started_at":started}
         report_cycle(name,"running",settings)
         try:
-            action(settings)
+            outcome=action(settings)
+            failed_families=sorted(family for family,detail in outcome.items()
+                if isinstance(detail,dict) and detail.get("status")=="failed") if name=="production" and isinstance(outcome,dict) else []
             stages[name]={"status":"returned","seconds":round(time.time()-started,2)}
+            if failed_families:
+                stages[name].update(status="failed",error="family_failure",failed_families=failed_families)
         except Exception as e:
             stages[name]={"status":"failed","error":type(e).__name__}
             print(json.dumps({"stage":name,**stages[name]}),flush=True)
         report_cycle(None,"between_stages",settings)
     report_cycle(None,"paused" if settings["paused"] else "cycle_finished",settings)
     throughput_report(stages,started_cycle)
+    return int(any(stage["status"]=="failed" for stage in stages.values()))
 
 class CycleLockError(RuntimeError):
     def __init__(self, code, reason):
@@ -1240,11 +1250,13 @@ def main():
         # Closing releases the OS lock, also after exceptions or process termination.
         with lock:
             if args.progressive:
-                integrated_cycle()
+                result=integrated_cycle()
             else:
                 if args.build: manufacture()
                 cycle()
-        if not args.watch:break
+                result=0
+        if not args.watch:return int(result or 0)
+        # Retry the persistent queue even when a family failed; the per-family
+        # retry_state already applies bounded backoff.
         time.sleep(300)
-    return 0
 if __name__=="__main__":raise SystemExit(main())

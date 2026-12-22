@@ -54,8 +54,6 @@ def progress(data, pid, started, now):
 
 def final_status(data, pid, started, now, result):
     """Do not mistake a caught stage failure for a successful worker exit."""
-    if result != 0:
-        return "cycle_failed", result, {"reason": "worker_exit"}
     try:
         report = json.loads((data / "integrated-cycle.json").read_text(encoding="utf-8-sig"))
         stamp = float(report["updated_at"])
@@ -66,7 +64,7 @@ def final_status(data, pid, started, now, result):
         stages = report["stages"]
         if report["current_stage"] is not None or not isinstance(stages, dict):
             raise ValueError("unfinished cycle")
-        if phase == "paused_low_disk" and not stages:
+        if phase == "paused_low_disk" and not stages and result == 0:
             return "paused_low_disk", 0, {}
         expected = {"design_and_build", "production", "inventory_and_publication",
                     "storage", "commerce_tests", "sales_preparation", "capacity"}
@@ -77,10 +75,12 @@ def final_status(data, pid, started, now, result):
             raise ValueError("stage still running")
         failed = sorted(name for name, state in states.items() if state == "failed")
         if failed:
-            return "cycle_failed", 1, {"reason": "stage_failed", "failed_stages": failed}
+            return "cycle_failed", result or 1, {"reason": "stage_failed", "failed_stages": failed}
+        if result != 0:
+            return "cycle_failed", result, {"reason": "worker_exit"}
         return phase, 0, {}
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
-        return "cycle_failed", 1, {"reason": "terminal_report_unverified"}
+        return "cycle_failed", result or 1, {"reason": "worker_exit" if result else "terminal_report_unverified"}
 
 def run(data):
     data = Path(data).resolve()
