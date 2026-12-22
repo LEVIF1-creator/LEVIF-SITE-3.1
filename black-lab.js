@@ -2,8 +2,8 @@
  // Public chambers use the original artwork, with real independent controls.
  let selectedVault=null,publicPreview=null;
  const publicStage=document.querySelector('#yossy-main #visual-stage');
- const names={RIKO:'RIKO Brain',KORI:'KORI — Teddy’s Opportunities',KO:'KO — Voice Commander'};
- const descriptions={RIKO:'Recherche en trading algorithmique',KORI:'Automatisation des signaux ANGE.VIP vers MT5',KO:'Commande vocale locale des appareils'};
+ const names={RIKO:'RIKO Brain',KORI:'KORI — Passerelle de signaux',KO:'KO — Voice Commander'};
+ const descriptions={RIKO:'Recherche en trading algorithmique',KORI:'Transmission de signaux depuis une discussion vers MT5 ou des courtiers compatibles',KO:'Commande vocale locale des appareils'};
  function chooseVault(name){if(d.open)return;if(deadline&&Date.now()<deadline)lock.click();selectedVault=name;d.querySelector('h2').textContent=name?'BLACK LAB / '+name:'BLACK LAB';for(const v of vaults)v.hidden=!!name&&v.querySelector('.riko-machine b').textContent!==name;d.showModal()}
  function resetPreview(){if(!publicPreview)return;for(const v of publicPreview.children){v.classList.remove('is-open');v.querySelector('.riko-state').textContent='🔒 VERROUILLÉ';v.setAttribute('aria-label',names[v.dataset.vault]+' — verrouillé. Ouvrir le contrôle d’accès');}}
  if(publicStage&&!document.getElementById('yossy-public-vaults')){
