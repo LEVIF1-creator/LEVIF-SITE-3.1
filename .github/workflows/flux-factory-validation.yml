@@ -42,6 +42,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate encrypted staging and local key handling on Windows
+        working-directory: flux/factory
+        run: python -m unittest test_encrypted_bridge_v15 test_archive_key_windows test_encrypted_release_v17 test_archive_safety_v18 test_catalog_capacity_v18 test_cycle_lock_v19
       - name: Validate Windows desktop shortcut and read-only reports
         run: python -m unittest discover -s flux/factory -p 'test_factory_desktop.py'
       - name: Validate exact ZIP staging on Windows
