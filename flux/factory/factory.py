@@ -905,24 +905,78 @@ def sales_preparation():
         control_api.atomic_json(STATE/"sales-status.json",{**stage_summary,"status":"deferred","updated_at":time.time(),"error":type(e).__name__,"payment_enabled":False})
         print(json.dumps({"sales_preparation":"deferred","error":type(e).__name__}),flush=True)
 
-def titan_selftest():
-    """Fail closed on queue regression; leave legacy production operational."""
-    root=Path(__file__).resolve().parent
+TITAN_SELFTEST_SUITES=("test_titan_queue","test_titan_intelligence","test_titan_innovation","test_titan_discovery","test_titan_objects")
+
+def titan_selftest_fingerprint(root):
+    """Bind the checkpoint to every local Python dependency and test source."""
     h=hashlib.sha256()
-    for name in ("factory.py","titan_local_design.py","titan_queue.py","test_titan_queue.py","titan_build.py","titan_design.py","titan_storage.py","titan_intelligence.py","test_titan_intelligence.py","build_utilities.py","titan_unique.py","titan_innovation.py","test_titan_innovation.py","titan_discovery.py","test_titan_discovery.py","titan_objects.py","test_titan_objects.py","titan_capacity.py"):
-        h.update((root/name).read_bytes())
-    fingerprint=h.hexdigest()
+    for path in sorted(Path(root).glob("*.py")):
+        h.update(path.name.encode("utf8")+b"\x00")
+        h.update(hashlib.sha256(path.read_bytes()).digest())
+    return h.hexdigest()
+
+def titan_selftest():
+    """Checkpoint completed suites; a slow PC resumes instead of restarting all tests."""
+    root=Path(__file__).resolve().parent
+    STATE.mkdir(parents=True,exist_ok=True)
+    fingerprint=titan_selftest_fingerprint(root)
     stamp=STATE/"titan-selftest.sha256"
-    if stamp.is_file() and stamp.read_text(encoding="utf8")==fingerprint:return True
-    proc=subprocess.run([sys.executable,"-m","unittest","test_titan_queue","test_titan_intelligence","test_titan_innovation","test_titan_discovery","test_titan_objects"],cwd=root,capture_output=True,timeout=120)
+    checkpoint=STATE/"titan-selftest.json"
+    try:
+        prior=json.loads(checkpoint.read_text(encoding="utf8"))
+        if prior.get("schema")!=2 or prior.get("revision")!=fingerprint or not isinstance(prior.get("suites"),dict):
+            prior={}
+    except (OSError,ValueError,TypeError,AttributeError):
+        prior={}
+    def passed(record):
+        return isinstance(record,dict) and record.get("passed") is True and record.get("status")=="passed" and record.get("exit_code")==0 and type(record.get("tests_run")) is int and record["tests_run"]>0
+    suites={name:record for name,record in prior.get("suites",{}).items() if name in TITAN_SELFTEST_SUITES and isinstance(record,dict)}
+    if prior.get("status")=="passed" and all(passed(suites.get(name)) for name in TITAN_SELFTEST_SUITES) and stamp.is_file() and stamp.read_text(encoding="utf8")==fingerprint:
+        return True
+    def save(status,active=None,code=None):
+        completed=[r for r in suites.values() if passed(r)]
+        report={"schema":2,"revision":fingerprint,"passed":status=="passed","status":status,
+                "active_suite":active,"exit_code":code,"tests_run":sum(r["tests_run"] for r in completed),
+                "failed_tests":[test for r in suites.values() for test in (r["failed_tests"] if isinstance(r.get("failed_tests"),list) else []) if isinstance(test,str)][:30],
+                "suites":suites,"updated_at":time.time()}
+        control_api.atomic_json(checkpoint,report)
+        control_api.atomic_json(STATE/"design-status.json",{"step":"selftest","suite":active,"status":status,"updated_at":time.time(),"pid":os.getpid()})
+        print(json.dumps({"titan_selftest":report}),flush=True)
     import re
-    diagnostic=proc.stderr.decode("utf8",errors="replace")
-    count=re.search(r"Ran (\d+) tests?",diagnostic)
-    report={"passed":proc.returncode==0 and bool(count and int(count.group(1))),"exit_code":proc.returncode,"revision":fingerprint,"tests_run":int(count.group(1)) if count else 0,"failed_tests":re.findall(r"(?m)^(?:FAIL|ERROR): ([^\r\n]+)",diagnostic)[:30]}
-    (STATE/"titan-selftest.json").write_text(json.dumps(report),encoding="utf8")
-    print(json.dumps({"titan_selftest":report}),flush=True)
-    if report["passed"]:stamp.write_text(fingerprint,encoding="utf8")
-    return report["passed"]
+    for name in TITAN_SELFTEST_SUITES:
+        previous=suites.get(name,{})
+        if passed(previous):continue
+        # The previous shared 120-second deadline starved the entire design queue
+        # on slower Windows machines. Each suite has its own bounded budget.
+        budget=600 if previous.get("status") in ("timeout","running") else 300
+        suites[name]={"status":"running","passed":False,"tests_run":0,"timeout_seconds":budget}
+        save("running",name)
+        try:
+            proc=subprocess.run([sys.executable,"-m","unittest",name],cwd=root,capture_output=True,timeout=budget,
+                                env=dict(os.environ,PYTHONDONTWRITEBYTECODE="1"))
+        except subprocess.TimeoutExpired:
+            suites[name]={"status":"timeout","passed":False,"tests_run":0,"timeout_seconds":budget}
+            save("timeout",name)
+            return False
+        diagnostic=proc.stderr.decode("utf8",errors="replace")
+        count=re.search(r"Ran (\d+) tests?",diagnostic)
+        failures=re.findall(r"(?m)^(?:FAIL|ERROR): ([^\r\n]+)",diagnostic)[:30]
+        ok=proc.returncode==0 and bool(count and int(count.group(1)))
+        suites[name]={"status":"passed" if ok else "failed","passed":ok,"tests_run":int(count.group(1)) if count else 0,
+                      "exit_code":proc.returncode,"failed_tests":failures,"timeout_seconds":budget}
+        save("running" if ok else "failed",name,proc.returncode)
+        if not ok:return False
+    if titan_selftest_fingerprint(root)!=fingerprint:
+        save("source_changed")
+        return False
+    save("passed",code=0)
+    # Legacy stamp retained for compatibility; the versioned suite report is
+    # authoritative and cannot certify a partial or different source revision.
+    if not stamp.is_file() or stamp.read_text(encoding="utf8")!=fingerprint:
+        tmp=stamp.with_suffix(".tmp")
+        tmp.write_text(fingerprint,encoding="utf8")
+        tmp.replace(stamp)
+    return True
 
 def titan_plan(settings=None):
     """Persist real generator contracts without duplicating existing archives."""

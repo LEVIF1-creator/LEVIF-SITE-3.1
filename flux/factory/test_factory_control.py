@@ -91,6 +91,41 @@ class ControlTests(unittest.TestCase):
                 with closing(sqlite3.connect(root/"factory.db")) as db, db:
                     self.assertEqual(db.execute("SELECT count(*) FROM retry_state").fetchone()[0],0)
 
+    def test_selftest_timeout_resumes_completed_suites_and_invalidates_changed_revision(self):
+        import subprocess
+        from types import SimpleNamespace
+        names=("suite_one","suite_two","suite_three")
+        with tempfile.TemporaryDirectory() as d,patch.object(factory,"STATE",Path(d)),patch.object(factory,"TITAN_SELFTEST_SUITES",names),patch.object(factory,"titan_selftest_fingerprint",return_value="revision_one") as revision,patch.object(factory.subprocess,"run") as run:
+            root=Path(d)
+            ok=SimpleNamespace(returncode=0,stderr=b"Ran 2 tests in 0.1s\nOK\n")
+            run.side_effect=[ok,subprocess.TimeoutExpired("suite_two",300)]
+            self.assertFalse(factory.titan_selftest())
+            report=json.loads((root/"titan-selftest.json").read_text())
+            self.assertEqual(report["status"],"timeout")
+            self.assertEqual(report["active_suite"],"suite_two")
+            self.assertTrue(report["suites"]["suite_one"]["passed"])
+            self.assertFalse((root/"titan-selftest.sha256").exists())
+            run.reset_mock()
+            run.side_effect=[ok,ok]
+            self.assertTrue(factory.titan_selftest())
+            self.assertEqual([x.args[0][-1] for x in run.call_args_list],["suite_two","suite_three"])
+            self.assertEqual(run.call_args_list[0].kwargs["timeout"],600)
+            report=json.loads((root/"titan-selftest.json").read_text())
+            self.assertTrue(report["passed"])
+            self.assertEqual(report["tests_run"],6)
+            run.reset_mock()
+            run.side_effect=None
+            self.assertTrue(factory.titan_selftest())
+            run.assert_not_called()
+            revision.return_value="revision_two"
+            run.return_value=SimpleNamespace(returncode=1,stderr=b"Ran 1 test in 0.1s\nFAIL: fixture\n")
+            self.assertFalse(factory.titan_selftest())
+            self.assertEqual(run.call_args.args[0][-1],"suite_one")
+            self.assertEqual((root/"titan-selftest.sha256").read_text(),"revision_one")
+            report=json.loads((root/"titan-selftest.json").read_text())
+            self.assertFalse(report["passed"])
+            self.assertEqual(report["status"],"failed")
+
     def test_individual_family_dispatch(self):
         with tempfile.TemporaryDirectory() as d, patch.object(factory,"STATE",Path(d)), patch.object(factory.subprocess,"run") as run:
             c=control.defaults()
