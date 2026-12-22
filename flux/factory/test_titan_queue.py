@@ -45,13 +45,25 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(q.claim(self.db)[0]["id"],key)
 class ArtifactRecoveryTests(unittest.TestCase):
     def test_exact_restore_and_conflicting_destination(self):
+        self.check_layout(False)
+        self.check_layout(True)
+
+    def check_layout(self,inside_checkout):
         import hashlib,tempfile,zipfile
         from pathlib import Path
         import titan_build
         with tempfile.TemporaryDirectory() as d:
             root=Path(d).resolve()
+            if inside_checkout:
+                checkout=root/"legacy-repo";checkout.mkdir()
+                (checkout/".git").mkdir()
+                root=checkout/"TITAN-DATA";root.mkdir()
             output=root/"output"/"utilities";output.mkdir(parents=True)
-            backup=root/"commerce-staging"/"objects";backup.mkdir(parents=True)
+            from factory_control import private_staging_root
+            staging,location=private_staging_root(root,Path(titan_build.__file__).resolve().parents[2])
+            self.assertEqual(location,"external_checkout_sibling" if inside_checkout else "data_directory")
+            backup=staging/"objects";backup.mkdir(parents=True)
+            if inside_checkout:self.assertFalse(backup.is_relative_to(checkout))
             data=root/"original.zip"
             with zipfile.ZipFile(data,"w") as z:z.writestr("README.txt","fixture")
             key=hashlib.sha256(data.read_bytes()).hexdigest()

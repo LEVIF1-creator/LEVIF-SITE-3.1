@@ -9,7 +9,9 @@ def reconcile_built(db,state,contracts,inspect,privacy_gate,limit=50):
     from collections import Counter
     state=Path(state).resolve()
     output=state/"output"/"utilities"
-    backup=state/"commerce-staging"/"objects"
+    from factory_control import private_staging_root
+    try:backup=private_staging_root(state,Path(__file__).resolve().parents[2])[0]/"objects"
+    except (OSError,ValueError):backup=None
     db.execute("CREATE TABLE IF NOT EXISTS artifact_recovery_cursor(slot INTEGER PRIMARY KEY,last_id TEXT NOT NULL)")
     row=db.execute("SELECT last_id FROM artifact_recovery_cursor WHERE slot=1").fetchone()
     cursor=row[0] if row else ""
@@ -33,7 +35,7 @@ def reconcile_built(db,state,contracts,inspect,privacy_gate,limit=50):
                 counts["invalid_identity"]+=1
                 continue
             dest=output/(sku+".zip")
-            source=backup/(key+".zip")
+            source=backup/(key+".zip") if backup is not None else None
             error=None
             try:
                 if output.resolve()!=output or dest.is_symlink():
@@ -41,7 +43,7 @@ def reconcile_built(db,state,contracts,inspect,privacy_gate,limit=50):
                 elif dest.exists():
                     if not exact(dest,key):error="archive_conflict"
                     else:counts["verified"]+=1
-                elif backup.resolve()!=backup or not exact(source,key):
+                elif backup is None or backup.resolve()!=backup or not exact(source,key):
                     error="archive_missing"
                 else:
                     with tempfile.TemporaryDirectory(dir=output) as d:
