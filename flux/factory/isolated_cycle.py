@@ -52,6 +52,36 @@ def progress(data, pid, started, now):
     return {"stage": None, "stage_age_seconds": round(max(0, now-started)),
             "suspected_stall": now-started > 5400}
 
+def final_status(data, pid, started, now, result):
+    """Do not mistake a caught stage failure for a successful worker exit."""
+    if result != 0:
+        return "cycle_failed", result, {"reason": "worker_exit"}
+    try:
+        report = json.loads((data / "integrated-cycle.json").read_text(encoding="utf-8-sig"))
+        stamp = float(report["updated_at"])
+        cycle_start = float(report["started_at"])
+        if report["pid"] != pid or not started <= cycle_start <= stamp <= now:
+            raise ValueError("unrelated cycle")
+        phase = report["phase"]
+        stages = report["stages"]
+        if report["current_stage"] is not None or not isinstance(stages, dict):
+            raise ValueError("unfinished cycle")
+        if phase == "paused_low_disk" and not stages:
+            return "paused_low_disk", 0, {}
+        expected = {"design_and_build", "production", "inventory_and_publication",
+                    "storage", "commerce_tests", "sales_preparation", "capacity"}
+        if phase not in ("cycle_finished", "paused") or set(stages) != expected:
+            raise ValueError("incomplete terminal report")
+        states = {name: stage["status"] for name, stage in stages.items()}
+        if any(state not in ("returned", "paused", "failed") for state in states.values()):
+            raise ValueError("stage still running")
+        failed = sorted(name for name, state in states.items() if state == "failed")
+        if failed:
+            return "cycle_failed", 1, {"reason": "stage_failed", "failed_stages": failed}
+        return phase, 0, {}
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return "cycle_failed", 1, {"reason": "terminal_report_unverified"}
+
 def run(data):
     data = Path(data).resolve()
     data.mkdir(parents=True, exist_ok=True)
@@ -74,10 +104,12 @@ def run(data):
                 except subprocess.TimeoutExpired:
                     pass
             result = child.returncode
+            pid = child.pid
     except OSError as exc:
         status(data, "launch_failed", error=type(exc).__name__, exit_code=1, **revision)
         return 1
-    status(data, "cycle_finished" if result == 0 else "cycle_failed", exit_code=result, **revision)
+    phase, result, detail = final_status(data, pid, started, time.time(), result)
+    status(data, phase, exit_code=result, **revision, **detail)
     return result
 
 if __name__ == "__main__":
