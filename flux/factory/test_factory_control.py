@@ -74,7 +74,7 @@ class ControlTests(unittest.TestCase):
                 command=list(args[0])
                 command[2]="import build_utilities,sys,json; from pathlib import Path; sku,spec=next(iter(build_utilities.PROGRAMS.items())); build_utilities.build_one(Path(sys.argv[2]),sku,spec); print(json.dumps({'built':1}))"
                 return real_run(command,**kwargs)
-            with patch.object(factory.subprocess,"run",side_effect=run_once), patch.object(factory,"titan_plan"), patch.object(factory,"cycle") as inventory, patch.object(factory,"titan_storage_audit"), patch.object(factory,"commerce_audit"), patch.object(factory,"sales_preparation"), patch.object(factory,"titan_capacity_audit"), patch.object(factory,"throughput_report"):
+            with patch("factory_desktop.install_shortcut",return_value="exists"), patch.object(factory.subprocess,"run",side_effect=run_once), patch.object(factory,"titan_plan"), patch.object(factory,"cycle") as inventory, patch.object(factory,"titan_storage_audit"), patch.object(factory,"commerce_audit"), patch.object(factory,"sales_preparation"), patch.object(factory,"titan_capacity_audit"), patch.object(factory,"throughput_report"):
                 with patch.object(sys,"argv",["factory.py","--progressive"]):
                     self.assertEqual(factory.main(),1)
                 report=json.loads((root/"integrated-cycle.json").read_text())
