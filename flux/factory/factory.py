@@ -289,8 +289,10 @@ def cycle(publish=True):
     for record in catalog["products"]:
         sku=record["sku"]
         if not re.fullmatch(r"FLUX-[A-Z0-9-]{1,180}",sku): continue
-        if record["status"]!="functional_candidate_business_review_required": continue
-        public.append({"sku":sku,"title":innovation_titles.get(sku,sku.removeprefix("FLUX-PY-").removesuffix("-001").replace("-"," ").title()),"brand":"LEVIF FLUX","family":"Python","status":"fixture_tested","payment_enabled":False,"sha256":record["variants"][0]["sha256"]})
+        families={"functional_candidate_business_review_required":"Python","desktop_candidate_gui_review_required":"Application","webapp_candidate_browser_review_required":"Application","analysis_app_candidate_browser_review_required":"Application","make_candidate_import_review_required":"Make","site_candidate_browser_review_required":"Web"}
+        family=families.get(record["status"])
+        if not family:continue
+        public.append({"sku":sku,"title":innovation_titles.get(sku,sku.removeprefix("FLUX-PY-").removesuffix("-001").replace("-"," ").title()),"brand":"LEVIF FLUX","family":family,"status":"fixture_tested" if family=="Python" else "technical_candidate","payment_enabled":False,"sha256":record["variants"][0]["sha256"]})
     export={"schema":1,"products":public}
     tmp=STATE/"public-catalog.tmp"
     tmp.write_text(json.dumps(export,ensure_ascii=False,indent=2),encoding="utf8")

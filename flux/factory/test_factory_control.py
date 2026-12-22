@@ -196,7 +196,7 @@ class ControlTests(unittest.TestCase):
                     self.assertFalse(edition["sale_enabled"])
                     self.assertEqual(len(edition["evidence"][0]["runtime_checks"]),9)
                     self.assertEqual(json.loads((root/"metrics.json").read_text())["webapp_editions"],1)
-                    self.assertFalse(any(x["sku"].endswith("-WEBAPP-V1") for x in json.loads((root/"public-catalog.json").read_text())["products"]))
+                    self.assertTrue(any(x["sku"].endswith("-WEBAPP-V1") and x["family"]=="Application" and not x["payment_enabled"] for x in json.loads((root/"public-catalog.json").read_text())["products"]))
                     with zipfile.ZipFile(archive,"a") as z:z.writestr("extra.py","raise RuntimeError('untrusted')")
                     with self.assertRaises(ValueError):build_apps.verify_webapp(archive,sku,build_utilities.PROGRAMS[sku])
 
@@ -256,7 +256,7 @@ class ControlTests(unittest.TestCase):
                 self.assertFalse(item["sale_enabled"])
                 self.assertFalse(item["evidence"][0]["runtime_fixture_passed"])
                 self.assertEqual(json.loads((root/"metrics.json").read_text())["make_editions"],1)
-                self.assertFalse(any(x["sku"].endswith("-MAKE-V1") for x in json.loads((root/"public-catalog.json").read_text())["products"]))
+                self.assertTrue(any(x["sku"].endswith("-MAKE-V1") and x["family"]=="Make" and not x["payment_enabled"] for x in json.loads((root/"public-catalog.json").read_text())["products"]))
 
 
     def test_static_site_editions_offline_fabrication_and_qualification(self):
@@ -283,7 +283,7 @@ class ControlTests(unittest.TestCase):
                 self.assertIn("browser_ui_test",item["pending_checks"])
                 self.assertFalse(item["sale_enabled"])
                 self.assertEqual(json.loads((root/"metrics.json").read_text())["static_sites"],1)
-                self.assertFalse(any(x["sku"].endswith("-SITE-V1") for x in json.loads((root/"public-catalog.json").read_text())["products"]))
+                self.assertTrue(any(x["sku"].endswith("-SITE-V1") and x["family"]=="Web" and not x["payment_enabled"] for x in json.loads((root/"public-catalog.json").read_text())["products"]))
 
 
     def test_adaptive_limits_never_exceed_operator_configuration(self):
@@ -386,7 +386,7 @@ class ControlTests(unittest.TestCase):
                 self.assertFalse(item["sale_enabled"])
                 self.assertIn("independent_detail_output",item["evidence"][0]["runtime_checks"])
                 self.assertEqual(json.loads((root/"metrics.json").read_text())["analysis_apps"],1)
-                self.assertFalse(any(x["sku"].endswith("-ANALYSIS-V1") for x in json.loads((root/"public-catalog.json").read_text())["products"]))
+                self.assertTrue(any(x["sku"].endswith("-ANALYSIS-V1") and x["family"]=="Application" and not x["payment_enabled"] for x in json.loads((root/"public-catalog.json").read_text())["products"]))
                 with db:db.execute("UPDATE capability_reviews SET code_sha256='stale' WHERE id=?",(key,))
                 factory.cycle(publish=False)
                 q=json.loads((root/"qualification-queue.json").read_text())
