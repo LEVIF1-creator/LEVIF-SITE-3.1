@@ -588,16 +588,10 @@ def stage_private_delivery(limit=20):
         return result
     # The legacy launcher places TITAN-DATA inside the checkout. Preserve its
     # databases and source archives, but stage exact copies outside every Git tree.
-    checkout=next((p for p in (state,*state.parents) if (p/".git").exists()),None)
-    if state.is_relative_to(ROOT.resolve()) or checkout is not None:
-        checkout=checkout or ROOT.resolve()
-        if state==checkout or state==ROOT.resolve():
-            result["status"]="external_private_data_required"
-            return finish()
-        namespace=hashlib.sha256(os.path.normcase(str(state)).encode("utf8")).hexdigest()[:16]
-        target=checkout.parent/(checkout.name+"-TITAN-PRIVATE")/namespace/"commerce-staging"
-        result["storage_location"]="external_checkout_sibling"
-    if target.resolve()!=target or target.is_relative_to(ROOT.resolve()) or any((p/".git").exists() for p in (target,*target.parents)):
+    try:
+        target,location=control_api.private_staging_root(state,ROOT)
+        result["storage_location"]=location
+    except (OSError,ValueError):
         result["status"]="external_private_data_required"
         return finish()
     result["local_staging_root"]=str(target)

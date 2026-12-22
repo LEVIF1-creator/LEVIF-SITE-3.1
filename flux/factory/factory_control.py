@@ -134,3 +134,23 @@ def adaptive_budget(settings,resources,pending_evaluations=0):
     return {"limits":result,"reasons":reasons,"pending_evaluations":pending_evaluations,
             "resources":resources,"configured_limits":{k:settings[k] for k in LIMITS},
             "operator_settings_modified":False}
+
+
+def private_staging_root(state,root):
+    """Single path contract for staging and recovery; no directories are created."""
+    import hashlib
+    state=Path(state).resolve()
+    root=Path(root).resolve()
+    target=state/"commerce-staging"
+    location="data_directory"
+    checkout=next((p for p in (state,*state.parents) if (p/".git").exists()),None)
+    if state.is_relative_to(root) or checkout is not None:
+        checkout=checkout or root
+        if state==checkout or state==root:
+            raise ValueError("external private data required")
+        namespace=hashlib.sha256(os.path.normcase(str(state)).encode("utf8")).hexdigest()[:16]
+        target=checkout.parent/(checkout.name+"-TITAN-PRIVATE")/namespace/"commerce-staging"
+        location="external_checkout_sibling"
+    if target.resolve()!=target or target.is_relative_to(root) or any((p/".git").exists() for p in (target,*target.parents)):
+        raise ValueError("external private data required")
+    return target,location
