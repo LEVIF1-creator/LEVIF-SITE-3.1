@@ -1,6 +1,6 @@
 // Internal V11 test account adapter. No live email, public route or production account.
 import {createHash,randomBytes} from 'node:crypto';
-import {claimTestOrder,downloadTestOrder} from './delivery_v10.mjs';
+import {claimTestOrder,downloadTestOrder,prepareEncryptedTestDownload} from './delivery_v10.mjs';
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const random=()=>randomBytes(32).toString('base64url');
 const validToken=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{43}$/.test(x);
@@ -62,4 +62,15 @@ export async function downloadWithTestSession(db,{session,id,orderSecret,token,r
   const result=await downloadTestOrder(db,{id,authenticatedEmail,orderSecret,token,readPrivate});
   if(await authenticatedTestEmail(db,session,now)!==authenticatedEmail)fail();
   return result;
+}
+
+
+export async function prepareEncryptedWithTestSession(db,{session,id,orderSecret,token,resolveEncrypted,master,verifyPayment,now=nowSec()}){
+  const authenticatedEmail=await authenticatedTestEmail(db,session,now);
+  let result;
+  try{
+    result=await prepareEncryptedTestDownload(db,{id,authenticatedEmail,orderSecret,token,resolveEncrypted,master,verifyPayment});
+    if(await authenticatedTestEmail(db,session,now)!==authenticatedEmail)fail();
+    return result;
+  }catch(e){await result?.dispose();throw e;}
 }

@@ -4,18 +4,92 @@ from pathlib import Path
 import factory_control as control_api
 ROOT=Path(__file__).resolve().parents[2]
 STATE=Path(os.environ.get("FLUX_TITAN_DATA",str(ROOT/"TITAN-DATA")))
+import re
+import stat
+import unicodedata
+import zipfile
+
+_DEVICES = re.compile(r"(?:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³]|CONIN\$|CONOUT\$)", re.I)
+
+def inspect_members(z, *, max_members=10000, max_uncompressed=100_000_000):
+    entries = z.infolist()
+    if not entries or len(entries) > max_members:
+        raise ValueError("archive member count outside limits")
+    if sum(i.file_size for i in entries) > max_uncompressed:
+        raise ValueError("archive too large")
+    seen = set()
+    prefixes = {}
+    files = set()
+    directories = set()
+    for i in entries:
+        name = i.orig_filename
+        kind = stat.S_IFMT(i.external_attr >> 16)
+        if kind not in (0, stat.S_IFREG, stat.S_IFDIR):
+            raise ValueError("archive contains non-regular member")
+        if kind == stat.S_IFDIR and not i.is_dir() or kind == stat.S_IFREG and i.is_dir():
+            raise ValueError("archive member type mismatch")
+        if i.flag_bits & 1:
+            raise ValueError("password-encrypted ZIP member")
+        if i.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+            raise ValueError("unsupported portable ZIP compression")
+        parts = (name[:-1] if i.is_dir() else name).split("/")
+        for part in parts:
+            if (not part or part in (".","..") or part.endswith((" ", "."))
+                or any(c in '<>:"\\|?*' or ord(c)<32 or ord(c)==127 for c in part)
+                or _DEVICES.fullmatch(part.split(".")[0].rstrip(" "))
+                or len(part.encode("utf-16-le"))//2>255):
+                raise ValueError("unsafe or nonportable archive path")
+        normalized = tuple(unicodedata.normalize("NFC", p).casefold() for p in parts)
+        if normalized in seen:
+            raise ValueError("duplicate or colliding archive paths")
+        seen.add(normalized)
+        for pos in range(1,len(parts)+1):
+            key = normalized[:pos]
+            original = tuple(parts[:pos])
+            if key in prefixes and prefixes[key] != original:
+                raise ValueError("case or Unicode path collision")
+            prefixes[key] = original
+        if any(normalized[:n] in files for n in range(1,len(normalized))):
+            raise ValueError("archive file used as directory")
+        if i.is_dir():
+            if normalized in files:
+                raise ValueError("archive file/directory collision")
+            directories.add(normalized)
+        else:
+            if normalized in directories:
+                raise ValueError("archive file/directory collision")
+            files.add(normalized)
+        directories.update(normalized[:n] for n in range(1,len(normalized)))
+    return [i.filename for i in entries]
+
+
 def discover():
     return sorted((ROOT/"flux"/"telechargements"/"packs").glob("*.zip"))
 def inspect(p):
-    with zipfile.ZipFile(p) as z:
-        names=z.namelist()
-        if any(Path(n).is_absolute() or ".." in Path(n).parts or "\\" in n or ":" in n for n in names): raise ValueError("unsafe archive")
-        if sum(i.file_size for i in z.infolist())>100_000_000: raise ValueError("archive too large")
-        if z.testzip(): raise ValueError("CRC failure")
-        return {"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"files":len(names),"python":sum(n.endswith(".py") for n in names),"status":"archive_checked_not_runtime_qualified"}
+    """Validate path portability and ZIP integrity before any qualification."""
+    def identity(st):
+        return (st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
+    path_before=identity(p.stat())
+    with p.open("rb") as f:
+        before=identity(os.fstat(f.fileno()))
+        with zipfile.ZipFile(f) as z:
+            names=inspect_members(z)
+            if z.testzip(): raise ValueError("CRC failure")
+        f.seek(0)
+        digest=hashlib.sha256()
+        for chunk in iter(lambda: f.read(1024*1024),b""): digest.update(chunk)
+        # Windows stat(path) and fstat(handle) can report different ctime
+        # values for the same file. Compare like with like, and reopen the
+        # path to verify that it still designates the very same file handle.
+        with p.open("rb") as current:
+            if (before!=identity(os.fstat(f.fileno()))
+                or before!=identity(os.fstat(current.fileno()))
+                or path_before!=identity(p.stat())):
+                raise ValueError("archive changed during inspection")
+    return {"sha256":digest.hexdigest(),"files":len(names),"python":sum(n.endswith(".py") for n in names),"status":"archive_checked_not_runtime_qualified"}
 def privacy_gate(z):
     """Conservative screening; never expose matched secret values."""
-    import re
+    import re, io
     patterns={
         "github_token":r"(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})",
         "stripe_secret":r"(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{12,}",
@@ -23,17 +97,35 @@ def privacy_gate(z):
         "personal_path":r"(?i)(?:[A-Z]:[\\\\/]Users[\\\\/]|/home/[^/\\s]+/)",
     }
     blocked={".env",".netrc","credentials.json","secrets.json","id_rsa","id_ed25519","factory.db"}
-    for i in z.infolist():
-        name=Path(i.filename).name.lower()
-        if name in blocked or name.startswith(".env.") and name!=".env.example" or name.endswith((".pem",".pfx",".p12",".session")):
-            raise ValueError("privacy gate: restricted file type")
-        if i.is_dir(): continue
-        if Path(name).suffix in (".py",".js",".json",".txt",".md",".html",".csv",".yaml",".yml",".ini",".toml",".bat",".ps1",".xml",".log",".cfg"):
-            raw=z.read(i)
-            data=raw.decode("utf-8-sig",errors="replace")
-            for label,pattern in patterns.items():
-                if re.search(pattern,data): raise ValueError("privacy gate: "+label)
+    text_ext={".py",".js",".json",".txt",".md",".html",".csv",".yaml",".yml",".ini",".toml",".bat",".ps1",".xml",".log",".cfg",".sh",".psm1",".sql",".jsonl",".svg",".ts",".tsx",".jsx",".cjs",".mjs",".css",".conf",".properties"}
+    budget={"members":10000,"bytes":100_000_000}
+    def scan(current,depth):
+        inspect_members(current,max_members=budget["members"],max_uncompressed=budget["bytes"])
+        entries=current.infolist()
+        budget["members"]-=len(entries)
+        budget["bytes"]-=sum(i.file_size for i in entries)
+        for i in entries:
+            name=Path(i.filename).name.lower()
+            if name in blocked or name.startswith(".env.") and name!=".env.example" or name.endswith((".pem",".pfx",".p12",".session")):
+                raise ValueError("privacy gate: restricted file type")
+            if i.is_dir(): continue
+            with current.open(i) as member: magic=member.read(4)
+            nested=name.endswith(".zip") or magic in (b"PK\x03\x04",b"PK\x05\x06",b"PK\x07\x08")
+            if nested:
+                if depth>=2:raise ValueError("privacy gate: nested archive depth")
+                with zipfile.ZipFile(io.BytesIO(current.read(i))) as child:scan(child,depth+1)
+            elif name.endswith((".7z",".rar",".tar",".gz",".tgz",".xz",".bz2",".zst")):
+                raise ValueError("privacy gate: unsupported nested archive")
+            elif Path(name).suffix in text_ext or name==".env.example":
+                raw=current.read(i)
+                data=raw.decode("utf-8-sig",errors="replace")
+                for label,pattern in patterns.items():
+                    if re.search(pattern,data):raise ValueError("privacy gate: "+label)
+    scan(z,0)
 def quality(p):
+    def identity(st):
+        return (st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
+    before=identity(p.stat())
     report=inspect(p)
     with zipfile.ZipFile(p) as z:
         privacy_gate(z)
@@ -43,7 +135,7 @@ def quality(p):
         if any(stat.S_ISLNK(i.external_attr>>16) for i in z.infolist()): raise ValueError("symlink in archive")
         for n in names:
             if n.endswith(".py"): ast.parse(z.read(n),filename=n)
-        docs=any(Path(n).name.lower().startswith(("readme","guide")) for n in names)
+        docs=any(Path(n).name.lower().startswith(("readme","guide","lire-moi","commencer-ici")) for n in names)
         launcher=any(Path(n).name.lower()=="start.bat" for n in names)
         report.update({"documentation":docs,"windows_launcher":launcher,"syntax_checked":True,"privacy_screen_passed":True,
                        "license_file_present":any(Path(n).name.lower().split(".")[0] in ("license","licence","copying") for n in names),
@@ -134,7 +226,12 @@ def quality(p):
                         checks=build_web.verify_site(p,base,contract)
                         report.update(status="site_candidate_browser_review_required",runtime_checks=checks)
                     else:report.update(status="site_candidate_node_runtime_required")
+    if before!=identity(p.stat()): raise ValueError("archive changed during qualification")
     return report
+class CatalogCapacityError(RuntimeError):
+    """The legacy single-file public feed cannot grow without bound."""
+CATALOG_CONTENT_MAX_BYTES=900_000
+
 def publish_catalog(export):
     """Additive authenticated GitHub publication; no secrets in repository or logs."""
     import urllib.request, urllib.error, base64
@@ -149,7 +246,12 @@ def publish_catalog(export):
             with urllib.request.urlopen(urllib.request.Request(url+"?ref=main",headers=headers),timeout=30) as response:
                 data=json.load(response)
             sha=data["sha"]
-            old=json.loads(base64.b64decode(data["content"]))
+            if data.get("size",0)>CATALOG_CONTENT_MAX_BYTES or not data.get("content"):
+                raise CatalogCapacityError("legacy public feed requires partitioned migration")
+            old_bytes=base64.b64decode(data["content"])
+            if len(old_bytes)>CATALOG_CONTENT_MAX_BYTES:
+                raise CatalogCapacityError("legacy public feed requires partitioned migration")
+            old=json.loads(old_bytes)
             if old.get("schema")!=1 or not isinstance(old.get("products"),list): raise ValueError("unexpected existing feed")
         except urllib.error.HTTPError as e:
             if e.code!=404: raise
@@ -175,7 +277,10 @@ def publish_catalog(export):
         result={"remote_count":len(merged),"added_metadata":added,"version_conflicts":sorted(set(conflicts)),"attempts":attempt+1}
         if feed==old or not feed["products"]:
             return result
-        payload={"message":"FLUX: publish verified production metadata","branch":"main","content":base64.b64encode(json.dumps(feed,ensure_ascii=False,indent=2).encode("utf8")).decode("ascii")}
+        feed_bytes=json.dumps(feed,ensure_ascii=False,indent=2).encode("utf8")
+        if len(feed_bytes)>CATALOG_CONTENT_MAX_BYTES:
+            raise CatalogCapacityError("legacy public feed requires partitioned migration")
+        payload={"message":"FLUX: publish verified production metadata","branch":"main","content":base64.b64encode(feed_bytes).decode("ascii")}
         if sha: payload["sha"]=sha
         request=urllib.request.Request(url,data=json.dumps(payload).encode("utf8"),headers={**headers,"Content-Type":"application/json"},method="PUT")
         try:
@@ -606,12 +711,22 @@ def private_cloud_preflight(staging):
 def encrypted_staging_preflight(staging, limit=20):
     """Prepare encrypted candidates locally; never publish or activate sales."""
     result={"status":"disabled","counts":{},"payment_enabled":False}
-    if os.environ.get("FLUX_ENCRYPTED_STAGING_ENABLED")!="true":return result
+    try:
+        import archive_key_windows
+    except ImportError:
+        if os.environ.get("FLUX_ENCRYPTED_STAGING_ENABLED")=="true":result["status"]="awaiting_archive_key_runtime"
+        return result
+    if not archive_key_windows.explicitly_enabled(STATE):return result
     if staging.get("transfer_manifest_status")!="ready":
         result["status"]="awaiting_staging";return result
     import re
-    if not re.fullmatch(r"[a-fA-F0-9]{64}",os.environ.get("FLUX_ARCHIVE_MASTER_HEX","")):
-        result["status"]="awaiting_master_key";return result
+    try:
+        target_for_key=Path(staging["local_staging_root"])
+    except (KeyError,TypeError):
+        result["status"]="awaiting_master_key" if os.environ.get("FLUX_ENCRYPTED_STAGING_ENABLED")=="true" and not re.fullmatch(r"[a-fA-F0-9]{64}",os.environ.get("FLUX_ARCHIVE_MASTER_HEX","")) else "awaiting_staging";return result
+    key_status, master=archive_key_windows.resolve_key(STATE,target_for_key)
+    if key_status!="ready":
+        result["status"]=key_status;return result
     node=shutil.which("node")
     script=ROOT/"flux"/"marketplace"/"vercel"/"encrypted_cli_v14.mjs"
     if not node or not script.is_file():
@@ -624,6 +739,14 @@ def encrypted_staging_preflight(staging, limit=20):
         if target.resolve()!=target or output.resolve()!=output or any((p/".git").exists() for p in (output,*output.parents)):
             raise ValueError("unsafe staging")
         output.mkdir(exist_ok=True)
+        # The historical runner may set TEMP inside a Git checkout. Large
+        # encryption/decryption snapshots must remain in the private staging tree.
+        temporary=target/"archive-tmp"
+        if temporary.resolve()!=temporary or temporary.is_symlink() or any((p/".git").exists() for p in (temporary,*temporary.parents)):
+            raise ValueError("unsafe temporary storage")
+        temporary.mkdir(mode=0o700,exist_ok=True)
+        if temporary.resolve()!=temporary or not temporary.is_dir():raise ValueError("unsafe temporary storage")
+        child_env=archive_key_windows.crypto_child_env(master,temporary)
         attempts=0
         existing_attempts=0
         # Rotate existing verification separately so it does not starve new archives.
@@ -660,7 +783,7 @@ def encrypted_staging_preflight(staging, limit=20):
                 if source.is_symlink() or source.resolve()!=source or not source.is_file():raise ValueError("unsafe source")
                 with source.open("rb") as stream:
                     if hashlib.file_digest(stream,"sha256").hexdigest()!=key:raise ValueError("source changed")
-                proc=subprocess.run([node,str(script),str(source),str(output),str(ROOT),sku,"v1","--resume-exact",key],capture_output=True,timeout=60,check=True)
+                proc=subprocess.run([node,str(script),str(source),str(output),str(ROOT),sku,"v1","--resume-exact",key],env=child_env,capture_output=True,timeout=60,check=True)
                 receipt=json.loads(proc.stdout)
                 if receipt.get("sha256")!=key or receipt.get("sku")!=sku or receipt.get("version")!="v1" or receipt.get("file")!=ident+".fluxenc" or receipt.get("paymentEnabled") is not False:raise ValueError("invalid receipt")
                 counts["verified_existing" if existing else "encrypted"]+=1
@@ -670,6 +793,54 @@ def encrypted_staging_preflight(staging, limit=20):
     except (OSError,ValueError,KeyError,TypeError):result.update(status="deferred",counts=dict(counts))
     return result
 
+def encrypted_release_preflight(staging, encrypted):
+    """Resume the existing Release publication path; defaults to no network/write."""
+    result={"status":"disabled","counts":{},"payment_enabled":False}
+    preview=os.environ.get("FLUX_GITHUB_RELEASE_PREVIEW")=="true"
+    apply=(os.environ.get("FLUX_GITHUB_ENCRYPTED_RELEASE_ENABLED")=="true" and
+           os.environ.get("FLUX_GITHUB_RELEASE_AUTOMATION_ENABLED")=="true")
+    if not preview and not apply:return result
+    if encrypted.get("status")!="local_preparation_complete":
+        result["status"]="awaiting_encrypted_staging";return result
+    try:
+        import archive_key_windows
+        target=Path(staging["local_staging_root"])
+        private=archive_key_windows.private_path(target)
+        if private.name!="commerce-staging" or not private.is_dir():raise ValueError("unsafe private stage")
+        temporary=archive_key_windows.private_path(private/"archive-tmp")
+        if not temporary.is_dir():raise ValueError("temporary directory unavailable")
+        key_status,master=archive_key_windows.resolve_key(STATE,private)
+        if key_status!="ready":result["status"]=key_status;return result
+        node=shutil.which("node")
+        script=ROOT/"flux"/"marketplace"/"vercel"/"publish_encrypted_cli_v16.mjs"
+        if not node or not script.is_file():result["status"]="awaiting_runtime";return result
+        child_env=archive_key_windows.crypto_child_env(master,temporary)
+        names=("FLUX_GITHUB_RELEASE_OWNER","FLUX_GITHUB_RELEASE_REPO","FLUX_GITHUB_RELEASE_ID")
+        if not all(os.environ.get(k) for k in names):result["status"]="awaiting_release_configuration";return result
+        for k in (*names,"FLUX_GITHUB_RELEASE_MAX_ITEMS","FLUX_GITHUB_RELEASE_MAX_BYTES"):
+            if os.environ.get(k):child_env[k]=os.environ[k]
+        # Explicit flags are separate from archive encryption. Do not pass an
+        # unrelated GitHub catalogue credential, Stripe key or storage token.
+        args=[node,str(script),str(private.parent)]
+        if apply:
+            token=os.environ.get("FLUX_GITHUB_RELEASE_TOKEN")
+            if not token:result["status"]="awaiting_release_credentials";return result
+            child_env.update(FLUX_GITHUB_ENCRYPTED_RELEASE_ENABLED="true",FLUX_GITHUB_RELEASE_TOKEN=token)
+            args.append("--apply")
+        proc=subprocess.run(args,env=child_env,capture_output=True,timeout=600,check=True)
+        report=json.loads(proc.stdout)
+        counts=report.get("counts")
+        allowed={"awaiting_transfer_approval","awaiting_commercial_review","awaiting_encryption","previously_registered","ready","unsupported_identity"}
+        allowed_status={"verified_encrypted_assets","no_new_candidates"} if apply else {"preview"}
+        if (report.get("status") not in allowed_status or report.get("paymentEnabled") is not False or report.get("catalogueChanged") is not False or
+            not isinstance(counts,dict) or any(k not in allowed or type(v) is not int or v<0 for k,v in counts.items()) or
+            any(type(report.get(k)) is not int or report[k]<0 for k in ("selected","verified","uploaded")) or
+            not report["uploaded"]<=report["verified"]<=report["selected"]<=50 or
+            not apply and (report["verified"] or report["uploaded"])):raise ValueError("invalid publication report")
+        result.update(status=report["status"],counts=counts,selected=report["selected"],verified=report["verified"],uploaded=report["uploaded"])
+    except (ImportError,OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError):result["status"]="release_preflight_deferred"
+    return result
+
 def sales_preparation():
     """Stage local candidates and read existing commercial database only; never activate payments."""
     import subprocess
@@ -677,6 +848,7 @@ def sales_preparation():
     stage_summary={"local_staging_status":staging["status"],"local_staging_counts":staging["counts"],"local_storage_location":staging["storage_location"],"transfer_manifest_status":staging.get("transfer_manifest_status","not_ready")}
     stage_summary["cloud_preflight"]=private_cloud_preflight(staging)
     stage_summary["encrypted_staging"]=encrypted_staging_preflight(staging)
+    stage_summary["encrypted_release"]=encrypted_release_preflight(staging,stage_summary["encrypted_staging"])
     database=os.environ.get("FLUX_MARKET_DB")
     private_root=os.environ.get("FLUX_PRIVATE_FILES")
     if not database or not private_root or not Path(database).is_file() or not Path(private_root).is_dir():
@@ -996,6 +1168,43 @@ def integrated_cycle():
     report_cycle(None,"paused" if settings["paused"] else "cycle_finished",settings)
     throughput_report(stages,started_cycle)
 
+class CycleLockError(RuntimeError):
+    def __init__(self, code, reason):
+        super().__init__(reason)
+        self.code = code
+        self.reason = reason
+
+
+def acquire_cycle_lock(state):
+    """Exclusive non-blocking local OS lock, shared by all factory launchers."""
+    import errno
+    handle = None
+    try:
+        state = Path(state).resolve()
+        state.mkdir(parents=True, exist_ok=True)
+        # Never truncate or unlink the lock file: another process may hold its inode.
+        handle = (state / "cycle.lock").open("a+b")
+        handle.seek(0)
+        if os.name == "nt":
+            import msvcrt
+            # Byte-range locks can extend beyond EOF, including an empty lock file.
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        elif os.name == "posix":
+            import fcntl
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        else:
+            raise OSError("unsupported lock platform")
+        return handle
+    except (OSError, ImportError, RuntimeError) as exc:
+        if handle is not None:
+            handle.close()
+        if isinstance(exc, OSError) and handle is not None and exc.errno in (
+                errno.EACCES, errno.EAGAIN, errno.EWOULDBLOCK, errno.EDEADLK):
+            raise CycleLockError(75, "cycle_already_running") from None
+        raise CycleLockError(1, "cycle_lock_unavailable") from None
+
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--watch",action="store_true")
@@ -1003,11 +1212,20 @@ def main():
     parser.add_argument("--progressive",action="store_true")
     args=parser.parse_args()
     while True:
-        if args.progressive:
-            integrated_cycle()
-        else:
-            if args.build: manufacture()
-            cycle()
+        try:
+            lock = acquire_cycle_lock(STATE)
+        except CycleLockError as exc:
+            # Do not overwrite another process's reports or falsely report success.
+            print(json.dumps({"phase": exc.reason, "exit_code": exc.code}), flush=True)
+            return exc.code
+        # Closing releases the OS lock, also after exceptions or process termination.
+        with lock:
+            if args.progressive:
+                integrated_cycle()
+            else:
+                if args.build: manufacture()
+                cycle()
         if not args.watch:break
         time.sleep(300)
-if __name__=="__main__":main()
+    return 0
+if __name__=="__main__":raise SystemExit(main())

@@ -43,6 +43,29 @@ class EncryptedBridgeTests(unittest.TestCase):
                 self.assertEqual(factory.encrypted_staging_preflight(staging)["counts"],{"deferred":1})
                 self.assertFalse(enc.exists())
                 self.assertEqual(receipt.read_bytes(),raw)
+    def test_large_archive_through_factory_bridge(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve()
+            (root/"objects").mkdir()
+            source=root/"temp.zip"
+            with zipfile.ZipFile(source,"w",compression=zipfile.ZIP_STORED) as archive:
+                archive.writestr("fixture.bin",b"x"*(5*1024*1024))
+            digest=hashlib.sha256(source.read_bytes()).hexdigest()
+            obj=root/"objects"/(digest+".zip")
+            source.rename(obj)
+            sku="FLUX-TEST-LARGE"
+            staging={"transfer_manifest_status":"ready","local_staging_root":str(root),"items":[{"sku":sku,"sha256":digest,"status":"staged_exact_zip"}]}
+            with patch.dict(os.environ,{"FLUX_ENCRYPTED_STAGING_ENABLED":"true","FLUX_ARCHIVE_MASTER_HEX":"a"*64}):
+                self.assertEqual(factory.encrypted_staging_preflight(staging)["counts"],{"encrypted":1})
+                ident=hashlib.sha256(json.dumps([sku,"v1",digest],separators=(",",":")).encode()).hexdigest()
+                enc=root/"encrypted"/(ident+".fluxenc")
+                receipt=json.loads((root/"encrypted"/(ident+".json")).read_text())
+                self.assertEqual(receipt["bytes"],obj.stat().st_size+36)
+                self.assertEqual(receipt["sha256"],digest)
+                self.assertEqual(receipt["encryptedSha256"],hashlib.sha256(enc.read_bytes()).hexdigest())
+                self.assertFalse(receipt["paymentEnabled"])
+                self.assertEqual(factory.encrypted_staging_preflight(staging)["counts"],{"verified_existing":1})
+                self.assertEqual(list((root/"archive-tmp").iterdir()),[])
     def test_disabled_and_missing_key(self):
         with patch.dict(os.environ,{"FLUX_ENCRYPTED_STAGING_ENABLED":"false"},clear=False):
             self.assertEqual(factory.encrypted_staging_preflight({})["status"],"disabled")
