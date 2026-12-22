@@ -1,11 +1,11 @@
 // Stripe API test/sandbox READ ONLY. Never accept or log a live key.
 // API contract: Checkout Session retrieve with expanded line_items;
 // PaymentIntent retrieve with expanded latest_charge. Pin a documented version;
-// callers may select the verified sandbox account version. Real sandbox test pending.
+// callers may select the verified sandbox account version. Anonymous sandbox verified; LEVIF sandbox configuration pending.
 const refuse=()=>{throw Error('Stripe sandbox verification refused')};
 const goodId=(s,p)=>typeof s==='string'&&s.length<=205&&new RegExp('^'+p+'[A-Za-z0-9]+$').test(s);
 export function createStripeTestReader({apiKey,fetchImpl=fetch,apiVersion='2025-03-31.basil',timeoutMs=10_000}){
- if(typeof apiKey!=='string'||!/^(sk|rk)_test_[A-Za-z0-9]{12,}$/.test(apiKey)||
+ if(typeof apiKey!=='string'||!/^(sk|rk|rkcs)_test_[A-Za-z0-9]{12,}$/.test(apiKey)||
  typeof fetchImpl!=='function'||!/^\d{4}-\d{2}-\d{2}\.[a-z]+$/.test(apiVersion)||
  !Number.isSafeInteger(timeoutMs)||timeoutMs<100||timeoutMs>60_000)refuse();
  async function get(path){

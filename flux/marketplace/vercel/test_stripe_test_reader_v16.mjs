@@ -8,19 +8,33 @@ const charge={id:'ch_Test1',object:'charge',payment_intent:pi,livemode:false,sta
 const intent={id:pi,object:'payment_intent',livemode:false,status:'succeeded',amount:amt,amount_received:amt,currency:'eur',latest_charge:charge};
 function mock(opts={}){
  const calls=[];
- const fetchImpl=async(url,input)=>{calls.push({url,method:input.method,redirect:input.redirect,auth:input.headers.Authorization=== 'Bearer '+key});
+ const apiKey=opts.apiKey??key;
+ const fetchImpl=async(url,input)=>{calls.push({url,method:input.method,redirect:input.redirect,auth:input.headers.Authorization=== 'Bearer '+apiKey});
  if(opts.status)return new Response('fail',{status:opts.status});
  if(url.includes('checkout/sessions/'))return Response.json({...baseSession,...opts.session});
  if(url.includes('payment_intents/'))return Response.json({...intent,...opts.intent,latest_charge:{...charge,...opts.charge}});
  throw Error('unexpected path')};
- return {reader:createStripeTestReader({apiKey:key,fetchImpl}),calls};
+ return {reader:createStripeTestReader({apiKey,fetchImpl}),calls};
 }
 test('canonical test session and actual charge fetched read only',async()=>{
  const {reader,calls}=mock();assert.equal((await reader.retrievePaidSession(id)).id,id);assert.equal(calls.length,2);
  assert.ok(calls.every(c=>c.url.startsWith('https://api.stripe.com/v1/')&&c.method==='GET'&&c.redirect==='error'&&c.auth));
 });
+test('anonymous claimable sandbox key accepted without changing read-only verification',async()=>{
+ for(const prefix of ['sk_test_','rk_test_','rkcs_test_']){
+  const {reader,calls}=mock({apiKey:prefix+'FAKEFORUNITTESTONLY'});
+  assert.equal((await reader.retrievePaidSession(id)).id,id);
+  assert.equal(calls.length,2);
+  assert.ok(calls.every(c=>c.url.startsWith('https://api.stripe.com/v1/')&&c.method==='GET'&&c.redirect==='error'&&c.auth));
+ }
+});
 test('refuse live or invalid key/ID before I/O',async()=>{
- assert.throws(()=>createStripeTestReader({apiKey:'sk_live_123456789012'}));
+ let io=0;
+ const fetchImpl=async()=>{io++;throw Error('must not fetch')};
+ for(const apiKey of ['sk_live_123456789012','rk_live_123456789012','rkcs_live_123456789012','pk_test_123456789012','rkcs_test_short','rkcs_test_123456789012!']){
+  assert.throws(()=>createStripeTestReader({apiKey,fetchImpl}),/Stripe sandbox verification refused/);
+ }
+ assert.equal(io,0);
  const {reader,calls}=mock();await assert.rejects(reader.retrievePaidSession('cs_live_bad'));assert.equal(calls.length,0);
 });
 test('unpaid, live, incomplete session or paginated line items refuses',async()=>{
