@@ -5,6 +5,16 @@ import factory_control as control
 import factory
 
 class ControlTests(unittest.TestCase):
+    def assert_private_candidate(self,item,archive):
+        result=factory.stage_private_delivery()
+        row=next(x for x in result["items"] if x["sku"]==item["sku"])
+        self.assertEqual(row["status"],"staged_exact_zip",row)
+        self.assertEqual(row["qualification_status"],item["status"])
+        self.assertEqual(row["pending_checks"],item["pending_checks"])
+        self.assertFalse(row["sale_enabled"])
+        self.assertTrue(row["commercial_review_required"])
+        self.assertEqual((Path(result["local_staging_root"])/row["object_key"]).read_bytes(),archive.read_bytes())
+
     def test_roundtrip_and_fail_closed(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
@@ -118,6 +128,43 @@ class ControlTests(unittest.TestCase):
                 self.assertEqual(factory.stage_private_delivery()["status"],"external_private_data_required")
             self.assertFalse(json.loads((root/"delivery-staging.json").read_text())["commercial_release"])
 
+    def test_desktop_stages_without_claiming_gui_validation(self):
+        import build_utilities,zipfile
+        with tempfile.TemporaryDirectory() as d,patch.object(factory,"STATE",Path(d)),patch.object(factory,"discover",return_value=[]):
+            root=Path(d);out=root/"output"/"utilities";out.mkdir(parents=True)
+            sku,spec=next(iter(build_utilities.PROGRAMS.items()))
+            build_utilities.build_one(out,sku,spec)
+            # Synthetic candidate wrapper: the real CLI fixture is preserved,
+            # but this test must never imply a verified desktop GUI.
+            edition=out/(sku+"-DESKTOP-V1.zip")
+            with zipfile.ZipFile(out/(sku+".zip")) as src,zipfile.ZipFile(edition,"w") as dst:
+                for name in src.namelist():dst.writestr(name,src.read(name))
+                dst.writestr("desktop.py","# GUI candidate fixture only\n")
+            factory.cycle(publish=False)
+            queue=json.loads((root/"qualification-queue.json").read_text())
+            item=next(x for x in queue["items"] if x["sku"]==edition.stem)
+            self.assertEqual(item["status"],"desktop_candidate_gui_review_required")
+            self.assertIn("windows_gui_test",item["pending_checks"])
+            self.assert_private_candidate(item,edition)
+
+    def test_staging_rejects_missing_or_mismatched_evidence(self):
+        import build_utilities
+        with tempfile.TemporaryDirectory() as d,patch.object(factory,"STATE",Path(d)),patch.object(factory,"discover",return_value=[]):
+            root=Path(d); out=root/"output"/"utilities"; out.mkdir(parents=True)
+            sku,spec=next(iter(build_utilities.PROGRAMS.items()))
+            build_utilities.build_one(out,sku,spec)
+            factory.cycle(publish=False)
+            report=root/"report.json"; inventory=json.loads(report.read_text())
+            item=inventory["inventory"][0]; item["runtime_checks"]=[]
+            control.atomic_json(report,inventory)
+            self.assertEqual(factory.stage_private_delivery()["counts"],{"source_unavailable":1})
+            self.assertFalse(any((root/"commerce-staging"/"objects").glob("*.zip")))
+            factory.cycle(publish=False)
+            inventory=json.loads(report.read_text());inventory["inventory"][0]["status"]="site_candidate_browser_review_required"
+            control.atomic_json(report,inventory)
+            self.assertEqual(factory.stage_private_delivery()["counts"],{"source_unavailable":1})
+            self.assertFalse(any((root/"commerce-staging"/"objects").glob("*.zip")))
+
     def test_legacy_checkout_stages_outside_git(self):
         import build_utilities,hashlib
         with tempfile.TemporaryDirectory() as d:
@@ -195,6 +242,7 @@ class ControlTests(unittest.TestCase):
                     self.assertIn("browser_ui_test",edition["pending_checks"])
                     self.assertFalse(edition["sale_enabled"])
                     self.assertEqual(len(edition["evidence"][0]["runtime_checks"]),9)
+                    self.assert_private_candidate(edition,archive)
                     self.assertEqual(json.loads((root/"metrics.json").read_text())["webapp_editions"],1)
                     self.assertTrue(any(x["sku"].endswith("-WEBAPP-V1") and x["family"]=="Application" and not x["payment_enabled"] for x in json.loads((root/"public-catalog.json").read_text())["products"]))
                     with zipfile.ZipFile(archive,"a") as z:z.writestr("extra.py","raise RuntimeError('untrusted')")
@@ -255,6 +303,7 @@ class ControlTests(unittest.TestCase):
                 self.assertIn("make_execution_test",item["pending_checks"])
                 self.assertFalse(item["sale_enabled"])
                 self.assertFalse(item["evidence"][0]["runtime_fixture_passed"])
+                self.assert_private_candidate(item,path)
                 self.assertEqual(json.loads((root/"metrics.json").read_text())["make_editions"],1)
                 self.assertTrue(any(x["sku"].endswith("-MAKE-V1") and x["family"]=="Make" and not x["payment_enabled"] for x in json.loads((root/"public-catalog.json").read_text())["products"]))
 
@@ -283,6 +332,7 @@ class ControlTests(unittest.TestCase):
                 self.assertIn("browser_ui_test",item["pending_checks"])
                 self.assertFalse(item["sale_enabled"])
                 self.assertEqual(json.loads((root/"metrics.json").read_text())["static_sites"],1)
+                self.assert_private_candidate(item,path)
                 self.assertTrue(any(x["sku"].endswith("-SITE-V1") and x["family"]=="Web" and not x["payment_enabled"] for x in json.loads((root/"public-catalog.json").read_text())["products"]))
 
 
@@ -385,6 +435,7 @@ class ControlTests(unittest.TestCase):
                 self.assertIn("browser_ui_test",item["pending_checks"])
                 self.assertFalse(item["sale_enabled"])
                 self.assertIn("independent_detail_output",item["evidence"][0]["runtime_checks"])
+                self.assert_private_candidate(item,archive)
                 self.assertEqual(json.loads((root/"metrics.json").read_text())["analysis_apps"],1)
                 self.assertTrue(any(x["sku"].endswith("-ANALYSIS-V1") and x["family"]=="Application" and not x["payment_enabled"] for x in json.loads((root/"public-catalog.json").read_text())["products"]))
                 with db:db.execute("UPDATE capability_reviews SET code_sha256='stale' WHERE id=?",(key,))
