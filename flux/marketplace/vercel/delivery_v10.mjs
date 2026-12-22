@@ -53,6 +53,16 @@ async function entitlement(db,id,authenticatedEmail,orderSecret){
   if(!r||r.email!==buyer||!equal(r.token_hash,digest(token))||r.object_key!=='flux-titan/objects/'+r.sha256+'.zip')fail();
   return {r,token};
 }
+// Internal V22 read-only view over the same V10 entitlement gate.
+export async function inspectTestOrderEntitlement(db,{id,authenticatedEmail,orderSecret}){
+  const {r}=await entitlement(db,id,authenticatedEmail,orderSecret);
+  if(typeof r.sku!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(r.sku)||
+     typeof r.version!=='string'||!/^[A-Za-z0-9_.-]{1,64}$/.test(r.version)||typeof r.sha256!=='string'||!/^[a-f0-9]{64}$/.test(r.sha256)||
+     !/^pi_[A-Za-z0-9]+$/.test(r.payment_intent||'')||!Number.isSafeInteger(r.amount)||r.amount<=0||
+     !/^[a-z]{3}$/.test(r.currency||''))fail();
+  // Never return the buyer, order token or archive location.
+  return Object.freeze({sku:r.sku,version:r.version,sha256:r.sha256,payment_intent:r.payment_intent,amount:r.amount,currency:r.currency});
+}
 // authenticatedEmail must come from a verified server-side account session, not request data.
 export async function claimTestOrder(db,{id,authenticatedEmail,orderSecret}){
   return (await entitlement(db,id,authenticatedEmail,orderSecret)).token;
