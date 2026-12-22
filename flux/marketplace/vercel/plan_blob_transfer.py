@@ -16,7 +16,9 @@ def plan(state):
         raise ValueError("external private TITAN-DATA required")
     objects=state/"commerce-staging"/"objects"
     if objects.resolve()!=objects or not objects.is_dir():raise ValueError("invalid staging directory")
-    manifest=read_json(state/"delivery-staging.json")
+    # Prefer the atomic transfer manifest next to the objects, including external legacy staging.
+    snapshot=objects.parent/"delivery-staging.json"
+    manifest=read_json(snapshot if snapshot.exists() or snapshot.is_symlink() else state/"delivery-staging.json")
     if manifest.get("schema")!=1 or manifest.get("commercial_release") is not False or manifest.get("payment_activation") is not False or not isinstance(manifest.get("items"),list):
         raise ValueError("invalid staging manifest")
     approval_path=state/"blob-transfer-approvals.json"
@@ -50,6 +52,9 @@ def plan(state):
     return {"schema":1,"items":entries,"counts":dict(Counter(x["status"] for x in entries)),"commercial_release":False,"payment_activation":False}
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("state");a=p.parse_args()
-    try:print(json.dumps(plan(a.state),ensure_ascii=False))
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("state");p.add_argument("--summary",action="store_true");a=p.parse_args()
+    try:
+        result=plan(a.state)
+        if a.summary:result={k:v for k,v in result.items() if k!="items"}
+        print(json.dumps(result,ensure_ascii=False))
     except (OSError,ValueError,TypeError,AttributeError):sys.exit("Transfer plan refused; check private staging and approvals.")

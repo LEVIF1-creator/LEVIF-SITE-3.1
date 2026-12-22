@@ -63,3 +63,74 @@ def enabled(c,key):
 def ollama_enabled(c,data):
     if not enabled(c,"design_and_build"):return False
     return c["ollama"]=="on" or (c["ollama"]=="auto" and (os.environ.get("FLUX_LOCAL_DESIGN")=="1" or (Path(data)/"enable-local-design").is_file()))
+
+
+GIB=1024**3
+
+def available_memory():
+    """Available physical memory, not total installed RAM; no external tools."""
+    try:
+        if os.name=="nt":
+            import ctypes
+            class MemoryStatus(ctypes.Structure):
+                _fields_=[("length",ctypes.c_ulong),("load",ctypes.c_ulong)]+[
+                    (name,ctypes.c_ulonglong) for name in
+                    ("total_phys","avail_phys","total_page","avail_page","total_virtual","avail_virtual","avail_extended")]
+            info=MemoryStatus()
+            info.length=ctypes.sizeof(info)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(info)):
+                return int(info.avail_phys)
+        else:
+            with open("/proc/meminfo",encoding="ascii") as f:
+                for line in f:
+                    if line.startswith("MemAvailable:"):
+                        return int(line.split()[1])*1024
+    except (OSError,ValueError,AttributeError,ImportError):
+        pass
+    return None
+
+def resource_snapshot(data):
+    import shutil
+    cpus=max(1,os.cpu_count() or 1)
+    try:load=os.getloadavg()[0]/cpus
+    except (OSError,AttributeError):load=None
+    return {"available_memory_bytes":available_memory(),"cpu_count":cpus,
+            "load_per_cpu":load,"disk_free_bytes":shutil.disk_usage(data).free}
+
+def adaptive_budget(settings,resources,pending_evaluations=0):
+    """Effective limits for this stage. Never write the operator's settings."""
+    result={k:settings[k] for k in LIMITS}
+    result["workers"]=min(result["workers"],max(1,resources.get("cpu_count") or 1))
+    reasons=[]
+    free=resources.get("available_memory_bytes")
+    if free is None:
+        result.update(workers=1,batch=min(result["batch"],10),prototypes=min(result["prototypes"],2),proposals=min(result["proposals"],1))
+        reasons.append("memory_measurement_unavailable")
+    elif free<GIB:
+        result.update(batch=0,prototypes=0,proposals=0)
+        reasons.append("critical_memory_pressure")
+    elif free<3*GIB:
+        result.update(workers=1,batch=min(result["batch"],5),prototypes=min(result["prototypes"],1),proposals=0)
+        reasons.append("low_available_memory")
+    elif free<6*GIB:
+        result.update(workers=min(result["workers"],2),batch=min(result["batch"],10),prototypes=min(result["prototypes"],2),proposals=min(result["proposals"],1))
+        reasons.append("moderate_memory_pressure")
+    load=resources.get("load_per_cpu")
+    if load is not None and load>=1.0:
+        result.update(workers=1,batch=min(result["batch"],5),prototypes=min(result["prototypes"],1),proposals=min(result["proposals"],1))
+        reasons.append("cpu_load_high")
+    if pending_evaluations>=max(10,2*settings["batch"]):
+        result["proposals"]=0
+        reasons.append("evaluation_backpressure")
+    if not enabled(settings,"innovation_evaluation"):
+        result["proposals"]=0
+        reasons.append("evaluation_disabled")
+    if resources.get("disk_free_bytes",0)<2*GIB:
+        result.update(batch=0,prototypes=0,proposals=0)
+        reasons.append("low_disk")
+    if not enabled(settings,"design_and_build"):
+        result.update(batch=0,prototypes=0,proposals=0)
+        reasons.append("operator_pause")
+    return {"limits":result,"reasons":reasons,"pending_evaluations":pending_evaluations,
+            "resources":resources,"configured_limits":{k:settings[k] for k in LIMITS},
+            "operator_settings_modified":False}

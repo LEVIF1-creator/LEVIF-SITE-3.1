@@ -181,19 +181,20 @@ class InnovationTests(unittest.TestCase):
             db=sqlite3.connect(root/"queue.db")
             try:
                 contracts=build_utilities.CURATED_WORKFLOW_CONTRACTS
-                self.assertEqual(len(contracts),10)
+                self.assertGreaterEqual(len(contracts),16)
+                self.assertTrue(set(["PURCHASE-THREE-WAY-MATCH","MULTILEVEL-BOM-EXPLOSION","FIFO-STOCK-ISSUE-COST","SHIPMENT-WEIGHT-BINNING","RECURRING-SERVICE-CALENDAR","CUSTOMER-REPEAT-ORDER-COHORT"]).issubset(contracts))
                 keys=[innovation.intake(db,dict(spec,kind="curated",evidence="Curated technical design: "+name)) for name,spec in contracts.items()]
-                self.assertEqual(innovation.evaluate_pending(db,root,limit=20)["fixture_passed"],10)
-                self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=contracts)["approved"],10)
+                self.assertEqual(innovation.evaluate_pending(db,root,limit=50)["fixture_passed"],len(contracts))
+                self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=contracts)["approved"],len(contracts))
                 with patch.dict(build_utilities.PROGRAMS,{},clear=True):
                     titan_design.seed(db)
-                    batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate,limit=20)
-                    self.assertEqual(len(batch),10)
+                    batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate,limit=50)
+                    self.assertEqual(len(batch),len(contracts))
                     self.assertTrue(all(item["built"] for item in batch),batch)
                     paths=[root/"output"/"utilities"/("FLUX-PY-INNOV-"+key.upper()+".zip") for key in keys]
                     hashes=[hashlib.sha256(path.read_bytes()).hexdigest() for path in paths]
-                    self.assertEqual(len(set(hashes)),10)
-                    self.assertEqual(innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_products"],10)
+                    self.assertEqual(len(set(hashes)),len(contracts))
+                    self.assertEqual(innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_products"],len(contracts))
                     db.close()
                     db=sqlite3.connect(root/"queue.db")
                     titan_design.seed(db)
@@ -240,3 +241,516 @@ class InnovationTests(unittest.TestCase):
         with patch("titan_local_design.urllib.request.urlopen") as url:
             self.assertEqual(titan_local_design.run(db,should_continue=lambda:False)["status"],"paused")
             url.assert_not_called()
+
+    def test_linked_pipeline_real_build_without_commercial_approval(self):
+        import build_utilities,titan_design,titan_build,factory
+        from unittest.mock import patch
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT)")
+        db.execute("INSERT INTO discovery_needs VALUES('real','Group reconciliation','Group and rank')");db.commit()
+        spec={"kind":"pipeline","stages":["unique","aggregate","share","rank"],"evidence":"Local model proposal from catalogue need real"}
+        key=innovation.intake(db,spec)
+        self.assertEqual(key,innovation.intake(db,dict(spec,evidence="renamed concept")))
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["business_review_pending"],1)
+            with db:db.execute("INSERT INTO discovery_contract_links VALUES(?,?)",("real",key))
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            with patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                titan_design.seed(db)
+                batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate)
+                self.assertEqual(len(batch),1)
+                self.assertTrue(batch[0]["built"],batch)
+                self.assertEqual(innovation.metrics(db,root,build_utilities.PROGRAMS)["composed_workflows"],1)
+                self.assertEqual(titan_build.run(db,root,factory.inspect,factory.privacy_gate),[])
+
+    def test_experimental_failure_does_not_starve_next_candidate(self):
+        import titan_build,factory,build_utilities
+        from unittest.mock import patch
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        for name in ("warehouse","project","shipment"):
+            innovation.intake(db,dict(kind="aggregate",identifier=name,actual="units",threshold="capacity",evidence="Local model proposal from catalogue need test"))
+        with db:db.execute("UPDATE innovation_needs SET status='fixture_passed'")
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            with patch.object(build_utilities,"build_one",side_effect=OSError("test")):
+                failed=titan_build.run_experimental(db,root,factory.inspect,factory.privacy_gate,limit=1)
+            self.assertEqual(len(failed),1)
+            self.assertFalse(failed[0]["built"])
+            next_batch=titan_build.run_experimental(db,root,factory.inspect,factory.privacy_gate,limit=1)
+            self.assertEqual(len(next_batch),1)
+            self.assertNotEqual(next_batch[0]["sku"],failed[0]["sku"])
+            self.assertTrue(next_batch[0]["built"],next_batch)
+
+
+    def test_parallel_build_same_factory_pause_and_resume(self):
+        import build_utilities,titan_design,titan_build,factory
+        from unittest.mock import patch
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        for workflow in ("REGISTER-VERSION-CHECK","CONDITIONAL-TRACE-CHECK","OPEN-REVIEW-DEADLINE"):
+            innovation.intake(db,dict(kind="curated",workflow=workflow,evidence="synthetic acceptance"))
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],3)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)["approved"],3)
+            with patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                titan_design.seed(db)
+                self.assertEqual(titan_build.run(db,root,factory.inspect,factory.privacy_gate,workers=3,should_continue=lambda:False),[])
+                batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate,limit=3,workers=3)
+                self.assertEqual(len(batch),3)
+                self.assertTrue(all(x["built"] for x in batch),batch)
+                self.assertEqual(titan_build.run(db,root,factory.inspect,factory.privacy_gate,workers=3),[])
+                self.assertEqual(innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_products"],3)
+
+    def test_transient_fixture_failure_is_retried_without_fake_pass(self):
+        import build_utilities
+        from unittest.mock import patch
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        key=innovation.intake(db,dict(kind="aggregate",identifier="job",actual="units",threshold="capacity",evidence="synthetic acceptance"))
+        with tempfile.TemporaryDirectory() as d:
+            with patch.object(build_utilities,"build_one",side_effect=OSError("test transient")):
+                self.assertEqual(innovation.evaluate_pending(db,d)["deferred"],1)
+            self.assertEqual(innovation.metrics(db)["needs"],{"review_required":1})
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],0)
+            with db:db.execute("UPDATE innovation_eval_retry SET retry_after=0 WHERE id=?",(key,))
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],1)
+
+    def test_failed_local_design_gets_bounded_repair_and_new_contract(self):
+        import json,titan_local_design
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT)")
+        db.execute("INSERT INTO discovery_needs VALUES('a','Audit','Required references and unique records')");db.commit()
+        old=innovation.intake(db,dict(kind="aggregate",identifier="job",actual="units",threshold="capacity",evidence="previous proposal"))
+        db.execute("CREATE TABLE local_design_attempts(need_id TEXT PRIMARY KEY,status TEXT NOT NULL,attempts INTEGER NOT NULL,retry_after INTEGER NOT NULL)")
+        with db:
+            db.execute("INSERT INTO local_design_attempts VALUES('a','accepted',1,0)")
+            db.execute("INSERT INTO discovery_contract_links VALUES('a',?)",(old,))
+            db.execute("UPDATE innovation_needs SET status='fixture_failed' WHERE id=?",(old,))
+        response=MagicMock()
+        response.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps({"kind":"audit","checks":["required","reference_match","unique"]})}).encode()
+        with patch("titan_local_design.urllib.request.urlopen",return_value=response) as url:
+            self.assertEqual(titan_local_design.run(db)["accepted"],1)
+            self.assertIn("Previous design failed",json.loads(url.call_args.args[0].data)["prompt"])
+        self.assertEqual(db.execute("SELECT attempts FROM local_design_attempts").fetchone()[0],2)
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            self.assertEqual(innovation.metrics(db)["needs"],{"design_approved":1,"fixture_failed":1})
+
+
+    def test_make_rule_all_operators_and_refusal_of_unknown_mapping(self):
+        import build_make,json
+        for op in ("gt","lt","ge","le","eq"):
+            spec={"identifier":"record","actual":"units","threshold":"limit","operator":op}
+            members=build_make.rule_edition_members("FLUX-PY-TEST",spec)
+            cases=json.loads(members["test-cases.json"])
+            self.assertEqual(len(cases["cases"]),6)
+            self.assertFalse(cases["make_execution_verified"])
+            blueprint=json.loads(members["blueprint.json"])
+            blueprint["flow"][1]["mapper"]["variables"][-1]["value"]="{{unexpected()}}"
+            with self.assertRaises(ValueError):build_make.simulate_rule_blueprint(blueprint)
+
+
+    def test_reconcile_compiler_and_technical_gate(self):
+        import build_utilities
+        from titan_intelligence import compile_reconcile
+        from itertools import combinations
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for n in (1,2,3):
+                for checks in combinations(("presence","amount","reference"),n):
+                    spec={"checks":list(checks)}
+                    result=build_utilities.build_one(root,"RECONCILE-"+str(n)+"-"+"-".join(checks),compile_reconcile(spec))
+                    self.assertEqual(result["tests"],6)
+            db=sqlite3.connect(":memory:")
+            self.addCleanup(db.close)
+            db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY)")
+            db.execute("INSERT INTO discovery_needs VALUES('real')");db.commit()
+            key=innovation.intake(db,{"kind":"reconcile","checks":["presence","amount","reference"],"evidence":"synthetic test"})
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["business_review_pending"],1)
+            with db:db.execute("INSERT INTO discovery_contract_links VALUES(?,?)",("real",key))
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            self.assertIn("Rapprochement de sources",innovation.public_titles(db)["FLUX-PY-INNOV-"+key.upper()])
+        for checks in ([],["amount","presence"],["presence","presence"],["exec"]):
+            with self.assertRaises(ValueError):compile_reconcile({"checks":checks})
+
+    def test_grammar_revision_reopens_exhausted_without_erasing_history(self):
+        import titan_local_design,json
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT)")
+        db.executemany("INSERT INTO discovery_needs VALUES(?,?,?)",[("a","Compare two sources","Amount and presence"),("b","Already covered","Audit")])
+        db.execute("CREATE TABLE local_design_attempts(need_id TEXT PRIMARY KEY,status TEXT NOT NULL,attempts INTEGER NOT NULL,retry_after INTEGER NOT NULL)")
+        db.executemany("INSERT INTO local_design_attempts VALUES(?,?,?,?)",[("a","rejected",3,0),("b","accepted",3,0)])
+        db.commit()
+        old=innovation.intake(db,dict(kind="audit",checks=["required","unique"],evidence="synthetic test"))
+        with db:
+            db.execute("UPDATE innovation_needs SET status='design_approved' WHERE id=?",(old,))
+            db.execute("INSERT INTO discovery_contract_links VALUES(?,?)",("b",old))
+        response=MagicMock()
+        response.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps({"kind":"reconcile","checks":["presence","amount"]})}).encode()
+        with patch("titan_local_design.urllib.request.urlopen",return_value=response) as url:
+            self.assertEqual(titan_local_design.run(db)["accepted"],1)
+            self.assertEqual(url.call_count,1)
+        self.assertEqual(db.execute("SELECT need_id,status,attempts FROM local_design_history").fetchall(),[("a","rejected",3)])
+        self.assertEqual(db.execute("SELECT attempts,design_revision FROM local_design_attempts WHERE need_id='a'").fetchone(),(1,titan_local_design.DESIGN_REVISION))
+        with patch("titan_local_design.urllib.request.urlopen") as url:
+            titan_local_design.run(db)
+            url.assert_not_called()
+        self.assertEqual(db.execute("SELECT count(*) FROM local_design_history").fetchone()[0],1)
+
+
+    def test_local_design_occupation_fairness_and_pending_gate(self):
+        import json,titan_local_design
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)")
+        db.executemany("INSERT INTO discovery_needs VALUES(?,?,?,?)",[
+            ("a","A1","Need one","A"),("b","A2","Need two","A"),
+            ("c","B1","Need three","B"),("d","C1","Pending","C")])
+        db.commit()
+        old=innovation.intake(db,dict(kind="aggregate",identifier="job",actual="units",threshold="capacity",evidence="synthetic"))
+        with db:db.execute("INSERT INTO discovery_contract_links VALUES(?,?)",("d",old))
+        response=MagicMock()
+        response.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps({"kind":"reconcile","checks":["presence","amount"]})}).encode()
+        with patch("titan_local_design.urllib.request.urlopen",return_value=response) as url:
+            self.assertEqual(titan_local_design.run(db,limit=2)["accepted"],1)
+            prompts=[json.loads(c.args[0].data)["prompt"] for c in url.call_args_list]
+            self.assertEqual(len(prompts),2)
+            self.assertIn('"occupation": "A"',prompts[0])
+            self.assertIn('"occupation": "B"',prompts[1])
+            self.assertNotIn('"title": "Pending"'," ".join(prompts))
+        self.assertEqual(db.execute("SELECT need_id FROM local_design_attempts ORDER BY need_id").fetchall(),[("a",),("c",)])
+
+
+    def test_self_extension_formula_independent_review_and_real_manufacture(self):
+        import json,build_utilities,titan_design,titan_build,factory,titan_local_design
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT)")
+        db.execute("INSERT INTO discovery_needs VALUES('real','Stock après réception','Calculer le stock non négatif après la demande')");db.commit()
+        spec={"kind":"formula","expression":["a","b","add","c","sub","0","max"]}
+        response=MagicMock()
+        response.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps(spec)}).encode()
+        with patch("titan_local_design.urllib.request.urlopen",return_value=response):
+            self.assertEqual(titan_local_design.run(db)["accepted"],1)
+        key=innovation.intake(db,dict(spec,evidence="second observation"))
+        self.assertEqual(key,innovation.intake(db,dict(kind="formula",expression=["b","a","add","c","sub","0","max"],evidence="reordered")))
+        with db:db.execute("UPDATE innovation_needs SET status='fixture_passed' WHERE id=?",(key,))
+        self.assertFalse(innovation.approve(db,key))
+        with db:db.execute("UPDATE innovation_needs SET status='review_required' WHERE id=?",(key,))
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+            proof=db.execute("SELECT cases,valid_cases FROM capability_reviews WHERE id=?",(key,)).fetchone()
+            self.assertGreaterEqual(proof[0],100)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            self.assertEqual(innovation.metrics(db)["verified_new_capabilities"],1)
+            with patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                titan_design.seed(db)
+                batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate)
+                self.assertEqual(len(batch),1)
+                self.assertTrue(batch[0]["built"],batch)
+                self.assertEqual(innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_products"],1)
+                self.assertEqual(titan_build.run(db,root,factory.inspect,factory.privacy_gate),[])
+            loaded={}
+            self.assertEqual(innovation.load_approved(db,loaded),1)
+            with db:db.execute("UPDATE capability_reviews SET code_sha256='wrong' WHERE id=?",(key,))
+            self.assertEqual(innovation.load_approved(db,loaded),0)
+            self.assertEqual(loaded,{})
+            self.assertEqual(innovation.metrics(db)["verified_new_capabilities"],0)
+            self.assertTrue((root/"output"/"utilities"/("FLUX-PY-INNOV-"+key.upper()+".zip")).is_file())
+
+    def test_capability_review_rejects_bad_calculation_and_dead_input(self):
+        from titan_intelligence import compile_formula
+        from titan_unique import verify
+        spec={"expression":["a","b","mul","c","add"]}
+        definition=compile_formula(spec)
+        self.assertGreaterEqual(verify(spec,definition)["valid_cases"],100)
+        bad=(*definition[:4],definition[4].replace("*","+"))
+        with self.assertRaises(ValueError):verify(spec,bad)
+        dead={"expression":["a","b","sub","b","add"]}
+        with self.assertRaises(ValueError):verify(dead,compile_formula(dead))
+        for expression in (["a","b","exec","1","add"],["a","d","add","1","add"],["a","b","add","1","add","add"]):
+            with self.assertRaises(ValueError):compile_formula({"expression":expression})
+
+    def test_sampled_equivalence_is_not_second_capability(self):
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        # Different expression trees, equivalent calculations on the audit corpus.
+        for expression in (["a","b","add","c","add"],["a","b","c","add","add"]):
+            innovation.intake(db,dict(kind="formula",expression=expression,evidence="synthetic test"))
+        with tempfile.TemporaryDirectory() as d:
+            r=innovation.evaluate_pending(db,d)
+            self.assertEqual(r,{"fixture_passed":1,"fixture_failed":1})
+            self.assertEqual(db.execute("SELECT count(*) FROM capability_reviews").fetchone()[0],1)
+
+
+    def test_capability_learning_feedback_and_reuse(self):
+        import json,titan_local_design,sys
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)")
+        db.execute("INSERT INTO discovery_needs VALUES('a','Stock restant','Calcul après demande','LOG')")
+        db.commit()
+        def response(expression):
+            result=MagicMock()
+            result.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps({"kind":"formula","expression":expression})}).encode()
+            return result
+        dead=["a","b","sub","b","add"]
+        good=["a","b","add","c","sub","0","max"]
+        # The old downloader does not include titan_capability_review.py.
+        # This entire lifecycle must work without importing that module.
+        with patch.dict(sys.modules,{"titan_capability_review":None}),tempfile.TemporaryDirectory() as d:
+            with patch("titan_local_design.urllib.request.urlopen",return_value=response(dead)):
+                self.assertEqual(titan_local_design.run(db)["accepted"],1)
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_failed"],1)
+            self.assertEqual(db.execute("SELECT reason FROM capability_feedback").fetchone()[0],"unused_input_role")
+            with db:db.execute("UPDATE local_design_attempts SET retry_after=0 WHERE need_id='a'")
+            with patch("titan_local_design.urllib.request.urlopen",return_value=response(good)) as url:
+                self.assertEqual(titan_local_design.run(db)["accepted"],1)
+                prompt=json.loads(url.call_args.args[0].data)["prompt"]
+                self.assertIn("unused_input_role",prompt)
+                self.assertIn("previous_rejections",prompt)
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            db.execute("INSERT INTO discovery_needs VALUES('b','Stock disponible','Même calcul','LOG')")
+            db.commit()
+            with patch("titan_local_design.urllib.request.urlopen",return_value=response(good)) as url:
+                self.assertEqual(titan_local_design.run(db)["duplicate"],1)
+                prompt=json.loads(url.call_args.args[0].data)["prompt"]
+                self.assertIn('"certified_calculations_same_occupation": [{"expression":',prompt)
+            self.assertEqual(innovation.metrics(db)["verified_new_capabilities"],1)
+            self.assertEqual(db.execute("SELECT count(*) FROM innovation_needs").fetchone()[0],2)
+            self.assertEqual(db.execute("SELECT count(*) FROM discovery_contract_links WHERE need_id='b'").fetchone()[0],1)
+
+    def test_stale_capability_is_revalidated_without_new_identity(self):
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY)")
+        db.execute("INSERT INTO discovery_needs VALUES('real')")
+        db.commit()
+        key=innovation.intake(db,dict(kind="formula",expression=["a","b","mul","c","add"],evidence="synthetic test"))
+        with db:db.execute("INSERT INTO discovery_contract_links VALUES(?,?)",("real",key))
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            with db:db.execute("UPDATE capability_reviews SET code_sha256='stale' WHERE id=?",(key,))
+            self.assertEqual(innovation.metrics(db)["verified_new_capabilities"],0)
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            self.assertEqual(innovation.metrics(db)["verified_new_capabilities"],1)
+            self.assertEqual(db.execute("SELECT count(*) FROM innovation_needs").fetchone()[0],1)
+
+
+    def test_certified_capability_composition_lifecycle(self):
+        import json,titan_local_design,titan_design,titan_build,build_utilities,factory
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)")
+        db.executemany("INSERT INTO discovery_needs VALUES(?,?,?,?)",[
+            ("a","Stock disponible","Stock moins réservations","LOG"),
+            ("b","Coût total","Quantité multipliée par prix","LOG"),
+            ("c","Valorisation restante","Combiner stock et coût","LOG")])
+        db.commit()
+        first=innovation.intake(db,dict(kind="formula",expression=["a","b","sub","0","max"],evidence="synthetic test"))
+        second=innovation.intake(db,dict(kind="formula",expression=["a","b","mul","1","add"],evidence="synthetic test"))
+        with db:db.executemany("INSERT INTO discovery_contract_links VALUES(?,?)",[("a",first),("b",second)])
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],2)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],2)
+            memory=innovation.capability_memory(db,"c","LOG")
+            handles={item["contract_id"]:item["handle"] for item in memory["certified_calculations_same_occupation"]}
+            proposal={"kind":"compose","composition":[
+                {"capability":handles[first],"arguments":["a","b"]},
+                {"capability":handles[second],"arguments":["s1","c"]}]}
+            spec,trace=innovation.compose_capabilities(db,proposal,memory)
+            self.assertEqual(len(trace),2)
+            from titan_unique import oracle
+            self.assertEqual(oracle(spec["expression"],{"a":10,"b":3,"c":5}),36)
+            response=MagicMock()
+            response.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps(proposal)}).encode()
+            with patch("titan_local_design.urllib.request.urlopen",return_value=response) as url:
+                self.assertEqual(titan_local_design.run(db)["accepted"],1)
+                self.assertIn("certified_calculations_same_occupation",json.loads(url.call_args.args[0].data)["prompt"])
+            key=db.execute("SELECT contract_id FROM discovery_contract_links WHERE need_id='c'").fetchone()[0]
+            self.assertNotIn(key,(first,second))
+            self.assertEqual(innovation.metrics(db)["verified_composed_capabilities"],0)
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            self.assertEqual(innovation.metrics(db)["verified_composed_capabilities"],1)
+            self.assertEqual(innovation.intake(db,dict(spec,evidence="same calculation without composition")),key)
+            innovation.record_composition(db,key,"c",trace)
+            self.assertEqual(db.execute("SELECT count(*) FROM capability_compositions").fetchone()[0],1)
+            with patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                titan_design.seed(db)
+                batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate,limit=3)
+                self.assertEqual(len(batch),3)
+                self.assertTrue(all(x["built"] for x in batch),batch)
+                self.assertTrue((root/"output"/"utilities"/("FLUX-PY-INNOV-"+key.upper()+".zip")).is_file())
+            with db:db.execute("UPDATE capability_reviews SET code_sha256='stale' WHERE id=?",(first,))
+            with self.assertRaises(ValueError):innovation.compose_capabilities(db,proposal,memory)
+            # The flattened composition has an independent proof and does not
+            # execute the source tools at runtime.
+            self.assertEqual(innovation.metrics(db)["verified_composed_capabilities"],1)
+            with db:db.execute("UPDATE capability_reviews SET code_sha256='stale' WHERE id=?",(key,))
+            self.assertEqual(innovation.metrics(db)["verified_composed_capabilities"],0)
+
+    def test_composition_refuses_untrusted_and_disconnected_stages(self):
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        key=innovation.intake(db,dict(kind="formula",expression=["a","b","add","1","add"],evidence="synthetic"))
+        memory={"certified_calculations_same_occupation":[{"handle":"c1","contract_id":key}]}
+        stage={"capability":"c1","arguments":["a","b"]}
+        with self.assertRaises(ValueError):innovation.compose_capabilities(db,{"kind":"compose","composition":[stage,{"capability":"c1","arguments":["s1","c"]}]},memory)
+        with self.assertRaises(ValueError):innovation.compose_capabilities(db,{"kind":"compose","composition":[stage,stage]}, {})
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],1)
+            self.assertTrue(innovation.approve(db,key))
+            for bad in ([stage,stage],[stage,{"capability":"c1","arguments":["s2","c"]}],
+                        [stage,{"capability":"c1","arguments":["s1","exec"]}],
+                        [stage,{"capability":"c1","arguments":["s1","c"]}],
+                        [{"capability":"c2","arguments":["a","b"]},stage]):
+                with self.assertRaises(ValueError):innovation.compose_capabilities(db,{"kind":"compose","composition":bad},memory)
+
+
+    def test_grouped_capability_lifecycle(self):
+        import json,titan_local_design,titan_design,titan_build,build_utilities,factory
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)")
+        db.executemany("INSERT INTO discovery_needs VALUES(?,?,?,?)",[
+            ("a","Valorisation unitaire","Calcul par article","LOG"),
+            ("b","Valorisation par entrepôt","Total par entrepôt","LOG")])
+        db.commit()
+        first=innovation.intake(db,dict(kind="formula",expression=["a","b","mul","1","add"],evidence="synthetic test"))
+        with db:db.execute("INSERT INTO discovery_contract_links VALUES(?,?)",("a",first))
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            memory=innovation.capability_memory(db,"b","LOG")
+            proposal={"kind":"group","capability":memory["certified_calculations_same_occupation"][0]["handle"],"reduction":"sum"}
+            response=MagicMock()
+            response.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps(proposal)}).encode()
+            with patch("titan_local_design.urllib.request.urlopen",return_value=response):
+                self.assertEqual(titan_local_design.run(db)["accepted"],1)
+            key=db.execute("SELECT contract_id FROM discovery_contract_links WHERE need_id='b'").fetchone()[0]
+            self.assertNotEqual(first,key)
+            self.assertEqual(innovation.metrics(db)["verified_grouped_capabilities"],0)
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            self.assertEqual(innovation.metrics(db)["verified_grouped_capabilities"],1)
+            self.assertIn("Analyse groupée",innovation.public_titles(db)["FLUX-PY-INNOV-"+key.upper()])
+            self.assertEqual(db.execute("SELECT count(*) FROM capability_compositions WHERE contract_id=?",(key,)).fetchone()[0],1)
+            with patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                titan_design.seed(db)
+                batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate,limit=2)
+                self.assertEqual(len(batch),2)
+                self.assertTrue(all(x["built"] for x in batch),batch)
+                self.assertEqual(innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_products"],2)
+            with db:db.execute("UPDATE capability_reviews SET code_sha256='wrong' WHERE id=?",(key,))
+            self.assertEqual(innovation.metrics(db)["verified_grouped_capabilities"],0)
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            self.assertEqual(innovation.metrics(db)["verified_grouped_capabilities"],1)
+
+    def test_grouped_capability_independent_reductions_and_tamper(self):
+        from titan_intelligence import compile_group_formula
+        from titan_unique import verify_group_formula
+        for reduction in ("sum","min","max","mean_floor"):
+            with self.subTest(reduction=reduction):
+                spec={"expression":["a","b","sub","1","add"],"reduction":reduction}
+                definition=compile_group_formula(spec)
+                proof=verify_group_formula(spec,definition)
+                self.assertGreaterEqual(proof["valid_cases"],100)
+                self.assertFalse(proof["commercial_approval"])
+        spec={"expression":["a","b","mul","1","add"],"reduction":"sum"}
+        definition=compile_group_formula(spec)
+        with self.assertRaises(ValueError):
+            verify_group_formula(spec,(*definition[:4],definition[4].replace("sum(values)","min(values)")))
+        with self.assertRaises(ValueError):
+            compile_group_formula(dict(spec,reduction="exec"))
+
+
+    def test_ecc_roles_share_budget_persist_and_gate_intake(self):
+        import json,titan_local_design
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)")
+        db.execute("INSERT INTO discovery_needs VALUES('a','Stock restant','Calcul après demande','LOG')")
+        db.commit()
+        proposal={"kind":"formula","expression":["a","b","sub","0","max"]}
+        def response(value):
+            r=MagicMock()
+            r.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps(value)}).encode()
+            return r
+        with patch("titan_local_design.urllib.request.urlopen",return_value=response(proposal)) as url:
+            out=titan_local_design.run(db,limit=1,review_enabled=True)
+            self.assertEqual(out["review_pending"],1)
+            self.assertEqual(url.call_count,1)
+            self.assertIn(titan_local_design.PLANNER_ROLE,json.loads(url.call_args.args[0].data)["prompt"])
+        self.assertEqual(db.execute("SELECT count(*) FROM innovation_needs").fetchone()[0],0)
+        with patch("titan_local_design.urllib.request.urlopen",side_effect=OSError("offline")) as url:
+            out=titan_local_design.run(db,limit=1,review_enabled=True)
+            self.assertEqual(out["status"],"service_deferred")
+            self.assertEqual(url.call_count,1)
+        self.assertEqual(db.execute("SELECT attempts FROM ecc_design_reviews").fetchone()[0],0)
+        with db:db.execute("UPDATE ecc_design_reviews SET retry_after=0")
+        with patch("titan_local_design.urllib.request.urlopen",return_value=response({"decision":"accept","reason":"fit"})) as url:
+            out=titan_local_design.run(db,limit=1,review_enabled=True)
+            self.assertEqual(out["accepted"],1)
+            self.assertEqual(out["review_requests"],1)
+            self.assertEqual(url.call_count,1)
+            self.assertIn(titan_local_design.REVIEWER_ROLE,json.loads(url.call_args.args[0].data)["prompt"])
+        key,status=db.execute("SELECT id,status FROM innovation_needs").fetchone()
+        self.assertEqual(status,"review_required")
+        self.assertEqual(db.execute("SELECT status,reason FROM ecc_design_reviews").fetchone(),("accept","fit"))
+        self.assertFalse(innovation.approve(db,key))
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+        with patch("titan_local_design.urllib.request.urlopen") as url:
+            titan_local_design.run(db,limit=1,review_enabled=True)
+            url.assert_not_called()
+
+    def test_ecc_review_rejection_and_malformed_response_do_not_admit(self):
+        import json,titan_local_design
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT)")
+        db.execute("INSERT INTO discovery_needs VALUES('a','Stock restant','Calcul après demande')")
+        db.commit()
+        def response(value):
+            r=MagicMock()
+            r.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps(value)}).encode()
+            return r
+        proposal={"kind":"formula","expression":["a","b","sub","0","max"]}
+        with patch("titan_local_design.urllib.request.urlopen",return_value=response(proposal)):
+            titan_local_design.run(db,limit=1,review_enabled=True)
+        with patch("titan_local_design.urllib.request.urlopen",return_value=response({"decision":"accept","reason":"need_mismatch"})):
+            self.assertEqual(titan_local_design.run(db,limit=1,review_enabled=True)["review_deferred"],1)
+        self.assertEqual(db.execute("SELECT status FROM ecc_design_reviews").fetchone()[0],"pending")
+        with db:db.execute("UPDATE ecc_design_reviews SET retry_after=0")
+        with patch("titan_local_design.urllib.request.urlopen",return_value=response({"decision":"reject","reason":"need_mismatch"})):
+            self.assertEqual(titan_local_design.run(db,limit=1,review_enabled=True)["rejected"],1)
+        self.assertEqual(db.execute("SELECT count(*) FROM innovation_needs").fetchone()[0],0)
+        self.assertEqual(db.execute("SELECT status FROM local_design_attempts").fetchone()[0],"rejected")
+        self.assertEqual(db.execute("SELECT status FROM ecc_design_reviews").fetchone()[0],"reject")

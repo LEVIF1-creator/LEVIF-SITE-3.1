@@ -21,4 +21,18 @@ class PlanBlob(unittest.TestCase):
             item["object_key"]="../escape.zip"
             manifest.write_text(json.dumps(dict(schema=1,items=[item],commercial_release=False,payment_activation=False)))
             with self.assertRaises(ValueError):plan(root)
+    def test_snapshot_next_to_objects_is_authoritative(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve()
+            objects=root/"commerce-staging"/"objects"
+            objects.mkdir(parents=True)
+            sku="FLUX-PY-FIXTURE-001"
+            item=dict(sku=sku,sha256="a"*64,object_key="objects/"+"a"*64+".zip",status="staged_exact_zip",sale_enabled=False,commercial_review_required=True)
+            report=dict(schema=1,items=[item],commercial_release=False,payment_activation=False)
+            (root/"delivery-staging.json").write_text(json.dumps(dict(report,items=[])),encoding="utf8")
+            snapshot=objects.parent/"delivery-staging.json"
+            snapshot.write_text(json.dumps(report),encoding="utf8")
+            self.assertEqual(plan(root)["counts"],{"awaiting_transfer_approval":1})
+            snapshot.write_text(json.dumps(dict(report,payment_activation=True)),encoding="utf8")
+            with self.assertRaises(ValueError):plan(root)
 if __name__=="__main__":unittest.main()

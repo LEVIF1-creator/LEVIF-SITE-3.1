@@ -9,11 +9,11 @@
  const feed=await response.json();
  if(feed.schema!==1||!Array.isArray(feed.products))throw Error("invalid feed");
  const seen=new Set();
- const products=feed.products.filter(p=>p&&typeof p.sku==="string"&&typeof p.title==="string"&&p.status==="fixture_tested"&&!seen.has(p.sku)&&seen.add(p.sku));
+ const products=feed.products.filter(p=>p&&typeof p.sku==="string"&&typeof p.title==="string"&&["fixture_tested","technical_candidate"].includes(p.status)&&!seen.has(p.sku)&&seen.add(p.sku));
  const query=document.getElementById("titan-query"),family=document.getElementById("titan-family");let filtered=products;const normalize=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
  let offset=0;
  const more=document.createElement("button");more.textContent="Afficher davantage";
- function page(){for(const p of filtered.slice(offset,offset+30)){const a=document.createElement("article"),h=document.createElement("h3"),d=document.createElement("p");h.textContent=p.title;d.textContent=p.sku+" · "+(p.family||"Technologie non renseignée")+" · LEVIF FLUX";const proof=document.createElement("p");proof.textContent="Test sur données d’exemple déclaré. Validation métier et vente non confirmées.";a.append(h,d,proof);results.append(a);}offset+=30;more.hidden=offset>=filtered.length;}
+ function page(){for(const p of filtered.slice(offset,offset+30)){const a=document.createElement("article"),h=document.createElement("h3"),d=document.createElement("p");h.textContent=p.title;d.textContent=p.sku+" · "+(p.family||"Technologie non renseignée")+" · LEVIF FLUX";const proof=document.createElement("p");proof.textContent=p.status==="fixture_tested"?"Test sur données d’exemple déclaré. Validation métier et vente non confirmées.":"Contrôles techniques effectués. Recette spécifique et vente en attente.";const link=document.createElement("a");link.href="produit.html?sku="+encodeURIComponent(p.sku);link.textContent="Découvrir la fiche";a.append(h,d,proof,link);results.append(a);}offset+=30;more.hidden=offset>=filtered.length;}
  more.addEventListener("click",page);results.after(more);function filter(){const q=normalize(query.value).trim();filtered=products.filter(p=>(!family.value||normalize(p.family)===normalize(family.value))&&normalize(p.title+" "+p.sku).includes(q));offset=0;results.replaceChildren();status.textContent=filtered.length+" sur "+products.length+" références candidates — achats non ouverts.";page();}query.addEventListener("input",filter);family.addEventListener("change",filter);filter();
  }catch(e){status.textContent="Catalogue industriel en attente de synchronisation.";}
 })();

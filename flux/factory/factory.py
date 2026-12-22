@@ -4,18 +4,92 @@ from pathlib import Path
 import factory_control as control_api
 ROOT=Path(__file__).resolve().parents[2]
 STATE=Path(os.environ.get("FLUX_TITAN_DATA",str(ROOT/"TITAN-DATA")))
+import re
+import stat
+import unicodedata
+import zipfile
+
+_DEVICES = re.compile(r"(?:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³]|CONIN\$|CONOUT\$)", re.I)
+
+def inspect_members(z, *, max_members=10000, max_uncompressed=100_000_000):
+    entries = z.infolist()
+    if not entries or len(entries) > max_members:
+        raise ValueError("archive member count outside limits")
+    if sum(i.file_size for i in entries) > max_uncompressed:
+        raise ValueError("archive too large")
+    seen = set()
+    prefixes = {}
+    files = set()
+    directories = set()
+    for i in entries:
+        name = i.orig_filename
+        kind = stat.S_IFMT(i.external_attr >> 16)
+        if kind not in (0, stat.S_IFREG, stat.S_IFDIR):
+            raise ValueError("archive contains non-regular member")
+        if kind == stat.S_IFDIR and not i.is_dir() or kind == stat.S_IFREG and i.is_dir():
+            raise ValueError("archive member type mismatch")
+        if i.flag_bits & 1:
+            raise ValueError("password-encrypted ZIP member")
+        if i.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+            raise ValueError("unsupported portable ZIP compression")
+        parts = (name[:-1] if i.is_dir() else name).split("/")
+        for part in parts:
+            if (not part or part in (".","..") or part.endswith((" ", "."))
+                or any(c in '<>:"\\|?*' or ord(c)<32 or ord(c)==127 for c in part)
+                or _DEVICES.fullmatch(part.split(".")[0].rstrip(" "))
+                or len(part.encode("utf-16-le"))//2>255):
+                raise ValueError("unsafe or nonportable archive path")
+        normalized = tuple(unicodedata.normalize("NFC", p).casefold() for p in parts)
+        if normalized in seen:
+            raise ValueError("duplicate or colliding archive paths")
+        seen.add(normalized)
+        for pos in range(1,len(parts)+1):
+            key = normalized[:pos]
+            original = tuple(parts[:pos])
+            if key in prefixes and prefixes[key] != original:
+                raise ValueError("case or Unicode path collision")
+            prefixes[key] = original
+        if any(normalized[:n] in files for n in range(1,len(normalized))):
+            raise ValueError("archive file used as directory")
+        if i.is_dir():
+            if normalized in files:
+                raise ValueError("archive file/directory collision")
+            directories.add(normalized)
+        else:
+            if normalized in directories:
+                raise ValueError("archive file/directory collision")
+            files.add(normalized)
+        directories.update(normalized[:n] for n in range(1,len(normalized)))
+    return [i.filename for i in entries]
+
+
 def discover():
     return sorted((ROOT/"flux"/"telechargements"/"packs").glob("*.zip"))
 def inspect(p):
-    with zipfile.ZipFile(p) as z:
-        names=z.namelist()
-        if any(Path(n).is_absolute() or ".." in Path(n).parts or "\\" in n or ":" in n for n in names): raise ValueError("unsafe archive")
-        if sum(i.file_size for i in z.infolist())>100_000_000: raise ValueError("archive too large")
-        if z.testzip(): raise ValueError("CRC failure")
-        return {"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"files":len(names),"python":sum(n.endswith(".py") for n in names),"status":"archive_checked_not_runtime_qualified"}
+    """Validate path portability and ZIP integrity before any qualification."""
+    def identity(st):
+        return (st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
+    path_before=identity(p.stat())
+    with p.open("rb") as f:
+        before=identity(os.fstat(f.fileno()))
+        with zipfile.ZipFile(f) as z:
+            names=inspect_members(z)
+            if z.testzip(): raise ValueError("CRC failure")
+        f.seek(0)
+        digest=hashlib.sha256()
+        for chunk in iter(lambda: f.read(1024*1024),b""): digest.update(chunk)
+        # Windows stat(path) and fstat(handle) can report different ctime
+        # values for the same file. Compare like with like, and reopen the
+        # path to verify that it still designates the very same file handle.
+        with p.open("rb") as current:
+            if (before!=identity(os.fstat(f.fileno()))
+                or before!=identity(os.fstat(current.fileno()))
+                or path_before!=identity(p.stat())):
+                raise ValueError("archive changed during inspection")
+    return {"sha256":digest.hexdigest(),"files":len(names),"python":sum(n.endswith(".py") for n in names),"status":"archive_checked_not_runtime_qualified"}
 def privacy_gate(z):
     """Conservative screening; never expose matched secret values."""
-    import re
+    import re, io
     patterns={
         "github_token":r"(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})",
         "stripe_secret":r"(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{12,}",
@@ -23,17 +97,35 @@ def privacy_gate(z):
         "personal_path":r"(?i)(?:[A-Z]:[\\\\/]Users[\\\\/]|/home/[^/\\s]+/)",
     }
     blocked={".env",".netrc","credentials.json","secrets.json","id_rsa","id_ed25519","factory.db"}
-    for i in z.infolist():
-        name=Path(i.filename).name.lower()
-        if name in blocked or name.startswith(".env.") and name!=".env.example" or name.endswith((".pem",".pfx",".p12",".session")):
-            raise ValueError("privacy gate: restricted file type")
-        if i.is_dir(): continue
-        if Path(name).suffix in (".py",".js",".json",".txt",".md",".html",".csv",".yaml",".yml",".ini",".toml",".bat",".ps1",".xml",".log",".cfg"):
-            raw=z.read(i)
-            data=raw.decode("utf-8-sig",errors="replace")
-            for label,pattern in patterns.items():
-                if re.search(pattern,data): raise ValueError("privacy gate: "+label)
+    text_ext={".py",".js",".json",".txt",".md",".html",".csv",".yaml",".yml",".ini",".toml",".bat",".ps1",".xml",".log",".cfg",".sh",".psm1",".sql",".jsonl",".svg",".ts",".tsx",".jsx",".cjs",".mjs",".css",".conf",".properties"}
+    budget={"members":10000,"bytes":100_000_000}
+    def scan(current,depth):
+        inspect_members(current,max_members=budget["members"],max_uncompressed=budget["bytes"])
+        entries=current.infolist()
+        budget["members"]-=len(entries)
+        budget["bytes"]-=sum(i.file_size for i in entries)
+        for i in entries:
+            name=Path(i.filename).name.lower()
+            if name in blocked or name.startswith(".env.") and name!=".env.example" or name.endswith((".pem",".pfx",".p12",".session")):
+                raise ValueError("privacy gate: restricted file type")
+            if i.is_dir(): continue
+            with current.open(i) as member: magic=member.read(4)
+            nested=name.endswith(".zip") or magic in (b"PK\x03\x04",b"PK\x05\x06",b"PK\x07\x08")
+            if nested:
+                if depth>=2:raise ValueError("privacy gate: nested archive depth")
+                with zipfile.ZipFile(io.BytesIO(current.read(i))) as child:scan(child,depth+1)
+            elif name.endswith((".7z",".rar",".tar",".gz",".tgz",".xz",".bz2",".zst")):
+                raise ValueError("privacy gate: unsupported nested archive")
+            elif Path(name).suffix in text_ext or name==".env.example":
+                raw=current.read(i)
+                data=raw.decode("utf-8-sig",errors="replace")
+                for label,pattern in patterns.items():
+                    if re.search(pattern,data):raise ValueError("privacy gate: "+label)
+    scan(z,0)
 def quality(p):
+    def identity(st):
+        return (st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
+    before=identity(p.stat())
     report=inspect(p)
     with zipfile.ZipFile(p) as z:
         privacy_gate(z)
@@ -43,7 +135,7 @@ def quality(p):
         if any(stat.S_ISLNK(i.external_attr>>16) for i in z.infolist()): raise ValueError("symlink in archive")
         for n in names:
             if n.endswith(".py"): ast.parse(z.read(n),filename=n)
-        docs=any(Path(n).name.lower().startswith(("readme","guide")) for n in names)
+        docs=any(Path(n).name.lower().startswith(("readme","guide","lire-moi","commencer-ici")) for n in names)
         launcher=any(Path(n).name.lower()=="start.bat" for n in names)
         report.update({"documentation":docs,"windows_launcher":launcher,"syntax_checked":True,"privacy_screen_passed":True,
                        "license_file_present":any(Path(n).name.lower().split(".")[0] in ("license","licence","copying") for n in names),
@@ -92,7 +184,54 @@ def quality(p):
                             if list(csv.reader(f))!=[columns.split(",")]+expected:raise ValueError("BOM input mismatch")
                         checks.append("utf8_bom")
                         report.update({"runtime_fixture_passed":True,"runtime_checks":checks,"runtime_ms":round((time.perf_counter()-start)*1000),"input_columns":header.split(","),"output_columns":columns.split(","),"status":"desktop_candidate_gui_review_required" if "desktop.py" in names else "functional_candidate_business_review_required"})
+        if p.parent.name=="local-webapps" and p.stem.endswith("-WEBAPP-V1"):
+            import build_apps,build_utilities
+            sku=p.stem.removesuffix("-WEBAPP-V1")
+            spec=build_utilities.PROGRAMS.get(sku)
+            if spec:
+                checks=build_apps.verify_webapp(p,sku,spec)
+                report.update({"status":"webapp_candidate_browser_review_required","runtime_fixture_passed":True,
+                               "runtime_checks":checks,"input_columns":spec[0].split(","),"output_columns":spec[1].split(",")})
+        if p.parent.name=="local-webapps" and p.stem.endswith("-ANALYSIS-V1"):
+            import build_apps,build_utilities
+            from contextlib import closing
+            sku=p.stem.removesuffix("-ANALYSIS-V1")
+            spec=build_utilities.PROGRAMS.get(sku)
+            if spec and (STATE/"titan-queue.db").is_file():
+                with closing(sqlite3.connect(STATE/"titan-queue.db",timeout=30)) as queue_db:
+                    contract=build_apps.analysis_contracts(queue_db).get(sku)
+                if contract:
+                    checks=build_apps.verify_webapp(p,sku,spec,contract)
+                    report.update(status="analysis_app_candidate_browser_review_required",runtime_fixture_passed=True,
+                                  runtime_checks=checks,input_columns=spec[0].split(","),output_columns=spec[1].split(","))
+        if p.parent.name=="make-editions" and p.stem.endswith("-MAKE-V1"):
+            import build_make
+            from contextlib import closing
+            base=p.stem.removesuffix("-MAKE-V1")
+            if (STATE/"titan-queue.db").is_file():
+                with closing(sqlite3.connect(STATE/"titan-queue.db",timeout=30)) as queue_db:
+                    contract=build_make.approved_rules(queue_db).get(base)
+                if contract:
+                    checks=build_make.verify_rule_edition(p,base,contract)
+                    report.update(status="make_candidate_import_review_required",runtime_checks=checks,make_import_verified=False)
+        if p.parent.name=="static-sites" and p.stem.endswith("-SITE-V1"):
+            import build_web
+            from contextlib import closing
+            base=p.stem.removesuffix("-SITE-V1")
+            if (STATE/"titan-queue.db").is_file():
+                with closing(sqlite3.connect(STATE/"titan-queue.db",timeout=30)) as queue_db:
+                    contract=build_web.approved_sites(queue_db).get(base)
+                if contract:
+                    if shutil.which("node"):
+                        checks=build_web.verify_site(p,base,contract)
+                        report.update(status="site_candidate_browser_review_required",runtime_checks=checks)
+                    else:report.update(status="site_candidate_node_runtime_required")
+    if before!=identity(p.stat()): raise ValueError("archive changed during qualification")
     return report
+class CatalogCapacityError(RuntimeError):
+    """The legacy single-file public feed cannot grow without bound."""
+CATALOG_CONTENT_MAX_BYTES=900_000
+
 def publish_catalog(export):
     """Additive authenticated GitHub publication; no secrets in repository or logs."""
     import urllib.request, urllib.error, base64
@@ -107,7 +246,12 @@ def publish_catalog(export):
             with urllib.request.urlopen(urllib.request.Request(url+"?ref=main",headers=headers),timeout=30) as response:
                 data=json.load(response)
             sha=data["sha"]
-            old=json.loads(base64.b64decode(data["content"]))
+            if data.get("size",0)>CATALOG_CONTENT_MAX_BYTES or not data.get("content"):
+                raise CatalogCapacityError("legacy public feed requires partitioned migration")
+            old_bytes=base64.b64decode(data["content"])
+            if len(old_bytes)>CATALOG_CONTENT_MAX_BYTES:
+                raise CatalogCapacityError("legacy public feed requires partitioned migration")
+            old=json.loads(old_bytes)
             if old.get("schema")!=1 or not isinstance(old.get("products"),list): raise ValueError("unexpected existing feed")
         except urllib.error.HTTPError as e:
             if e.code!=404: raise
@@ -117,7 +261,15 @@ def publish_catalog(export):
         added=0
         for p in export["products"]:
             if p["sku"] in merged:
-                if merged[p["sku"]].get("sha256")!=p.get("sha256"): conflicts.append(p["sku"])
+                existing=merged[p["sku"]]
+                if existing.get("sha256")!=p.get("sha256"): conflicts.append(p["sku"])
+                elif (existing.get("payment_enabled") is False and p.get("payment_enabled") is False
+                      and existing.get("status")==p.get("status")=="fixture_tested"
+                      and p["sku"].startswith("FLUX-PY-INNOV-")
+                      and existing.get("title","")==p["sku"].removeprefix("FLUX-PY-").replace("-"," ").title()
+                      and isinstance(p.get("title"),str) and p["title"].strip()):
+                    # Replace only the old hash placeholder; retain every other field.
+                    merged[p["sku"]]={**existing,"title":p["title"]}
             else:
                 merged[p["sku"]]=p
                 added+=1
@@ -125,7 +277,10 @@ def publish_catalog(export):
         result={"remote_count":len(merged),"added_metadata":added,"version_conflicts":sorted(set(conflicts)),"attempts":attempt+1}
         if feed==old or not feed["products"]:
             return result
-        payload={"message":"FLUX: publish verified production metadata","branch":"main","content":base64.b64encode(json.dumps(feed,ensure_ascii=False,indent=2).encode("utf8")).decode("ascii")}
+        feed_bytes=json.dumps(feed,ensure_ascii=False,indent=2).encode("utf8")
+        if len(feed_bytes)>CATALOG_CONTENT_MAX_BYTES:
+            raise CatalogCapacityError("legacy public feed requires partitioned migration")
+        payload={"message":"FLUX: publish verified production metadata","branch":"main","content":base64.b64encode(feed_bytes).decode("ascii")}
         if sha: payload["sha"]=sha
         request=urllib.request.Request(url,data=json.dumps(payload).encode("utf8"),headers={**headers,"Content-Type":"application/json"},method="PUT")
         try:
@@ -139,22 +294,35 @@ def publish_catalog(export):
 def cycle(publish=True):
     from contextlib import closing
     STATE.mkdir(parents=True,exist_ok=True)
+    innovation_titles={}
     if (STATE/'titan-queue.db').is_file():
         import titan_innovation,build_utilities
         with closing(sqlite3.connect(STATE/'titan-queue.db',timeout=30)) as queue_db:
             titan_innovation.load_approved(queue_db,build_utilities.PROGRAMS)
+            innovation_titles=titan_innovation.public_titles(queue_db)
     with closing(sqlite3.connect(STATE/"factory.db")) as db:
         db.execute("create table if not exists inventory(path text primary key, report text, updated real)")
         paths=discover()+sorted((STATE/"output").rglob("*.zip"))
         db.execute("create table if not exists quality_cache (path text primary key, size integer, mtime_ns integer, policy text)")
-        policy=hashlib.sha256(Path(__file__).read_bytes()+Path(__file__).with_name("build_utilities.py").read_bytes()).hexdigest()
+        policy=hashlib.sha256(Path(__file__).read_bytes()+Path(__file__).with_name("build_utilities.py").read_bytes()+Path(__file__).with_name("build_apps.py").read_bytes()+Path(__file__).with_name("build_make.py").read_bytes()+Path(__file__).with_name("build_web.py").read_bytes()+str(shutil.which("node") or "").encode("utf8")).hexdigest()
         cached={p:(size,mtime,version) for p,size,mtime,version in db.execute("select path,size,mtime_ns,policy from quality_cache")}
         valid={p for p,r,updated in db.execute("select path,report,updated from inventory") if json.loads(r).get("status")!="rejected" and time.time()-updated<7*86400}
         pending={}
+        # Include admission state in cache identity per innovation archive, not
+        # globally. A stale certificate invalidates the old positive report.
+        import build_utilities
+        def archive_policy(p):
+            stem=p.stem
+            if stem.startswith("FLUX-PY-INNOV-"):
+                base=stem
+                for suffix in ("-DESKTOP-V1","-WEBAPP-V1","-ANALYSIS-V1","-SITE-V1","-MAKE-V1"):
+                    base=base.removesuffix(suffix)
+                return policy+(":active" if base in build_utilities.PROGRAMS else ":inactive")
+            return policy
         for p in paths:
             try:
                 st=p.stat()
-                signature=(st.st_size,st.st_mtime_ns,policy)
+                signature=(st.st_size,st.st_mtime_ns,archive_policy(p))
                 if str(p) not in valid or cached.get(str(p))!=signature: pending[p]=signature
             except OSError: continue
         with concurrent.futures.ThreadPoolExecutor(max_workers=min(8,max(1,(os.cpu_count() or 2)//2))) as pool:
@@ -164,7 +332,7 @@ def cycle(publish=True):
                 try:
                     report=job.result()
                     st=p.stat()
-                    if (st.st_size,st.st_mtime_ns,policy)!=pending[p]: raise ValueError("archive changed during verification")
+                    if (st.st_size,st.st_mtime_ns,archive_policy(p))!=pending[p]: raise ValueError("archive changed during verification")
                     db.execute("insert or replace into quality_cache values(?,?,?,?)",(str(p),*pending[p]))
                 except Exception as e:
                     report={"status":"rejected","error":str(e)}
@@ -203,6 +371,12 @@ def cycle(publish=True):
             checks.extend(["business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
         elif status=="desktop_candidate_gui_review_required":
             checks.extend(["windows_gui_test","business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
+        elif status=="site_candidate_browser_review_required":
+            checks.extend(["browser_ui_test","business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
+        elif status=="make_candidate_import_review_required":
+            checks.extend(["make_import_test","make_execution_test","business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
+        elif status in ("webapp_candidate_browser_review_required","analysis_app_candidate_browser_review_required"):
+            checks.extend(["browser_ui_test","business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
         elif status!="version_conflict":
             checks.extend(["functional_runtime_test","business_review","privacy_review","license_review","documentation_review","private_delivery_test"])
         queue.append({"sku":record["sku"],"status":status,"archive_digests":[v["sha256"] for v in record["variants"]],"pending_checks":checks,"sale_enabled":False,
@@ -220,8 +394,10 @@ def cycle(publish=True):
     for record in catalog["products"]:
         sku=record["sku"]
         if not re.fullmatch(r"FLUX-[A-Z0-9-]{1,180}",sku): continue
-        if record["status"]!="functional_candidate_business_review_required": continue
-        public.append({"sku":sku,"title":sku.removeprefix("FLUX-PY-").removesuffix("-001").replace("-"," ").title(),"brand":"LEVIF FLUX","family":"Python","status":"fixture_tested","payment_enabled":False,"sha256":record["variants"][0]["sha256"]})
+        families={"functional_candidate_business_review_required":"Python","desktop_candidate_gui_review_required":"Application","webapp_candidate_browser_review_required":"Application","analysis_app_candidate_browser_review_required":"Application","make_candidate_import_review_required":"Make","site_candidate_browser_review_required":"Web"}
+        family=families.get(record["status"])
+        if not family:continue
+        public.append({"sku":sku,"title":innovation_titles.get(sku,sku.removeprefix("FLUX-PY-").removesuffix("-001").replace("-"," ").title()),"brand":"LEVIF FLUX","family":family,"status":"fixture_tested" if family=="Python" else "technical_candidate","payment_enabled":False,"sha256":record["variants"][0]["sha256"]})
     export={"schema":1,"products":public}
     tmp=STATE/"public-catalog.tmp"
     tmp.write_text(json.dumps(export,ensure_ascii=False,indent=2),encoding="utf8")
@@ -245,9 +421,8 @@ def cycle(publish=True):
     with closing(sqlite3.connect(STATE/"factory.db")) as db:
         tables={r[0] for r in db.execute("select name from sqlite_master where type='table'")}
         jobs=[{"family":f,"fingerprint":fp,"status":st,"detail":json.loads(d)} for f,fp,st,d in db.execute("select family,fingerprint,status,detail from production_jobs")] if "production_jobs" in tables else []
-    import shutil
     from collections import Counter
-    metrics={"timestamp":time.time(),"unique_skus":catalog["unique_skus"],"unique_archives":catalog["unique_archives"],"status_counts":dict(Counter(r["status"] for r in catalog["products"])),"functional_candidates":sum(r["status"]=="functional_candidate_business_review_required" for r in catalog["products"]),"commercially_qualified":0,"disk_free_bytes":shutil.disk_usage(STATE).free,"jobs":jobs}
+    metrics={"timestamp":time.time(),"unique_skus":catalog["unique_skus"],"unique_archives":catalog["unique_archives"],"status_counts":dict(Counter(r["status"] for r in catalog["products"])),"functional_candidates":sum(r["status"]=="functional_candidate_business_review_required" for r in catalog["products"]),"webapp_editions":sum(r["status"]=="webapp_candidate_browser_review_required" for r in catalog["products"]),"analysis_apps":sum(r["status"]=="analysis_app_candidate_browser_review_required" for r in catalog["products"]),"make_editions":sum(r["status"]=="make_candidate_import_review_required" for r in catalog["products"]),"static_sites":sum(r["status"]=="site_candidate_browser_review_required" for r in catalog["products"]),"commercially_qualified":0,"disk_free_bytes":shutil.disk_usage(STATE).free,"jobs":jobs}
     tmp=STATE/"metrics.tmp"
     tmp.write_text(json.dumps(metrics,ensure_ascii=False,indent=2),encoding="utf8")
     tmp.replace(STATE/"metrics.json")
@@ -358,7 +533,7 @@ def progressive(settings=None):
                 db.commit()
                 family_report[family]={"status":status,"added":detail.get("added",0),"error":detail.get("error")}
                 control_api.atomic_json(STATE/"family-status.json",{"updated_at":time.time(),"pid":os.getpid(),"families":family_report})
-                print(json.dumps({"family":family,"status":status,**detail}),flush=True)
+                print(json.dumps({"family":family,"status":status,"added":detail.get("added",0),"archives":detail.get("archives",0),"error":detail.get("error")}),flush=True)
 def commerce_audit():
     """Run offline commerce checks once per source revision; retry failures."""
     root=ROOT/"flux"/"marketplace"
@@ -397,16 +572,35 @@ def stage_private_delivery(limit=20):
     import re,tempfile
     state=STATE.resolve()
     target=state/"commerce-staging"
-    result={"schema":1,"updated_at":time.time(),"status":"completed","items":[],"payment_activation":False,"commercial_release":False}
+    result={"schema":1,"updated_at":time.time(),"status":"completed","items":[],"payment_activation":False,"commercial_release":False,"storage_location":"data_directory"}
     def finish():
         from collections import Counter
         result["counts"]=dict(Counter(x["status"] for x in result["items"]))
+        # A transfer snapshot belongs next to the exact objects, without local paths.
+        if result["status"]=="completed" and result.get("local_staging_root") and (target/"objects").is_dir():
+            try:
+                control_api.atomic_json(target/"delivery-staging.json",{
+                    "schema":1,"commercial_release":False,"payment_activation":False,
+                    "items":[x for x in result["items"] if x.get("status")=="staged_exact_zip"]})
+                result["transfer_manifest_status"]="ready"
+            except OSError:result["transfer_manifest_status"]="deferred"
         control_api.atomic_json(STATE/"delivery-staging.json",result)
         return result
-    # Never stage archives in a Git working tree or follow a redirected staging folder.
-    if state.is_relative_to(ROOT.resolve()) or any((p/".git").exists() for p in (state,*state.parents)) or target.resolve()!=target:
+    # The legacy launcher places TITAN-DATA inside the checkout. Preserve its
+    # databases and source archives, but stage exact copies outside every Git tree.
+    checkout=next((p for p in (state,*state.parents) if (p/".git").exists()),None)
+    if state.is_relative_to(ROOT.resolve()) or checkout is not None:
+        checkout=checkout or ROOT.resolve()
+        if state==checkout or state==ROOT.resolve():
+            result["status"]="external_private_data_required"
+            return finish()
+        namespace=hashlib.sha256(os.path.normcase(str(state)).encode("utf8")).hexdigest()[:16]
+        target=checkout.parent/(checkout.name+"-TITAN-PRIVATE")/namespace/"commerce-staging"
+        result["storage_location"]="external_checkout_sibling"
+    if target.resolve()!=target or target.is_relative_to(ROOT.resolve()) or any((p/".git").exists() for p in (target,*target.parents)):
         result["status"]="external_private_data_required"
         return finish()
+    result["local_staging_root"]=str(target)
     try:
         queue=json.loads((STATE/"qualification-queue.json").read_text(encoding="utf8"))
         inventory=json.loads((STATE/"report.json").read_text(encoding="utf8"))
@@ -425,7 +619,10 @@ def stage_private_delivery(limit=20):
     if objects.resolve()!=objects:
         result["status"]="unsafe_staging_path"
         return finish()
-    objects.mkdir(parents=True,exist_ok=True)
+    try:objects.mkdir(parents=True,exist_ok=True)
+    except OSError:
+        result["status"]="staging_directory_unavailable"
+        return finish()
     attempts=0
     def digest(p):
         with p.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
@@ -474,17 +671,204 @@ def stage_private_delivery(limit=20):
             record["status"]="staging_deferred"
     return finish()
 
+def private_cloud_preflight(staging):
+    """Read-only bridge to the existing Vercel planner; never transfer or approve."""
+    result={"status":"awaiting_local_staging","counts":{},"network_access":False,"payment_enabled":False}
+    if staging.get("status")!="completed" or staging.get("transfer_manifest_status")!="ready":
+        return result
+    script=ROOT/"flux"/"marketplace"/"vercel"/"plan_blob_transfer.py"
+    if not script.is_file():
+        result["status"]="planner_missing"
+        return result
+    try:
+        target=Path(staging["local_staging_root"])
+        if target.name!="commerce-staging" or target.resolve()!=target:
+            raise ValueError("invalid private staging root")
+        proc=subprocess.run([sys.executable,str(script),str(target.parent),"--summary"],
+            capture_output=True,timeout=180,check=True)
+        data=json.loads(proc.stdout.decode("utf8"))
+        counts=data["counts"]
+        allowed={"ready","awaiting_transfer_approval","invalid_archive"}
+        if data.get("schema")!=1 or data.get("commercial_release") is not False or data.get("payment_activation") is not False or not isinstance(counts,dict) or any(k not in allowed or type(v) is not int or v<0 for k,v in counts.items()):
+            raise ValueError("invalid private transfer plan")
+        result["counts"]=counts
+        result["node_available"]=bool(shutil.which("node"))
+        result["store_credentials_present"]=bool(os.environ.get("FLUX_BLOB_STORE_ID") and os.environ.get("FLUX_BLOB_TRANSFER_TOKEN"))
+        result["transfer_flag_present"]=os.environ.get("FLUX_BLOB_TRANSFER_ENABLED")=="true"
+        result["release_sync_flag_present"]=os.environ.get("FLUX_RELEASE_SYNC_ENABLED")=="true"
+        result["release_database_configured"]=bool(os.environ.get("FLUX_MARKET_ADMIN_DATABASE_URL"))
+        if counts.get("invalid_archive"):result["status"]="archive_review_required"
+        elif not counts:result["status"]="no_staged_candidates"
+        elif not counts.get("ready"):result["status"]="awaiting_transfer_approvals"
+        elif not result["node_available"]:result["status"]="awaiting_node_runtime"
+        elif not result["store_credentials_present"]:result["status"]="awaiting_private_store_configuration"
+        elif not result["transfer_flag_present"]:result["status"]="awaiting_explicit_transfer_authorization"
+        else:result["status"]="local_plan_ready_remote_not_verified"
+    except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError) as exc:
+        result.update(status="preflight_deferred",error=type(exc).__name__)
+    return result
+
+def encrypted_staging_preflight(staging, limit=20):
+    """Prepare encrypted candidates locally; never publish or activate sales."""
+    result={"status":"disabled","counts":{},"payment_enabled":False}
+    try:
+        import archive_key_windows
+    except ImportError:
+        if os.environ.get("FLUX_ENCRYPTED_STAGING_ENABLED")=="true":result["status"]="awaiting_archive_key_runtime"
+        return result
+    if not archive_key_windows.explicitly_enabled(STATE):return result
+    if staging.get("transfer_manifest_status")!="ready":
+        result["status"]="awaiting_staging";return result
+    import re
+    try:
+        target_for_key=Path(staging["local_staging_root"])
+    except (KeyError,TypeError):
+        result["status"]="awaiting_master_key" if os.environ.get("FLUX_ENCRYPTED_STAGING_ENABLED")=="true" and not re.fullmatch(r"[a-fA-F0-9]{64}",os.environ.get("FLUX_ARCHIVE_MASTER_HEX","")) else "awaiting_staging";return result
+    key_status, master=archive_key_windows.resolve_key(STATE,target_for_key)
+    if key_status!="ready":
+        result["status"]=key_status;return result
+    node=shutil.which("node")
+    script=ROOT/"flux"/"marketplace"/"vercel"/"encrypted_cli_v14.mjs"
+    if not node or not script.is_file():
+        result["status"]="awaiting_runtime";return result
+    from collections import Counter
+    counts=Counter()
+    try:
+        target=Path(staging["local_staging_root"])
+        output=target/"encrypted"
+        if target.resolve()!=target or output.resolve()!=output or any((p/".git").exists() for p in (output,*output.parents)):
+            raise ValueError("unsafe staging")
+        output.mkdir(exist_ok=True)
+        # The historical runner may set TEMP inside a Git checkout. Large
+        # encryption/decryption snapshots must remain in the private staging tree.
+        temporary=target/"archive-tmp"
+        if temporary.resolve()!=temporary or temporary.is_symlink() or any((p/".git").exists() for p in (temporary,*temporary.parents)):
+            raise ValueError("unsafe temporary storage")
+        temporary.mkdir(mode=0o700,exist_ok=True)
+        if temporary.resolve()!=temporary or not temporary.is_dir():raise ValueError("unsafe temporary storage")
+        child_env=archive_key_windows.crypto_child_env(master,temporary)
+        attempts=0
+        existing_attempts=0
+        # Rotate existing verification separately so it does not starve new archives.
+        cursor_path=output/".verification-cursor.json"
+        if cursor_path.is_symlink():raise ValueError("unsafe cursor")
+        try: cursors=json.loads(cursor_path.read_text(encoding="utf8"))
+        except (OSError,ValueError,TypeError,AttributeError):cursors={}
+        if not isinstance(cursors,dict):cursors={}
+        cursor=cursors.get("cursor","")
+        new_cursor=cursors.get("new_cursor","")
+        if not isinstance(new_cursor,str):new_cursor=""
+        new_last=new_cursor
+        if not isinstance(cursor,str):cursor=""
+        last=cursor
+        eligible=[]
+        for item in staging["items"]:
+            if item.get("status")!="staged_exact_zip":continue
+            sku,key=item["sku"],item["sha256"]
+            if not re.fullmatch(r"FLUX-[A-Z0-9-]{1,122}",sku) or not re.fullmatch(r"[a-f0-9]{64}",key):
+                counts["unsupported_identity"]+=1;continue
+            source=target/"objects"/(key+".zip")
+            ident=hashlib.sha256(json.dumps([sku,"v1",key],separators=(",",":")).encode()).hexdigest()
+            existing=(output/(ident+".json")).exists() and (output/(ident+".fluxenc")).exists()
+            eligible.append((ident,sku,key,source,existing))
+        for ident,sku,key,source,existing in sorted(eligible,key=lambda x:(x[4],x[0]<=(cursor if x[4] else new_cursor),x[0])):
+            if existing and existing_attempts>=limit:
+                counts["queued_verification"]+=1;continue
+            if existing:
+                existing_attempts+=1;last=ident
+            if not existing and attempts>=limit:
+                counts["queued"]+=1;continue
+            if not existing:attempts+=1;new_last=ident
+            try:
+                if source.is_symlink() or source.resolve()!=source or not source.is_file():raise ValueError("unsafe source")
+                with source.open("rb") as stream:
+                    if hashlib.file_digest(stream,"sha256").hexdigest()!=key:raise ValueError("source changed")
+                proc=subprocess.run([node,str(script),str(source),str(output),str(ROOT),sku,"v1","--resume-exact",key],env=child_env,capture_output=True,timeout=60,check=True)
+                receipt=json.loads(proc.stdout)
+                if receipt.get("sha256")!=key or receipt.get("sku")!=sku or receipt.get("version")!="v1" or receipt.get("file")!=ident+".fluxenc" or receipt.get("paymentEnabled") is not False:raise ValueError("invalid receipt")
+                counts["verified_existing" if existing else "encrypted"]+=1
+            except (OSError,ValueError,subprocess.SubprocessError):counts["deferred"]+=1
+        if existing_attempts or attempts:control_api.atomic_json(cursor_path,{"cursor":last,"new_cursor":new_last})
+        result.update(status="local_preparation_complete",counts=dict(counts))
+    except (OSError,ValueError,KeyError,TypeError):result.update(status="deferred",counts=dict(counts))
+    return result
+
+def encrypted_release_preflight(staging, encrypted):
+    """Resume the existing Release publication path; defaults to no network/write."""
+    result={"status":"disabled","counts":{},"payment_enabled":False}
+    preview=os.environ.get("FLUX_GITHUB_RELEASE_PREVIEW")=="true"
+    apply=(os.environ.get("FLUX_GITHUB_ENCRYPTED_RELEASE_ENABLED")=="true" and
+           os.environ.get("FLUX_GITHUB_RELEASE_AUTOMATION_ENABLED")=="true")
+    if not preview and not apply:return result
+    if encrypted.get("status")!="local_preparation_complete":
+        result["status"]="awaiting_encrypted_staging";return result
+    try:
+        import archive_key_windows
+        target=Path(staging["local_staging_root"])
+        private=archive_key_windows.private_path(target)
+        if private.name!="commerce-staging" or not private.is_dir():raise ValueError("unsafe private stage")
+        temporary=archive_key_windows.private_path(private/"archive-tmp")
+        if not temporary.is_dir():raise ValueError("temporary directory unavailable")
+        key_status,master=archive_key_windows.resolve_key(STATE,private)
+        if key_status!="ready":result["status"]=key_status;return result
+        node=shutil.which("node")
+        script=ROOT/"flux"/"marketplace"/"vercel"/"publish_encrypted_cli_v16.mjs"
+        if not node or not script.is_file():result["status"]="awaiting_runtime";return result
+        child_env=archive_key_windows.crypto_child_env(master,temporary)
+        names=("FLUX_GITHUB_RELEASE_OWNER","FLUX_GITHUB_RELEASE_REPO","FLUX_GITHUB_RELEASE_ID")
+        if not all(os.environ.get(k) for k in names):result["status"]="awaiting_release_configuration";return result
+        for k in (*names,"FLUX_GITHUB_RELEASE_MAX_ITEMS","FLUX_GITHUB_RELEASE_MAX_BYTES"):
+            if os.environ.get(k):child_env[k]=os.environ[k]
+        # Explicit flags are separate from archive encryption. Do not pass an
+        # unrelated GitHub catalogue credential, Stripe key or storage token.
+        args=[node,str(script),str(private.parent)]
+        if apply:
+            token=os.environ.get("FLUX_GITHUB_RELEASE_TOKEN")
+            if not token:result["status"]="awaiting_release_credentials";return result
+            child_env.update(FLUX_GITHUB_ENCRYPTED_RELEASE_ENABLED="true",FLUX_GITHUB_RELEASE_TOKEN=token)
+            args.append("--apply")
+        proc=subprocess.run(args,env=child_env,capture_output=True,timeout=600,check=True)
+        report=json.loads(proc.stdout)
+        counts=report.get("counts")
+        allowed={"awaiting_transfer_approval","awaiting_commercial_review","awaiting_encryption","previously_registered","ready","unsupported_identity"}
+        allowed_status={"verified_encrypted_assets","no_new_candidates"} if apply else {"preview"}
+        if (report.get("status") not in allowed_status or report.get("paymentEnabled") is not False or report.get("catalogueChanged") is not False or
+            not isinstance(counts,dict) or any(k not in allowed or type(v) is not int or v<0 for k,v in counts.items()) or
+            any(type(report.get(k)) is not int or report[k]<0 for k in ("selected","verified","uploaded")) or
+            not report["uploaded"]<=report["verified"]<=report["selected"]<=50 or
+            not apply and (report["verified"] or report["uploaded"])):raise ValueError("invalid publication report")
+        result.update(status=report["status"],counts=counts,selected=report["selected"],verified=report["verified"],uploaded=report["uploaded"])
+    except (ImportError,OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError):result["status"]="release_preflight_deferred"
+    return result
+
 def sales_preparation():
     """Stage local candidates and read existing commercial database only; never activate payments."""
     import subprocess
     staging=stage_private_delivery()
-    stage_summary={"local_staging_status":staging["status"],"local_staging_counts":staging["counts"]}
+    stage_summary={"local_staging_status":staging["status"],"local_staging_counts":staging["counts"],"local_storage_location":staging["storage_location"],"transfer_manifest_status":staging.get("transfer_manifest_status","not_ready")}
+    stage_summary["cloud_preflight"]=private_cloud_preflight(staging)
+    stage_summary["encrypted_staging"]=encrypted_staging_preflight(staging)
+    stage_summary["encrypted_release"]=encrypted_release_preflight(staging,stage_summary["encrypted_staging"])
     database=os.environ.get("FLUX_MARKET_DB")
     private_root=os.environ.get("FLUX_PRIVATE_FILES")
     if not database or not private_root or not Path(database).is_file() or not Path(private_root).is_dir():
         control_api.atomic_json(STATE/"sales-status.json",{**stage_summary,"status":"awaiting_private_commerce_storage","updated_at":time.time(),"payment_enabled":False})
-        print(json.dumps({"sales_preparation":"awaiting_private_commerce_storage"}),flush=True)
+        print(json.dumps({"sales_preparation":"awaiting_private_commerce_storage",**stage_summary}),flush=True)
         return
+    # An explicitly configured private filesystem can receive verified staged
+    # archives automatically. Never infer an upload target or use public storage.
+    if os.environ.get("FLUX_PRIVATE_IMPORT")=="1":
+        webroot=os.environ.get("FLUX_PRIVATE_WEBROOT")
+        stage_summary["private_import_status"]="awaiting_explicit_paths"
+        if webroot and staging.get("transfer_manifest_status")=="ready":
+            try:
+                importer=ROOT/"flux"/"marketplace"/"import_private_staging.py"
+                proc=subprocess.run([sys.executable,str(importer),"--inbox",staging["local_staging_root"],
+                     "--private-root",private_root,"--webroot",webroot,"--apply"],capture_output=True,timeout=180,check=False)
+                imported=json.loads(proc.stdout.decode("utf8"))
+                stage_summary["private_import_counts"]=imported.get("counts",{})
+                stage_summary["private_import_status"]="completed" if proc.returncode==0 else "partial_or_deferred"
+            except (OSError,ValueError,TypeError,subprocess.SubprocessError):stage_summary["private_import_status"]="deferred"
     script=ROOT/"flux"/"marketplace"/"prepare_sales.py"
     report=STATE/"sales-preparation.json"
     try:
@@ -526,6 +910,13 @@ def titan_plan(settings=None):
     with closing(sqlite3.connect(STATE/"titan-queue.db",timeout=30)) as db:
         import titan_build,titan_queue,build_utilities
         report={}
+        resource_decisions={}
+        def budget(step,current):
+            pending=db.execute("SELECT count(*) FROM innovation_needs WHERE status='review_required'").fetchone()[0]
+            decision=control_api.adaptive_budget(current,control_api.resource_snapshot(STATE),pending)
+            resource_decisions[step]=decision
+            control_api.atomic_json(STATE/"resource-status.json",{"updated_at":time.time(),"stage":step,**decision})
+            return decision["limits"]
         def design_status(step,status='running'):
             control_api.atomic_json(STATE/'design-status.json',{'step':step,'status':status,'updated_at':time.time(),'pid':os.getpid()})
         design_status('intake')
@@ -541,51 +932,108 @@ def titan_plan(settings=None):
         design_status("discovery")
         if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,"discovery"):
             report['discovery']=titan_discovery.discover(db,ROOT)
-            if not report['discovery'].get('source_missing'):
+            report["occupation_discovery"]=titan_discovery.discover_occupations(db,ROOT)
+            if not report['discovery'].get('source_missing') or not report["occupation_discovery"].get("source_missing"):
                 report['discovery_triage']=titan_discovery.classify(db)
+                report['deterministic_routing']=titan_discovery.route_contracts(db)
                 report['design_backlog']=titan_discovery.design_backlog(db)
         else:report['discovery']={'status':'paused'}
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status("innovation_evaluation")
-        if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,"innovation_evaluation"):
-            report['innovation_evaluation']=titan_innovation.evaluate_pending(db,STATE,limit=settings["batch"],priority_keys=priority_keys)
+        limits=budget("innovation_evaluation",settings)
+        if limits["batch"] and control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,"innovation_evaluation"):
+            report['innovation_evaluation']=titan_innovation.evaluate_pending(db,STATE,limit=limits["batch"],priority_keys=priority_keys)
             report['innovation_review']=titan_innovation.auto_review(db,build_utilities.RULE_CONTRACTS,build_utilities.AGGREGATE_CONTRACTS,curated_integrity=build_utilities.INTEGRITY_CONTRACTS,curated_allocation=build_utilities.ALLOCATION_CONTRACTS,curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)
         else:report['innovation_evaluation']={'status':'paused'}
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status("queue_and_build")
-        if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,'approved_build'):titan_design.seed(db)
+        limits=budget("queue_and_build",settings)
+        if limits["batch"] and control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,'approved_build'):titan_design.seed(db)
         import titan_build,titan_queue
         titan_queue.init(db)
-        results=titan_build.run(db,STATE,inspect,privacy_gate,limit=settings["batch"]) if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,"approved_build") else []
+        def build_enabled():
+            current=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
+            return control_api.enabled(current,"design_and_build") and control_api.enabled(current,"approved_build")
+        results=titan_build.run(db,STATE,inspect,privacy_gate,limit=limits["batch"],workers=limits["workers"],should_continue=build_enabled) if limits["batch"] and control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,"approved_build") else []
         report.update(titan_queue.metrics(db))
         report['last_batch']=results
         import titan_unique,build_utilities
         report['functional_uniqueness']=titan_unique.audit(build_utilities.PROGRAMS)
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
+        design_status('ollama')
+        limits=budget("ollama",settings)
+        if limits["proposals"] and control_api.ollama_enabled(settings,STATE) and db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='discovery_needs'").fetchone():
+            try:
+                import titan_local_design
+                report['local_design']=titan_local_design.run(db,limit=limits['proposals'],model=os.environ.get('FLUX_LOCAL_MODEL','qwen3:4b'),should_continue=lambda:control_api.ollama_enabled(control_api.load(STATE),STATE),review_enabled=True)
+            except Exception as e:
+                report['local_design']={'status':'deferred','error':type(e).__name__}
+        else:report['local_design']={'status':'resource_deferred' if not limits["proposals"] and control_api.ollama_enabled(settings,STATE) else 'disabled_or_source_missing'}
+        settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
+        # A newly accepted local contract need not wait for another full scan.
+        limits=budget("local_proposal_evaluation",settings)
+        remaining=max(0,limits["batch"]-sum(report.get("innovation_evaluation",{}).get(k,0) for k in ("fixture_passed","fixture_failed","deferred")))
+        if remaining and report.get("local_design",{}).get("accepted",0) and control_api.enabled(settings,"innovation_evaluation") and control_api.enabled(settings,"design_and_build"):
+            design_status("local_proposal_evaluation")
+            report["local_proposal_evaluation"]=titan_innovation.evaluate_pending(db,STATE,limit=remaining)
+            report["local_proposal_review"]=titan_innovation.auto_review(db,build_utilities.RULE_CONTRACTS,build_utilities.AGGREGATE_CONTRACTS,curated_integrity=build_utilities.INTEGRITY_CONTRACTS,curated_allocation=build_utilities.ALLOCATION_CONTRACTS,curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)
+            settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
+            limits=budget("local_proposal_build",settings)
+            remaining_build=max(0,limits["batch"]-len(results))
+            if remaining_build and control_api.enabled(settings,"design_and_build") and control_api.enabled(settings,"approved_build"):
+                design_status("local_proposal_build")
+                titan_design.seed(db)
+                results.extend(titan_build.run(db,STATE,inspect,privacy_gate,limit=remaining_build,workers=limits["workers"],should_continue=build_enabled))
+                report.update(titan_queue.metrics(db))
+                report["last_batch"]=results
+                report["functional_uniqueness"]=titan_unique.audit(build_utilities.PROGRAMS)
+        settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
+        design_status("webapp_editions")
+        limits=budget("webapp_editions",settings)
+        if limits["prototypes"] and control_api.enabled(settings,"design_and_build") and control_api.enabled(settings,"apps") and control_api.enabled(settings,"web"):
+            import build_apps
+            try:report["webapp_editions"]=build_apps.produce_webapps(db,STATE,inspect,privacy_gate,limit=limits["prototypes"])
+            except (OSError,ValueError,sqlite3.Error) as e:report["webapp_editions"]={"status":"deferred","error":type(e).__name__}
+        else:report["webapp_editions"]={"status":"paused"}
+        settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
+        design_status("make_editions")
+        limits=budget("make_editions",settings)
+        if limits["prototypes"] and control_api.enabled(settings,"design_and_build") and control_api.enabled(settings,"make"):
+            import build_make
+            try:report["make_editions"]=build_make.produce_rule_editions(db,STATE,inspect,privacy_gate,limit=limits["prototypes"])
+            except (OSError,ValueError,sqlite3.Error) as e:report["make_editions"]={"status":"deferred","error":type(e).__name__}
+        else:report["make_editions"]={"status":"paused"}
+        settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
+        design_status("static_sites")
+        limits=budget("static_sites",settings)
+        if limits["prototypes"] and control_api.enabled(settings,"design_and_build") and control_api.enabled(settings,"web"):
+            import build_web
+            try:report["static_sites"]=build_web.produce_sites(db,STATE,inspect,privacy_gate,limit=limits["prototypes"])
+            except (OSError,ValueError,sqlite3.Error) as e:report["static_sites"]={"status":"deferred","error":type(e).__name__}
+        else:report["static_sites"]={"status":"paused"}
+        settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status('experimental')
+        limits=budget("experimental",settings)
         try:
-            report['experimental_batch']=titan_build.run_experimental(db,STATE,inspect,privacy_gate,limit=settings['prototypes']) if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,'experimental') else {'status':'paused'}
+            report['experimental_batch']=titan_build.run_experimental(db,STATE,inspect,privacy_gate,limit=limits['prototypes']) if limits["prototypes"] and control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,'experimental') else {'status':'paused'}
             db.execute('CREATE TABLE IF NOT EXISTS experimental_builds(sku TEXT PRIMARY KEY,digest TEXT NOT NULL)')
             report['experimental_archives']=db.execute('SELECT count(*) FROM experimental_builds').fetchone()[0]
         except Exception as e:
             report['experimental_batch']={'status':'deferred','error':type(e).__name__}
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
-        design_status('ollama')
-        if control_api.ollama_enabled(settings,STATE) and not report['discovery'].get('source_missing'):
-            try:
-                import titan_local_design
-                report['local_design']=titan_local_design.run(db,limit=settings['proposals'],model=os.environ.get('FLUX_LOCAL_MODEL','qwen3:4b'),should_continue=lambda:control_api.ollama_enabled(control_api.load(STATE),STATE))
-            except Exception as e:
-                report['local_design']={'status':'deferred','error':type(e).__name__}
-        else:report['local_design']={'status':'disabled_or_source_missing'}
         # Counters must remain accurate even when approved manufacturing is paused.
         titan_innovation.load_approved(db,build_utilities.PROGRAMS)
         report['innovation']=titan_innovation.metrics(db,STATE,build_utilities.PROGRAMS)
+        report["design_coverage"]=titan_discovery.design_coverage(db)
+        report["design_sources"]=titan_discovery.design_source_counts(db)
+        report["resource_decisions"]=resource_decisions
         design_status('cycle','returned')
+    report["generated_at"]=time.time()
     tmp=STATE/"titan-plan.tmp"
     tmp.write_text(json.dumps(report,indent=2),encoding="utf8")
     tmp.replace(STATE/"titan-plan.json")
-    print(json.dumps({"titan_plan":report}),flush=True)
+    innovation=report["innovation"]
+    print("TITAN | fabrication="+str(innovation["manufactured_products"])+" | prototypes="+str(innovation["verified_experimental_archives"])+" | nouveaux besoins="+str(report.get("discovery",{}).get("new_candidates","-"))+" | revue métier="+str(innovation["needs"].get("business_review_pending",0)),flush=True)
 
 def titan_storage_audit():
     from contextlib import closing
@@ -623,6 +1071,56 @@ def titan_capacity_audit():
     tmp.write_text(json.dumps(data,indent=2),encoding="utf8")
     tmp.replace(report)
     print(json.dumps({"titan_capacity":data}),flush=True)
+
+def throughput_report(stages,started_cycle):
+    """Report observed growth, never count a repeated scan as production."""
+    def read(name):
+        try:
+            data=json.loads((STATE/name).read_text(encoding="utf8"))
+            return data if isinstance(data,dict) else {}
+        except (OSError,ValueError,TypeError):return {}
+    prev=read("throughput-status.json")
+    metrics=read("metrics.json") if stages.get("inventory_and_publication",{}).get("status")=="returned" else {}
+    plan=read("titan-plan.json") if stages.get("design_and_build",{}).get("status")=="returned" else {}
+    if metrics.get("timestamp",0)<started_cycle:metrics={}
+    if plan.get("generated_at",0)<started_cycle:plan={}
+    innovation=plan.get("innovation",{})
+    needs=innovation.get("needs",{})
+    counters={"unique_skus":metrics.get("unique_skus"),"functional_candidates":metrics.get("functional_candidates"),
+              "manufactured_products":innovation.get("manufactured_products"),"verified_experimental_archives":innovation.get("verified_experimental_archives"),
+              "business_review_pending":needs.get("business_review_pending",0) if plan else None,
+              "commercially_qualified":metrics.get("commercially_qualified"),
+              "verified_new_capabilities":innovation.get("verified_new_capabilities"),
+              "webapp_editions":metrics.get("webapp_editions"),"analysis_apps":metrics.get("analysis_apps"),"make_editions":metrics.get("make_editions"),
+              "static_sites":metrics.get("static_sites")}
+    previous=prev.get("counters",{})
+    delta={k:v-previous[k] if type(v) is int and type(previous.get(k)) is int else None for k,v in counters.items()}
+    known=delta["manufactured_products"] is not None and delta["unique_skus"] is not None
+    stalled=(int(prev.get("cycles_without_growth",0))+1 if known and delta["manufactured_products"]==0 and delta["unique_skus"]==0 else 0)
+    reasons=[]
+    if plan.get("discovery",{}).get("complete"):reasons.append("catalogue_discovery_complete")
+    if plan and not plan.get("last_batch"):reasons.append("no_approved_build_returned")
+    if needs.get("business_review_pending",0):reasons.append("business_review_pending")
+    if plan.get("local_design",{}).get("status") in ("service_deferred","disabled_or_source_missing","resource_deferred"):reasons.append("local_design_"+plan["local_design"]["status"])
+    for decision in plan.get("resource_decisions",{}).values():
+        for reason in decision.get("reasons",[]):
+            code="resource_"+reason
+            if code not in reasons:reasons.append(code)
+    sales=read("sales-status.json") if stages.get("sales_preparation",{}).get("status")=="returned" else {}
+    if sales.get("updated_at",0)<started_cycle:sales={}
+    if sales.get("status")=="awaiting_private_commerce_storage":reasons.append("awaiting_server_private_storage")
+    cloud=sales.get("cloud_preflight",{})
+    if isinstance(cloud,dict) and cloud.get("status") not in (None,"local_plan_ready_remote_not_verified"):
+        reasons.append("cloud_"+str(cloud["status"]))
+    if sales.get("local_staging_status") not in (None,"completed"):reasons.append("local_staging_"+str(sales["local_staging_status"]))
+    now=time.time()
+    elapsed=now-prev.get("updated_at",now)
+    rate=round(delta["manufactured_products"]*3600/elapsed,2) if known and elapsed>0 and delta["manufactured_products"]>=0 else None
+    result={"updated_at":now,"counters":counters,"delta":delta,"cycles_without_growth":stalled,"manufactured_per_hour_observed":rate,"reasons":reasons,
+            "local_staging_counts":sales.get("local_staging_counts",{}),"payment_enabled":False}
+    control_api.atomic_json(STATE/"throughput-status.json",result)
+    print("TITAN | references="+str(counters["unique_skus"])+" | nouveaux produits="+str(delta["manufactured_products"])+" | cycles sans hausse="+str(stalled)+" | causes="+",".join(reasons),flush=True)
+    return result
 
 def integrated_cycle():
     """Single ordered production cycle; independent failures are visible and retried."""
@@ -668,6 +1166,44 @@ def integrated_cycle():
             print(json.dumps({"stage":name,**stages[name]}),flush=True)
         report_cycle(None,"between_stages",settings)
     report_cycle(None,"paused" if settings["paused"] else "cycle_finished",settings)
+    throughput_report(stages,started_cycle)
+
+class CycleLockError(RuntimeError):
+    def __init__(self, code, reason):
+        super().__init__(reason)
+        self.code = code
+        self.reason = reason
+
+
+def acquire_cycle_lock(state):
+    """Exclusive non-blocking local OS lock, shared by all factory launchers."""
+    import errno
+    handle = None
+    try:
+        state = Path(state).resolve()
+        state.mkdir(parents=True, exist_ok=True)
+        # Never truncate or unlink the lock file: another process may hold its inode.
+        handle = (state / "cycle.lock").open("a+b")
+        handle.seek(0)
+        if os.name == "nt":
+            import msvcrt
+            # Byte-range locks can extend beyond EOF, including an empty lock file.
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        elif os.name == "posix":
+            import fcntl
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        else:
+            raise OSError("unsupported lock platform")
+        return handle
+    except (OSError, ImportError, RuntimeError) as exc:
+        if handle is not None:
+            handle.close()
+        if isinstance(exc, OSError) and handle is not None and exc.errno in (
+                errno.EACCES, errno.EAGAIN, errno.EWOULDBLOCK, errno.EDEADLK):
+            raise CycleLockError(75, "cycle_already_running") from None
+        raise CycleLockError(1, "cycle_lock_unavailable") from None
+
+
 
 def main():
     parser=argparse.ArgumentParser()
@@ -676,11 +1212,20 @@ def main():
     parser.add_argument("--progressive",action="store_true")
     args=parser.parse_args()
     while True:
-        if args.progressive:
-            integrated_cycle()
-        else:
-            if args.build: manufacture()
-            cycle()
+        try:
+            lock = acquire_cycle_lock(STATE)
+        except CycleLockError as exc:
+            # Do not overwrite another process's reports or falsely report success.
+            print(json.dumps({"phase": exc.reason, "exit_code": exc.code}), flush=True)
+            return exc.code
+        # Closing releases the OS lock, also after exceptions or process termination.
+        with lock:
+            if args.progressive:
+                integrated_cycle()
+            else:
+                if args.build: manufacture()
+                cycle()
         if not args.watch:break
         time.sleep(300)
-if __name__=="__main__":main()
+    return 0
+if __name__=="__main__":raise SystemExit(main())

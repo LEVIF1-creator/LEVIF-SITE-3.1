@@ -1,5 +1,6 @@
 // Internal test-mode core. No HTTP endpoint, live Stripe client or cloud activation.
 import {createHash,createHmac,timingSafeEqual} from 'node:crypto';
+import {decryptFileVerified,MAX_ARCHIVE_BYTES} from './verified_transport_v16.mjs';
 const digest=b=>createHash('sha256').update(b).digest('hex');
 const hmac=(key,b)=>createHmac('sha256',key).update(b).digest('hex');
 const equal=(a,b)=>typeof a==='string'&&typeof b==='string'&&/^[a-f0-9]{64}$/.test(a)&&/^[a-f0-9]{64}$/.test(b)&&timingSafeEqual(Buffer.from(a,'hex'),Buffer.from(b,'hex'));
@@ -48,7 +49,7 @@ export async function registerTestOrder(db,{raw,signature,webhookSecret,orderSec
 }
 async function entitlement(db,id,authenticatedEmail,orderSecret){
   const buyer=email(authenticatedEmail),token=tokenFor(orderSecret,id);
-  const {rows:[r]}=await db.query('SELECT a.email,a.token_hash,t.sku,t.sha256,r.object_key FROM flux_market.orders a JOIN flux_market.test_order_receipts t USING(session_id) JOIN flux_market.releases r ON r.sku=t.sku AND r.version=t.version WHERE a.session_id=$1 AND NOT a.revoked AND r.verified AND r.sha256=t.sha256 AND a.link_id=t.link_id',[id]);
+  const {rows:[r]}=await db.query('SELECT a.email,a.token_hash,t.sku,t.version,t.sha256,t.payment_intent,t.amount,t.currency,r.object_key FROM flux_market.orders a JOIN flux_market.test_order_receipts t USING(session_id) JOIN flux_market.releases r ON r.sku=t.sku AND r.version=t.version WHERE a.session_id=$1 AND NOT a.revoked AND r.verified AND r.sha256=t.sha256 AND a.link_id=t.link_id',[id]);
   if(!r||r.email!==buyer||!equal(r.token_hash,digest(token))||r.object_key!=='flux-titan/objects/'+r.sha256+'.zip')fail();
   return {r,token};
 }
@@ -69,4 +70,30 @@ export async function downloadTestOrder(db,{id,authenticatedEmail,orderSecret,to
   const check=await entitlement(db,id,authenticatedEmail,orderSecret);
   if(check.r.sha256!==r.sha256||check.r.object_key!==r.object_key)fail();
   return {filename:r.sku+'.zip',bytes};
+}
+
+
+// Test-only seam: the trusted server adapter resolves the exact ciphertext from
+// its approved registry. Never pass user-controlled URL/path/key to this call.
+// The caller supplies the Stripe-derived authenticated account identity, then
+// streams the pre-verified file and disposes it on completion or cancellation.
+export async function prepareEncryptedTestDownload(db,{id,authenticatedEmail,orderSecret,token,resolveEncrypted,master,verifyPayment}){
+  const first=await entitlement(db,id,authenticatedEmail,orderSecret);
+  const {r,token:expected}=first;
+  if(!equal(token,expected)||typeof resolveEncrypted!=='function'||typeof verifyPayment!=='function')fail();
+  const payment=Object.freeze({payment_intent:r.payment_intent,amount:r.amount,currency:r.currency});
+  if(await verifyPayment(payment)!==true)fail();
+  let encrypted,verified;
+  try{
+    encrypted=await resolveEncrypted(Object.freeze({sku:r.sku,version:r.version,sha256:r.sha256}));
+    if(!encrypted||encrypted.sku!==r.sku||encrypted.version!==r.version||encrypted.sha256!==r.sha256||
+       typeof encrypted.path!=='string'||!Number.isSafeInteger(encrypted.bytes)||
+       encrypted.bytes<4||encrypted.bytes>MAX_ARCHIVE_BYTES)fail();
+    verified=await decryptFileVerified({source:encrypted.path,master,sku:r.sku,version:r.version,sha256:r.sha256,bytes:encrypted.bytes});
+    const check=await entitlement(db,id,authenticatedEmail,orderSecret);
+    if(check.r.sha256!==r.sha256||check.r.sku!==r.sku||check.r.version!==r.version||check.r.object_key!==r.object_key||check.r.payment_intent!==payment.payment_intent||check.r.amount!==payment.amount||check.r.currency!==payment.currency)fail();
+    if(await verifyPayment(payment)!==true)fail();
+    return {...verified,filename:r.sku+'.zip'};
+  }catch(e){await verified?.dispose();throw e;}
+  finally{try{await encrypted?.dispose?.()}catch(e){await verified?.dispose();throw e}}
 }

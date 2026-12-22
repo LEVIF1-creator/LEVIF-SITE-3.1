@@ -117,3 +117,281 @@ class ControlTests(unittest.TestCase):
             with patch.object(factory,"ROOT",root):
                 self.assertEqual(factory.stage_private_delivery()["status"],"external_private_data_required")
             self.assertFalse(json.loads((root/"delivery-staging.json").read_text())["commercial_release"])
+
+    def test_legacy_checkout_stages_outside_git(self):
+        import build_utilities,hashlib
+        with tempfile.TemporaryDirectory() as d:
+            checkout=Path(d)/"checkout"
+            (checkout/".git").mkdir(parents=True)
+            state=checkout/"TITAN-DATA"
+            out=state/"output"/"utilities"
+            out.mkdir(parents=True)
+            sku,spec=next(iter(build_utilities.PROGRAMS.items()))
+            build_utilities.build_one(out,sku,spec)
+            original=(out/(sku+".zip")).read_bytes()
+            digest=hashlib.sha256(original).hexdigest()
+            with patch.object(factory,"STATE",state),patch.object(factory,"ROOT",checkout),patch.object(factory,"discover",return_value=[]):
+                factory.cycle(publish=False)
+                result=factory.stage_private_delivery()
+                self.assertEqual(result["storage_location"],"external_checkout_sibling")
+                self.assertEqual(result["counts"],{"staged_exact_zip":1})
+                target=Path(result["local_staging_root"])
+                self.assertFalse(target.is_relative_to(checkout))
+                self.assertEqual((target/"objects"/(digest+".zip")).read_bytes(),original)
+                self.assertEqual(factory.stage_private_delivery()["counts"],{"staged_exact_zip":1})
+                self.assertEqual((out/(sku+".zip")).read_bytes(),original)
+                self.assertFalse((state/"commerce-staging").exists())
+                self.assertFalse(result["commercial_release"])
+                manifest=json.loads((target/"delivery-staging.json").read_text())
+                self.assertEqual(result["transfer_manifest_status"],"ready")
+                self.assertEqual(manifest["items"][0]["sha256"],digest)
+                self.assertNotIn("local_staging_root",manifest)
+                self.assertFalse(manifest["payment_activation"])
+
+    def test_throughput_distinguishes_stagnation_and_missing_data(self):
+        import time
+        with tempfile.TemporaryDirectory() as d,patch.object(factory,"STATE",Path(d)):
+            root=Path(d)
+            started=time.time()-1
+            stages={"design_and_build":{"status":"returned"},"inventory_and_publication":{"status":"returned"}}
+            control.atomic_json(root/"metrics.json",{"timestamp":time.time(),"unique_skus":357,"functional_candidates":54,"commercially_qualified":0})
+            control.atomic_json(root/"titan-plan.json",{"generated_at":time.time(),"innovation":{"manufactured_products":11,"verified_experimental_archives":65,"needs":{"business_review_pending":65}},"discovery":{"complete":True},"last_batch":[]})
+            a=factory.throughput_report(stages,started)
+            self.assertIsNone(a["delta"]["manufactured_products"])
+            b=factory.throughput_report(stages,started)
+            self.assertEqual(b["delta"]["manufactured_products"],0)
+            self.assertEqual(b["cycles_without_growth"],1)
+            self.assertIn("business_review_pending",b["reasons"])
+            c=factory.throughput_report({},started)
+            self.assertIsNone(c["delta"]["manufactured_products"])
+            self.assertEqual(c["cycles_without_growth"],0)
+
+
+    def test_local_webapp_edition_real_http_and_idempotence(self):
+        import sqlite3,zipfile,hashlib,build_apps,build_utilities,titan_innovation,titan_design,titan_build
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as d,patch.object(factory,"STATE",Path(d)),patch.object(factory,"discover",return_value=[]):
+            root=Path(d)
+            with closing(sqlite3.connect(root/"titan-queue.db")) as db:
+                key=titan_innovation.intake(db,{"kind":"curated","workflow":"REGISTER-VERSION-CHECK","evidence":"synthetic acceptance"})
+                self.assertEqual(titan_innovation.evaluate_pending(db,root)["fixture_passed"],1)
+                self.assertTrue(titan_innovation.approve(db,key))
+                with patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                    titan_design.seed(db)
+                    self.assertTrue(titan_build.run(db,root,factory.inspect,factory.privacy_gate)[0]["built"])
+                    sku="FLUX-PY-INNOV-"+key.upper()
+                    report=build_apps.produce_webapps(db,root,factory.inspect,factory.privacy_gate)
+                    self.assertEqual(report["new"],1)
+                    self.assertEqual(report["verified_editions"],1)
+                    archive=root/"output"/"local-webapps"/(sku+"-WEBAPP-V1.zip")
+                    before=hashlib.sha256(archive.read_bytes()).hexdigest()
+                    self.assertEqual(build_apps.produce_webapps(db,root,factory.inspect,factory.privacy_gate)["new"],0)
+                    self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(),before)
+                    self.assertEqual(titan_innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_products"],1)
+                    factory.cycle(publish=False)
+                    queue=json.loads((root/"qualification-queue.json").read_text())
+                    edition=next(x for x in queue["items"] if x["sku"].endswith("-WEBAPP-V1"))
+                    self.assertEqual(edition["status"],"webapp_candidate_browser_review_required")
+                    self.assertIn("browser_ui_test",edition["pending_checks"])
+                    self.assertFalse(edition["sale_enabled"])
+                    self.assertEqual(len(edition["evidence"][0]["runtime_checks"]),9)
+                    self.assertEqual(json.loads((root/"metrics.json").read_text())["webapp_editions"],1)
+                    self.assertTrue(any(x["sku"].endswith("-WEBAPP-V1") and x["family"]=="Application" and not x["payment_enabled"] for x in json.loads((root/"public-catalog.json").read_text())["products"]))
+                    with zipfile.ZipFile(archive,"a") as z:z.writestr("extra.py","raise RuntimeError('untrusted')")
+                    with self.assertRaises(ValueError):build_apps.verify_webapp(archive,sku,build_utilities.PROGRAMS[sku])
+
+
+    def test_cloud_preflight_uses_external_staging_without_network(self):
+        import hashlib,os,zipfile
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve()
+            stage=root/"commerce-staging"
+            objects=stage/"objects"
+            objects.mkdir(parents=True)
+            tmp=objects/"fixture.zip"
+            with zipfile.ZipFile(tmp,"w") as z:z.writestr("README.txt","synthetic acceptance")
+            sha=hashlib.sha256(tmp.read_bytes()).hexdigest()
+            tmp.rename(objects/(sha+".zip"))
+            sku="FLUX-PY-FIXTURE-001"
+            item={"sku":sku,"sha256":sha,"object_key":"objects/"+sha+".zip","status":"staged_exact_zip","sale_enabled":False,"commercial_review_required":True}
+            control.atomic_json(stage/"delivery-staging.json",{"schema":1,"items":[item],"commercial_release":False,"payment_activation":False})
+            staging={"status":"completed","transfer_manifest_status":"ready","local_staging_root":str(stage)}
+            with patch.dict(os.environ,{"FLUX_BLOB_STORE_ID":"","FLUX_BLOB_TRANSFER_TOKEN":""}):
+                result=factory.private_cloud_preflight(staging)
+            self.assertEqual(result["status"],"awaiting_transfer_approvals",result)
+            self.assertEqual(result["counts"],{"awaiting_transfer_approval":1})
+            self.assertFalse(result["network_access"])
+            self.assertFalse(result["payment_enabled"])
+            control.atomic_json(root/"blob-transfer-approvals.json",{"schema":1,"items":[{"sku":sku,"sha256":sha,"cloud_transfer_authorized":True,"privacy_review":True,"ip_disclosure_review":True}]})
+            with patch.dict(os.environ,{"FLUX_BLOB_STORE_ID":"","FLUX_BLOB_TRANSFER_TOKEN":""}),patch.object(factory.shutil,"which",return_value="synthetic-node"):
+                result=factory.private_cloud_preflight(staging)
+            self.assertEqual(result["counts"],{"ready":1})
+            self.assertEqual(result["status"],"awaiting_private_store_configuration")
+            self.assertNotIn(str(root),json.dumps(result))
+            (objects/(sha+".zip")).write_bytes(b"changed")
+            self.assertEqual(factory.private_cloud_preflight(staging)["status"],"archive_review_required")
+
+
+    def test_make_editions_offline_fabrication_and_qualification(self):
+        import sqlite3,build_make,build_utilities,titan_design,titan_build,hashlib
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as d,patch.object(factory,"STATE",Path(d)),patch.object(factory,"discover",return_value=[]):
+            root=Path(d)
+            base,contract=next(iter(build_utilities.RULE_CONTRACTS.items()))
+            with closing(sqlite3.connect(root/"titan-queue.db")) as db,patch.dict(build_utilities.PROGRAMS,{base:build_utilities.PROGRAMS[base]},clear=True):
+                titan_design.seed(db)
+                self.assertTrue(titan_build.run(db,root,factory.inspect,factory.privacy_gate)[0]["built"])
+                report=build_make.produce_rule_editions(db,root,factory.inspect,factory.privacy_gate)
+                self.assertEqual(report["new"],1)
+                self.assertFalse(report["make_import_verified"])
+                path=root/"output"/"make-editions"/(base+"-MAKE-V1.zip")
+                before=hashlib.sha256(path.read_bytes()).hexdigest()
+                self.assertEqual(build_make.produce_rule_editions(db,root,factory.inspect,factory.privacy_gate)["new"],0)
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),before)
+                factory.cycle(publish=False)
+                q=json.loads((root/"qualification-queue.json").read_text())
+                item=next(x for x in q["items"] if x["sku"].endswith("-MAKE-V1"))
+                self.assertEqual(item["status"],"make_candidate_import_review_required")
+                self.assertIn("make_execution_test",item["pending_checks"])
+                self.assertFalse(item["sale_enabled"])
+                self.assertFalse(item["evidence"][0]["runtime_fixture_passed"])
+                self.assertEqual(json.loads((root/"metrics.json").read_text())["make_editions"],1)
+                self.assertTrue(any(x["sku"].endswith("-MAKE-V1") and x["family"]=="Make" and not x["payment_enabled"] for x in json.loads((root/"public-catalog.json").read_text())["products"]))
+
+
+    def test_static_site_editions_offline_fabrication_and_qualification(self):
+        import sqlite3,build_web,build_utilities,titan_design,titan_build,hashlib,shutil
+        from contextlib import closing
+        if not shutil.which("node"):self.skipTest("Node runtime unavailable")
+        with tempfile.TemporaryDirectory() as d,patch.object(factory,"STATE",Path(d)),patch.object(factory,"discover",return_value=[]):
+            root=Path(d)
+            base,contract=next(iter(build_utilities.RULE_CONTRACTS.items()))
+            with closing(sqlite3.connect(root/"titan-queue.db")) as db,patch.dict(build_utilities.PROGRAMS,{base:build_utilities.PROGRAMS[base]},clear=True):
+                titan_design.seed(db)
+                self.assertTrue(titan_build.run(db,root,factory.inspect,factory.privacy_gate)[0]["built"])
+                report=build_web.produce_sites(db,root,factory.inspect,factory.privacy_gate)
+                self.assertEqual(report["new"],1,report)
+                self.assertFalse(report["browser_ui_verified"])
+                path=root/"output"/"static-sites"/(base+"-SITE-V1.zip")
+                before=hashlib.sha256(path.read_bytes()).hexdigest()
+                self.assertEqual(build_web.produce_sites(db,root,factory.inspect,factory.privacy_gate)["new"],0)
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),before)
+                factory.cycle(publish=False)
+                q=json.loads((root/"qualification-queue.json").read_text())
+                item=next(x for x in q["items"] if x["sku"].endswith("-SITE-V1"))
+                self.assertEqual(item["status"],"site_candidate_browser_review_required")
+                self.assertIn("browser_ui_test",item["pending_checks"])
+                self.assertFalse(item["sale_enabled"])
+                self.assertEqual(json.loads((root/"metrics.json").read_text())["static_sites"],1)
+                self.assertTrue(any(x["sku"].endswith("-SITE-V1") and x["family"]=="Web" and not x["payment_enabled"] for x in json.loads((root/"public-catalog.json").read_text())["products"]))
+
+
+    def test_adaptive_limits_never_exceed_operator_configuration(self):
+        c=control.defaults()
+        c.update(batch=40,workers=3,prototypes=8,proposals=5)
+        before=json.dumps(c,sort_keys=True)
+        ample={"available_memory_bytes":12*control.GIB,"cpu_count":8,"load_per_cpu":0.1,"disk_free_bytes":100*control.GIB}
+        self.assertEqual(control.adaptive_budget(c,ample)["limits"],{k:c[k] for k in control.LIMITS})
+        moderate=control.adaptive_budget(c,dict(ample,available_memory_bytes=4*control.GIB))
+        self.assertEqual(moderate["limits"],{"batch":10,"workers":2,"prototypes":2,"proposals":1})
+        low=control.adaptive_budget(c,dict(ample,available_memory_bytes=2*control.GIB))
+        self.assertEqual(low["limits"],{"batch":5,"workers":1,"prototypes":1,"proposals":0})
+        critical=control.adaptive_budget(c,dict(ample,available_memory_bytes=control.GIB//2))
+        self.assertEqual(critical["limits"]["batch"],0)
+        self.assertEqual(critical["limits"]["prototypes"],0)
+        self.assertEqual(critical["limits"]["proposals"],0)
+        self.assertEqual(control.adaptive_budget(c,ample,pending_evaluations=80)["limits"]["proposals"],0)
+        unknown=control.adaptive_budget(c,dict(ample,available_memory_bytes=None))
+        self.assertEqual(unknown["limits"]["workers"],1)
+        self.assertEqual(unknown["limits"]["proposals"],1)
+        self.assertEqual(json.dumps(c,sort_keys=True),before)
+        c["modules"]["innovation_evaluation"]=False
+        self.assertEqual(control.adaptive_budget(c,ample)["limits"]["proposals"],0)
+        c["paused"]=True
+        self.assertEqual(control.adaptive_budget(c,ample)["limits"]["batch"],0)
+        self.assertEqual(control.adaptive_budget(c,ample)["limits"]["prototypes"],0)
+
+    def test_adaptive_budget_is_applied_to_real_design_dispatch(self):
+        import build_utilities,titan_innovation,titan_build,titan_discovery,titan_design,titan_local_design
+        import build_apps,build_make,build_web
+        from contextlib import ExitStack
+        with tempfile.TemporaryDirectory() as d,ExitStack() as stack:
+            root=Path(d)
+            stack.enter_context(patch.object(factory,"STATE",root))
+            stack.enter_context(patch.object(factory,"titan_selftest",return_value=True))
+            for name in ("RULE_CONTRACTS","AGGREGATE_CONTRACTS","INTEGRITY_CONTRACTS","ALLOCATION_CONTRACTS","CURATED_WORKFLOW_CONTRACTS"):
+                stack.enter_context(patch.object(build_utilities,name,{}))
+            stack.enter_context(patch.object(build_utilities,"PROGRAMS",{}))
+            stack.enter_context(patch.object(titan_discovery,"discover",return_value={"source_missing":True}))
+            stack.enter_context(patch.object(titan_discovery,"discover_occupations",return_value={"source_missing":True}))
+            evaluation=stack.enter_context(patch.object(titan_innovation,"evaluate_pending",return_value={"fixture_passed":0,"fixture_failed":0}))
+            review=stack.enter_context(patch.object(titan_innovation,"auto_review",return_value={}))
+            seed=stack.enter_context(patch.object(titan_design,"seed"))
+            build=stack.enter_context(patch.object(titan_build,"run",return_value=[]))
+            model=stack.enter_context(patch.object(titan_local_design,"run"))
+            webapp=stack.enter_context(patch.object(build_apps,"produce_webapps",return_value={}))
+            make=stack.enter_context(patch.object(build_make,"produce_rule_editions",return_value={}))
+            web=stack.enter_context(patch.object(build_web,"produce_sites",return_value={}))
+            experimental=stack.enter_context(patch.object(titan_build,"run_experimental",return_value={}))
+            c=control.defaults()
+            c["ollama"]="on"
+            control.save(root,c)
+            original=(root/"factory-control.json").read_bytes()
+            low={"available_memory_bytes":control.GIB//2,"cpu_count":8,"load_per_cpu":0,"disk_free_bytes":100*control.GIB}
+            with patch.object(control,"resource_snapshot",return_value=low):
+                factory.titan_plan()
+            for mock in (evaluation,review,seed,build,model,webapp,make,web,experimental):mock.assert_not_called()
+            self.assertIn("critical_memory_pressure",json.loads((root/"resource-status.json").read_text())["reasons"])
+            self.assertEqual((root/"factory-control.json").read_bytes(),original)
+            ample=dict(low,available_memory_bytes=4*control.GIB)
+            with patch.object(control,"resource_snapshot",return_value=ample):
+                factory.titan_plan()
+            self.assertEqual(evaluation.call_args.kwargs["limit"],10)
+            self.assertEqual(build.call_args.kwargs["workers"],2)
+            self.assertEqual(build.call_args.kwargs["limit"],10)
+            self.assertEqual(webapp.call_args.kwargs["limit"],2)
+            self.assertEqual(make.call_args.kwargs["limit"],2)
+            self.assertEqual(web.call_args.kwargs["limit"],2)
+            self.assertEqual(experimental.call_args.kwargs["limit"],2)
+            self.assertEqual((root/"factory-control.json").read_bytes(),original)
+
+
+    def test_analysis_application_two_views_and_stale_certificate(self):
+        import sqlite3,zipfile,hashlib,build_apps,build_utilities,titan_innovation,titan_design,titan_build
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as d,patch.object(factory,"STATE",Path(d)),patch.object(factory,"discover",return_value=[]):
+            root=Path(d)
+            with closing(sqlite3.connect(root/"titan-queue.db")) as db,patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                key=titan_innovation.intake(db,{"kind":"group_formula","expression":["a","b","mul","1","add"],"reduction":"sum","evidence":"synthetic acceptance"})
+                self.assertEqual(titan_innovation.evaluate_pending(db,root)["fixture_passed"],1)
+                self.assertTrue(titan_innovation.approve(db,key))
+                titan_design.seed(db)
+                self.assertTrue(titan_build.run(db,root,factory.inspect,factory.privacy_gate)[0]["built"])
+                sku="FLUX-PY-INNOV-"+key.upper()
+                report=build_apps.produce_webapps(db,root,factory.inspect,factory.privacy_gate,limit=1)
+                self.assertEqual(report["new"],1)
+                self.assertEqual(report["verified_analysis_editions"],1)
+                archive=root/"output"/"local-webapps"/(sku+"-ANALYSIS-V1.zip")
+                before=hashlib.sha256(archive.read_bytes()).hexdigest()
+                report=build_apps.produce_webapps(db,root,factory.inspect,factory.privacy_gate,limit=2)
+                self.assertEqual(report["new"],1) # Only the existing-style web edition is new.
+                self.assertEqual(report["verified_analysis_editions"],1)
+                self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(),before)
+                self.assertEqual(build_apps.produce_webapps(db,root,factory.inspect,factory.privacy_gate)["new"],0)
+                factory.cycle(publish=False)
+                q=json.loads((root/"qualification-queue.json").read_text())
+                item=next(x for x in q["items"] if x["sku"].endswith("-ANALYSIS-V1"))
+                self.assertEqual(item["status"],"analysis_app_candidate_browser_review_required")
+                self.assertIn("browser_ui_test",item["pending_checks"])
+                self.assertFalse(item["sale_enabled"])
+                self.assertIn("independent_detail_output",item["evidence"][0]["runtime_checks"])
+                self.assertEqual(json.loads((root/"metrics.json").read_text())["analysis_apps"],1)
+                self.assertTrue(any(x["sku"].endswith("-ANALYSIS-V1") and x["family"]=="Application" and not x["payment_enabled"] for x in json.loads((root/"public-catalog.json").read_text())["products"]))
+                with db:db.execute("UPDATE capability_reviews SET code_sha256='stale' WHERE id=?",(key,))
+                factory.cycle(publish=False)
+                q=json.loads((root/"qualification-queue.json").read_text())
+                item=next(x for x in q["items"] if x["sku"].endswith("-ANALYSIS-V1"))
+                self.assertNotEqual(item["status"],"analysis_app_candidate_browser_review_required")
+                self.assertEqual(json.loads((root/"metrics.json").read_text())["analysis_apps"],0)
+                self.assertFalse(any(x["sku"]==sku for x in json.loads((root/"public-catalog.json").read_text())["products"]))
+                self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(),before)

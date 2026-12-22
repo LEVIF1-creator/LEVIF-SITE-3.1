@@ -47,10 +47,130 @@ def classify(db,limit=250):
 
 def design_backlog(db,limit=20):
     """Rank unresolved functional families by catalogue coverage, not market demand."""
+    import titan_innovation
+    titan_innovation.init(db)
     rows=db.execute("""SELECT t.family,count(*),count(DISTINCT n.occupation)
         FROM discovery_triage t JOIN discovery_needs n ON n.id=t.id
         WHERE t.state='schema_required'
+        AND NOT EXISTS (SELECT 1 FROM discovery_contract_links l JOIN innovation_needs i ON i.id=l.contract_id
+            WHERE l.need_id=n.id AND i.status='design_approved')
         GROUP BY t.family ORDER BY count(DISTINCT n.occupation) DESC,t.family LIMIT ?""",
         (min(100,max(1,limit)),)).fetchall()
     return [{"family":family,"descriptions":count,"occupations":jobs,
              "market_demand_verified":False} for family,count,jobs in rows]
+
+# Conservative, versioned routing. A route is coverage, not another product or
+# proof that a fictional catalogue description corresponds to market demand.
+ROUTER_REVISION=1
+def route_title(title,benefit):
+    import re,unicodedata
+    norm=lambda text:unicodedata.normalize("NFKD",text).encode("ascii","ignore").decode().lower()
+    t,b=norm(title),norm(benefit)
+    s=t+" "+b
+    if re.search(r"\b(contradict\w*|contradiction\w*)\b",s) and re.search(r"\b(mention\w*|declar\w*|reference\w*)\b",s):
+        return "DECLARED-REFERENCE-CONFLICT"
+    if re.search(r"\b(revision\w*|version\w*|indice\w*)\b",s) and re.search(r"\b(comparer|differ\w*|diverg\w*|ancien\w*|autre)\b",s):
+        return "REGISTER-VERSION-CHECK"
+    if "tolerance" in s and re.search(r"\b(montant\w*|budget\w*|centime\w*)\b",s):
+        return "AMOUNT-TOLERANCE-RECONCILIATION"
+    if re.search(r"\b(echeance\w*|jalon\w*|date\w*)\b",s) and re.search(r"\b(revue\w*|relecture\w*)\b",s) and re.search(r"\b(depass\w*|echu\w*|retard\w*|au-dela)\b",s):
+        return "OPEN-REVIEW-DEADLINE"
+    if re.search(r"\b(clos\w*|ferm\w*|transfer\w*|pret\w*)\b",s) and re.search(r"\b(sans|absence|manqu\w*)\b",s) and re.search(r"\b(trace\w*|preuve\w*|reference\w*|recapitulatif\w*|bordereau\w*)\b",s):
+        return "CONDITIONAL-TRACE-CHECK"
+    # Counts of register rows are not evidence of identifier-level membership.
+    if re.search(r"\b(registre\w*|inventaire\w*)\b",s) and re.search(r"\b(identifiant\w*|reference\w*)\b",s) and re.search(r"\b(absent\w*|manquant\w*)\b",s) and "nombre" not in b:
+        return "REGISTER-MEMBERSHIP-RECONCILIATION"
+    return None
+
+def route_contracts(db,limit=500):
+    import titan_innovation
+    titan_innovation.init(db)
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='discovery_needs'").fetchone():
+        return {"processed":0,"linked":0,"new_contracts":0,"source_missing":True}
+    db.execute("""CREATE TABLE IF NOT EXISTS discovery_routes(
+        need_id TEXT PRIMARY KEY, revision INTEGER NOT NULL, workflow TEXT)""")
+    db.commit()
+    rows=db.execute("""SELECT n.id,n.title,n.benefit FROM discovery_needs n
+        LEFT JOIN discovery_routes r ON r.need_id=n.id
+        WHERE r.need_id IS NULL OR r.revision<?
+        ORDER BY n.id LIMIT ?""",(ROUTER_REVISION,min(2000,max(1,limit)))).fetchall()
+    result={"processed":len(rows),"linked":0,"new_contracts":0}
+    keys={}
+    for key,title,benefit in rows:
+        workflow=route_title(title,benefit)
+        if workflow and workflow not in keys:
+            before=db.total_changes
+            keys[workflow]=titan_innovation.intake(db,{"kind":"curated","workflow":workflow,"evidence":"Deterministic catalogue route: "+workflow})
+            result["new_contracts"]+=int(db.total_changes>before)
+        with db:
+            if workflow:
+                result["linked"]+=db.execute("INSERT OR IGNORE INTO discovery_contract_links VALUES(?,?)",(key,keys[workflow])).rowcount
+            db.execute("INSERT OR REPLACE INTO discovery_routes VALUES(?,?,?)",(key,ROUTER_REVISION,workflow))
+    result["remaining"]=db.execute("""SELECT count(*) FROM discovery_needs n
+        LEFT JOIN discovery_routes r ON r.need_id=n.id WHERE r.need_id IS NULL OR r.revision<?""",(ROUTER_REVISION,)).fetchone()[0]
+    result["covered_needs"]=db.execute("SELECT count(DISTINCT need_id) FROM discovery_contract_links").fetchone()[0]
+    return result
+
+
+def design_coverage(db):
+    """Disjoint coverage counts; a linked proposal is not a fabricated product."""
+    import titan_innovation
+    titan_innovation.init(db)
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='discovery_needs'").fetchone():return {"source_missing":True}
+    rows=db.execute("""SELECT state,count(*) FROM (
+        SELECT CASE
+          WHEN MAX(CASE WHEN i.status='design_approved' THEN 1 ELSE 0 END)=1 THEN 'technically_covered'
+          WHEN MAX(CASE WHEN i.status IN ('review_required','fixture_passed') THEN 1 ELSE 0 END)=1 THEN 'evaluation_pending'
+          WHEN MAX(CASE WHEN i.status='business_review_pending' THEN 1 ELSE 0 END)=1 THEN 'prototype_review'
+          WHEN MAX(CASE WHEN i.status='fixture_failed' THEN 1 ELSE 0 END)=1 THEN 'failed_only'
+          ELSE 'no_linked_contract' END AS state
+        FROM discovery_needs n LEFT JOIN discovery_contract_links l ON l.need_id=n.id
+        LEFT JOIN innovation_needs i ON i.id=l.contract_id GROUP BY n.id)
+        GROUP BY state""").fetchall()
+    counts={k:0 for k in ("technically_covered","evaluation_pending","prototype_review","failed_only","no_linked_contract")}
+    counts.update(dict(rows))
+    return {"indexed_needs":sum(counts.values()),"counts":counts,"unresolved_needs":sum(counts.values())-counts["technically_covered"],
+            "market_demand_verified":False}
+
+
+def discover_occupations(db,root,limit=250):
+    """Ingest existing occupation descriptions as design prompts, not market observations."""
+    source=Path(root)/"flux/metiers/lots.json"
+    if not source.is_file():return {"source_missing":True}
+    raw=source.read_bytes()
+    if len(raw)>8*1024*1024:raise ValueError("occupation source exceeds safe bound")
+    revision=hashlib.sha256(raw).hexdigest()
+    data=json.loads(raw)
+    if not isinstance(data,list) or any(not isinstance(group,list) for group in data):
+        raise ValueError("invalid occupation catalogue")
+    entries=[entry for group in data for entry in group]
+    if len(entries)>100000:raise ValueError("too many occupation entries")
+    if any(not isinstance(entry,list) or len(entry)!=3 or any(not isinstance(x,str) or not x.strip() or len(x)>1000 for x in entry) for entry in entries):
+        raise ValueError("invalid occupation description")
+    db.execute("CREATE TABLE IF NOT EXISTS discovery_needs(id TEXT PRIMARY KEY, occupation TEXT, title TEXT, benefit TEXT, source_revision TEXT)")
+    db.execute("CREATE TABLE IF NOT EXISTS discovery_progress(revision TEXT PRIMARY KEY, position INTEGER)")
+    db.execute("CREATE TABLE IF NOT EXISTS discovery_occupation_context(need_id TEXT PRIMARY KEY, occupation_code TEXT NOT NULL)")
+    cursor="occupations:"+revision
+    row=db.execute("SELECT position FROM discovery_progress WHERE revision=?",(cursor,)).fetchone()
+    start=row[0] if row else 0
+    end=min(len(entries),start+max(1,min(1000,int(limit))))
+    added=0
+    with db:
+        for code,name,summary in entries[start:end]:
+            code,name,summary=code.strip(),name.strip(),summary.strip()
+            title="Activités métier — "+name
+            # The exact source text is the design context. Do not invent extra tasks.
+            key=hashlib.sha256(json.dumps([code,title,summary],ensure_ascii=False).encode()).hexdigest()
+            added+=db.execute("INSERT OR IGNORE INTO discovery_needs VALUES(?,?,?,?,?)",(key,code,title,summary,revision)).rowcount
+            db.execute("INSERT OR IGNORE INTO discovery_occupation_context VALUES(?,?)",(key,code))
+        db.execute("INSERT OR REPLACE INTO discovery_progress VALUES(?,?)",(cursor,end))
+    return {"source_descriptions":len(entries),"processed":end,"new_candidates":added,"complete":end==len(entries),
+            "source_kind":"occupation_context","market_demand_verified":False}
+
+def design_source_counts(db):
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='discovery_needs'").fetchone():return {}
+    total=db.execute("SELECT count(*) FROM discovery_needs").fetchone()[0]
+    contextual=0
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='discovery_occupation_context'").fetchone():
+        contextual=db.execute("SELECT count(*) FROM discovery_occupation_context c JOIN discovery_needs n ON n.id=c.need_id").fetchone()[0]
+    return {"occupation_contexts":contextual,"other_catalogue_descriptions":total-contextual}

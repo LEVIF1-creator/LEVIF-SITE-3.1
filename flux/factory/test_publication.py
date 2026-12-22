@@ -38,3 +38,17 @@ class PublicationTests(unittest.TestCase):
         open_url.return_value=remote([a,a],"sha")
         with self.assertRaises(ValueError):publish_catalog({"products":[a]})
         self.assertEqual(open_url.call_count,1)
+
+    @patch.dict("os.environ",{"FLUX_CATALOG_TOKEN":"synthetic"})
+    @patch("urllib.request.urlopen")
+    def test_placeholder_title_enriched_without_changing_existing_product(self,open_url):
+        sku="FLUX-PY-INNOV-"+"A"*64
+        a={"sku":sku,"sha256":"same","payment_enabled":False,"status":"fixture_tested","title":sku.removeprefix("FLUX-PY-").replace("-"," ").title(),"price_cents":3900}
+        candidate=dict(a,title="Contrôle des versions de registres",price_cents=1)
+        open_url.side_effect=[remote([a],"sha"),response({})]
+        self.assertEqual(publish_catalog({"products":[candidate]})["added_metadata"],0)
+        payload=json.loads(open_url.call_args.args[0].data)
+        result=json.loads(base64.b64decode(payload["content"]))["products"][0]
+        self.assertEqual(result["title"],candidate["title"])
+        self.assertEqual(result["price_cents"],3900)
+        self.assertEqual(result["sha256"],"same")

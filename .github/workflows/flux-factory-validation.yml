@@ -42,11 +42,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate encrypted staging and local key handling on Windows
+        working-directory: flux/factory
+        run: python -m unittest test_encrypted_bridge_v15 test_archive_key_windows test_encrypted_release_v17 test_archive_safety_v18 test_catalog_capacity_v18 test_cycle_lock_v19
       - name: Validate Windows desktop shortcut and read-only reports
         run: python -m unittest discover -s flux/factory -p 'test_factory_desktop.py'
       - name: Validate exact ZIP staging on Windows
         working-directory: flux/factory
         run: python -m unittest test_factory_control
+      - name: Validate autonomous capabilities and independent review on Windows
+        working-directory: flux/factory
+        run: python -m unittest test_titan_innovation.InnovationTests.test_self_extension_formula_independent_review_and_real_manufacture test_titan_innovation.InnovationTests.test_capability_review_rejects_bad_calculation_and_dead_input test_titan_innovation.InnovationTests.test_sampled_equivalence_is_not_second_capability test_titan_innovation.InnovationTests.test_grouped_capability_lifecycle test_titan_innovation.InnovationTests.test_grouped_capability_independent_reductions_and_tamper
       - name: Validate isolated FLUX checkout on Windows
         working-directory: flux/factory
         run: python -m unittest test_runtime_isolation
@@ -60,3 +69,7 @@ jobs:
             [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $file), [ref]$tokens, [ref]$errors) | Out-Null
             if ($errors.Count -gt 0) { throw ($errors | Out-String) }
           }
+
+      - name: Validate controlled rollback with disposable scheduled tasks on Windows
+        shell: pwsh
+        run: ./flux/factory/test-controlled-rollback.ps1
