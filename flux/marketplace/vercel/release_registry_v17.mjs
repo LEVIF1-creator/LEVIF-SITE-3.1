@@ -3,6 +3,7 @@
 // retrieve trusted remote metadata AND hash the actual encrypted asset bytes.
 import {createHash} from 'node:crypto';
 import {MAX_ARCHIVE_BYTES} from './verified_transport_v16.mjs';
+import {previewOrigin} from './preview_guard_v22.mjs';
 const refuse=()=>{throw Error('test release registry refused')};
 const sha=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const sku=x=>typeof x==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(x);
@@ -16,15 +17,9 @@ const name=x=>createHash('sha256').update(JSON.stringify([x.sku,x.version,x.sha2
 function normal(row){
  return row&&{...row,releaseId:Number(row.releaseId),assetId:Number(row.assetId),bytes:Number(row.bytes),verifiedAt:Number(row.verifiedAt)};
 }
-export function createTestReleaseRegistry({mode,db,owner,repo,verifyRemote,now=sec}){
- if(mode!=='test'||prod()||!db||typeof db.query!=='function'||typeof verifyRemote!=='function'||typeof now!=='function'||
- typeof owner!=='string'||!/^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/.test(owner)||
- typeof repo!=='string'||!/^[A-Za-z0-9_.-]{1,100}$/.test(repo)||repo==='.'||repo==='..')refuse();
- const repository=(owner+'/'+repo).toLowerCase();
- function clock(){if(prod())refuse();const n=now();if(!positive(n))refuse();return n;}
- const identity=x=>x&&sku(x.sku)&&version(x.version)&&sha(x.sha256);
- async function findRelease(q){
-  clock();if(!identity(q))return null;
+const identity=x=>x&&sku(x.sku)&&version(x.version)&&sha(x.sha256);
+async function lookupRelease(db,repository,q){
+  if(!identity(q))return null;
   const {rows:[r]}=await db.query(`SELECT a.sku,a.version,a.sha256,a.repository,a.release_id::text AS "releaseId",
    a.asset_id::text AS "assetId",a.asset_name AS "assetName",a.encrypted_sha256 AS "encryptedSha256",
    a.plaintext_bytes AS bytes,a.proof_ref AS "proofRef",a.verified_at::text AS "verifiedAt"
@@ -38,7 +33,23 @@ export function createTestReleaseRegistry({mode,db,owner,repo,verifyRemote,now=s
     out.assetName!==name(out)||!ref(out.proofRef)||!positive(out.verifiedAt))refuse();
   // Exact V16 resolver data plus audit metadata. No URL/token/path.
   return out;
- }
+}
+// Read-only lookup for the separate Preview test database. Remote evidence
+// registration stays local-only; no release or offer can be published here.
+export function createPreviewReleaseFinder({env=process.env,db,owner,repo}){
+ previewOrigin(env);
+ if(!db||typeof db.query!=='function'||typeof owner!=='string'||!/^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/.test(owner)||
+  typeof repo!=='string'||!/^[A-Za-z0-9_.-]{1,100}$/.test(repo)||repo==='.'||repo==='..')refuse();
+ const repository=(owner+'/'+repo).toLowerCase();
+ return async q=>{previewOrigin(env);return lookupRelease(db,repository,q)};
+}
+export function createTestReleaseRegistry({mode,db,owner,repo,verifyRemote,now=sec}){
+ if(mode!=='test'||prod()||!db||typeof db.query!=='function'||typeof verifyRemote!=='function'||typeof now!=='function'||
+ typeof owner!=='string'||!/^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/.test(owner)||
+ typeof repo!=='string'||!/^[A-Za-z0-9_.-]{1,100}$/.test(repo)||repo==='.'||repo==='..')refuse();
+ const repository=(owner+'/'+repo).toLowerCase();
+ function clock(){if(prod())refuse();const n=now();if(!positive(n))refuse();return n;}
+ async function findRelease(q){clock();return lookupRelease(db,repository,q);}
  async function registerVerifiedAsset(candidate){
   clock();if(!identity(candidate)||candidate.repository!==repository||!positive(candidate.releaseId)||!positive(candidate.assetId)||
     !sha(candidate.encryptedSha256)||!Number.isSafeInteger(candidate.bytes)||candidate.bytes<4||candidate.bytes>MAX_ARCHIVE_BYTES||

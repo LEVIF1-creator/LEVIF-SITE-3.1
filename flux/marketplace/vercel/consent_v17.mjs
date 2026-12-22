@@ -3,6 +3,7 @@
 // against the trusted evidence stores; they must never echo a browser assertion.
 import {createHash} from 'node:crypto';
 import {authenticatedTestEmail} from './accounts_v11.mjs';
+import {previewOrigin} from './preview_guard_v22.mjs';
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const SHA=/^[a-f0-9]{64}$/;
 const sid=x=>typeof x==='string'&&/^cs_test_[A-Za-z0-9]{1,200}$/.test(x);
@@ -13,14 +14,8 @@ const instant=x=>Number.isSafeInteger(x)&&x>0;
 const prod=()=>process.env.NODE_ENV==='production'||process.env.VERCEL_ENV==='production'||Boolean(process.env.VERCEL);
 const fail=()=>{throw Error('test consent refused')};
 const sec=()=>Math.floor(Date.now()/1000);
-export function createTestConsentStore({mode,db,policyVersion,policySha256,verifyAcceptance,verifyConfirmation,expiresAfterSeconds,now=sec}){
- if(mode!=='test'||prod()||!db||typeof db.query!=='function'||!policy(policyVersion)||!digest(policySha256)||
- typeof verifyAcceptance!=='function'||typeof verifyConfirmation!=='function'||!Number.isSafeInteger(expiresAfterSeconds)||
- expiresAfterSeconds<60||expiresAfterSeconds>365*86400||typeof now!=='function')fail();
- function guard(){if(prod())fail();const n=now();if(!instant(n))fail();return n;}
- const identity=(e,id,email)=>e?.orderId===id&&e.email===email&&e.policyVersion===policyVersion&&e.policySha256===policySha256;
- async function readConsent({id,email,policyVersion:requested}){
-  const n=guard();if(!sid(id)||requested!==policyVersion||typeof email!=='string')return null;
+async function lookupConsent(db,{id,email,policyVersion,policySha256,n}){
+  if(!sid(id)||typeof email!=='string'||!policy(policyVersion)||!digest(policySha256)||!instant(n))return null;
   const {rows:[r]}=await db.query(`SELECT c.session_id AS "orderId",u.email,c.policy_version AS "policyVersion",
      c.accepted_at::text AS "acceptedAt",c.expires_at::text AS "expiresAt",false AS revoked
      FROM flux_market.test_download_consents c JOIN flux_market.test_customers u ON u.id=c.customer_id
@@ -31,6 +26,25 @@ export function createTestConsentStore({mode,db,policyVersion,policySha256,verif
      [id,email,policyVersion,policySha256,n]);
   if(!r)return null;
   return {...r,acceptedAt:Number(r.acceptedAt),expiresAt:Number(r.expiresAt)};
+}
+// Preview uses only the durable read path. Local V17 acceptance/revocation
+// APIs remain disabled on Vercel. No proof is synthesized by this reader.
+export function createPreviewConsentReader({env=process.env,db,policyVersion,policySha256,now=sec}){
+ previewOrigin(env);if(!db||typeof db.query!=='function'||!policy(policyVersion)||!digest(policySha256)||typeof now!=='function')fail();
+ return async ({id,email,policyVersion:requested})=>{
+  previewOrigin(env);if(requested!==policyVersion)return null;
+  return lookupConsent(db,{id,email,policyVersion,policySha256,n:now()});
+ };
+}
+export function createTestConsentStore({mode,db,policyVersion,policySha256,verifyAcceptance,verifyConfirmation,expiresAfterSeconds,now=sec}){
+ if(mode!=='test'||prod()||!db||typeof db.query!=='function'||!policy(policyVersion)||!digest(policySha256)||
+ typeof verifyAcceptance!=='function'||typeof verifyConfirmation!=='function'||!Number.isSafeInteger(expiresAfterSeconds)||
+ expiresAfterSeconds<60||expiresAfterSeconds>365*86400||typeof now!=='function')fail();
+ function guard(){if(prod())fail();const n=now();if(!instant(n))fail();return n;}
+ const identity=(e,id,email)=>e?.orderId===id&&e.email===email&&e.policyVersion===policyVersion&&e.policySha256===policySha256;
+ async function readConsent({id,email,policyVersion:requested}){
+  const n=guard();if(requested!==policyVersion)return null;
+  return lookupConsent(db,{id,email,policyVersion,policySha256,n});
  }
  // Acceptance and confirmation must be independently verified by the server.
  // 'acceptanceProof' and 'confirmationProof' are opaque references, never boolean fields.
