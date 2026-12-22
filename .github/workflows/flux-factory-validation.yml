@@ -69,3 +69,7 @@ jobs:
             [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $file), [ref]$tokens, [ref]$errors) | Out-Null
             if ($errors.Count -gt 0) { throw ($errors | Out-String) }
           }
+
+      - name: Validate controlled rollback with disposable scheduled tasks on Windows
+        shell: pwsh
+        run: ./flux/factory/test-controlled-rollback.ps1
