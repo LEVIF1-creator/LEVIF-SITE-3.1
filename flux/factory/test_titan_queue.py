@@ -43,4 +43,44 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(q.claim(self.db),[])
         with self.db:self.db.execute("UPDATE titan_tasks SET retry_after=0 WHERE id=?",(key,))
         self.assertEqual(q.claim(self.db)[0]["id"],key)
+class ArtifactRecoveryTests(unittest.TestCase):
+    def test_exact_restore_and_conflicting_destination(self):
+        import hashlib,tempfile,zipfile
+        from pathlib import Path
+        import titan_build
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve()
+            output=root/"output"/"utilities";output.mkdir(parents=True)
+            backup=root/"commerce-staging"/"objects";backup.mkdir(parents=True)
+            data=root/"original.zip"
+            with zipfile.ZipFile(data,"w") as z:z.writestr("README.txt","fixture")
+            key=hashlib.sha256(data.read_bytes()).hexdigest()
+            (backup/(key+".zip")).write_bytes(data.read_bytes())
+            db=sqlite3.connect(":memory:")
+            self.addCleanup(db.close);q.init(db)
+            spec=dict(generator="utility",generator_version="v1",functional_contract="sum",inputs=["a"],outputs=["total"],acceptance_tests={"a":1})
+            task_id=q.enqueue(db,spec);task=q.claim(db)[0];q.finish(db,task_id,task["lease_token"],key)
+            contracts={"v1":("FLUX-PY-TEST-001",None)}
+            destination=output/"FLUX-PY-TEST-001.zip"
+            def inspect(path):
+                with zipfile.ZipFile(path) as z:self.assertIsNone(z.testzip())
+            def privacy(z):self.assertEqual(z.read("README.txt"),b"fixture")
+            def reconcile():
+                with db:db.execute("DELETE FROM artifact_recovery_cursor") if db.execute("SELECT 1 FROM sqlite_master WHERE name='artifact_recovery_cursor'").fetchone() else None
+                return titan_build.reconcile_built(db,root,contracts,inspect,privacy)
+            self.assertEqual(reconcile()["counts"],{"restored":1})
+            self.assertEqual(destination.read_bytes(),data.read_bytes())
+            self.assertEqual(q.metrics(db)["tasks"],{"built":1})
+            destination.write_bytes(b"conflict")
+            self.assertEqual(reconcile()["counts"],{"archive_conflict":1})
+            self.assertEqual(destination.read_bytes(),b"conflict")
+            self.assertEqual(q.metrics(db)["tasks"],{"review":1})
+            destination.unlink()
+            self.assertEqual(reconcile()["counts"],{"restored":1})
+            self.assertEqual(q.metrics(db)["tasks"],{"built":1})
+            destination.unlink();(backup/(key+".zip")).write_bytes(b"corrupt")
+            self.assertEqual(reconcile()["counts"],{"archive_missing":1})
+            self.assertFalse(destination.exists())
+            self.assertEqual(db.execute("SELECT state,artifact_sha256 FROM titan_tasks").fetchone(),("review",key))
+
 if __name__=="__main__":unittest.main()
