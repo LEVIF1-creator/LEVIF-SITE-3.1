@@ -57,6 +57,8 @@ class IsolatedCycleTest(unittest.TestCase):
             stages = {**report["stages"], "production": {"status": "failed"}}
             self.assertEqual(evaluate(stages=stages), ("cycle_failed", 1,
                          {"reason": "stage_failed", "failed_stages": ["production"]}))
+            self.assertEqual(final_status(data, 42, 100, 300, 1),
+                             ("cycle_failed", 1, {"reason": "stage_failed", "failed_stages": ["production"]}))
             (data / "integrated-cycle.json").unlink()
             self.assertEqual(final_status(data, 42, 100, 300, 0),
                              ("cycle_failed", 1, {"reason": "terminal_report_unverified"}))
