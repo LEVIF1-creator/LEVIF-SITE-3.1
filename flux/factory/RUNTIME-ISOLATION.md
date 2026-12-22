@@ -19,3 +19,5 @@ Le lanceur isolé actualise runner-status.json toutes les 15 secondes et signale
 Le raccourci historique peut continuer à lire les mêmes données mais reste lié à l'ancien checkout. Sa migration est distincte.
 
 La détection distingue désormais la durée de l'étape et l'âge de la dernière progression observée dans la conception ou la fabrication. Les rapports secondaires doivent correspondre au PID et à l'étape en cours. Un signal de blocage reste une suspicion, jamais une autorisation de tuer le moteur.
+
+Une synchronisation qui ne change pas l'arbre Git `flux/` conserve la révision active (`unchanged`). Les changements des autres sites ne déclenchent donc pas de mise à jour du runtime. La récupération de métadonnées Git du dépôt commun reste possible. L'ancien lanceur Windows doit toujours être migré lors d'un arrêt contrôlé ; une fusion GitHub seule ne modifie pas une tâche déjà installée.
