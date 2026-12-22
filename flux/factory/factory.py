@@ -603,12 +603,80 @@ def private_cloud_preflight(staging):
         result.update(status="preflight_deferred",error=type(exc).__name__)
     return result
 
+def encrypted_staging_preflight(staging, limit=20):
+    """Prepare encrypted candidates locally; never publish or activate sales."""
+    result={"status":"disabled","counts":{},"payment_enabled":False}
+    if os.environ.get("FLUX_ENCRYPTED_STAGING_ENABLED")!="true":return result
+    if staging.get("transfer_manifest_status")!="ready":
+        result["status"]="awaiting_staging";return result
+    import re
+    if not re.fullmatch(r"[a-fA-F0-9]{64}",os.environ.get("FLUX_ARCHIVE_MASTER_HEX","")):
+        result["status"]="awaiting_master_key";return result
+    node=shutil.which("node")
+    script=ROOT/"flux"/"marketplace"/"vercel"/"encrypted_cli_v14.mjs"
+    if not node or not script.is_file():
+        result["status"]="awaiting_runtime";return result
+    from collections import Counter
+    counts=Counter()
+    try:
+        target=Path(staging["local_staging_root"])
+        output=target/"encrypted"
+        if target.resolve()!=target or output.resolve()!=output or any((p/".git").exists() for p in (output,*output.parents)):
+            raise ValueError("unsafe staging")
+        output.mkdir(exist_ok=True)
+        attempts=0
+        existing_attempts=0
+        # Rotate existing verification separately so it does not starve new archives.
+        cursor_path=output/".verification-cursor.json"
+        if cursor_path.is_symlink():raise ValueError("unsafe cursor")
+        try: cursors=json.loads(cursor_path.read_text(encoding="utf8"))
+        except (OSError,ValueError,TypeError,AttributeError):cursors={}
+        if not isinstance(cursors,dict):cursors={}
+        cursor=cursors.get("cursor","")
+        new_cursor=cursors.get("new_cursor","")
+        if not isinstance(new_cursor,str):new_cursor=""
+        new_last=new_cursor
+        if not isinstance(cursor,str):cursor=""
+        last=cursor
+        eligible=[]
+        for item in staging["items"]:
+            if item.get("status")!="staged_exact_zip":continue
+            sku,key=item["sku"],item["sha256"]
+            if not re.fullmatch(r"FLUX-[A-Z0-9-]{1,122}",sku) or not re.fullmatch(r"[a-f0-9]{64}",key):
+                counts["unsupported_identity"]+=1;continue
+            source=target/"objects"/(key+".zip")
+            ident=hashlib.sha256(json.dumps([sku,"v1",key],separators=(",",":")).encode()).hexdigest()
+            existing=(output/(ident+".json")).exists() and (output/(ident+".fluxenc")).exists()
+            eligible.append((ident,sku,key,source,existing))
+        for ident,sku,key,source,existing in sorted(eligible,key=lambda x:(x[4],x[0]<=(cursor if x[4] else new_cursor),x[0])):
+            if existing and existing_attempts>=limit:
+                counts["queued_verification"]+=1;continue
+            if existing:
+                existing_attempts+=1;last=ident
+            if not existing and attempts>=limit:
+                counts["queued"]+=1;continue
+            if not existing:attempts+=1;new_last=ident
+            try:
+                if source.is_symlink() or source.resolve()!=source or not source.is_file():raise ValueError("unsafe source")
+                with source.open("rb") as stream:
+                    if hashlib.file_digest(stream,"sha256").hexdigest()!=key:raise ValueError("source changed")
+                proc=subprocess.run([node,str(script),str(source),str(output),str(ROOT),sku,"v1","--resume-exact",key],capture_output=True,timeout=60,check=True)
+                receipt=json.loads(proc.stdout)
+                if receipt.get("sha256")!=key or receipt.get("sku")!=sku or receipt.get("version")!="v1" or receipt.get("file")!=ident+".fluxenc" or receipt.get("paymentEnabled") is not False:raise ValueError("invalid receipt")
+                counts["verified_existing" if existing else "encrypted"]+=1
+            except (OSError,ValueError,subprocess.SubprocessError):counts["deferred"]+=1
+        if existing_attempts or attempts:control_api.atomic_json(cursor_path,{"cursor":last,"new_cursor":new_last})
+        result.update(status="local_preparation_complete",counts=dict(counts))
+    except (OSError,ValueError,KeyError,TypeError):result.update(status="deferred",counts=dict(counts))
+    return result
+
 def sales_preparation():
     """Stage local candidates and read existing commercial database only; never activate payments."""
     import subprocess
     staging=stage_private_delivery()
     stage_summary={"local_staging_status":staging["status"],"local_staging_counts":staging["counts"],"local_storage_location":staging["storage_location"],"transfer_manifest_status":staging.get("transfer_manifest_status","not_ready")}
     stage_summary["cloud_preflight"]=private_cloud_preflight(staging)
+    stage_summary["encrypted_staging"]=encrypted_staging_preflight(staging)
     database=os.environ.get("FLUX_MARKET_DB")
     private_root=os.environ.get("FLUX_PRIVATE_FILES")
     if not database or not private_root or not Path(database).is_file() or not Path(private_root).is_dir():
