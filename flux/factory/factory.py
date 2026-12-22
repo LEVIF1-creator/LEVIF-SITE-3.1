@@ -625,7 +625,7 @@ def stage_private_delivery(limit=20):
         root=state/"output"/directory
         expected=root.resolve()
         return (expected==root and p.suffix.lower()==".zip" and (suffix is None or p.stem.endswith(suffix))
-                and p.resolve()==p and p.is_relative_to(expected))
+                and not p.is_symlink() and p.resolve().is_relative_to(expected))
     sources={}
     for entry in inventory["inventory"]:
         if not isinstance(entry,dict) or not isinstance(entry.get("status"),str) or entry["status"] not in families:continue
