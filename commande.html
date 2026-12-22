@@ -412,7 +412,7 @@
           les références, le style, le format, l’usage, le lieu ou l’émotion recherchée.
         </p>
 
-        <form class="contact-form" id="commandeForm">
+        <form class="contact-form" id="commandeForm" method="post">
           <label>
             Nom
             <input type="text" name="nom" placeholder="Votre nom" required>
@@ -480,9 +480,11 @@
             ></textarea>
           </label>
 
-          <button type="submit" class="btn dark">
+          <noscript><p>Le formulaire nécessite JavaScript. Pour envoyer votre demande, <a href="mailto:atelier@levif-art.fr">écrivez directement à l’atelier</a>.</p></noscript>
+          <button type="submit" disabled class="btn dark">
             Envoyer ma demande
           </button>
+          <p id="commandeStatus" role="status" aria-live="polite"></p>
         </form>
 
         <p style="margin-top:22px; font-size:0.9rem;">
@@ -542,10 +544,19 @@
 
 <script>
 const commandeForm = document.getElementById("commandeForm");
+const commandeSubmit = commandeForm.querySelector('button[type="submit"]');
+const commandeStatus = document.getElementById("commandeStatus");
+let commandePending = false;
 
 commandeForm.addEventListener("submit", async function (event) {
   event.preventDefault();
+  if (commandePending) return;
+  commandePending = true;
+  commandeSubmit.disabled = true;
+  commandeForm.setAttribute("aria-busy", "true");
+  commandeStatus.textContent = "Envoi de la demande…";
 
+  try {
   const formData = new FormData(commandeForm);
 
   const data = {
@@ -560,7 +571,6 @@ commandeForm.addEventListener("submit", async function (event) {
     source: "site Carickat"
   };
 
-  try {
     const response = await fetch("https://hook.eu1.make.com/fcs5ii9iyhg7pdxtqvngadz2hdwraecp", {
       method: "POST",
       headers: {
@@ -572,7 +582,7 @@ commandeForm.addEventListener("submit", async function (event) {
 
     commandeForm.innerHTML = `
       <div class="kicker">demande envoyée</div>
-      <h2>Votre idée est bien partie dans le carnet.</h2>
+      <h2 tabindex="-1">Votre idée est bien partie dans le carnet.</h2>
       <p>
         Merci. L’atelier reviendra vers vous avec une première réponse ou une demande de précision.
       </p>
@@ -581,12 +591,17 @@ commandeForm.addEventListener("submit", async function (event) {
         <a href="mailto:atelier@levif-art.fr">atelier@levif-art.fr</a>
       </p>
     `;
+    commandeForm.querySelector("h2")?.focus();
 
   } catch (error) {
-    alert("Une erreur est survenue. Merci de réessayer ou d’écrire directement à atelier@levif-art.fr.");
-    console.error(error);
+    commandeStatus.textContent = "La réception n’a pas pu être confirmée. Pour éviter un doublon, contactez l’atelier avant de réessayer : atelier@levif-art.fr.";
+    commandeSubmit.disabled = false;
+    commandePending = false;
+  } finally {
+    commandeForm.removeAttribute("aria-busy");
   }
 });
+commandeSubmit.disabled = false;
 </script>
 
 <script>
