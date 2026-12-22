@@ -33,7 +33,7 @@ def webapp_members(sku,spec):
 
 def verify_webapp(path,sku,spec,analysis_contract=None):
     """Test exact trusted archive members via HTTP; do not execute arbitrary ZIP code."""
-    import csv,io,re,runpy,threading,urllib.request,urllib.error,zipfile
+    import csv,io,re,threading,urllib.request,urllib.error,zipfile
     expected=analysis_members(sku,spec,analysis_contract) if analysis_contract is not None else webapp_members(sku,spec)
     with zipfile.ZipFile(path) as z:
         if sorted(z.namelist())!=sorted(expected) or any(z.read(n)!=data for n,data in expected.items()):
@@ -41,7 +41,12 @@ def verify_webapp(path,sku,spec,analysis_contract=None):
     with tempfile.TemporaryDirectory() as d:
         folder=Path(d)
         for name,data in expected.items():(folder/name).write_bytes(data)
-        module=runpy.run_path(str(folder/"server.py"))
+        # The exact trusted generator bytes were verified above. Execute in a
+        # private namespace instead of runpy, which mutates process-global
+        # sys.argv/sys.modules and is unsafe in parallel qualification workers.
+        source=folder/"server.py"
+        module={"__name__":"flux_local_fixture","__file__":str(source),"__package__":None}
+        exec(compile(expected["server.py"],str(source),"exec"),module)
         with module["make_server"]() as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True)
             thread.start()
