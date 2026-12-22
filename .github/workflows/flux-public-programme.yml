@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'flux/programme/**'
+      - 'flux/studio/**'
+      - 'flux/marketplace/public-catalog.json'
       - 'flux/index.html'
       - 'flux/titan-next/index.html'
       - 'flux/visitor-guide.js'
