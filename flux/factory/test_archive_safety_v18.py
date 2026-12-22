@@ -57,6 +57,24 @@ class Inspection(unittest.TestCase):
             p.write_bytes(raw.replace(b'unique-content',b'broken-content'))
             with self.assertRaises((ValueError,zipfile.BadZipFile)):
                 factory.inspect(p)
+    def test_windows_stat_fstat_clock_difference(self):
+        import factory, hashlib, tempfile
+        from pathlib import Path
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'archive.zip'
+            with zipfile.ZipFile(p,'w') as z:z.writestr('app.py',b'valid')
+            expected=hashlib.sha256(p.read_bytes()).hexdigest()
+            real_stat=Path.stat
+            def divergent_stat(path,*args,**kwargs):
+                st=real_stat(path,*args,**kwargs)
+                if path!=p:return st
+                return SimpleNamespace(st_dev=st.st_dev,st_ino=st.st_ino,
+                    st_size=st.st_size,st_mtime_ns=st.st_mtime_ns,
+                    st_ctime_ns=st.st_ctime_ns+10000000)
+            with patch.object(Path,'stat',divergent_stat):
+                self.assertEqual(factory.inspect(p)['sha256'],expected)
     def test_file_replaced_after_member_check(self):
         import factory, tempfile
         from pathlib import Path

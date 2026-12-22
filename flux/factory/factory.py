@@ -67,9 +67,10 @@ def discover():
     return sorted((ROOT/"flux"/"telechargements"/"packs").glob("*.zip"))
 def inspect(p):
     """Validate path portability and ZIP integrity before any qualification."""
+    def identity(st):
+        return (st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
+    path_before=identity(p.stat())
     with p.open("rb") as f:
-        def identity(st):
-            return (st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
         before=identity(os.fstat(f.fileno()))
         with zipfile.ZipFile(f) as z:
             names=inspect_members(z)
@@ -77,8 +78,14 @@ def inspect(p):
         f.seek(0)
         digest=hashlib.sha256()
         for chunk in iter(lambda: f.read(1024*1024),b""): digest.update(chunk)
-        if before!=identity(os.fstat(f.fileno())) or before!=identity(p.stat()):
-            raise ValueError("archive changed during inspection")
+        # Windows stat(path) and fstat(handle) can report different ctime
+        # values for the same file. Compare like with like, and reopen the
+        # path to verify that it still designates the very same file handle.
+        with p.open("rb") as current:
+            if (before!=identity(os.fstat(f.fileno()))
+                or before!=identity(os.fstat(current.fileno()))
+                or path_before!=identity(p.stat())):
+                raise ValueError("archive changed during inspection")
     return {"sha256":digest.hexdigest(),"files":len(names),"python":sum(n.endswith(".py") for n in names),"status":"archive_checked_not_runtime_qualified"}
 def privacy_gate(z):
     """Conservative screening; never expose matched secret values."""
