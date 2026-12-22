@@ -9,6 +9,7 @@ on:
       - 'flux/sites/sites.json'
       - 'flux/web-library/v3.3/**'
       - '.github/workflows/flux-search-v3.yml'
+      - '.github/scripts/test-flux-search-scale.cjs'
 permissions:
   contents: read
 jobs:
@@ -19,6 +20,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --max-old-space-size=128 --test .github/scripts/test-flux-search-scale.cjs
       - run: python -m unittest discover -s flux/recherche -p 'test_v3.py'
       - run: python flux/recherche/sync_v3.py
       - run: python flux/recherche/load_v3.py --db /tmp/flux-public.db
