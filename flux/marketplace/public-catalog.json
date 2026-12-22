@@ -11,6 +11,15 @@
       "sha256": "d438a0f0df37203cbe1b659dcad43d43ecdf01b43487387b343e986857d7e0c6"
     },
     {
+      "sku": "FLUX-PY-ABC-STOCK-001-DESKTOP-V1",
+      "title": "Abc Stock 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "63efdf788e6bd37b99728a58cb7a7324e4ce735cae0943c4e9b80bc141f2cbb0"
+    },
+    {
       "sku": "FLUX-PY-APPOINTMENTS-001",
       "title": "Appointments",
       "brand": "LEVIF FLUX",
@@ -18,6 +27,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "0a64fd1ce9642e8910306a6c7cdbde2ff4e55c8b1460d0556b5544b5f64c00d2"
+    },
+    {
+      "sku": "FLUX-PY-APPOINTMENTS-001-DESKTOP-V1",
+      "title": "Appointments 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "68e27ebefa6046869496b4466e6d34b21fcaf4d2211373617b7dacfb694f97d7"
     },
     {
       "sku": "FLUX-PY-BACKUP-AGE-001",
@@ -29,6 +47,24 @@
       "sha256": "2991e1c755b8c8dd576da5240e83bcb916e1294c57043cefaa73e14011245df6"
     },
     {
+      "sku": "FLUX-PY-BACKUP-AGE-001-DESKTOP-V1",
+      "title": "Backup Age 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "8a0b6832fed21ceb5db6e08d40d604e97e3c897c95704653dce3c93bdd85de04"
+    },
+    {
+      "sku": "FLUX-PY-BACKUP-AGE-001-MAKE-V1",
+      "title": "Backup Age 001 Make V1",
+      "brand": "LEVIF FLUX",
+      "family": "Make",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "48eaa67de639c5d334db156e8e937320ace7f85ff5c3436403f0b42b8aa448e2"
+    },
+    {
       "sku": "FLUX-PY-BOM-REQUIREMENTS-001",
       "title": "Bom Requirements",
       "brand": "LEVIF FLUX",
@@ -36,6 +72,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "2e93e783d9631784f6c936d8b05a09535027734dada37caaeb270fe0b70b6948"
+    },
+    {
+      "sku": "FLUX-PY-BOM-REQUIREMENTS-001-DESKTOP-V1",
+      "title": "Bom Requirements 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "bcd0b2304d21ed34a67de443233ed73ea7a3c767e9a7697969c777d2b8be0799"
     },
     {
       "sku": "FLUX-PY-BREAK-EVEN-001",
@@ -47,6 +92,15 @@
       "sha256": "e2f55a4ae09a718ff87f3fd3f913a848e7775945e5226ee30c6ea9bc2a2ce5fe"
     },
     {
+      "sku": "FLUX-PY-BREAK-EVEN-001-DESKTOP-V1",
+      "title": "Break Even 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "0156bbbe68e7b1aca1799adf5dc2191f410db688901bb5831e06becd107ed92f"
+    },
+    {
       "sku": "FLUX-PY-BUDGET-001",
       "title": "Budget",
       "brand": "LEVIF FLUX",
@@ -54,6 +108,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "e02e4acc71a7b2cafc7b68892841309f56d2505725ab1f922d092ae2ab936ff8"
+    },
+    {
+      "sku": "FLUX-PY-BUDGET-001-DESKTOP-V1",
+      "title": "Budget 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "9f9a7db54d2a1a77c5214735ae8913d0180edc4a8030229a0d6b09a49ebe919d"
     },
     {
       "sku": "FLUX-PY-CAPACITY-001",
@@ -65,6 +128,15 @@
       "sha256": "9837abe73bf8cb7e1d7f03638d426161b280710e2bb7432024ce673d881036a8"
     },
     {
+      "sku": "FLUX-PY-CAPACITY-001-DESKTOP-V1",
+      "title": "Capacity 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "6ad3d39adcf5a31f74daad4f0efc7b4b390f33c5c55189e29e6fc230abe732f3"
+    },
+    {
       "sku": "FLUX-PY-CASH-FORECAST-001",
       "title": "Cash Forecast",
       "brand": "LEVIF FLUX",
@@ -72,6 +144,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "a02b570a6fe9ddd3e5a504c3002e619cebd10ede32ebd2c50b1f4c915114d673"
+    },
+    {
+      "sku": "FLUX-PY-CASH-FORECAST-001-DESKTOP-V1",
+      "title": "Cash Forecast 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "3fce13054e45482264cf26c3f3b6ff29d68637b719b4cd835f839208f6532d1b"
     },
     {
       "sku": "FLUX-PY-CASH-RUNWAY-001",
@@ -83,6 +164,15 @@
       "sha256": "0392454bf0c2b9d8d955e635032d79b42417663149243409c7ff13ca38ab1ebb"
     },
     {
+      "sku": "FLUX-PY-CASH-RUNWAY-001-DESKTOP-V1",
+      "title": "Cash Runway 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "fa82a344ec841f8a822aa591857640115317fafc081032cd970c7196827bfaa0"
+    },
+    {
       "sku": "FLUX-PY-CASHFLOW-001",
       "title": "Cashflow",
       "brand": "LEVIF FLUX",
@@ -90,6 +180,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "457efc29684eb550e51edb5b67d1bfcc8316eeca8a0d161b4fb7f6eb54ab98e6"
+    },
+    {
+      "sku": "FLUX-PY-CASHFLOW-001-DESKTOP-V1",
+      "title": "Cashflow 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "8c9b001faf713b4ce848e5c528c47fdf134c09dfd379b41f9e99af37075b9230"
     },
     {
       "sku": "FLUX-PY-CREDIT-LIMIT-001",
@@ -101,6 +200,24 @@
       "sha256": "09d3ac95cbf1cb1f93c10225339da4832ad62ff4cd971c662135bae1491b7a5d"
     },
     {
+      "sku": "FLUX-PY-CREDIT-LIMIT-001-DESKTOP-V1",
+      "title": "Credit Limit 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "8f98df8e5aabb87c2e44159f2c3ea87b614ebae99859cbd7823d0bf005eab74d"
+    },
+    {
+      "sku": "FLUX-PY-CREDIT-LIMIT-001-MAKE-V1",
+      "title": "Credit Limit 001 Make V1",
+      "brand": "LEVIF FLUX",
+      "family": "Make",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "17704cb6cfadc87bdf8f6b0c27c8aa46bcee7cae67bd762316ee5204193ffb39"
+    },
+    {
       "sku": "FLUX-PY-CUSTOMER-CONCENTRATION-001",
       "title": "Customer Concentration",
       "brand": "LEVIF FLUX",
@@ -108,6 +225,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "aed581fb752672a4dcb8e7e412e5f553069a308d9a71e6f9ed609e0d4026859d"
+    },
+    {
+      "sku": "FLUX-PY-CUSTOMER-CONCENTRATION-001-DESKTOP-V1",
+      "title": "Customer Concentration 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "164a4c88528fd6677393b292f2f81544582a09604854505793c359ee578bafd4"
     },
     {
       "sku": "FLUX-PY-DELIVERY-LATE-001",
@@ -119,6 +245,15 @@
       "sha256": "e3660412a3e270417c55485276a95668e4fc82a6fc6acd72e921132448da7aa3"
     },
     {
+      "sku": "FLUX-PY-DELIVERY-LATE-001-DESKTOP-V1",
+      "title": "Delivery Late 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "a277e2e9788187611fb1c5a020590b814b51c0eda6212309c41d98b98ab14096"
+    },
+    {
       "sku": "FLUX-PY-ENERGY-INTENSITY-001",
       "title": "Energy Intensity",
       "brand": "LEVIF FLUX",
@@ -126,6 +261,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "8ba5caddf40a03ec21495b3a62b848c9a8bfcf6ac9ef45de4df86774ca626815"
+    },
+    {
+      "sku": "FLUX-PY-ENERGY-INTENSITY-001-DESKTOP-V1",
+      "title": "Energy Intensity 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "3722c70bda1213cd603b840e63416b617042b8f41845a1b292c8c3b26e20b887"
     },
     {
       "sku": "FLUX-PY-EXPIRY-001",
@@ -137,6 +281,15 @@
       "sha256": "8e4cd9a61416767b06480692a6d8d482e4a55d5f2033fc695e25b95a459d302d"
     },
     {
+      "sku": "FLUX-PY-EXPIRY-001-DESKTOP-V1",
+      "title": "Expiry 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "8ca7d861b48204be308fdca9f3e258c04251bf74e5d92ee2e5bb2c6502f704ac"
+    },
+    {
       "sku": "FLUX-PY-FREIGHT-LOAD-001",
       "title": "Freight Load",
       "brand": "LEVIF FLUX",
@@ -144,6 +297,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "8e7efd5a8b07815baea6337b8564e9f1dbfb0ed5605f7a496a357377bd4a33c9"
+    },
+    {
+      "sku": "FLUX-PY-FREIGHT-LOAD-001-DESKTOP-V1",
+      "title": "Freight Load 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "de5be41dc55e82666933723e2263ee37446c97c3ca093e2848fa6a3e0e887263"
     },
     {
       "sku": "FLUX-PY-INNOV-0220E5592CCB1DCEADB263FA449C5AC759C92C98DEBCAA06067FB4F8FCCC9021",
@@ -155,6 +317,15 @@
       "sha256": "cb3b0e7e37620da57e554667b721254976bc04f5525c3dd1215622b33f924859"
     },
     {
+      "sku": "FLUX-PY-INNOV-0220E5592CCB1DCEADB263FA449C5AC759C92C98DEBCAA06067FB4F8FCCC9021-WEBAPP-V1",
+      "title": "Innov 0220E5592Ccb1Dceadb263Fa449C5Ac759C92C98Debcaa06067Fb4F8Fccc9021 Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "4a69b1eb0f0deefe9b1665f0a008def37ffe8b7b855f284ac711557dd2418c13"
+    },
+    {
       "sku": "FLUX-PY-INNOV-08EABB59BB311E8E38EBA12C1FDE38CB28674523EAB547AF82DC07068DABB71C",
       "title": "Valorisation FIFO des sorties de stock",
       "brand": "LEVIF FLUX",
@@ -162,6 +333,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "d8997aa5337d72d30fdc86a24f2cd18d1e00f1093a589ed38ebb2745cd1d420c"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-08EABB59BB311E8E38EBA12C1FDE38CB28674523EAB547AF82DC07068DABB71C-WEBAPP-V1",
+      "title": "Innov 08Eabb59Bb311E8E38Eba12C1Fde38Cb28674523Eab547Af82Dc07068Dabb71C Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "e854c57d4a9eebced7d70279e317ccf629a95ea029b37e222f594db548fd26b1"
     },
     {
       "sku": "FLUX-PY-INNOV-15B5B8AC78D45C97E7B6C808BCD28C08D8B6A37196ACA4A7683D844DE7351413",
@@ -173,6 +353,15 @@
       "sha256": "129bd0c5f8b2867ad673df2527826ddf66e032bc7124ad3fb02c558c30758749"
     },
     {
+      "sku": "FLUX-PY-INNOV-15B5B8AC78D45C97E7B6C808BCD28C08D8B6A37196ACA4A7683D844DE7351413-WEBAPP-V1",
+      "title": "Innov 15B5B8Ac78D45C97E7B6C808Bcd28C08D8B6A37196Aca4A7683D844De7351413 Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "18cc6c824a8ab255a1b87c8cb40dba87a8c87aedf03c76f986a299ffcbce7e68"
+    },
+    {
       "sku": "FLUX-PY-INNOV-1EE6F0AD7289660496C33D16A2EEDFF2A180193DB41F91F0AB34E9ADFB29F078",
       "title": "Project dependency schedule",
       "brand": "LEVIF FLUX",
@@ -180,6 +369,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "a837d04dcae9ad0009723b0f8565db6b1299fd2a52707e726a73c77a43c2a15f"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-1EE6F0AD7289660496C33D16A2EEDFF2A180193DB41F91F0AB34E9ADFB29F078-WEBAPP-V1",
+      "title": "Innov 1Ee6F0Ad7289660496C33D16A2Eedff2A180193Db41F91F0Ab34E9Adfb29F078 Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "9b96e341e9ae617d97e9ca1f10e766cf05c39f1eb5e9e9e0e9d1c3f0051e61b0"
     },
     {
       "sku": "FLUX-PY-INNOV-248F195FCCB256A3B98FC814EB5F00D7EAB789FA756DE95E85354CE73AFA8DA0",
@@ -200,6 +398,15 @@
       "sha256": "71d22b265065a5ea4269745b5ed39f4a2b01d8acad9daf51656748d0f542e55f"
     },
     {
+      "sku": "FLUX-PY-INNOV-24E05400C585F4BBE836A2CAFD259122619179650F97388F115AC9F6D4624BCF-WEBAPP-V1",
+      "title": "Innov 24E05400C585F4Bbe836A2Cafd259122619179650F97388F115Ac9F6D4624Bcf Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "52d323044ad2d4e2d3089200139c2b217229f0e7a0edcc95a53264d53e3266df"
+    },
+    {
       "sku": "FLUX-PY-INNOV-421963C16E9E74318561E4470FC35F0097E7CDE0DF12D6500ADC92A0367F2EE8",
       "title": "Suivi des revues en retard",
       "brand": "LEVIF FLUX",
@@ -207,6 +414,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "9470b64a50e402b1e30f8861b25699bf77d3b11c04dd8f004f076c7e89b1ddf9"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-421963C16E9E74318561E4470FC35F0097E7CDE0DF12D6500ADC92A0367F2EE8-WEBAPP-V1",
+      "title": "Innov 421963C16E9E74318561E4470Fc35F0097E7Cde0Df12D6500Adc92A0367F2Ee8 Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "d2770ab3371d5ba6edb658776d62be89920f98120e040f3030ee8604c768292a"
     },
     {
       "sku": "FLUX-PY-INNOV-4C96F841218BA33C3FB6E0B0A86E184C97EF41731879303D83D28947C68A2FB4",
@@ -218,6 +434,15 @@
       "sha256": "e28a305e197ee35bd824af8519ad80c01edbb7ca5c39513d9bf75423b6c9c2df"
     },
     {
+      "sku": "FLUX-PY-INNOV-4C96F841218BA33C3FB6E0B0A86E184C97EF41731879303D83D28947C68A2FB4-WEBAPP-V1",
+      "title": "Innov 4C96F841218Ba33C3Fb6E0B0A86E184C97Ef41731879303D83D28947C68A2Fb4 Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "6fcf28046a2811fc98f891b03022aa894daa8443fa4695a6a3e4eadfe9fdd3ec"
+    },
+    {
       "sku": "FLUX-PY-INNOV-5507F51DDB3B38A01274BA0D8737788DDC514BABCE949D4187B19E73C32B3384",
       "title": "Machine downtime union",
       "brand": "LEVIF FLUX",
@@ -225,6 +450,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "39dc5a2698147bf45a5553f0cd3d512dacdec2aa25be0e1c39d625a1e979bbcc"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-5507F51DDB3B38A01274BA0D8737788DDC514BABCE949D4187B19E73C32B3384-WEBAPP-V1",
+      "title": "Innov 5507F51Ddb3B38A01274Ba0D8737788Ddc514Babce949D4187B19E73C32B3384 Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "7120b94b7fdffe62135ad163faf429a6cb621c97a439eb28a178d7bf37c77d7e"
     },
     {
       "sku": "FLUX-PY-INNOV-61467AF93013852D403418BA89E8336B794AC027B0F50E73B329E4BC37BCC9E2",
@@ -236,6 +470,15 @@
       "sha256": "f1a029c64f3520982cd1c39dfb977e7dc11e1d2df9585b49ca21d611f6272730"
     },
     {
+      "sku": "FLUX-PY-INNOV-61467AF93013852D403418BA89E8336B794AC027B0F50E73B329E4BC37BCC9E2-WEBAPP-V1",
+      "title": "Innov 61467Af93013852D403418Ba89E8336B794Ac027B0F50E73B329E4Bc37Bcc9E2 Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "00ca0214c988c0bc46969f0619813091a1ab7245155757b473767e94580bb6a3"
+    },
+    {
       "sku": "FLUX-PY-INNOV-63033CABC26C027ED9A64733A68C83B345354598B73FE22172B6A7588268D2A2",
       "title": "Rapprochement des références de deux registres",
       "brand": "LEVIF FLUX",
@@ -243,6 +486,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "d460271ba02935d617016e6eb71f19eb1ec27d6e358ad3d9b33575de9b878517"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-63033CABC26C027ED9A64733A68C83B345354598B73FE22172B6A7588268D2A2-WEBAPP-V1",
+      "title": "Innov 63033Cabc26C027Ed9A64733A68C83B345354598B73Fe22172B6A7588268D2A2 Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "c74f682ab6614e0c1c7f7c9b05c800fa29c4df0c626a8592f92f319d0ff95513"
     },
     {
       "sku": "FLUX-PY-INNOV-65D43CBED647A8AB559FB845DE44240AA2C5587F0858B07C290EC29E14484088",
@@ -254,6 +506,15 @@
       "sha256": "ea8c6819fd3448d392e128d032a328d9759f13ec02766af5d82f91f33930a691"
     },
     {
+      "sku": "FLUX-PY-INNOV-65D43CBED647A8AB559FB845DE44240AA2C5587F0858B07C290EC29E14484088-WEBAPP-V1",
+      "title": "Innov 65D43Cbed647A8Ab559Fb845De44240Aa2C5587F0858B07C290Ec29E14484088 Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "42292f2428a42e8c02e4aff42d983279aa51d42489765adab0ebc4d20292cf3b"
+    },
+    {
       "sku": "FLUX-PY-INNOV-7F6CA7D51ADB7D2ED77367BBC39489ADB968CECAAA4001278DBD6CFC3F4E7F9E",
       "title": "Contrôle des versions de registres",
       "brand": "LEVIF FLUX",
@@ -261,6 +522,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "d2b30607880c11ef91275482ad9b071bf75aacc3364d984531a2a16a22c1e6a0"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-7F6CA7D51ADB7D2ED77367BBC39489ADB968CECAAA4001278DBD6CFC3F4E7F9E-WEBAPP-V1",
+      "title": "Innov 7F6Ca7D51Adb7D2Ed77367Bbc39489Adb968Cecaaa4001278Dbd6Cfc3F4E7F9E Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "f4ba030305cabdf02a3342a691847407ac6f5261cdaf38d78f486707228be6a9"
     },
     {
       "sku": "FLUX-PY-INNOV-814A706002EEA49EB57557CA41B08323E7AFB203E78429CA9B5AF84899E75941",
@@ -272,6 +542,15 @@
       "sha256": "bdf8552b2d6023ccd62047fdf1f3a1b0c421a802d85b260fcd06b12dcad00657"
     },
     {
+      "sku": "FLUX-PY-INNOV-814A706002EEA49EB57557CA41B08323E7AFB203E78429CA9B5AF84899E75941-WEBAPP-V1",
+      "title": "Innov 814A706002Eea49Eb57557Ca41B08323E7Afb203E78429Ca9B5Af84899E75941 Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "1583d19e9a11d7289aafe78bae8e563d75a41e1bab5b5b35d2ce2049266295f0"
+    },
+    {
       "sku": "FLUX-PY-INNOV-8F5ED44C3628B90778786AD75F9592FA6A35CC54CE9960FBF1623B1603098ADD",
       "title": "Analyse CSV — déduplication contrôlée, agrégation par groupe, alertes de dépassement, classement",
       "brand": "LEVIF FLUX",
@@ -279,6 +558,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "57b2cc9274cd56fb8e129e53c2ac6d7032c3009c2c06a4c19898d7863b44af2a"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-8F5ED44C3628B90778786AD75F9592FA6A35CC54CE9960FBF1623B1603098ADD-WEBAPP-V1",
+      "title": "Innov 8F5Ed44C3628B90778786Ad75F9592Fa6A35Cc54Ce9960Fbf1623B1603098Add Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "e4518a0550b482d489734f4a5fe16c6453f55517a4106c97a661a5dba2f50040"
     },
     {
       "sku": "FLUX-PY-INNOV-AC798BF010C7BFBA3B5C5A3C04577C234F664AE9A7C7717459D6F17034A13188",
@@ -290,6 +578,15 @@
       "sha256": "f92c453fcb1bcdcd45dd23af051c3cb29b5ea01edfc9519d0052108d80e94e06"
     },
     {
+      "sku": "FLUX-PY-INNOV-AC798BF010C7BFBA3B5C5A3C04577C234F664AE9A7C7717459D6F17034A13188-WEBAPP-V1",
+      "title": "Innov Ac798Bf010C7Bfba3B5C5A3C04577C234F664Ae9A7C7717459D6F17034A13188 Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "d9d7dec8fbd315adc1007d6c5cba1f232f6c90aef4008c6f1004d00bdbeb8b3f"
+    },
+    {
       "sku": "FLUX-PY-INNOV-B26CE5D1B0AFCAADD448E684418D01FBE52533DFCD7A7F0CFC0D33CFB228813D",
       "title": "Répartition des colis par poids",
       "brand": "LEVIF FLUX",
@@ -297,6 +594,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "ba980a013608e5cb3e0ce264a37effcf36b6b0192030b6ecd502774229cb937d"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-B26CE5D1B0AFCAADD448E684418D01FBE52533DFCD7A7F0CFC0D33CFB228813D-WEBAPP-V1",
+      "title": "Innov B26Ce5D1B0Afcaadd448E684418D01Fbe52533Dfcd7A7F0Cfc0D33Cfb228813D Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "2fe9651ed8a5045b5217dd4c318587479e038bf84a4d7af2684108ad4568b1fe"
     },
     {
       "sku": "FLUX-PY-INNOV-B70D329B16A119F2D0DADC5AD4768C48C127111E5E0FC300CD3134E364FA031E",
@@ -308,6 +614,15 @@
       "sha256": "886b75696343630e899b0da9fc62e12a29930a529ae7ccf45ce95fdfc45efe7d"
     },
     {
+      "sku": "FLUX-PY-INNOV-B70D329B16A119F2D0DADC5AD4768C48C127111E5E0FC300CD3134E364FA031E-WEBAPP-V1",
+      "title": "Innov B70D329B16A119F2D0Dadc5Ad4768C48C127111E5E0Fc300Cd3134E364Fa031E Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "100f7c3f5b514974a6b9b5c6c2c11323e30f449cc088898ebb722da3d3c18546"
+    },
+    {
       "sku": "FLUX-PY-INNOV-C14E4E8AB944C8D5402B72FC23156B9DD9BB32079758308D2B8E1EEF6A7780DD",
       "title": "Service appointment conflicts",
       "brand": "LEVIF FLUX",
@@ -315,6 +630,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "00e3f71d734cc1fd2e09d6bed075f0f22b5821e4a4941f43454d116aab9978bf"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-C14E4E8AB944C8D5402B72FC23156B9DD9BB32079758308D2B8E1EEF6A7780DD-WEBAPP-V1",
+      "title": "Innov C14E4E8Ab944C8D5402B72Fc23156B9Dd9Bb32079758308D2B8E1Eef6A7780Dd Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "a41b7430cd3b9c6f9508d64aca3ab06a52e572552d1da4a6ccabe42e95f1e0d3"
     },
     {
       "sku": "FLUX-PY-INNOV-C8FC17A2FF944D45DAEEAFB567029062F71D28D64A90F8D3A6814EE489C51BDF",
@@ -326,6 +650,15 @@
       "sha256": "0c3ec0ede40151594069c8a0a3f54ebf68beffdcc42831557ed116af78464e22"
     },
     {
+      "sku": "FLUX-PY-INNOV-C8FC17A2FF944D45DAEEAFB567029062F71D28D64A90F8D3A6814EE489C51BDF-WEBAPP-V1",
+      "title": "Innov C8Fc17A2Ff944D45Daeeafb567029062F71D28D64A90F8D3A6814Ee489C51Bdf Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "8358fac09d6b97adc09012379ff75982b40e07bb1c47ade53b2322fca0ff72d0"
+    },
+    {
       "sku": "FLUX-PY-INNOV-D0B33DEDDD492C0E08ED70E18509291E98469AFB531E9F48C069F7F28504F832",
       "title": "Stock movement ledger",
       "brand": "LEVIF FLUX",
@@ -333,6 +666,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "605a6e4acaa4351ba4f3f54a06758f004d9ec15004ae80e2d39c3c320fc1221b"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-D0B33DEDDD492C0E08ED70E18509291E98469AFB531E9F48C069F7F28504F832-WEBAPP-V1",
+      "title": "Innov D0B33Deddd492C0E08Ed70E18509291E98469Afb531E9F48C069F7F28504F832 Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "2adc8a0dd9e372fbc648aee4ce2248e9a832e8ee8cf170f379ab66c187b3f7e4"
     },
     {
       "sku": "FLUX-PY-INNOV-D12B4A86D49298ACD04A6B4A1121D3759AE1ADA0FC4926D20F886262D0DF1CB7",
@@ -344,6 +686,15 @@
       "sha256": "3ec5b47d6d042fd76f5787fae605966c8d0d60ef2b5a575d8af42c43ce86c66b"
     },
     {
+      "sku": "FLUX-PY-INNOV-D12B4A86D49298ACD04A6B4A1121D3759AE1ADA0FC4926D20F886262D0DF1CB7-WEBAPP-V1",
+      "title": "Innov D12B4A86D49298Acd04A6B4A1121D3759Ae1Ada0Fc4926D20F886262D0Df1Cb7 Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "3094af7de335e54808eb8095fd606f81bced9814aa9a889048cfed2784186886"
+    },
+    {
       "sku": "FLUX-PY-INNOV-D7F528A87C67FEF1C1AC45B1C616F14429F3B53006C306DF6AB2B7D8F0D9CD8F",
       "title": "Supplier bid landed cost",
       "brand": "LEVIF FLUX",
@@ -351,6 +702,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "dd0f053db8e7bdf137b6a69968ab0b2400b7b0db48f72c01b5939f9d5a51c000"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-D7F528A87C67FEF1C1AC45B1C616F14429F3B53006C306DF6AB2B7D8F0D9CD8F-WEBAPP-V1",
+      "title": "Innov D7F528A87C67Fef1C1Ac45B1C616F14429F3B53006C306Df6Ab2B7D8F0D9Cd8F Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "64051e8195a60958ce08120d6f18419c2d46a3ae4b80722499f30dc9e464ee6a"
     },
     {
       "sku": "FLUX-PY-INNOV-DF08488A287C84E896FC6AD1F6EB507010EE0F1B81BD76D6DBF995051057C554",
@@ -362,6 +722,15 @@
       "sha256": "f86f66d4cd7fe0457810445a9a312022417452af5af19dbbb46abb20be4f0afb"
     },
     {
+      "sku": "FLUX-PY-INNOV-DF08488A287C84E896FC6AD1F6EB507010EE0F1B81BD76D6DBF995051057C554-WEBAPP-V1",
+      "title": "Innov Df08488A287C84E896Fc6Ad1F6Eb507010Ee0F1B81Bd76D6Dbf995051057C554 Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "ef4b4ae38715cede6336b8367f6f46c6d440748031e10aa3bc3e382ca35201c3"
+    },
+    {
       "sku": "FLUX-PY-INNOV-E42C7D3CBA6A0D0DADF05EE16DF176266E25C4266805791B551553582372123E",
       "title": "Payment reconciliation",
       "brand": "LEVIF FLUX",
@@ -369,6 +738,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "4eec1dcb6b7e347018279405afae77747a34e2153b81241b54a3cd11392ea31d"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-E42C7D3CBA6A0D0DADF05EE16DF176266E25C4266805791B551553582372123E-WEBAPP-V1",
+      "title": "Innov E42C7D3Cba6A0D0Dadf05Ee16Df176266E25C4266805791B551553582372123E Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "036d94fcabc440df64e6a3282aaf7759d6837003b0f44e3c089ba7a96f651562"
     },
     {
       "sku": "FLUX-PY-INNOV-FBC73D350878F81B03EFB43EB79FFD0C9960F898C02466A2E206972BCDFA248F",
@@ -380,6 +758,15 @@
       "sha256": "3c3f735fa1dc0f44975bc9924e79741b99b8c1aa693b9266d2cd8e0695c4700a"
     },
     {
+      "sku": "FLUX-PY-INNOV-FBC73D350878F81B03EFB43EB79FFD0C9960F898C02466A2E206972BCDFA248F-WEBAPP-V1",
+      "title": "Innov Fbc73D350878F81B03Efb43Eb79Ffd0C9960F898C02466A2E206972Bcdfa248F Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "b113db54453ea47eb4e3b122fdfbf93b742cce7469c225bd0a5b3347c6820a1e"
+    },
+    {
       "sku": "FLUX-PY-INVOICE-DUPLICATES-001",
       "title": "Invoice Duplicates",
       "brand": "LEVIF FLUX",
@@ -387,6 +774,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "fbc8903a81cc3b336bf2acb6bf71a08064aed612d598db59fc5e00a3c087b4e5"
+    },
+    {
+      "sku": "FLUX-PY-INVOICE-DUPLICATES-001-DESKTOP-V1",
+      "title": "Invoice Duplicates 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "abfb266ac0ce26e9f3de821ff47d6c384a2863337f4c22493bf65c428b295c5b"
     },
     {
       "sku": "FLUX-PY-LEADTIME-001",
@@ -398,6 +794,15 @@
       "sha256": "44da8dfa08ce9b252478f23ceb3b70de889a87a0e359e8930cf0b6a85251c27a"
     },
     {
+      "sku": "FLUX-PY-LEADTIME-001-DESKTOP-V1",
+      "title": "Leadtime 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "e0de665296827ef7d1571d6009bdb7cd1e3405d7cf2586e9ff67c23e1596394d"
+    },
+    {
       "sku": "FLUX-PY-MAINTENANCE-001",
       "title": "Maintenance",
       "brand": "LEVIF FLUX",
@@ -405,6 +810,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "a12ebeee3c91a11871a76ce789fb14f874dd8e19c2d7c5c4ad63a9658f5cb8a2"
+    },
+    {
+      "sku": "FLUX-PY-MAINTENANCE-001-DESKTOP-V1",
+      "title": "Maintenance 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "df1bbbbf2611999a5afaab83865c56090ae1ce6bb96ecac2fc442ef744557f10"
     },
     {
       "sku": "FLUX-PY-MARGIN-001",
@@ -416,6 +830,15 @@
       "sha256": "8d922d26b20100b49ece7ffb2887492522950240a151b85005e03465d1a32fbd"
     },
     {
+      "sku": "FLUX-PY-MARGIN-001-DESKTOP-V1",
+      "title": "Margin 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "6a16ab357109718156aa1e98f6ce234dc0c887b59c858f8f6a6de5b94b554805"
+    },
+    {
       "sku": "FLUX-PY-ORDER-FILL-001",
       "title": "Order Fill",
       "brand": "LEVIF FLUX",
@@ -423,6 +846,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "41b2ed5e04ab0cd8a73f577b3a7519740a8cf19b452d55bb62a8f8520a955aac"
+    },
+    {
+      "sku": "FLUX-PY-ORDER-FILL-001-DESKTOP-V1",
+      "title": "Order Fill 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "62c168dfdefb4a04b07062f7fce80d724efab672b7cd319527c7e338f66bfb18"
     },
     {
       "sku": "FLUX-PY-ORDER-INTEGRITY-001",
@@ -434,6 +866,15 @@
       "sha256": "0d269c7294d8d6306508cf5c18ce21557093ed88d38f5e886ef3e350b282a53f"
     },
     {
+      "sku": "FLUX-PY-ORDER-INTEGRITY-001-DESKTOP-V1",
+      "title": "Order Integrity 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "19463c7a015f69ef1b7ff590a5accc3d343ffe97b9d345fae5a8b9aadc53cf55"
+    },
+    {
       "sku": "FLUX-PY-PAYMENT-ALLOCATION-001",
       "title": "Payment Allocation",
       "brand": "LEVIF FLUX",
@@ -441,6 +882,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "1e04825974e34855a4fe7afbb73affd8dfe64201d4d128f9e9295c79e5b6b6dd"
+    },
+    {
+      "sku": "FLUX-PY-PAYMENT-ALLOCATION-001-DESKTOP-V1",
+      "title": "Payment Allocation 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "3a8baac0ee6f68199934ba7f0408b9f5b01d1faddb1387fc5653fcd413ef3dea"
     },
     {
       "sku": "FLUX-PY-PRODUCTION-YIELD-001",
@@ -452,6 +902,15 @@
       "sha256": "f0fcc792a55b8a20ee17a9a7f5f9c530f41cda5a870044a556ca736bc6c4c6e2"
     },
     {
+      "sku": "FLUX-PY-PRODUCTION-YIELD-001-DESKTOP-V1",
+      "title": "Production Yield 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "518b55c55cdeb7dba60d37a9fab3eaebdda6e46d4977177141439ad52c5de52d"
+    },
+    {
       "sku": "FLUX-PY-PROJECT-COST-001",
       "title": "Project Cost",
       "brand": "LEVIF FLUX",
@@ -459,6 +918,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "aaf27399f6004c0e364680aaa494a4492044431588eb694def972e4b236ea74f"
+    },
+    {
+      "sku": "FLUX-PY-PROJECT-COST-001-DESKTOP-V1",
+      "title": "Project Cost 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "c272f4fb0f47625bac75ba1d109e30b65b2725bc7d40d46bebc25b3def3b1eb1"
     },
     {
       "sku": "FLUX-PY-PROJECT-HOURS-001",
@@ -470,6 +938,15 @@
       "sha256": "db01d18c65209fd9124cde0ef82e5ab4dca8895706f5837d1798cd993f81796d"
     },
     {
+      "sku": "FLUX-PY-PROJECT-HOURS-001-DESKTOP-V1",
+      "title": "Project Hours 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "c26e83662d5a07193e8134042a2db5bf71f3b8fb678b596af9a045c96ddc68e5"
+    },
+    {
       "sku": "FLUX-PY-PURCHASE-COMMITMENTS-001",
       "title": "Purchase Commitments",
       "brand": "LEVIF FLUX",
@@ -477,6 +954,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "a6318d9d235a17028bd9810d0b9b2151983ce1dce629c44dc9ddac0491e44903"
+    },
+    {
+      "sku": "FLUX-PY-PURCHASE-COMMITMENTS-001-DESKTOP-V1",
+      "title": "Purchase Commitments 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "9f015f38e899a02998b452ad7fd7ab0221bbe9a01b02894207595db1bacebe0b"
     },
     {
       "sku": "FLUX-PY-PURCHASE-PLAN-001",
@@ -488,6 +974,15 @@
       "sha256": "ff47c146cc997640ac96ea0e8ae0042db3fc1b345f8a24dc0c8ff5b4f1278305"
     },
     {
+      "sku": "FLUX-PY-PURCHASE-PLAN-001-DESKTOP-V1",
+      "title": "Purchase Plan 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "a2e377ccbc957d91870b6c73e2d07bd9b93a2930b7394f72344cb699d7d19c14"
+    },
+    {
       "sku": "FLUX-PY-QUALITY-001",
       "title": "Quality",
       "brand": "LEVIF FLUX",
@@ -495,6 +990,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "8037865966763c1c3901e1e1625d3d313b546a61722f1d59d20fb0d5a0d64db2"
+    },
+    {
+      "sku": "FLUX-PY-QUALITY-001-DESKTOP-V1",
+      "title": "Quality 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "f1443cfe9f6b5e6f4783c139a29d02f0a0c2b9aca35393197a2ee587a903f914"
     },
     {
       "sku": "FLUX-PY-QUOTE-VARIANCE-001",
@@ -506,6 +1010,15 @@
       "sha256": "44381c7b9398bf17141ba5a3f3d1897883d198d89dc1c02dec9a736bbc8d2a8b"
     },
     {
+      "sku": "FLUX-PY-QUOTE-VARIANCE-001-DESKTOP-V1",
+      "title": "Quote Variance 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "5184e1032fa826813881f7a0df264e64e22a5d0aeff719ea26270b635278fa6c"
+    },
+    {
       "sku": "FLUX-PY-RECEIPT-INTEGRITY-001",
       "title": "Receipt Integrity",
       "brand": "LEVIF FLUX",
@@ -513,6 +1026,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "f83be382a99173a6969525d02140bf40b8dfa8c28ce60002702258514d7acfa8"
+    },
+    {
+      "sku": "FLUX-PY-RECEIPT-INTEGRITY-001-DESKTOP-V1",
+      "title": "Receipt Integrity 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "5e2195acf19b78432d0c09c3e92a9d72aeaf2f2f1621c3969794fa851c5541ba"
     },
     {
       "sku": "FLUX-PY-RECEIVABLE-AGING-001",
@@ -524,6 +1046,15 @@
       "sha256": "376ab865350268d594b843bae4a60cb470b96d4ff502d46b06a149e58f1a0c11"
     },
     {
+      "sku": "FLUX-PY-RECEIVABLE-AGING-001-DESKTOP-V1",
+      "title": "Receivable Aging 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "421387d33cda20809e963827da41bc3ce983c0da351822fc913a0c1a266c3d16"
+    },
+    {
       "sku": "FLUX-PY-RECONCILE-001",
       "title": "Reconcile",
       "brand": "LEVIF FLUX",
@@ -531,6 +1062,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "94567e2efdb66535a08d299aff9ef96b74d729d3e977f0ce8331e06609450366"
+    },
+    {
+      "sku": "FLUX-PY-RECONCILE-001-DESKTOP-V1",
+      "title": "Reconcile 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "0bcfeee138c820149af6a950f584511ef19aea700254ba3f48e84bbed92a5489"
     },
     {
       "sku": "FLUX-PY-REORDER-POINT-001",
@@ -542,6 +1082,15 @@
       "sha256": "e3c57fd8e4121ff903caebefb79bb71fef04a69806bffbbb94fc0f3041ea8921"
     },
     {
+      "sku": "FLUX-PY-REORDER-POINT-001-DESKTOP-V1",
+      "title": "Reorder Point 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "1a16fc6d8cabea601800a2b2faf1982833eb5883f827e17fde3926383eb023ea"
+    },
+    {
       "sku": "FLUX-PY-SERVICE-SLA-001",
       "title": "Service Sla",
       "brand": "LEVIF FLUX",
@@ -549,6 +1098,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "8efb5691e549deb863f8d14f36b3b2e1f9830fac1373f946700900e0e6f567a0"
+    },
+    {
+      "sku": "FLUX-PY-SERVICE-SLA-001-DESKTOP-V1",
+      "title": "Service Sla 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "0c4259f8ec7731de762d354838c17a251d90f6813781800376db2c25d2351d2d"
     },
     {
       "sku": "FLUX-PY-SHIFT-COVERAGE-001",
@@ -560,6 +1118,15 @@
       "sha256": "a57ab0b71a073b1f854a5461c193a7ace2682ec5d95cf767b1aaf73b20e55422"
     },
     {
+      "sku": "FLUX-PY-SHIFT-COVERAGE-001-DESKTOP-V1",
+      "title": "Shift Coverage 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "db44f1628e4f680ea70f4db3b7212200e17f9d2131d194a91bf8f8f532990e33"
+    },
+    {
       "sku": "FLUX-PY-STOCK-COUNT-001",
       "title": "Stock Count",
       "brand": "LEVIF FLUX",
@@ -567,6 +1134,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "7a26b605343916350debd3b77dd59edc7bb8544b3dfaf6b875714691e7bf9566"
+    },
+    {
+      "sku": "FLUX-PY-STOCK-COUNT-001-DESKTOP-V1",
+      "title": "Stock Count 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "9bbfe6227f0eca2262a8c50669003c14af6b9fffaf029a693a9862e2aeff9c49"
     },
     {
       "sku": "FLUX-PY-STOCK-COVERAGE-001",
@@ -578,6 +1154,15 @@
       "sha256": "4376f4710726e3263dfabd07f307e11f45805294c029de6e5e970d27a095fec1"
     },
     {
+      "sku": "FLUX-PY-STOCK-COVERAGE-001-DESKTOP-V1",
+      "title": "Stock Coverage 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "595c436c51657a27e45ed3189755e56628cf7e0fd19e78ce290b0d714afe8075"
+    },
+    {
       "sku": "FLUX-PY-STOCK-REORDER-001",
       "title": "Stock Reorder",
       "brand": "LEVIF FLUX",
@@ -585,6 +1170,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "2075ead5f4bd22bb6a617104bfe705495eb8fcf5ee31e8b2cad9c55fe6b5f05a"
+    },
+    {
+      "sku": "FLUX-PY-STOCK-REORDER-001-DESKTOP-V1",
+      "title": "Stock Reorder 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "232ad19765edb4712dbc0be0b2c50825eab8fa0d54211ef862a8592be8b2f4d1"
     },
     {
       "sku": "FLUX-PY-SUPPLIER-SCORE-001",
@@ -596,6 +1190,15 @@
       "sha256": "2b6fd9d04572b82e0c9989b611a18b7a3acb658877496827eed771972f2901d2"
     },
     {
+      "sku": "FLUX-PY-SUPPLIER-SCORE-001-DESKTOP-V1",
+      "title": "Supplier Score 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "8e07cd87ec869d5c2c0d3d1503db0a7c5a51a1ab68c42ea0b081ca9c7f96ece4"
+    },
+    {
       "sku": "FLUX-PY-TIMESHEET-INTEGRITY-001",
       "title": "Timesheet Integrity",
       "brand": "LEVIF FLUX",
@@ -603,6 +1206,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "357992de61ca352c43467d630dcb3cc80f74647d9b488399eeab9f1f2ab33f01"
+    },
+    {
+      "sku": "FLUX-PY-TIMESHEET-INTEGRITY-001-DESKTOP-V1",
+      "title": "Timesheet Integrity 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "f305a855dc4c5018c161d5ae1c2162a7dd52a8e3a14bf3e520aeb81eeaff4981"
     },
     {
       "sku": "FLUX-PY-TRAINING-EXPIRY-001",
@@ -614,6 +1226,15 @@
       "sha256": "829fd00d46217bd9d7978147f977e009155e3ea251624f651ccc2ba5c41f3f94"
     },
     {
+      "sku": "FLUX-PY-TRAINING-EXPIRY-001-DESKTOP-V1",
+      "title": "Training Expiry 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "2ebff26c77de017f6c634dcf236c04ee88d642797557d17d37ed47a75efb378d"
+    },
+    {
       "sku": "FLUX-PY-WASTE-001",
       "title": "Waste",
       "brand": "LEVIF FLUX",
@@ -621,6 +1242,15 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "a2ce4f1d32d74ff4ac85f50d0f09044b6a3d3cf8a893e96154cd812583bab168"
+    },
+    {
+      "sku": "FLUX-PY-WASTE-001-DESKTOP-V1",
+      "title": "Waste 001 Desktop V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "230b033b5758e8f63b700a6e77ffdee9d59beb687f181e892b8d8f6ff235870e"
     }
   ]
 }
