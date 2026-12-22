@@ -3,6 +3,71 @@ import hashlib,tempfile,zipfile,os,shutil
 from pathlib import Path
 import build_utilities,titan_queue
 
+def reconcile_built(db,state,contracts,inspect,privacy_gate,limit=50):
+    """Repair missing exact ZIPs from existing staging; never replace a different version."""
+    import json,re
+    from collections import Counter
+    state=Path(state).resolve()
+    output=state/"output"/"utilities"
+    backup=state/"commerce-staging"/"objects"
+    db.execute("CREATE TABLE IF NOT EXISTS artifact_recovery_cursor(slot INTEGER PRIMARY KEY,last_id TEXT NOT NULL)")
+    row=db.execute("SELECT last_id FROM artifact_recovery_cursor WHERE slot=1").fetchone()
+    cursor=row[0] if row else ""
+    rows=db.execute("""SELECT id,spec,artifact_sha256 FROM titan_tasks
+      WHERE id>? AND (state='built' OR (state='review' AND error IN
+      ('archive_missing','archive_conflict','archive_recovery_deferred')))
+      ORDER BY id LIMIT ?""",(cursor,max(1,min(100,int(limit))))).fetchall()
+    counts=Counter()
+    def exact(path,key):
+        if path.is_symlink() or path.resolve()!=path or not path.is_file():
+            return False
+        with path.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()==key
+    for task_id, raw, key in rows:
+        try:
+            spec=json.loads(raw)
+            if spec.get("generator")!="utility" or spec.get("generator_version") not in contracts:
+                counts["unsupported_version"]+=1
+                continue
+            sku,_=contracts[spec["generator_version"]]
+            if not isinstance(key,str) or not re.fullmatch(r"[a-f0-9]{64}",key) or not re.fullmatch(r"FLUX-[A-Z0-9-]{1,180}",sku):
+                counts["invalid_identity"]+=1
+                continue
+            dest=output/(sku+".zip")
+            source=backup/(key+".zip")
+            error=None
+            try:
+                if output.resolve()!=output or dest.is_symlink():
+                    error="archive_conflict"
+                elif dest.exists():
+                    if not exact(dest,key):error="archive_conflict"
+                    else:counts["verified"]+=1
+                elif backup.resolve()!=backup or not exact(source,key):
+                    error="archive_missing"
+                else:
+                    with tempfile.TemporaryDirectory(dir=output) as d:
+                        staged=Path(d)/dest.name
+                        shutil.copyfile(source,staged)
+                        if not exact(staged,key):raise ValueError("backup changed")
+                        inspect(staged)
+                        with zipfile.ZipFile(staged) as z:privacy_gate(z)
+                        try:os.link(staged,dest)
+                        except FileExistsError:pass
+                    if exact(dest,key):counts["restored"]+=1
+                    else:error="archive_conflict"
+            except (OSError,ValueError,RuntimeError,zipfile.BadZipFile):
+                error="archive_recovery_deferred"
+            if error:counts[error]+=1
+            with db:
+                db.execute("""UPDATE titan_tasks SET state=?,error=?
+                  WHERE id=? AND artifact_sha256=? AND (state='built' OR
+                  (state='review' AND error IN ('archive_missing','archive_conflict','archive_recovery_deferred')))""",
+                  ("review" if error else "built",error,task_id,key))
+        except (ValueError,TypeError,KeyError):
+            counts["invalid_identity"]+=1
+    with db:
+        db.execute("INSERT OR REPLACE INTO artifact_recovery_cursor VALUES(1,?)",(rows[-1][0] if rows else "",))
+    return {"checked":len(rows),"counts":dict(counts)}
+
 def run(db,state,inspect,privacy_gate,limit=10,workers=1,should_continue=lambda:True):
     """Bounded workers inside the existing factory; SQLite stays on the owner thread."""
     from concurrent.futures import ThreadPoolExecutor
@@ -14,6 +79,12 @@ def run(db,state,inspect,privacy_gate,limit=10,workers=1,should_continue=lambda:
         h,c,f,e,body=spec
         version=hashlib.sha256(build_utilities.source(h,c,body).encode()).hexdigest()
         contracts[version]=(sku,spec)
+    # Reconcile a bounded window before claiming further production tasks.
+    # This never creates a different ZIP for an existing immutable identity.
+    from factory_control import atomic_json
+    import time
+    recovery=reconcile_built(db,state,contracts,inspect,privacy_gate)
+    atomic_json(state/"artifact-recovery.json",{"updated_at":time.time(),**recovery})
     def member_hashes(path):
         inspect(path)
         with zipfile.ZipFile(path) as z:
