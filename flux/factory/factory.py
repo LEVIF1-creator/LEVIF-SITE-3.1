@@ -609,12 +609,35 @@ def stage_private_delivery(limit=20):
     except (OSError,ValueError,TypeError):
         result["status"]="awaiting_inventory"
         return finish()
+    # All locally qualified formats may be encrypted and staged privately.
+    # Their GUI/browser/Make and business reviews remain mandatory before
+    # commercial release. A technical candidate is never a sale approval.
+    families={
+        "functional_candidate_business_review_required":("utilities",None,True),
+        "desktop_candidate_gui_review_required":("utilities","-DESKTOP-V1",True),
+        "webapp_candidate_browser_review_required":("local-webapps","-WEBAPP-V1",True),
+        "analysis_app_candidate_browser_review_required":("local-webapps","-ANALYSIS-V1",True),
+        "make_candidate_import_review_required":("make-editions","-MAKE-V1",False),
+        "site_candidate_browser_review_required":("static-sites","-SITE-V1",False),
+    }
+    def source_allowed(p,status):
+        directory,suffix,_=families[status]
+        root=state/"output"/directory
+        expected=root.resolve()
+        return (expected==root and p.suffix.lower()==".zip" and (suffix is None or p.stem.endswith(suffix))
+                and p.resolve()==p and p.is_relative_to(expected))
     sources={}
     for entry in inventory["inventory"]:
-        if not isinstance(entry,dict) or entry.get("status")!="functional_candidate_business_review_required" or entry.get("runtime_fixture_passed") is not True:continue
-        p=Path(entry["path"])
-        if p.resolve().is_relative_to((state/"output"/"utilities").resolve()):
-            sources.setdefault((p.stem,entry.get("sha256")),[]).append(p)
+        if not isinstance(entry,dict) or not isinstance(entry.get("status"),str) or entry["status"] not in families:continue
+        status=entry["status"]
+        if (any(entry.get(k) is not True for k in ("archive_integrity_passed","privacy_screen_passed","syntax_checked","documentation"))
+            or families[status][2] and entry.get("runtime_fixture_passed") is not True
+            or not isinstance(entry.get("runtime_checks"),list) or not entry["runtime_checks"]
+            or not isinstance(entry.get("path"),str) or not isinstance(entry.get("sha256"),str)):
+            continue
+        p=Path(entry["path"]).absolute()
+        if source_allowed(p,status):
+            sources.setdefault((p.stem,entry.get("sha256"),status),[]).append(p)
     objects=target/"objects"
     if objects.resolve()!=objects:
         result["status"]="unsafe_staging_path"
@@ -633,13 +656,18 @@ def stage_private_delivery(limit=20):
         previous_queued={x["sku"] for x in previous.get("items",[]) if isinstance(x,dict) and x.get("status")=="queued" and isinstance(x.get("sku"),str)}
     except (OSError,ValueError,TypeError,AttributeError):pass
     for item in sorted(queue["items"],key=lambda x:0 if isinstance(x,dict) and isinstance(x.get("sku"),str) and x["sku"] in previous_queued else 1):
-        if not isinstance(item,dict) or item.get("status")!="functional_candidate_business_review_required":continue
+        if not isinstance(item,dict) or not isinstance(item.get("status"),str) or item["status"] not in families or item.get("sale_enabled") is not False:continue
+        status=item["status"]
         sku=item.get("sku","")
         hashes=item.get("archive_digests",[])
         if not isinstance(sku,str) or not re.fullmatch(r"FLUX-[A-Z0-9-]{1,180}",sku) or not isinstance(hashes,list) or len(hashes)!=1 or not isinstance(hashes[0],str) or not re.fullmatch(r"[a-f0-9]{64}",hashes[0]):continue
         key=hashes[0]
-        record={"sku":sku,"sha256":key,"object_key":"objects/"+key+".zip","sale_enabled":False,"commercial_review_required":True}
+        record={"sku":sku,"sha256":key,"object_key":"objects/"+key+".zip","sale_enabled":False,"commercial_review_required":True,
+            "qualification_status":status,"pending_checks":item.get("pending_checks",[])}
         result["items"].append(record)
+        candidates=sources.get((sku,key,status),[])
+        if not candidates:
+            record["status"]="source_unavailable";continue
         dest=objects/(key+".zip")
         try:
             if dest.is_symlink() or dest.resolve()!=dest:
@@ -649,11 +677,8 @@ def stage_private_delivery(limit=20):
                 continue
             if attempts>=limit:
                 record["status"]="queued";continue
-            candidates=sources.get((sku,key),[])
-            if not candidates:
-                record["status"]="source_unavailable";continue
             attempts+=1
-            source=next((p for p in candidates if p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(state/"output"/"utilities") and digest(p)==key),None)
+            source=next((p for p in candidates if p.is_file() and not p.is_symlink() and source_allowed(p,status) and digest(p)==key),None)
             if source is None:
                 record["status"]="source_changed";continue
             # Copy, verify, then install without overwriting an existing immutable object.
