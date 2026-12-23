@@ -335,3 +335,110 @@ function Start-ScheduledTask {
 
 if __name__=="__main__":unittest.main()
 
+
+class CommerceCockpitTests(unittest.TestCase):
+    def records(self):
+        sku="FLUX-PY-TEST"
+        sha="a"*64
+        return {"catalog-candidates":{"products":[{"sku":sku,"status":"functional_candidate_business_review_required","variants":[{"sha256":sha}]}]},
+                "public-catalog":{"products":[{"sku":sku,"sha256":sha,"brand":"LEVIF FLUX","family":"Python","title":"Contrôle des paniers","payment_enabled":False}]},
+                "delivery-staging":{"items":[{"sku":sku,"sha256":sha,"status":"staged_exact_zip"}]}}
+    def test_exact_join_and_filter(self):
+        reports=self.records()
+        rows,total=desktop.stock_rows(reports,"paniers","Python")
+        self.assertEqual(total,1)
+        self.assertEqual(rows[0][3:5],("ZIP privé vérifié","Métadonnée exportée"))
+        self.assertEqual(desktop.stock_rows(reports,"paniers","Make"),([],0))
+        reports["delivery-staging"]["items"][0]["sha256"]="b"*64
+        rows,total=desktop.stock_rows(reports)
+        self.assertEqual(rows[0][3],"Non confirmé")
+        reports["public-catalog"]["products"][0]["sha256"]="b"*64
+        self.assertEqual(desktop.stock_rows(reports)[0][0][4],"Non exportée / inconnue")
+        reports["catalog-candidates"]["products"][0]["status"]="version_conflict"
+        self.assertEqual(desktop.stock_rows(reports)[0][0][3],"Conflit de version")
+    def test_freshness_stock_and_last_batch_are_distinct(self):
+        empty=desktop.commerce_summary({},now=110)
+        self.assertEqual(empty["staged"],"—");self.assertEqual(empty["public_count"],"—")
+        self.assertEqual(empty["payment"],"Non confirmé — aucune activation depuis Factory")
+        reports={"titan-plan":{"target":3500000,"innovation":{"manufactured_products":31}},
+                 "throughput-status":{"updated_at":100,"cycles_without_growth":28,"manufactured_per_hour_observed":0},
+                 "metrics":{"unique_skus":412,"commercially_qualified":0},
+                 "sales-status":{"updated_at":100,"payment_enabled":False,"local_staging_counts":{"staged_exact_zip":140},
+                   "encrypted_staging":{"status":"local_preparation_complete","counts":{"verified_existing":20}}},
+                 "publication-status":{"updated_at":100,"status":"synchronized","remote_count":152,"payment_enabled":False}}
+        report=desktop.commerce_summary(reports,now=110)
+        self.assertEqual(report["remaining"],"3 499 969")
+        self.assertEqual(report["staged"],"140");self.assertEqual(report["cipher_verified"],"20")
+        self.assertEqual(report["commercial"],"0");self.assertEqual(report["public_count"],"152")
+        self.assertEqual(report["rate"],"0.00 / h");self.assertTrue(report["publication_fresh"])
+        self.assertEqual(desktop.commerce_summary(reports,now=2000)["rate"],"—")
+        self.assertFalse(desktop.commerce_summary(reports,now=2000)["publication_fresh"])
+    def test_publication_switch_preserves_all_other_controls(self):
+        import factory_control
+        with tempfile.TemporaryDirectory() as tmp:
+            data=Path(tmp);settings=factory_control.defaults()
+            settings["paused"]=True;settings["modules"]["sales_preparation"]=False
+            factory_control.save(data,settings)
+            self.assertIn("suspendue",desktop.set_publication_enabled(data,False))
+            after=factory_control.load(data)
+            self.assertTrue(after["paused"]);self.assertFalse(after["modules"]["sales_preparation"])
+            self.assertFalse(after["modules"]["publication"])
+            self.assertIn("autorisée",desktop.set_publication_enabled(data,True))
+            self.assertTrue(factory_control.load(data)["modules"]["publication"])
+            self.assertFalse((data/"output").exists())
+    def test_site_probe_is_public_and_bounded(self):
+        from unittest.mock import MagicMock
+        from urllib import request
+        response=MagicMock()
+        response.__enter__.return_value.status=200
+        response.__enter__.return_value.geturl.return_value=desktop.SITE_URLS["Accueil FLUX"]
+        opener=MagicMock();opener.open.return_value=response
+        with patch.object(request,"build_opener",return_value=opener):
+            result=desktop.check_public_site()
+        self.assertEqual(opener.open.call_count,4)
+        self.assertIn("HTTP 200",result);self.assertIn("pas de test de vente",result)
+        for call in opener.open.call_args_list:
+            self.assertIn(call.args[0].full_url,desktop.SITE_URLS.values())
+            self.assertEqual(call.args[0].get_method(),"GET")
+            self.assertIsNone(call.args[0].get_header("Authorization"))
+            self.assertEqual(call.kwargs["timeout"],6)
+        response.__enter__.return_value.read.assert_called_with(1024)
+
+    @unittest.skipUnless(os.name=="nt","Real Windows commerce cockpit")
+    def test_commerce_tab_reads_exact_stock_and_controls_publication(self):
+        import tkinter as tk
+        from tkinter import ttk
+        import factory_control,time
+        with tempfile.TemporaryDirectory() as tmp:
+            data=Path(tmp);root=tk.Tk()
+            for name,doc in self.records().items():
+                (data/(name+".json")).write_text(json.dumps(doc),encoding="utf-8")
+            (data/"sales-status.json").write_text(json.dumps({"updated_at":time.time(),"payment_enabled":False,"local_staging_counts":{"staged_exact_zip":1}}))
+            (data/"publication-status.json").write_text(json.dumps({"updated_at":time.time(),"status":"synchronized","remote_count":1,"payment_enabled":False}))
+            errors=[]
+            def walk(w):
+                yield w
+                for c in w.winfo_children():yield from walk(c)
+            def poll():
+                try:
+                    widgets=list(walk(root))
+                    tabs=next(w for w in widgets if isinstance(w,ttk.Notebook))
+                    tab=next(t for t in tabs.tabs() if tabs.tab(t,"text")=="Stock / commerce")
+                    page=root.nametowidget(tab)
+                    tree=next(w for w in walk(page) if isinstance(w,ttk.Treeview))
+                    if not tree.get_children():
+                        root.after(100,poll);return
+                    tabs.select(tab)
+                    self.assertIn("ZIP privé vérifié",tree.item(tree.get_children()[0],"values"))
+                    for label,enabled in (("Suspendre publication",False),("Reprendre publication",True)):
+                        button=next(w for w in walk(page) if isinstance(w,ttk.Button) and w.cget("text")==label)
+                        button.invoke()
+                        self.assertEqual(factory_control.load(data)["modules"]["publication"],enabled)
+                    errors.append("ok")
+                except Exception as exc:errors.append(str(exc))
+                finally:
+                    if errors:root.destroy()
+            root.after(100,poll);root.after(7000,root.destroy)
+            with patch.object(tk,"Tk",return_value=root):
+                desktop.launch(data)
+            self.assertEqual(errors,["ok"])
