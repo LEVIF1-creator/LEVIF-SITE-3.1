@@ -24,13 +24,13 @@ test('exact factory occupation metadata connects catalogue filter without multip
  assert.equal(nodes['titan-results'].children.length,2);
  assert.match(nodes['titan-results'].children[0].children[1].textContent,/Gestion e-commerce/);
  assert.match(nodes['titan-results'].children[0].children[2].textContent,/vente non confirmées/);
- nodes['titan-occupation'].value='';nodes['titan-query'].value='technicien logistique';nodes['titan-query'].events.change();
+ nodes['titan-occupation'].value='';nodes['titan-query'].value='technicien logistique';nodes['titan-query'].events.input();
  assert.equal(nodes['titan-results'].children.length,1);
 });
 test('exact codes remain searchable if public occupation names unavailable; historic record preserved',async()=>{
  const {nodes}=await render([p('FLUX-1','Stock','Python',['D1438']),p('FLUX-2','Historique')],{names:false});
  assert.equal(nodes['titan-results'].children.length,2);
- nodes['titan-query'].value='D1438';nodes['titan-query'].events.change();
+ nodes['titan-query'].value='D1438';nodes['titan-query'].events.input();
  assert.equal(nodes['titan-results'].children.length,1);
  assert.match(nodes['titan-results'].children[0].children[1].textContent,/D1438/);
 });
@@ -45,6 +45,6 @@ test('candidate list keeps 30-row initial render and stable pagination for large
  assert.match(nodes['titan-status'].textContent,/Page 2 \/ 74/);
  nodes['titan-results'].afterElements[0].events.click();
  assert.match(nodes['titan-results'].children[0].children[1].textContent,/FLUX-0 ·/);
- nodes['titan-query'].value='FLUX-2199';nodes['titan-query'].events.change();
+ nodes['titan-query'].value='FLUX-2199';nodes['titan-query'].events.input();
  assert.equal(nodes['titan-results'].children.length,1);
 });
