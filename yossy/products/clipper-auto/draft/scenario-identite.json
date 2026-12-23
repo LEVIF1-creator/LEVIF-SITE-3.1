@@ -1,0 +1,84 @@
+{
+  "format": "make-scenario-create-spec",
+  "status": "draft-not-import-tested",
+  "interface": {
+    "input": [
+      {
+        "name": "projectId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "clipId",
+        "type": "text",
+        "required": true
+      }
+    ],
+    "output": [
+      {
+        "name": "match",
+        "type": "any"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "id": 1,
+      "module": "scenario-service:StartSubscenario",
+      "version": 2,
+      "root": "main",
+      "config": {}
+    },
+    {
+      "id": 2,
+      "module": "datastore:SearchRecord",
+      "version": 1,
+      "follows": 1,
+      "config": {
+        "parameters": {
+          "limit": 1,
+          "continueWhenNoRes": true
+        },
+        "mapper": {
+          "filter": [
+            [
+              {
+                "a": "projectId",
+                "b": "{{1.projectId}}",
+                "o": "text:equal"
+              },
+              {
+                "a": "clipId",
+                "b": "{{1.clipId}}",
+                "o": "text:equal"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "scenario-service:ReturnData",
+      "version": 2,
+      "follows": 2,
+      "filter": {
+        "name": "Autoriser seulement clip absent du registre",
+        "conditions": [
+          [
+            {
+              "a": "{{2.data.clipId}}",
+              "b": "",
+              "o": "notexist"
+            }
+          ]
+        ]
+      },
+      "config": {
+        "mapper": {
+          "match": "ALLOWED"
+        }
+      }
+    }
+  ]
+}
