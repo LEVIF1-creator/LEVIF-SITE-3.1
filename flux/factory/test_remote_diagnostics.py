@@ -53,6 +53,14 @@ class DiagnosticsTests(unittest.TestCase):
             with patch.object(d,"encrypt") as enc,patch.object(d.time,"time",return_value=2100):
                 self.assertFalse(d.tick(state,"token"))
                 enc.assert_not_called()
+    def test_optional_isolation_proof_never_serializes_raw_path(self):
+        with tempfile.TemporaryDirectory() as root:
+            state=Path(root)
+            fake={"v":1,"kind":"runtime_isolation","t":1000,"runner":"system","cockpit":["labieo"],"enrollment":[],"shortcut":"labieo","shortcut_workdir":"labieo","shortcut_flux":True,"terminal_default":"unknown","repair":"repaired"}
+            with patch.object(d,"isolation_ready_for_state",return_value=True),patch("factory_desktop.runtime_isolation_check",return_value=fake),patch.object(d,"encrypt",side_effect=[{"schema":1,"ciphertext":"health"},{"schema":1,"ciphertext":"isolation"}]) as enc,patch.object(d,"publish") as pub,patch.object(d.time,"time",return_value=1000):
+                self.assertTrue(d.tick(state,"token"))
+                self.assertEqual(pub.call_args.args[0]["isolation"]["ciphertext"],"isolation")
+                self.assertEqual(enc.call_args_list[-1].args[0],fake)
     def test_destination_fixed_and_no_plaintext(self):
         class FakeReply:
             def __init__(self,value): self.value=value

@@ -71,6 +71,30 @@ class RunnerHealthTest(unittest.TestCase):
         for path in (r"D:\\CLABIEO_STUDIO_INSTALL\\python.exe",r"D:\\LABIEO\\venv\\Scripts\\pythonw.exe",r"D:\\RIKOBrain\\python.exe"):
             self.assertTrue(desktop.other_project_runtime(path,r"D:\\LEVIF-SITE-3.1-main\\flux\\factory\\factory_desktop.py"))
         self.assertFalse(desktop.other_project_runtime(r"C:\\Users\\rickr\\AppData\\Local\\Programs\\Python\\Python312\\pythonw.exe",r"D:\\LEVIF-SITE-3.1-main\\flux\\factory\\factory_desktop.py"))
+    def test_runtime_categories_only(self):
+        self.assertEqual(desktop.runtime_category(r"D:\\CLABIEO_STUDIO_INSTALL\\python.exe"),"labieo")
+        self.assertEqual(desktop.runtime_category(r"D:\\RIKOBrain\\python.exe"),"riko")
+        self.assertEqual(desktop.runtime_category(r"C:\\Users\\rickr\\AppData\\Local\\Programs\\Python\\Python312\\pythonw.exe"),"system")
+        self.assertEqual(desktop.runtime_category(r"D:\\LEVIF-SITE-3.1-main\\flux\\factory\\factory_desktop.py"),"flux")
+    @unittest.skipUnless(os.name=="nt","Windows shortcut repair integration")
+    def test_verified_other_project_shortcut_repaired_without_touching_project(self):
+        import sys,subprocess
+        if desktop.runtime_category(sys.executable) not in ("system","flux") or not Path(sys.executable).with_name("pythonw.exe").is_file():
+            self.skipTest("Independent Python 3.12 fixture unavailable")
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();data=root/"data";data.mkdir();folder=root/"desktop";folder.mkdir()
+            wrong=root/"CLABIEO_STUDIO_INSTALL";wrong.mkdir();fake=wrong/"pythonw.exe";from shutil import copy2;copy2(sys.executable,fake);original_fake=fake.stat().st_size
+            self.assertEqual(desktop.install_shortcut(data,desktop=folder),"created")
+            link=folder/(desktop.NAME+".lnk")
+            desktop.native_shell_link(link,new_target=fake,new_workdir=wrong)
+            self.assertEqual(desktop.runtime_category(desktop.native_shell_link(link)[0]),"labieo")
+            report=desktop.runtime_isolation_check(data,desktop=folder)
+            self.assertEqual(report["shortcut"],"labieo")
+            self.assertTrue(report["shortcut_flux"]);self.assertEqual(report["repair"],"repaired");self.assertEqual(report["shortcut_workdir"],"labieo")
+            self.assertEqual(fake.stat().st_size,original_fake)
+            self.assertEqual(len(list(data.glob("flux-desktop-shortcut-*.lnk"))),1)
+            again=desktop.runtime_isolation_check(data,desktop=folder)
+            self.assertIn(again["shortcut"],("system","flux"));self.assertEqual(again["repair"],"not_required")
     def test_key_enrollment_is_in_process_and_refuses_unrelated_state(self):
         import sqlite3,importlib.util
         from unittest.mock import Mock
