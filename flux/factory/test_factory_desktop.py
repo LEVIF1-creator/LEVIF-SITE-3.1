@@ -135,6 +135,49 @@ function Get-ScheduledTaskInfo {param($TaskName,$TaskPath) @{LastRunTime=(Get-Da
                     self.assertEqual(probe["labieo_15m_tasks"],1)
                     self.assertTrue(probe["labieo_sync_present"]);self.assertTrue(probe["labieo_sync_console"])
                     self.assertTrue(probe["labieo_15m_recent"]);self.assertFalse(probe["labieo_15m_install"])
+    @unittest.skipUnless(os.name=="nt","Real Windows cockpit refresh")
+    def test_actualiser_reads_new_report_and_recovers_after_failure(self):
+        import tkinter as tk
+        import time
+        with tempfile.TemporaryDirectory() as tmp:
+            data=Path(tmp);root=tk.Tk()
+            metrics=data/"metrics.json"
+            metrics.write_text(json.dumps({"timestamp":time.time(),"unique_archives":412}))
+            reads=[];check=[];actual_snapshot=desktop.snapshot
+            def snapshot(path):
+                reads.append(path)
+                if len(reads)==2:raise OSError("fixture disk read error")
+                return actual_snapshot(path)
+            def walk(w):
+                yield w
+                for c in w.winfo_children():yield from walk(c)
+            def poll():
+                try:
+                    widgets=list(walk(root))
+                    texts=[]
+                    for w in widgets:
+                        if "textvariable" in w.keys() and w.cget("textvariable"):
+                            texts.append(str(root.getvar(w.cget("textvariable"))))
+                    label=next((v for v in texts if v.startswith(("Rapports actualisés","Actualisation incomplète"))),"")
+                    button=next((w for w in widgets if "text" in w.keys() and w.cget("text")=="Actualiser"),None)
+                    if not check and "Lecture n° 1" in label and button is not None:
+                        check.append("412" in texts)
+                        metrics.write_text(json.dumps({"timestamp":time.time(),"unique_archives":419}))
+                        button.invoke()
+                    elif len(check)==1 and label.startswith("Actualisation incomplète") and button is not None:
+                        check.append(True);button.invoke()
+                    elif len(check)==2 and "Lecture n° 2" in label:
+                        check.append("419" in texts);root.destroy();return
+                except Exception:
+                    check.append(False);root.destroy();return
+                root.after(100,poll)
+            root.after(100,poll)
+            root.after(7000,root.destroy)
+            with patch.object(tk,"Tk",return_value=root),patch.object(desktop,"snapshot",side_effect=snapshot):
+                desktop.launch(data)
+            self.assertEqual(check,[True,True,True])
+            self.assertEqual(len(reads),3)
+
     def test_key_input_normalization(self):
         for candidate in ("", "ab"*31, "gg"*32, "ab"*33, "ab"*16+" "+"ab"*16, None):
             self.assertIsNone(desktop.normalize_key_input(candidate))
