@@ -178,6 +178,84 @@ function Get-ScheduledTaskInfo {param($TaskName,$TaskPath) @{LastRunTime=(Get-Da
             self.assertEqual(check,[True,True,True])
             self.assertEqual(len(reads),3)
 
+    def test_operator_controls_keep_existing_settings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data=Path(tmp);settings=desktop.control_api.defaults();settings["batch"]=37
+            desktop.control_api.save(data,settings)
+            self.assertEqual(desktop.operator_pause(data),"pause_requested")
+            self.assertTrue(desktop.control_api.load(data)["paused"])
+            with patch.object(desktop,"start_registered_factory",return_value="already_running") as start:
+                self.assertEqual(desktop.operator_resume(data),"already_running")
+                start.assert_called_once_with(data)
+            self.assertFalse(desktop.control_api.load(data)["paused"])
+            self.assertEqual(desktop.control_api.load(data)["batch"],37)
+            (data/"factory-control.json").write_text("{")
+            with patch.object(desktop,"start_registered_factory") as start:
+                self.assertEqual(desktop.operator_resume(data),"configuration_invalid");start.assert_not_called()
+            self.assertEqual(desktop.operator_pause(data),"configuration_invalid")
+            self.assertEqual((data/"factory-control.json").read_text(),"{")
+
+    @unittest.skipUnless(os.name=="nt","Real Windows PowerShell, mocked scheduler only")
+    def test_start_guard_only_exact_ready_flux_task(self):
+        import subprocess,base64
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();exe=root/"flux-python-test"/"python.exe";exe.parent.mkdir();exe.write_bytes(b"fixture")
+            runner=root/"run-factory.ps1"
+            runner.write_text("& "+desktop.ps_quote(exe)+" -E -s -S -B flux/factory/factory.py --progressive")
+            cfg=base64.b64encode(json.dumps({"data":str(root),"scripts":[str(runner)],"exe":str(exe)}).encode()).decode()
+            fixture=r"""
+$me=[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$c=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($env:FLUX_OPERATOR_START))|ConvertFrom-Json
+function Get-ScheduledTask {
+ param($TaskName,$TaskPath,$ErrorAction)
+ $state=if($env:FLUX_TEST_SCENARIO -eq 'running'){'Running'}elseif($env:FLUX_TEST_SCENARIO -eq 'disabled'){'Disabled'}else{'Ready'}
+ $argsCorrect='-NoProfile -ExecutionPolicy Bypass -File "'+$c.scripts[0]+'"'
+ if($env:FLUX_TEST_SCENARIO -eq 'wrong'){$argsCorrect+=' -Unexpected'}
+ @{State=$state;Settings=@{MultipleInstances='IgnoreNew'};Principal=@{UserId=$me};Actions=@(@{Execute='powershell.exe';Arguments=$argsCorrect})}
+}
+function Get-CimInstance {
+ param($ClassName,$Filter,$OperationTimeoutSec,$ErrorAction)
+ if($env:FLUX_TEST_SCENARIO -eq 'worker'){@{CommandLine='D:\FLUX\flux\factory\factory.py --progressive'}}
+}
+function Start-ScheduledTask {
+ param($InputObject,$ErrorAction)
+ if ($env:FLUX_TEST_SCENARIO -ne 'ready') {throw 'Unexpected start'}
+}
+"""
+            source=root/"start-fixture.ps1";source.write_text(fixture+"\n"+desktop._START_FACTORY_PS,encoding="utf-8-sig")
+            for scenario,expected in (("ready","start_requested"),("running","already_running"),("disabled","task_not_ready"),("wrong","task_identity_mismatch"),("worker","worker_present")):
+                env=dict(os.environ,FLUX_OPERATOR_START=cfg,FLUX_TEST_SCENARIO=scenario)
+                proc=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File",str(source)],env=env,capture_output=True,text=True,timeout=20)
+                self.assertEqual(proc.stdout.strip(),expected,scenario)
+
+    @unittest.skipUnless(os.name=="nt","Real Windows cockpit control buttons")
+    def test_main_pause_and_start_buttons_write_real_local_settings(self):
+        import tkinter as tk
+        with tempfile.TemporaryDirectory() as tmp:
+            data=Path(tmp);root=tk.Tk();checks=[]
+            def walk(w):
+                yield w
+                for c in w.winfo_children():yield from walk(c)
+            def poll():
+                try:
+                    widgets=list(walk(root))
+                    if not checks:
+                        pause=next(w for w in widgets if "text" in w.keys() and w.cget("text")=="PAUSE")
+                        start=next(w for w in widgets if "text" in w.keys() and w.cget("text")=="DÉMARRER / REPRENDRE")
+                        pause.invoke();checks.append(desktop.control_api.load(data)["paused"])
+                        start.invoke()
+                    elif not desktop.control_api.load(data)["paused"] and invoked:
+                        checks.append(True);root.destroy();return
+                except Exception:
+                    checks.append(False);root.destroy();return
+                root.after(100,poll)
+            invoked=[]
+            def fake_start(path):invoked.append(path);return "already_running"
+            root.after(100,poll);root.after(7000,root.destroy)
+            with patch.object(tk,"Tk",return_value=root),patch.object(desktop,"start_registered_factory",side_effect=fake_start):
+                desktop.launch(data)
+            self.assertEqual(checks,[True,True]);self.assertEqual(invoked,[data.resolve()])
+
     def test_key_input_normalization(self):
         for candidate in ("", "ab"*31, "gg"*32, "ab"*33, "ab"*16+" "+"ab"*16, None):
             self.assertIsNone(desktop.normalize_key_input(candidate))
@@ -186,7 +264,7 @@ function Get-ScheduledTaskInfo {param($TaskName,$TaskPath) @{LastRunTime=(Get-Da
     @unittest.skipUnless(os.name=="nt","Real Windows masked Tk dialog")
     def test_masked_dialog_native_keyboard_and_context_menu_paste(self):
         import tkinter as tk
-        root=tk.Tk();root.withdraw();fake="aB"*32
+        root=tk.Tk();root.geometry("280x160");root.update();fake="aB"*32
         checks=[]
         try:
             root.clipboard_clear();root.clipboard_append(fake);root.update()
@@ -198,15 +276,17 @@ function Get-ScheduledTaskInfo {param($TaskName,$TaskPath) @{LastRunTime=(Get-Da
                 if not dialogs:
                     root.after(100,choose);return
                 dlg=dialogs[0]
+                if not dlg.winfo_viewable():
+                    root.after(100,choose);return
                 try:
                     widgets=list(walk(dlg))
                     entry=next(w for w in widgets if isinstance(w,tk.Entry))
                     checks.append(entry.get()=="" and entry.cget("show")=="*")
-                    entry.focus_force()
-                    entry.event_generate("<<Paste>>")
+                    entry.focus_force();root.update()
+                    entry.event_generate("<<Paste>>",when="tail");root.update()
                     checks.append(entry.get()==fake and entry.cget("show")=="*")
                     entry.delete(0,tk.END)
-                    entry.event_generate("<Control-KeyPress-v>")
+                    entry.event_generate("<Control-KeyPress-v>",when="tail");root.update()
                     checks.append(entry.get()==fake)
                     entry.delete(0,tk.END)
                     dlg.paste_menu.invoke(0)
