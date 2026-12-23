@@ -90,6 +90,7 @@ def snapshot(state, now=None):
             "flow_age":age(flow,"updated_at",now),"counts":[integer(counters.get(k)) for k in COUNTERS],
             "growth":[integer(delta.get(k)) for k in ("unique_skus","manufactured_products")],
             "stalled":integer(flow.get("cycles_without_growth")), "plan_age":age(plan,"generated_at",now),
+            "occupation_coverage":[integer(obj(obj(plan.get("innovation")).get("manufactured_occupation_coverage")).get(k)) for k in ("occupations","occupations_with_multiple_distinct","max_distinct_for_one_occupation")],
             "ollama":enum(local.get("status"),STATUS),"recovery":enum(recovery.get("status"),STATUS),
             "accepted":integer(local.get("accepted")), "review":[integer(local.get(k)) for k in ("review_requests","review_deferred","rejected","duplicate")],
             "review_reason_counts":[integer(obj(local.get("review_reasons")).get(k)) for k in ("fit","need_mismatch","missing_inputs","unnecessary_complexity","unsupported_assumptions","invalid_review","invalid_snapshot","not_auto_manufacturable","service_deferred")], "publication_age":age(pub,"updated_at",now),
@@ -113,7 +114,7 @@ def encrypt(report):
         report={k:v for k,v in report.items() if k not in ("reasons","stages")}
         payload=zlib.compress(json.dumps(report,separators=(",",":"),allow_nan=False).encode(),9)
     if len(payload)>446:
-        report={k:v for k,v in report.items() if k in ("v","t","cycle_age","phase","stage","step","step_age","selftest","counts","growth","ollama","accepted","publication","pub_error","sales","cloud","node","encrypted","release")}
+        report={k:v for k,v in report.items() if k in ("v","t","cycle_age","phase","stage","step","step_age","selftest","counts","growth","ollama","accepted","publication","pub_error","sales","cloud","node","encrypted","archive_key_enrollment","release","occupation_coverage")}
         payload=zlib.compress(json.dumps(report,separators=(",",":"),allow_nan=False).encode(),9)
     if len(payload)>446: raise ValueError("diagnostic too large")
     # Native Windows CNG, no PowerShell subprocess, no dependency installation.

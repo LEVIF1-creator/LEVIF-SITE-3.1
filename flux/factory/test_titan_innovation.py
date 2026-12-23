@@ -173,6 +173,66 @@ class InnovationTests(unittest.TestCase):
                 self.assertTrue((root/"output"/"utilities"/("FLUX-PY-INNOV-"+key.upper()+".zip")).is_file())
                 self.assertEqual(innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_products"],1)
 
+    def test_distinct_profession_proof_counts_exact_products_not_editions(self):
+        from unittest.mock import patch
+        import hashlib,shutil,build_utilities,titan_design,titan_build,factory
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as d,patch.dict(build_utilities.PROGRAMS,{},clear=True),closing(sqlite3.connect(":memory:")) as db:
+            root=Path(d).resolve()
+            db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,occupation TEXT,title TEXT,benefit TEXT)")
+            db.executemany("INSERT INTO discovery_needs VALUES(?,?,?,?)",[
+                ("a1","A","Rapprochement","Comparer"),("a2","A","Stock","Valoriser"),
+                ("a3","A","Même rapprochement","Comparer"),("b1","B","Rapprochement","Comparer")])
+            names=("PURCHASE-THREE-WAY-MATCH","FIFO-STOCK-ISSUE-COST")
+            specs={name:build_utilities.CURATED_WORKFLOW_CONTRACTS[name] for name in names}
+            keys=[innovation.intake(db,dict(spec,kind="curated",evidence="Synthetic profession fixture")) for spec in specs.values()]
+            with db:db.executemany("INSERT INTO discovery_contract_links VALUES(?,?)",[
+                ("a1",keys[0]),("a2",keys[1]),("a3",keys[0]),("b1",keys[0])])
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],2)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=specs)["approved"],2)
+            titan_design.seed(db)
+            batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate)
+            self.assertEqual(len(batch),2);self.assertTrue(all(x["built"] for x in batch))
+            skus=["FLUX-PY-INNOV-"+key.upper() for key in keys]
+            paths=[root/"output"/"utilities"/(sku+".zip") for sku in skus]
+            self.assertNotEqual(hashlib.sha256(paths[0].read_bytes()).digest(),hashlib.sha256(paths[1].read_bytes()).digest())
+            shutil.copyfile(paths[0],root/"output"/"utilities"/(skus[0]+"-WEBAPP-V1.zip"))
+            proof=innovation.metrics(db,root,build_utilities.PROGRAMS)
+            self.assertEqual(proof["manufactured_products"],2)
+            self.assertEqual(proof["manufactured_occupation_coverage"],{"occupations":2,"occupations_with_multiple_distinct":1,"max_distinct_for_one_occupation":2})
+            self.assertEqual(innovation.metrics(db,root,build_utilities.PROGRAMS),proof)
+            # Even a real ZIP from a different built task cannot impersonate the second product.
+            shutil.copyfile(paths[0],paths[1])
+            bad=innovation.metrics(db,root,build_utilities.PROGRAMS)
+            self.assertEqual(bad["manufactured_products"],1)
+            self.assertEqual(bad["manufactured_occupation_coverage"]["occupations_with_multiple_distinct"],0)
+
+    def test_reviewed_proposals_prioritize_concrete_need_and_undercovered_job(self):
+        import json,titan_local_design
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(":memory:");self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)")
+        db.execute("CREATE TABLE discovery_occupation_context(need_id TEXT PRIMARY KEY,occupation_code TEXT NOT NULL)")
+        db.executemany("INSERT INTO discovery_needs VALUES(?,?,?,?)",[
+            ("a0","Activités métier — Logistique","Stock et commandes","A"),
+            ("a1","Stock existant","Déjà couvert","A"),("a2","Commandes","Comparer commandes et réception","A"),
+            ("b0","Activités métier — Achat","Achats et réceptions","B"),
+            ("b1","Rapprochement des montants","Vérifier écarts de facture","B")])
+        db.executemany("INSERT INTO discovery_occupation_context VALUES(?,?)",[("a0","A"),("b0","B")])
+        key=innovation.intake(db,dict(kind="aggregate",identifier="job",actual="units",threshold="capacity",evidence="synthetic"))
+        with db:
+            db.execute("UPDATE innovation_needs SET status='design_approved' WHERE id=?",(key,))
+            db.execute("INSERT INTO discovery_contract_links VALUES(?,?)",("a1",key))
+        response=MagicMock()
+        response.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps({"kind":"reconcile","checks":["presence","amount"]})}).encode()
+        with patch("titan_local_design.urllib.request.urlopen",return_value=response) as url:
+            titan_local_design.run(db,limit=2,review_enabled=True)
+        prompts=[json.loads(c.args[0].data)["prompt"] for c in url.call_args_list]
+        self.assertIn('"title": "Rapprochement des montants"',prompts[0])
+        self.assertIn('"title": "Activités métier — Achat"',prompts[0])
+        self.assertIn('"title": "Commandes"',prompts[1])
+        self.assertEqual(db.execute("SELECT need_id FROM ecc_design_reviews ORDER BY need_id").fetchall(),[("a2",),("b1",)])
+
     def test_curated_workflow_batch_and_restart(self):
         from unittest.mock import patch
         import hashlib, build_utilities, titan_design, titan_build, factory
