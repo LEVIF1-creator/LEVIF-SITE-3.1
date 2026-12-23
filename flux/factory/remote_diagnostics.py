@@ -197,9 +197,9 @@ def tick(state, token):
     # if the previous standard heartbeat is recent. No repeated fast polling.
     isolation_ready=isolation_ready_for_state(state)
     isolation_path=state/"runtime-isolation-status.json"
-    first_isolation=isolation_ready and read(state,"runtime-isolation-status.json").get("diagnostic_revision")!=4
+    first_isolation=isolation_ready and read(state,"runtime-isolation-status.json").get("diagnostic_revision")!=5
     if type(last) in (int,float) and 0<=now-last<wait and not first_isolation: return False
-    if first_isolation:factory_control.atomic_json(isolation_path,{"attempt_at":now,"status":"checking","diagnostic_revision":4})
+    if first_isolation:factory_control.atomic_json(isolation_path,{"attempt_at":now,"status":"checking","diagnostic_revision":5})
     report_path=state/"remote-diagnostics-status.json"
     factory_control.atomic_json(report_path,{"attempt_at":now,"status":"sending"})
     try:
@@ -217,7 +217,7 @@ def tick(state, token):
                 from factory_desktop import runtime_isolation_check
                 proof=runtime_isolation_check(state)
                 envelope["isolation"]=encrypt(proof)
-                factory_control.atomic_json(isolation_path,{"attempt_at":now,"diagnostic_revision":4,**proof})
+                factory_control.atomic_json(isolation_path,{"attempt_at":now,"diagnostic_revision":5,**proof})
             except Exception:pass
         publish(envelope,token)
         status="sent"
