@@ -37,6 +37,15 @@ class DiagnosticsTests(unittest.TestCase):
                 if secret=="private": continue # fixed commerce status contains private
                 self.assertNotIn(secret,raw)
             self.assertLessEqual(len(zlib.compress(json.dumps(report,separators=(",",":")).encode(),9)),446)
+    def test_cutover_reason_is_fixed_enum(self):
+        with tempfile.TemporaryDirectory() as root:
+            state=Path(root)
+            path=state/"python-launcher-cutover.json"
+            for value in ("deferred_task_state","deferred_task_owner","deferred_task_action","deferred_task_script","deferred_watchdog_lookup","deferred_watchdog_action"):
+                path.write_text(json.dumps({"status":value}))
+                self.assertEqual(d.snapshot(state)["python_launcher_cutover"],value)
+            path.write_text(json.dumps({"status":"unreviewed raw path or secret"}))
+            self.assertIsNone(d.snapshot(state)["python_launcher_cutover"])
     def test_rate_limit_and_retry(self):
         with tempfile.TemporaryDirectory() as root:
             state=Path(root)
@@ -96,3 +105,4 @@ class DiagnosticsTests(unittest.TestCase):
             self.assertEqual(json.loads(zlib.decompress(plaintext)),payload)
 
 if __name__=="__main__": unittest.main()
+

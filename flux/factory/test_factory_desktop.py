@@ -104,10 +104,11 @@ class RunnerHealthTest(unittest.TestCase):
             root=Path(tmp).resolve()
             original=subprocess.run
             replies=[SimpleNamespace(stdout=json.dumps({"cockpit":[],"enrollment":[],"terminal_default":"unknown","parent_runner":"unknown","cockpit_refresh":"not_required"})),
-                     SimpleNamespace(stdout=json.dumps({"labieo_15m_tasks":1,"labieo_15m_recent":True,"labieo_15m_install":True}))]
+                     SimpleNamespace(stdout=json.dumps({"labieo_15m_tasks":1,"labieo_15m_recent":True,"labieo_15m_install":True,"labieo_sync_present":True,"labieo_sync_enabled":True,"labieo_sync_console":True,"labieo_15m_console":True}))]
             with patch.object(desktop,"check_flux_shortcut",return_value={"shortcut":"flux","shortcut_flux":True,"repair":"not_required"}),patch.object(desktop.subprocess,"run",side_effect=replies) as run:
                 result=desktop.runtime_isolation_check(root)
             self.assertTrue(result["labieo_periodic_checked"]);self.assertEqual(result["labieo_15m_tasks"],1)
+            self.assertTrue(result["labieo_sync_present"]);self.assertTrue(result["labieo_15m_console"])
             self.assertEqual(len(run.call_args_list),2)
             for index,call in enumerate(run.call_args_list):
                 raw=call.args[0][-1]
@@ -116,6 +117,24 @@ class RunnerHealthTest(unittest.TestCase):
                 parser="$s=Get-Content -LiteralPath '"+str(source).replace("'","''")+"' -Raw; $e=$null;$t=$null;[System.Management.Automation.Language.Parser]::ParseInput($s,[ref]$t,[ref]$e)|Out-Null;if($e.Count){$e|Out-String;exit 1}"
                 res=original(["powershell.exe","-NoProfile","-NonInteractive","-EncodedCommand",base64.b64encode(parser.encode("utf-16le")).decode()],capture_output=True,timeout=20)
                 self.assertEqual(res.returncode,0)
+                if index==1:
+                    fixture=r'''
+function Get-ScheduledTask {
+ @(
+  @{TaskName='LABIEO-Synchronisation';State='Ready';Actions=@(@{Execute='C:\LABIEO\python.exe';Arguments='sync.py'});Triggers=@(@{Enabled=$true;Repetition=@{Interval='PT0H15M0S'}})},
+  @{TaskName='Autre tâche';State='Ready';Actions=@(@{Execute='C:\other\python.exe'});Triggers=@(@{Enabled=$true;Repetition=@{Interval='PT15M'}})},
+  @{TaskName='CLABIEO Studio Install';State='Disabled';Actions=@(@{Execute='powershell.exe'});Triggers=@(@{Enabled=$true;Repetition=@{Interval='PT15M'}})}
+ )
+}
+function Get-ScheduledTaskInfo {param($TaskName,$TaskPath) @{LastRunTime=(Get-Date).AddSeconds(-30)}}
+'''
+                    source.write_text(fixture+"\n"+source.read_text(encoding="utf-8-sig"),encoding="utf-8-sig")
+                    res=original(["powershell.exe","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File",str(source)],capture_output=True,timeout=20)
+                    self.assertEqual(res.returncode,0)
+                    probe=json.loads(res.stdout)
+                    self.assertEqual(probe["labieo_15m_tasks"],1)
+                    self.assertTrue(probe["labieo_sync_present"]);self.assertTrue(probe["labieo_sync_console"])
+                    self.assertTrue(probe["labieo_15m_recent"]);self.assertFalse(probe["labieo_15m_install"])
     def test_key_enrollment_is_in_process_and_refuses_unrelated_state(self):
         import sqlite3,importlib.util
         from unittest.mock import Mock
@@ -148,3 +167,4 @@ class RunnerHealthTest(unittest.TestCase):
             start.assert_not_called();run.assert_not_called()
 
 if __name__=="__main__":unittest.main()
+
