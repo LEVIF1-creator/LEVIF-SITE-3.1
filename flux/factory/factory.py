@@ -232,7 +232,38 @@ class CatalogCapacityError(RuntimeError):
     """The legacy single-file public feed cannot grow without bound."""
 CATALOG_CONTENT_MAX_BYTES=900_000
 
-def publish_catalog(export):
+def merge_public_feed(old, export):
+    merged={p["sku"]:p for p in old.get("products",[])}
+    if len(merged)!=len(old.get("products",[])): raise ValueError("duplicate existing SKU")
+    conflicts=[]
+    added=0
+    for p in export["products"]:
+        if p["sku"] in merged:
+            existing=merged[p["sku"]]
+            if existing.get("sha256")!=p.get("sha256"): conflicts.append(p["sku"])
+            elif (existing.get("payment_enabled") is False and p.get("payment_enabled") is False
+                  and existing.get("status")==p.get("status")=="fixture_tested"
+                  and p["sku"].startswith("FLUX-PY-INNOV-")
+                  and existing.get("title","")==p["sku"].removeprefix("FLUX-PY-").replace("-"," ").title()
+                  and isinstance(p.get("title"),str) and p["title"].strip()):
+                # Replace only the old hash placeholder; retain every other field.
+                merged[p["sku"]]={**existing,"title":p["title"]}
+            if (existing.get("sha256")==p.get("sha256") and existing.get("payment_enabled") is False
+                and p.get("payment_enabled") is False and existing.get("status")==p.get("status")=="fixture_tested"
+                and isinstance(p.get("occupation_codes"),list) and p["occupation_codes"]):
+                import re
+                codes=p["occupation_codes"]
+                old_codes=existing.get("occupation_codes",[])
+                if isinstance(old_codes,list) and all(isinstance(code,str) and re.fullmatch(r"[A-Z][0-9]{4}",code) for code in codes+old_codes):
+                    merged[p["sku"]]={**merged[p["sku"]],"occupation_codes":sorted(set(codes+old_codes))}
+        else:
+            merged[p["sku"]]=p
+            added+=1
+    feed={"schema":1,"products":sorted(merged.values(),key=lambda p:p["sku"])}
+    result={"remote_count":len(merged),"added_metadata":added,"version_conflicts":sorted(set(conflicts))}
+    return feed,result
+
+def _publish_legacy_catalog(export):
     """Additive authenticated GitHub publication; no secrets in repository or logs."""
     import urllib.request, urllib.error, base64
     token=os.environ.get("FLUX_CATALOG_TOKEN")
@@ -255,34 +286,8 @@ def publish_catalog(export):
             if old.get("schema")!=1 or not isinstance(old.get("products"),list): raise ValueError("unexpected existing feed")
         except urllib.error.HTTPError as e:
             if e.code!=404: raise
-        merged={p["sku"]:p for p in old.get("products",[])}
-        if len(merged)!=len(old.get("products",[])): raise ValueError("duplicate existing SKU")
-        conflicts=[]
-        added=0
-        for p in export["products"]:
-            if p["sku"] in merged:
-                existing=merged[p["sku"]]
-                if existing.get("sha256")!=p.get("sha256"): conflicts.append(p["sku"])
-                elif (existing.get("payment_enabled") is False and p.get("payment_enabled") is False
-                      and existing.get("status")==p.get("status")=="fixture_tested"
-                      and p["sku"].startswith("FLUX-PY-INNOV-")
-                      and existing.get("title","")==p["sku"].removeprefix("FLUX-PY-").replace("-"," ").title()
-                      and isinstance(p.get("title"),str) and p["title"].strip()):
-                    # Replace only the old hash placeholder; retain every other field.
-                    merged[p["sku"]]={**existing,"title":p["title"]}
-                if (existing.get("sha256")==p.get("sha256") and existing.get("payment_enabled") is False
-                    and p.get("payment_enabled") is False and existing.get("status")==p.get("status")=="fixture_tested"
-                    and isinstance(p.get("occupation_codes"),list) and p["occupation_codes"]):
-                    import re
-                    codes=p["occupation_codes"]
-                    old_codes=existing.get("occupation_codes",[])
-                    if isinstance(old_codes,list) and all(isinstance(code,str) and re.fullmatch(r"[A-Z][0-9]{4}",code) for code in codes+old_codes):
-                        merged[p["sku"]]={**merged[p["sku"]],"occupation_codes":sorted(set(codes+old_codes))}
-            else:
-                merged[p["sku"]]=p
-                added+=1
-        feed={"schema":1,"products":sorted(merged.values(),key=lambda p:p["sku"])}
-        result={"remote_count":len(merged),"added_metadata":added,"version_conflicts":sorted(set(conflicts)),"attempts":attempt+1}
+        feed,result=merge_public_feed(old,export)
+        result['attempts']=attempt+1
         if feed==old or not feed["products"]:
             return result
         feed_bytes=json.dumps(feed,ensure_ascii=False,indent=2).encode("utf8")
@@ -298,6 +303,17 @@ def publish_catalog(export):
             if e.code!=409 or attempt==2: raise
             time.sleep(attempt+1)
     raise RuntimeError("catalog retry exhausted")
+
+def publish_catalog(export):
+    """Use legacy until its safe capacity; thereafter resume atomic partitions."""
+    import catalog_partition
+    remote=catalog_partition.Github(os.environ.get("FLUX_CATALOG_TOKEN"))
+    manifest=remote.read(catalog_partition.MANIFEST,"main",optional=True)
+    if manifest is None:
+        try:return _publish_legacy_catalog(export)
+        except CatalogCapacityError:pass
+    return catalog_partition.publish_partitioned(remote,export,merge_public_feed,
+        checkpoint=STATE/"catalog-publication-checkpoint.json")
 
 def cycle(publish=True):
     from contextlib import closing
@@ -422,7 +438,7 @@ def cycle(publish=True):
     else:
         try:
             publication.update(publish_catalog(export))
-            publication["status"]="version_conflicts" if publication["version_conflicts"] else "synchronized"
+            publication["status"]="version_conflicts" if publication["version_conflicts"] else "partition_batch_pending" if publication.get("pending_partitions") else "synchronized"
         except Exception as e:
             publication.update(status="deferred",error=type(e).__name__)
             if isinstance(getattr(e,"code",None),int):publication["http_code"]=e.code
