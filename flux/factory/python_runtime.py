@@ -244,3 +244,128 @@ def handoff(state,checkout,script,args,windows=None):
     try:return subprocess.call([str(exe),"-E","-s","-S","-B",str(Path(script).resolve()),*args],
         cwd=str(Path(script).resolve().parent),env=env)
     except OSError:return 75
+
+# The old PowerShell loop may still have the former launcher loaded in memory.
+# Only its already-idle, exact FLUX scheduled task may be restarted.
+def schedule_idle_cutover(state,checkout,result,windows=None):
+    if not (os.name=="nt" if windows is None else windows) or result!=0:return "not_required"
+    state=Path(state).resolve();exe=Path(sys.executable).resolve()
+    if foreign(exe) or "flux-python-" not in str(exe).lower():return "not_required"
+    p=state/"python-launcher-cutover.json"
+    try:
+        cycle=json.loads((state/"integrated-cycle.json").read_text(encoding="utf-8-sig"))
+        if cycle.get("pid")!=os.getpid() or cycle.get("phase") not in ("cycle_finished","paused") or cycle.get("current_stage") is not None or not 0<=time.time()-float(cycle["updated_at"])<=90:return "not_idle"
+        proof=json.loads((state/"runtime-isolation-status.json").read_text(encoding="utf-8-sig"))
+        if proof.get("runner")!="flux" or proof.get("parent_runner")!="shared_flux_task" or not 0<=time.time()-float(proof.get("t",0))<=1800:return "awaiting_parent_proof"
+        prior=json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else {}
+        if prior.get("status") in ("restart_requested","restart_complete"):return prior["status"]
+        if type(prior.get("updated_at")) in (int,float) and time.time()-prior["updated_at"]<300:return "cooldown"
+        # Launch only if the two known scripts are exact FLUX data owners and
+        # at least one contains the verified private Python command.
+        candidates=[]
+        for name in ("run-factory.ps1","run-factory-isolated.ps1"):
+            path=state/name
+            if not path.is_file() or path.is_symlink() or path.stat().st_size>65536:continue
+            raw=path.read_text(encoding="utf-8-sig")
+            if ("$env:FLUX_TITAN_DATA = '"+str(state).replace("'","''")+"'") in raw and "runner.lock" in raw and ("& '"+str(exe).replace("'","''")+"' -E -s -S -B") in raw:candidates.append(str(path))
+        if not candidates:return "runner_not_verified"
+        cfg={"state":str(state),"worker":os.getpid(),"scripts":candidates,"exe":str(exe),"cycle_at":float(cycle["updated_at"])}
+        import base64
+        encoded=base64.b64encode(json.dumps(cfg).encode()).decode()
+        script=r'''
+$ErrorActionPreference='Stop'
+$c=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('__CONFIG__')) | ConvertFrom-Json
+$report=Join-Path $c.state 'python-launcher-cutover.json'
+function Save([string]$s) {
+ $tmp=$report+'.tmp'
+ @{status=$s;updated_at=[DateTimeOffset]::UtcNow.ToUnixTimeSeconds()}|ConvertTo-Json -Compress|Set-Content -LiteralPath $tmp -Encoding UTF8
+ Move-Item -LiteralPath $tmp -Destination $report -Force
+}
+function Inspect-Task {
+ $task=Get-ScheduledTask -TaskName 'LEVIF FLUX TITAN' -TaskPath '\' -ErrorAction Stop
+ if (@($task.Actions).Count -ne 1 -or $task.State -ne 'Running' -or [string]$task.Settings.MultipleInstances -ne 'IgnoreNew') {return $null}
+ $me=[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+ try{$u=[string]$task.Principal.UserId; $sid=if($u -match '^S-1-'){$u}else{([System.Security.Principal.NTAccount]::new($u)).Translate([System.Security.Principal.SecurityIdentifier]).Value};if($sid -ne $me){return $null}}catch{return $null}
+ $a=$task.Actions[0]
+ if ([IO.Path]::GetFileName($a.Execute) -ine 'powershell.exe') {return $null}
+ $script=$null
+ foreach ($s in $c.scripts) {
+  $expected='-NoProfile -ExecutionPolicy Bypass -File "'+$s+'"'
+  if ($a.Arguments -ceq $expected) {$script=$s;break}
+ }
+ if (!$script -or !(Test-Path -LiteralPath $script -PathType Leaf)) {return $null}
+ $body=Get-Content -LiteralPath $script -Raw
+ if (!$body.Contains("& '"+$c.exe.Replace("'","''")+"' -E -s -S -B")) {return $null}
+ $watch=Get-ScheduledTask -TaskName 'LEVIF FLUX TITAN Watchdog' -TaskPath '\' -ErrorAction Stop
+ $expectedWatch='-NoProfile -NonInteractive -Command "if ((Get-ScheduledTask -TaskName ''LEVIF FLUX TITAN'' -ErrorAction Stop).State -eq ''Ready'') { Start-ScheduledTask -TaskName ''LEVIF FLUX TITAN'' }"'
+ if ($watch.State -eq 'Disabled' -or @($watch.Actions).Count -ne 1 -or [IO.Path]::GetFileName($watch.Actions[0].Execute) -ine 'powershell.exe' -or $watch.Actions[0].Arguments -cne $expectedWatch) {return $null}
+ return $script
+}
+try {
+ $runner=Inspect-Task
+ if (!$runner) {Save 'deferred_task_identity';exit 0}
+ $waiters=@();$pidNow=[int]$c.worker;$parentFound=$false;$foreignFound=$false;$runnerPid=0;$runnerCreated=$null
+ for ($i=0;$i -lt 12 -and $pidNow -gt 0;$i++) {
+  $q=Get-CimInstance Win32_Process -Filter "ProcessId=$pidNow" -OperationTimeoutSec 5 -ErrorAction Stop
+  if (!$q) {break}
+  if ($q.Name -match '^(python[w]?|py[w]?)\.exe$') {
+   $waiters+=@{id=[int]$q.ProcessId;created=$q.CreationDate}
+   if ($q.ExecutablePath -match '(?i)[\\/](c?labieo|riko)(?=[_\\/ .-]|brain|industry|$)') {$foreignFound=$true}
+  }
+  if ($q.Name -ieq 'powershell.exe' -and ([string]$q.CommandLine).IndexOf($runner,[StringComparison]::OrdinalIgnoreCase) -ge 0) {
+   $parentFound=$true;$runnerPid=$q.ProcessId;$runnerCreated=$q.CreationDate;break
+  }
+  $pidNow=[int]$q.ParentProcessId
+ }
+ if (!$parentFound -or !$foreignFound -or $waiters.Count -lt 2) {Save 'not_shared_scheduled_parent';exit 0}
+ Save 'armed'
+ $deadline=[DateTime]::UtcNow.AddSeconds(90)
+ do {
+  $active=$false
+  foreach ($w in $waiters) {
+   $qid=$w.id
+   $q=Get-CimInstance Win32_Process -Filter "ProcessId=$qid" -OperationTimeoutSec 5 -ErrorAction Stop
+   if ($q -and $q.CreationDate -eq $w.created) {$active=$true}
+  }
+  if (!$active) {break}
+  Start-Sleep -Seconds 2
+ } while ([DateTime]::UtcNow -lt $deadline)
+ if ($active) {Save 'deferred_active_worker';exit 0}
+ Start-Sleep -Seconds 2
+ $status=Get-Content -LiteralPath (Join-Path $c.state 'runner-status.json') -Raw | ConvertFrom-Json
+ if ($status.exit_code -ne 0 -or ([DateTimeOffset]::Parse($status.utc).ToUnixTimeSeconds()) -lt [int64]$c.cycle_at) {Save 'deferred_unverified_idle';exit 0}
+ if ((Inspect-Task) -cne $runner) {Save 'deferred_task_identity';exit 0}
+ $q=Get-CimInstance Win32_Process -Filter "ProcessId=$runnerPid" -OperationTimeoutSec 5 -ErrorAction Stop
+ if (!$q -or $q.CreationDate -ne $runnerCreated -or ([string]$q.CommandLine).IndexOf($runner,[StringComparison]::OrdinalIgnoreCase) -lt 0) {Save 'deferred_task_identity';exit 0}
+ $workers=Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe' OR Name='py.exe' OR Name='pyw.exe'" -OperationTimeoutSec 5 -ErrorAction Stop
+ if (@($workers|Where-Object {$_.CommandLine -match '(?i)[\\/]flux[\\/]factory[\\/](factory|isolated_cycle)\.py(?:["\s]|$)'}).Count -gt 0) {Save 'deferred_active_worker';exit 0}
+ # This is the verified idle PowerShell FLUX task, not a worker or another project.
+ Save 'restart_requested'
+ try {Stop-ScheduledTask -TaskName 'LEVIF FLUX TITAN' -TaskPath '\' -ErrorAction Stop} catch {Save 'deferred_stop_refused';exit 0}
+ # Watchdog is verified above and starts the same task if this helper is killed with it.
+ for ($i=0;$i -lt 20;$i++) {
+  $s=(Get-ScheduledTask -TaskName 'LEVIF FLUX TITAN' -TaskPath '\').State
+  if ($s -eq 'Ready') {Start-ScheduledTask -TaskName 'LEVIF FLUX TITAN' -TaskPath '\';Save 'restart_complete';break}
+  if ($s -eq 'Running' -and $i -gt 2) {Save 'restart_complete';break}
+  Start-Sleep -Seconds 1
+ }
+} catch {if (!(Test-Path -LiteralPath $report) -or ((Get-Content -LiteralPath $report -Raw|ConvertFrom-Json).status -ne 'restart_requested')) {Save 'deferred'}}
+'''.replace("__CONFIG__",encoded)
+        system=Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe"
+        if not system.is_file():return "deferred"
+        env=clean_environment(True)
+        command=base64.b64encode(script.encode("utf-16le")).decode("ascii")
+        control.atomic_json(p,{"status":"checking","updated_at":time.time()})
+        child=subprocess.Popen([str(system),"-NoProfile","-NonInteractive","-EncodedCommand",command],env=env,cwd=str(state),
+             stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
+             creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+        # Wait briefly for the helper to identify the real parent while we are alive.
+        until=time.monotonic()+15
+        while child.poll() is None and time.monotonic()<until:
+            try:
+                status=json.loads(p.read_text(encoding="utf-8-sig")).get("status")
+                if status!="checking":return status
+            except (OSError,ValueError):pass
+            time.sleep(.25)
+        return "checking"
+    except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError):return "deferred"

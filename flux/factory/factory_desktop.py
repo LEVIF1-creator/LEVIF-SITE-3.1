@@ -154,7 +154,7 @@ def native_desktop_folder():
     try:return Path(c.wstring_at(out)).resolve()
     finally:ole.CoTaskMemFree(out)
 
-def native_shell_link(path,new_target=None,new_workdir=None):
+def native_shell_link(path,new_target=None,new_workdir=None,new_arguments=None):
     """Use Windows IShellLinkW/IPersistFile directly, without a console or Resolve()."""
     import ctypes as c,uuid
     if os.name!="nt":raise OSError("Windows required")
@@ -179,10 +179,11 @@ def native_shell_link(path,new_target=None,new_workdir=None):
         check(ole.CoCreateInstance(c.byref(cls),None,1,c.byref(iid),c.byref(link)))
         pid=guid("0000010b-0000-0000-C000-000000000046")
         check(method(link,0,c.c_long,c.c_void_p,c.POINTER(c.c_void_p))(link,c.byref(pid),c.byref(persist)))
-        changing=new_target is not None or new_workdir is not None
+        changing=new_target is not None or new_workdir is not None or new_arguments is not None
         check(method(persist,5,c.c_long,c.c_wchar_p,c.c_ulong)(persist,str(path),2 if changing else 0))
         if new_target is not None:check(method(link,20,c.c_long,c.c_wchar_p)(link,str(new_target)))
         if new_workdir is not None:check(method(link,9,c.c_long,c.c_wchar_p)(link,str(new_workdir)))
+        if new_arguments is not None:check(method(link,11,c.c_long,c.c_wchar_p)(link,new_arguments))
         if changing:check(method(persist,6,c.c_long,c.c_wchar_p,c.c_int)(persist,str(path),1))
         target=c.create_unicode_buffer(32768);args=c.create_unicode_buffer(32768);work=c.create_unicode_buffer(32768)
         check(method(link,3,c.c_long,c.c_wchar_p,c.c_int,c.c_void_p,c.c_ulong)(link,target,len(target),None,4))
@@ -208,13 +209,17 @@ def check_flux_shortcut(data,desktop,approved,target,expected):
         out["shortcut_flux"]=args in expected
         wrong_target=out["shortcut"] in ("labieo","riko")
         wrong_work=out["shortcut_workdir"] in ("labieo","riko")
-        if not wrong_target and not wrong_work:return out
+        isolated_args="-E -s -S -B "
+        own_target=approved and os.path.normcase(old)==os.path.normcase(str(target))
+        needs_args=approved and out["shortcut_flux"] and (wrong_target or own_target) and not args.startswith(isolated_args)
+        if not wrong_target and not wrong_work and not needs_args:return out
         if not out["shortcut_flux"]:out["repair"]="refused_unknown_shortcut";return out
         if wrong_target and not approved:out["repair"]="awaiting_independent_runtime";return out
         # exact argument comparison also binds the FLUX script and its data.
         script=expected[args];correct_work=script.parent
         replacement=target if wrong_target else None
         new_work=correct_work if wrong_work else None
+        new_args=isolated_args+args if needs_args else None
         digest=hashlib.sha256(prior).hexdigest()
         backup=data/("flux-desktop-shortcut-"+digest[:16]+".lnk")
         if backup.exists():
@@ -224,9 +229,9 @@ def check_flux_shortcut(data,desktop,approved,target,expected):
         fd,tmp=tempfile.mkstemp(suffix=".lnk",dir=desk);os.close(fd);tmp=Path(tmp)
         try:
             shutil.copyfile(link,tmp)
-            native_shell_link(tmp,replacement,new_work)
+            native_shell_link(tmp,replacement,new_work,new_args)
             new,args2,work2=native_shell_link(tmp)
-            if args2!=args or replacement is not None and os.path.normcase(new)!=os.path.normcase(str(replacement)) or new_work is not None and os.path.normcase(work2)!=os.path.normcase(str(new_work)):raise ValueError("shortcut readback mismatch")
+            if args2!=(new_args or args) or replacement is not None and os.path.normcase(new)!=os.path.normcase(str(replacement)) or new_work is not None and os.path.normcase(work2)!=os.path.normcase(str(new_work)):raise ValueError("shortcut readback mismatch")
             if link.read_bytes()!=prior:raise ValueError("shortcut changed concurrently")
             updated=tmp.read_bytes();os.replace(tmp,link)
             try:
@@ -248,7 +253,8 @@ def runtime_isolation_check(data,desktop=None):
     data=Path(data).resolve()
     report={"v":1,"kind":"runtime_isolation","t":int(time.time()),"runner":runtime_category(sys.executable),
             "cockpit":[],"enrollment":[],"shortcut":"unknown","shortcut_workdir":"unknown","shortcut_flux":False,
-            "terminal_default":"unknown","repair":"unavailable"}
+            "terminal_default":"unknown","repair":"unavailable","parent_runner":"unknown","cockpit_refresh":"not_required",
+            "labieo_periodic_checked":False,"labieo_15m_tasks":0,"labieo_15m_recent":False,"labieo_15m_install":False}
     if os.name!="nt":return report
     exe=Path(sys.executable).resolve();candidate=exe.with_name("pythonw.exe")
     approved=(sys.version_info[:2]==(3,12) and report["runner"] in ("system","flux") and candidate.is_file()
@@ -257,11 +263,18 @@ def runtime_isolation_check(data,desktop=None):
     choices={root,data.parent,root.parent/"LEVIF-SITE-GITHUB",root.parent/"FLUX-TITAN-RUNTIME"}
     expected={subprocess.list2cmdline([str(p/"flux/factory/factory_desktop.py"),"--data",str(data)]):p/"flux/factory/factory_desktop.py"
           for p in choices if (p/"flux/factory/factory_desktop.py").is_file() and not other_project_runtime(source=p,executable=root)}
+    expected.update({"-E -s -S -B "+k:v for k,v in list(expected.items())})
     report.update(check_flux_shortcut(data,desktop,approved,candidate,expected))
     if desktop is not None:return report
-    # Short-lived read-only process/profile probe, separate from native shortcut.
+    # Refresh only a single exactly identified old FLUX cockpit, never a LABIEO-owned window.
+    private_candidate=approved and "flux-python-" in str(candidate).lower()
+    cfg={"worker":os.getpid(),"state":str(data),"candidate":str(candidate) if private_candidate else "",
+         "args":[{"args":k,"work":str(v.parent)} for k,v in expected.items()],
+         "scripts":[str(data/"run-factory.ps1"),str(data/"run-factory-isolated.ps1")]}
+    encoded=base64.b64encode(json.dumps(cfg).encode()).decode("ascii")
     ps=r'''
 $ErrorActionPreference='Stop'
+$cfg=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('__CONFIG__')) | ConvertFrom-Json
 function Kind([string]$p) {
  if (!$p) {return 'unknown'}
  if ($p -match '(?i)(^|[\\/ ])c?labieo(?=[_\\/ .-]|$)') {return 'labieo'}
@@ -270,17 +283,51 @@ function Kind([string]$p) {
  if ($p -match '(?i)[\\/](Python(3\d{2})?|Programs[\\/]Python|hostedtoolcache[\\/]windows[\\/]Python)[\\/]') {return 'system'}
  return 'other'
 }
-$out=@{cockpit=@();enrollment=@();terminal_default='unknown'}
+$out=@{cockpit=@();enrollment=@();terminal_default='unknown';parent_runner='unknown';cockpit_refresh='not_required'}
+$foundCockpits=@()
 try {
  $procs=Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe' OR Name='py.exe' OR Name='pyw.exe'" -OperationTimeoutSec 5 -ErrorAction Stop
  foreach ($p in $procs) {
   $line=[string]$p.CommandLine
-  if ($line -match '(?i)[\\/]flux[\\/]factory[\\/]factory_desktop\.py(?:["\s]|$)') {$out.cockpit+=Kind $p.ExecutablePath}
+  if ($line -match '(?i)[\\/]flux[\\/]factory[\\/]factory_desktop\.py(?:["\s]|$)') {
+    $out.cockpit+=Kind $p.ExecutablePath
+    foreach ($entry in $cfg.args) {if ($line.EndsWith([string]$entry.args,[StringComparison]::OrdinalIgnoreCase)) {$foundCockpits+=@{id=$p.ProcessId;category=(Kind $p.ExecutablePath);args=$entry.args;work=$entry.work};break}}
+  }
   if ($line -match '(?i)[\\/]flux[\\/]factory[\\/]archive_key_windows\.py(?:["\s]|$)') {$out.enrollment+=Kind $p.ExecutablePath}
  }
  $out.cockpit=@($out.cockpit | Sort-Object -Unique)
  $out.enrollment=@($out.enrollment | Sort-Object -Unique)
+ # One exact old FLUX GUI only; do not kill, do not reopen an existing new GUI.
+ if (@($foundCockpits).Count -eq 1 -and $cfg.candidate -and $foundCockpits[0].category -in @('labieo','riko')) {
+   $m=$foundCockpits[0];$gui=Get-Process -Id $m.id -ErrorAction Stop
+   if ($gui.MainWindowTitle -eq 'FLUX TITAN - Factory' -and $gui.CloseMainWindow() -and $gui.WaitForExit(6000)) {
+      $remaining=@(Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe'" -OperationTimeoutSec 3 -ErrorAction Stop | Where-Object {$_.CommandLine -match '(?i)[\\/]flux[\\/]factory[\\/]factory_desktop\.py(?:["\s]|$)'})
+      if ($remaining.Count -eq 0) {$launchArgs=if(([string]$m.args).StartsWith('-E -s -S -B ')){$m.args}else{'-E -s -S -B '+$m.args}; Start-Process -FilePath $cfg.candidate -ArgumentList $launchArgs -WorkingDirectory $m.work; $out.cockpit_refresh='replaced_old_cockpit'} else {$out.cockpit_refresh='already_independent'}
+   } else {$out.cockpit_refresh='deferred'}
+ } elseif (@($foundCockpits).Count -gt 1) {$out.cockpit_refresh='ambiguous'}
+} catch {$out.cockpit_refresh='deferred'}
+# Identify actual ancestor, not a title or a guessed scheduled task.
+try {
+ $runnerPid=[int]$cfg.worker;$foreign=$false
+ for($i=0;$i -lt 12 -and $runnerPid -gt 0;$i++){
+  $q=Get-CimInstance Win32_Process -Filter "ProcessId=$runnerPid" -OperationTimeoutSec 3 -ErrorAction Stop
+  if (!$q) {break}
+  if ((Kind $q.ExecutablePath) -in @('labieo','riko')) {$foreign=$true}
+  if ($q.Name -ieq 'powershell.exe') {
+   foreach ($file in $cfg.scripts) {
+    if (([string]$q.CommandLine).IndexOf($file,[StringComparison]::OrdinalIgnoreCase) -ge 0) {
+     $task=Get-ScheduledTask -TaskName 'LEVIF FLUX TITAN' -TaskPath '\' -ErrorAction Stop
+     if (@($task.Actions).Count -eq 1 -and ([string]$task.Actions[0].Arguments).Contains($file)) {
+      $out.parent_runner=if($foreign){'shared_flux_task'}else{'independent_flux_task'}
+     }
+    }
+   }
+   if ($out.parent_runner -ne 'unknown') {break}
+  }
+  $runnerPid=[int]$q.ParentProcessId
+ }
 } catch {}
+
 try {
  foreach ($file in @((Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal\settings.json'),(Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json'))) {
   if (!(Test-Path -LiteralPath $file -PathType Leaf)) {continue}
@@ -293,7 +340,7 @@ try {
  }
 } catch {}
 $out|ConvertTo-Json -Compress
-'''
+'''.replace("__CONFIG__",encoded)
     categories={"flux","system","labieo","riko","other","unknown"}
     try:
         system=Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe"
@@ -307,7 +354,36 @@ $out|ConvertTo-Json -Compress
             values=result.get(k)
             if isinstance(values,list):report[k]=sorted({v for v in values if isinstance(v,str) and v in categories})
         if result.get("terminal_default") in categories:report["terminal_default"]=result["terminal_default"]
+        if result.get("parent_runner") in {"shared_flux_task","independent_flux_task","unknown"}:report["parent_runner"]=result["parent_runner"]
+        if result.get("cockpit_refresh") in {"not_required","replaced_old_cockpit","already_independent","deferred","ambiguous"}:report["cockpit_refresh"]=result["cockpit_refresh"]
     except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError):pass
+    # Separate read-only probe: a LABIEO task with a 15-minute trigger may
+    # explain periodic unrelated windows. Never modify or stop that task.
+    periodic=r'''
+$ErrorActionPreference='Stop'
+$r=@{labieo_15m_tasks=0;labieo_15m_recent=$false;labieo_15m_install=$false}
+foreach($task in @(Get-ScheduledTask | Where-Object {$_.TaskName -match '(?i)c?labieo' -and $_.State -ne 'Disabled'})){
+ if (@($task.Triggers|Where-Object {$_.Enabled -ne $false -and $_.Repetition -and $_.Repetition.Interval -eq 'PT15M'}).Count -gt 0) {
+  $r.labieo_15m_tasks++
+  if ($task.TaskName -match '(?i)install') {$r.labieo_15m_install=$true}
+  try{$info=Get-ScheduledTaskInfo -TaskName $task.TaskName -TaskPath $task.TaskPath
+   $age=(Get-Date)-$info.LastRunTime
+   if($age.TotalSeconds -ge 0 -and $age.TotalSeconds -le 180){$r.labieo_15m_recent=$true}
+  }catch{}
+ }
+}
+$r|ConvertTo-Json -Compress
+'''
+    try:
+        cmd=base64.b64encode(periodic.encode("utf-16le")).decode("ascii")
+        proc=subprocess.run([str(system),"-NoProfile","-NonInteractive","-EncodedCommand",cmd],
+            capture_output=True,text=True,timeout=12,check=True,env=env,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+        values=json.loads(proc.stdout)
+        if type(values.get("labieo_15m_tasks")) is int and 0<=values["labieo_15m_tasks"]<=100:
+            report["labieo_15m_tasks"]=values["labieo_15m_tasks"];report["labieo_periodic_checked"]=True
+        for k in ("labieo_15m_recent","labieo_15m_install"):
+            if type(values.get(k)) is bool:report[k]=values[k]
+    except (OSError,ValueError,TypeError,KeyError,UnboundLocalError,subprocess.SubprocessError):pass
     return report
 
 def enroll_key_in_dashboard(data,read_secret,windows=None):

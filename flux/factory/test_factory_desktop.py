@@ -95,6 +95,25 @@ class RunnerHealthTest(unittest.TestCase):
             self.assertEqual(len(list(data.glob("flux-desktop-shortcut-*.lnk"))),1)
             again=desktop.runtime_isolation_check(data,desktop=folder)
             self.assertIn(again["shortcut"],("system","flux"));self.assertEqual(again["repair"],"not_required")
+            self.assertTrue(desktop.native_shell_link(link)[1].startswith("-E -s -S -B "))
+    @unittest.skipUnless(os.name=="nt","Windows parser only, no user process or task mutation")
+    def test_runtime_probes_parse_without_touching_real_cockpit(self):
+        import subprocess,base64,json
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve()
+            original=subprocess.run
+            replies=[SimpleNamespace(stdout=json.dumps({"cockpit":[],"enrollment":[],"terminal_default":"unknown","parent_runner":"unknown","cockpit_refresh":"not_required"})),
+                     SimpleNamespace(stdout=json.dumps({"labieo_15m_tasks":1,"labieo_15m_recent":True,"labieo_15m_install":True}))]
+            with patch.object(desktop,"check_flux_shortcut",return_value={"shortcut":"flux","shortcut_flux":True,"repair":"not_required"}),patch.object(desktop.subprocess,"run",side_effect=replies) as run:
+                result=desktop.runtime_isolation_check(root)
+            self.assertTrue(result["labieo_periodic_checked"]);self.assertEqual(result["labieo_15m_tasks"],1)
+            self.assertEqual(len(run.call_args_list),2)
+            for call in run.call_args_list:
+                raw=call.args[0][-1]
+                parser="$s=[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('"+raw+"')); $e=$null;$t=$null;[System.Management.Automation.Language.Parser]::ParseInput($s,[ref]$t,[ref]$e)|Out-Null;if($e.Count){$e|Out-String;exit 1}"
+                res=original(["powershell.exe","-NoProfile","-NonInteractive","-EncodedCommand",base64.b64encode(parser.encode("utf-16le")).decode()],capture_output=True,timeout=20)
+                self.assertEqual(res.returncode,0)
     def test_key_enrollment_is_in_process_and_refuses_unrelated_state(self):
         import sqlite3,importlib.util
         from unittest.mock import Mock
