@@ -839,6 +839,7 @@ class InnovationTests(unittest.TestCase):
         with patch("titan_local_design.urllib.request.urlopen",return_value=response(proposal)) as url:
             out=titan_local_design.run(db,limit=1,review_enabled=True)
             self.assertEqual(out["review_pending"],1)
+            self.assertEqual(out["review_history"],{"statuses":{"pending":1},"reasons":{},"pending_due":1})
             self.assertEqual(out["proposal_candidates"],1)
             self.assertEqual(out["proposal_requests"],1)
             self.assertEqual(out["proposal_rejected"],0)
@@ -863,6 +864,7 @@ class InnovationTests(unittest.TestCase):
             self.assertIn('"output_columns"',prompt)
             self.assertIn('"synthetic_example"',prompt)
             self.assertEqual(out["review_candidates"],1)
+            self.assertEqual(out["review_history"],{"statuses":{"accept":1},"reasons":{"fit":1},"pending_due":0})
 
         key,status=db.execute("SELECT id,status FROM innovation_needs").fetchone()
         self.assertEqual(status,"review_required")

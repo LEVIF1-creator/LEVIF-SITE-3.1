@@ -111,6 +111,21 @@ def snapshot(state, now=None):
             "reasons":sorted({v for v in flow.get("reasons",[]) if isinstance(v,str) and v in REASONS}) if isinstance(flow.get("reasons"),list) else []}
     return report
 
+# The 15-minute health report can miss an alternating proposal/review cycle.
+# Publish cumulative persisted counters, never a need, prompt or raw contract.
+REVIEW_STATUSES=("pending","accept","reject","rejected")
+REVIEW_HISTORY_REASONS=("fit","need_mismatch","missing_inputs","unnecessary_complexity","unsupported_assumptions","invalid_review","invalid_snapshot","not_auto_manufacturable")
+def design_review_snapshot(state,now):
+    report=read(state,"titan-plan.json")
+    local=obj(report.get("local_design"))
+    totals=local.get("review_history")
+    if not isinstance(totals,dict):return None
+    statuses=obj(totals.get("statuses"));reasons=obj(totals.get("reasons"))
+    return {"v":1,"kind":"design_review_history","t":int(now),"plan_age":age(report,"generated_at",now),
+            "statuses":[integer(statuses.get(k,0)) for k in REVIEW_STATUSES],
+            "reasons":[integer(reasons.get(k,0)) for k in REVIEW_HISTORY_REASONS],
+            "pending_due":integer(totals.get("pending_due"))}
+
 def encrypt(report):
     """Windows CNG standard RSA-OAEP-SHA256; no plaintext fallback."""
     report={k:v for k,v in report.items() if v is not None}
@@ -220,6 +235,10 @@ def tick(state, token):
                 envelope["isolation"]=encrypt(proof)
                 factory_control.atomic_json(isolation_path,{"attempt_at":now,"diagnostic_revision":5,**proof})
             except Exception:pass
+        try:
+            review_history=design_review_snapshot(state,now)
+            if review_history is not None:envelope["design_review"]=encrypt(review_history)
+        except Exception:pass
         publish(envelope,token)
         status="sent"
     except (OSError,ValueError,TypeError,subprocess.SubprocessError):
