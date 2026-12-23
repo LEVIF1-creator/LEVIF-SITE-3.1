@@ -1,0 +1,90 @@
+import base64
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+import zlib
+
+import remote_diagnostics as d
+
+class DiagnosticsTests(unittest.TestCase):
+    def test_strict_snapshot_only(self):
+        with tempfile.TemporaryDirectory() as root:
+            state=Path(root)
+            for name,value in {
+                "integrated-cycle.json":{"updated_at":100,"current_stage":"design_and_build","phase":"running","pid":77,"stages":{"design_and_build":{"status":"failed","error":"TimeoutExpired","secret":"not-public"}}},
+                "design-status.json":{"updated_at":99,"step":"ollama","file":"C:\\private"},
+                "titan-plan.json":{"generated_at":99,"local_design":{"status":"service_deferred","accepted":2,"prompt":"PRIVATE TOKEN"}},
+                "throughput-status.json":{"updated_at":100,"counters":{"unique_skus":400,"manufactured_products":26},"delta":{"manufactured_products":0},"cycles_without_growth":102,"reasons":["resource_moderate_memory_pressure","secret text"]},
+                "publication-status.json":{"updated_at":99,"status":"deferred","error":"URLError","token":"PRIVATE TOKEN"},
+                "sales-status.json":{"updated_at":100,"status":"awaiting_private_commerce_storage","cloud_preflight":{"status":"awaiting_transfer_approvals","node_available":False},"path":"C:\\private"}
+            }.items():
+                (state/name).write_text(json.dumps(value),encoding="utf8")
+            report=d.snapshot(state,now=101)
+            self.assertEqual(report["step"],"ollama")
+            self.assertEqual(report["counts"][0],400)
+            self.assertEqual(report["ollama"],"service_deferred")
+            self.assertEqual(report["pub_error"],"URLError")
+            self.assertEqual(report["stages"][0],["failed","TimeoutExpired"])
+            self.assertEqual(report["reasons"],["resource_moderate_memory_pressure"])
+            self.assertFalse(report["node"])
+            raw=json.dumps(report)
+            for secret in ("PRIVATE","private","secret","pid","token","prompt"):
+                if secret=="private": continue # fixed commerce status contains private
+                self.assertNotIn(secret,raw)
+            self.assertLessEqual(len(zlib.compress(json.dumps(report,separators=(",",":")).encode(),9)),446)
+    def test_rate_limit_and_retry(self):
+        with tempfile.TemporaryDirectory() as root:
+            state=Path(root)
+            envelope={"schema":1,"ciphertext":"fake"}
+            with patch.object(d,"encrypt",return_value=envelope) as enc, patch.object(d,"publish") as pub, patch.object(d.time,"time",return_value=1000):
+                self.assertTrue(d.tick(state,"token"))
+                self.assertFalse(d.tick(state,"token"))
+                pub.assert_called_once_with(envelope,"token")
+                enc.assert_called_once()
+            with patch.object(d,"encrypt",side_effect=ValueError("fail")),patch.object(d,"publish") as pub,patch.object(d.time,"time",return_value=2000):
+                self.assertFalse(d.tick(state,"token"))
+                pub.assert_not_called()
+            self.assertEqual(d.read(state,"remote-diagnostics-status.json")["status"],"deferred")
+            with patch.object(d,"encrypt") as enc,patch.object(d.time,"time",return_value=2100):
+                self.assertFalse(d.tick(state,"token"))
+                enc.assert_not_called()
+    def test_destination_fixed_and_no_plaintext(self):
+        class FakeReply:
+            def __init__(self,value): self.value=value
+            def __enter__(self): return self
+            def __exit__(self,*args): pass
+            def read(self,n): return json.dumps(self.value).encode()
+        calls=[]
+        class FakeOpener:
+            def open(self,req,timeout):
+                calls.append(req)
+                if len(calls)==1: return FakeReply({"path":"heartbeat.json","sha":"a"*40})
+                return FakeReply({"content":{"sha":"b"*40}})
+        with patch.object(d.urllib.request,"build_opener",return_value=FakeOpener()):
+            d.publish({"schema":1,"ciphertext":"test"},"token")
+        self.assertEqual(calls[0].full_url,d.URL+"?ref="+d.BRANCH)
+        body=json.loads(calls[1].data)
+        self.assertEqual(body["branch"],"flux-titan-diagnostics")
+        self.assertEqual(json.loads(base64.b64decode(body["content"])),{"schema":1,"ciphertext":"test"})
+        self.assertNotIn("token",json.dumps(body))
+
+    @unittest.skipUnless(os.name=="nt" and shutil.which("node") and shutil.which("powershell.exe"),"Windows CNG interoperability")
+    def test_actual_windows_encryption_node_decryption(self):
+        with tempfile.TemporaryDirectory() as root:
+            key=Path(root)/"test.pem"
+            js="const c=require('crypto'),fs=require('fs');const k=c.generateKeyPairSync('rsa',{modulusLength:4096});fs.writeFileSync(process.argv[1],k.privateKey.export({format:'pem',type:'pkcs8'}));console.log(JSON.stringify(k.publicKey.export({format:'jwk'})))"
+            jwk=json.loads(subprocess.check_output(["node","-e",js,str(key)]))
+            def normal(s): return base64.b64encode(base64.urlsafe_b64decode(s+"="*((-len(s))%4))).decode()
+            payload={"v":1,"phase":"running","counts":[400,26],"t":12345}
+            with patch.object(d,"MODULUS",normal(jwk["n"])),patch.object(d,"EXPONENT",normal(jwk["e"])):
+                envelope=d.encrypt(payload)
+            dec="const c=require('crypto'),fs=require('fs');process.stdout.write(c.privateDecrypt({key:fs.readFileSync(process.argv[1]),oaepHash:'sha256',padding:c.constants.RSA_PKCS1_OAEP_PADDING},Buffer.from(process.argv[2],'base64')))"
+            plaintext=subprocess.check_output(["node","-e",dec,str(key),envelope["ciphertext"]])
+            self.assertEqual(json.loads(zlib.decompress(plaintext)),payload)
+
+if __name__=="__main__": unittest.main()
