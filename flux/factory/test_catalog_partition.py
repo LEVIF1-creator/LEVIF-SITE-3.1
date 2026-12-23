@@ -1,0 +1,89 @@
+import json,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+import catalog_partition as cp
+import factory
+
+def p(i,**kw):
+    return {"sku":"FLUX-REAL-"+str(i),"title":"Contrôle "+str(i),"brand":"LEVIF FLUX","family":"Python","status":"fixture_tested","payment_enabled":False,"sha256":cp.digest(str(i).encode()),"occupation_codes":["D1438"],**kw}
+def export(rows):return {"schema":1,"products":rows}
+
+class Remote:
+    def __init__(self,rows):
+        self.files={cp.LEGACY:cp.encode(export(rows))};self.commits=0;self.reads=[];self.fail=False
+    def head(self):return str(self.commits)
+    def read(self,path,ref,optional=False):
+        self.reads.append((path,ref))
+        if path not in self.files and optional:return None
+        return self.files[path]
+    def commit(self,head,files):
+        if self.fail:raise RuntimeError("concurrent update")
+        assert head==self.head() and cp.LEGACY not in files
+        self.commits+=1;self.files.update(files)
+    def rows(self):
+        manifest=cp.read_manifest(self.files[cp.MANIFEST])
+        rows=[]
+        for prefix,entry in manifest["shards"].items():rows.extend(cp.read_leaf(prefix,entry,self.files[cp.ROOT+entry["file"]],set(manifest["split"])))
+        assert len(rows)==len({x["sku"] for x in rows})==manifest["count"]
+        return rows
+
+class PartitionTests(unittest.TestCase):
+    def test_migrate_actual_metadata_preserving_all_legacy_rows(self):
+        current=json.loads((factory.ROOT/"flux/marketplace/public-catalog.json").read_text(encoding="utf8"))["products"]
+        remote=Remote(current);prior=remote.files[cp.LEGACY]
+        r=cp.publish_partitioned(remote,export(current),factory.merge_public_feed)
+        self.assertEqual(r["remote_count"],len(current));self.assertEqual(r["added_metadata"],0)
+        self.assertEqual(remote.files[cp.LEGACY],prior)
+        self.assertEqual({x["sku"]:x for x in remote.rows()},{x["sku"]:x for x in current})
+    def test_split_append_restart_and_immutable_conflicts(self):
+        rows=[p(i) for i in range(500)];remote=Remote(rows[:100]);prior=remote.files[cp.LEGACY]
+        with tempfile.TemporaryDirectory() as d:
+            ck=Path(d)/"cache.json"
+            first=cp.publish_partitioned(remote,export(rows),factory.merge_public_feed,ck,limit=2500)
+            self.assertEqual(first["remote_count"],500);self.assertEqual(first["added_metadata"],400)
+            self.assertEqual(remote.files[cp.LEGACY],prior);self.assertTrue(cp.read_manifest(remote.files[cp.MANIFEST])["split"])
+            # Resume the same input until the bounded checkpoint covers its partitions.
+            for _ in range(12):cp.publish_partitioned(remote,export(rows),factory.merge_public_feed,ck,limit=2500)
+            self.assertEqual(remote.commits,1);before=len(remote.reads)
+            cp.publish_partitioned(remote,export(rows),factory.merge_public_feed,ck,limit=2500)
+            self.assertLessEqual(len(remote.reads)-before,2)
+            remote.fail=True
+            with self.assertRaises(RuntimeError):cp.publish_partitioned(remote,export(rows+[p(500)]),factory.merge_public_feed,ck,limit=2500)
+            remote.fail=False
+            r=cp.publish_partitioned(remote,export(rows+[p(500)]),factory.merge_public_feed,ck,limit=2500)
+            self.assertEqual(r["added_metadata"],1)
+            r=cp.publish_partitioned(remote,export(rows+[p(500,sha256="b"*64)]),factory.merge_public_feed,ck,limit=2500)
+            self.assertIn("FLUX-REAL-500",r["version_conflicts"])
+            self.assertEqual(len(remote.rows()),501);self.assertEqual(next(x for x in remote.rows() if x["sku"]=="FLUX-REAL-500")["sha256"],p(500)["sha256"])
+    def test_incremental_reconcile_legacy_and_refuse_corruption_without_write(self):
+        remote=Remote([p(1)])
+        cp.publish_partitioned(remote,export([p(1),p(2)]),factory.merge_public_feed)
+        remote.files[cp.LEGACY]=cp.encode(export([p(1),p(3)]))
+        cp.publish_partitioned(remote,export([p(2)]),factory.merge_public_feed)
+        self.assertEqual(len(remote.rows()),3)
+        manifest=cp.read_manifest(remote.files[cp.MANIFEST])
+        prefix=cp.route(p(2)["sku"],set(manifest["split"]));path=cp.ROOT+manifest["shards"][prefix]["file"]
+        remote.files[path]=b"corrupt"
+        prior=remote.commits
+        with self.assertRaises(cp.PartitionError):cp.publish_partitioned(remote,export([p(2)]),factory.merge_public_feed)
+        self.assertEqual(remote.commits,prior)
+    def test_reject_unsafe_new_metadata(self):
+        remote=Remote([])
+        for entry in [p(1,payment_enabled=True),p(1,private_path="secret"),p(1,sha256="not-a-sha"),p(1,occupation_codes=["PRIVATE"])]:
+            with self.assertRaises(cp.PartitionError):cp.publish_partitioned(remote,export([entry]),factory.merge_public_feed)
+        self.assertEqual(remote.commits,0)
+    def test_git_ref_update_is_fast_forward_only(self):
+        gh=cp.Github("synthetic");head="a"*40;commit="b"*40
+        with patch.object(gh,"call",side_effect=[{"tree":{"sha":"c"*40}},{"sha":"d"*40},{"sha":commit},{"object":{"sha":commit}}]) as api:
+            gh.commit(head,{cp.MANIFEST:b'{}'})
+        self.assertEqual(api.call_args_list[-1].args,("git/refs/heads/main","PATCH",{"sha":commit,"force":False}))
+        self.assertEqual(api.call_args_list[-2].args[2]["parents"],[head])
+    def test_wrapper_keeps_legacy_until_safe_cap_and_switches(self):
+        with patch("catalog_partition.Github") as gh,patch("factory._publish_legacy_catalog") as legacy,patch("catalog_partition.publish_partitioned") as partitioned:
+            gh.return_value.read.return_value=None;legacy.return_value={"remote_count":1}
+            self.assertEqual(factory.publish_catalog(export([p(1)]))["remote_count"],1);partitioned.assert_not_called()
+            legacy.side_effect=factory.CatalogCapacityError("full")
+            factory.publish_catalog(export([p(1)]));partitioned.assert_called_once()
+            gh.return_value.read.return_value=b"manifest";factory.publish_catalog(export([p(1)]));self.assertEqual(partitioned.call_count,2)
+
+if __name__=="__main__":unittest.main()

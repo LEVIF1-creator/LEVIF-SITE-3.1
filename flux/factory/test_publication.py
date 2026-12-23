@@ -1,7 +1,7 @@
 import base64, io, json, unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
-from factory import publish_catalog
+from factory import _publish_legacy_catalog as publish_catalog
 
 def response(value):
     return io.BytesIO(json.dumps(value).encode())
