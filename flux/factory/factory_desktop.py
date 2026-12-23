@@ -176,7 +176,7 @@ function Kind([string]$p) {
 }
 $out=@{cockpit=@();enrollment=@();shortcut='unknown';shortcut_flux=$false;terminal_default='unknown';repair='not_required'}
 try {
- $procs=Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe' OR Name='py.exe' OR Name='pyw.exe'" -ErrorAction Stop
+ $procs=Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe' OR Name='py.exe' OR Name='pyw.exe'" -OperationTimeoutSec 5 -ErrorAction Stop
  foreach ($p in $procs) {
   $line=[string]$p.CommandLine
   if ($line -match '(?i)[\\/]flux[\\/]factory[\\/]factory_desktop\.py(?:["\s]|$)') {$out.cockpit+=Kind $p.ExecutablePath}
@@ -233,22 +233,36 @@ try {
 } catch {}
 $out|ConvertTo-Json -Compress
 '''.replace("__CONFIG__",encoded)
+    # Separate shortcut inspection/repair from WMI. A slow CIM service must
+    # never suppress a safe shortcut result or delay production.
+    process_start=ps.index("try {\n $procs=")
+    shortcut_start=ps.index("try {\n $desk=")
+    terminal_start=ps.index("# Read only the fixed Windows Terminal")
+    end=ps.index("$out|ConvertTo-Json -Compress")
+    initial=ps[:process_start];output=ps[end:]
+    scripts=[("shortcut",initial+ps[shortcut_start:terminal_start]+output,12)]
+    if desktop is None:scripts.append(("process",initial+ps[process_start:shortcut_start]+ps[terminal_start:end]+output,12))
     try:
         system=Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe"
         if not system.is_file():return report
-        command=base64.b64encode(ps.encode("utf-16le")).decode("ascii")
-        env={k:os.environ[k] for k in ("SystemRoot","WINDIR","LOCALAPPDATA","USERPROFILE","PATH","PATHEXT","COMSPEC","TEMP","TMP") if k in os.environ}
-        proc=subprocess.run([str(system),"-NoProfile","-NonInteractive","-EncodedCommand",command],
-            capture_output=True,text=True,timeout=25,check=True,env=env,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
-        result=json.loads(proc.stdout)
-        for k in ("cockpit","enrollment"):
-            values=result.get(k)
-            if isinstance(values,list):report[k]=sorted({v for v in values if isinstance(v,str) and v in categories})
-        for k in ("shortcut","terminal_default"):
-            if result.get(k) in categories:report[k]=result[k]
-        if type(result.get("shortcut_flux")) is bool:report["shortcut_flux"]=result["shortcut_flux"]
-        if result.get("repair") in {"not_required","awaiting_independent_runtime","refused_unknown_shortcut","repaired","deferred"}:report["repair"]=result["repair"]
-    except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError):pass
+        env={k:os.environ[k] for k in ("SystemRoot","SystemDrive","WINDIR","LOCALAPPDATA","APPDATA","USERPROFILE","HOMEDRIVE","HOMEPATH","PROGRAMDATA","ProgramFiles","USERNAME","USERDOMAIN","PATH","PATHEXT","COMSPEC","TEMP","TMP") if k in os.environ}
+        for kind,body,timeout in scripts:
+            try:
+                command=base64.b64encode(body.encode("utf-16le")).decode("ascii")
+                proc=subprocess.run([str(system),"-NoProfile","-NonInteractive","-EncodedCommand",command],
+                    capture_output=True,text=True,timeout=timeout,check=True,env=env,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+                result=json.loads(proc.stdout)
+                if kind=="process":
+                    for k in ("cockpit","enrollment"):
+                        values=result.get(k)
+                        if isinstance(values,list):report[k]=sorted({v for v in values if isinstance(v,str) and v in categories})
+                    if result.get("terminal_default") in categories:report["terminal_default"]=result["terminal_default"]
+                else:
+                    if result.get("shortcut") in categories:report["shortcut"]=result["shortcut"]
+                    if type(result.get("shortcut_flux")) is bool:report["shortcut_flux"]=result["shortcut_flux"]
+                    if result.get("repair") in {"not_required","awaiting_independent_runtime","refused_unknown_shortcut","repaired","deferred"}:report["repair"]=result["repair"]
+            except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError):pass
+    except (OSError,ValueError,TypeError,KeyError):pass
     return report
 
 def enroll_key_in_dashboard(data,read_secret,windows=None):
