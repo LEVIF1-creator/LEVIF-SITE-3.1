@@ -5,7 +5,6 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import threading
 import time
@@ -91,7 +90,8 @@ def snapshot(state, now=None):
             "growth":[integer(delta.get(k)) for k in ("unique_skus","manufactured_products")],
             "stalled":integer(flow.get("cycles_without_growth")), "plan_age":age(plan,"generated_at",now),
             "ollama":enum(local.get("status"),STATUS),"recovery":enum(recovery.get("status"),STATUS),
-            "accepted":integer(local.get("accepted")), "review":[integer(local.get(k)) for k in ("review_requests","review_deferred","rejected","duplicate")], "publication_age":age(pub,"updated_at",now),
+            "accepted":integer(local.get("accepted")), "review":[integer(local.get(k)) for k in ("review_requests","review_deferred","rejected","duplicate")],
+            "review_reason_counts":[integer(obj(local.get("review_reasons")).get(k)) for k in ("fit","need_mismatch","missing_inputs","unnecessary_complexity","unsupported_assumptions","invalid_review","invalid_snapshot","not_auto_manufacturable","service_deferred")], "publication_age":age(pub,"updated_at",now),
             "publication":enum(pub.get("status"),STATUS),"pub_error":enum(pub.get("error"),ERRORS),
             "http":integer(pub.get("http_code"),599),"added":integer(pub.get("added_metadata")),
             "sales_age":age(sales,"updated_at",now),"sales":enum(sales.get("status"),STATUS),
@@ -113,21 +113,48 @@ def encrypt(report):
         report={k:v for k,v in report.items() if k in ("v","t","cycle_age","phase","stage","step","step_age","selftest","counts","growth","ollama","accepted","publication","pub_error","sales","cloud","node","encrypted","release")}
         payload=zlib.compress(json.dumps(report,separators=(",",":"),allow_nan=False).encode(),9)
     if len(payload)>446: raise ValueError("diagnostic too large")
-    ps=shutil.which("powershell.exe")
-    if not ps: raise OSError("Windows encryption runtime unavailable")
-    command=("$ErrorActionPreference='Stop'; $p=New-Object System.Security.Cryptography.RSAParameters;"
-        "$p.Modulus=[Convert]::FromBase64String('"+MODULUS+"');"
-        "$p.Exponent=[Convert]::FromBase64String('"+EXPONENT+"');"
-        "$r=New-Object System.Security.Cryptography.RSACng; try { $r.ImportParameters($p);"
-        "$b=[Convert]::FromBase64String($env:FLUX_HEALTH_PAYLOAD);"
-        "[Console]::Write([Convert]::ToBase64String($r.Encrypt($b,[System.Security.Cryptography.RSAEncryptionPadding]::OaepSHA256)))"
-        "} finally {$r.Dispose()}")
-    env={k:v for k,v in os.environ.items() if k.upper() in ("PATH","SYSTEMROOT","WINDIR","TEMP","TMP","PATHEXT","COMSPEC","USERPROFILE","LOCALAPPDATA","APPDATA","HOMEDRIVE","HOMEPATH","PROGRAMDATA","ALLUSERSPROFILE")}
-    env["FLUX_HEALTH_PAYLOAD"]=base64.b64encode(payload).decode("ascii")
-    result=subprocess.run([ps,"-NoProfile","-NonInteractive","-Command",command],
-        stdin=subprocess.DEVNULL,capture_output=True,timeout=30,check=True,env=env,
-        creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
-    ciphertext=base64.b64decode(result.stdout.strip(),validate=True)
+    # Native Windows CNG, no PowerShell subprocess, no dependency installation.
+    # BCRYPT_RSAPUBLIC_BLOB and BCryptEncrypt with OAEP SHA-256:
+    # https://learn.microsoft.com/windows/win32/api/bcrypt/ns-bcrypt-bcrypt_rsakey_blob
+    # https://learn.microsoft.com/windows/win32/api/bcrypt/nf-bcrypt-bcryptencrypt
+    if os.name!="nt": raise OSError("Windows encryption runtime required")
+    import ctypes as c
+    import struct
+    H=c.c_void_p
+    U=c.c_ulong
+    P=c.c_void_p
+    W=c.c_wchar_p
+    class OAEP(c.Structure):
+        _fields_=[("pszAlgId",W),("pbLabel",P),("cbLabel",U)]
+    lib=c.WinDLL("bcrypt.dll")
+    lib.BCryptOpenAlgorithmProvider.argtypes=[c.POINTER(H),W,W,U]
+    lib.BCryptImportKeyPair.argtypes=[H,H,W,c.POINTER(H),P,U,U]
+    lib.BCryptEncrypt.argtypes=[H,P,U,P,P,U,P,U,c.POINTER(U),U]
+    lib.BCryptDestroyKey.argtypes=[H]
+    lib.BCryptCloseAlgorithmProvider.argtypes=[H,U]
+    for name in ("BCryptOpenAlgorithmProvider","BCryptImportKeyPair","BCryptEncrypt","BCryptDestroyKey","BCryptCloseAlgorithmProvider"):
+        getattr(lib,name).restype=c.c_long
+    def check(code):
+        if code!=0: raise OSError("CNG encryption operation failed")
+    exponent=base64.b64decode(EXPONENT,validate=True)
+    modulus=base64.b64decode(MODULUS,validate=True)
+    if len(modulus)!=512 or not 1<=len(exponent)<=8:raise ValueError("invalid public key")
+    blob=struct.pack("<6I",0x31415352,4096,len(exponent),len(modulus),0,0)+exponent+modulus
+    key_data=c.create_string_buffer(blob)
+    plain=c.create_string_buffer(payload)
+    output=c.create_string_buffer(512)
+    alg,key=H(),H()
+    info=OAEP("SHA256",None,0)
+    size=U()
+    try:
+        check(lib.BCryptOpenAlgorithmProvider(c.byref(alg),"RSA","Microsoft Primitive Provider",0))
+        check(lib.BCryptImportKeyPair(alg,None,"RSAPUBLICBLOB",c.byref(key),key_data,len(blob),0))
+        check(lib.BCryptEncrypt(key,plain,len(payload),c.byref(info),None,0,output,512,c.byref(size),4))
+        ciphertext=output.raw[:size.value]
+    finally:
+        c.memset(plain,0,len(plain))
+        if key.value: lib.BCryptDestroyKey(key)
+        if alg.value: lib.BCryptCloseAlgorithmProvider(alg,0)
     if len(ciphertext)!=512: raise ValueError("invalid encrypted diagnostic")
     return {"schema":1,"cipher":"RSA-OAEP-SHA256+zlib","ciphertext":base64.b64encode(ciphertext).decode("ascii")}
 
