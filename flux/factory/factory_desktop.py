@@ -7,7 +7,8 @@ HERE = Path(__file__).resolve().parent
 NAME = "FLUX TITAN - Factory"
 REPORTS = ("metrics", "titan-plan", "titan-selftest", "integrated-cycle",
            "titan-storage", "runner-status", "sales-preparation", "catalog-candidates",
-           "qualification-queue", "publication-status", "sales-status", "family-status", "design-status")
+           "qualification-queue", "publication-status", "sales-status", "family-status", "design-status",
+           "throughput-status", "delivery-staging", "public-catalog", "resource-status", "handover-status")
 MAX_REPORT = 16 * 1024 * 1024
 import factory_control as control_api
 
@@ -89,6 +90,116 @@ def summary(reports, now=None):
         "cycle_updated": stamp(cycle.get("updated_at")),
         "disk": f"{metrics['disk_free_bytes']/1024**3:.1f} Gio" if type(metrics.get("disk_free_bytes")) is int else "—",
     }
+
+def commerce_summary(reports, now=None):
+    """Report each real gate separately. Per-cycle encryption is not total stock."""
+    now=time.time() if now is None else now
+    sales=mapping(reports.get("sales-status"));pub=mapping(reports.get("publication-status"))
+    staging=mapping(sales.get("local_staging_counts"))
+    cipher=mapping(sales.get("encrypted_staging"));enc=mapping(cipher.get("counts"))
+    release=mapping(sales.get("encrypted_release"));transfer=mapping(sales.get("cloud_preflight"))
+    metrics=mapping(reports.get("metrics"));flow=mapping(reports.get("throughput-status"))
+    plan=mapping(reports.get("titan-plan"));innovation=mapping(plan.get("innovation"))
+    target=plan.get("target");made=innovation.get("manufactured_products")
+    def fresh(report,key="updated_at"):
+        t=report.get(key)
+        return type(t) in (float,int) and 0<=now-t<=1200
+    def stage(report,key):
+        return str(report.get(key,"Non confirmé")) if report else "Non confirmé"
+    return {
+        "target":count(target),"made":count(made),
+        "remaining":count(max(0,target-made)) if type(target) is int and target>0 and type(made) is int and made>=0 else "—",
+        "cycles_without_growth":count(flow.get("cycles_without_growth")),
+        "last_growth":count(mapping(flow.get("delta")).get("manufactured_products")),
+        "rate":f"{flow['manufactured_per_hour_observed']:.2f} / h" if fresh(flow) and type(flow.get("manufactured_per_hour_observed")) in (float,int) and 0<=flow["manufactured_per_hour_observed"]<1e12 else "—",
+        "local_skus":count(metrics.get("unique_skus")),"commercial":count(metrics.get("commercially_qualified")),
+        "staged":count(staging.get("staged_exact_zip",0)) if sales and isinstance(sales.get("local_staging_counts"),dict) else "—",
+        "staging_queue":count(staging.get("queued",0)) if sales and isinstance(sales.get("local_staging_counts"),dict) else "—",
+        "cipher_new":count(enc.get("encrypted",0)) if cipher.get("status")=="local_preparation_complete" else "—",
+        "cipher_verified":count(enc.get("verified_existing",0)) if cipher.get("status")=="local_preparation_complete" else "—",
+        "cipher_queue":count(enc.get("queued",0)) if cipher.get("status")=="local_preparation_complete" else "—",
+        "cipher_errors":count(enc.get("deferred",0)) if cipher.get("status")=="local_preparation_complete" else "—",
+        "publication_state":stage(pub,"status"),"public_count":count(pub.get("remote_count")),
+        "public_added":count(pub.get("added_metadata")),"local_metadata":count(pub.get("eligible_metadata")),
+        "publication_time":stamp(pub.get("updated_at")),"publication_fresh":fresh(pub),
+        "staging_state":stage(sales,"local_staging_status"),"cipher_state":stage(cipher,"status"),
+        "release_state":stage(release,"status"),"release_uploaded":count(release.get("uploaded")),
+        "transfer_state":stage(transfer,"status"),"sales_state":stage(sales,"status"),
+        "sales_time":stamp(sales.get("updated_at")),"sales_fresh":fresh(sales),
+        "payment":"Non activé dans TITAN" if sales.get("payment_enabled") is False and pub.get("payment_enabled") is False else "Non confirmé — aucune activation depuis Factory",
+    }
+
+def stock_rows(reports,query="",kind="Tous",limit=500):
+    """Join only exact SKU/SHA pairs. Export metadata is not proof of public availability."""
+    import re
+    def rows(report_key,field):
+        value=mapping(reports.get(report_key)).get(field,[])
+        return (r for r in value if isinstance(r,dict)) if isinstance(value,list) else ()
+    def valid(sku,digest):
+        return isinstance(sku,str) and re.fullmatch(r"FLUX-[A-Z0-9-]{1,180}",sku) and isinstance(digest,str) and re.fullmatch(r"[a-f0-9]{64}",digest)
+    staged={};public={}
+    for row in rows("delivery-staging","items"):
+        sku,sha=row.get("sku"),row.get("sha256")
+        if valid(sku,sha):staged[(sku,sha)]=row.get("status")
+    for row in rows("public-catalog","products"):
+        sku,sha=row.get("sku"),row.get("sha256")
+        if valid(sku,sha) and row.get("brand")=="LEVIF FLUX":public[(sku,sha)]=row
+    selected=[];total=0
+    query=query.strip().casefold()
+    for row in rows("catalog-candidates","products"):
+        sku=row.get("sku");variants=row.get("variants")
+        if not isinstance(variants,list):continue
+        for variant in variants:
+            if not isinstance(variant,dict):continue
+            sha=variant.get("sha256")
+            if not valid(sku,sha):continue
+            export=public.get((sku,sha),{})
+            family=export.get("family","Non classé")
+            if family not in ("Python","Make","Web","Application"):family="Non classé"
+            title=str(export.get("title") or sku)[:180]
+            stage=staged.get((sku,sha))
+            if row.get("status")=="version_conflict":status="Conflit de version"
+            elif stage=="staged_exact_zip":status="ZIP privé vérifié"
+            elif stage=="queued":status="ZIP en attente"
+            elif stage:status="Contrôle requis"
+            else:status="Non confirmé"
+            if kind!="Tous" and family!=kind:continue
+            if query not in (sku+" "+title+" "+sha+" "+status).casefold():continue
+            total+=1
+            if len(selected)<limit:
+                selected.append((sku,title,family,status,"Métadonnée exportée" if export else "Non exportée / inconnue",sha[:12]))
+    return selected,total
+
+SITE_URLS={"Accueil FLUX":"https://levif-art.fr/flux/","Catalogue public":"https://levif-art.fr/flux/produits/",
+           "Recherche":"https://levif-art.fr/flux/recherche/","Métiers":"https://levif-art.fr/flux/metiers/"}
+def check_public_site():
+    """Operator-triggered, bounded public GET, no cookies, credentials or payment."""
+    from urllib import request,error
+    from urllib.parse import urlsplit
+    class NoRedirect(request.HTTPRedirectHandler):
+        def redirect_request(self,*args,**kwargs):return None
+    opener=request.build_opener(NoRedirect)
+    results=[]
+    for label,url in SITE_URLS.items():
+        try:
+            with opener.open(request.Request(url,headers={"User-Agent":"FLUX-TITAN-Factory/1","Accept":"text/html"}),timeout=6) as response:
+                if urlsplit(response.geturl()).hostname!="levif-art.fr":raise ValueError("unapproved host")
+                code=response.status
+                response.read(1024)
+            results.append((label,f"HTTP {code}" if type(code) is int else "Réponse inconnue"))
+        except error.HTTPError as ex:results.append((label,f"HTTP {ex.code} (non vérifié)"))
+        except (OSError,ValueError):results.append((label,"Indisponible / non vérifié"))
+    return "\n".join(label+" : "+status for label,status in results)+"\n\nContrôle de disponibilité HTTP uniquement, pas de test de vente."
+
+def set_publication_enabled(data,enabled):
+    """Reuse the existing engine switch; only metadata publication, never payments."""
+    if type(enabled) is not bool:raise ValueError("invalid publication switch")
+    settings=control_api.load(data)
+    if settings.get("invalid"):return "Configuration invalide : aucune modification."
+    if settings["modules"]["publication"]!=enabled:
+        settings["modules"]["publication"]=enabled
+        control_api.save(data,settings)
+    return "Publication des métadonnées autorisée au prochain cycle." if enabled else "Publication des métadonnées suspendue au prochain cycle."
 
 def ps_quote(value):
     return "'" + str(value).replace("'", "''") + "'"
@@ -586,6 +697,16 @@ def operator_diagnostic(data):
     ))
 
 def launch(data):
+    # Tk objects from a previous window must be collected on the GUI thread,
+    # never during a report worker's allocation-triggered garbage collection.
+    import gc
+    gc.collect()
+    try:
+        _launch(data)
+    finally:
+        gc.collect()
+
+def _launch(data):
     import tkinter as tk
     from tkinter import ttk, messagebox
     data = Path(data).resolve()
@@ -643,6 +764,11 @@ def launch(data):
             messagebox.showwarning(NAME, "Dossier indisponible : " + str(path))
     # Main operational commands, separate from the advanced configuration tab.
     import queue, threading
+    workers=[]
+    def start_worker(job,name):
+        workers[:]=[w for w in workers if w.is_alive()]
+        worker=threading.Thread(target=job,daemon=True,name=name)
+        workers.append(worker);worker.start()
     operation_result=queue.Queue(maxsize=1)
     operation_busy=False
     operation_feedback=tk.StringVar(value="Commandes : pause coopérative, démarrage du lanceur FLUX vérifié.")
@@ -688,7 +814,7 @@ def launch(data):
                 operation_feedback.set(label+" terminé. Consulte le résultat.")
                 messagebox.showinfo(NAME,str(value),parent=root)
             else:operation_feedback.set(replies.get(value,str(value)))
-        threading.Thread(target=job,daemon=True,name="FLUX-operator").start()
+        start_worker(job,"FLUX-operator")
         post(100,finish)
     def repair_shortcut():
         if other_project_runtime() or runtime_category(sys.executable)!="flux":return "Raccourci : identité FLUX non vérifiée."
@@ -729,8 +855,8 @@ def launch(data):
     ttk.Button(tools, text="Chiffrement local", command=configure_encryption).pack(side="left", padx=3)
     notebook = ttk.Notebook(root)
     notebook.pack(fill="both", expand=True, padx=20, pady=(0, 10))
-    overview, stages, catalog, controls, qualification = (ttk.Frame(notebook, padding=10) for _ in range(5))
-    for page, title in ((overview,"Vue générale"),(controls,"Commandes"),(stages,"Activité"),(catalog,"Catalogue local"),(qualification,"Qualification")):
+    overview, stages, catalog, controls, qualification, commerce = (ttk.Frame(notebook, padding=10) for _ in range(6))
+    for page, title in ((overview,"Vue générale"),(controls,"Commandes"),(stages,"Activité"),(catalog,"Catalogue local"),(qualification,"Qualification"),(commerce,"Stock / commerce")):
         notebook.add(page, text=title)
     command_state=tk.StringVar()
     command_feedback=tk.StringVar()
@@ -812,6 +938,49 @@ def launch(data):
         tree.pack(side="left",fill="both",expand=True)
         bar.pack(side="right",fill="y")
         return tree
+    commerce_info=tk.StringVar(value="Rapports commerciaux en attente")
+    commerce_site=tk.StringVar(value="Synchronisation serveur non confirmée")
+    ttk.Label(commerce,textvariable=commerce_info,wraplength=1050,justify="left").pack(fill="x",pady=(0,5))
+    ttk.Label(commerce,textvariable=commerce_site,wraplength=1050,justify="left").pack(fill="x",pady=(0,5))
+    commerce_actions=ttk.Frame(commerce);commerce_actions.pack(fill="x",pady=4)
+    def open_site(label):
+        import webbrowser
+        if not webbrowser.open(SITE_URLS[label]):
+            messagebox.showwarning(NAME,"Impossible d’ouvrir la page FLUX.",parent=root)
+    ttk.Button(commerce_actions,text="Site FLUX",command=lambda:open_site("Accueil FLUX")).pack(side="left",padx=2)
+    ttk.Button(commerce_actions,text="Catalogue public",command=lambda:open_site("Catalogue public")).pack(side="left",padx=2)
+    ttk.Button(commerce_actions,text="Vérifier le site",command=lambda:run_operator("Disponibilité du site",check_public_site,True)).pack(side="left",padx=2)
+    ttk.Button(commerce_actions,text="Réglages publication",command=lambda:notebook.select(controls)).pack(side="left",padx=2)
+    ttk.Button(commerce_actions,text="Qualification",command=lambda:notebook.select(qualification)).pack(side="left",padx=2)
+    pub_controls=ttk.Frame(commerce);pub_controls.pack(fill="x",pady=3)
+    pub_feedback=tk.StringVar()
+    def change_publication(enabled):
+        try:
+            result=set_publication_enabled(data,enabled)
+            pub_feedback.set(result)
+            if not result.startswith("Configuration invalide"):module_vars["publication"].set(enabled)
+        except (OSError,ValueError):
+            pub_feedback.set("Réglage non enregistré : vérifier la configuration.")
+    def open_private_objects():
+        try:
+            private,_=control_api.private_staging_root(data,HERE.parents[1])
+            objects=private/"objects"
+            if objects.resolve()!=objects:raise ValueError("unsafe path")
+            open_folder(objects)
+        except (OSError,ValueError):messagebox.showwarning(NAME,"Stock privé indisponible.",parent=root)
+    ttk.Button(pub_controls,text="Suspendre publication",command=lambda:change_publication(False)).pack(side="left",padx=2)
+    ttk.Button(pub_controls,text="Reprendre publication",command=lambda:change_publication(True)).pack(side="left",padx=2)
+    ttk.Button(pub_controls,text="ZIP privés",command=open_private_objects).pack(side="left",padx=2)
+    ttk.Label(commerce,textvariable=pub_feedback,wraplength=1050).pack(fill="x")
+    ttk.Label(commerce,text="Le stock privé, les fiches publiques et les produits vendables sont distincts. Aucune activation Stripe ici.",wraplength=1050).pack(fill="x")
+    stock_bar=ttk.Frame(commerce);stock_bar.pack(fill="x",pady=4)
+    stock_query=tk.StringVar();stock_family=tk.StringVar(value="Tous")
+    ttk.Label(stock_bar,text="Stock (SKU, nom, empreinte)").pack(side="left",padx=2)
+    ttk.Entry(stock_bar,textvariable=stock_query,width=35).pack(side="left",padx=2)
+    ttk.Combobox(stock_bar,textvariable=stock_family,values=("Tous","Python","Make","Web","Application","Non classé"),state="readonly",width=14).pack(side="left",padx=2)
+    stock_tree=table(commerce,("SKU","Produit","Format","Stock privé rapporté","Export local","SHA-256 (début)"),(235,240,100,170,170,130))
+    stock_info=tk.StringVar()
+    ttk.Label(commerce,textvariable=stock_info).pack(anchor="w",pady=(3,0))
     stage_tree=table(stages,("Étape","État rapporté","Détail"),(270,170,380))
     search=tk.StringVar()
     ttk.Entry(catalog,textvariable=search).pack(fill="x",pady=(0,6))
@@ -829,6 +998,16 @@ def launch(data):
     ttk.Entry(qual_tools,textvariable=qual_query,width=35).pack(side="left",padx=3)
     qual_tree=table(qualification,("Référence","Statut","Contrôles restants"),(330,200,390))
     current={}
+    def render_stock(*_):
+        selection=stock_tree.selection()
+        previous=stock_tree.item(selection[0],"values") if selection else ()
+        stock_tree.delete(*stock_tree.get_children())
+        rows,total=stock_rows(current,stock_query.get(),stock_family.get())
+        for row in rows:
+            ident=stock_tree.insert("","end",values=row)
+            if previous and row[0]==previous[0] and row[-1]==previous[-1]:stock_tree.selection_set(ident)
+        stock_info.set(f"{len(rows)} / {total} archives filtrées (rapport local ; pas une preuve de vente)" if current.get("catalog-candidates") else "Inventaire non disponible ou supérieur à la limite de lecture.")
+    stock_query.trace_add("write",render_stock);stock_family.trace_add("write",render_stock)
     qual_rows={}
     def render_qualification(*_):
         selected=qual_tree.selection()
@@ -900,7 +1079,15 @@ def launch(data):
         requested="PAUSE DEMANDÉE" if c["paused"] else "PRODUCTION AUTORISÉE"
         applied=cycle.get("control_updated_at")==c["updated_at"]
         command_state.set(requested+" · "+("Réglage lu par le moteur" if applied else "En attente de lecture par le moteur")+" · "+str(cycle.get("phase","état inconnu")))
-        detail.set("Dernier état moteur : "+str(cycle.get("phase","—"))+" / "+str(cycle.get("current_stage") or "—")+" · "+s["cycle_updated"]+
+        commercial=commerce_summary(current)
+        commerce_info.set("STOCK : "+commercial["local_skus"]+" références locales · "+commercial["staged"]+" ZIP privés vérifiés · "+commercial["staging_queue"]+" en attente · "+commercial["commercial"]+" qualifiés commercialement"
+            +"\nChiffrement, dernier lot : "+commercial["cipher_new"]+" nouveaux · "+commercial["cipher_verified"]+" existants vérifiés · "+commercial["cipher_queue"]+" en attente · "+commercial["cipher_errors"]+" différés"
+            +"\nPréparation : "+commercial["sales_state"]+" / "+commercial["cipher_state"]+" · Transfert : "+commercial["transfer_state"]+" · Releases : "+commercial["release_state"]
+            +"\nRapport vente : "+commercial["sales_time"]+(" (récent)" if commercial["sales_fresh"] else " (ancien ou indisponible)")+" · "+commercial["payment"])
+        commerce_site.set("SITE : "+commercial["publication_state"]+" · Commande publication "+("autorisée" if c["modules"]["publication"] else "suspendue")+" · "+commercial["public_count"]+" métadonnées distantes rapportées · "+commercial["public_added"]+" ajoutées au dernier cycle · "+commercial["local_metadata"]+" exportables"
+            +"\nDernier rapport : "+commercial["publication_time"]+(" (récent)" if commercial["publication_fresh"] else " (ancien ou indisponible)")+" · Une synchronisation du catalogue ne confirme pas le téléchargement.")
+        render_stock()
+        detail.set("Objectif : "+commercial["made"]+" / "+commercial["target"]+" systèmes distincts · Restants : "+commercial["remaining"]+" · Dernier rythme : "+commercial["rate"]+" · Cycles sans hausse : "+commercial["cycles_without_growth"]+"\nDernier état moteur : "+str(cycle.get("phase","—"))+" / "+str(cycle.get("current_stage") or "—")+" · "+s["cycle_updated"]+
                    "\nÉtat rapporté, pas une preuve de présence du processus. Paiements non pilotés.")
         stage_tree.delete(*stage_tree.get_children())
         health, explanation = runner_health(current.get("runner-status"))
@@ -927,6 +1114,17 @@ def launch(data):
         staged=mapping(sales.get("local_staging_counts"))
         if sales.get("local_staging_status"):
             stage_tree.insert("","end",values=("ZIP privés locaux",sales["local_staging_status"],f"Vérifiés : {staged.get('staged_exact_zip',0)} · En attente : {staged.get('queued',0)} · Anomalies : {sum(v for k,v in staged.items() if k not in ('staged_exact_zip','queued') and type(v) is int)}"))
+        resource=mapping(current.get("resource-status"))
+        if resource:
+            configured=mapping(resource.get("configured_limits"));effective=mapping(resource.get("limits"))
+            stage_tree.insert("","end",values=("Ressources / "+str(resource.get("stage","—")),"Capacité ajustée",
+                " · ".join(f"{key} : {count(effective.get(key))}/{count(configured.get(key))}" for key in ("batch","workers","proposals"))))
+            reasons=resource.get("reasons",[])
+            if isinstance(reasons,list) and reasons:stage_tree.insert("","end",values=("Limitations de ressources","Rapportées",", ".join(str(x) for x in reasons)))
+        handover=mapping(current.get("handover-status"))
+        if handover:
+            stage_tree.insert("","end",values=("Recette globale","À terminer" if handover.get("handover_ready") is not True else "Rapport validé",
+                count(handover.get("passed"))+" / "+count(handover.get("required"))+" contrôles rapportés"))
         render_qualification()
         render_catalog()
     # Report I/O may be slow on a busy disk. Read off the Tk thread;
@@ -946,7 +1144,7 @@ def launch(data):
         def read_worker():
             try:completion.put((snapshot(data),control_api.load(data)))
             except Exception:completion.put(None)
-        threading.Thread(target=read_worker,daemon=True,name="FLUX-reports").start()
+        start_worker(read_worker,"FLUX-reports")
         post(50,finish_refresh)
     def finish_refresh():
         nonlocal reading,revision
@@ -973,7 +1171,13 @@ def launch(data):
         try:refresh()
         finally:post(10000,tick)
     tick()
-    root.mainloop()
+    try:
+        root.mainloop()
+    finally:
+        # A window can be closed while a local read is in flight. Its widget
+        # frame stays alive on the GUI thread until bounded workers have exited.
+        for worker in workers:
+            worker.join(timeout=30)
 
 def main():
     parser=argparse.ArgumentParser(description=NAME)
