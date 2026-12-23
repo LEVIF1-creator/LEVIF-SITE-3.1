@@ -154,6 +154,7 @@ if (@(Get-ChildItem -LiteralPath $c.state -Filter 'flux-watchdog-action-backup-*
 $watch.Actions[0].Arguments='-NoProfile -Command "Start-ScheduledTask -TaskName ''LABIEO''"'
 if ((Inspect-Task) -or $script:guard -ne 'deferred_watchdog_command') {exit 25}
 if (@(Get-ChildItem -LiteralPath $c.state -Filter 'flux-watchdog-action-backup-*.xml').Count -ne 1) {exit 26}
+. $c.guard_file
 $validLegacy=@'
 $t=Get-ScheduledTask -TaskName 'LEVIF FLUX TITAN'; if($t.State -eq 'Ready'){Start-ScheduledTask -InputObject $t}
 '@
@@ -170,7 +171,7 @@ if (Test-FluxWatchdogBody $crossLegacy) {exit 29}
 '''
             source.write_text(prefix+"\n"+fixture,encoding="utf-8-sig")
             r=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File",str(source)],capture_output=True,timeout=20)
-            self.assertEqual(r.returncode,0)
+            self.assertEqual(r.returncode,0, r.stderr.decode("utf8",errors="replace")[-1200:])
     @unittest.skipUnless(os.name=="nt" and os.environ.get("FLUX_RUNTIME_RELEASE_TEST")=="1","Explicit disposable Windows vendor runtime validation")
     def test_actual_pinned_portable_runtime_with_tk(self):
         arch=p.architecture();self.assertIn(arch,p.ASSETS)
