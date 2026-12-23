@@ -901,6 +901,30 @@ class InnovationTests(unittest.TestCase):
         self.assertEqual(db.execute("SELECT status FROM ecc_design_reviews").fetchone()[0],"reject")
 
 
+    def test_reviewed_model_proposals_require_fit_and_complete_contract(self):
+        import json,titan_local_design as design
+        from unittest.mock import patch,MagicMock
+        schema=design.reviewed_format({"certified_calculations_same_occupation":[{"handle":"c1"}]})
+        kinds={b["properties"]["kind"]["enum"][0] for b in schema["oneOf"]}
+        self.assertIn("group",kinds)
+        self.assertNotIn("compose",kinds)
+        invalids=[({"kind":"no_fit"},"proposal_no_fit"),({},"proposal_no_fit"),
+                  ({"kind":"formula"},"proposal_invalid"),
+                  ({"kind":"audit","checks":["required","unique"],"expression":["a"]},"proposal_invalid"),
+                  ({"kind":"group","capability":"c3","reduction":"sum"},"proposal_invalid")]
+        for value,reason in invalids:
+            with self.subTest(value=value),sqlite3.connect(":memory:") as db:
+                db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)")
+                db.execute("INSERT INTO discovery_needs VALUES('a','Besoin','Calcul','LOG')")
+                r=MagicMock()
+                r.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps(value)}).encode()
+                with patch("titan_local_design.urllib.request.urlopen",return_value=r):
+                    out=design.run(db,limit=1,review_enabled=True)
+                self.assertEqual(out[reason],1)
+                self.assertEqual(out["proposal_requests"],1)
+                self.assertEqual(db.execute("SELECT COUNT(*) FROM innovation_needs").fetchone()[0],0)
+                self.assertEqual(db.execute("SELECT COUNT(*) FROM ecc_design_reviews").fetchone()[0],0)
+
     def test_ecc_autonomous_grammar_excludes_nonmanufacturable_and_uses_feedback(self):
         import json,titan_local_design as design
         from unittest.mock import patch,MagicMock
@@ -930,7 +954,8 @@ class InnovationTests(unittest.TestCase):
             out=design.run(db,limit=1,review_enabled=True)
             self.assertEqual(out["review_pending"],1)
             request=json.loads(url.call_args.args[0].data)
-            self.assertEqual(set(request["format"]["properties"]["kind"]["enum"]),set(design.PRODUCTION_KINDS))
+            self.assertEqual({b["properties"]["kind"]["enum"][0] for b in request["format"]["oneOf"]},{"no_fit","pipeline","audit","reconcile","formula"})
+            self.assertTrue(all(set(b["required"])==set(b["properties"]) for b in request["format"]["oneOf"]))
             self.assertIn("not_auto_manufacturable",request["prompt"])
         with patch("titan_local_design.urllib.request.urlopen",return_value=response({"decision":"accept","reason":"fit"})):
             result=design.run(db,limit=1,review_enabled=True)

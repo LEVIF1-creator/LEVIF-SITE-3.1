@@ -49,8 +49,8 @@ class DiagnosticsTests(unittest.TestCase):
     def test_proposal_counts_are_bounded_no_raw_prompt(self):
         with tempfile.TemporaryDirectory() as root:
             state=Path(root)
-            (state/"titan-plan.json").write_text(json.dumps({"local_design":{"review_candidates":2,"proposal_candidates":3,"proposal_requests":1,"proposal_rejected":1,"review_pending":0,"prompt":"PRIVATE"}}))
-            self.assertEqual(d.snapshot(state)["proposal"],[2,3,1,1,0])
+            (state/"titan-plan.json").write_text(json.dumps({"local_design":{"review_candidates":2,"proposal_candidates":3,"proposal_requests":1,"proposal_rejected":1,"review_pending":0,"proposal_no_fit":0,"proposal_invalid":1,"proposal_seen":0,"prompt":"PRIVATE"}}))
+            self.assertEqual(d.snapshot(state)["proposal"],[2,3,1,1,0,0,1,0])
     def test_rate_limit_and_retry(self):
         with tempfile.TemporaryDirectory() as root:
             state=Path(root)
