@@ -529,6 +529,19 @@ class ControlTests(unittest.TestCase):
             self.assertEqual(web.call_args.kwargs["limit"],2)
             self.assertEqual(experimental.call_args.kwargs["limit"],2)
             self.assertEqual((root/"factory-control.json").read_bytes(),original)
+            # Exercise the actual dispatch on a previously discovered need,
+            # without a real scheduler or Ollama service on the owner's PC.
+            import sqlite3
+            with sqlite3.connect(root/"titan-queue.db") as db:
+                db.execute("CREATE TABLE IF NOT EXISTS discovery_needs(id TEXT PRIMARY KEY, occupation TEXT, title TEXT, benefit TEXT, source_revision TEXT)")
+            model.return_value={"status":"service_deferred","error":"URLError"}
+            with patch.object(control,"resource_snapshot",return_value=ample), patch.object(control,"recover_local_ollama",return_value={"status":"start_requested"}) as recover:
+                factory.titan_plan()
+            recover.assert_called_once()
+            plan=json.loads((root/"titan-plan.json").read_text())
+            self.assertEqual(plan["local_design"]["status"],"service_deferred")
+            self.assertEqual(plan["ollama_recovery"]["status"],"start_requested")
+            self.assertEqual((root/"factory-control.json").read_bytes(),original)
 
 
     def test_analysis_application_two_views_and_stale_certificate(self):
