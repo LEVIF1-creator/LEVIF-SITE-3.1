@@ -1047,6 +1047,12 @@ def titan_plan(settings=None):
             except Exception as e:
                 report['local_design']={'status':'deferred','error':type(e).__name__}
         else:report['local_design']={'status':'resource_deferred' if not limits["proposals"] and control_api.ollama_enabled(settings,STATE) else 'disabled_or_source_missing'}
+        if report['local_design'].get('status')=='service_deferred':
+            try:
+                current=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
+                report["ollama_recovery"]=control_api.recover_local_ollama(STATE,current)
+            except (OSError,ValueError) as e:
+                report["ollama_recovery"]={"status":"recovery_deferred","error":type(e).__name__}
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         # A newly accepted local contract need not wait for another full scan.
         limits=budget("local_proposal_evaluation",settings)
