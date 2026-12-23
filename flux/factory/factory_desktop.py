@@ -123,6 +123,18 @@ def install_shortcut(data, desktop=None):
                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     return result.stdout.strip()
 
+def launch_key_enrollment(data,windows=None):
+    """User-click only; no key argument, no automatic window launch."""
+    if not (os.name=="nt" if windows is None else windows):raise OSError("Windows requis")
+    data=Path(data).resolve()
+    script=Path(__file__).resolve().with_name("archive_key_windows.py")
+    exe=Path(sys.executable).resolve()
+    if exe.name.lower() in ("pythonw.exe","pyw.exe"):
+        exe=exe.with_name("python.exe" if exe.name.lower()=="pythonw.exe" else "py.exe")
+    if not script.is_file() or not exe.is_file() or not data.is_dir():raise OSError("Configuration locale indisponible")
+    return subprocess.Popen([str(exe),str(script),"--state",str(data),"--stage-enable"],
+                            cwd=str(script.parent),creationflags=getattr(subprocess,"CREATE_NEW_CONSOLE",0))
+
 def launch(data):
     import tkinter as tk
     from tkinter import ttk, messagebox
@@ -163,6 +175,14 @@ def launch(data):
     ttk.Button(tools, text="Archives ZIP", command=lambda: open_folder(data/"output")).pack(side="left", padx=3)
     ttk.Button(tools, text="Données locales", command=lambda: open_folder(data)).pack(side="left", padx=3)
     ttk.Button(tools, text="Prototypes privés", command=lambda: open_folder(data/"experimental")).pack(side="left", padx=3)
+    def configure_encryption():
+        if not messagebox.askyesno(NAME,"Configurer le chiffrement local ? Préparez une clé 256 bits et sa sauvegarde hors du PC. Ne transmettez jamais cette clé par message. TITAN continue de fonctionner."):
+            return
+        try:
+            launch_key_enrollment(data)
+        except OSError:
+            messagebox.showwarning(NAME,"Configuration sécurisée indisponible. Aucun changement effectué.")
+    ttk.Button(tools, text="Chiffrement local", command=configure_encryption).pack(side="left", padx=3)
     notebook = ttk.Notebook(root)
     notebook.pack(fill="both", expand=True, padx=20, pady=(0, 10))
     overview, stages, catalog, controls, qualification = (ttk.Frame(notebook, padding=10) for _ in range(5))
