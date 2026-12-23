@@ -369,7 +369,15 @@ def run(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabled=F
         proposed=propose(db,remaining,model,should_continue,review_enabled=True)
         for k,v in proposed.items():
             reviewed[k]=reviewed.get(k,0)+v if type(v) is int else v
-    reviewed["review_queue"]=dict(db.execute("SELECT status,count(*) FROM ecc_design_reviews GROUP BY status"))
+    # Cumulative history survives restarts and sampling across alternating cycles.
+    statuses={}; reasons={}
+    for status,reason,count in db.execute("SELECT status,reason,count(*) FROM ecc_design_reviews GROUP BY status,reason"):
+        statuses[status]=statuses.get(status,0)+count
+        if reason in REVIEW_REASONS|{"invalid_review","invalid_snapshot","not_auto_manufacturable"}:
+            reasons[reason]=reasons.get(reason,0)+count
+    reviewed["review_queue"]=statuses
+    reviewed["review_history"]={"statuses":statuses,"reasons":reasons,
+        "pending_due":db.execute("SELECT count(*) FROM ecc_design_reviews WHERE status='pending' AND retry_after<=?",(time.time(),)).fetchone()[0]}
     reviewed["role_revision"]=ROLE_REVISION
     reviewed["commercial_approval"]=False
     return reviewed

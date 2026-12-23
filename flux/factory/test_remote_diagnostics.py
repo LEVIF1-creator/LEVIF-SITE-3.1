@@ -51,6 +51,19 @@ class DiagnosticsTests(unittest.TestCase):
             state=Path(root)
             (state/"titan-plan.json").write_text(json.dumps({"local_design":{"review_candidates":2,"proposal_candidates":3,"proposal_requests":1,"proposal_rejected":1,"review_pending":0,"proposal_no_fit":0,"proposal_invalid":1,"proposal_seen":0,"prompt":"PRIVATE"}}))
             self.assertEqual(d.snapshot(state)["proposal"],[2,3,1,1,0,0,1,0])
+    def test_cumulative_review_history_is_bounded_and_encrypted(self):
+        with tempfile.TemporaryDirectory() as root:
+            state=Path(root)
+            (state/"titan-plan.json").write_text(json.dumps({"generated_at":999,"local_design":{"review_history":{"statuses":{"pending":1,"accept":2,"reject":3,"rejected":4,"PRIVATE":123},"reasons":{"fit":2,"unsupported_assumptions":3,"secret":99},"pending_due":1}}}))
+            proof=d.design_review_snapshot(state,1000)
+            self.assertEqual(proof["statuses"],[1,2,3,4])
+            self.assertEqual(proof["reasons"],[2,0,0,0,3,0,0,0])
+            self.assertNotIn("PRIVATE",json.dumps(proof))
+            self.assertNotIn("secret",json.dumps(proof))
+            with patch.object(d,"encrypt",side_effect=[{"schema":1,"ciphertext":"health"},{"schema":1,"ciphertext":"review"}]) as enc,patch.object(d,"publish") as pub,patch.object(d.time,"time",return_value=1000):
+                self.assertTrue(d.tick(state,"token"))
+                self.assertEqual(pub.call_args.args[0]["design_review"]["ciphertext"],"review")
+                self.assertEqual(enc.call_args_list[-1].args[0],proof)
     def test_rate_limit_and_retry(self):
         with tempfile.TemporaryDirectory() as root:
             state=Path(root)
