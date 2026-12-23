@@ -871,6 +871,11 @@ def sales_preparation():
     staging=stage_private_delivery()
     stage_summary={"local_staging_status":staging["status"],"local_staging_counts":staging["counts"],"local_storage_location":staging["storage_location"],"transfer_manifest_status":staging.get("transfer_manifest_status","not_ready")}
     stage_summary["cloud_preflight"]=private_cloud_preflight(staging)
+    # Apply only an owner-entered, backup-confirmed DPAPI enrollment at this locked cycle boundary.
+    try:
+        import archive_key_windows
+        stage_summary["archive_key_enrollment"]=archive_key_windows.apply_pending(STATE,ROOT)
+    except (OSError,ValueError,TypeError):stage_summary["archive_key_enrollment"]="archive_key_enrollment_deferred"
     stage_summary["encrypted_staging"]=encrypted_staging_preflight(staging)
     stage_summary["encrypted_release"]=encrypted_release_preflight(staging,stage_summary["encrypted_staging"])
     database=os.environ.get("FLUX_MARKET_DB")

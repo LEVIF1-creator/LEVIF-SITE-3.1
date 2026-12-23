@@ -99,6 +99,7 @@ def snapshot(state, now=None):
             "cloud":enum(cloud.get("status"),STATUS),"node":cloud.get("node_available") if type(cloud.get("node_available")) is bool else None,
             "node_runtime":enum(runtime.get("status"),("runtime_path_available","runtime_private_active","runtime_standard_active","runtime_disabled","runtime_downloading","runtime_verified","runtime_deferred","runtime_low_disk","runtime_unsupported_arch","runtime_activation_deferred","runtime_existing_conflict")),
             "encrypted":enum(obj(sales.get("encrypted_staging")).get("status"),STATUS),
+            "archive_key_enrollment":enum(sales.get("archive_key_enrollment"),("not_windows","no_pending_enrollment","awaiting_staging","archive_key_conflict","archive_key_enrolled","archive_key_enrollment_deferred")),
             "release":enum(obj(sales.get("encrypted_release")).get("status"),STATUS),
             "reasons":sorted({v for v in flow.get("reasons",[]) if isinstance(v,str) and v in REASONS}) if isinstance(flow.get("reasons"),list) else []}
     return report
