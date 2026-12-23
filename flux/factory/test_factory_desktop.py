@@ -109,9 +109,11 @@ class RunnerHealthTest(unittest.TestCase):
                 result=desktop.runtime_isolation_check(root)
             self.assertTrue(result["labieo_periodic_checked"]);self.assertEqual(result["labieo_15m_tasks"],1)
             self.assertEqual(len(run.call_args_list),2)
-            for call in run.call_args_list:
+            for index,call in enumerate(run.call_args_list):
                 raw=call.args[0][-1]
-                parser="$s=[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('"+raw+"')); $e=$null;$t=$null;[System.Management.Automation.Language.Parser]::ParseInput($s,[ref]$t,[ref]$e)|Out-Null;if($e.Count){$e|Out-String;exit 1}"
+                self.assertLess(len(raw),30000)
+                source=root/("probe-"+str(index)+".ps1");source.write_text(base64.b64decode(raw).decode("utf-16le"),encoding="utf-8-sig")
+                parser="$s=Get-Content -LiteralPath '"+str(source).replace("'","''")+"' -Raw; $e=$null;$t=$null;[System.Management.Automation.Language.Parser]::ParseInput($s,[ref]$t,[ref]$e)|Out-Null;if($e.Count){$e|Out-String;exit 1}"
                 res=original(["powershell.exe","-NoProfile","-NonInteractive","-EncodedCommand",base64.b64encode(parser.encode("utf-16le")).decode()],capture_output=True,timeout=20)
                 self.assertEqual(res.returncode,0)
     def test_key_enrollment_is_in_process_and_refuses_unrelated_state(self):

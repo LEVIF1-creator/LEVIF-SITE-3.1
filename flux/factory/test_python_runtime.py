@@ -87,7 +87,9 @@ class RuntimeTests(unittest.TestCase):
                 self.assertEqual(p.schedule_idle_cutover(root,root,0),"checking")
                 raw=launch.call_args.args[0][-1]
             # Parse only; absolutely no execution of Stop-ScheduledTask.
-            parser="$s=[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('"+raw+"')); $e=$null;$t=$null;[System.Management.Automation.Language.Parser]::ParseInput($s,[ref]$t,[ref]$e)|Out-Null;if($e.Count){$e|Out-String;exit 1}"
+            self.assertLess(len(raw),30000)
+            source=root/"cutover-for-parse.ps1";source.write_text(base64.b64decode(raw).decode("utf-16le"),encoding="utf-8-sig")
+            parser="$s=Get-Content -LiteralPath '"+str(source).replace("'","''")+"' -Raw; $e=$null;$t=$null;[System.Management.Automation.Language.Parser]::ParseInput($s,[ref]$t,[ref]$e)|Out-Null;if($e.Count){$e|Out-String;exit 1}"
             r=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-EncodedCommand",base64.b64encode(parser.encode("utf-16le")).decode()],capture_output=True,timeout=20)
             # Avoid any raw Windows process details in error output.
             self.assertEqual(r.returncode,0)

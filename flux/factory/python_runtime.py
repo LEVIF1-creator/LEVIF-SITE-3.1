@@ -355,6 +355,7 @@ try {
         if not system.is_file():return "deferred"
         env=clean_environment(True)
         command=base64.b64encode(script.encode("utf-16le")).decode("ascii")
+        if len(command)>30000:return "deferred"
         control.atomic_json(p,{"status":"checking","updated_at":time.time()})
         child=subprocess.Popen([str(system),"-NoProfile","-NonInteractive","-EncodedCommand",command],env=env,cwd=str(state),
              stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
