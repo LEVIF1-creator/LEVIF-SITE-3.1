@@ -240,7 +240,7 @@ class InnovationTests(unittest.TestCase):
         h,c,_,_,body=compile_audit({"checks":["date_order","reference_match"]})
         self.assertEqual(hashlib.sha256(build_utilities.source(h,c,body).encode()).hexdigest(),"4045b6f18b1ec11698c104693ca92a650b5b54465e88b978ff5c85cf30a59489")
         rng=random.Random(3105)
-        inputs={name:[] for name in build_utilities.PROFESSION_WORKFLOW_GUIDES}
+        inputs={name:[] for name in ("ECOM-PAID-ORDER-PREPARATION","ECOM-BASKET-LINE-RECONCILIATION","ECOM-SELLABLE-STOCK-RECONCILIATION","LOGISTICS-NET-REPLENISHMENT")}
         expected={name:[] for name in inputs}
         for i in range(160):
             key=f"K{i:03d}"
@@ -307,6 +307,53 @@ class InnovationTests(unittest.TestCase):
                 before=dest.read_bytes()
                 run=subprocess.run([sys.executable,str(folder/"launcher.py")],input="\n"+str(dest)+"\n",text=True,capture_output=True,timeout=20)
                 self.assertNotEqual(run.returncode,0);self.assertEqual(dest.read_bytes(),before)
+
+    def test_new_profession_functions_independent_oracles(self):
+        import random,csv,subprocess,sys,build_utilities
+        from datetime import datetime,timedelta
+        rng=random.Random(541)
+        data={};expected={};invalid={}
+        windows=[(f'D{i%5}',f'A{i:03}',rng.randrange(1000),rng.randrange(1,121)) for i in range(200)]
+        t=datetime(2026,12,1)
+        utc=lambda n:(t+timedelta(seconds=n)).strftime('%Y-%m-%dT%H:%M:%SZ')
+        key='LOGISTICS-DOCK-OVERLAP'
+        data[key]=[[d,a,utc(start),utc(start+length)] for d,a,start,length in windows]
+        expected[key]=[]
+        for dock in sorted(set(w[0] for w in windows)):
+            previous=[]
+            for start,end,appointment in sorted((start,start+length,a) for d,a,start,length in windows if d==dock):
+                overlapping=[(s,e,a) for s,e,a in previous if s<=start<e]
+                if overlapping:
+                    witness=max(overlapping,key=lambda x:x[1]);expected[key].append([dock,appointment,witness[2],min(end,witness[1])-start])
+                previous.append((start,end,appointment))
+        invalid[key]=[[['D','X',utc(10),utc(9)]],[['=1','X',utc(1),utc(2)]],[data[key][0],data[key][0]]]
+        key='LOGISTICS-OTIF-BY-CARRIER';data[key]=[];groups={}
+        for i in range(200):
+            carrier=f'C{i%4}';due=rng.randrange(1,12);delivered=rng.randrange(0,11);ordered=rng.randrange(1,30);received=rng.randrange(1,ordered+1) if delivered else 0
+            data[key].append([f'S{i:03}',carrier,f'2026-12-{due:02}',f'2026-12-{delivered:02}' if delivered else '',ordered,received,'2026-12-10'])
+            if due<=10:groups.setdefault(carrier,[]).append((due,delivered,ordered,received))
+        expected[key]=[[c,len(items),sum(0<d<=p for p,d,n,m in items),sum(d>0 and n==m for p,d,n,m in items),sum(0<d<=p and n==m for p,d,n,m in items)] for c,items in sorted(groups.items())]
+        invalid[key]=[[['S','C','2026-12-01','',4,1,'2026-12-10']],[['S','C','2026-12-01','2026-12-11',4,4,'2026-12-10']],[data[key][0],data[key][0]]]
+        key='ECOM-REFUND-REVIEW';data[key]=[];expected[key]=[]
+        for i in range(200):
+            paid,old,new=rng.randrange(1000),rng.randrange(1000),rng.randrange(1,1000);required,confirmed=rng.choice(['yes','no']),rng.choice(['yes','no']);order=f'O{i:03}'
+            data[key].append([order,paid,old,new,required,confirmed]);missing=required=='yes' and confirmed=='no';over=old+new>paid
+            status={(True,True):'exceeds_limit_and_return_unconfirmed',(True,False):'exceeds_limit',(False,True):'return_unconfirmed',(False,False):'within_recorded_limit'}[over,missing]
+            expected[key].append([order,max(0,paid-old),max(0,old+new-paid),status])
+        invalid[key]=[[['O',10,0,0,'yes','yes']],[['O',10,0,1,'unknown','yes']],[['@O',10,0,1,'yes','yes']],[data[key][0],data[key][0]]]
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for name,rows in data.items():
+                h,c,_,_,body=build_utilities.CURATED_WORKFLOWS[name];app=root/(name+'.py');app.write_text(build_utilities.source(h,c,body),encoding='utf8')
+                def run(rows,suffix):
+                    src=root/(name+suffix+'.csv');out=root/(name+suffix+'-out.csv')
+                    with src.open('w',newline='',encoding='utf8') as f:csv.writer(f).writerows([h.split(',')]+rows)
+                    proc=subprocess.run([sys.executable,str(app),str(src),str(out)],capture_output=True,timeout=20)
+                    return proc,out
+                proc,out=run(rows,'good');self.assertEqual(proc.returncode,0,proc.stderr.decode(errors='replace'))
+                with out.open(newline='',encoding='utf8') as f:self.assertEqual(list(csv.reader(f)),[c.split(',')]+[[str(v) for v in row] for row in expected[name]])
+                for i,bad in enumerate(invalid[name]):
+                    proc,out=run(bad,str(i));self.assertNotEqual(proc.returncode,0);self.assertFalse(out.exists())
 
     def test_curated_workflow_batch_and_restart(self):
         from unittest.mock import patch

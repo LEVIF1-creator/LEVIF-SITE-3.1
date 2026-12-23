@@ -140,3 +140,29 @@ class DiscoveryTests(unittest.TestCase):
             self.assertTrue(all(p["status"]=="fixture_tested" and p["payment_enabled"] is False for p in feed))
             titan_design.seed(db)
             self.assertEqual(titan_build.run(db,root,factory.inspect,factory.privacy_gate),[])
+
+    def test_new_exact_profession_needs_are_built_and_not_counted_twice(self):
+        import build_utilities,titan_innovation,titan_design,titan_build,factory
+        from titan_discovery import route_contracts,SPECIFIC_NEEDS,public_specific_occupations
+        from unittest.mock import patch
+        from contextlib import closing
+        names={"LOGISTICS-DOCK-OVERLAP","LOGISTICS-OTIF-BY-CARRIER","ECOM-REFUND-REVIEW"}
+        jobs={}
+        for job,title,benefit,workflow in SPECIFIC_NEEDS:
+            if workflow in names:jobs.setdefault(job,[]).append({"title":title,"benefit":benefit})
+        with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(Path(d)/"titan-queue.db")) as db,patch.dict(build_utilities.PROGRAMS,{},clear=True):
+            root=Path(d);source=root/"flux/metiers/systems.json";source.parent.mkdir(parents=True)
+            source.write_text(json.dumps(jobs,ensure_ascii=False),encoding="utf8")
+            self.assertEqual(discover(db,root)["new_candidates"],3)
+            db.execute("CREATE TABLE discovery_routes(need_id TEXT PRIMARY KEY,revision INTEGER NOT NULL,workflow TEXT)")
+            db.execute("INSERT INTO discovery_routes SELECT id,1,NULL FROM discovery_needs");db.commit()
+            self.assertEqual(route_contracts(db)["new_contracts"],3)
+            self.assertEqual(titan_innovation.evaluate_pending(db,root)["fixture_passed"],3)
+            self.assertEqual(titan_innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)["approved"],3)
+            titan_design.seed(db)
+            batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate)
+            self.assertEqual(len(batch),3);self.assertTrue(all(x["built"] for x in batch))
+            self.assertEqual(titan_innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_products"],3)
+            self.assertEqual(sorted(v[0] for v in public_specific_occupations(db).values()),["D1438","N1209","N1209"])
+            self.assertEqual(route_contracts(db)["new_contracts"],0)
+            titan_design.seed(db);self.assertEqual(titan_build.run(db,root,factory.inspect,factory.privacy_gate),[])
