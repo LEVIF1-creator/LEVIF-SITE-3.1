@@ -754,3 +754,50 @@ class InnovationTests(unittest.TestCase):
         self.assertEqual(db.execute("SELECT count(*) FROM innovation_needs").fetchone()[0],0)
         self.assertEqual(db.execute("SELECT status FROM local_design_attempts").fetchone()[0],"rejected")
         self.assertEqual(db.execute("SELECT status FROM ecc_design_reviews").fetchone()[0],"reject")
+
+
+    def test_ecc_autonomous_grammar_excludes_nonmanufacturable_and_uses_feedback(self):
+        import json,titan_local_design as design
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)")
+        db.execute("INSERT INTO discovery_needs VALUES('a','Stock restant','Calcul après demande','LOG')")
+        db.commit()
+        design.run(db,limit=1,review_enabled=True,should_continue=lambda:False)
+        legacy={"kind":"rule","identifier":"product","actual":"stock","threshold":"limit","operator":"lt"}
+        with db:
+            db.execute("INSERT INTO local_design_attempts(need_id,status,attempts,retry_after,design_revision) VALUES('a','review_pending',1,0,?)",(design.DESIGN_REVISION,))
+        self.assertTrue(design.stage_review(db,"a",legacy,None,{"title":"Stock restant","benefit":"Calcul après demande","occupation":"LOG"}))
+        with patch("titan_local_design.urllib.request.urlopen") as url:
+            out=design.run(db,limit=1,review_enabled=True)
+            url.assert_not_called()
+        self.assertEqual(out["review_requests"],0)
+        self.assertEqual(out["review_reasons"],{"not_auto_manufacturable":1})
+        self.assertEqual(db.execute("SELECT status,reason FROM ecc_design_reviews").fetchone(),("rejected","not_auto_manufacturable"))
+        with db: db.execute("UPDATE local_design_attempts SET retry_after=0")
+        def response(value):
+            r=MagicMock()
+            r.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps(value)}).encode()
+            return r
+        proposal={"kind":"formula","expression":["a","b","sub","0","max"]}
+        with patch("titan_local_design.urllib.request.urlopen",return_value=response(proposal)) as url:
+            out=design.run(db,limit=1,review_enabled=True)
+            self.assertEqual(out["review_pending"],1)
+            request=json.loads(url.call_args.args[0].data)
+            self.assertEqual(set(request["format"]["properties"]["kind"]["enum"]),set(design.PRODUCTION_KINDS))
+            self.assertIn("not_auto_manufacturable",request["prompt"])
+        with patch("titan_local_design.urllib.request.urlopen",return_value=response({"decision":"accept","reason":"fit"})):
+            result=design.run(db,limit=1,review_enabled=True)
+        self.assertEqual(result["accepted"],1)
+        self.assertEqual(result["review_reasons"],{"fit":1})
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM innovation_needs").fetchone()[0],1)
+        with tempfile.TemporaryDirectory() as root:
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            import titan_design,titan_build,build_utilities,factory
+            with patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                titan_design.seed(db)
+                batch=titan_build.run(db,Path(root),factory.inspect,factory.privacy_gate,limit=1)
+                self.assertEqual(len(batch),1)
+                self.assertTrue(batch[0]["built"],batch)

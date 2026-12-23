@@ -73,7 +73,7 @@ class DiagnosticsTests(unittest.TestCase):
         self.assertEqual(json.loads(base64.b64decode(body["content"])),{"schema":1,"ciphertext":"test"})
         self.assertNotIn("token",json.dumps(body))
 
-    @unittest.skipUnless(os.name=="nt" and shutil.which("node") and shutil.which("powershell.exe"),"Windows CNG interoperability")
+    @unittest.skipUnless(os.name=="nt" and shutil.which("node"),"Windows CNG interoperability")
     def test_actual_windows_encryption_node_decryption(self):
         with tempfile.TemporaryDirectory() as root:
             key=Path(root)/"test.pem"
