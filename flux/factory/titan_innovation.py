@@ -68,16 +68,44 @@ def metrics(db,state=None,programs=None):
     import titan_queue
     titan_queue.init(db)
     root=Path(state)
-    built={row[0] for row in db.execute("SELECT artifact_sha256 FROM titan_tasks WHERE state='built'")}
-    for sku in (programs or {}):
-        if not sku.startswith("FLUX-PY-INNOV-"):
+    # Count only actual immutable archive evidence paired with its own code version.
+    # A format, duplicate marketing label, or unrelated built digest is not a product.
+    from build_utilities import source
+    from collections import defaultdict
+    built=defaultdict(set)
+    for raw,digest in db.execute("SELECT spec,artifact_sha256 FROM titan_tasks WHERE state='built'"):
+        spec=json.loads(raw)
+        if spec.get("generator")=="utility" and digest:
+            built[spec.get("generator_version")].add(digest)
+    proved=set()
+    for sku,definition in (programs or {}).items():
+        if not re.fullmatch(r"FLUX-PY-INNOV-[A-F0-9]{64}",sku):
             continue
+        contract_id=sku.removeprefix("FLUX-PY-INNOV-").lower()
+        row=db.execute("SELECT contract FROM innovation_needs WHERE id=? AND status='design_approved'",(contract_id,)).fetchone()
+        if not row:continue
+        header,columns,fixture,expected,body=definition
+        version=hashlib.sha256(source(header,columns,body).encode()).hexdigest()
         path=root/"output"/"utilities"/(sku+".zip")
-        if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() in built:
-            result["manufactured_products"]+=1
-            row=db.execute("SELECT contract FROM innovation_needs WHERE id=?",(sku.removeprefix("FLUX-PY-INNOV-").lower(),)).fetchone()
-            if row and json.loads(row[0]).get("kind")=="pipeline":
-                result["composed_workflows"]+=1
+        if path.is_file() and not path.is_symlink() and hashlib.sha256(path.read_bytes()).hexdigest() in built.get(version,()):
+            proved.add(contract_id)
+            if json.loads(row[0]).get("kind")=="pipeline":result["composed_workflows"]+=1
+    result["manufactured_products"]=len(proved)
+    # A single contract linked to multiple jobs covers a need in each, but counts
+    # only once globally. No prototypes, sites generated from it, or formats.
+    columns={r[1] for r in db.execute("PRAGMA table_info(discovery_needs)")}
+    if "occupation" in columns:
+        db.execute("CREATE TEMP TABLE IF NOT EXISTS verified_manufactured_contracts(id TEXT PRIMARY KEY)")
+        db.execute("DELETE FROM temp.verified_manufactured_contracts")
+        db.executemany("INSERT INTO temp.verified_manufactured_contracts VALUES(?)",((key,) for key in proved))
+        row=db.execute("""SELECT count(*),coalesce(sum(CASE WHEN functions>=2 THEN 1 ELSE 0 END),0),coalesce(max(functions),0)
+          FROM (SELECT n.occupation,count(DISTINCT l.contract_id) AS functions
+            FROM discovery_needs n JOIN discovery_contract_links l ON l.need_id=n.id
+            JOIN temp.verified_manufactured_contracts v ON v.id=l.contract_id
+            WHERE n.occupation IS NOT NULL AND n.occupation!='' GROUP BY n.occupation)""").fetchone()
+        result["manufactured_occupation_coverage"]={"occupations":row[0],"occupations_with_multiple_distinct":row[1],"max_distinct_for_one_occupation":row[2]}
+        db.execute("DELETE FROM temp.verified_manufactured_contracts")
+        db.commit()
     db.execute("CREATE TABLE IF NOT EXISTS experimental_builds(sku TEXT PRIMARY KEY,digest TEXT NOT NULL)")
     for sku,digest in db.execute("SELECT sku,digest FROM experimental_builds"):
         if not re.fullmatch(r"FLUX-EXPERIMENT-[A-F0-9]{64}",sku):

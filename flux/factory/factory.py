@@ -1077,13 +1077,12 @@ def titan_plan(settings=None):
                 report["last_batch"]=results
                 report["functional_uniqueness"]=titan_unique.audit(build_utilities.PROGRAMS)
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
-        design_status("webapp_editions")
-        limits=budget("webapp_editions",settings)
-        if limits["prototypes"] and control_api.enabled(settings,"design_and_build") and control_api.enabled(settings,"apps") and control_api.enabled(settings,"web"):
-            import build_apps
-            try:report["webapp_editions"]=build_apps.produce_webapps(db,STATE,inspect,privacy_gate,limit=limits["prototypes"])
-            except (OSError,ValueError,sqlite3.Error) as e:report["webapp_editions"]={"status":"deferred","error":type(e).__name__}
-        else:report["webapp_editions"]={"status":"paused"}
+        # A wrapper around an existing system is not a new profession-specific product.
+        # Keep every existing edition; independent applications/sites still use the
+        # existing production builders. Do not spend automatic design cycles on clones.
+        report["production_policy"]={"distinct_functions_first":True,"derived_webapps_and_sites":False,
+                                     "make_is_paired_format":True}
+        report["webapp_editions"]={"status":"preserved_no_automatic_variants"}
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status("make_editions")
         limits=budget("make_editions",settings)
@@ -1093,13 +1092,7 @@ def titan_plan(settings=None):
             except (OSError,ValueError,sqlite3.Error) as e:report["make_editions"]={"status":"deferred","error":type(e).__name__}
         else:report["make_editions"]={"status":"paused"}
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
-        design_status("static_sites")
-        limits=budget("static_sites",settings)
-        if limits["prototypes"] and control_api.enabled(settings,"design_and_build") and control_api.enabled(settings,"web"):
-            import build_web
-            try:report["static_sites"]=build_web.produce_sites(db,STATE,inspect,privacy_gate,limit=limits["prototypes"])
-            except (OSError,ValueError,sqlite3.Error) as e:report["static_sites"]={"status":"deferred","error":type(e).__name__}
-        else:report["static_sites"]={"status":"paused"}
+        report["static_sites"]={"status":"preserved_no_automatic_variants"}
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status('experimental')
         limits=budget("experimental",settings)
@@ -1184,8 +1177,9 @@ def throughput_report(stages,started_cycle):
               "static_sites":metrics.get("static_sites")}
     previous=prev.get("counters",{})
     delta={k:v-previous[k] if type(v) is int and type(previous.get(k)) is int else None for k,v in counters.items()}
-    known=delta["manufactured_products"] is not None and delta["unique_skus"] is not None
-    stalled=(int(prev.get("cycles_without_growth",0))+1 if known and delta["manufactured_products"]==0 and delta["unique_skus"]==0 else 0)
+    known=delta["manufactured_products"] is not None
+    # New archive formats and catalogue entries must not hide a stalled factory.
+    stalled=(int(prev.get("cycles_without_growth",0))+1 if known and delta["manufactured_products"]<=0 else 0)
     reasons=[]
     if plan.get("discovery",{}).get("complete"):reasons.append("catalogue_discovery_complete")
     if plan and not plan.get("last_batch"):reasons.append("no_approved_build_returned")
