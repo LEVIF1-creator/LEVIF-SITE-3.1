@@ -1,0 +1,527 @@
+{
+  "format": "make-scenario-create-spec",
+  "status": "draft-not-import-tested",
+  "name": "Diffusion vidéo multiréseau",
+  "interface": {
+    "input": [
+      {
+        "name": "projectId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "clipId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "publishAt",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "youtubeEnabled",
+        "type": "boolean",
+        "default": true,
+        "required": false
+      },
+      {
+        "name": "youtubePublishAt",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "youtubeAccountId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "youtubeDescription",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "tiktokAccountId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "tiktokDescription",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "facebookAccountId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "facebookDescription",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "facebookSubAccountId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "instagramAccountId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "instagramDescription",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "instagramSubAccountId",
+        "type": "text",
+        "required": true
+      }
+    ]
+  },
+  "modules": [
+    {
+      "id": 1,
+      "module": "scenario-service:StartSubscenario",
+      "version": 2,
+      "root": "main",
+      "config": {}
+    },
+    {
+      "id": 14,
+      "module": "datastore:SearchRecord",
+      "version": 1,
+      "follows": 1,
+      "config": {
+        "parameters": {
+          "limit": 1,
+          "continueWhenNoRes": true
+        },
+        "mapper": {
+          "filter": [
+            [
+              {
+                "a": "projectId",
+                "b": "{{1.projectId}}",
+                "o": "text:equal"
+              },
+              {
+                "a": "clipId",
+                "b": "{{1.clipId}}",
+                "o": "text:equal"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "follows": 14,
+      "filter": {
+        "name": "CLIPPER anti-doublon — clip absent du registre",
+        "conditions": [
+          [
+            {
+              "a": "{{14.data.clipId}}",
+              "b": "",
+              "o": "notexist"
+            }
+          ]
+        ]
+      },
+      "config": {
+        "mapper": {
+          "duration": 10
+        }
+      }
+    },
+    {
+      "id": 16,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "follows": 2,
+      "config": {}
+    },
+    {
+      "id": 4,
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "parent": {
+        "moduleId": 16,
+        "kind": "route",
+        "index": 0
+      },
+      "config": {
+        "mapper": {
+          "duration": 10
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "follows": 4,
+      "config": {
+        "parameters": {
+          "authenticationType": "apiKeyConnection"
+        },
+        "mapper": {
+          "url": "https://api.opus.pro/api/publish-schedules",
+          "method": "post",
+          "contentType": "json",
+          "inputMethod": "jsonString",
+          "shareCookies": false,
+          "parseResponse": true,
+          "allowRedirects": true,
+          "stopOnHttpError": true,
+          "jsonStringBodyContent": "{\"projectId\":\"{{1.projectId}}\",\"clipId\":\"{{1.clipId}}\",\"postAccountId\":\"{{1.tiktokAccountId}}\",\"publishAt\":\"{{1.publishAt}}\",\"postDetail\":{\"title\":\"{{1.title}}\",\"mediaType\":\"video\",\"custom\":{\"description\":\"{{1.tiktokDescription}}\",\"privacy\":\"public\"}}}",
+          "requestCompressedContent": true
+        }
+      }
+    },
+    {
+      "id": 11,
+      "module": "builtin:Break",
+      "version": 1,
+      "parent": {
+        "moduleId": 5,
+        "kind": "errorHandler"
+      },
+      "config": {
+        "mapper": {
+          "count": 3,
+          "retry": true,
+          "interval": 60
+        }
+      }
+    },
+    {
+      "id": 6,
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "follows": 5,
+      "filter": {
+        "name": "Attendre le reçu OpusClip TikTok",
+        "conditions": [
+          [
+            {
+              "a": "{{5.statusCode}}",
+              "b": "201",
+              "o": "number:equal"
+            },
+            {
+              "a": "{{5.data.data.scheduleId}}",
+              "o": "exist"
+            },
+            {
+              "a": "{{5.data.data.scheduleId}}",
+              "b": "",
+              "o": "text:notequal"
+            }
+          ]
+        ]
+      },
+      "config": {
+        "mapper": {
+          "duration": 10
+        }
+      }
+    },
+    {
+      "id": 7,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "follows": 6,
+      "config": {
+        "parameters": {
+          "authenticationType": "apiKeyConnection"
+        },
+        "mapper": {
+          "url": "https://api.opus.pro/api/publish-schedules",
+          "method": "post",
+          "contentType": "json",
+          "inputMethod": "jsonString",
+          "shareCookies": false,
+          "parseResponse": true,
+          "allowRedirects": true,
+          "stopOnHttpError": true,
+          "jsonStringBodyContent": "{\"projectId\":\"{{1.projectId}}\",\"clipId\":\"{{1.clipId}}\",\"postAccountId\":\"{{1.facebookAccountId}}\",\"subAccountId\":\"{{1.facebookSubAccountId}}\",\"publishAt\":\"{{1.publishAt}}\",\"postDetail\":{\"title\":\"{{1.title}}\",\"mediaType\":\"video\",\"custom\":{\"description\":\"{{1.facebookDescription}}\",\"privacy\":\"public\"}}}",
+          "requestCompressedContent": true
+        }
+      }
+    },
+    {
+      "id": 12,
+      "module": "builtin:Break",
+      "version": 1,
+      "parent": {
+        "moduleId": 7,
+        "kind": "errorHandler"
+      },
+      "config": {
+        "mapper": {
+          "count": 3,
+          "retry": true,
+          "interval": 60
+        }
+      }
+    },
+    {
+      "id": 8,
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "follows": 7,
+      "filter": {
+        "name": "Attendre le reçu OpusClip Facebook",
+        "conditions": [
+          [
+            {
+              "a": "{{7.statusCode}}",
+              "b": "201",
+              "o": "number:equal"
+            },
+            {
+              "a": "{{7.data.data.scheduleId}}",
+              "o": "exist"
+            },
+            {
+              "a": "{{7.data.data.scheduleId}}",
+              "b": "",
+              "o": "text:notequal"
+            }
+          ]
+        ]
+      },
+      "config": {
+        "mapper": {
+          "duration": 10
+        }
+      }
+    },
+    {
+      "id": 9,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "follows": 8,
+      "config": {
+        "parameters": {
+          "authenticationType": "apiKeyConnection"
+        },
+        "mapper": {
+          "url": "https://api.opus.pro/api/publish-schedules",
+          "method": "post",
+          "contentType": "json",
+          "inputMethod": "jsonString",
+          "shareCookies": false,
+          "parseResponse": true,
+          "allowRedirects": true,
+          "stopOnHttpError": true,
+          "jsonStringBodyContent": "{\"projectId\":\"{{1.projectId}}\",\"clipId\":\"{{1.clipId}}\",\"postAccountId\":\"{{1.instagramAccountId}}\",\"subAccountId\":\"{{1.instagramSubAccountId}}\",\"publishAt\":\"{{1.publishAt}}\",\"postDetail\":{\"title\":\"{{1.title}}\",\"mediaType\":\"video\",\"custom\":{\"description\":\"{{1.instagramDescription}}\",\"privacy\":\"public\"}}}",
+          "requestCompressedContent": true
+        }
+      }
+    },
+    {
+      "id": 13,
+      "module": "builtin:Break",
+      "version": 1,
+      "parent": {
+        "moduleId": 9,
+        "kind": "errorHandler"
+      },
+      "config": {
+        "mapper": {
+          "count": 3,
+          "retry": true,
+          "interval": 60
+        }
+      }
+    },
+    {
+      "id": 15,
+      "module": "datastore:AddRecord",
+      "version": 1,
+      "follows": 9,
+      "filter": {
+        "name": "Journaliser les trois réseaux indépendamment de YouTube",
+        "conditions": [
+          [
+            {
+              "a": "{{5.statusCode}}",
+              "b": "201",
+              "o": "number:equal"
+            },
+            {
+              "a": "{{5.data.data.scheduleId}}",
+              "o": "exist"
+            },
+            {
+              "a": "{{5.data.data.scheduleId}}",
+              "b": "",
+              "o": "text:notequal"
+            },
+            {
+              "a": "{{7.statusCode}}",
+              "b": "201",
+              "o": "number:equal"
+            },
+            {
+              "a": "{{7.data.data.scheduleId}}",
+              "o": "exist"
+            },
+            {
+              "a": "{{7.data.data.scheduleId}}",
+              "b": "",
+              "o": "text:notequal"
+            },
+            {
+              "a": "{{9.statusCode}}",
+              "b": "201",
+              "o": "number:equal"
+            },
+            {
+              "a": "{{9.data.data.scheduleId}}",
+              "o": "exist"
+            },
+            {
+              "a": "{{9.data.data.scheduleId}}",
+              "b": "",
+              "o": "text:notequal"
+            }
+          ]
+        ]
+      },
+      "config": {
+        "parameters": {},
+        "mapper": {
+          "key": "{{1.projectId}}|{{1.clipId}}|SOCIAL3",
+          "data": {
+            "clipId": "{{1.clipId}}",
+            "status": "scheduled_3_platforms_http_success",
+            "slotKey": "{{1.publishAt}}|SOCIAL3",
+            "platform": "TIKTOK_FACEBOOK_INSTAGRAM",
+            "createdAt": "{{now}}",
+            "projectId": "{{1.projectId}}",
+            "scheduleId": "TikTok={{5.data.data.scheduleId}} | Facebook={{7.data.data.scheduleId}} | Instagram={{9.data.data.scheduleId}}"
+          },
+          "overwrite": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parent": {
+        "moduleId": 16,
+        "kind": "route",
+        "index": 1
+      },
+      "filter": {
+        "name": "YouTube — décision de programmation",
+        "conditions": [
+          [
+            {
+              "a": "{{1.youtubeEnabled}}",
+              "b": "true",
+              "o": "boolean:equal"
+            }
+          ]
+        ]
+      },
+      "config": {
+        "parameters": {
+          "authenticationType": "apiKeyConnection"
+        },
+        "mapper": {
+          "url": "https://api.opus.pro/api/publish-schedules",
+          "method": "post",
+          "contentType": "json",
+          "inputMethod": "jsonString",
+          "shareCookies": false,
+          "parseResponse": true,
+          "allowRedirects": true,
+          "stopOnHttpError": true,
+          "jsonStringBodyContent": "{\"projectId\":\"{{1.projectId}}\",\"clipId\":\"{{1.clipId}}\",\"postAccountId\":\"{{1.youtubeAccountId}}\",\"publishAt\":\"{{ifempty(1.youtubePublishAt; 1.publishAt)}}\",\"postDetail\":{\"title\":\"{{join(slice(split(trim(1.title); \\\" \\\"); 0; 5); \\\" \\\")}}\",\"mediaType\":\"video\",\"custom\":{\"description\":\"{{1.youtubeDescription}}\",\"privacy\":\"public\"}}}",
+          "requestCompressedContent": true
+        }
+      }
+    },
+    {
+      "id": 10,
+      "module": "builtin:Break",
+      "version": 1,
+      "parent": {
+        "moduleId": 3,
+        "kind": "errorHandler"
+      },
+      "config": {
+        "mapper": {
+          "count": 3,
+          "retry": true,
+          "interval": 60
+        }
+      }
+    },
+    {
+      "id": 17,
+      "module": "datastore:AddRecord",
+      "version": 1,
+      "follows": 3,
+      "filter": {
+        "name": "Reçu YouTube valide",
+        "conditions": [
+          [
+            {
+              "a": "{{3.statusCode}}",
+              "b": "201",
+              "o": "number:equal"
+            },
+            {
+              "a": "{{3.data.data.scheduleId}}",
+              "o": "exist"
+            },
+            {
+              "a": "{{3.data.data.scheduleId}}",
+              "b": "",
+              "o": "text:notequal"
+            }
+          ]
+        ]
+      },
+      "config": {
+        "parameters": {},
+        "mapper": {
+          "key": "{{1.projectId}}|{{1.clipId}}|YOUTUBE",
+          "data": {
+            "clipId": "{{1.clipId}}",
+            "status": "scheduled_youtube_http_success",
+            "slotKey": "{{ifempty(1.youtubePublishAt; 1.publishAt)}}|YOUTUBE",
+            "platform": "YOUTUBE",
+            "createdAt": "{{now}}",
+            "projectId": "{{1.projectId}}",
+            "scheduleId": "{{3.data.data.scheduleId}}"
+          },
+          "overwrite": false
+        }
+      }
+    }
+  ],
+  "installation": {
+    "apiKeyAccount": "Configurer une connexion HTTP OpusClip personnelle",
+    "datastore": "Créer et sélectionner un registre client",
+    "warning": "Le contrôle anti-doublon global doit être remplacé par une réconciliation par plateforme avant production."
+  }
+}
