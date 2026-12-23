@@ -119,12 +119,20 @@ def design_review_snapshot(state,now):
     report=read(state,"titan-plan.json")
     local=obj(report.get("local_design"))
     totals=local.get("review_history")
-    if not isinstance(totals,dict):return None
-    statuses=obj(totals.get("statuses"));reasons=obj(totals.get("reasons"))
-    return {"v":1,"kind":"design_review_history","t":int(now),"plan_age":age(report,"generated_at",now),
-            "statuses":[integer(statuses.get(k,0)) for k in REVIEW_STATUSES],
-            "reasons":[integer(reasons.get(k,0)) for k in REVIEW_HISTORY_REASONS],
-            "pending_due":integer(totals.get("pending_due"))}
+    cycle=read(state,"integrated-cycle.json")
+    design=obj(obj(cycle.get("stages")).get("design_and_build"))
+    failed=design.get("status")=="failed"
+    if not isinstance(totals,dict) and not failed:return None
+    proof={"v":1,"kind":"design_review_history","t":int(now),"plan_age":age(report,"generated_at",now),
+           "design_stage":[enum(design.get("status"),STATUS),enum(design.get("error"),ERRORS)],
+           "cycle_age":age(cycle,"updated_at",now),
+           "design_step":enum(read(state,"design-status.json").get("step"),STEPS)}
+    if isinstance(totals,dict):
+        statuses=obj(totals.get("statuses"));reasons=obj(totals.get("reasons"))
+        proof.update(statuses=[integer(statuses.get(k,0)) for k in REVIEW_STATUSES],
+                     reasons=[integer(reasons.get(k,0)) for k in REVIEW_HISTORY_REASONS],
+                     pending_due=integer(totals.get("pending_due")))
+    return proof
 
 def encrypt(report):
     """Windows CNG standard RSA-OAEP-SHA256; no plaintext fallback."""
