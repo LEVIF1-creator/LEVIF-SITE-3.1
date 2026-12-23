@@ -96,6 +96,52 @@ class PilotQualificationTests(unittest.TestCase):
             self.assertFalse(p.source_provenance(state,sku,code+b"\nimport nonexistent_external_package")["compiler_match"])
             self.assertFalse(p.source_provenance(state,sku,code+b"\nimport nonexistent_external_package")["stdlib_only"])
 
+    def test_profession_pilot_independent_quality_controls(self):
+        # Review the exact compiler output in memory and exercise it against
+        # synthetic input. No production ZIP or catalogue entry is created.
+        import csv,sys,subprocess
+        import titan_innovation,build_utilities
+        spec={"kind":"curated","workflow":"ECOM-BASKET-LINE-RECONCILIATION"}
+        key=hashlib.sha256(json.dumps(spec,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+        self.assertEqual(key,"1b8895b0a4e999f326b89b398d370a5a22dbc38dc73886d8a1f5ac3b57a90e06")
+        header,columns,fixture,expected,body=titan_innovation.COMPILERS["curated"](spec)
+        code=build_utilities.source(header,columns,body)
+        self.assertEqual(hashlib.sha256(code.encode()).hexdigest(),"909ec8157a5953ffd428a1bd8b8818e8a7797946d3d56958bc29d824bc3231ee")
+        with tempfile.TemporaryDirectory() as root:
+            state=Path(root);app=state/"app.py";app.write_bytes(code.encode())
+            def run(name,rows,expected_ok,expected_rows=None,encoding="utf-8"):
+                src=state/(name+".csv");dst=state/(name+"-out.csv")
+                src.write_text(header+"\n"+rows,encoding=encoding)
+                res=subprocess.run([sys.executable,"-I",str(app),str(src),str(dst)],capture_output=True,timeout=10)
+                if expected_ok:
+                    self.assertEqual(res.returncode,0,name)
+                    with dst.open(newline="",encoding="utf8") as f:self.assertEqual(list(csv.reader(f)),[columns.split(",")]+expected_rows,name)
+                else:
+                    self.assertNotEqual(res.returncode,0,name)
+                    self.assertFalse(dst.exists(),name)
+            run("fixture",fixture,True,expected)
+            run("bom",fixture,True,expected,encoding="utf-8-sig")
+            run("empty","",True,[])
+            run("duplicate","A,1,1,100,0,0,0,100\nA,1,1,100,0,0,0,100\n",False)
+            run("inconsistent_total","A,1,1,100,0,0,0,100\nA,2,1,100,0,0,0,101\n",False)
+            run("formula_id","=1+1,1,1,100,0,0,0,100\n",False)
+            run("zero_units","A,1,0,100,0,0,0,0\n",False)
+            run("over_discount","A,1,1,100,0,0,101,0\n",False)
+            run("integer_bound","A,1,1,1000000000001,0,0,0,0\n",False)
+            run("missing_cell","A,1,1,100,0,0,0\n",False)
+            run("extra_cell","A,1,1,100,0,0,0,100,x\n",False)
+            run("whitespace_formula","  =1+1,1,1,100,0,0,0,100\n",False)
+            run("multi_order","X,1,3,200,30,40,50,720\nX,2,1,100,30,40,50,720\n",True,[["X","2","700","720","720","0","match"]])
+            src=state/"fixture.csv";dst=state/"fixture-out.csv";before=dst.read_bytes()
+            res=subprocess.run([sys.executable,"-I",str(app),str(src),str(dst)],capture_output=True,timeout=10)
+            self.assertNotEqual(res.returncode,0);self.assertEqual(dst.read_bytes(),before)
+            huge=state/"huge.csv"
+            with huge.open("wb") as fd:fd.truncate(32*1024**2+1)
+            dst=state/"huge-out.csv"
+            res=subprocess.run([sys.executable,"-I",str(app),str(huge),str(dst)],capture_output=True,timeout=10)
+            self.assertNotEqual(res.returncode,0);self.assertFalse(dst.exists())
+            run("bounded_rows","".join(f"A{i},1,1,100,0,0,0,100\n" for i in range(100001)),False)
+
     def test_conflict_and_modified_archive_fail_closed(self):
         with tempfile.TemporaryDirectory() as root:
             state=Path(root).resolve()
