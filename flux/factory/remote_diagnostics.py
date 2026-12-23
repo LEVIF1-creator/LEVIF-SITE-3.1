@@ -180,12 +180,21 @@ def publish(envelope, token):
     result=request(URL,json.dumps(payload).encode())
     if not isinstance(obj(result.get("content")).get("sha"),str): raise ValueError("unconfirmed health report")
 
+def isolation_ready_for_state(state):
+    return os.name=="nt" and (state/"titan-queue.db").is_file()
+
 def tick(state, token):
     now=time.time()
     previous=read(state,"remote-diagnostics-status.json")
     last=previous.get("attempt_at")
     wait=INTERVAL if previous.get("status")=="sent" else RETRY
-    if type(last) in (int,float) and 0<=now-last<wait: return False
+    # A newly installed FLUX isolation check gets one immediate report even
+    # if the previous standard heartbeat is recent. No repeated fast polling.
+    isolation_ready=isolation_ready_for_state(state)
+    isolation_path=state/"runtime-isolation-status.json"
+    first_isolation=isolation_ready and not isolation_path.exists()
+    if type(last) in (int,float) and 0<=now-last<wait and not first_isolation: return False
+    if first_isolation:factory_control.atomic_json(isolation_path,{"attempt_at":now,"status":"checking"})
     report_path=state/"remote-diagnostics-status.json"
     factory_control.atomic_json(report_path,{"attempt_at":now,"status":"sending"})
     try:
@@ -196,6 +205,15 @@ def tick(state, token):
             proof=pilot_qualification.receipt(state,now)
             if proof is not None:envelope["pilot"]=encrypt(proof)
         except Exception:pass  # Optional proof must never suppress the health report.
+        # Separate encrypted enum-only proof; no raw path, command line or
+        # credential is transmitted. Only a verified FLUX shortcut can be repaired.
+        if isolation_ready:
+            try:
+                from factory_desktop import runtime_isolation_check
+                proof=runtime_isolation_check(state)
+                envelope["isolation"]=encrypt(proof)
+                factory_control.atomic_json(isolation_path,{"attempt_at":now,**proof})
+            except Exception:pass
         publish(envelope,token)
         status="sent"
     except (OSError,ValueError,TypeError,subprocess.SubprocessError):

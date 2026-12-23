@@ -130,6 +130,127 @@ def other_project_runtime(executable=None,source=None):
     text=" ".join(str(x) for x in (executable or sys.executable,source or Path(__file__).resolve()))
     return bool(re.search(r"(?i)(?:^|[\\\\/ ])(?:c?labieo|riko)(?=[_\\\\/ .-]|brain|industry|$)",text))
 
+def runtime_category(value):
+    """Report only a fixed project category, never a path."""
+    import re
+    text=str(value or "")
+    if re.search(r"(?i)(?:^|[\\\\/ ])c?labieo(?=[_\\\\/ .-]|$)",text):return "labieo"
+    if re.search(r"(?i)(?:^|[\\\\/ ])riko(?=[_\\\\/ .-]|brain|industry|$)",text):return "riko"
+    if re.search(r"(?i)(?:^|[\\\\/ ])(?:flux[-_ ]titan|LEVIF-SITE-3\.1-main|LEVIF-SITE-GITHUB)(?=[_\\\\/ .-]|$)",text):return "flux"
+    if not text:return "unknown"
+    if re.search(r"(?i)[\\\\/](?:Python(?:3\d{2})?|Programs[\\\\/]Python|hostedtoolcache[\\\\/]windows[\\\\/]Python)[\\\\/]",text):return "system"
+    return "other"
+
+def runtime_isolation_check(data,desktop=None):
+    """Read actual local FLUX processes, repair only a positively misrouted FLUX shortcut.
+    No project/task stop, no terminal settings changes, no raw paths in report.
+    """
+    categories={"flux","system","labieo","riko","other","unknown"}
+    report={"v":1,"kind":"runtime_isolation","t":int(time.time()),"runner":runtime_category(sys.executable),
+            "cockpit":[],"enrollment":[],"shortcut":"unknown","shortcut_flux":False,
+            "terminal_default":"unknown","repair":"unavailable"}
+    if os.name!="nt":return report
+    data=Path(data).resolve()
+    exe=Path(sys.executable).resolve()
+    candidate=exe.with_name("pythonw.exe")
+    approved=(sys.version_info[:2]==(3,12) and report["runner"] in ("system","flux") and candidate.is_file()
+              and candidate.resolve()==candidate and not candidate.is_symlink())
+    root=Path(__file__).resolve().parents[2]
+    choices={root,data.parent,root.parent/"LEVIF-SITE-GITHUB",root.parent/"FLUX-TITAN-RUNTIME"}
+    # Exact existing FLUX script arguments only. Never inspect a LABIEO shortcut.
+    args=[subprocess.list2cmdline([str(p/"flux/factory/factory_desktop.py"),"--data",str(data)])
+          for p in choices if (p/"flux/factory/factory_desktop.py").is_file() and not other_project_runtime(source=p,executable=exe if approved else root)]
+    cfg={"state":str(data),"desktop":str(Path(desktop).resolve()) if desktop is not None else "",
+         "candidate":str(candidate) if approved else "","args":args}
+    encoded=base64.b64encode(json.dumps(cfg,ensure_ascii=False).encode("utf8")).decode("ascii")
+    ps=r'''
+$ErrorActionPreference='Stop'
+$cfg=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('__CONFIG__')) | ConvertFrom-Json
+function Kind([string]$p) {
+ if (!$p) {return 'unknown'}
+ if ($p -match '(?i)(^|[\\/ ])c?labieo(?=[_\\/ .-]|$)') {return 'labieo'}
+ if ($p -match '(?i)(^|[\\/ ])riko(?=[_\\/ .-]|brain|industry|$)') {return 'riko'}
+ if ($p -match '(?i)(^|[\\/ ])(flux[-_ ]titan|LEVIF-SITE-3\.1-main|LEVIF-SITE-GITHUB)(?=[_\\/ .-]|$)') {return 'flux'}
+ if ($p -match '(?i)[\\/](Python(3\d{2})?|Programs[\\/]Python|hostedtoolcache[\\/]windows[\\/]Python)[\\/]') {return 'system'}
+ return 'other'
+}
+$out=@{cockpit=@();enrollment=@();shortcut='unknown';shortcut_flux=$false;terminal_default='unknown';repair='not_required'}
+try {
+ $procs=Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe' OR Name='py.exe' OR Name='pyw.exe'" -ErrorAction Stop
+ foreach ($p in $procs) {
+  $line=[string]$p.CommandLine
+  if ($line -match '(?i)[\\/]flux[\\/]factory[\\/]factory_desktop\.py(?:["\s]|$)') {$out.cockpit+=Kind $p.ExecutablePath}
+  if ($line -match '(?i)[\\/]flux[\\/]factory[\\/]archive_key_windows\.py(?:["\s]|$)') {$out.enrollment+=Kind $p.ExecutablePath}
+ }
+ $out.cockpit=@($out.cockpit | Sort-Object -Unique)
+ $out.enrollment=@($out.enrollment | Sort-Object -Unique)
+} catch {}
+try {
+ $desk=if ($cfg.desktop) {$cfg.desktop} else {[Environment]::GetFolderPath('DesktopDirectory')}
+ $shortcut=Join-Path $desk 'FLUX TITAN - Factory.lnk'
+ if (Test-Path -LiteralPath $shortcut -PathType Leaf) {
+  $item=Get-Item -LiteralPath $shortcut
+  if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {throw 'unsafe shortcut'}
+  $shell=New-Object -ComObject WScript.Shell
+  $link=$shell.CreateShortcut($shortcut)
+  $target=[string]$link.TargetPath;$arguments=[string]$link.Arguments
+  $out.shortcut=Kind $target
+  $out.shortcut_flux=($cfg.args -contains $arguments)
+  if ($out.shortcut -in @('labieo','riko')) {
+   $out.repair='awaiting_independent_runtime'
+   if (!$out.shortcut_flux) {$out.repair='refused_unknown_shortcut'}
+   elseif ($cfg.candidate -and (Kind $cfg.candidate) -in @('flux','system') -and (Test-Path -LiteralPath $cfg.candidate -PathType Leaf)) {
+    $backup=Join-Path $cfg.state ('flux-desktop-shortcut-'+[Guid]::NewGuid().ToString('N')+'.lnk')
+    Copy-Item -LiteralPath $shortcut -Destination $backup -ErrorAction Stop
+    try {
+     $check=$shell.CreateShortcut($shortcut)
+     if ($check.TargetPath -ne $target -or $check.Arguments -ne $arguments) {throw 'concurrent shortcut change'}
+     $check.TargetPath=$cfg.candidate;$check.Save()
+     $confirmed=$shell.CreateShortcut($shortcut)
+     if ($confirmed.TargetPath -ne $cfg.candidate -or $confirmed.Arguments -ne $arguments) {throw 'shortcut readback failed'}
+     $out.repair='repaired'
+    } catch {
+     # Restore only if this operation still owns the changed target.
+     $current=$shell.CreateShortcut($shortcut)
+     if ($current.TargetPath -eq $cfg.candidate -and $current.Arguments -eq $arguments) {Copy-Item -LiteralPath $backup -Destination $shortcut -Force}
+     $out.repair='deferred'
+    }
+   }
+  }
+ }
+} catch {$out.repair='deferred'}
+# Read only the fixed Windows Terminal default-profile metadata. Do not edit.
+try {
+ foreach ($file in @((Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal\settings.json'),(Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json'))) {
+  if (!(Test-Path -LiteralPath $file -PathType Leaf)) {continue}
+  if ((Get-Item -LiteralPath $file).Length -gt 1024000) {continue}
+  try {
+   $settings=Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
+   $p=@($settings.profiles.list | Where-Object {$_.guid -eq $settings.defaultProfile}) | Select-Object -First 1
+   if ($p) {$out.terminal_default=Kind (([string]$p.name)+' '+([string]$p.commandline)+' '+([string]$p.startingDirectory));break}
+  } catch {}
+ }
+} catch {}
+$out|ConvertTo-Json -Compress
+'''.replace("__CONFIG__",encoded)
+    try:
+        system=Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe"
+        if not system.is_file():return report
+        command=base64.b64encode(ps.encode("utf-16le")).decode("ascii")
+        env={k:os.environ[k] for k in ("SystemRoot","WINDIR","LOCALAPPDATA","USERPROFILE","PATH","PATHEXT","COMSPEC","TEMP","TMP") if k in os.environ}
+        proc=subprocess.run([str(system),"-NoProfile","-NonInteractive","-EncodedCommand",command],
+            capture_output=True,text=True,timeout=25,check=True,env=env,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+        result=json.loads(proc.stdout)
+        for k in ("cockpit","enrollment"):
+            values=result.get(k)
+            if isinstance(values,list):report[k]=sorted({v for v in values if isinstance(v,str) and v in categories})
+        for k in ("shortcut","terminal_default"):
+            if result.get(k) in categories:report[k]=result[k]
+        if type(result.get("shortcut_flux")) is bool:report["shortcut_flux"]=result["shortcut_flux"]
+        if result.get("repair") in {"not_required","awaiting_independent_runtime","refused_unknown_shortcut","repaired","deferred"}:report["repair"]=result["repair"]
+    except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError):pass
+    return report
+
 def enroll_key_in_dashboard(data,read_secret,windows=None):
     """FLUX-only masked UI. Never opens Terminal, shells or another process."""
     if not (os.name=="nt" if windows is None else windows):raise OSError("Windows requis")

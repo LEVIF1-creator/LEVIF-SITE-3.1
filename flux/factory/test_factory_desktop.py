@@ -71,6 +71,30 @@ class RunnerHealthTest(unittest.TestCase):
         for path in (r"D:\\CLABIEO_STUDIO_INSTALL\\python.exe",r"D:\\LABIEO\\venv\\Scripts\\pythonw.exe",r"D:\\RIKOBrain\\python.exe"):
             self.assertTrue(desktop.other_project_runtime(path,r"D:\\LEVIF-SITE-3.1-main\\flux\\factory\\factory_desktop.py"))
         self.assertFalse(desktop.other_project_runtime(r"C:\\Users\\rickr\\AppData\\Local\\Programs\\Python\\Python312\\pythonw.exe",r"D:\\LEVIF-SITE-3.1-main\\flux\\factory\\factory_desktop.py"))
+    def test_runtime_categories_only(self):
+        self.assertEqual(desktop.runtime_category(r"D:\\CLABIEO_STUDIO_INSTALL\\python.exe"),"labieo")
+        self.assertEqual(desktop.runtime_category(r"D:\\RIKOBrain\\python.exe"),"riko")
+        self.assertEqual(desktop.runtime_category(r"C:\\Users\\rickr\\AppData\\Local\\Programs\\Python\\Python312\\pythonw.exe"),"system")
+        self.assertEqual(desktop.runtime_category(r"D:\\LEVIF-SITE-3.1-main\\flux\\factory\\factory_desktop.py"),"flux")
+    @unittest.skipUnless(os.name=="nt","Windows shortcut repair integration")
+    def test_verified_other_project_shortcut_repaired_without_touching_project(self):
+        import sys,subprocess
+        if desktop.runtime_category(sys.executable) not in ("system","flux") or not Path(sys.executable).with_name("pythonw.exe").is_file():
+            self.skipTest("Independent Python 3.12 fixture unavailable")
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();data=root/"data";data.mkdir();folder=root/"desktop";folder.mkdir()
+            wrong=root/"CLABIEO_STUDIO_INSTALL";wrong.mkdir();fake=wrong/"pythonw.exe";fake.write_bytes(b"fixture")
+            self.assertEqual(desktop.install_shortcut(data,desktop=folder),"created")
+            link=folder/(desktop.NAME+".lnk")
+            command="$s=New-Object -ComObject WScript.Shell; $l=$s.CreateShortcut("+desktop.ps_quote(str(link))+"); $l.TargetPath="+desktop.ps_quote(str(fake))+"; $l.Save()"
+            subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-Command",command],check=True,capture_output=True,timeout=20)
+            report=desktop.runtime_isolation_check(data,desktop=folder)
+            self.assertEqual(report["shortcut"],"labieo")
+            self.assertTrue(report["shortcut_flux"]);self.assertEqual(report["repair"],"repaired")
+            self.assertEqual(fake.read_bytes(),b"fixture")
+            self.assertEqual(len(list(data.glob("flux-desktop-shortcut-*.lnk"))),1)
+            again=desktop.runtime_isolation_check(data,desktop=folder)
+            self.assertIn(again["shortcut"],("system","flux"));self.assertEqual(again["repair"],"not_required")
     def test_key_enrollment_is_in_process_and_refuses_unrelated_state(self):
         import sqlite3,importlib.util
         from unittest.mock import Mock
