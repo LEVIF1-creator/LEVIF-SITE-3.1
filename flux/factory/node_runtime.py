@@ -136,7 +136,7 @@ def provision(state,root,arch,attempt):
     try:
         root=private_path(root)
         root.mkdir(parents=True,exist_ok=True)
-        if shutil.disk_usage(root).free<512*1024**2:
+        if shutil.disk_usage(root).free<2*1024**3+512*1024**2:
             report(state,"runtime_low_disk",attempt_at=attempt);return
         # Reuse a complete interrupted download, never overwrite unrelated files.
         tmp=private_path(root/(".download-"+VERSION+"-"+arch))
