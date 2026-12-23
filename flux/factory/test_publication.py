@@ -52,3 +52,22 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(result["title"],candidate["title"])
         self.assertEqual(result["price_cents"],3900)
         self.assertEqual(result["sha256"],"same")
+
+    @patch.dict("os.environ",{"FLUX_CATALOG_TOKEN":"synthetic"})
+    @patch("urllib.request.urlopen")
+    def test_exact_occupation_metadata_enrichment_keeps_price_and_no_sale(self,open_url):
+        sku="FLUX-PY-INNOV-"+"A"*64
+        old={"sku":sku,"sha256":"same","payment_enabled":False,"status":"fixture_tested","title":"Existing","price_cents":3900}
+        new=dict(old,occupation_codes=["D1438","D1438"],price_cents=1)
+        open_url.side_effect=[remote([old],"sha"),response({})]
+        self.assertEqual(publish_catalog({"products":[new]})["added_metadata"],0)
+        data=json.loads(base64.b64decode(json.loads(open_url.call_args.args[0].data)["content"]))["products"][0]
+        self.assertEqual(data,dict(old,occupation_codes=["D1438"]))
+        open_url.reset_mock(side_effect=True)
+        open_url.return_value=remote([old],"sha")
+        publish_catalog({"products":[dict(new,occupation_codes=["PRIVATE"])]})
+        self.assertEqual(open_url.call_count,1)
+        open_url.reset_mock()
+        open_url.return_value=remote([old],"sha")
+        publish_catalog({"products":[dict(new,sha256="wrong")]})
+        self.assertEqual(open_url.call_count,1)

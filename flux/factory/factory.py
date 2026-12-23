@@ -270,6 +270,14 @@ def publish_catalog(export):
                       and isinstance(p.get("title"),str) and p["title"].strip()):
                     # Replace only the old hash placeholder; retain every other field.
                     merged[p["sku"]]={**existing,"title":p["title"]}
+                if (existing.get("sha256")==p.get("sha256") and existing.get("payment_enabled") is False
+                    and p.get("payment_enabled") is False and existing.get("status")==p.get("status")=="fixture_tested"
+                    and isinstance(p.get("occupation_codes"),list) and p["occupation_codes"]):
+                    import re
+                    codes=p["occupation_codes"]
+                    old_codes=existing.get("occupation_codes",[])
+                    if isinstance(old_codes,list) and all(isinstance(code,str) and re.fullmatch(r"[A-Z][0-9]{4}",code) for code in codes+old_codes):
+                        merged[p["sku"]]={**merged[p["sku"]],"occupation_codes":sorted(set(codes+old_codes))}
             else:
                 merged[p["sku"]]=p
                 added+=1
@@ -295,11 +303,14 @@ def cycle(publish=True):
     from contextlib import closing
     STATE.mkdir(parents=True,exist_ok=True)
     innovation_titles={}
+    innovation_occupations={}
     if (STATE/'titan-queue.db').is_file():
         import titan_innovation,build_utilities
         with closing(sqlite3.connect(STATE/'titan-queue.db',timeout=30)) as queue_db:
             titan_innovation.load_approved(queue_db,build_utilities.PROGRAMS)
             innovation_titles=titan_innovation.public_titles(queue_db)
+            import titan_discovery
+            innovation_occupations=titan_discovery.public_specific_occupations(queue_db)
     with closing(sqlite3.connect(STATE/"factory.db")) as db:
         db.execute("create table if not exists inventory(path text primary key, report text, updated real)")
         paths=discover()+sorted((STATE/"output").rglob("*.zip"))
@@ -398,6 +409,7 @@ def cycle(publish=True):
         family=families.get(record["status"])
         if not family:continue
         public.append({"sku":sku,"title":innovation_titles.get(sku,sku.removeprefix("FLUX-PY-").removesuffix("-001").replace("-"," ").title()),"brand":"LEVIF FLUX","family":family,"status":"fixture_tested" if family=="Python" else "technical_candidate","payment_enabled":False,"sha256":record["variants"][0]["sha256"]})
+        if family=="Python" and sku in innovation_occupations:public[-1]["occupation_codes"]=innovation_occupations[sku]
     export={"schema":1,"products":public}
     tmp=STATE/"public-catalog.tmp"
     tmp.write_text(json.dumps(export,ensure_ascii=False,indent=2),encoding="utf8")
@@ -467,7 +479,7 @@ def progressive(settings=None):
     def execute(family):
         with tempfile.TemporaryDirectory(dir=STATE) as d:
             stage=Path(d)
-            script="import importlib,sys,json; from pathlib import Path; print(json.dumps(importlib.import_module('build_'+sys.argv[1]).build(Path(sys.argv[2]))))"
+            script="import importlib,sys,json; from pathlib import Path; print(json.dumps(importlib.import_module('build_'+sys.argv[1]).build(Path(sys.argv[2]),**({'include_legacy_editions':False} if sys.argv[1]=='utilities' else {}))))"
             proc=subprocess.run([sys.executable,"-c",script,family,str(stage)],cwd=Path(__file__).parent,capture_output=True,text=True,encoding="utf8",errors="replace",timeout=900,check=True)
             result=json.loads(proc.stdout.strip().splitlines()[-1])
             archives=sorted(stage.rglob("*.zip"))

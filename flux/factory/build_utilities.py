@@ -549,10 +549,23 @@ CURATED_WORKFLOWS.update({
     "REGISTER-MEMBERSHIP-RECONCILIATION": ("register,reference", "reference,presence,source_count,target_count", "source,A\nsource,B\nsource,B\ntarget,A\ntarget,C\n", [["A","both","1","1"],["B","source_only","2","0"],["C","target_only","0","1"]], "from collections import Counter\nsources,targets=Counter(),Counter()\nfor r in rows:\n    register,reference=r[\"register\"].strip(),r[\"reference\"].strip()\n    if register not in (\"source\",\"target\") or not reference:raise ValueError(\"invalid register entry\")\n    (sources if register==\"source\" else targets)[reference]+=1\nfor reference in sorted(set(sources)|set(targets)):\n    a,b=sources[reference],targets[reference]\n    out.append([reference,\"both\" if a and b else \"source_only\" if a else \"target_only\",a,b])"),
     "DECLARED-REFERENCE-CONFLICT": ("record,attribute,declared_value", "record,attribute,distinct_values,issue", "A,scope,north\nA,scope,south\nA,scope,north\nB,scope,east\nC,scope,\n", [["A","scope","2","contradiction"],["C","scope","0","missing_value"]], "groups={}\nfor r in rows:\n    record,attribute,value=(r[k].strip() for k in (\"record\",\"attribute\",\"declared_value\"))\n    if not record or not attribute:raise ValueError(\"invalid declaration\")\n    groups.setdefault((record,attribute),set()).add(value)\nfor (record,attribute),values in sorted(groups.items()):\n    distinct=len(values-{\"\"})\n    if distinct>1:out.append([record,attribute,distinct,\"contradiction\"])\n    if \"\" in values:out.append([record,attribute,distinct,\"missing_value\"])"),
 })
+# Distinct profession workflows from concrete FLUX catalogue needs. No wrappers or renamed clones.
+CURATED_WORKFLOWS.update({
+    "ECOM-PAID-ORDER-PREPARATION": ("order_id,payment,paid_date,review_date,preparation_limit_days,ordered_units,prepared_units", "order_id,unprepared_units,days_overdue,priority", "A,confirmed,2026-12-01,2026-12-05,2,4,0\nB,confirmed,2026-12-03,2026-12-05,2,2,0\nC,confirmed,2026-12-01,2026-12-05,1,6,6\nD,pending,2026-12-01,2026-12-05,1,5,0\nE,confirmed,2026-12-01,2026-12-05,1,6,2\n", [["A","4","2","urgent_unstarted"],["E","4","3","urgent_partial"]], "if len(rows)>100000:raise ValueError(\"maximum 100000 rows\")\nfrom datetime import date\nseen=set()\nfor r in rows:\n    order=r[\"order_id\"].strip()\n    if not order or order in seen:raise ValueError(\"invalid or duplicate order\")\n    seen.add(order)\n    payment=r[\"payment\"]\n    if payment not in (\"confirmed\",\"pending\",\"refunded\",\"cancelled\"):raise ValueError(\"invalid payment status\")\n    paid,review=date.fromisoformat(r[\"paid_date\"]),date.fromisoformat(r[\"review_date\"])\n    limit,ordered,prepared=(integer(r[k]) for k in (\"preparation_limit_days\",\"ordered_units\",\"prepared_units\"))\n    if limit>365 or not ordered or prepared>ordered or paid>review:raise ValueError(\"inconsistent order\")\n    overdue=(review-paid).days-limit\n    if payment==\"confirmed\" and overdue>0 and prepared<ordered:\n        out.append([order,ordered-prepared,overdue,\"urgent_unstarted\" if prepared==0 else \"urgent_partial\"])"),
+    "ECOM-BASKET-LINE-RECONCILIATION": ("order_id,line_id,units,unit_cents,shipping_cents,tax_cents,discount_cents,reported_total_cents", "order_id,line_count,items_cents,expected_total_cents,reported_total_cents,delta_cents,status", "A,1,2,100,30,40,20,350\nA,2,1,100,30,40,20,350\nB,1,3,200,0,120,100,615\nC,1,1,500,50,0,550,0\n", [["A","2","300","350","350","0","match"],["B","1","600","620","615","-5","mismatch"],["C","1","500","0","0","0","match"]], "if len(rows)>100000:raise ValueError(\"maximum 100000 rows\")\ngroups={}\nseen=set()\nfor r in rows:\n    order,line=(r[k].strip() for k in (\"order_id\",\"line_id\"))\n    if not order or not line or (order,line) in seen:raise ValueError(\"invalid or duplicate line\")\n    seen.add((order,line))\n    units,unit,shipping,tax,discount,reported=(integer(r[k]) for k in (\"units\",\"unit_cents\",\"shipping_cents\",\"tax_cents\",\"discount_cents\",\"reported_total_cents\"))\n    if not units:raise ValueError(\"zero units\")\n    terms=(shipping,tax,discount,reported)\n    subtotal,count,previous=groups.get(order,(0,0,terms))\n    if terms!=previous:raise ValueError(\"inconsistent order totals\")\n    groups[order]=(subtotal+units*unit,count+1,terms)\nfor order,(subtotal,count,terms) in sorted(groups.items()):\n    shipping,tax,discount,reported=terms\n    expected=subtotal+shipping+tax-discount\n    if expected<0:raise ValueError(\"discount above order total\")\n    delta=reported-expected\n    out.append([order,count,subtotal,expected,reported,delta,\"match\" if not delta else \"mismatch\"])"),
+    "ECOM-SELLABLE-STOCK-RECONCILIATION": ("sku,warehouse,physical_units,reserved_units,allocated_units,blocked_units,displayed_units", "sku,warehouses,physical_units,unavailable_units,sellable_units,displayed_units,delta_units,status", "A,W1,10,2,1,1,13\nA,W2,9,1,2,0,13\nB,W1,3,1,1,1,2\nC,W1,5,0,0,0,2\nD,W1,0,0,0,0,0\n", [["A","2","19","7","12","13","1","oversell_risk"],["B","1","3","3","0","2","2","oversell_risk"],["C","1","5","0","5","2","-3","underlisted"],["D","1","0","0","0","0","0","match"]], "if len(rows)>100000:raise ValueError(\"maximum 100000 rows\")\ngroups={}\nseen=set()\nfor r in rows:\n    sku,warehouse=(r[k].strip() for k in (\"sku\",\"warehouse\"))\n    if not sku or not warehouse or (sku,warehouse) in seen:raise ValueError(\"invalid or duplicate warehouse stock\")\n    seen.add((sku,warehouse))\n    physical,reserved,allocated,blocked,displayed=(integer(r[k]) for k in (\"physical_units\",\"reserved_units\",\"allocated_units\",\"blocked_units\",\"displayed_units\"))\n    unavailable=reserved+allocated+blocked\n    if unavailable>physical:raise ValueError(\"unavailable stock exceeds physical stock\")\n    count,old_stock,old_unavailable,old_display=groups.get(sku,(0,0,0,displayed))\n    if old_display!=displayed:raise ValueError(\"inconsistent displayed stock\")\n    groups[sku]=(count+1,old_stock+physical,old_unavailable+unavailable,displayed)\nfor sku,(count,physical,unavailable,displayed) in sorted(groups.items()):\n    sellable=physical-unavailable\n    delta=displayed-sellable\n    out.append([sku,count,physical,unavailable,sellable,displayed,delta,\"oversell_risk\" if delta>0 else \"underlisted\" if delta<0 else \"match\"])"),
+    "LOGISTICS-NET-REPLENISHMENT": ("sku,daily_usage_units,lead_days,safety_units,available_units,inbound_on_time_units,lot_multiple", "sku,lead_demand_units,target_units,projected_units,shortage_units,order_units,excess_due_to_lot_units", "A,10,3,5,11,5,10\nB,2,4,2,8,2,5\nC,0,1,6,1,0,4\nD,3,2,0,0,0,1\n", [["A","30","35","16","19","20","1"],["B","8","10","10","0","0","0"],["C","0","6","1","5","8","3"],["D","6","6","0","6","6","0"]], "if len(rows)>100000:raise ValueError(\"maximum 100000 rows\")\nseen=set()\nfor r in rows:\n    sku=r[\"sku\"].strip()\n    if not sku or sku in seen:raise ValueError(\"invalid or duplicate SKU\")\n    seen.add(sku)\n    usage,lead,safety,available,inbound,multiple=(integer(r[k]) for k in (\"daily_usage_units\",\"lead_days\",\"safety_units\",\"available_units\",\"inbound_on_time_units\",\"lot_multiple\"))\n    if not multiple or lead>3650:raise ValueError(\"invalid lot or lead time\")\n    demand=usage*lead\n    target=demand+safety\n    projected=available+inbound\n    shortage=max(0,target-projected)\n    qty=((shortage+multiple-1)//multiple)*multiple\n    out.append([sku,demand,target,projected,shortage,qty,qty-shortage])"),
+})
+PROFESSION_WORKFLOW_GUIDES={
+    "ECOM-PAID-ORDER-PREPARATION": ("Suivi des commandes payées non préparées", "Une ligne par commande. payment = confirmed/pending/refunded/cancelled ; paid_date et review_date au format AAAA-MM-JJ ; délai en jours calendaires (0 à 365), quantités entières. Signale les commandes payées en retard de préparation, distingue absence et préparation partielle ; les commandes dans le délai, annulées, remboursées ou complètes ne sortent pas. Ne modifie pas les commandes."),
+    "ECOM-BASKET-LINE-RECONCILIATION": ("Contrôle des totaux de panier et des remises", "Une ligne par article, order_id répété et line_id unique par commande. Prix en centimes entiers, mêmes montants globaux de port/taxes/remise/total sur chaque ligne de la commande. Ces valeurs sont appliquées une seule fois. delta = total source moins total recalculé. Contrôle les données saisies ; ne calcule aucun taux de TVA et n'effectue aucun paiement."),
+    "ECOM-SELLABLE-STOCK-RECONCILIATION": ("Rapprochement du stock vendable multi-entrepôts", "Une ligne par référence et entrepôt. reserved, allocated et blocked doivent être des catégories disjointes (ne pas compter deux fois une réservation). displayed = quantité totale affichée sur la boutique, répétée pour chaque entrepôt d'une référence. Le système compare disponibilités réelles et affichage, n'écrit pas dans le stock ni dans la boutique."),
+    "LOGISTICS-NET-REPLENISHMENT": ("Calcul de réapprovisionnement net avec délai et multiple de lot", "Une ligne par référence. Consommation moyenne entière journalière, délai en jours, stock de sécurité, disponible non réservé, arrivages confirmés avant échéance, multiple de lot strictement positif. Calcule le besoin net et arrondit au multiple, en indiquant le surplus induit. Ne lance aucune commande fournisseur."),
+}
 CURATED_WORKFLOW_CONTRACTS={name:dict(workflow=name) for name in CURATED_WORKFLOWS}
 
 def source(header, output, body):
-    return """import csv,sys
+    program="""import csv,sys
 from pathlib import Path
 def integer(s):
     n=int(s)
@@ -572,6 +585,39 @@ def main():
         w=csv.writer(f);w.writerow(OUTPUT);w.writerows(out)
 if __name__=="__main__": main()
 """.replace("OUTPUT",repr(output.split(",")))
+    # Only the new profession modules add these explicit bounds. Earlier source
+    # bytes and archive version identities remain exactly unchanged.
+    if any((header,output,body)==(CURATED_WORKFLOWS[n][0],CURATED_WORKFLOWS[n][1],CURATED_WORKFLOWS[n][4]) for n in PROFESSION_WORKFLOW_GUIDES):
+        program=program.replace('    if n<0: raise ValueError("negative input")','    if not 0<=n<=10**12: raise ValueError("integer outside supported bounds")')
+        program=program.replace('    with src.open(encoding="utf-8-sig",newline="") as f:', '    if src.stat().st_size>32*1024**2:raise ValueError("input exceeds 32 MiB")\n    with src.open(encoding="utf-8-sig",newline="") as f:')
+        program=program.replace('        rows=list(reader)', '        rows=[]\n        for row in reader:\n            if len(rows)>=100000:raise ValueError("maximum 100000 rows")\n            if None in row or any(not isinstance(v,str) or len(v)>200 or any(ord(c)<32 for c in v) for v in row.values()):raise ValueError("invalid row or unsupported cell")\n            for k in ("order_id","line_id","sku","warehouse"):\n                if k in row and row[k].lstrip().startswith(("=","+","-","@")):raise ValueError("unsafe CSV identifier")\n            rows.append(row)')
+    return program
+PROFESSION_LAUNCHER="""import subprocess,sys
+from pathlib import Path
+ROOT=Path(__file__).resolve().parent
+def chosen(prompt,default=None):
+    value=input(prompt).strip()
+    if not value and default is not None:return default
+    if len(value)>=2 and value[0]==value[-1]=='"':value=value[1:-1]
+    if not value:raise ValueError("Chemin vide")
+    return Path(value).expanduser().resolve()
+def main():
+    print("LEVIF FLUX | Traitement CSV local")
+    try:
+        src=chosen("Fichier CSV (Entree = exemple) : ",ROOT/"example.csv")
+        if not src.is_file():raise ValueError("Fichier source introuvable")
+        dst=chosen("Nouveau fichier CSV de resultat (chemin complet) : ")
+        if src==dst or dst.exists():raise ValueError("Choisir un nouveau fichier de resultat")
+        if not dst.parent.is_dir():raise ValueError("Dossier de destination introuvable")
+        result=subprocess.run([sys.executable,"-I",str(ROOT/"app.py"),str(src),str(dst)],timeout=120,capture_output=True,text=True,errors="replace")
+        if result.returncode:raise ValueError("Entree invalide ou traitement impossible. Consultez GUIDE-FR.txt.")
+        print("Resultat enregistre :",dst)
+        return 0
+    except (OSError,ValueError,EOFError,subprocess.TimeoutExpired) as exc:
+        print("Operation non terminee :",str(exc))
+        return 1
+if __name__=="__main__":raise SystemExit(main())
+"""
 def build_one(output,sku,spec):
     header,columns,fixture,expected,body=spec
     code=source(header,columns,body)
@@ -601,18 +647,27 @@ def build_one(output,sku,spec):
         with (p/"bom.csv").open(newline="",encoding="utf8") as f:
             assert list(csv.reader(f))==[columns.split(",")]+expected
 
+    guide=next((PROFESSION_WORKFLOW_GUIDES[name] for name in PROFESSION_WORKFLOW_GUIDES if CURATED_WORKFLOWS[name]==spec),None)
     with zipfile.ZipFile(output/(sku+".zip"),"w",zipfile.ZIP_DEFLATED) as z:
         z.writestr("app.py",code)
         z.writestr("example.csv",example)
         z.writestr("README.txt",sku+" — LEVIF FLUX\nPython 3.12, standard library only.\nRun: python app.py example.csv result.csv\nCSV columns: "+header+"\nOutput: "+columns+"\nUse a new output filename. Fixture-tested candidate; business validation pending.")
-        z.writestr("START.bat",'@echo off\r\ncd /d "%~dp0"\r\npy -3.12 app.py example.csv result.csv\r\npause\r\n')
+        if guide:
+            title,detail=guide
+            z.writestr("GUIDE-FR.txt",title+" — LEVIF FLUX\n\n"+detail+"\n\nInstallation : Python 3.12, aucun paquet externe.\nLancement Windows : double-cliquez START.bat, choisissez votre CSV puis le fichier résultat. En ligne de commande : python app.py example.csv resultat.csv\nColonnes d’entrée : "+header+"\nColonnes de sortie : "+columns+"\nUtilisez une copie CSV et un nouveau fichier de résultat.\nMaximum 100 000 lignes et 32 Mio par traitement ; cellules jusqu’à 200 caractères, identifiants sans préfixes de formule de tableur, valeurs entières jusqu’à 10^12.\nExemple fictif, validation métier et licence commerciale encore requises.\n")
+        if guide:
+            z.writestr("launcher.py",PROFESSION_LAUNCHER)
+            z.writestr("START.bat",'@echo off\r\ncd /d "%~dp0"\r\npy -3.12 launcher.py\r\npause\r\n')
+        else:
+            z.writestr("START.bat",'@echo off\r\ncd /d "%~dp0"\r\npy -3.12 app.py example.csv result.csv\r\npause\r\n')
     return {"sku":sku,"tests":6,"status":"fixture_candidate"}
-def build(output):
+def build(output,include_legacy_editions=True):
     import concurrent.futures, os
     output.mkdir(parents=True,exist_ok=True)
     workers=min(4,max(1,(os.cpu_count() or 2)//2))
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
         reports=list(pool.map(lambda item:build_one(output,*item),PROGRAMS.items()))
+    if not include_legacy_editions:return reports
     import ast
     desktop="import tkinter as tk\nfrom tkinter import filedialog, messagebox\nimport subprocess, sys\nfrom pathlib import Path\ndef run():\n    src=filedialog.askopenfilename(filetypes=[(\"CSV\",\"*.csv\")])\n    if not src:return\n    dst=filedialog.asksaveasfilename(defaultextension=\".csv\")\n    if not dst:return\n    try:\n        p=subprocess.run([sys.executable,str(Path(__file__).with_name(\"app.py\")),src,dst],capture_output=True,text=True,timeout=120)\n        if p.returncode:raise ValueError(p.stderr[-1000:])\n        messagebox.showinfo(\"LEVIF FLUX\",\"Résultat enregistré : \"+dst)\n    except Exception as e:messagebox.showerror(\"LEVIF FLUX\",str(e))\nroot=tk.Tk()\nroot.title(\"LEVIF FLUX — Assistant métier\")\nroot.geometry(\"600x240\")\ntk.Label(root,text=\"LEVIF | FLUX\",font=(\"Segoe UI\",24,\"bold\")).pack(pady=20)\ntk.Label(root,text=\"Traitement local de vos données CSV\").pack()\ntk.Button(root,text=\"Choisir et traiter un fichier\",command=run).pack(pady=20)\nroot.mainloop()\n"
     ast.parse(desktop)

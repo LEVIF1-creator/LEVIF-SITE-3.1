@@ -87,3 +87,56 @@ class DiscoveryTests(unittest.TestCase):
             source.write_text(json.dumps([[["B","Achat","Réceptions et confirmations."],["A","Logistique","Stocks et inventaires."]]]),encoding="utf8")
             self.assertEqual(discover_occupations(db,root)["new_candidates"],0)
             self.assertEqual(db.execute("SELECT count(*) FROM discovery_needs").fetchone()[0],2)
+
+    def test_exact_profession_routes_reopen_without_generic_rescan_and_build(self):
+        import hashlib,build_utilities,titan_innovation,titan_design,titan_build,factory
+        from titan_discovery import route_contracts
+        from unittest.mock import patch
+        from contextlib import closing
+        entries=[["D1438","Commande payée non préparée","Paiement confirmé, préparation non commencée et délai franchi.","ECOM-PAID-ORDER-PREPARATION"],["D1438","Contrôle du total de panier","Somme articles + port + taxes moins remise comparée au total source.","ECOM-BASKET-LINE-RECONCILIATION"],["D1438","Stock réellement disponible","Stock physique hors réserves et allocations inférieur à l’affichage public.","ECOM-SELLABLE-STOCK-RECONCILIATION"],["N1209","Seuils reappro","Lors de la revue stock : consommation, délai, tampon, disponible, arrivages à temps, multiple.","LOGISTICS-NET-REPLENISHMENT"]]
+        jobs={}
+        for job,title,benefit,workflow in entries:
+            jobs.setdefault(job,[]).append({"title":title,"benefit":benefit})
+        # Identical words in a different profession do not invent a new system.
+        jobs["OTHER"]=[jobs["D1438"][0]]
+        with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(Path(d).resolve()/"titan-queue.db")) as db,patch.dict(build_utilities.PROGRAMS,{},clear=True):
+            root=Path(d).resolve()
+            source=root/"flux/metiers/systems.json"
+            source.parent.mkdir(parents=True)
+            source.write_text(json.dumps(jobs,ensure_ascii=False),encoding="utf8")
+            self.assertEqual(discover(db,root)["new_candidates"],5)
+            db.execute("CREATE TABLE discovery_routes(need_id TEXT PRIMARY KEY,revision INTEGER NOT NULL,workflow TEXT)")
+            db.execute("INSERT INTO discovery_routes SELECT id,1,NULL FROM discovery_needs")
+            db.commit()
+            first=route_contracts(db,limit=1)
+            self.assertEqual(first["new_contracts"],1)
+            self.assertEqual(first["remaining"],3)
+            self.assertEqual(route_contracts(db)["new_contracts"],3)
+            self.assertEqual(route_contracts(db)["processed"],0)
+            self.assertEqual(db.execute("SELECT count(*) FROM discovery_contract_links").fetchone()[0],4)
+            self.assertEqual(titan_innovation.evaluate_pending(db,root)["fixture_passed"],4)
+            self.assertEqual(titan_innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)["approved"],4)
+            titan_design.seed(db)
+            batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate)
+            self.assertEqual(len(batch),4);self.assertTrue(all(x["built"] for x in batch))
+            proof=titan_innovation.metrics(db,root,build_utilities.PROGRAMS)
+            self.assertEqual(proof["manufactured_products"],4)
+            self.assertEqual(proof["manufactured_occupation_coverage"],{"occupations":2,"occupations_with_multiple_distinct":1,"max_distinct_for_one_occupation":3})
+            import zipfile
+            paths=list((root/"output"/"utilities").glob("*.zip"))
+            self.assertEqual(len(paths),4)
+            self.assertEqual(len({hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}),4)
+            for path in paths:
+                with zipfile.ZipFile(path) as archive:
+                    self.assertIn("GUIDE-FR.txt",archive.namelist())
+            from titan_discovery import public_specific_occupations
+            codes=public_specific_occupations(db)
+            self.assertEqual(sorted(x[0] for x in codes.values()),["D1438","D1438","D1438","N1209"])
+            with patch.object(factory,"STATE",root),patch.object(factory,"discover",return_value=[]):
+                factory.cycle(publish=False)
+            feed=json.loads((root/"public-catalog.json").read_text(encoding="utf8"))["products"]
+            self.assertEqual(len(feed),4)
+            self.assertEqual(sorted(p["occupation_codes"][0] for p in feed),["D1438","D1438","D1438","N1209"])
+            self.assertTrue(all(p["status"]=="fixture_tested" and p["payment_enabled"] is False for p in feed))
+            titan_design.seed(db)
+            self.assertEqual(titan_build.run(db,root,factory.inspect,factory.privacy_gate),[])
