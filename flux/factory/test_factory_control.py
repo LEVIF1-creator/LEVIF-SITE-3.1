@@ -532,7 +532,8 @@ class ControlTests(unittest.TestCase):
             # Exercise the actual dispatch on a previously discovered need,
             # without a real scheduler or Ollama service on the owner's PC.
             import sqlite3
-            with sqlite3.connect(root/"titan-queue.db") as db:
+            from contextlib import closing
+            with closing(sqlite3.connect(root/"titan-queue.db")) as db:
                 db.execute("CREATE TABLE IF NOT EXISTS discovery_needs(id TEXT PRIMARY KEY, occupation TEXT, title TEXT, benefit TEXT, source_revision TEXT)")
             model.return_value={"status":"service_deferred","error":"URLError"}
             with patch.object(control,"resource_snapshot",return_value=ample), patch.object(control,"recover_local_ollama",return_value={"status":"start_requested"}) as recover:
