@@ -1,0 +1,60 @@
+{
+  "format": "make-scenario-create-spec",
+  "status": "draft-not-import-tested",
+  "interface": {
+    "input": [
+      {
+        "name": "page",
+        "type": "integer",
+        "default": 1,
+        "required": false
+      }
+    ],
+    "output": [
+      {
+        "name": "result",
+        "type": "any"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "id": 1,
+      "module": "scenario-service:StartSubscenario",
+      "version": 2,
+      "root": "main",
+      "config": {}
+    },
+    {
+      "id": 2,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "follows": 1,
+      "config": {
+        "parameters": {
+          "authenticationType": "apiKeyConnection"
+        },
+        "mapper": {
+          "url": "https://api.opus.pro/api/publish-schedules?q=byPage&page={{ifempty(1.page; 1)}}&pageSize=500",
+          "method": "get",
+          "shareCookies": false,
+          "parseResponse": true,
+          "allowRedirects": true,
+          "stopOnHttpError": true,
+          "requestCompressedContent": true
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "scenario-service:ReturnData",
+      "version": 2,
+      "follows": 2,
+      "config": {
+        "mapper": {
+          "result": "{{2.data}}"
+        }
+      }
+    }
+  ]
+}
