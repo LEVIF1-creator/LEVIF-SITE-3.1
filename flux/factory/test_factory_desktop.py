@@ -135,6 +135,44 @@ function Get-ScheduledTaskInfo {param($TaskName,$TaskPath) @{LastRunTime=(Get-Da
                     self.assertEqual(probe["labieo_15m_tasks"],1)
                     self.assertTrue(probe["labieo_sync_present"]);self.assertTrue(probe["labieo_sync_console"])
                     self.assertTrue(probe["labieo_15m_recent"]);self.assertFalse(probe["labieo_15m_install"])
+    def test_key_input_normalization(self):
+        for candidate in ("", "ab"*31, "gg"*32, "ab"*33, "ab"*16+" "+"ab"*16, None):
+            self.assertIsNone(desktop.normalize_key_input(candidate))
+        self.assertEqual(desktop.normalize_key_input("  "+("aB"*32)+"\r\n"),"aB"*32)
+
+    @unittest.skipUnless(os.name=="nt","Real Windows masked Tk dialog")
+    def test_masked_dialog_explicit_clipboard_button(self):
+        import tkinter as tk
+        root=tk.Tk();root.withdraw();fake="aB"*32
+        checks=[]
+        try:
+            root.clipboard_clear();root.clipboard_append(fake);root.update()
+            def walk(w):
+                yield w
+                for c in w.winfo_children():yield from walk(c)
+            def choose():
+                dialogs=[c for c in root.winfo_children() if isinstance(c,tk.Toplevel)]
+                if not dialogs:
+                    root.after(100,choose);return
+                dlg=dialogs[0]
+                try:
+                    widgets=list(walk(dlg))
+                    entry=next(w for w in widgets if isinstance(w,tk.Entry))
+                    paste=next(w for w in widgets if getattr(w,"cget",None) and "text" in w.keys() and w.cget("text")=="Coller la clé")
+                    checks.append(entry.get()=="" and entry.cget("show")=="*")
+                    paste.invoke()
+                    checks.append(entry.get()==fake and entry.cget("show")=="*")
+                    dlg.ok()
+                except Exception:
+                    checks.append(False);dlg.cancel()
+            root.after(100,choose)
+            result=desktop.ask_key_masked(root,"Clé fictive de recette")
+            self.assertEqual(checks,[True,True]);self.assertEqual(result,fake)
+            root.after(100,lambda: next(c for c in root.winfo_children() if isinstance(c,tk.Toplevel)).cancel())
+            self.assertIsNone(desktop.ask_key_masked(root,"Deuxième clé fictive"))
+        finally:
+            root.clipboard_clear();root.destroy()
+
     def test_key_enrollment_is_in_process_and_refuses_unrelated_state(self):
         import sqlite3,importlib.util
         from unittest.mock import Mock

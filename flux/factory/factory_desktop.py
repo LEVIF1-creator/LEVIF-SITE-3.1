@@ -439,9 +439,67 @@ def enroll_key_in_dashboard(data,read_secret,windows=None):
         finally:del recovered
     finally:del key
 
+def normalize_key_input(value):
+    """Accept an exact 256-bit hex key, possibly surrounded by whitespace."""
+    if not isinstance(value,str):return None
+    import re
+    value=value.strip()
+    return value if re.fullmatch(r"[0-9a-fA-F]{64}",value) else None
+
+def ask_key_masked(parent,prompt):
+    """Local clipboard access only on an explicit press; no child process or logging."""
+    import tkinter as tk
+    from tkinter import ttk, simpledialog
+    class MaskedKeyDialog(simpledialog.Dialog):
+        def body(self,master):
+            ttk.Label(master,text=prompt,wraplength=430).pack(fill="x",pady=(4,8))
+            self.entry=tk.Entry(master,show="*",width=58,exportselection=False)
+            self.entry.pack(fill="x",pady=4)
+            self.feedback=ttk.Label(master,text="64 caractères hexadécimaux. Le contenu reste masqué.",wraplength=430)
+            self.feedback.pack(fill="x",pady=4)
+            ttk.Button(master,text="Coller la clé",command=self.paste_key).pack(pady=5)
+            self.entry.bind("<Control-v>",self.paste_key)
+            self.entry.bind("<Control-V>",self.paste_key)
+            self.entry.bind("<Shift-Insert>",self.paste_key)
+            menu=tk.Menu(self.entry,tearoff=False)
+            menu.add_command(label="Coller la clé",command=self.paste_key)
+            self.entry.bind("<Button-3>",lambda e:menu.tk_popup(e.x_root,e.y_root))
+            return self.entry
+        def paste_key(self,event=None):
+            try:value=normalize_key_input(self.clipboard_get())
+            except tk.TclError:value=None
+            if value is None:
+                self.feedback.configure(text="Presse-papiers vide ou clé incorrecte. Copie les 64 caractères depuis ton coffre.")
+                return "break"
+            self.entry.delete(0,tk.END)
+            self.entry.insert(0,value)
+            self.feedback.configure(text="64 caractères reçus. La clé reste masquée.")
+            self.entry.focus_set()
+            return "break"
+        def buttonbox(self):
+            bar=ttk.Frame(self)
+            ttk.Button(bar,text="Valider",command=self.ok).pack(side="left",padx=6,pady=6)
+            ttk.Button(bar,text="Annuler",command=self.cancel).pack(side="left",padx=6,pady=6)
+            self.bind("<Return>",self.ok);self.bind("<Escape>",self.cancel)
+            bar.pack()
+        def validate(self):
+            if normalize_key_input(self.entry.get()) is None:
+                self.feedback.configure(text="La clé doit comporter exactement 64 caractères hexadécimaux.")
+                return False
+            return True
+        def apply(self):
+            self.result=normalize_key_input(self.entry.get())
+            self.entry.delete(0,tk.END)
+        def cancel(self,event=None):
+            if hasattr(self,"entry"):
+                try:self.entry.delete(0,tk.END)
+                except tk.TclError:pass
+            super().cancel(event)
+    return MaskedKeyDialog(parent,"FLUX TITAN — Chiffrement local").result
+
 def launch(data):
     import tkinter as tk
-    from tkinter import ttk, messagebox, simpledialog
+    from tkinter import ttk, messagebox
     data = Path(data).resolve()
     root = tk.Tk()
     root.title(NAME)
@@ -489,7 +547,7 @@ def launch(data):
         if not messagebox.askyesno(NAME,"Configurer le chiffrement local ? Préparez une clé 256 bits et sa sauvegarde hors du PC. Ne transmettez jamais cette clé par message. TITAN continue de fonctionner."):
             return
         try:
-            result=enroll_key_in_dashboard(data,lambda prompt:simpledialog.askstring("FLUX TITAN — Chiffrement local",prompt,parent=root,show="*"))
+            result=enroll_key_in_dashboard(data,lambda prompt:ask_key_masked(root,prompt))
             if result=="pending_enrollment":
                 messagebox.showinfo(NAME,"Clé scellée localement. Activation au prochain cycle TITAN. Aucun transfert ni paiement.",parent=root)
         except (OSError,ValueError,TypeError):
