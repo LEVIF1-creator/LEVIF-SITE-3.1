@@ -254,7 +254,7 @@ function Start-ScheduledTask {
             root.after(100,poll);root.after(7000,root.destroy)
             with patch.object(tk,"Tk",return_value=root),patch.object(desktop,"start_registered_factory",side_effect=fake_start):
                 desktop.launch(data)
-            self.assertEqual(checks,[True,True]);self.assertEqual(invoked,[data])
+            self.assertEqual(checks,[True,True]);self.assertEqual(invoked,[data.resolve()])
 
     def test_key_input_normalization(self):
         for candidate in ("", "ab"*31, "gg"*32, "ab"*33, "ab"*16+" "+"ab"*16, None):

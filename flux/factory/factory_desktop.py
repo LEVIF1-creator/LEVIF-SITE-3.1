@@ -590,6 +590,22 @@ def launch(data):
     data = Path(data).resolve()
     root = tk.Tk()
     root.title(NAME)
+    pending_callbacks=set()
+    def post(delay,callback):
+        ident=None
+        def call():
+            pending_callbacks.discard(ident)
+            callback()
+        ident=root.after(delay,call)
+        pending_callbacks.add(ident)
+        return ident
+    def clear_callbacks(event):
+        if event.widget is not root:return
+        for ident in list(pending_callbacks):
+            try:root.after_cancel(ident)
+            except tk.TclError:pass
+        pending_callbacks.clear()
+    root.bind("<Destroy>",clear_callbacks,add="+")
     root.geometry("1050x700")
     root.minsize(760, 500)
     if os.name=="nt":root.state("zoomed")
@@ -663,7 +679,7 @@ def launch(data):
             nonlocal operation_busy
             try:ok,value=operation_result.get_nowait()
             except queue.Empty:
-                root.after(100,finish);return
+                post(100,finish);return
             operation_busy=False
             if not ok:
                 operation_feedback.set(label+" : vérification indisponible, aucune réussite annoncée.")
@@ -672,7 +688,7 @@ def launch(data):
                 messagebox.showinfo(NAME,str(value),parent=root)
             else:operation_feedback.set(replies.get(value,str(value)))
         threading.Thread(target=job,daemon=True,name="FLUX-operator").start()
-        root.after(100,finish)
+        post(100,finish)
     def repair_shortcut():
         if other_project_runtime() or runtime_category(sys.executable)!="flux":return "Raccourci : identité FLUX non vérifiée."
         folder=native_desktop_folder()
@@ -930,12 +946,12 @@ def launch(data):
             try:completion.put((snapshot(data),control_api.load(data)))
             except Exception:completion.put(None)
         threading.Thread(target=read_worker,daemon=True,name="FLUX-reports").start()
-        root.after(50,finish_refresh)
+        post(50,finish_refresh)
     def finish_refresh():
         nonlocal reading,revision
         try:result=completion.get_nowait()
         except queue.Empty:
-            root.after(50,finish_refresh)
+            post(50,finish_refresh)
             return
         try:
             if result is None:raise ValueError("report unavailable")
@@ -954,7 +970,7 @@ def launch(data):
     tk.Label(root,text="Actualise les rapports toutes les 10 s. Pour une nouvelle version, fermer puis rouvrir le tableau (sans arrêter l’usine).",bg=bg,fg=muted,wraplength=950).pack(pady=(0,10))
     def tick():
         try:refresh()
-        finally:root.after(10000,tick)
+        finally:post(10000,tick)
     tick()
     root.mainloop()
 
