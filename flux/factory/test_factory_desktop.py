@@ -67,4 +67,15 @@ class RunnerHealthTest(unittest.TestCase):
         report["suspected_stall"] = False
         self.assertEqual(runner_health(report, 110)[0], "running")
 
+    def test_key_enrollment_launch_is_explicit_and_never_takes_key(self):
+        with tempfile.TemporaryDirectory() as tmp,patch.object(desktop.subprocess,"Popen") as start:
+            data=Path(tmp).resolve()
+            with self.assertRaises(OSError):desktop.launch_key_enrollment(data,windows=False)
+            start.assert_not_called()
+            desktop.launch_key_enrollment(data,windows=True)
+            args=start.call_args.args[0]
+            self.assertEqual(args[-3:],["--state",str(data),"--stage-enable"])
+            self.assertEqual(len(args),5)
+            self.assertNotIn("shell",start.call_args.kwargs)
+
 if __name__=="__main__":unittest.main()
