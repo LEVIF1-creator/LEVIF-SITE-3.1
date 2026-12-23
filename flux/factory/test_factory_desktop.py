@@ -67,6 +67,10 @@ class RunnerHealthTest(unittest.TestCase):
         report["suspected_stall"] = False
         self.assertEqual(runner_health(report, 110)[0], "running")
 
+    def test_runtime_identity_distinguishes_named_projects(self):
+        for path in (r"D:\\CLABIEO_STUDIO_INSTALL\\python.exe",r"D:\\LABIEO\\venv\\Scripts\\pythonw.exe",r"D:\\RIKOBrain\\python.exe"):
+            self.assertTrue(desktop.other_project_runtime(path,r"D:\\LEVIF-SITE-3.1-main\\flux\\factory\\factory_desktop.py"))
+        self.assertFalse(desktop.other_project_runtime(r"C:\\Users\\rickr\\AppData\\Local\\Programs\\Python\\Python312\\pythonw.exe",r"D:\\LEVIF-SITE-3.1-main\\flux\\factory\\factory_desktop.py"))
     def test_key_enrollment_is_in_process_and_refuses_unrelated_state(self):
         import sqlite3,importlib.util
         from unittest.mock import Mock
@@ -74,6 +78,8 @@ class RunnerHealthTest(unittest.TestCase):
             data=Path(tmp).resolve()
             read=Mock(side_effect=["ab"*32,"ab"*32])
             with self.assertRaises(OSError):desktop.enroll_key_in_dashboard(data,read,windows=False)
+            with patch.object(desktop,"other_project_runtime",return_value=True):
+                with self.assertRaises(ValueError):desktop.enroll_key_in_dashboard(data,read,windows=True)
             with self.assertRaises(ValueError):desktop.enroll_key_in_dashboard(data,read,windows=True)
             read.assert_not_called()
             from contextlib import closing

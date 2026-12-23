@@ -123,9 +123,17 @@ def install_shortcut(data, desktop=None):
                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     return result.stdout.strip()
 
+def other_project_runtime(executable=None,source=None):
+    """Refuse secret entry when the observed FLUX UI executable/source belongs to another named project."""
+    import re
+    # Match path components, not user names or unrelated environment variables.
+    text=" ".join(str(x) for x in (executable or sys.executable,source or Path(__file__).resolve()))
+    return bool(re.search(r"(?i)(?:^|[\\\\/ ])(?:c?labieo|riko)(?=[_\\\\/ .-]|brain|industry|$)",text))
+
 def enroll_key_in_dashboard(data,read_secret,windows=None):
     """FLUX-only masked UI. Never opens Terminal, shells or another process."""
     if not (os.name=="nt" if windows is None else windows):raise OSError("Windows requis")
+    if other_project_runtime():raise ValueError("Interpréteur ou source d’un autre projet")
     import importlib.util
     data=Path(data).resolve()
     script=Path(__file__).resolve().with_name("archive_key_windows.py")
@@ -183,6 +191,9 @@ def launch(data):
     tk.Label(header, text="PILOTAGE LOCAL · COMMANDES", fg=muted, bg=bg).pack(side="right")
     status = tk.StringVar(value="Lecture des rapports…")
     tk.Label(root, textvariable=status, anchor="w", fg=muted, bg=bg, wraplength=950).pack(fill="x", padx=24)
+    identity=("⚠ Interpréteur/source d’un autre projet — chiffrement verrouillé" if other_project_runtime() else "Identité locale FLUX TITAN")
+    tk.Label(root,text=f"{identity} · Python : {Path(sys.executable).resolve()} · Source : {Path(__file__).resolve().parent}",
+             anchor="w",justify="left",wraplength=1050,fg=muted,bg=bg).pack(fill="x",padx=24)
     tools = ttk.Frame(root)
     tools.pack(fill="x", padx=20, pady=10)
     def open_folder(path):
@@ -196,6 +207,9 @@ def launch(data):
     ttk.Button(tools, text="Données locales", command=lambda: open_folder(data)).pack(side="left", padx=3)
     ttk.Button(tools, text="Prototypes privés", command=lambda: open_folder(data/"experimental")).pack(side="left", padx=3)
     def configure_encryption():
+        if other_project_runtime():
+            messagebox.showwarning(NAME,"Chiffrement verrouillé : l’interpréteur actuel appartient à un autre projet. Ne saisis aucune clé. Vérifie le chemin Python affiché dans TITAN.",parent=root)
+            return
         if not messagebox.askyesno(NAME,"Configurer le chiffrement local ? Préparez une clé 256 bits et sa sauvegarde hors du PC. Ne transmettez jamais cette clé par message. TITAN continue de fonctionner."):
             return
         try:
