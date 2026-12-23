@@ -102,7 +102,7 @@ def snapshot(state, now=None):
             "cloud":enum(cloud.get("status"),STATUS),"node":cloud.get("node_available") if type(cloud.get("node_available")) is bool else None,
             "node_runtime":enum(runtime.get("status"),("runtime_path_available","runtime_private_active","runtime_standard_active","runtime_disabled","runtime_downloading","runtime_verified","runtime_deferred","runtime_low_disk","runtime_unsupported_arch","runtime_activation_deferred","runtime_existing_conflict")),
             "python_runner_updated":integer(py_runtime.get("updated")),
-            "python_launcher_cutover":enum(cutover.get("status"),("checking","armed","restart_requested","restart_complete","not_shared_scheduled_parent","deferred_task_identity","deferred_active_worker","deferred_unverified_idle","deferred_stop_refused","deferred")),
+            "python_launcher_cutover":enum(cutover.get("status"),("checking","armed","restart_requested","restart_complete","not_shared_scheduled_parent","deferred_task_identity","deferred_task_lookup","deferred_task_state","deferred_task_owner","deferred_task_action","deferred_task_script","deferred_watchdog_lookup","deferred_watchdog_action","deferred_active_worker","deferred_unverified_idle","deferred_stop_refused","deferred")),
             "python_runtime":enum(py_runtime.get("status"),("runtime_verified","runtime_private_active","runtime_downloading","runtime_deferred","runtime_existing_conflict","runtime_probe_failed","runtime_low_disk","unsupported_architecture")),
             "encrypted":enum(obj(sales.get("encrypted_staging")).get("status"),STATUS),
             "archive_key_enrollment":enum(sales.get("archive_key_enrollment"),("not_windows","no_pending_enrollment","awaiting_staging","archive_key_conflict","archive_key_enrolled","archive_key_enrollment_deferred")),
@@ -244,3 +244,4 @@ def monitor(state):
     finally:
         stop.set()
         t.join(timeout=1)
+

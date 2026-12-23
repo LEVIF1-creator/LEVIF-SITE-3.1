@@ -93,6 +93,39 @@ class RuntimeTests(unittest.TestCase):
             r=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-EncodedCommand",base64.b64encode(parser.encode("utf-16le")).decode()],capture_output=True,timeout=20)
             # Avoid any raw Windows process details in error output.
             self.assertEqual(r.returncode,0)
+            # Execute only the identity function against disposable task records.
+            # The part of the production script capable of stopping a task is excluded.
+            prefix=source.read_text(encoding="utf-8-sig").split("\ntry {\n $runner=Inspect-Task",1)[0]
+            self.assertNotIn("Stop-ScheduledTask",prefix)
+            fixture=r'''
+$me=[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$task=@{State='Running';Settings=@{MultipleInstances='IgnoreNew'};Principal=@{UserId=$me};Actions=@(@{Execute='PowerShell.exe';Arguments=('-noprofile -executionpolicy bypass -file "'+$c.scripts[0]+'"')})}
+$watch=@{State='Ready';Actions=@(@{Execute='powershell.exe';Arguments='-NoProfile -NonInteractive -Command "if ((Get-ScheduledTask -TaskName ''LEVIF FLUX TITAN'' -ErrorAction Stop).State -eq ''Ready'') { Start-ScheduledTask -TaskName ''LEVIF FLUX TITAN'' }"'})}
+function Get-ScheduledTask {
+ param($TaskName,$TaskPath,$ErrorAction)
+ if($TaskName -eq 'LEVIF FLUX TITAN'){return $task}
+ if($TaskName -eq 'LEVIF FLUX TITAN Watchdog'){return $watch}
+ throw 'Unknown task'
+}
+if ((Inspect-Task) -ine $c.scripts[0]) {exit 11}
+$task.State='Ready'
+if ((Inspect-Task) -or $script:guard -ne 'deferred_task_state') {exit 12}
+$task.State='Running'
+$owner=$task.Principal.UserId; $task.Principal.UserId='S-1-5-18'
+if($owner -ne 'S-1-5-18' -and ((Inspect-Task) -or $script:guard -ne 'deferred_task_owner')) {exit 13}
+$task.Principal.UserId=$owner
+$argsBefore=$task.Actions[0].Arguments
+$task.Actions[0].Arguments+=' -Extra'
+if ((Inspect-Task) -or $script:guard -ne 'deferred_task_action') {exit 14}
+$task.Actions[0].Arguments=$argsBefore
+$watch.State='Disabled'
+if ((Inspect-Task) -or $script:guard -ne 'deferred_watchdog_action') {exit 15}
+$watch.State='Ready'
+if ((Inspect-Task) -ine $c.scripts[0]) {exit 16}
+'''
+            source.write_text(prefix+"\n"+fixture,encoding="utf-8-sig")
+            r=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File",str(source)],capture_output=True,timeout=20)
+            self.assertEqual(r.returncode,0)
     @unittest.skipUnless(os.name=="nt" and os.environ.get("FLUX_RUNTIME_RELEASE_TEST")=="1","Explicit disposable Windows vendor runtime validation")
     def test_actual_pinned_portable_runtime_with_tk(self):
         arch=p.architecture();self.assertIn(arch,p.ASSETS)
@@ -104,3 +137,4 @@ class RuntimeTests(unittest.TestCase):
             self.assertTrue((dest/"python/pythonw.exe").is_file())
             self.assertFalse(p.foreign(dest))
 if __name__=="__main__":unittest.main()
+

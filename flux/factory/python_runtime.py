@@ -282,28 +282,39 @@ function Save([string]$s) {
  Move-Item -LiteralPath $tmp -Destination $report -Force
 }
 function Inspect-Task {
- $task=Get-ScheduledTask -TaskName 'LEVIF FLUX TITAN' -TaskPath '\' -ErrorAction Stop
- if (@($task.Actions).Count -ne 1 -or $task.State -ne 'Running' -or [string]$task.Settings.MultipleInstances -ne 'IgnoreNew') {return $null}
+ $script:guard='deferred_task_lookup'
+ try {$task=Get-ScheduledTask -TaskName 'LEVIF FLUX TITAN' -TaskPath '\' -ErrorAction Stop}catch{return $null}
+ $script:guard='deferred_task_state'
+ if (@($task).Count -ne 1 -or $task.State -ne 'Running' -or [string]$task.Settings.MultipleInstances -ne 'IgnoreNew') {return $null}
+ $script:guard='deferred_task_owner'
  $me=[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
  try{$u=[string]$task.Principal.UserId; $sid=if($u -match '^S-1-'){$u}else{([System.Security.Principal.NTAccount]::new($u)).Translate([System.Security.Principal.SecurityIdentifier]).Value};if($sid -ne $me){return $null}}catch{return $null}
+ $script:guard='deferred_task_action'
+ if (@($task.Actions).Count -ne 1) {return $null}
  $a=$task.Actions[0]
  if ([IO.Path]::GetFileName($a.Execute) -ine 'powershell.exe') {return $null}
- $script=$null
+ $runnerFile=$null
  foreach ($s in $c.scripts) {
   $expected='-NoProfile -ExecutionPolicy Bypass -File "'+$s+'"'
-  if ($a.Arguments -ceq $expected) {$script=$s;break}
+  # Windows paths and these fixed PowerShell switches are case-insensitive.
+  # Only the exact installer action is accepted; no extra switches or command.
+  if (([string]$a.Arguments).Trim() -ieq $expected) {$runnerFile=$s;break}
  }
- if (!$script -or !(Test-Path -LiteralPath $script -PathType Leaf)) {return $null}
- $body=Get-Content -LiteralPath $script -Raw
+ if (!$runnerFile -or !(Test-Path -LiteralPath $runnerFile -PathType Leaf)) {return $null}
+ $script:guard='deferred_task_script'
+ $body=Get-Content -LiteralPath $runnerFile -Raw
  if (!$body.Contains("& '"+$c.exe.Replace("'","''")+"' -E -s -S -B")) {return $null}
- $watch=Get-ScheduledTask -TaskName 'LEVIF FLUX TITAN Watchdog' -TaskPath '\' -ErrorAction Stop
+ $script:guard='deferred_watchdog_lookup'
+ try {$watch=Get-ScheduledTask -TaskName 'LEVIF FLUX TITAN Watchdog' -TaskPath '\' -ErrorAction Stop}catch{return $null}
+ $script:guard='deferred_watchdog_action'
  $expectedWatch='-NoProfile -NonInteractive -Command "if ((Get-ScheduledTask -TaskName ''LEVIF FLUX TITAN'' -ErrorAction Stop).State -eq ''Ready'') { Start-ScheduledTask -TaskName ''LEVIF FLUX TITAN'' }"'
- if ($watch.State -eq 'Disabled' -or @($watch.Actions).Count -ne 1 -or [IO.Path]::GetFileName($watch.Actions[0].Execute) -ine 'powershell.exe' -or $watch.Actions[0].Arguments -cne $expectedWatch) {return $null}
- return $script
+ if (@($watch).Count -ne 1 -or $watch.State -eq 'Disabled' -or @($watch.Actions).Count -ne 1 -or [IO.Path]::GetFileName($watch.Actions[0].Execute) -ine 'powershell.exe' -or ([string]$watch.Actions[0].Arguments).Trim() -cne $expectedWatch) {return $null}
+ $script:guard='deferred_task_identity'
+ return $runnerFile
 }
 try {
  $runner=Inspect-Task
- if (!$runner) {Save 'deferred_task_identity';exit 0}
+ if (!$runner) {Save $script:guard;exit 0}
  $waiters=@();$pidNow=[int]$c.worker;$parentFound=$false;$foreignFound=$false;$runnerPid=0;$runnerCreated=$null
  for ($i=0;$i -lt 12 -and $pidNow -gt 0;$i++) {
   $q=Get-CimInstance Win32_Process -Filter "ProcessId=$pidNow" -OperationTimeoutSec 5 -ErrorAction Stop
@@ -334,7 +345,7 @@ try {
  Start-Sleep -Seconds 2
  $status=Get-Content -LiteralPath (Join-Path $c.state 'runner-status.json') -Raw | ConvertFrom-Json
  if ($status.exit_code -ne 0 -or ([DateTimeOffset]::Parse($status.utc).ToUnixTimeSeconds()) -lt [int64]$c.cycle_at) {Save 'deferred_unverified_idle';exit 0}
- if ((Inspect-Task) -cne $runner) {Save 'deferred_task_identity';exit 0}
+ if ((Inspect-Task) -ine $runner) {Save $script:guard;exit 0}
  $q=Get-CimInstance Win32_Process -Filter "ProcessId=$runnerPid" -OperationTimeoutSec 5 -ErrorAction Stop
  if (!$q -or $q.CreationDate -ne $runnerCreated -or ([string]$q.CommandLine).IndexOf($runner,[StringComparison]::OrdinalIgnoreCase) -lt 0) {Save 'deferred_task_identity';exit 0}
  $workers=Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe' OR Name='py.exe' OR Name='pyw.exe'" -OperationTimeoutSec 5 -ErrorAction Stop
@@ -370,3 +381,4 @@ try {
             time.sleep(.25)
         return "checking"
     except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError):return "deferred"
+
