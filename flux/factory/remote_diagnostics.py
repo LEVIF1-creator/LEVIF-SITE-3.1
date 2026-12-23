@@ -75,6 +75,7 @@ def snapshot(state, now=None):
     flow = read(state,"throughput-status.json")
     pub = read(state,"publication-status.json")
     sales = read(state,"sales-status.json")
+    runtime=read(state,"node-runtime-status.json")
     counters=obj(flow.get("counters"))
     delta=obj(flow.get("delta"))
     stages=obj(cycle.get("stages"))
@@ -96,6 +97,7 @@ def snapshot(state, now=None):
             "http":integer(pub.get("http_code"),599),"added":integer(pub.get("added_metadata")),
             "sales_age":age(sales,"updated_at",now),"sales":enum(sales.get("status"),STATUS),
             "cloud":enum(cloud.get("status"),STATUS),"node":cloud.get("node_available") if type(cloud.get("node_available")) is bool else None,
+            "node_runtime":enum(runtime.get("status"),("runtime_path_available","runtime_private_active","runtime_standard_active","runtime_disabled","runtime_downloading","runtime_verified","runtime_deferred","runtime_low_disk","runtime_unsupported_arch","runtime_activation_deferred","runtime_existing_conflict")),
             "encrypted":enum(obj(sales.get("encrypted_staging")).get("status"),STATUS),
             "release":enum(obj(sales.get("encrypted_release")).get("status"),STATUS),
             "reasons":sorted({v for v in flow.get("reasons",[]) if isinstance(v,str) and v in REASONS}) if isinstance(flow.get("reasons"),list) else []}

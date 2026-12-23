@@ -1231,6 +1231,12 @@ def integrated_cycle():
     if shutil.disk_usage(STATE).free<2*1024**3:
         report_cycle(None,"paused_low_disk",settings)
         return 0
+    runtime_status=None
+    try:
+        import node_runtime
+        runtime_status=node_runtime.prepare(STATE,ROOT,settings)
+    except (OSError,ValueError,TypeError):
+        print(json.dumps({"node_runtime":"deferred"}),flush=True)
     for name,action in (("design_and_build",lambda s:titan_plan(s)),("production",lambda s:progressive(s)),
                         ("inventory_and_publication",lambda s:cycle(publish=control_api.enabled(s,"publication"))),
                         ("storage",lambda s:titan_storage_audit()),("commerce_tests",lambda s:commerce_audit()),
@@ -1256,6 +1262,9 @@ def integrated_cycle():
         report_cycle(None,"between_stages",settings)
     report_cycle(None,"paused" if settings["paused"] else "cycle_finished",settings)
     throughput_report(stages,started_cycle)
+    if runtime_status=="runtime_pending":
+        try:node_runtime.finish_preparation(STATE,ROOT,control_api.load(STATE),runtime_status)
+        except (OSError,ValueError,TypeError):print(json.dumps({"node_runtime":"deferred"}),flush=True)
     return int(any(stage["status"]=="failed" for stage in stages.values()))
 
 class CycleLockError(RuntimeError):
