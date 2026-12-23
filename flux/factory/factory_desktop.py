@@ -123,21 +123,41 @@ def install_shortcut(data, desktop=None):
                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     return result.stdout.strip()
 
-def launch_key_enrollment(data,windows=None):
-    """User-click only; no key argument, no automatic window launch."""
+def enroll_key_in_dashboard(data,read_secret,windows=None):
+    """FLUX-only masked UI. Never opens Terminal, shells or another process."""
     if not (os.name=="nt" if windows is None else windows):raise OSError("Windows requis")
+    import importlib.util
     data=Path(data).resolve()
     script=Path(__file__).resolve().with_name("archive_key_windows.py")
-    exe=Path(sys.executable).resolve()
-    if exe.name.lower() in ("pythonw.exe","pyw.exe"):
-        exe=exe.with_name("python.exe" if exe.name.lower()=="pythonw.exe" else "py.exe")
-    if not script.is_file() or not exe.is_file() or not data.is_dir():raise OSError("Configuration locale indisponible")
-    return subprocess.Popen([str(exe),str(script),"--state",str(data),"--stage-enable"],
-                            cwd=str(script.parent),creationflags=getattr(subprocess,"CREATE_NEW_CONSOLE",0))
+    if not script.is_file() or not data.is_dir():raise OSError("Configuration locale indisponible")
+    # Reject an unrelated data directory before asking for any secret.
+    import sqlite3
+    from contextlib import closing
+    queue=data/"titan-queue.db"
+    if not queue.is_file() or queue.is_symlink():raise ValueError("État FLUX TITAN introuvable")
+    try:
+        with closing(sqlite3.connect(queue.as_uri()+"?mode=ro",uri=True,timeout=2)) as db:
+            tables={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if not {"titan_tasks","innovation_needs"}.issubset(tables):raise ValueError("État FLUX TITAN introuvable")
+    except sqlite3.Error as exc:raise ValueError("État FLUX TITAN indisponible") from exc
+    # Load the exact sibling FLUX source; no project lookup through PATH or cwd.
+    spec=importlib.util.spec_from_file_location("_flux_titan_archive_key_local",script)
+    if spec is None or spec.loader is None:raise OSError("Configuration locale indisponible")
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    checkout=script.parents[2]
+    module.enrollment_context(data,checkout)
+    key=read_secret("Clé 256 bits (hex) depuis ton coffre hors PC :")
+    if key is None:return "cancelled"
+    try:
+        recovered=read_secret("Relis la même clé depuis sa sauvegarde hors PC :")
+        if recovered is None:return "cancelled"
+        try:return module.stage_enable_confirmed(data,checkout,key,recovered)
+        finally:del recovered
+    finally:del key
 
 def launch(data):
     import tkinter as tk
-    from tkinter import ttk, messagebox
+    from tkinter import ttk, messagebox, simpledialog
     data = Path(data).resolve()
     root = tk.Tk()
     root.title(NAME)
@@ -179,9 +199,11 @@ def launch(data):
         if not messagebox.askyesno(NAME,"Configurer le chiffrement local ? Préparez une clé 256 bits et sa sauvegarde hors du PC. Ne transmettez jamais cette clé par message. TITAN continue de fonctionner."):
             return
         try:
-            launch_key_enrollment(data)
-        except OSError:
-            messagebox.showwarning(NAME,"Configuration sécurisée indisponible. Aucun changement effectué.")
+            result=enroll_key_in_dashboard(data,lambda prompt:simpledialog.askstring("FLUX TITAN — Chiffrement local",prompt,parent=root,show="*"))
+            if result=="pending_enrollment":
+                messagebox.showinfo(NAME,"Clé scellée localement. Activation au prochain cycle TITAN. Aucun transfert ni paiement.",parent=root)
+        except (OSError,ValueError,TypeError):
+            messagebox.showwarning(NAME,"Configuration refusée ou indisponible. Vérifie la clé et sa sauvegarde. Aucun remplacement de clé.",parent=root)
     ttk.Button(tools, text="Chiffrement local", command=configure_encryption).pack(side="left", padx=3)
     notebook = ttk.Notebook(root)
     notebook.pack(fill="both", expand=True, padx=20, pady=(0, 10))

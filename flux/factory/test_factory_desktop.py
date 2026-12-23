@@ -67,15 +67,33 @@ class RunnerHealthTest(unittest.TestCase):
         report["suspected_stall"] = False
         self.assertEqual(runner_health(report, 110)[0], "running")
 
-    def test_key_enrollment_launch_is_explicit_and_never_takes_key(self):
-        with tempfile.TemporaryDirectory() as tmp,patch.object(desktop.subprocess,"Popen") as start:
+    def test_key_enrollment_is_in_process_and_refuses_unrelated_state(self):
+        import sqlite3,importlib.util
+        from unittest.mock import Mock
+        with tempfile.TemporaryDirectory() as tmp,patch.object(desktop.subprocess,"Popen") as start,patch.object(desktop.subprocess,"run") as run:
             data=Path(tmp).resolve()
-            with self.assertRaises(OSError):desktop.launch_key_enrollment(data,windows=False)
-            start.assert_not_called()
-            desktop.launch_key_enrollment(data,windows=True)
-            args=start.call_args.args[0]
-            self.assertEqual(args[-3:],["--state",str(data),"--stage-enable"])
-            self.assertEqual(len(args),5)
-            self.assertNotIn("shell",start.call_args.kwargs)
+            read=Mock(side_effect=["ab"*32,"ab"*32])
+            with self.assertRaises(OSError):desktop.enroll_key_in_dashboard(data,read,windows=False)
+            with self.assertRaises(ValueError):desktop.enroll_key_in_dashboard(data,read,windows=True)
+            read.assert_not_called()
+            from contextlib import closing
+            with closing(sqlite3.connect(data/"titan-queue.db")) as db:
+                db.execute("CREATE TABLE titan_tasks(id TEXT)");db.execute("CREATE TABLE innovation_needs(id TEXT)");db.commit()
+            module=Mock()
+            module.stage_enable_confirmed.return_value="pending_enrollment"
+            spec=Mock()
+            with patch.object(importlib.util,"spec_from_file_location",return_value=spec) as locate,patch.object(importlib.util,"module_from_spec",return_value=module):
+                self.assertEqual(desktop.enroll_key_in_dashboard(data,read,windows=True),"pending_enrollment")
+                source=Path(desktop.__file__).resolve().with_name("archive_key_windows.py")
+                self.assertEqual(locate.call_args.args[1],source)
+                module.stage_enable_confirmed.assert_called_once_with(data,source.parents[2],"ab"*32,"ab"*32)
+                read.reset_mock(side_effect=True);read.side_effect=[None]
+                module.stage_enable_confirmed.reset_mock()
+                self.assertEqual(desktop.enroll_key_in_dashboard(data,read,windows=True),"cancelled")
+                module.stage_enable_confirmed.assert_not_called()
+                read.side_effect=["ab"*32,None]
+                self.assertEqual(desktop.enroll_key_in_dashboard(data,read,windows=True),"cancelled")
+                module.stage_enable_confirmed.assert_not_called()
+            start.assert_not_called();run.assert_not_called()
 
 if __name__=="__main__":unittest.main()
