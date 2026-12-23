@@ -141,31 +141,127 @@ def runtime_category(value):
     if re.search(r"(?i)[\\\\/](?:Python(?:3\d{2})?|Programs[\\\\/]Python|hostedtoolcache[\\\\/]windows[\\\\/]Python)[\\\\/]",text):return "system"
     return "other"
 
+def native_desktop_folder():
+    import ctypes as c, uuid
+    guid=(c.c_ubyte*16).from_buffer_copy(uuid.UUID("B4BFCC3A-DB2C-424C-B029-7FE99A87C641").bytes_le)
+    shell=c.WinDLL("shell32");ole=c.WinDLL("ole32")
+    shell.SHGetKnownFolderPath.argtypes=[c.c_void_p,c.c_ulong,c.c_void_p,c.POINTER(c.c_void_p)]
+    shell.SHGetKnownFolderPath.restype=c.c_long
+    ole.CoTaskMemFree.argtypes=[c.c_void_p]
+    out=c.c_void_p()
+    if shell.SHGetKnownFolderPath(c.byref(guid),0,None,c.byref(out))<0 or not out.value:
+        raise OSError("desktop unavailable")
+    try:return Path(c.wstring_at(out)).resolve()
+    finally:ole.CoTaskMemFree(out)
+
+def native_shell_link(path,new_target=None,new_workdir=None):
+    """Use Windows IShellLinkW/IPersistFile directly, without a console or Resolve()."""
+    import ctypes as c,uuid
+    if os.name!="nt":raise OSError("Windows required")
+    Guid=c.c_ubyte*16
+    def guid(g):return Guid.from_buffer_copy(uuid.UUID(g).bytes_le)
+    def check(hr):
+        if hr<0:raise OSError("native shortcut operation refused")
+    def method(obj,index,ret,*args):
+        table=c.cast(obj,c.POINTER(c.POINTER(c.c_void_p))).contents
+        return c.WINFUNCTYPE(ret,c.c_void_p,*args)(table[index])
+    ole=c.WinDLL("ole32")
+    ole.CoInitializeEx.argtypes=[c.c_void_p,c.c_ulong];ole.CoInitializeEx.restype=c.c_long
+    ole.CoUninitialize.argtypes=[];ole.CoUninitialize.restype=None
+    ole.CoCreateInstance.argtypes=[c.c_void_p,c.c_void_p,c.c_ulong,c.c_void_p,c.POINTER(c.c_void_p)]
+    ole.CoCreateInstance.restype=c.c_long
+    hr=ole.CoInitializeEx(None,2)
+    if hr<0 and (hr&0xffffffff)!=0x80010106:check(hr)
+    initialized=hr>=0
+    link=c.c_void_p();persist=c.c_void_p()
+    try:
+        cls=guid("00021401-0000-0000-C000-000000000046");iid=guid("000214F9-0000-0000-C000-000000000046")
+        check(ole.CoCreateInstance(c.byref(cls),None,1,c.byref(iid),c.byref(link)))
+        pid=guid("0000010b-0000-0000-C000-000000000046")
+        check(method(link,0,c.c_long,c.c_void_p,c.POINTER(c.c_void_p))(link,c.byref(pid),c.byref(persist)))
+        changing=new_target is not None or new_workdir is not None
+        check(method(persist,5,c.c_long,c.c_wchar_p,c.c_ulong)(persist,str(path),2 if changing else 0))
+        if new_target is not None:check(method(link,20,c.c_long,c.c_wchar_p)(link,str(new_target)))
+        if new_workdir is not None:check(method(link,9,c.c_long,c.c_wchar_p)(link,str(new_workdir)))
+        if changing:check(method(persist,6,c.c_long,c.c_wchar_p,c.c_int)(persist,str(path),1))
+        target=c.create_unicode_buffer(32768);args=c.create_unicode_buffer(32768);work=c.create_unicode_buffer(32768)
+        check(method(link,3,c.c_long,c.c_wchar_p,c.c_int,c.c_void_p,c.c_ulong)(link,target,len(target),None,4))
+        check(method(link,10,c.c_long,c.c_wchar_p,c.c_int)(link,args,len(args)))
+        check(method(link,8,c.c_long,c.c_wchar_p,c.c_int)(link,work,len(work)))
+        return target.value,args.value,work.value
+    finally:
+        if persist.value:method(persist,2,c.c_ulong)(persist)
+        if link.value:method(link,2,c.c_ulong)(link)
+        if initialized:ole.CoUninitialize()
+
+def check_flux_shortcut(data,desktop,approved,target,expected):
+    """Repair only a named existing FLUX shortcut with exact FLUX args, preserving backup."""
+    import tempfile,shutil,hashlib
+    out={"shortcut":"unknown","shortcut_workdir":"unknown","shortcut_flux":False,"repair":"not_required"}
+    try:
+        desk=native_desktop_folder() if desktop is None else Path(desktop).resolve()
+        link=desk/(NAME+".lnk")
+        if not link.is_file():return out
+        if link.is_symlink() or link.resolve()!=link or getattr(link.lstat(),"st_file_attributes",0)&0x400 or link.stat().st_size>1_000_000:raise ValueError("unsafe shortcut")
+        prior=link.read_bytes();old,args,work=native_shell_link(link)
+        out["shortcut"]=runtime_category(old);out["shortcut_workdir"]=runtime_category(work)
+        out["shortcut_flux"]=args in expected
+        wrong_target=out["shortcut"] in ("labieo","riko")
+        wrong_work=out["shortcut_workdir"] in ("labieo","riko")
+        if not wrong_target and not wrong_work:return out
+        if not out["shortcut_flux"]:out["repair"]="refused_unknown_shortcut";return out
+        if wrong_target and not approved:out["repair"]="awaiting_independent_runtime";return out
+        # exact argument comparison also binds the FLUX script and its data.
+        script=expected[args];correct_work=script.parent
+        replacement=target if wrong_target else None
+        new_work=correct_work if wrong_work else None
+        digest=hashlib.sha256(prior).hexdigest()
+        backup=data/("flux-desktop-shortcut-"+digest[:16]+".lnk")
+        if backup.exists():
+            if backup.is_symlink() or backup.read_bytes()!=prior:raise ValueError("shortcut backup conflict")
+        else:
+            with backup.open("xb") as f:f.write(prior);f.flush();os.fsync(f.fileno())
+        fd,tmp=tempfile.mkstemp(suffix=".lnk",dir=desk);os.close(fd);tmp=Path(tmp)
+        try:
+            shutil.copyfile(link,tmp)
+            native_shell_link(tmp,replacement,new_work)
+            new,args2,work2=native_shell_link(tmp)
+            if args2!=args or replacement is not None and os.path.normcase(new)!=os.path.normcase(str(replacement)) or new_work is not None and os.path.normcase(work2)!=os.path.normcase(str(new_work)):raise ValueError("shortcut readback mismatch")
+            if link.read_bytes()!=prior:raise ValueError("shortcut changed concurrently")
+            updated=tmp.read_bytes();os.replace(tmp,link)
+            try:
+                if link.read_bytes()!=updated or native_shell_link(link)!=(new,args2,work2):raise ValueError("shortcut replacement mismatch")
+            except Exception:
+                if link.read_bytes()==updated:
+                    with tempfile.NamedTemporaryFile(dir=desk,suffix=".lnk",delete=False) as f:
+                        restore=Path(f.name);f.write(prior)
+                    try:os.replace(restore,link)
+                    finally:restore.unlink(missing_ok=True)
+                raise
+            out["repair"]="repaired"
+        finally:tmp.unlink(missing_ok=True)
+    except (OSError,ValueError,TypeError):out["repair"]="deferred"
+    return out
+
 def runtime_isolation_check(data,desktop=None):
-    """Read actual local FLUX processes, repair only a positively misrouted FLUX shortcut.
-    No project/task stop, no terminal settings changes, no raw paths in report.
-    """
-    categories={"flux","system","labieo","riko","other","unknown"}
+    """Inspect actual FLUX paths, repair only verified FLUX shortcut. Transmit fixed categories."""
+    data=Path(data).resolve()
     report={"v":1,"kind":"runtime_isolation","t":int(time.time()),"runner":runtime_category(sys.executable),
-            "cockpit":[],"enrollment":[],"shortcut":"unknown","shortcut_flux":False,
+            "cockpit":[],"enrollment":[],"shortcut":"unknown","shortcut_workdir":"unknown","shortcut_flux":False,
             "terminal_default":"unknown","repair":"unavailable"}
     if os.name!="nt":return report
-    data=Path(data).resolve()
-    exe=Path(sys.executable).resolve()
-    candidate=exe.with_name("pythonw.exe")
+    exe=Path(sys.executable).resolve();candidate=exe.with_name("pythonw.exe")
     approved=(sys.version_info[:2]==(3,12) and report["runner"] in ("system","flux") and candidate.is_file()
               and candidate.resolve()==candidate and not candidate.is_symlink())
     root=Path(__file__).resolve().parents[2]
     choices={root,data.parent,root.parent/"LEVIF-SITE-GITHUB",root.parent/"FLUX-TITAN-RUNTIME"}
-    # Exact existing FLUX script arguments only. Never inspect a LABIEO shortcut.
-    args=[subprocess.list2cmdline([str(p/"flux/factory/factory_desktop.py"),"--data",str(data)])
-          for p in choices if (p/"flux/factory/factory_desktop.py").is_file() and not other_project_runtime(source=p,executable=exe if approved else root)]
-    cfg={"state":str(data),"desktop":str(Path(desktop).resolve()) if desktop is not None else "",
-         "candidate":str(candidate) if approved else "","args":args}
-    encoded=base64.b64encode(json.dumps(cfg,ensure_ascii=False).encode("utf8")).decode("ascii")
+    expected={subprocess.list2cmdline([str(p/"flux/factory/factory_desktop.py"),"--data",str(data)]):p/"flux/factory/factory_desktop.py"
+          for p in choices if (p/"flux/factory/factory_desktop.py").is_file() and not other_project_runtime(source=p,executable=root)}
+    report.update(check_flux_shortcut(data,desktop,approved,candidate,expected))
+    if desktop is not None:return report
+    # Short-lived read-only process/profile probe, separate from native shortcut.
     ps=r'''
 $ErrorActionPreference='Stop'
-$cfg=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('__CONFIG__')) | ConvertFrom-Json
 function Kind([string]$p) {
  if (!$p) {return 'unknown'}
  if ($p -match '(?i)(^|[\\/ ])c?labieo(?=[_\\/ .-]|$)') {return 'labieo'}
@@ -174,7 +270,7 @@ function Kind([string]$p) {
  if ($p -match '(?i)[\\/](Python(3\d{2})?|Programs[\\/]Python|hostedtoolcache[\\/]windows[\\/]Python)[\\/]') {return 'system'}
  return 'other'
 }
-$out=@{cockpit=@();enrollment=@();shortcut='unknown';shortcut_flux=$false;terminal_default='unknown';repair='not_required'}
+$out=@{cockpit=@();enrollment=@();terminal_default='unknown'}
 try {
  $procs=Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe' OR Name='py.exe' OR Name='pyw.exe'" -OperationTimeoutSec 5 -ErrorAction Stop
  foreach ($p in $procs) {
@@ -185,41 +281,6 @@ try {
  $out.cockpit=@($out.cockpit | Sort-Object -Unique)
  $out.enrollment=@($out.enrollment | Sort-Object -Unique)
 } catch {}
-try {
- $desk=if ($cfg.desktop) {$cfg.desktop} else {[Environment]::GetFolderPath('DesktopDirectory')}
- $shortcut=Join-Path $desk 'FLUX TITAN - Factory.lnk'
- if (Test-Path -LiteralPath $shortcut -PathType Leaf) {
-  $item=Get-Item -LiteralPath $shortcut
-  if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {throw 'unsafe shortcut'}
-  $shell=New-Object -ComObject WScript.Shell
-  $link=$shell.CreateShortcut($shortcut)
-  $target=[string]$link.TargetPath;$arguments=[string]$link.Arguments
-  $out.shortcut=Kind $target
-  $out.shortcut_flux=($cfg.args -contains $arguments)
-  if ($out.shortcut -in @('labieo','riko')) {
-   $out.repair='awaiting_independent_runtime'
-   if (!$out.shortcut_flux) {$out.repair='refused_unknown_shortcut'}
-   elseif ($cfg.candidate -and (Kind $cfg.candidate) -in @('flux','system') -and (Test-Path -LiteralPath $cfg.candidate -PathType Leaf)) {
-    $backup=Join-Path $cfg.state ('flux-desktop-shortcut-'+[Guid]::NewGuid().ToString('N')+'.lnk')
-    Copy-Item -LiteralPath $shortcut -Destination $backup -ErrorAction Stop
-    try {
-     $check=$shell.CreateShortcut($shortcut)
-     if ($check.TargetPath -ne $target -or $check.Arguments -ne $arguments) {throw 'concurrent shortcut change'}
-     $check.TargetPath=$cfg.candidate;$check.Save()
-     $confirmed=$shell.CreateShortcut($shortcut)
-     if ($confirmed.TargetPath -ne $cfg.candidate -or $confirmed.Arguments -ne $arguments) {throw 'shortcut readback failed'}
-     $out.repair='repaired'
-    } catch {
-     # Restore only if this operation still owns the changed target.
-     $current=$shell.CreateShortcut($shortcut)
-     if ($current.TargetPath -eq $cfg.candidate -and $current.Arguments -eq $arguments) {Copy-Item -LiteralPath $backup -Destination $shortcut -Force}
-     $out.repair='deferred'
-    }
-   }
-  }
- }
-} catch {$out.repair='deferred'}
-# Read only the fixed Windows Terminal default-profile metadata. Do not edit.
 try {
  foreach ($file in @((Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal\settings.json'),(Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json'))) {
   if (!(Test-Path -LiteralPath $file -PathType Leaf)) {continue}
@@ -232,37 +293,21 @@ try {
  }
 } catch {}
 $out|ConvertTo-Json -Compress
-'''.replace("__CONFIG__",encoded)
-    # Separate shortcut inspection/repair from WMI. A slow CIM service must
-    # never suppress a safe shortcut result or delay production.
-    process_start=ps.index("try {\n $procs=")
-    shortcut_start=ps.index("try {\n $desk=")
-    terminal_start=ps.index("# Read only the fixed Windows Terminal")
-    end=ps.index("$out|ConvertTo-Json -Compress")
-    initial=ps[:process_start];output=ps[end:]
-    scripts=[("shortcut",initial+ps[shortcut_start:terminal_start]+output,12)]
-    if desktop is None:scripts.append(("process",initial+ps[process_start:shortcut_start]+ps[terminal_start:end]+output,12))
+'''
+    categories={"flux","system","labieo","riko","other","unknown"}
     try:
         system=Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe"
         if not system.is_file():return report
         env={k:os.environ[k] for k in ("SystemRoot","SystemDrive","WINDIR","LOCALAPPDATA","APPDATA","USERPROFILE","HOMEDRIVE","HOMEPATH","PROGRAMDATA","ProgramFiles","USERNAME","USERDOMAIN","PATH","PATHEXT","COMSPEC","TEMP","TMP") if k in os.environ}
-        for kind,body,timeout in scripts:
-            try:
-                command=base64.b64encode(body.encode("utf-16le")).decode("ascii")
-                proc=subprocess.run([str(system),"-NoProfile","-NonInteractive","-EncodedCommand",command],
-                    capture_output=True,text=True,timeout=timeout,check=True,env=env,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
-                result=json.loads(proc.stdout)
-                if kind=="process":
-                    for k in ("cockpit","enrollment"):
-                        values=result.get(k)
-                        if isinstance(values,list):report[k]=sorted({v for v in values if isinstance(v,str) and v in categories})
-                    if result.get("terminal_default") in categories:report["terminal_default"]=result["terminal_default"]
-                else:
-                    if result.get("shortcut") in categories:report["shortcut"]=result["shortcut"]
-                    if type(result.get("shortcut_flux")) is bool:report["shortcut_flux"]=result["shortcut_flux"]
-                    if result.get("repair") in {"not_required","awaiting_independent_runtime","refused_unknown_shortcut","repaired","deferred"}:report["repair"]=result["repair"]
-            except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError):pass
-    except (OSError,ValueError,TypeError,KeyError):pass
+        command=base64.b64encode(ps.encode("utf-16le")).decode("ascii")
+        proc=subprocess.run([str(system),"-NoProfile","-NonInteractive","-EncodedCommand",command],
+            capture_output=True,text=True,timeout=12,check=True,env=env,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+        result=json.loads(proc.stdout)
+        for k in ("cockpit","enrollment"):
+            values=result.get(k)
+            if isinstance(values,list):report[k]=sorted({v for v in values if isinstance(v,str) and v in categories})
+        if result.get("terminal_default") in categories:report["terminal_default"]=result["terminal_default"]
+    except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError):pass
     return report
 
 def enroll_key_in_dashboard(data,read_secret,windows=None):

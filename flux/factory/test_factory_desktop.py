@@ -83,15 +83,15 @@ class RunnerHealthTest(unittest.TestCase):
             self.skipTest("Independent Python 3.12 fixture unavailable")
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp).resolve();data=root/"data";data.mkdir();folder=root/"desktop";folder.mkdir()
-            wrong=root/"CLABIEO_STUDIO_INSTALL";wrong.mkdir();fake=wrong/"pythonw.exe";fake.write_bytes(b"fixture")
+            wrong=root/"CLABIEO_STUDIO_INSTALL";wrong.mkdir();fake=wrong/"pythonw.exe";from shutil import copy2;copy2(sys.executable,fake);original_fake=fake.stat().st_size
             self.assertEqual(desktop.install_shortcut(data,desktop=folder),"created")
             link=folder/(desktop.NAME+".lnk")
-            command="$s=New-Object -ComObject WScript.Shell; $l=$s.CreateShortcut("+desktop.ps_quote(str(link))+"); $l.TargetPath="+desktop.ps_quote(str(fake))+"; $l.Save()"
-            subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-Command",command],check=True,capture_output=True,timeout=20)
+            desktop.native_shell_link(link,new_target=fake,new_workdir=wrong)
+            self.assertEqual(desktop.runtime_category(desktop.native_shell_link(link)[0]),"labieo")
             report=desktop.runtime_isolation_check(data,desktop=folder)
             self.assertEqual(report["shortcut"],"labieo")
-            self.assertTrue(report["shortcut_flux"]);self.assertEqual(report["repair"],"repaired")
-            self.assertEqual(fake.read_bytes(),b"fixture")
+            self.assertTrue(report["shortcut_flux"]);self.assertEqual(report["repair"],"repaired");self.assertEqual(report["shortcut_workdir"],"labieo")
+            self.assertEqual(fake.stat().st_size,original_fake)
             self.assertEqual(len(list(data.glob("flux-desktop-shortcut-*.lnk"))),1)
             again=desktop.runtime_isolation_check(data,desktop=folder)
             self.assertIn(again["shortcut"],("system","flux"));self.assertEqual(again["repair"],"not_required")

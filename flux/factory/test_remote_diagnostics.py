@@ -56,7 +56,7 @@ class DiagnosticsTests(unittest.TestCase):
     def test_optional_isolation_proof_never_serializes_raw_path(self):
         with tempfile.TemporaryDirectory() as root:
             state=Path(root)
-            fake={"v":1,"kind":"runtime_isolation","t":1000,"runner":"system","cockpit":["labieo"],"enrollment":[],"shortcut":"labieo","shortcut_flux":True,"terminal_default":"unknown","repair":"repaired"}
+            fake={"v":1,"kind":"runtime_isolation","t":1000,"runner":"system","cockpit":["labieo"],"enrollment":[],"shortcut":"labieo","shortcut_workdir":"labieo","shortcut_flux":True,"terminal_default":"unknown","repair":"repaired"}
             with patch.object(d,"isolation_ready_for_state",return_value=True),patch("factory_desktop.runtime_isolation_check",return_value=fake),patch.object(d,"encrypt",side_effect=[{"schema":1,"ciphertext":"health"},{"schema":1,"ciphertext":"isolation"}]) as enc,patch.object(d,"publish") as pub,patch.object(d.time,"time",return_value=1000):
                 self.assertTrue(d.tick(state,"token"))
                 self.assertEqual(pub.call_args.args[0]["isolation"]["ciphertext"],"isolation")
