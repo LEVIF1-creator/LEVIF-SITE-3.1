@@ -362,6 +362,18 @@
       "sha256": "e854c57d4a9eebced7d70279e317ccf629a95ea029b37e222f594db548fd26b1"
     },
     {
+      "sku": "FLUX-PY-INNOV-0E824210E88E74018EF0C69EDEF54FB0E83C4747EB361A2EAF39E2BA0481049D",
+      "title": "Logistics dock overlap",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "1c811f19478ac99cb2b495d3efa2e4f3b2e87413530ce0a07a75e3687c7cdfd4",
+      "occupation_codes": [
+        "N1209"
+      ]
+    },
+    {
       "sku": "FLUX-PY-INNOV-109B43845C0FC2B8AF6A317F5DBE921FEE8B59886ADFD973E7FC95AAB91F56A3",
       "title": "Audit CSV — chronologie, concordance des références",
       "brand": "LEVIF FLUX",
@@ -471,6 +483,18 @@
       "status": "technical_candidate",
       "payment_enabled": false,
       "sha256": "52d323044ad2d4e2d3089200139c2b217229f0e7a0edcc95a53264d53e3266df"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-3A499A493C6F1B86EE12D44951C0031AF2E226215312FCB388216A9B02454852",
+      "title": "Logistics otif by carrier",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "67eb701326a48b67e67eca4b76ca0077863db08290d5e12344b81900b8120cd7",
+      "occupation_codes": [
+        "N1209"
+      ]
     },
     {
       "sku": "FLUX-PY-INNOV-421963C16E9E74318561E4470FC35F0097E7CDE0DF12D6500ADC92A0367F2EE8",
@@ -645,6 +669,18 @@
       "status": "technical_candidate",
       "payment_enabled": false,
       "sha256": "1583d19e9a11d7289aafe78bae8e563d75a41e1bab5b5b35d2ce2049266295f0"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-8B4510BAB71DD008F25017EE38501A85EC6FECE0451EDE47E4199FF12D55E36E",
+      "title": "Ecom refund review",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "1b4f372d8eab81d89f8263cfb537c7be1829707fdd217fdd44706fab6e875dd8",
+      "occupation_codes": [
+        "D1438"
+      ]
     },
     {
       "sku": "FLUX-PY-INNOV-8F5ED44C3628B90778786AD75F9592FA6A35CC54CE9960FBF1623B1603098ADD",
