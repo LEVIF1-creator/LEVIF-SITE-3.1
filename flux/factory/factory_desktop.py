@@ -499,6 +499,91 @@ def ask_key_masked(parent,prompt):
             super().cancel(event)
     return MaskedKeyDialog(parent,"FLUX TITAN — Chiffrement local").result
 
+_START_FACTORY_PS = r"""
+$ErrorActionPreference='Stop'
+try {
+ $cfg=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($env:FLUX_OPERATOR_START))|ConvertFrom-Json
+ $task=Get-ScheduledTask -TaskName 'LEVIF FLUX TITAN' -TaskPath '\' -ErrorAction SilentlyContinue
+ if (!$task) {Write-Output 'task_missing';exit 0}
+ if (@($task).Count -ne 1 -or @($task.Actions).Count -ne 1 -or [string]$task.Settings.MultipleInstances -ne 'IgnoreNew') {Write-Output 'task_identity_mismatch';exit 0}
+ $me=[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+ $u=[string]$task.Principal.UserId; $sid=if($u -match '^S-1-'){$u}else{([System.Security.Principal.NTAccount]::new($u)).Translate([System.Security.Principal.SecurityIdentifier]).Value}
+ if ($me -ne $sid) {Write-Output 'task_identity_mismatch';exit 0}
+ $a=$task.Actions[0];$runner=$null
+ if ([IO.Path]::GetFileName($a.Execute) -ine 'powershell.exe') {Write-Output 'task_identity_mismatch';exit 0}
+ foreach($file in $cfg.scripts){
+  if (([string]$a.Arguments).Trim() -ieq ('-NoProfile -ExecutionPolicy Bypass -File "'+$file+'"')){$runner=$file;break}
+ }
+ if (!$runner -or !(Test-Path -LiteralPath $runner -PathType Leaf)) {Write-Output 'task_identity_mismatch';exit 0}
+ if ($task.State -eq 'Running') {Write-Output 'already_running';exit 0}
+ if ($task.State -ne 'Ready') {Write-Output 'task_not_ready';exit 0}
+ if (!(Get-Content -LiteralPath $runner -Raw).Contains("& '"+$cfg.exe.Replace("'","''")+"' -E -s -S -B")) {Write-Output 'runner_unverified';exit 0}
+ $workers=Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe' OR Name='py.exe' OR Name='pyw.exe'" -OperationTimeoutSec 5 -ErrorAction Stop
+ if (@($workers|Where-Object {$_.CommandLine -match '(?i)[\\/]flux[\\/]factory[\\/](factory|isolated_cycle)\.py(?:["\s]|$)'}).Count -gt 0){Write-Output 'worker_present';exit 0}
+ try {$lock=[IO.File]::Open((Join-Path $cfg.data 'runner.lock'),'OpenOrCreate','ReadWrite','None');$lock.Dispose()}
+ catch {Write-Output 'runner_busy';exit 0}
+ # The scheduler and runner lock prevent concurrent starts even if state changes here.
+ Start-ScheduledTask -InputObject $task -ErrorAction Stop
+ Write-Output 'start_requested'
+} catch {Write-Output 'scheduler_error'}
+"""
+
+def start_registered_factory(data):
+    """Start only the existing exact, independently configured FLUX task."""
+    if os.name!="nt":return "not_windows"
+    if other_project_runtime() or other_project_runtime(source=data) or runtime_category(sys.executable)!="flux":return "runtime_unverified"
+    data=Path(data).resolve();exe=Path(sys.executable).resolve().with_name("python.exe")
+    if not exe.is_file() or "flux-python-" not in str(exe).lower():return "runtime_unverified"
+    scripts=[]
+    for name in ("run-factory.ps1","run-factory-isolated.ps1"):
+        path=data/name
+        try:
+            if path.is_symlink() or path.resolve()!=path or not path.is_file() or path.stat().st_size>65536:continue
+            raw=path.read_text(encoding="utf-8-sig")
+            if "$env:FLUX_TITAN_DATA = "+ps_quote(data) in raw and "runner.lock" in raw and "& "+ps_quote(exe)+" -E -s -S -B" in raw:scripts.append(str(path))
+        except (OSError,ValueError):continue
+    if not scripts:return "runner_unverified"
+    import python_runtime
+    env=python_runtime.clean_environment(True)
+    env["FLUX_OPERATOR_START"]=base64.b64encode(json.dumps({"data":str(data),"scripts":scripts,"exe":str(exe)}).encode()).decode("ascii")
+    system=Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe"
+    try:
+        proc=subprocess.run([str(system),"-NoProfile","-NonInteractive","-Command",_START_FACTORY_PS],env=env,capture_output=True,text=True,timeout=25,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+        result=proc.stdout.strip()
+        return result if proc.returncode==0 and result in {"task_missing","task_identity_mismatch","already_running","task_not_ready","runner_unverified","worker_present","runner_busy","start_requested","scheduler_error"} else "scheduler_error"
+    except (OSError,subprocess.SubprocessError):return "scheduler_error"
+
+def operator_pause(data):
+    settings=control_api.load(data)
+    if settings.get("invalid"):return "configuration_invalid"
+    if not settings["paused"]:
+        settings["paused"]=True;control_api.save(data,settings)
+    return "pause_requested"
+
+def operator_resume(data):
+    settings=control_api.load(data)
+    if settings.get("invalid"):return "configuration_invalid"
+    if settings["paused"]:
+        settings["paused"]=False;control_api.save(data,settings)
+    return start_registered_factory(data)
+
+def operator_diagnostic(data):
+    reports=snapshot(data);health,detail=runner_health(reports.get("runner-status"))
+    cycle=mapping(reports.get("integrated-cycle"));sale=mapping(reports.get("sales-status"));tests=mapping(reports.get("titan-selftest"))
+    resources=control_api.resource_snapshot(data)
+    return "\n".join((
+        "Interpréteur FLUX : "+runtime_category(sys.executable),
+        "Rapports lisibles : "+str(sum(x is not None for x in reports.values()))+"/"+str(len(REPORTS)),
+        "Superviseur : "+health+" — "+detail,
+        "Cycle : "+str(cycle.get("phase","non confirmé")),
+        "Autotests : "+str(tests.get("status","non confirmé")),
+        "Chiffrement : "+str(mapping(sale.get("encrypted_staging")).get("status","non confirmé")),
+        "Publication : "+str(mapping(reports.get("publication-status")).get("status","non confirmée")),
+        "Disque libre : "+f"{resources['disk_free_bytes']/1024**3:.1f} Gio",
+        "Ollama FLUX 11435 : "+("port ouvert (modèle non vérifié)" if control_api._flux_ollama_port_open() else "port indisponible"),
+        "Vérification locale en lecture seule. Aucun produit déclaré qualifié."
+    ))
+
 def launch(data):
     import tkinter as tk
     from tkinter import ttk, messagebox
@@ -539,6 +624,76 @@ def launch(data):
             os.startfile(str(path))
         except (OSError, AttributeError):
             messagebox.showwarning(NAME, "Dossier indisponible : " + str(path))
+    # Main operational commands, separate from the advanced configuration tab.
+    import queue, threading
+    operation_result=queue.Queue(maxsize=1)
+    operation_busy=False
+    operation_feedback=tk.StringVar(value="Commandes : pause coopérative, démarrage du lanceur FLUX vérifié.")
+    main_commands=tk.Frame(root,bg=bg)
+    main_commands.pack(fill="x",padx=20,pady=(0,5),before=tools)
+    def pause_now():
+        try:
+            result=operator_pause(data)
+            operation_feedback.set("Pause demandée. Le lot actif se termine sans interruption." if result=="pause_requested" else "Configuration invalide : usine déjà protégée par la pause.")
+        except (OSError,ValueError):
+            operation_feedback.set("Impossible d’enregistrer la pause ; vérifier le dossier de données.")
+    replies={
+        "start_requested":"Démarrage demandé au planificateur FLUX. Attendre le prochain rapport moteur.",
+        "already_running":"Lanceur FLUX déjà actif. Reprise autorisée, attendre la prise en compte.",
+        "worker_present":"Un moteur FLUX est déjà présent. Aucun doublon lancé.",
+        "runner_busy":"Lanceur verrouillé : aucun démarrage concurrent.",
+        "task_missing":"Tâche FLUX absente ; aucune tâche créée.",
+        "task_not_ready":"Tâche FLUX indisponible ; aucun démarrage forcé.",
+        "task_identity_mismatch":"Identité de la tâche FLUX non conforme : démarrage refusé.",
+        "runner_unverified":"Lanceur indépendant non vérifié : démarrage refusé.",
+        "runtime_unverified":"Interpréteur FLUX non vérifié : démarrage refusé.",
+        "scheduler_error":"Planificateur inaccessible ; aucun démarrage confirmé.",
+        "configuration_invalid":"Configuration invalide. Corriger les réglages avant la reprise.",
+        "not_windows":"Démarrage automatique disponible sur Windows."
+    }
+    def run_operator(label,action,show_details=False):
+        nonlocal operation_busy
+        if operation_busy:return
+        operation_busy=True
+        operation_feedback.set(label+" en cours…")
+        def job():
+            try:operation_result.put((True,action()))
+            except Exception:operation_result.put((False,None))
+        def finish():
+            nonlocal operation_busy
+            try:ok,value=operation_result.get_nowait()
+            except queue.Empty:
+                root.after(100,finish);return
+            operation_busy=False
+            if not ok:
+                operation_feedback.set(label+" : vérification indisponible, aucune réussite annoncée.")
+            elif show_details:
+                operation_feedback.set(label+" terminé. Consulte le résultat.")
+                messagebox.showinfo(NAME,str(value),parent=root)
+            else:operation_feedback.set(replies.get(value,str(value)))
+        threading.Thread(target=job,daemon=True,name="FLUX-operator").start()
+        root.after(100,finish)
+    def repair_shortcut():
+        if other_project_runtime() or runtime_category(sys.executable)!="flux":return "Raccourci : identité FLUX non vérifiée."
+        folder=native_desktop_folder()
+        created=install_shortcut(data,desktop=folder)
+        report=runtime_isolation_check(data,desktop=folder)
+        return "Raccourci FLUX : "+str(created)+" / "+str(report.get("repair","non confirmé"))+" · cible "+str(report.get("shortcut","inconnue"))
+    def recover_ollama():
+        value=control_api.recover_local_ollama(data,control_api.load(data))
+        return "Ollama FLUX 11435 : "+str(value.get("status","non confirmé"))+" (le port ouvert ne prouve pas une génération)."
+    for label,colour,callback in (
+        ("OUVRIR",panel,lambda:open_folder(data)),
+        ("PAUSE","#a95b25",pause_now),
+        ("DÉMARRER / REPRENDRE","#26734d",lambda:run_operator("Démarrage / reprise",lambda:operator_resume(data)))):
+        tk.Button(main_commands,text=label,command=callback,bg=colour,fg=fg,activebackground=accent,activeforeground=bg,
+                  relief="flat",font=("Segoe UI",13,"bold"),padx=14,pady=12).pack(side="left",padx=4,expand=True,fill="x")
+    tk.Label(root,textvariable=operation_feedback,fg=muted,bg=bg,wraplength=1050,anchor="w").pack(fill="x",padx=24,before=tools)
+    maintenance=ttk.Frame(root)
+    maintenance.pack(fill="x",padx=20,pady=(0,4),before=tools)
+    ttk.Button(maintenance,text="Vérifier",command=lambda:run_operator("Diagnostic",lambda:operator_diagnostic(data),True)).pack(side="left",padx=3)
+    ttk.Button(maintenance,text="Raccourci",command=lambda:run_operator("Réparation du raccourci FLUX",repair_shortcut)).pack(side="left",padx=3)
+    ttk.Button(maintenance,text="Ollama",command=lambda:run_operator("Récupération Ollama FLUX",recover_ollama)).pack(side="left",padx=3)
     ttk.Button(tools, text="Archives ZIP", command=lambda: open_folder(data/"output")).pack(side="left", padx=3)
     ttk.Button(tools, text="Données locales", command=lambda: open_folder(data)).pack(side="left", padx=3)
     ttk.Button(tools, text="Prototypes privés", command=lambda: open_folder(data/"experimental")).pack(side="left", padx=3)
