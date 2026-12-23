@@ -52,7 +52,7 @@ jobs:
         run: python -m unittest discover -s flux/factory -p 'test_factory_desktop.py'
       - name: Validate exact ZIP staging on Windows
         working-directory: flux/factory
-        run: python -m unittest test_factory_control test_titan_queue test_remote_diagnostics test_node_runtime
+        run: python -m unittest test_factory_control test_titan_queue test_remote_diagnostics test_node_runtime test_pilot_qualification
       - name: Validate actual local selftest gate and persistent checkpoint on Windows
         working-directory: flux/factory
         shell: pwsh
