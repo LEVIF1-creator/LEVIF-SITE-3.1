@@ -447,7 +447,7 @@ def normalize_key_input(value):
     return value if re.fullmatch(r"[0-9a-fA-F]{64}",value) else None
 
 def ask_key_masked(parent,prompt):
-    """Local clipboard access only on an explicit press; no child process or logging."""
+    """Local clipboard access only on an explicit paste; no child process or logging."""
     import tkinter as tk
     from tkinter import ttk, simpledialog
     class MaskedKeyDialog(simpledialog.Dialog):
@@ -455,15 +455,17 @@ def ask_key_masked(parent,prompt):
             ttk.Label(master,text=prompt,wraplength=430).pack(fill="x",pady=(4,8))
             self.entry=tk.Entry(master,show="*",width=58,exportselection=False)
             self.entry.pack(fill="x",pady=4)
-            self.feedback=ttk.Label(master,text="64 caractères hexadécimaux. Le contenu reste masqué.",wraplength=430)
+            self.feedback=ttk.Label(master,text="64 caractères hexadécimaux · Ctrl+V ou clic droit → Coller. Le contenu reste masqué.",wraplength=430)
             self.feedback.pack(fill="x",pady=4)
-            ttk.Button(master,text="Coller la clé",command=self.paste_key).pack(pady=5)
+            # Native paste event plus explicit Windows bindings; right click
+            # opens the usual Paste menu, without a separate button.
+            self.entry.bind("<<Paste>>",self.paste_key)
             self.entry.bind("<Control-v>",self.paste_key)
             self.entry.bind("<Control-V>",self.paste_key)
             self.entry.bind("<Shift-Insert>",self.paste_key)
-            menu=tk.Menu(self.entry,tearoff=False)
-            menu.add_command(label="Coller la clé",command=self.paste_key)
-            self.entry.bind("<Button-3>",lambda e:menu.tk_popup(e.x_root,e.y_root))
+            self.paste_menu=tk.Menu(self.entry,tearoff=False)
+            self.paste_menu.add_command(label="Coller",command=self.paste_key)
+            self.entry.bind("<Button-3>",lambda e:self.paste_menu.tk_popup(e.x_root,e.y_root))
             return self.entry
         def paste_key(self,event=None):
             try:value=normalize_key_input(self.clipboard_get())
@@ -716,14 +718,13 @@ def launch(data):
         for item in matches[:1000]:cat_tree.insert("","end",values=item)
         cat_info.set(f"{min(1000,len(matches))} / {len(matches)} résultats filtrés" if report else "Rapport catalogue indisponible")
     search.trace_add("write",render_catalog)
-    def refresh():
+    def render_snapshot(reports,c):
         nonlocal current
-        current=snapshot(data)
+        current=reports
         s=summary(current)
         for key,var in values.items():var.set(s[key])
         status.set(s["freshness"]+" · Dernier inventaire : "+s["updated"]+" · "+str(data))
         cycle=mapping(current.get("integrated-cycle"))
-        c=control_api.load(data)
         requested="PAUSE DEMANDÉE" if c["paused"] else "PRODUCTION AUTORISÉE"
         applied=cycle.get("control_updated_at")==c["updated_at"]
         command_state.set(requested+" · "+("Réglage lu par le moteur" if applied else "En attente de lecture par le moteur")+" · "+str(cycle.get("phase","état inconnu")))
@@ -756,11 +757,49 @@ def launch(data):
             stage_tree.insert("","end",values=("ZIP privés locaux",sales["local_staging_status"],f"Vérifiés : {staged.get('staged_exact_zip',0)} · En attente : {staged.get('queued',0)} · Anomalies : {sum(v for k,v in staged.items() if k not in ('staged_exact_zip','queued') and type(v) is int)}"))
         render_qualification()
         render_catalog()
-    ttk.Button(tools,text="Actualiser",command=refresh).pack(side="right")
-    tk.Label(root,text="Actualisation toutes les 10 s · Fermer cette fenêtre ne ferme pas l'usine",bg=bg,fg=muted).pack(pady=(0,10))
+    # Report I/O may be slow on a busy disk. Read off the Tk thread;
+    # all widget updates remain on the main thread.
+    import queue, threading
+    completion=queue.Queue(maxsize=1)
+    reading=False
+    revision=0
+    refreshed=tk.StringVar(value="En attente de la première lecture")
+    tk.Label(root,textvariable=refreshed,bg=bg,fg=muted,anchor="w").pack(fill="x",padx=24,pady=(0,4))
+    def refresh():
+        nonlocal reading
+        if reading:return
+        reading=True
+        refreshed.set("Actualisation en cours…")
+        refresh_button.configure(state="disabled",text="Lecture…")
+        def read_worker():
+            try:completion.put((snapshot(data),control_api.load(data)))
+            except Exception:completion.put(None)
+        threading.Thread(target=read_worker,daemon=True,name="FLUX-reports").start()
+        root.after(50,finish_refresh)
+    def finish_refresh():
+        nonlocal reading,revision
+        try:result=completion.get_nowait()
+        except queue.Empty:
+            root.after(50,finish_refresh)
+            return
+        try:
+            if result is None:raise ValueError("report unavailable")
+            render_snapshot(*result)
+            revision+=1
+            readable=sum(v is not None for v in result[0].values())
+            refreshed.set(f"Rapports actualisés à {datetime.now():%H:%M:%S} · Lecture n° {revision} · {readable}/{len(REPORTS)} lisibles")
+        except Exception:
+            # pythonw has no console; show the failure and retry on the next tick.
+            refreshed.set("Actualisation incomplète. Les dernières données lisibles restent affichées ; nouvelle tentative dans 10 s.")
+        finally:
+            reading=False
+            refresh_button.configure(state="normal",text="Actualiser")
+    refresh_button=ttk.Button(tools,text="Actualiser",command=refresh)
+    refresh_button.pack(side="right")
+    tk.Label(root,text="Actualise les rapports toutes les 10 s. Pour une nouvelle version, fermer puis rouvrir le tableau (sans arrêter l’usine).",bg=bg,fg=muted,wraplength=950).pack(pady=(0,10))
     def tick():
-        refresh()
-        root.after(10000,tick)
+        try:refresh()
+        finally:root.after(10000,tick)
     tick()
     root.mainloop()
 
