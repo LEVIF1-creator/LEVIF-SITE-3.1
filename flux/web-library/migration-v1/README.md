@@ -1,2 +1,0 @@
-# FLUX migration V1
-Inventory and immutable staging only. No commercial publication. Run `python -m unittest test_factory` then `python factory.py /archives /staging`. Mapping must be explicitly reviewed. Optional `--mapping mapping.json --library /v3.3 --stage` copies original ZIP and reference HTML without replacing content. Next gate: preserve product metadata, implement per-site transformation, browser regression, human quality review and rollback. Target 3000 sites, not a verified inventory. No Make or Stripe actions.

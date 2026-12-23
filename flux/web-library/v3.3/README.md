@@ -1,2 +1,0 @@
-# FLUX Web V3.3
-90 prototypes autonomes, 30 calculateurs métier. Essentiel : calcul; Signature : comparatif; Prestige : export JSON. Ouvrir demos/XX/gamme/index.html. Les calculs sont indicatifs, sans validation réglementaire. build.py nécessite la V3.2 originale; test.py nécessite Chromium et Playwright. Les exports sont testés par interception du Blob, non par téléchargement disque. Aucun serveur ni paiement.

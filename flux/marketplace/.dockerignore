@@ -1,6 +1,0 @@
-.env
-data
-private
-__pycache__
-*.db
-*.zip
