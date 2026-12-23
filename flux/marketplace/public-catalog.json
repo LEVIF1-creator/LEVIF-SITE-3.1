@@ -344,6 +344,24 @@
       "sha256": "e854c57d4a9eebced7d70279e317ccf629a95ea029b37e222f594db548fd26b1"
     },
     {
+      "sku": "FLUX-PY-INNOV-109B43845C0FC2B8AF6A317F5DBE921FEE8B59886ADFD973E7FC95AAB91F56A3",
+      "title": "Audit CSV — chronologie, concordance des références",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "2237c1087fc3c232725a0b7d5135cf60bf6b153debbcfbd564edeefdacc1dcf8"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-109B43845C0FC2B8AF6A317F5DBE921FEE8B59886ADFD973E7FC95AAB91F56A3-WEBAPP-V1",
+      "title": "Innov 109B43845C0Fc2B8Af6A317F5Dbe921Fee8B59886Adfd973E7Fc95Aab91F56A3 Webapp V1",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "d976297aad6002cc3fcc988fd07e139238b53e44132070e1c57cced929a92a3a"
+    },
+    {
       "sku": "FLUX-PY-INNOV-15B5B8AC78D45C97E7B6C808BCD28C08D8B6A37196ACA4A7683D844DE7351413",
       "title": "Calendrier des interventions récurrentes",
       "brand": "LEVIF FLUX",
