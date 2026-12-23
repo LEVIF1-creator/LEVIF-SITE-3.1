@@ -1358,6 +1358,9 @@ def main():
                 if args.build: manufacture()
                 cycle()
                 result=0
+        if args.progressive and os.name=="nt":
+            import python_runtime
+            python_runtime.schedule_idle_cutover(STATE,ROOT,int(result or 0))
         if not args.watch:return int(result or 0)
         # Retry the persistent queue even when a family failed; the per-family
         # retry_state already applies bounded backoff.

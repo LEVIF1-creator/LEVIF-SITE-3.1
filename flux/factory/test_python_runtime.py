@@ -1,4 +1,4 @@
-import hashlib,io,os,tarfile,tempfile,unittest
+import hashlib,io,os,tarfile,tempfile,unittest,subprocess
 from pathlib import Path
 from unittest.mock import patch
 import python_runtime as p
@@ -60,6 +60,39 @@ class RuntimeTests(unittest.TestCase):
             with patch.object(p.sys,"executable",str(foreign)),patch.object(p,"choose",side_effect=RuntimeError),patch.object(p.subprocess,"call") as call:
                 self.assertEqual(p.handoff(state,state,state/"factory.py",[],windows=True),75)
                 call.assert_not_called()
+    def test_idle_cutover_refuses_without_confirmed_foreign_parent(self):
+        import json,time
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve();exe=root/"flux-python-test"/"python.exe";exe.parent.mkdir();exe.write_bytes(b"fixture")
+            (root/"integrated-cycle.json").write_text(json.dumps({"pid":os.getpid(),"phase":"cycle_finished","current_stage":None,"updated_at":time.time()}))
+            start=patch.object(p.subprocess,"Popen")
+            with start as launch,patch.object(p.sys,"executable",str(exe)):
+                (root/"runtime-isolation-status.json").write_text(json.dumps({"runner":"flux","parent_runner":"unknown","t":time.time()}))
+                self.assertEqual(p.schedule_idle_cutover(root,root,0,windows=True),"awaiting_parent_proof")
+                (root/"runtime-isolation-status.json").write_text(json.dumps({"runner":"flux","parent_runner":"shared_flux_task","t":time.time()}))
+                self.assertEqual(p.schedule_idle_cutover(root,root,1,windows=True),"not_required")
+                self.assertEqual(p.schedule_idle_cutover(root,root,0,windows=True),"runner_not_verified")
+                launch.assert_not_called()
+    @unittest.skipUnless(os.name=="nt","Windows parser only, no scheduled task mutation")
+    def test_cutover_script_parses_before_any_real_task_change(self):
+        import json,time,base64
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve();exe=root/"flux-python-test"/"python.exe";exe.parent.mkdir();exe.write_bytes(b"fixture")
+            (root/"integrated-cycle.json").write_text(json.dumps({"pid":os.getpid(),"phase":"cycle_finished","current_stage":None,"updated_at":time.time()}))
+            (root/"runtime-isolation-status.json").write_text(json.dumps({"runner":"flux","parent_runner":"shared_flux_task","t":time.time()}))
+            script=root/"run-factory.ps1"
+            script.write_text("$env:FLUX_TITAN_DATA = '"+str(root)+"'\n# runner.lock\n& '"+str(exe)+"' -E -s -S -B flux/factory/factory.py --progressive\n",encoding="utf8")
+            with patch.object(p.sys,"executable",str(exe)),patch.object(p.subprocess,"Popen") as launch:
+                launch.return_value.poll.return_value=0
+                self.assertEqual(p.schedule_idle_cutover(root,root,0),"checking")
+                raw=launch.call_args.args[0][-1]
+            # Parse only; absolutely no execution of Stop-ScheduledTask.
+            self.assertLess(len(raw),30000)
+            source=root/"cutover-for-parse.ps1";source.write_text(base64.b64decode(raw).decode("utf-16le"),encoding="utf-8-sig")
+            parser="$s=Get-Content -LiteralPath '"+str(source).replace("'","''")+"' -Raw; $e=$null;$t=$null;[System.Management.Automation.Language.Parser]::ParseInput($s,[ref]$t,[ref]$e)|Out-Null;if($e.Count){$e|Out-String;exit 1}"
+            r=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-EncodedCommand",base64.b64encode(parser.encode("utf-16le")).decode()],capture_output=True,timeout=20)
+            # Avoid any raw Windows process details in error output.
+            self.assertEqual(r.returncode,0)
     @unittest.skipUnless(os.name=="nt" and os.environ.get("FLUX_RUNTIME_RELEASE_TEST")=="1","Explicit disposable Windows vendor runtime validation")
     def test_actual_pinned_portable_runtime_with_tk(self):
         arch=p.architecture();self.assertIn(arch,p.ASSETS)
