@@ -187,7 +187,14 @@ def tick(state, token):
     report_path=state/"remote-diagnostics-status.json"
     factory_control.atomic_json(report_path,{"attempt_at":now,"status":"sending"})
     try:
-        publish(encrypt(snapshot(state,now)),token)
+        envelope=encrypt(snapshot(state,now))
+        # Optional bounded encrypted proof of the first real commercial candidate.
+        try:
+            import pilot_qualification
+            proof=pilot_qualification.receipt(state,now)
+            if proof is not None:envelope["pilot"]=encrypt(proof)
+        except Exception:pass  # Optional proof must never suppress the health report.
+        publish(envelope,token)
         status="sent"
     except (OSError,ValueError,TypeError,subprocess.SubprocessError):
         status="deferred"
