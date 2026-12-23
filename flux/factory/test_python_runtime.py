@@ -100,7 +100,13 @@ class RuntimeTests(unittest.TestCase):
             fixture=r'''
 $me=[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $task=@{State='Running';Settings=@{MultipleInstances='IgnoreNew'};Principal=@{UserId=$me};Actions=@(@{Execute='PowerShell.exe';Arguments=('-noprofile -executionpolicy bypass -file "'+$c.scripts[0]+'"')})}
-$watch=@{State='Ready';Actions=@(@{Execute='powershell.exe';Arguments='-NoProfile -NonInteractive -Command "if ((Get-ScheduledTask -TaskName ''LEVIF FLUX TITAN'' -ErrorAction Stop).State -eq ''Ready'') { Start-ScheduledTask -TaskName ''LEVIF FLUX TITAN'' }"'})}
+$watch=@{State='Ready';Settings=@{MultipleInstances='IgnoreNew'};Principal=@{UserId=$me};Triggers=@(@{Enabled=$true;Repetition=@{Interval='PT2M'}});Actions=@(@{Execute='powershell.exe';Arguments='-NoProfile -NonInteractive -Command "if ((Get-ScheduledTask -TaskName ''LEVIF FLUX TITAN'' -ErrorAction Stop).State -eq ''Ready'') { Start-ScheduledTask -TaskName ''LEVIF FLUX TITAN'' }"'})}
+function Get-ScheduledTaskInfo {
+ param($TaskName,$TaskPath,$ErrorAction)
+ @{NextRunTime=(Get-Date).AddMinutes(2)}
+}
+function Export-ScheduledTask {param($TaskName,$TaskPath,$ErrorAction) '<Task>fixture only</Task>'}
+function Enable-ScheduledTask {param($InputObject,$ErrorAction) $watch.State='Ready'}
 function Get-ScheduledTask {
  param($TaskName,$TaskPath,$ErrorAction)
  if($TaskName -eq 'LEVIF FLUX TITAN'){return $task}
@@ -118,10 +124,22 @@ $argsBefore=$task.Actions[0].Arguments
 $task.Actions[0].Arguments+=' -Extra'
 if ((Inspect-Task) -or $script:guard -ne 'deferred_task_action') {exit 14}
 $task.Actions[0].Arguments=$argsBefore
+$c.allow_watch_enable=$false
 $watch.State='Disabled'
-if ((Inspect-Task) -or $script:guard -ne 'deferred_watchdog_action') {exit 15}
-$watch.State='Ready'
-if ((Inspect-Task) -ine $c.scripts[0]) {exit 16}
+if ((Inspect-Task) -or $script:guard -ne 'deferred_watchdog_disabled') {exit 15}
+$c.allow_watch_enable=$true
+if ((Inspect-Task) -ine $c.scripts[0] -or $watch.State -ne 'Ready') {exit 16}
+if (@(Get-ChildItem -LiteralPath $c.state -Filter 'flux-watchdog-backup-*.xml').Count -ne 1) {exit 17}
+$original=$watch.Actions[0].Arguments
+$watch.Actions[0].Arguments=$original.Replace('-NoProfile','-noprofile -WindowStyle Hidden')
+if ((Inspect-Task) -ine $c.scripts[0]) {exit 18}
+$watch.Actions[0].Arguments=$original.Replace('LEVIF FLUX TITAN','LABIEO')
+if ((Inspect-Task) -or $script:guard -ne 'deferred_watchdog_command') {exit 19}
+$watch.Actions[0].Arguments=$original
+$watch.Triggers[0].Repetition.Interval='PT15M'
+if ((Inspect-Task) -or $script:guard -ne 'deferred_watchdog_trigger') {exit 20}
+$watch.Triggers[0].Repetition.Interval='PT0H2M0S'
+if ((Inspect-Task) -ine $c.scripts[0]) {exit 21}
 '''
             source.write_text(prefix+"\n"+fixture,encoding="utf-8-sig")
             r=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File",str(source)],capture_output=True,timeout=20)

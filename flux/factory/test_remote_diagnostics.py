@@ -41,7 +41,7 @@ class DiagnosticsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             state=Path(root)
             path=state/"python-launcher-cutover.json"
-            for value in ("deferred_task_state","deferred_task_owner","deferred_task_action","deferred_task_script","deferred_watchdog_lookup","deferred_watchdog_action"):
+            for value in ("deferred_task_state","deferred_task_owner","deferred_task_action","deferred_task_script","deferred_watchdog_lookup","deferred_watchdog_action","deferred_watchdog_command","deferred_watchdog_schedule"):
                 path.write_text(json.dumps({"status":value}))
                 self.assertEqual(d.snapshot(state)["python_launcher_cutover"],value)
             path.write_text(json.dumps({"status":"unreviewed raw path or secret"}))
