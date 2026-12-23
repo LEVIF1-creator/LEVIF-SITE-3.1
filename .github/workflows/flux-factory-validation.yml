@@ -48,6 +48,11 @@ jobs:
       - name: Validate encrypted staging and local key handling on Windows
         working-directory: flux/factory
         run: python -m unittest test_encrypted_bridge_v15 test_archive_key_windows test_encrypted_release_v17 test_archive_safety_v18 test_catalog_capacity_v18 test_cycle_lock_v19
+      - name: Validate independent pinned FLUX Python runtime and Tk
+        working-directory: flux/factory
+        env:
+          FLUX_RUNTIME_RELEASE_TEST: '1'
+        run: python -m unittest -v test_python_runtime
       - name: Validate Windows desktop shortcut and read-only reports
         run: python -m unittest discover -s flux/factory -p 'test_factory_desktop.py'
       - name: Validate exact ZIP staging on Windows

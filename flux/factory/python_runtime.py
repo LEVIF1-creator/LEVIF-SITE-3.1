@@ -1,0 +1,246 @@
+"""Dedicated FLUX CPython runtime; no LABIEO copies, global installs, registry or PATH edits."""
+import hashlib,json,os,platform,re,shutil,subprocess,sys,tarfile,tempfile,time,urllib.request
+from urllib.parse import urlparse
+from pathlib import Path,PurePosixPath
+from archive_key_windows import private_path
+import factory_control as control
+
+# Verified immutable upstream release asset checksums, published by Astral.
+# https://github.com/astral-sh/python-build-standalone/releases/expanded_assets/20261215
+VERSION="3.12.16"
+RELEASE="20261215"
+ASSETS={
+ "x86_64":"51ce1061f62891598a63d3adefd55d4e6381ac82f2d2dbc7fe352511789831da",
+ "aarch64":"64477f2573a4acc1c61310ea50e5d02320da04c0529a61e1f93bc52325b53fcc",
+ "i686":"166743f5891442984e7f75b00c7ff16672cece4de6290629bb2587a273a36007",
+}
+MAX_ARCHIVE=32*1024**2
+MAX_EXPANDED=350*1024**2
+MAX_MEMBERS=30000
+RETRY=300
+CORE=("python.exe","pythonw.exe","python312.dll")
+def architecture():
+    v=(os.environ.get("PROCESSOR_ARCHITEW6432") or platform.machine()).lower()
+    return {"amd64":"x86_64","x86_64":"x86_64","arm64":"aarch64","aarch64":"aarch64","x86":"i686","i386":"i686","i686":"i686"}.get(v)
+
+def foreign(path):
+    return bool(re.search(r"(?i)(?:^|[\\\\/ ])(?:c?labieo|riko)(?=[_\\\\/ .-]|brain|industry|$)",str(path or "")))
+
+def install_root(state,checkout):
+    stage,_=control.private_staging_root(state,checkout)
+    return private_path(stage.parent/"runtime")
+
+def destination(root,arch):return private_path(root/("flux-python-"+VERSION+"-"+RELEASE+"-"+arch))
+def archive_name(arch):return "cpython-"+VERSION+"+"+RELEASE+"-"+arch+"-pc-windows-msvc-install_only_stripped.tar.gz"
+def sha(path,limit):
+    p=private_path(path)
+    if not p.is_file() or p.stat().st_size>limit:raise ValueError("invalid runtime file")
+    with p.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
+def valid_core(root,arch):
+    try:
+        root=private_path(root)
+        receipt=private_path(root/"flux-runtime-receipt.json")
+        if not receipt.is_file() or receipt.stat().st_size>4096:return False
+        r=json.loads(receipt.read_text(encoding="utf8"))
+        if r.get("version")!=VERSION or r.get("release")!=RELEASE or r.get("archive_sha256")!=ASSETS[arch] or set(r.get("core",{}))!=set(CORE):return False
+        return all(sha(root/"python"/n,MAX_ARCHIVE)==r["core"][n] for n in CORE)
+    except (OSError,ValueError,TypeError,KeyError):return False
+
+def clean_environment(probe=False,source=None):
+    original=os.environ if source is None else source
+    standard={"SYSTEMROOT","SYSTEMDRIVE","WINDIR","COMSPEC","HOME","USERPROFILE","LOCALAPPDATA","APPDATA","TEMP","TMP","PATHEXT","PATH","PROGRAMFILES","PROGRAMFILES(X86)","PROGRAMW6432"}
+    result={}
+    for k,v in original.items():
+        name=k.upper()
+        if name.startswith(("PYTHON","VIRTUAL_ENV","CONDA","TCL_","TK_","LABIEO","CLABIEO","RIKO","NODE_OPTIONS","NODE_PATH")):continue
+        if probe and name not in standard:continue
+        if name=="PATH":v=os.pathsep.join(p for p in v.split(os.pathsep) if not foreign(p))
+        result[k]=v
+    return result
+
+def probe(exe,tk_window=False):
+    """No project credentials, no startup/site hooks, verify Tcl/Tk and stdlib."""
+    code=("import sys,sqlite3,ctypes,ssl,tkinter,hashlib,json; "
+          "assert sys.version_info[:3]==(3,12,16); "
+          "t=tkinter.Tcl(); assert t.eval('info patchlevel'); "
+          "assert sqlite3.connect(':memory:').execute('select 1').fetchone()==(1,); "
+          +("w=tkinter.Tk(); w.withdraw(); w.update_idletasks(); w.destroy(); " if tk_window else "")+
+          "print(json.dumps({'exe':sys.executable,'base':sys.base_prefix,'tk':tkinter.TkVersion}))")
+    p=subprocess.run([str(exe),"-I","-S","-B","-c",code],env=clean_environment(True),stdin=subprocess.DEVNULL,
+          capture_output=True,text=True,timeout=30,check=True,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+    data=json.loads(p.stdout)
+    if Path(data["exe"]).resolve()!=Path(exe).resolve() or Path(data["base"]).resolve()!=Path(exe).parent.resolve() or foreign(data["base"]) or not isinstance(data["tk"],(int,float)):raise ValueError("runtime not independent")
+    return True
+
+def download(archive,arch):
+    class FixedRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self,req,fp,code,msg,headers,newurl):
+            u=urlparse(newurl)
+            if u.scheme!="https" or u.hostname not in {"github.com","release-assets.githubusercontent.com","objects.githubusercontent.com"} or u.username or u.password or u.port:
+                raise ValueError("unsafe runtime redirect")
+            return super().redirect_request(req,fp,code,msg,headers,newurl)
+    opener=urllib.request.build_opener(FixedRedirect())
+    url="https://github.com/astral-sh/python-build-standalone/releases/download/"+RELEASE+"/"+archive_name(arch)
+    start=time.monotonic();count=0
+    with opener.open(urllib.request.Request(url,headers={"User-Agent":"LEVIF-FLUX-TITAN-runtime"}),timeout=15) as response,Path(archive).open("xb") as f:
+        while True:
+            if time.monotonic()-start>180:raise TimeoutError("runtime download deadline")
+            b=response.read(1024*1024)
+            if not b:break
+            count+=len(b)
+            if count>MAX_ARCHIVE:raise ValueError("runtime download exceeds bound")
+            f.write(b)
+        f.flush();os.fsync(f.fileno())
+
+def extract_verified(archive,root,arch,verify_probe=probe):
+    if sha(archive,MAX_ARCHIVE)!=ASSETS[arch]:raise ValueError("runtime archive checksum mismatch")
+    root=private_path(root);root.mkdir(parents=True,exist_ok=True)
+    dest=destination(root,arch)
+    if dest.exists():
+        if valid_core(dest,arch):return dest
+        raise ValueError("existing runtime conflict")
+    tmp=Path(tempfile.mkdtemp(prefix=".flux-python-",dir=root))
+    try:
+        seen=set();total=members=0
+        with tarfile.open(archive,mode="r:gz") as tar:
+            for member in tar:
+                members+=1
+                name=member.name
+                if members>MAX_MEMBERS or "\\" in name or ":" in name or name.startswith("/") or not name:raise ValueError("unsafe runtime member")
+                # Archive root is always python/; accept ./ prefix only for tar compatibility.
+                if name.startswith("./"):name=name[2:]
+                p=PurePosixPath(name)
+                if not p.parts or p.parts[0]!="python" or any(x in (".","..") or x.endswith((" ",".")) or any(ord(c)<32 or c in '<>:"|?*' for c in x) or re.fullmatch(r"(?i)(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?",x) for x in p.parts):
+                    raise ValueError("unsafe runtime path")
+                canonical="/".join(p.parts).casefold()
+                if canonical in seen:raise ValueError("duplicate runtime member")
+                seen.add(canonical)
+                target=tmp.joinpath(*p.parts)
+                if member.isdir():target.mkdir(parents=True,exist_ok=True);continue
+                if not member.isfile() or member.size<0:raise ValueError("unsupported runtime member")
+                total+=member.size
+                if total>MAX_EXPANDED:raise ValueError("expanded runtime too large")
+                target.parent.mkdir(parents=True,exist_ok=True)
+                inp=tar.extractfile(member)
+                if inp is None:raise ValueError("invalid runtime member")
+                with inp,target.open("xb") as f:
+                    remaining=member.size
+                    while remaining:
+                        b=inp.read(min(1024*1024,remaining))
+                        if not b:raise ValueError("truncated runtime member")
+                        f.write(b);remaining-=len(b)
+        # Exact pinned archive already verified. Record hashes for later core checks.
+        core={n:sha(tmp/"python"/n,MAX_ARCHIVE) for n in CORE}
+        verify_probe(tmp/"python"/"python.exe")
+        receipt={"version":VERSION,"release":RELEASE,"architecture":arch,"archive_sha256":ASSETS[arch],"core":core}
+        (tmp/"flux-runtime-receipt.json").write_text(json.dumps(receipt),encoding="utf8")
+        if dest.exists():raise ValueError("runtime destination appeared")
+        os.rename(tmp,dest)
+        # Relocated self-contained Python must still pass.
+        verify_probe(dest/"python"/"python.exe")
+        return dest
+    finally:
+        if tmp.exists():shutil.rmtree(tmp)  # only this installer-created temporary directory
+
+def status(state,value,**extra):
+    control.atomic_json(Path(state)/"python-runtime-status.json",{"status":value,"updated_at":time.time(),**extra})
+
+def _ensure_locked(state,checkout,allow_download=True):
+    arch=architecture()
+    if arch not in ASSETS:status(state,"unsupported_architecture");return None
+    root=install_root(state,checkout);dest=destination(root,arch)
+    if dest.exists():
+        if not valid_core(dest,arch):status(state,"runtime_existing_conflict");return None
+        try:probe(dest/"python"/"python.exe")
+        except (OSError,ValueError,subprocess.SubprocessError):status(state,"runtime_probe_failed");return None
+        status(state,"runtime_verified");return dest/"python"/"python.exe"
+    if not allow_download:return None
+    root.mkdir(parents=True,exist_ok=True)
+    if shutil.disk_usage(root).free<1024**3:status(state,"runtime_low_disk");return None
+    status(state,"runtime_downloading")
+    try:
+        with tempfile.TemporaryDirectory(prefix=".flux-python-download-",dir=root) as d:
+            archive=Path(d)/"python.tar.gz";download(archive,arch)
+            result=extract_verified(archive,root,arch)
+        status(state,"runtime_verified");return result/"python"/"python.exe"
+    except (OSError,ValueError,KeyError,tarfile.TarError,subprocess.SubprocessError):
+        status(state,"runtime_deferred");return None
+
+def ensure(state,checkout,allow_download=True):
+    """Serialize only runtime provisioning, never hold the production cycle lock."""
+    if os.name!="nt":return None
+    import msvcrt
+    root=install_root(state,checkout);root.mkdir(parents=True,exist_ok=True)
+    lock=private_path(root/"flux-python-provision.lock")
+    with lock.open("a+b") as f:
+        if f.tell()==0:f.write(b"0");f.flush()
+        f.seek(0)
+        try:msvcrt.locking(f.fileno(),msvcrt.LK_NBLCK,1)
+        except OSError:return None
+        try:return _ensure_locked(state,checkout,allow_download)
+        finally:
+            f.seek(0);msvcrt.locking(f.fileno(),msvcrt.LK_UNLCK,1)
+
+def repair_runner_scripts(state,exe):
+    """Update only exact installed FLUX launch lines, with backup and no task stop."""
+    state=Path(state).resolve()
+    exe=Path(exe).resolve()
+    if foreign(exe) or not exe.is_file() or exe.name.lower()!="python.exe" or "flux-python-" not in str(exe).lower():return {"updated":0,"deferred":True}
+    updated=0;deferred=False
+    def quote(p):return "'"+str(p).replace("'","''")+"'"
+    expected={
+      "run-factory.ps1":("py -3.12 flux/factory/factory.py --progressive","& "+quote(exe)+" -E -s -S -B flux/factory/factory.py --progressive"),
+      "run-factory-isolated.ps1":("py -3.12 'D:\\FLUX-TITAN-RUNTIME\\flux\\factory\\isolated_cycle.py' --data $env:FLUX_TITAN_DATA","& "+quote(exe)+" -E -s -S -B 'D:\\FLUX-TITAN-RUNTIME\\flux\\factory\\isolated_cycle.py' --data $env:FLUX_TITAN_DATA")}
+    for name,(old,new) in expected.items():
+        p=state/name
+        if not p.exists():continue
+        try:
+            if p.is_symlink() or p.resolve()!=p or p.stat().st_size>65536:raise ValueError("unsafe runner file")
+            raw=p.read_bytes()
+            text=raw.decode("utf-8-sig")
+            if "$env:FLUX_TITAN_DATA = "+quote(state) not in text or "runner.lock" not in text:raise ValueError("not exact FLUX runner")
+            if new in text and old not in text:continue
+            if len(re.findall(r"(?m)^\s*"+re.escape(old)+r"\s*$",text))!=1:raise ValueError("unknown FLUX launch line")
+            changed=text.replace(old,new,1).encode("utf-8-sig" if raw.startswith(b"\xef\xbb\xbf") else "utf-8")
+            backup=state/(name+".flux-backup-"+hashlib.sha256(raw).hexdigest()[:16])
+            if backup.exists():
+                if backup.is_symlink() or backup.read_bytes()!=raw:raise ValueError("runner backup conflict")
+            else:
+                with backup.open("xb") as f:f.write(raw);f.flush();os.fsync(f.fileno())
+            fd,temp=tempfile.mkstemp(prefix=".flux-runner-",dir=state)
+            try:
+                with os.fdopen(fd,"wb") as f:f.write(changed);f.flush();os.fsync(f.fileno())
+                if p.read_bytes()!=raw:raise ValueError("runner changed concurrently")
+                os.replace(temp,p);updated+=1
+            finally:Path(temp).unlink(missing_ok=True)
+        except (OSError,ValueError,UnicodeError):deferred=True
+    return {"updated":updated,"deferred":deferred}
+
+def choose(state,checkout):
+    """Only Windows; real shared-project runtime is never used for new factory work."""
+    if os.name!="nt":return None
+    current=Path(sys.executable).resolve()
+    if not foreign(current):
+        return None
+    runtime=ensure(state,checkout,allow_download=True)
+    if runtime is None:raise RuntimeError("Independent FLUX Python unavailable")
+    return runtime
+
+def handoff(state,checkout,script,args,windows=None):
+    """Before acquiring production lock. Parent runs only a bounded bootstrap."""
+    if not (os.name=="nt" if windows is None else windows):return None
+    current=Path(sys.executable).resolve()
+    if not foreign(current):
+        # The independent runtime repairs persistent launch lines at its first start.
+        if "flux-python-" in str(current).lower():
+            outcome=repair_runner_scripts(state,current)
+            status(state,"runtime_private_active",**outcome)
+        return None
+    try:exe=choose(state,checkout)
+    except (OSError,ValueError,RuntimeError,subprocess.SubprocessError):return 75
+    if exe is None or exe==current or foreign(exe):return 75
+    env=clean_environment()
+    env["FLUX_TITAN_DATA"]=str(Path(state).resolve())
+    try:return subprocess.call([str(exe),"-E","-s","-S","-B",str(Path(script).resolve()),*args],
+        cwd=str(Path(script).resolve().parent),env=env)
+    except OSError:return 75

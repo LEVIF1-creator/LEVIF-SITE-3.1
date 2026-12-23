@@ -76,6 +76,7 @@ def snapshot(state, now=None):
     pub = read(state,"publication-status.json")
     sales = read(state,"sales-status.json")
     runtime=read(state,"node-runtime-status.json")
+    py_runtime=read(state,"python-runtime-status.json")
     counters=obj(flow.get("counters"))
     delta=obj(flow.get("delta"))
     stages=obj(cycle.get("stages"))
@@ -99,6 +100,8 @@ def snapshot(state, now=None):
             "sales_age":age(sales,"updated_at",now),"sales":enum(sales.get("status"),STATUS),
             "cloud":enum(cloud.get("status"),STATUS),"node":cloud.get("node_available") if type(cloud.get("node_available")) is bool else None,
             "node_runtime":enum(runtime.get("status"),("runtime_path_available","runtime_private_active","runtime_standard_active","runtime_disabled","runtime_downloading","runtime_verified","runtime_deferred","runtime_low_disk","runtime_unsupported_arch","runtime_activation_deferred","runtime_existing_conflict")),
+            "python_runner_updated":integer(py_runtime.get("updated")),
+            "python_runtime":enum(py_runtime.get("status"),("runtime_verified","runtime_private_active","runtime_downloading","runtime_deferred","runtime_existing_conflict","runtime_probe_failed","runtime_low_disk","unsupported_architecture")),
             "encrypted":enum(obj(sales.get("encrypted_staging")).get("status"),STATUS),
             "archive_key_enrollment":enum(sales.get("archive_key_enrollment"),("not_windows","no_pending_enrollment","awaiting_staging","archive_key_conflict","archive_key_enrolled","archive_key_enrollment_deferred")),
             "release":enum(obj(sales.get("encrypted_release")).get("status"),STATUS),
@@ -114,7 +117,7 @@ def encrypt(report):
         report={k:v for k,v in report.items() if k not in ("reasons","stages")}
         payload=zlib.compress(json.dumps(report,separators=(",",":"),allow_nan=False).encode(),9)
     if len(payload)>446:
-        report={k:v for k,v in report.items() if k in ("v","t","cycle_age","phase","stage","step","step_age","selftest","counts","growth","ollama","accepted","publication","pub_error","sales","cloud","node","encrypted","archive_key_enrollment","release","occupation_coverage")}
+        report={k:v for k,v in report.items() if k in ("v","t","cycle_age","phase","stage","step","step_age","selftest","counts","growth","ollama","accepted","publication","pub_error","sales","cloud","node","python_runtime","python_runner_updated","encrypted","archive_key_enrollment","release","occupation_coverage")}
         payload=zlib.compress(json.dumps(report,separators=(",",":"),allow_nan=False).encode(),9)
     if len(payload)>446: raise ValueError("diagnostic too large")
     # Native Windows CNG, no PowerShell subprocess, no dependency installation.

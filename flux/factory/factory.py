@@ -1337,6 +1337,10 @@ def main():
     parser.add_argument("--build",action="store_true")
     parser.add_argument("--progressive",action="store_true")
     args=parser.parse_args()
+    if os.name=="nt":
+        import python_runtime
+        delegated=python_runtime.handoff(STATE,ROOT,Path(__file__),sys.argv[1:])
+        if delegated is not None:return delegated
     while True:
         try:
             lock = acquire_cycle_lock(STATE)
