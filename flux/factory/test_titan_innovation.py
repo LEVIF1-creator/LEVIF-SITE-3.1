@@ -233,6 +233,41 @@ class InnovationTests(unittest.TestCase):
         self.assertIn('"title": "Commandes"',prompts[1])
         self.assertEqual(db.execute("SELECT need_id FROM ecc_design_reviews ORDER BY need_id").fetchall(),[("a2",),("b1",)])
 
+    def test_reviewed_single_request_cycles_rotate_occupations_after_restart(self):
+        import json,titan_local_design
+        from unittest.mock import patch,MagicMock
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/"design.db"
+            with closing(sqlite3.connect(path)) as db:
+                db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)")
+                db.executemany("INSERT INTO discovery_needs VALUES(?,?,?,?)",[
+                    (f"{job}{n}",f"Need {job}{n}","Distinct unresolved workflow",job)
+                    for job in ("A","B","C") for n in range(4)])
+                db.commit()
+            r=MagicMock()
+            r.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":'{"kind":"no_fit"}'}).encode()
+            chosen=[]
+            with patch("titan_local_design.urllib.request.urlopen",return_value=r) as url:
+                for _ in range(6):
+                    with closing(sqlite3.connect(path)) as db:
+                        result=titan_local_design.run(db,limit=1,review_enabled=True)
+                        self.assertEqual(result["proposal_no_fit"],1)
+                    prompt=json.loads(url.call_args.args[0].data)["prompt"]
+                    chosen.append(next(job for job in ("A","B","C") if f'"occupation": "{job}"' in prompt))
+            self.assertEqual(chosen,["A","B","C","A","B","C"])
+
+    def test_review_context_exposes_fixture_not_unrelated_row_pair(self):
+        import titan_local_design
+        proof=titan_local_design.compiler_review_context({"kind":"audit","checks":["required","unique"]})
+        self.assertIn("B,",proof["fixture_input_preview"])
+        self.assertIn(["B","required"],proof["fixture_output_preview"])
+        self.assertNotIn("synthetic_example",proof)
+        self.assertFalse(proof["fixture_input_truncated"])
+        formula=titan_local_design.compiler_review_context({"kind":"formula","expression":["a","b","sub","0","max"]})
+        self.assertTrue(formula["fixture_input_truncated"])
+        self.assertLessEqual(len(formula["fixture_input_preview"]),400)
+
     def test_new_profession_engines_independent_oracles_and_safe_inputs(self):
         import csv,hashlib,random,subprocess,sys,zipfile,build_utilities
         from titan_intelligence import compile_audit
@@ -909,7 +944,7 @@ class InnovationTests(unittest.TestCase):
             self.assertIn('"compiler_schema"',prompt)
             self.assertIn('"input_columns"',prompt)
             self.assertIn('"output_columns"',prompt)
-            self.assertIn('"synthetic_example"',prompt)
+            self.assertIn('"fixture_input_preview"',prompt)
             self.assertEqual(out["review_candidates"],1)
             self.assertEqual(out["review_history"],{"statuses":{"accept":1},"reasons":{"fit":1},"pending_due":0})
 
