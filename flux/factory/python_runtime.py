@@ -314,9 +314,9 @@ function Inspect-Task {
  if ([IO.Path]::GetFileName($watch.Actions[0].Execute) -ine 'powershell.exe') {return $null}
  $script:guard='deferred_watchdog_command'
  if (!(Test-Path -LiteralPath $c.guard_file -PathType Leaf)) {return $null}
- . $c.guard_file
- if (!(Ensure-FluxWatchdogCommand $watch $c.state $c.allow_watch_enable)) {return $null}
- $watch=Get-ScheduledTask -TaskName 'LEVIF FLUX TITAN Watchdog' -TaskPath '\' -ErrorAction Stop
+ try { . $c.guard_file } catch {$script:guard='deferred_watchdog_helper';return $null}
+ try {if (!(Ensure-FluxWatchdogCommand $watch $c.state $c.allow_watch_enable)) {return $null}} catch {$script:guard='deferred_watchdog_helper';return $null}
+ try {$watch=Get-ScheduledTask -TaskName 'LEVIF FLUX TITAN Watchdog' -TaskPath '\' -ErrorAction Stop}catch{$script:guard='deferred_watchdog_readback';return $null}
  $arguments=([string]$watch.Actions[0].Arguments).Trim()
  $script:guard='deferred_watchdog_trigger'
  $validTrigger=$false
@@ -408,7 +408,7 @@ try {
         command=base64.b64encode(script.encode("utf-16le")).decode("ascii")
         if len(command)>30000:return "deferred"
         control.atomic_json(p,{"status":"checking","updated_at":time.time()})
-        child=subprocess.Popen([str(system),"-NoProfile","-NonInteractive","-EncodedCommand",command],env=env,cwd=str(state),
+        child=subprocess.Popen([str(system),"-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-EncodedCommand",command],env=env,cwd=str(state),
              stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
              creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
         # Wait briefly for the helper to identify the real parent while we are alive.

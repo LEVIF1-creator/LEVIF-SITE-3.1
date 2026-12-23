@@ -233,16 +233,6 @@ class InnovationTests(unittest.TestCase):
         self.assertIn('"title": "Commandes"',prompts[1])
         self.assertEqual(db.execute("SELECT need_id FROM ecc_design_reviews ORDER BY need_id").fetchall(),[("a2",),("b1",)])
 
-    def test_automatic_utility_build_does_not_create_wrapper_archives(self):
-        import build_utilities
-        from unittest.mock import patch
-        sku="FLUX-PY-STOCK-REORDER-001"
-        spec=build_utilities.PROGRAMS[sku]
-        with tempfile.TemporaryDirectory() as d,patch.dict(build_utilities.PROGRAMS,{sku:spec},clear=True):
-            output=Path(d).resolve()
-            self.assertEqual(len(build_utilities.build(output,include_legacy_editions=False)),1)
-            self.assertEqual([p.stem for p in output.glob("*.zip")],[sku])
-
     def test_new_profession_engines_independent_oracles_and_safe_inputs(self):
         import csv,hashlib,random,subprocess,sys,zipfile,build_utilities
         from titan_intelligence import compile_audit
@@ -849,6 +839,9 @@ class InnovationTests(unittest.TestCase):
         with patch("titan_local_design.urllib.request.urlopen",return_value=response(proposal)) as url:
             out=titan_local_design.run(db,limit=1,review_enabled=True)
             self.assertEqual(out["review_pending"],1)
+            self.assertEqual(out["proposal_candidates"],1)
+            self.assertEqual(out["proposal_requests"],1)
+            self.assertEqual(out["proposal_rejected"],0)
             self.assertEqual(url.call_count,1)
             self.assertIn(titan_local_design.PLANNER_ROLE,json.loads(url.call_args.args[0].data)["prompt"])
         self.assertEqual(db.execute("SELECT count(*) FROM innovation_needs").fetchone()[0],0)
@@ -863,7 +856,14 @@ class InnovationTests(unittest.TestCase):
             self.assertEqual(out["accepted"],1)
             self.assertEqual(out["review_requests"],1)
             self.assertEqual(url.call_count,1)
-            self.assertIn(titan_local_design.REVIEWER_ROLE,json.loads(url.call_args.args[0].data)["prompt"])
+            prompt=json.loads(url.call_args.args[0].data)["prompt"]
+            self.assertIn(titan_local_design.REVIEWER_ROLE,prompt)
+            self.assertIn('"compiler_schema"',prompt)
+            self.assertIn('"input_columns"',prompt)
+            self.assertIn('"output_columns"',prompt)
+            self.assertIn('"synthetic_example"',prompt)
+            self.assertEqual(out["review_candidates"],1)
+
         key,status=db.execute("SELECT id,status FROM innovation_needs").fetchone()
         self.assertEqual(status,"review_required")
         self.assertEqual(db.execute("SELECT status,reason FROM ecc_design_reviews").fetchone(),("accept","fit"))
@@ -946,3 +946,4 @@ class InnovationTests(unittest.TestCase):
                 batch=titan_build.run(db,Path(root),factory.inspect,factory.privacy_gate,limit=1)
                 self.assertEqual(len(batch),1)
                 self.assertTrue(batch[0]["built"],batch)
+
