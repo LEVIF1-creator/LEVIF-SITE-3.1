@@ -64,6 +64,25 @@ class DiagnosticsTests(unittest.TestCase):
                 self.assertTrue(d.tick(state,"token"))
                 self.assertEqual(pub.call_args.args[0]["design_review"]["ciphertext"],"review")
                 self.assertEqual(enc.call_args_list[-1].args[0],proof)
+    def test_design_failure_survives_missing_or_stale_plan(self):
+        with tempfile.TemporaryDirectory() as root:
+            state=Path(root)
+            (state/"integrated-cycle.json").write_text(json.dumps({"updated_at":1000,"stages":{
+                "design_and_build":{"status":"failed","error":"OperationalError","details":"PRIVATE PATH"}}}))
+            (state/"design-status.json").write_text(json.dumps({"step":"experimental","raw":"PRIVATE"}))
+            proof=d.design_review_snapshot(state,1001)
+            self.assertEqual(proof["design_stage"],["failed","OperationalError"])
+            self.assertEqual(proof["design_step"],"experimental")
+            self.assertEqual(proof["cycle_age"],1)
+            self.assertNotIn("statuses",proof)
+            self.assertNotIn("PRIVATE",json.dumps(proof))
+            (state/"titan-plan.json").write_text(json.dumps({"generated_at":700,"local_design":{"review_history":{
+                "statuses":{"reject":36},"reasons":{"need_mismatch":10},"pending_due":0}}}))
+            proof=d.design_review_snapshot(state,1001)
+            self.assertEqual(proof["statuses"],[0,0,36,0])
+            self.assertEqual(proof["plan_age"],301)
+            self.assertEqual(proof["design_stage"],["failed","OperationalError"])
+            self.assertLessEqual(len(zlib.compress(json.dumps(proof,separators=(",",":")).encode(),9)),446)
     def test_rate_limit_and_retry(self):
         with tempfile.TemporaryDirectory() as root:
             state=Path(root)
