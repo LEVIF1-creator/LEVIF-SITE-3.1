@@ -69,12 +69,15 @@ SPECIFIC_NEEDS=(
     ("D1438","Contrôle du total de panier","Somme articles + port + taxes moins remise comparée au total source.","ECOM-BASKET-LINE-RECONCILIATION"),
     ("D1438","Stock réellement disponible","Stock physique hors réserves et allocations inférieur à l’affichage public.","ECOM-SELLABLE-STOCK-RECONCILIATION"),
     ("N1209","Seuils reappro","Lors de la revue stock : consommation, délai, tampon, disponible, arrivages à temps, multiple.","LOGISTICS-NET-REPLENISHMENT"),
+    ("N1209","Conflits quais","Avant la journée : ordonner les fenêtres par quai et identifier un rendez-vous témoin par chevauchement.","LOGISTICS-DOCK-OVERLAP"),
+    ("N1209","Bilan otif","À la revue des expéditions échues : dénominateur et numérateurs à temps / complet / les deux, par transporteur.","LOGISTICS-OTIF-BY-CARRIER"),
+    ("D1438","Contrôle de remboursement","Déjà remboursé + prévu > payé, ou retour non confirmé selon la procédure saisie.","ECOM-REFUND-REVIEW"),
 )
 SPECIFIC_ROUTES={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():workflow
                  for job,title,benefit,workflow in SPECIFIC_NEEDS}
 SPECIFIC_OCCUPATIONS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():job
                        for job,title,benefit,workflow in SPECIFIC_NEEDS}
-SPECIFIC_ROUTE_REVISION=2
+SPECIFIC_ROUTE_REVISION=3
 def route_title(title,benefit):
     import re,unicodedata
     norm=lambda text:unicodedata.normalize("NFKD",text).encode("ascii","ignore").decode().lower()
