@@ -176,8 +176,9 @@ class InnovationTests(unittest.TestCase):
     def test_distinct_profession_proof_counts_exact_products_not_editions(self):
         from unittest.mock import patch
         import hashlib,shutil,build_utilities,titan_design,titan_build,factory
-        with tempfile.TemporaryDirectory() as d,patch.dict(build_utilities.PROGRAMS,{},clear=True):
-            root=Path(d);db=sqlite3.connect(root/"queue.db");self.addCleanup(db.close)
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as d,patch.dict(build_utilities.PROGRAMS,{},clear=True),closing(sqlite3.connect(":memory:")) as db:
+            root=Path(d).resolve()
             db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,occupation TEXT,title TEXT,benefit TEXT)")
             db.executemany("INSERT INTO discovery_needs VALUES(?,?,?,?)",[
                 ("a1","A","Rapprochement","Comparer"),("a2","A","Stock","Valoriser"),
