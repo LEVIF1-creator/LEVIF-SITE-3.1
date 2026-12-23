@@ -5,6 +5,10 @@ from pathlib import Path
 import archive_key_windows as m
 KEY="ab"*32
 class KeyTests(unittest.TestCase):
+    def test_confirmed_ui_key_requires_exact_recovery(self):
+        self.assertEqual(m.confirmed_key(KEY.upper(),KEY),KEY)
+        for a,b in [(KEY,"cd"*32),("not hex","not hex"),(None,KEY),(KEY,None)]:
+            with self.assertRaises(ValueError):m.confirmed_key(a,b)
     def test_explicit_legacy(self):
         self.assertEqual(m.resolve_key(Path("/x"),Path("/y"),{},False),("disabled",None))
         self.assertEqual(m.resolve_key(Path("/x"),Path("/y"),{m.FLAG:"true", m.MASTER: KEY},False),("ready",KEY))
@@ -54,8 +58,10 @@ class KeyTests(unittest.TestCase):
             (state/"commerce-staging").mkdir()
             checkout=Path(m.__file__).resolve().parents[2]
             profile=root/"profile";profile.mkdir()
-            with patch.dict(os.environ,{"LOCALAPPDATA":str(profile)}),patch.object(m,"read_backed_up_key",return_value=KEY):
-                m.stage_enable(state,checkout)
+            with patch.dict(os.environ,{"LOCALAPPDATA":str(profile)}):
+                with self.assertRaises(ValueError):m.stage_enable_confirmed(state,checkout,KEY,"cd"*32)
+                self.assertFalse(m.pending_path(state).exists())
+                self.assertEqual(m.stage_enable_confirmed(state,checkout,KEY.upper(),KEY),"pending_enrollment")
                 key,marker=m.paths(state)
                 pending=m.pending_path(state)
                 self.assertTrue(pending.is_file())

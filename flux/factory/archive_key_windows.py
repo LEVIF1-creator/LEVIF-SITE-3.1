@@ -151,16 +151,23 @@ def secure_create(path, data):
     finally:
         Path(temp).unlink(missing_ok=True)
 
+def confirmed_key(key,recovered):
+    """Validate two private inputs; never echo or persist raw values."""
+    if not isinstance(key,str) or not isinstance(recovered,str):
+        raise ValueError("key or recovery confirmation invalid")
+    key=key.lower();recovered=recovered.lower()
+    if not re.fullmatch(r"[a-f0-9]{64}",key) or not hmac.compare_digest(key,recovered):
+        raise ValueError("key or recovery confirmation invalid")
+    return key
+
 def read_backed_up_key():
     if not sys.stdin.isatty():
         raise ValueError("secure interactive session required")
     with warnings.catch_warnings():
         warnings.simplefilter("error", getpass.GetPassWarning)
-        key = getpass.getpass("Clé 256 bits (hex), depuis le coffre hors PC : ").lower()
-        recovered = getpass.getpass("Relire la même clé depuis sa sauvegarde hors PC : ").lower()
-    if not re.fullmatch(r"[a-f0-9]{64}",key) or not hmac.compare_digest(key,recovered):
-        raise ValueError("key or recovery confirmation invalid")
-    return key
+        key = getpass.getpass("Clé 256 bits (hex), depuis le coffre hors PC : ")
+        recovered = getpass.getpass("Relire la même clé depuis sa sauvegarde hors PC : ")
+    return confirmed_key(key,recovered)
 
 def commit_key(state,checkout_root,target,key):
     """Caller holds factory or maintenance lock. No network, no key overwrite."""
@@ -221,16 +228,16 @@ def pending_path(state):
     key_path,_=paths(state)
     return private_path(key_path.with_name("pending-enrollment.dpapi"))
 
-def stage_enable(state,checkout_root):
-    """One interactive backup confirmation; do not stop or change running TITAN.
-    Store only DPAPI ciphertext, applied later by the existing locked cycle.
-    """
+def enrollment_context(state,checkout_root):
     if os.name!="nt" or not Path(state).is_dir():raise ValueError("existing Windows state required")
     target=target_from_state(state,checkout_root)
     if not target.is_dir():raise ValueError("existing stage not ready")
     key_path,marker=paths(state)
     if marker.exists():raise ValueError("existing active key is not replaced")
-    key=read_backed_up_key()
+    return target,key_path
+
+def _seal_pending(state,target,key_path,key):
+    if not isinstance(key,str) or not re.fullmatch(r"[a-f0-9]{64}",key):raise ValueError("invalid archive key")
     if (target/".archive-master-id").exists():validate_binding(target,key)
     if key_path.exists() and not hmac.compare_digest(dpapi(bounded(key_path,8192),False),key.encode("ascii")):
         raise ValueError("existing credential differs; never overwrite")
@@ -238,6 +245,17 @@ def stage_enable(state,checkout_root):
     if not pending.exists():secure_create(pending,dpapi(key.encode("ascii"),True))
     if not hmac.compare_digest(dpapi(bounded(pending,8192),False),key.encode("ascii")):
         raise ValueError("existing pending credential differs; never overwrite")
+    return "pending_enrollment"
+
+def stage_enable_confirmed(state,checkout_root,key,recovered):
+    """FLUX UI: masked input already collected in-process, DPAPI only."""
+    target,key_path=enrollment_context(state,checkout_root)
+    return _seal_pending(state,target,key_path,confirmed_key(key,recovered))
+
+def stage_enable(state,checkout_root):
+    """Historical console path, retained for explicitly invoked maintenance."""
+    target,key_path=enrollment_context(state,checkout_root)
+    _seal_pending(state,target,key_path,read_backed_up_key())
     print("Configuration locale en attente du prochain cycle TITAN. Aucun transfert, aucun paiement.")
 
 def apply_pending(state,checkout_root):
