@@ -269,7 +269,7 @@ def schedule_idle_cutover(state,checkout,result,windows=None):
             raw=path.read_text(encoding="utf-8-sig")
             if ("$env:FLUX_TITAN_DATA = '"+str(state).replace("'","''")+"'") in raw and "runner.lock" in raw and ("& '"+str(exe).replace("'","''")+"' -E -s -S -B") in raw:candidates.append(str(path))
         if not candidates:return "runner_not_verified"
-        cfg={"state":str(state),"worker":os.getpid(),"scripts":candidates,"exe":str(exe),"cycle_at":float(cycle["updated_at"])}
+        cfg={"state":str(state),"worker":os.getpid(),"scripts":candidates,"exe":str(exe),"cycle_at":float(cycle["updated_at"]),"allow_watch_enable":cycle.get("phase")=="cycle_finished" and not cycle.get("invalid_control") and not cycle.get("paused")}
         import base64
         encoded=base64.b64encode(json.dumps(cfg).encode()).decode()
         script=r'''
@@ -306,9 +306,51 @@ function Inspect-Task {
  if (!$body.Contains("& '"+$c.exe.Replace("'","''")+"' -E -s -S -B")) {return $null}
  $script:guard='deferred_watchdog_lookup'
  try {$watch=Get-ScheduledTask -TaskName 'LEVIF FLUX TITAN Watchdog' -TaskPath '\' -ErrorAction Stop}catch{return $null}
- $script:guard='deferred_watchdog_action'
- $expectedWatch='-NoProfile -NonInteractive -Command "if ((Get-ScheduledTask -TaskName ''LEVIF FLUX TITAN'' -ErrorAction Stop).State -eq ''Ready'') { Start-ScheduledTask -TaskName ''LEVIF FLUX TITAN'' }"'
- if (@($watch).Count -ne 1 -or $watch.State -eq 'Disabled' -or @($watch.Actions).Count -ne 1 -or [IO.Path]::GetFileName($watch.Actions[0].Execute) -ine 'powershell.exe' -or ([string]$watch.Actions[0].Arguments).Trim() -cne $expectedWatch) {return $null}
+ $script:guard='deferred_watchdog_multiple'
+ if (@($watch).Count -ne 1 -or @($watch.Actions).Count -ne 1 -or [string]$watch.Settings.MultipleInstances -ne 'IgnoreNew') {return $null}
+ $script:guard='deferred_watchdog_owner'
+ try{$u=[string]$watch.Principal.UserId; $sid=if($u -match '^S-1-'){$u}else{([System.Security.Principal.NTAccount]::new($u)).Translate([System.Security.Principal.SecurityIdentifier]).Value};if($sid -ne $me){return $null}}catch{return $null}
+ $script:guard='deferred_watchdog_exec'
+ if ([IO.Path]::GetFileName($watch.Actions[0].Execute) -ine 'powershell.exe') {return $null}
+ $script:guard='deferred_watchdog_command'
+ # Recognize the same single guarded FLUX restart, uninfluenced by case,
+ # formatting or benign invocation switches. Never accept arbitrary scripts.
+ $arguments=([string]$watch.Actions[0].Arguments).Trim()
+ if ($arguments -notmatch '^(?<flags>(?:(?:-NoProfile|-NonInteractive|-NoLogo|-WindowStyle\s+Hidden|-ExecutionPolicy\s+Bypass)\s+)+)-Command\s+"(?<body>[^"]+)"$') {return $null}
+ $flags=$Matches.flags;$watchBody=$Matches.body
+ if ($flags -notmatch '(?i)(^|\s)-NoProfile(\s|$)') {return $null}
+ if ($watchBody -notmatch "^if\s*\(\s*\(\s*Get-ScheduledTask\s+-TaskName\s+'LEVIF FLUX TITAN'\s+-ErrorAction\s+Stop\s*\)\s*\.State\s+-eq\s+'Ready'\s*\)\s*\{\s*Start-ScheduledTask\s+-TaskName\s+'LEVIF FLUX TITAN'\s*;?\s*\}\s*$") {return $null}
+ $script:guard='deferred_watchdog_trigger'
+ $validTrigger=$false
+ foreach($trigger in @($watch.Triggers)){
+  if ($trigger.Enabled -eq $false -or !$trigger.Repetition) {continue}
+  try{
+   $interval=$trigger.Repetition.Interval
+   $duration=if($interval -is [TimeSpan]){$interval}else{[Xml.XmlConvert]::ToTimeSpan([string]$interval)}
+   if($duration.TotalSeconds -ge 60 -and $duration.TotalSeconds -le 300){$validTrigger=$true}
+  }catch{}
+ }
+ if (!$validTrigger) {return $null}
+ if ($watch.State -eq 'Disabled') {
+  $script:guard='deferred_watchdog_disabled'
+  if (!$c.allow_watch_enable) {return $null}
+  # Only the existing, exact and owner-matched recovery task can be enabled.
+  # Preserve its XML first; no action/task/trigger is replaced or created.
+  try{
+   $backup=Join-Path $c.state ('flux-watchdog-backup-'+[Guid]::NewGuid().ToString('N')+'.xml')
+   $xml=Export-ScheduledTask -TaskName 'LEVIF FLUX TITAN Watchdog' -TaskPath '\' -ErrorAction Stop
+   if (![string]::IsNullOrWhiteSpace($xml)){[IO.File]::WriteAllText($backup,$xml)}else{return $null}
+   Enable-ScheduledTask -InputObject $watch -ErrorAction Stop|Out-Null
+   $again=Get-ScheduledTask -TaskName 'LEVIF FLUX TITAN Watchdog' -TaskPath '\' -ErrorAction Stop
+   if ($again.State -eq 'Disabled' -or @($again.Actions).Count -ne 1 -or ([string]$again.Actions[0].Arguments).Trim() -cne $arguments) {return $null}
+  }catch{return $null}
+ }
+ $script:guard='deferred_watchdog_schedule'
+ try{
+  $next=(Get-ScheduledTaskInfo -TaskName 'LEVIF FLUX TITAN Watchdog' -TaskPath '\' -ErrorAction Stop).NextRunTime
+  $seconds=($next-(Get-Date)).TotalSeconds
+  if ($seconds -lt -5 -or $seconds -gt 360){return $null}
+ }catch{return $null}
  $script:guard='deferred_task_identity'
  return $runnerFile
 }
