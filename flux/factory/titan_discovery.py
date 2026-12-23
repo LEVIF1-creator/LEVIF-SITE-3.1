@@ -62,6 +62,19 @@ def design_backlog(db,limit=20):
 # Conservative, versioned routing. A route is coverage, not another product or
 # proof that a fictional catalogue description corresponds to market demand.
 ROUTER_REVISION=1
+# Exact existing occupation need identities; never infer a product from a job label.
+# The same contract can serve several genuine needs, but is manufactured only once.
+SPECIFIC_NEEDS=(
+    ("D1438","Commande payée non préparée","Paiement confirmé, préparation non commencée et délai franchi.","ECOM-PAID-ORDER-PREPARATION"),
+    ("D1438","Contrôle du total de panier","Somme articles + port + taxes moins remise comparée au total source.","ECOM-BASKET-LINE-RECONCILIATION"),
+    ("D1438","Stock réellement disponible","Stock physique hors réserves et allocations inférieur à l’affichage public.","ECOM-SELLABLE-STOCK-RECONCILIATION"),
+    ("N1209","Seuils reappro","Lors de la revue stock : consommation, délai, tampon, disponible, arrivages à temps, multiple.","LOGISTICS-NET-REPLENISHMENT"),
+)
+SPECIFIC_ROUTES={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():workflow
+                 for job,title,benefit,workflow in SPECIFIC_NEEDS}
+SPECIFIC_OCCUPATIONS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():job
+                       for job,title,benefit,workflow in SPECIFIC_NEEDS}
+SPECIFIC_ROUTE_REVISION=2
 def route_title(title,benefit):
     import re,unicodedata
     norm=lambda text:unicodedata.normalize("NFKD",text).encode("ascii","ignore").decode().lower()
@@ -90,14 +103,19 @@ def route_contracts(db,limit=500):
     db.execute("""CREATE TABLE IF NOT EXISTS discovery_routes(
         need_id TEXT PRIMARY KEY, revision INTEGER NOT NULL, workflow TEXT)""")
     db.commit()
-    rows=db.execute("""SELECT n.id,n.title,n.benefit FROM discovery_needs n
+    priority_ids=tuple(SPECIFIC_ROUTES)
+    placeholders=",".join("?" for _ in priority_ids)
+    remaining_clause=f"(r.need_id IS NULL OR r.revision<? OR (n.id IN ({placeholders}) AND r.revision<?))"
+    remaining_args=(ROUTER_REVISION,*priority_ids,SPECIFIC_ROUTE_REVISION)
+    rows=db.execute(f"""SELECT n.id,n.title,n.benefit FROM discovery_needs n
         LEFT JOIN discovery_routes r ON r.need_id=n.id
-        WHERE r.need_id IS NULL OR r.revision<?
-        ORDER BY n.id LIMIT ?""",(ROUTER_REVISION,min(2000,max(1,limit)))).fetchall()
+        WHERE {remaining_clause}
+        ORDER BY CASE WHEN n.id IN ({placeholders}) THEN 0 ELSE 1 END,n.id LIMIT ?""",
+        (*remaining_args,*priority_ids,min(2000,max(1,limit)))).fetchall()
     result={"processed":len(rows),"linked":0,"new_contracts":0}
     keys={}
     for key,title,benefit in rows:
-        workflow=route_title(title,benefit)
+        workflow=SPECIFIC_ROUTES.get(key) or route_title(title,benefit)
         if workflow and workflow not in keys:
             before=db.total_changes
             keys[workflow]=titan_innovation.intake(db,{"kind":"curated","workflow":workflow,"evidence":"Deterministic catalogue route: "+workflow})
@@ -105,11 +123,28 @@ def route_contracts(db,limit=500):
         with db:
             if workflow:
                 result["linked"]+=db.execute("INSERT OR IGNORE INTO discovery_contract_links VALUES(?,?)",(key,keys[workflow])).rowcount
-            db.execute("INSERT OR REPLACE INTO discovery_routes VALUES(?,?,?)",(key,ROUTER_REVISION,workflow))
-    result["remaining"]=db.execute("""SELECT count(*) FROM discovery_needs n
-        LEFT JOIN discovery_routes r ON r.need_id=n.id WHERE r.need_id IS NULL OR r.revision<?""",(ROUTER_REVISION,)).fetchone()[0]
+            db.execute("INSERT OR REPLACE INTO discovery_routes VALUES(?,?,?)",(key,SPECIFIC_ROUTE_REVISION if key in SPECIFIC_ROUTES else ROUTER_REVISION,workflow))
+    result["remaining"]=db.execute(f"""SELECT count(*) FROM discovery_needs n
+        LEFT JOIN discovery_routes r ON r.need_id=n.id WHERE {remaining_clause}""",remaining_args).fetchone()[0]
     result["covered_needs"]=db.execute("SELECT count(DISTINCT need_id) FROM discovery_contract_links").fetchone()[0]
     return result
+
+
+def public_specific_occupations(db):
+    """Only exact public catalogue need/contract links; no private descriptions."""
+    import titan_innovation
+    titan_innovation.init(db)
+    if "occupation" not in {r[1] for r in db.execute("PRAGMA table_info(discovery_needs)")}:return {}
+    result={}
+    for need,workflow in SPECIFIC_ROUTES.items():
+        job=SPECIFIC_OCCUPATIONS[need]
+        for contract,raw,occupation in db.execute("""SELECT i.id,i.contract,n.occupation
+            FROM discovery_needs n JOIN discovery_contract_links l ON l.need_id=n.id
+            JOIN innovation_needs i ON i.id=l.contract_id WHERE n.id=? AND i.status='design_approved'""",(need,)):
+            if occupation!=job or json.loads(raw)!={"kind":"curated","workflow":workflow}:continue
+            if contract!=hashlib.sha256(raw.encode()).hexdigest():continue
+            result.setdefault("FLUX-PY-INNOV-"+contract.upper(),set()).add(job)
+    return {sku:sorted(codes) for sku,codes in result.items()}
 
 
 def design_coverage(db):

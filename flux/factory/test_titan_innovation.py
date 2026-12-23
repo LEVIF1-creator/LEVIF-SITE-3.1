@@ -233,6 +233,91 @@ class InnovationTests(unittest.TestCase):
         self.assertIn('"title": "Commandes"',prompts[1])
         self.assertEqual(db.execute("SELECT need_id FROM ecc_design_reviews ORDER BY need_id").fetchall(),[("a2",),("b1",)])
 
+    def test_automatic_utility_build_does_not_create_wrapper_archives(self):
+        import build_utilities
+        from unittest.mock import patch
+        sku="FLUX-PY-STOCK-REORDER-001"
+        spec=build_utilities.PROGRAMS[sku]
+        with tempfile.TemporaryDirectory() as d,patch.dict(build_utilities.PROGRAMS,{sku:spec},clear=True):
+            output=Path(d).resolve()
+            self.assertEqual(len(build_utilities.build(output,include_legacy_editions=False)),1)
+            self.assertEqual([p.stem for p in output.glob("*.zip")],[sku])
+
+    def test_new_profession_engines_independent_oracles_and_safe_inputs(self):
+        import csv,hashlib,random,subprocess,sys,zipfile,build_utilities
+        from titan_intelligence import compile_audit
+        # The previous real PC pilot keeps byte-identical source, not a new identity.
+        h,c,_,_,body=compile_audit({"checks":["date_order","reference_match"]})
+        self.assertEqual(hashlib.sha256(build_utilities.source(h,c,body).encode()).hexdigest(),"4045b6f18b1ec11698c104693ca92a650b5b54465e88b978ff5c85cf30a59489")
+        rng=random.Random(3105)
+        inputs={name:[] for name in build_utilities.PROFESSION_WORKFLOW_GUIDES}
+        expected={name:[] for name in inputs}
+        for i in range(160):
+            key=f"K{i:03d}"
+            days=rng.randrange(1,29);limit=rng.randrange(0,10)
+            ordered=rng.randrange(1,100);prepared=rng.randrange(ordered+1)
+            payment=("confirmed","pending","refunded","cancelled")[i%4]
+            inputs["ECOM-PAID-ORDER-PREPARATION"].append([key,payment,"2026-12-01",f"2026-12-{days:02d}",limit,ordered,prepared])
+            if payment=="confirmed" and days-1>limit and prepared<ordered:
+                expected["ECOM-PAID-ORDER-PREPARATION"].append([key,ordered-prepared,days-1-limit,"urgent_unstarted" if prepared==0 else "urgent_partial"])
+            units1,units2=rng.randrange(1,10),rng.randrange(1,10)
+            cents1,cents2,shipping,tax=rng.randrange(1,1000),rng.randrange(1,1000),rng.randrange(100),rng.randrange(100)
+            subtotal=units1*cents1+units2*cents2;discount=rng.randrange(subtotal+1)
+            correct=subtotal+shipping+tax-discount;reported=max(0,correct+rng.randrange(-3,4))
+            inputs["ECOM-BASKET-LINE-RECONCILIATION"].extend([[key,"1",units1,cents1,shipping,tax,discount,reported],[key,"2",units2,cents2,shipping,tax,discount,reported]])
+            expected["ECOM-BASKET-LINE-RECONCILIATION"].append([key,2,subtotal,correct,reported,reported-correct,"match" if reported==correct else "mismatch"])
+            physical1,physical2=rng.randrange(40),rng.randrange(40)
+            unavailable1,unavailable2=rng.randrange(physical1+1),rng.randrange(physical2+1)
+            blocked1=rng.randrange(unavailable1+1);reserved2=rng.randrange(unavailable2+1)
+            sell=physical1+physical2-unavailable1-unavailable2;display=max(0,sell+rng.randrange(-4,5))
+            inputs["ECOM-SELLABLE-STOCK-RECONCILIATION"].extend([[key,"A",physical1,unavailable1-blocked1,0,blocked1,display],[key,"B",physical2,reserved2,unavailable2-reserved2,0,display]])
+            expected["ECOM-SELLABLE-STOCK-RECONCILIATION"].append([key,2,physical1+physical2,unavailable1+unavailable2,sell,display,display-sell,"oversell_risk" if display>sell else "underlisted" if display<sell else "match"])
+            usage,lead,safety,available,inbound,lot=rng.randrange(30),rng.randrange(31),rng.randrange(20),rng.randrange(40),rng.randrange(40),rng.randrange(1,25)
+            target=usage*lead+safety;projected=available+inbound
+            short=max(0,target-projected);order=0
+            while order<short:order+=lot
+            inputs["LOGISTICS-NET-REPLENISHMENT"].append([key,usage,lead,safety,available,inbound,lot])
+            expected["LOGISTICS-NET-REPLENISHMENT"].append([key,usage*lead,target,projected,short,order,order-short])
+        invalid={
+            "ECOM-PAID-ORDER-PREPARATION":[["X","confirmed","2026-12-03","2026-12-01",0,3,0],["X","confirmed","2026-12-01","2026-12-03",0,3,4]],
+            "ECOM-BASKET-LINE-RECONCILIATION":[["X","1",1,100,0,0,101,0],["X","1",1,100,0,0,0,100,"extra"]],
+            "ECOM-SELLABLE-STOCK-RECONCILIATION":[["X","A",2,2,1,0,2],["=1+1","A",2,0,0,0,2]],
+            "LOGISTICS-NET-REPLENISHMENT":[["X",1,1,1,1,0,0],["X",10**12+1,1,1,1,0,1]]
+        }
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve()
+            def run_case(folder,header,rows,name):
+                source=folder/(name+".csv");dest=folder/(name+"-result.csv")
+                with source.open("w",encoding="utf-8",newline="") as stream:
+                    writer=csv.writer(stream);writer.writerow(header.split(","));writer.writerows(rows)
+                run=subprocess.run([sys.executable,str(folder/"app.py"),str(source),str(dest)],capture_output=True,timeout=20)
+                return run,dest
+            for name in inputs:
+                spec=build_utilities.CURATED_WORKFLOWS[name]
+                header,columns,fixture,_,body=spec
+                folder=root/name;folder.mkdir()
+                # Actual ZIP built in disposable test, never a catalogue/sale artifact.
+                build_utilities.build_one(folder,"TEST-PROFESSION",spec)
+                with zipfile.ZipFile(folder/"TEST-PROFESSION.zip") as archive:
+                    for part in ("app.py","example.csv","launcher.py","GUIDE-FR.txt"):
+                        (folder/part).write_bytes(archive.read(part))
+                run,dest=run_case(folder,header,inputs[name],"valid")
+                self.assertEqual(run.returncode,0,run.stderr.decode(errors="replace"))
+                with dest.open(newline="",encoding="utf8") as stream:
+                    self.assertEqual(list(csv.reader(stream)),[columns.split(",")]+[[str(x) for x in row] for row in expected[name]])
+                # No malformed input, partial results or duplicate line/record identity.
+                for i,row in enumerate(invalid[name]):
+                    run,bad=run_case(folder,header,[row],"invalid"+str(i))
+                    self.assertNotEqual(run.returncode,0);self.assertFalse(bad.exists())
+                run,bad=run_case(folder,header,[inputs[name][0],inputs[name][0]],"duplicate")
+                self.assertNotEqual(run.returncode,0);self.assertFalse(bad.exists())
+                dest=folder/"launcher-result.csv"
+                run=subprocess.run([sys.executable,str(folder/"launcher.py")],input="\n"+str(dest)+"\n",text=True,capture_output=True,timeout=20)
+                self.assertEqual(run.returncode,0,run.stdout+run.stderr)
+                before=dest.read_bytes()
+                run=subprocess.run([sys.executable,str(folder/"launcher.py")],input="\n"+str(dest)+"\n",text=True,capture_output=True,timeout=20)
+                self.assertNotEqual(run.returncode,0);self.assertEqual(dest.read_bytes(),before)
+
     def test_curated_workflow_batch_and_restart(self):
         from unittest.mock import patch
         import hashlib, build_utilities, titan_design, titan_build, factory

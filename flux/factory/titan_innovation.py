@@ -351,7 +351,11 @@ def public_titles(db):
       "FIFO-STOCK-ISSUE-COST":"Valorisation FIFO des sorties de stock",
       "SHIPMENT-WEIGHT-BINNING":"Répartition des colis par poids",
       "RECURRING-SERVICE-CALENDAR":"Calendrier des interventions récurrentes",
-      "CUSTOMER-REPEAT-ORDER-COHORT":"Analyse des commandes répétées par cohorte"}
+      "CUSTOMER-REPEAT-ORDER-COHORT":"Analyse des commandes répétées par cohorte",
+      "ECOM-PAID-ORDER-PREPARATION":"E-commerce — Suivi des commandes payées non préparées",
+      "ECOM-BASKET-LINE-RECONCILIATION":"E-commerce — Contrôle des totaux de panier et des remises",
+      "ECOM-SELLABLE-STOCK-RECONCILIATION":"E-commerce — Rapprochement du stock vendable multi-entrepôts",
+      "LOGISTICS-NET-REPLENISHMENT":"Logistique — Calcul de réapprovisionnement net avec délai et multiple de lot"}
     init(db)
     titles={}
     for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved'"):
