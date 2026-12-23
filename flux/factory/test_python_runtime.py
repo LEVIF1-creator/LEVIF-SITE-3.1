@@ -107,6 +107,13 @@ function Get-ScheduledTaskInfo {
 }
 function Export-ScheduledTask {param($TaskName,$TaskPath,$ErrorAction) '<Task>fixture only</Task>'}
 function Enable-ScheduledTask {param($InputObject,$ErrorAction) $watch.State='Ready'}
+function New-ScheduledTaskAction {param($Execute,$Argument) @{Execute=$Execute;Arguments=$Argument}}
+function Set-ScheduledTask {
+ param($TaskName,$TaskPath,$Action,$ErrorAction)
+ if($TaskName -ne 'LEVIF FLUX TITAN Watchdog'){throw 'Unexpected task'}
+ $watch.Actions=@($Action)
+}
+
 function Get-ScheduledTask {
  param($TaskName,$TaskPath,$ErrorAction)
  if($TaskName -eq 'LEVIF FLUX TITAN'){return $task}
@@ -140,6 +147,26 @@ $watch.Triggers[0].Repetition.Interval='PT15M'
 if ((Inspect-Task) -or $script:guard -ne 'deferred_watchdog_trigger') {exit 20}
 $watch.Triggers[0].Repetition.Interval='PT0H2M0S'
 if ((Inspect-Task) -ine $c.scripts[0]) {exit 21}
+$watch.Actions[0].Arguments='-NoProfile -Command "if ((Get-ScheduledTask -TaskName ''LEVIF FLUX TITAN'').State -eq ''Ready'') { Start-ScheduledTask -TaskName ''LEVIF FLUX TITAN'' }"'
+if ((Inspect-Task) -ine $c.scripts[0]) {exit 22}
+if ($watch.Actions[0].Arguments -cne $original) {exit 23}
+if (@(Get-ChildItem -LiteralPath $c.state -Filter 'flux-watchdog-action-backup-*.xml').Count -ne 1) {exit 24}
+$watch.Actions[0].Arguments='-NoProfile -Command "Start-ScheduledTask -TaskName ''LABIEO''"'
+if ((Inspect-Task) -or $script:guard -ne 'deferred_watchdog_command') {exit 25}
+if (@(Get-ChildItem -LiteralPath $c.state -Filter 'flux-watchdog-action-backup-*.xml').Count -ne 1) {exit 26}
+$validLegacy=@'
+$t=Get-ScheduledTask -TaskName 'LEVIF FLUX TITAN'; if($t.State -eq 'Ready'){Start-ScheduledTask -InputObject $t}
+'@
+$invalidLegacy=@'
+$env:PATH='x'; Start-ScheduledTask -TaskName 'LEVIF FLUX TITAN'
+'@
+$crossLegacy=@'
+Start-ScheduledTask -TaskName 'LEVIF FLUX TITAN';Start-ScheduledTask -TaskName 'LABIEO'
+'@
+if (!(Test-FluxWatchdogBody $validLegacy)) {exit 27}
+if (Test-FluxWatchdogBody $invalidLegacy) {exit 28}
+if (Test-FluxWatchdogBody $crossLegacy) {exit 29}
+
 '''
             source.write_text(prefix+"\n"+fixture,encoding="utf-8-sig")
             r=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File",str(source)],capture_output=True,timeout=20)
