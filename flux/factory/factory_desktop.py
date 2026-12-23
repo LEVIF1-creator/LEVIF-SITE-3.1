@@ -459,10 +459,11 @@ def ask_key_masked(parent,prompt):
             self.feedback.pack(fill="x",pady=4)
             # Native paste event plus explicit Windows bindings; right click
             # opens the usual Paste menu, without a separate button.
-            self.entry.bind("<<Paste>>",self.paste_key)
-            self.entry.bind("<Control-v>",self.paste_key)
-            self.entry.bind("<Control-V>",self.paste_key)
-            self.entry.bind("<Shift-Insert>",self.paste_key)
+            for event_name in ("<<Paste>>","<Control-v>","<Control-V>","<Shift-Insert>"):
+                self.entry.bind(event_name,self.paste_key)
+                self.bind(event_name,self.paste_key)
+            # The modal owns focus after it becomes visible.
+            self.bind("<Map>",lambda event:self.after_idle(self.entry.focus_set) if event.widget is self else None,add="+")
             self.paste_menu=tk.Menu(self.entry,tearoff=False)
             self.paste_menu.add_command(label="Coller",command=self.paste_key)
             self.entry.bind("<Button-3>",lambda e:self.paste_menu.tk_popup(e.x_root,e.y_root))

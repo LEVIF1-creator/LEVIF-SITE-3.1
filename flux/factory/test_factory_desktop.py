@@ -264,7 +264,7 @@ function Start-ScheduledTask {
     @unittest.skipUnless(os.name=="nt","Real Windows masked Tk dialog")
     def test_masked_dialog_native_keyboard_and_context_menu_paste(self):
         import tkinter as tk
-        root=tk.Tk();root.withdraw();fake="aB"*32
+        root=tk.Tk();root.geometry("280x160");root.update();fake="aB"*32
         checks=[]
         try:
             root.clipboard_clear();root.clipboard_append(fake);root.update()
@@ -276,15 +276,17 @@ function Start-ScheduledTask {
                 if not dialogs:
                     root.after(100,choose);return
                 dlg=dialogs[0]
+                if not dlg.winfo_viewable():
+                    root.after(100,choose);return
                 try:
                     widgets=list(walk(dlg))
                     entry=next(w for w in widgets if isinstance(w,tk.Entry))
                     checks.append(entry.get()=="" and entry.cget("show")=="*")
-                    entry.focus_force()
-                    entry.event_generate("<<Paste>>")
+                    entry.focus_force();root.update()
+                    entry.event_generate("<<Paste>>",when="tail");root.update()
                     checks.append(entry.get()==fake and entry.cget("show")=="*")
                     entry.delete(0,tk.END)
-                    entry.event_generate("<Control-KeyPress-v>")
+                    entry.event_generate("<Control-KeyPress-v>",when="tail");root.update()
                     checks.append(entry.get()==fake)
                     entry.delete(0,tk.END)
                     dlg.paste_menu.invoke(0)
