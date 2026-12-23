@@ -184,7 +184,7 @@ function Get-ScheduledTaskInfo {param($TaskName,$TaskPath) @{LastRunTime=(Get-Da
         self.assertEqual(desktop.normalize_key_input("  "+("aB"*32)+"\r\n"),"aB"*32)
 
     @unittest.skipUnless(os.name=="nt","Real Windows masked Tk dialog")
-    def test_masked_dialog_explicit_clipboard_button(self):
+    def test_masked_dialog_native_keyboard_and_context_menu_paste(self):
         import tkinter as tk
         root=tk.Tk();root.withdraw();fake="aB"*32
         checks=[]
@@ -201,16 +201,22 @@ function Get-ScheduledTaskInfo {param($TaskName,$TaskPath) @{LastRunTime=(Get-Da
                 try:
                     widgets=list(walk(dlg))
                     entry=next(w for w in widgets if isinstance(w,tk.Entry))
-                    paste=next(w for w in widgets if getattr(w,"cget",None) and "text" in w.keys() and w.cget("text")=="Coller la clé")
                     checks.append(entry.get()=="" and entry.cget("show")=="*")
-                    paste.invoke()
+                    entry.focus_force()
+                    entry.event_generate("<<Paste>>")
+                    checks.append(entry.get()==fake and entry.cget("show")=="*")
+                    entry.delete(0,tk.END)
+                    entry.event_generate("<Control-KeyPress-v>")
+                    checks.append(entry.get()==fake)
+                    entry.delete(0,tk.END)
+                    dlg.paste_menu.invoke(0)
                     checks.append(entry.get()==fake and entry.cget("show")=="*")
                     dlg.ok()
                 except Exception:
                     checks.append(False);dlg.cancel()
             root.after(100,choose)
             result=desktop.ask_key_masked(root,"Clé fictive de recette")
-            self.assertEqual(checks,[True,True]);self.assertEqual(result,fake)
+            self.assertEqual(checks,[True,True,True,True]);self.assertEqual(result,fake)
             root.after(100,lambda: next(c for c in root.winfo_children() if isinstance(c,tk.Toplevel)).cancel())
             self.assertIsNone(desktop.ask_key_masked(root,"Deuxième clé fictive"))
         finally:

@@ -447,7 +447,7 @@ def normalize_key_input(value):
     return value if re.fullmatch(r"[0-9a-fA-F]{64}",value) else None
 
 def ask_key_masked(parent,prompt):
-    """Local clipboard access only on an explicit press; no child process or logging."""
+    """Local clipboard access only on an explicit paste; no child process or logging."""
     import tkinter as tk
     from tkinter import ttk, simpledialog
     class MaskedKeyDialog(simpledialog.Dialog):
@@ -455,15 +455,17 @@ def ask_key_masked(parent,prompt):
             ttk.Label(master,text=prompt,wraplength=430).pack(fill="x",pady=(4,8))
             self.entry=tk.Entry(master,show="*",width=58,exportselection=False)
             self.entry.pack(fill="x",pady=4)
-            self.feedback=ttk.Label(master,text="64 caractères hexadécimaux. Le contenu reste masqué.",wraplength=430)
+            self.feedback=ttk.Label(master,text="64 caractères hexadécimaux · Ctrl+V ou clic droit → Coller. Le contenu reste masqué.",wraplength=430)
             self.feedback.pack(fill="x",pady=4)
-            ttk.Button(master,text="Coller la clé",command=self.paste_key).pack(pady=5)
+            # Native paste event plus explicit Windows bindings; right click
+            # opens the usual Paste menu, without a separate button.
+            self.entry.bind("<<Paste>>",self.paste_key)
             self.entry.bind("<Control-v>",self.paste_key)
             self.entry.bind("<Control-V>",self.paste_key)
             self.entry.bind("<Shift-Insert>",self.paste_key)
-            menu=tk.Menu(self.entry,tearoff=False)
-            menu.add_command(label="Coller la clé",command=self.paste_key)
-            self.entry.bind("<Button-3>",lambda e:menu.tk_popup(e.x_root,e.y_root))
+            self.paste_menu=tk.Menu(self.entry,tearoff=False)
+            self.paste_menu.add_command(label="Coller",command=self.paste_key)
+            self.entry.bind("<Button-3>",lambda e:self.paste_menu.tk_popup(e.x_root,e.y_root))
             return self.entry
         def paste_key(self,event=None):
             try:value=normalize_key_input(self.clipboard_get())
