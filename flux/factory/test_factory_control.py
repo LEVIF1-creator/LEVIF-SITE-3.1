@@ -5,6 +5,57 @@ import factory_control as control
 import factory
 
 class ControlTests(unittest.TestCase):
+
+    def test_isolated_ollama_recovery_and_persistent_cooldown(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            settings=control.defaults()
+            settings["ollama"]="on"
+            runner=root/"run-flux-ollama.ps1"
+            runner.write_text("# existing test runner",encoding="utf-8")
+            with patch.object(control,"_flux_ollama_port_open",return_value=False), patch.object(control,"_start_registered_flux_ollama",return_value="start_requested") as start:
+                result=control.recover_local_ollama(root,settings,platform="nt")
+                self.assertEqual(result["status"],"start_requested")
+                self.assertEqual(json.loads((root/"ollama-recovery.json").read_text())["status"],"start_requested")
+                self.assertEqual(start.call_args.args[0],runner.resolve())
+                self.assertEqual(control.recover_local_ollama(root,settings,platform="nt")["status"],"cooldown")
+                start.assert_called_once()
+            with patch.object(control,"_flux_ollama_port_open",return_value=True), patch.object(control,"_start_registered_flux_ollama") as start:
+                self.assertEqual(control.recover_local_ollama(root,settings,platform="nt")["status"],"port_open_unverified")
+                start.assert_not_called()
+            settings["ollama"]="off"
+            with patch.object(control,"_flux_ollama_port_open") as probe:
+                self.assertEqual(control.recover_local_ollama(root,settings,platform="nt")["status"],"operator_disabled")
+                probe.assert_not_called()
+            settings["ollama"]="on"
+            runner.unlink()
+            with patch.object(control,"_flux_ollama_port_open",return_value=False), patch.object(control,"_start_registered_flux_ollama") as start:
+                self.assertEqual(control.recover_local_ollama(root,settings,platform="nt")["status"],"runner_missing")
+                start.assert_not_called()
+                self.assertEqual(control.recover_local_ollama(root,settings,platform="posix")["status"],"not_windows")
+                start.assert_not_called()
+
+    def test_ollama_scheduler_only_existing_dedicated_task(self):
+        import subprocess
+        runner=Path("run-flux-ollama.ps1").resolve()
+        result=subprocess.CompletedProcess([],0,stdout="task_not_ready\n",stderr="")
+        with patch.object(subprocess,"run",return_value=result) as invoke:
+            self.assertEqual(control._start_registered_flux_ollama(runner),"task_not_ready")
+            args,kwargs=invoke.call_args
+            script=args[0][-1]
+            self.assertIn("LEVIF FLUX OLLAMA",script)
+            self.assertIn("11435",script)
+            self.assertIn("task_identity_mismatch",script)
+            self.assertIn("IgnoreNew",script)
+            self.assertNotIn("Stop-ScheduledTask",script)
+            self.assertNotIn("Register-ScheduledTask",script)
+            self.assertEqual(kwargs["env"]["FLUX_EXPECTED_OLLAMA_RUNNER"],str(runner))
+        with patch.object(subprocess,"run",side_effect=subprocess.TimeoutExpired("powershell",20)):
+            self.assertEqual(control._start_registered_flux_ollama(runner),"scheduler_unavailable")
+        result=subprocess.CompletedProcess([],1,stdout="start_requested\n",stderr="failure")
+        with patch.object(subprocess,"run",return_value=result):
+            self.assertEqual(control._start_registered_flux_ollama(runner),"scheduler_error")
+
     def assert_private_candidate(self,item,archive):
         result=factory.stage_private_delivery()
         row=next(x for x in result["items"] if x["sku"]==item["sku"])
@@ -477,6 +528,20 @@ class ControlTests(unittest.TestCase):
             self.assertEqual(make.call_args.kwargs["limit"],2)
             self.assertEqual(web.call_args.kwargs["limit"],2)
             self.assertEqual(experimental.call_args.kwargs["limit"],2)
+            self.assertEqual((root/"factory-control.json").read_bytes(),original)
+            # Exercise the actual dispatch on a previously discovered need,
+            # without a real scheduler or Ollama service on the owner's PC.
+            import sqlite3
+            from contextlib import closing
+            with closing(sqlite3.connect(root/"titan-queue.db")) as db:
+                db.execute("CREATE TABLE IF NOT EXISTS discovery_needs(id TEXT PRIMARY KEY, occupation TEXT, title TEXT, benefit TEXT, source_revision TEXT)")
+            model.return_value={"status":"service_deferred","error":"URLError"}
+            with patch.object(control,"resource_snapshot",return_value=ample), patch.object(control,"recover_local_ollama",return_value={"status":"start_requested"}) as recover:
+                factory.titan_plan()
+            recover.assert_called_once()
+            plan=json.loads((root/"titan-plan.json").read_text())
+            self.assertEqual(plan["local_design"]["status"],"service_deferred")
+            self.assertEqual(plan["ollama_recovery"]["status"],"start_requested")
             self.assertEqual((root/"factory-control.json").read_bytes(),original)
 
 

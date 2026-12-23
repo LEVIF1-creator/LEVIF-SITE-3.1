@@ -65,6 +65,77 @@ def ollama_enabled(c,data):
     return c["ollama"]=="on" or (c["ollama"]=="auto" and (os.environ.get("FLUX_LOCAL_DESIGN")=="1" or (Path(data)/"enable-local-design").is_file()))
 
 
+def _flux_ollama_port_open():
+    """Probe only the dedicated local FLUX listener; never the shared default."""
+    import socket
+    try:
+        with socket.create_connection(("127.0.0.1",11435),timeout=2):
+            return True
+    except OSError:
+        return False
+
+_OLLAMA_RECOVERY_COMMAND = r'''
+$ErrorActionPreference = 'Stop'
+$t = Get-ScheduledTask -TaskPath '\' -TaskName 'LEVIF FLUX OLLAMA' -ErrorAction SilentlyContinue
+if ($null -eq $t) { Write-Output 'task_missing'; exit 0 }
+if ($t.State -ne 'Ready') { Write-Output 'task_not_ready'; exit 0 }
+$expected = '-NoProfile -ExecutionPolicy Bypass -File "' + $env:FLUX_EXPECTED_OLLAMA_RUNNER + '"'
+if (@($t.Actions).Count -ne 1 -or $t.Actions[0].Execute -ne 'powershell.exe' -or
+    $t.Actions[0].Arguments -ne $expected -or $t.Settings.MultipleInstances -ne 'IgnoreNew') {
+    Write-Output 'task_identity_mismatch'; exit 0
+}
+# Recheck port inside the scheduler operation to avoid starting a second listener.
+$c = New-Object System.Net.Sockets.TcpClient
+try { $c.Connect('127.0.0.1',11435); Write-Output 'port_open'; exit 0 }
+catch [System.Net.Sockets.SocketException] {}
+finally { $c.Dispose() }
+Start-ScheduledTask -InputObject $t -ErrorAction Stop
+Write-Output 'start_requested'
+'''
+def _start_registered_flux_ollama(runner):
+    import subprocess
+    env=dict(os.environ,FLUX_EXPECTED_OLLAMA_RUNNER=str(runner))
+    powershell=Path(os.environ.get("SystemRoot",r"C:\Windows"))/"System32"/"WindowsPowerShell"/"v1.0"/"powershell.exe"
+    try:
+        result=subprocess.run([str(powershell),"-NoProfile","-NonInteractive","-Command",_OLLAMA_RECOVERY_COMMAND],
+                              env=env,capture_output=True,text=True,timeout=20,check=False,
+                              creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+    except (OSError,subprocess.TimeoutExpired):
+        return "scheduler_unavailable"
+    status=result.stdout.strip()
+    if result.returncode or status not in {"task_missing","task_not_ready","task_identity_mismatch","port_open","start_requested"}:
+        return "scheduler_error"
+    return status
+
+def recover_local_ollama(data,settings,platform=None):
+    """Retry the existing, isolated task after service failure without installing,
+    killing or modifying any Windows task. Persist the attempt before starting."""
+    if (platform if platform is not None else os.name)!="nt":
+        return {"status":"not_windows"}
+    if not ollama_enabled(settings,data):
+        return {"status":"operator_disabled"}
+    if _flux_ollama_port_open():
+        return {"status":"port_open_unverified"}
+    data=Path(data)
+    runner=(data/"run-flux-ollama.ps1").resolve()
+    if not runner.is_file():
+        return {"status":"runner_missing"}
+    report_path=data/"ollama-recovery.json"
+    now=time.time()
+    try:
+        old=json.loads(report_path.read_text(encoding="utf-8"))
+        last=old.get("attempted_at",0)
+        if type(last) in (int,float) and 0<=now-last<300:
+            return {"status":"cooldown","last_status":old.get("status"),"retry_after":last+300}
+    except (OSError,ValueError,TypeError,AttributeError):
+        pass
+    report={"status":"attempting","attempted_at":now,"port":11435}
+    atomic_json(report_path,report)
+    report["status"]=_start_registered_flux_ollama(runner)
+    atomic_json(report_path,report)
+    return report
+
+
 GIB=1024**3
 
 def available_memory():
