@@ -697,6 +697,16 @@ def operator_diagnostic(data):
     ))
 
 def launch(data):
+    # Tk objects from a previous window must be collected on the GUI thread,
+    # never during a report worker's allocation-triggered garbage collection.
+    import gc
+    gc.collect()
+    try:
+        _launch(data)
+    finally:
+        gc.collect()
+
+def _launch(data):
     import tkinter as tk
     from tkinter import ttk, messagebox
     data = Path(data).resolve()
@@ -754,6 +764,11 @@ def launch(data):
             messagebox.showwarning(NAME, "Dossier indisponible : " + str(path))
     # Main operational commands, separate from the advanced configuration tab.
     import queue, threading
+    workers=[]
+    def start_worker(job,name):
+        workers[:]=[w for w in workers if w.is_alive()]
+        worker=threading.Thread(target=job,daemon=True,name=name)
+        workers.append(worker);worker.start()
     operation_result=queue.Queue(maxsize=1)
     operation_busy=False
     operation_feedback=tk.StringVar(value="Commandes : pause coopérative, démarrage du lanceur FLUX vérifié.")
@@ -799,7 +814,7 @@ def launch(data):
                 operation_feedback.set(label+" terminé. Consulte le résultat.")
                 messagebox.showinfo(NAME,str(value),parent=root)
             else:operation_feedback.set(replies.get(value,str(value)))
-        threading.Thread(target=job,daemon=True,name="FLUX-operator").start()
+        start_worker(job,"FLUX-operator")
         post(100,finish)
     def repair_shortcut():
         if other_project_runtime() or runtime_category(sys.executable)!="flux":return "Raccourci : identité FLUX non vérifiée."
@@ -1129,7 +1144,7 @@ def launch(data):
         def read_worker():
             try:completion.put((snapshot(data),control_api.load(data)))
             except Exception:completion.put(None)
-        threading.Thread(target=read_worker,daemon=True,name="FLUX-reports").start()
+        start_worker(read_worker,"FLUX-reports")
         post(50,finish_refresh)
     def finish_refresh():
         nonlocal reading,revision
@@ -1156,7 +1171,13 @@ def launch(data):
         try:refresh()
         finally:post(10000,tick)
     tick()
-    root.mainloop()
+    try:
+        root.mainloop()
+    finally:
+        # A window can be closed while a local read is in flight. Its widget
+        # frame stays alive on the GUI thread until bounded workers have exited.
+        for worker in workers:
+            worker.join(timeout=30)
 
 def main():
     parser=argparse.ArgumentParser(description=NAME)
