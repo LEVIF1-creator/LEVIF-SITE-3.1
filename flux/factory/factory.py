@@ -1311,7 +1311,9 @@ def main():
         # Closing releases the OS lock, also after exceptions or process termination.
         with lock:
             if args.progressive:
-                result=integrated_cycle()
+                import remote_diagnostics
+                with remote_diagnostics.monitor(STATE):
+                    result=integrated_cycle()
             else:
                 if args.build: manufacture()
                 cycle()
