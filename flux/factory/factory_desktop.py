@@ -254,7 +254,8 @@ def runtime_isolation_check(data,desktop=None):
     report={"v":1,"kind":"runtime_isolation","t":int(time.time()),"runner":runtime_category(sys.executable),
             "cockpit":[],"enrollment":[],"shortcut":"unknown","shortcut_workdir":"unknown","shortcut_flux":False,
             "terminal_default":"unknown","repair":"unavailable","parent_runner":"unknown","cockpit_refresh":"not_required",
-            "labieo_periodic_checked":False,"labieo_15m_tasks":0,"labieo_15m_recent":False,"labieo_15m_install":False}
+            "labieo_periodic_checked":False,"labieo_15m_tasks":0,"labieo_15m_recent":False,"labieo_15m_install":False,
+            "labieo_sync_present":False,"labieo_sync_enabled":False,"labieo_sync_console":False,"labieo_15m_console":False}
     if os.name!="nt":return report
     exe=Path(sys.executable).resolve();candidate=exe.with_name("pythonw.exe")
     approved=(sys.version_info[:2]==(3,12) and report["runner"] in ("system","flux") and candidate.is_file()
@@ -361,10 +362,29 @@ $out|ConvertTo-Json -Compress
     # explain periodic unrelated windows. Never modify or stop that task.
     periodic=r'''
 $ErrorActionPreference='Stop'
-$r=@{labieo_15m_tasks=0;labieo_15m_recent=$false;labieo_15m_install=$false}
-foreach($task in @(Get-ScheduledTask | Where-Object {$_.TaskName -match '(?i)c?labieo' -and $_.State -ne 'Disabled'})){
- if (@($task.Triggers|Where-Object {$_.Enabled -ne $false -and $_.Repetition -and $_.Repetition.Interval -eq 'PT15M'}).Count -gt 0) {
+$r=@{labieo_15m_tasks=0;labieo_15m_recent=$false;labieo_15m_install=$false;labieo_sync_present=$false;labieo_sync_enabled=$false;labieo_sync_console=$false;labieo_15m_console=$false}
+foreach($task in @(Get-ScheduledTask)){
+ $actions=@($task.Actions|ForEach-Object {"$($_.Execute) $($_.Arguments) $($_.WorkingDirectory)"})
+ if ("$($task.TaskName) "+($actions -join ' ') -notmatch '(?i)c?labieo|labio') {continue}
+ $console=@($task.Actions|Where-Object {[IO.Path]::GetFileName([string]$_.Execute) -match '(?i)^(python|py|powershell|cmd)\.exe$'}).Count -gt 0
+ if ($task.TaskName -ieq 'LABIEO-Synchronisation') {
+  $r.labieo_sync_present=$true
+  if ($task.State -ne 'Disabled') {$r.labieo_sync_enabled=$true}
+  if ($console) {$r.labieo_sync_console=$true}
+ }
+ if ($task.State -eq 'Disabled') {continue}
+ $fifteen=$false
+ foreach($trigger in @($task.Triggers)){
+  if ($trigger.Enabled -eq $false -or !$trigger.Repetition) {continue}
+  try {
+   $interval=$trigger.Repetition.Interval
+   $duration=if($interval -is [TimeSpan]){$interval}else{[Xml.XmlConvert]::ToTimeSpan([string]$interval)}
+   if ($duration.TotalSeconds -eq 900) {$fifteen=$true}
+  } catch {}
+ }
+ if ($fifteen) {
   $r.labieo_15m_tasks++
+  if ($console) {$r.labieo_15m_console=$true}
   if ($task.TaskName -match '(?i)install') {$r.labieo_15m_install=$true}
   try{$info=Get-ScheduledTaskInfo -TaskName $task.TaskName -TaskPath $task.TaskPath
    $age=(Get-Date)-$info.LastRunTime
@@ -381,7 +401,7 @@ $r|ConvertTo-Json -Compress
         values=json.loads(proc.stdout)
         if type(values.get("labieo_15m_tasks")) is int and 0<=values["labieo_15m_tasks"]<=100:
             report["labieo_15m_tasks"]=values["labieo_15m_tasks"];report["labieo_periodic_checked"]=True
-        for k in ("labieo_15m_recent","labieo_15m_install"):
+        for k in ("labieo_15m_recent","labieo_15m_install","labieo_sync_present","labieo_sync_enabled","labieo_sync_console","labieo_15m_console"):
             if type(values.get(k)) is bool:report[k]=values[k]
     except (OSError,ValueError,TypeError,KeyError,UnboundLocalError,subprocess.SubprocessError):pass
     return report
@@ -698,3 +718,4 @@ def main():
 
 if __name__=="__main__":
     main()
+
