@@ -8,7 +8,7 @@ FILES=("factory.py","build_python.py","build_web.py","build_make.py","build_apps
        "titan_innovation.py","titan_intelligence.py","titan_local_design.py",
        "titan_objects.py","titan_queue.py","titan_release_gate.py","titan_storage.py",
        "titan_unique.py","test_titan_discovery.py","test_titan_innovation.py",
-       "test_titan_intelligence.py","test_titan_objects.py","test_titan_queue.py","factory_desktop.py","test_factory_desktop.py","factory_control.py","test_factory_control.py")
+       "test_titan_intelligence.py","test_titan_objects.py","test_titan_queue.py","factory_desktop.py","test_factory_desktop.py","factory_control.py","test_factory_control.py","python_runtime.py")
 def get(url):
     req=urllib.request.Request(url,headers={"User-Agent":"LEVIF-TITAN-Factory"})
     with urllib.request.urlopen(req,timeout=30) as r:
@@ -34,6 +34,10 @@ def sync():
     return revision
 def main():
     STATE.mkdir(parents=True,exist_ok=True)
+    if os.name=="nt" and (HERE/"python_runtime.py").is_file():
+        import python_runtime
+        delegated=python_runtime.handoff(STATE,HERE.parents[1],Path(__file__),sys.argv[1:])
+        if delegated is not None:return delegated
     while True:
         try:
             print("FLUX revision:",sync(),flush=True)
@@ -51,4 +55,4 @@ def main():
         except (subprocess.SubprocessError,OSError) as e:
             print("Production error:",e,flush=True)
         time.sleep(300)
-if __name__=="__main__": main()
+if __name__=="__main__": raise SystemExit(main())

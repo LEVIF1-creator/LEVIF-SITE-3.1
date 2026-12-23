@@ -1,0 +1,73 @@
+import hashlib,io,os,tarfile,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+import python_runtime as p
+
+def archive(path,items):
+    with tarfile.open(path,"w:gz") as t:
+        for name,value in items:
+            info=tarfile.TarInfo(name)
+            if value is None:info.type=tarfile.SYMTYPE;info.linkname="../outside";t.addfile(info)
+            else:info.size=len(value);t.addfile(info,io.BytesIO(value))
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+class RuntimeTests(unittest.TestCase):
+    def test_isolated_child_environment(self):
+        env=p.clean_environment(False,{"PATH":os.pathsep.join(["/system/bin","/D/CLABIEO_STUDIO_INSTALL/python","/D/RIKOBrain/bin","/D/FLUX-TITAN/runtime"]),
+            "PYTHONPATH":"bad","TCL_LIBRARY":"bad","NODE_OPTIONS":"bad","LABIEO_TOKEN":"bad","FLUX_CATALOG_TOKEN":"fixture"})
+        self.assertEqual(env["PATH"],os.pathsep.join(["/system/bin","/D/FLUX-TITAN/runtime"]))
+        self.assertEqual(env["FLUX_CATALOG_TOKEN"],"fixture")
+        self.assertEqual(set(env),{"PATH","FLUX_CATALOG_TOKEN"})
+        self.assertNotIn("FLUX_CATALOG_TOKEN",p.clean_environment(True,env))
+    def test_verified_extract_and_no_overwrite(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve();a=root/"runtime.tar.gz";files=[("python/"+k,k.encode()) for k in p.CORE]
+            digest=archive(a,files)
+            with patch.dict(p.ASSETS,{"x86_64":digest}),patch.object(p,"private_path",side_effect=lambda x:Path(x).resolve()):
+                probes=[];out=p.extract_verified(a,root,"x86_64",lambda exe:probes.append(exe))
+                self.assertEqual(len(probes),2);self.assertEqual(out/"python/python.exe",probes[-1])
+                self.assertTrue(p.valid_core(out,"x86_64"))
+                self.assertEqual(p.extract_verified(a,root,"x86_64"),out)
+                (out/"python/python.exe").write_bytes(b"corrupt")
+                self.assertFalse(p.valid_core(out,"x86_64"))
+                with self.assertRaises(ValueError):p.extract_verified(a,root,"x86_64")
+    def test_reject_unsafe_archive_members(self):
+        for bad in [("python/../outside",b"x"),("python/link",None),("python/CON",b"x"),("python/A",b"x")]:
+            with tempfile.TemporaryDirectory() as d:
+                root=Path(d).resolve();a=root/"runtime.tar.gz"
+                items=[("python/a",b"x"),bad];digest=archive(a,items)
+                with patch.dict(p.ASSETS,{"x86_64":digest}),patch.object(p,"private_path",side_effect=lambda x:Path(x).resolve()):
+                    with self.assertRaises(ValueError):p.extract_verified(a,root,"x86_64",lambda exe:None)
+                    self.assertFalse(p.destination(root,"x86_64").exists());self.assertFalse((root/"outside").exists())
+    def test_exact_runner_repair_preserves_unrelated_script(self):
+        with tempfile.TemporaryDirectory() as d:
+            state=Path(d).resolve();exe=state/"flux-python-test"/"python.exe";exe.parent.mkdir();exe.write_bytes(b"fixture")
+            good=state/"run-factory.ps1";raw=("$env:FLUX_TITAN_DATA = '"+str(state)+"'\n# runner.lock\n    py -3.12 flux/factory/factory.py --progressive\n").encode()
+            good.write_bytes(raw)
+            other=state/"run-factory-isolated.ps1";other.write_text("LABIEO unrelated",encoding="utf8")
+            self.assertEqual(p.repair_runner_scripts(state,exe),{"updated":1,"deferred":True})
+            self.assertIn(str(exe),good.read_text(encoding="utf8"))
+            self.assertEqual(next(state.glob("run-factory.ps1.flux-backup-*")).read_bytes(),raw)
+            self.assertEqual(other.read_text(encoding="utf8"),"LABIEO unrelated")
+            self.assertEqual(p.repair_runner_scripts(state,exe)["updated"],0)
+    def test_handoff_only_before_shared_runtime(self):
+        with tempfile.TemporaryDirectory() as d:
+            state=Path(d).resolve()
+            foreign=state/"CLABIEO_STUDIO_INSTALL"/"python.exe";independent=state/"flux-python-test"/"python.exe"
+            with patch.object(p.sys,"executable",str(foreign)),patch.object(p,"choose",return_value=independent),patch.object(p.subprocess,"call",return_value=0) as call:
+                self.assertEqual(p.handoff(state,state,state/"factory.py",["--progressive"],windows=True),0)
+                self.assertEqual(call.call_args.args[0],[str(independent),"-E","-s","-S","-B",str(state/"factory.py"),"--progressive"])
+            with patch.object(p.sys,"executable",str(foreign)),patch.object(p,"choose",side_effect=RuntimeError),patch.object(p.subprocess,"call") as call:
+                self.assertEqual(p.handoff(state,state,state/"factory.py",[],windows=True),75)
+                call.assert_not_called()
+    @unittest.skipUnless(os.name=="nt" and os.environ.get("FLUX_RUNTIME_RELEASE_TEST")=="1","Explicit disposable Windows vendor runtime validation")
+    def test_actual_pinned_portable_runtime_with_tk(self):
+        arch=p.architecture();self.assertIn(arch,p.ASSETS)
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve();a=root/"runtime.tar.gz";p.download(a,arch)
+            dest=p.extract_verified(a,root,arch)
+            self.assertTrue(p.valid_core(dest,arch))
+            self.assertTrue(p.probe(dest/"python/python.exe",tk_window=True))
+            self.assertTrue((dest/"python/pythonw.exe").is_file())
+            self.assertFalse(p.foreign(dest))
+if __name__=="__main__":unittest.main()

@@ -136,7 +136,7 @@ def runtime_category(value):
     text=str(value or "")
     if re.search(r"(?i)(?:^|[\\\\/ ])c?labieo(?=[_\\\\/ .-]|$)",text):return "labieo"
     if re.search(r"(?i)(?:^|[\\\\/ ])riko(?=[_\\\\/ .-]|brain|industry|$)",text):return "riko"
-    if re.search(r"(?i)(?:^|[\\\\/ ])(?:flux[-_ ]titan|LEVIF-SITE-3\.1-main|LEVIF-SITE-GITHUB)(?=[_\\\\/ .-]|$)",text):return "flux"
+    if re.search(r"(?i)(?:^|[\\\\/ ])(?:flux[-_ ](?:titan|python)|LEVIF-SITE-3\.1-main|LEVIF-SITE-GITHUB)(?=[_\\\\/ .-]|$)",text):return "flux"
     if not text:return "unknown"
     if re.search(r"(?i)[\\\\/](?:Python(?:3\d{2})?|Programs[\\\\/]Python|hostedtoolcache[\\\\/]windows[\\\\/]Python)[\\\\/]",text):return "system"
     return "other"
@@ -266,7 +266,7 @@ function Kind([string]$p) {
  if (!$p) {return 'unknown'}
  if ($p -match '(?i)(^|[\\/ ])c?labieo(?=[_\\/ .-]|$)') {return 'labieo'}
  if ($p -match '(?i)(^|[\\/ ])riko(?=[_\\/ .-]|brain|industry|$)') {return 'riko'}
- if ($p -match '(?i)(^|[\\/ ])(flux[-_ ]titan|LEVIF-SITE-3\.1-main|LEVIF-SITE-GITHUB)(?=[_\\/ .-]|$)') {return 'flux'}
+ if ($p -match '(?i)(^|[\\/ ])(flux[-_ ](?:titan|python)|LEVIF-SITE-3\.1-main|LEVIF-SITE-GITHUB)(?=[_\\/ .-]|$)') {return 'flux'}
  if ($p -match '(?i)[\\/](Python(3\d{2})?|Programs[\\/]Python|hostedtoolcache[\\/]windows[\\/]Python)[\\/]') {return 'system'}
  return 'other'
 }

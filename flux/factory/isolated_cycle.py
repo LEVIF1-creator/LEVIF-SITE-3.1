@@ -116,4 +116,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", required=True, type=Path)
     args = parser.parse_args()
+    if os.name=="nt":
+        import python_runtime
+        delegated=python_runtime.handoff(args.data,ROOT,Path(__file__),sys.argv[1:])
+        if delegated is not None:raise SystemExit(delegated)
     raise SystemExit(run(args.data))
