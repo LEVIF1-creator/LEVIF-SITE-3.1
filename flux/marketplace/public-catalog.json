@@ -65,6 +65,15 @@
       "sha256": "48eaa67de639c5d334db156e8e937320ace7f85ff5c3436403f0b42b8aa448e2"
     },
     {
+      "sku": "FLUX-PY-BACKUP-AGE-001-SITE-V1",
+      "title": "Backup Age 001 Site V1",
+      "brand": "LEVIF FLUX",
+      "family": "Web",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "d575481ef80e663f2b4eecbdd9fc34cc75e446e890ad690ecd598f7812423db7"
+    },
+    {
       "sku": "FLUX-PY-BOM-REQUIREMENTS-001",
       "title": "Bom Requirements",
       "brand": "LEVIF FLUX",
@@ -216,6 +225,15 @@
       "status": "technical_candidate",
       "payment_enabled": false,
       "sha256": "17704cb6cfadc87bdf8f6b0c27c8aa46bcee7cae67bd762316ee5204193ffb39"
+    },
+    {
+      "sku": "FLUX-PY-CREDIT-LIMIT-001-SITE-V1",
+      "title": "Credit Limit 001 Site V1",
+      "brand": "LEVIF FLUX",
+      "family": "Web",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "2d3b1fad08c686c47ad577b2dd46ef0ef09362c8bfe31a7eb317798604b1690d"
     },
     {
       "sku": "FLUX-PY-CUSTOMER-CONCENTRATION-001",
