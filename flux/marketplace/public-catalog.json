@@ -407,6 +407,18 @@
       "sha256": "18cc6c824a8ab255a1b87c8cb40dba87a8c87aedf03c76f986a299ffcbce7e68"
     },
     {
+      "sku": "FLUX-PY-INNOV-1B8895B0A4E999F326B89B398D370A5A22DBC38DC73886D8A1F5AC3B57A90E06",
+      "title": "E-commerce — Contrôle des totaux de panier et des remises",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "08f07684e265228fdd6a9e47472c98695e0378fb0f0fbde205c29d9bf0df5ac9",
+      "occupation_codes": [
+        "D1438"
+      ]
+    },
+    {
       "sku": "FLUX-PY-INNOV-1EE6F0AD7289660496C33D16A2EEDFF2A180193DB41F91F0AB34E9ADFB29F078",
       "title": "Project dependency schedule",
       "brand": "LEVIF FLUX",
@@ -578,6 +590,18 @@
       "sha256": "42292f2428a42e8c02e4aff42d983279aa51d42489765adab0ebc4d20292cf3b"
     },
     {
+      "sku": "FLUX-PY-INNOV-7CE5B56C72671DD656A0A52698AA7BFB9C2BD77A1852E8932E682D236F232FC3",
+      "title": "Logistique — Calcul de réapprovisionnement net avec délai et multiple de lot",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "1e507c2227dcae640246073d5de7ee4153694aa89bdfc0eff162e93bb54be886",
+      "occupation_codes": [
+        "N1209"
+      ]
+    },
+    {
       "sku": "FLUX-PY-INNOV-7F6CA7D51ADB7D2ED77367BBC39489ADB968CECAAA4001278DBD6CFC3F4E7F9E",
       "title": "Contrôle des versions de registres",
       "brand": "LEVIF FLUX",
@@ -686,6 +710,18 @@
       "sha256": "2fe9651ed8a5045b5217dd4c318587479e038bf84a4d7af2684108ad4568b1fe"
     },
     {
+      "sku": "FLUX-PY-INNOV-B45FDAE24038EFA5D13423A811EDD715F1D37E637C6B5047549F61B035D31BAA",
+      "title": "E-commerce — Rapprochement du stock vendable multi-entrepôts",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "130dd231fab0e7eac0982d21491c423b0d1a25549badf581148fd72dadd86c3c",
+      "occupation_codes": [
+        "D1438"
+      ]
+    },
+    {
       "sku": "FLUX-PY-INNOV-B70D329B16A119F2D0DADC5AD4768C48C127111E5E0FC300CD3134E364FA031E",
       "title": "Lot traceability impact",
       "brand": "LEVIF FLUX",
@@ -738,6 +774,18 @@
       "status": "technical_candidate",
       "payment_enabled": false,
       "sha256": "8358fac09d6b97adc09012379ff75982b40e07bb1c47ade53b2322fca0ff72d0"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-CE561F12D9EFB8A38B9996A381C189803BCEEBB2309AEDFE9409074A4CEF1F11",
+      "title": "E-commerce — Suivi des commandes payées non préparées",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "22dff93c08accedde5cbae749fa429a79ac58ccbb523c6ece8cc202b3bbc052a",
+      "occupation_codes": [
+        "D1438"
+      ]
     },
     {
       "sku": "FLUX-PY-INNOV-D0B33DEDDD492C0E08ED70E18509291E98469AFB531E9F48C069F7F28504F832",
