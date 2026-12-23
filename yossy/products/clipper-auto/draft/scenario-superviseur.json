@@ -1,0 +1,43 @@
+{
+  "format": "make-scenario-create-spec",
+  "status": "draft-not-import-tested",
+  "name": "Contrôle mensuel",
+  "trigger": {
+    "kind": "scheduled",
+    "scheduling": {
+      "type": "monthly",
+      "days": [
+        22
+      ],
+      "time": "12:00"
+    }
+  },
+  "modules": [
+    {
+      "id": 2,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "root": "main",
+      "config": {
+        "parameters": {
+          "authenticationType": "apiKeyConnection"
+        },
+        "mapper": {
+          "url": "https://api.opus.pro/api/publish-schedules?q=byPage&page=1&pageSize=100",
+          "method": "get",
+          "shareCookies": false,
+          "parseResponse": true,
+          "allowRedirects": true,
+          "stopOnHttpError": false,
+          "requestCompressedContent": true
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Contrôle en lecture seule, ne lance pas un cycle de production.",
+    "Connexion OpusClip client à sélectionner.",
+    "Fuseau Europe/Paris à configurer.",
+    "Pagination et orchestration à compléter."
+  ]
+}
