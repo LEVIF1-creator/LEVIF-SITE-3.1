@@ -30,7 +30,7 @@ STATUS = frozenset(("running", "returned", "paused", "failed", "cycle_finished",
     "disabled", "local_preparation_complete", "local_plan_ready_remote_not_verified", "awaiting_staging",
     "verified_encrypted_assets", "no_new_candidates", "preview", "release_preflight_deferred",
     "awaiting_archive_key_runtime", "awaiting_server_private_storage", "awaiting_explicit_paths",
-    "awaiting_store_credentials", "awaiting_cloud_transfer", "partial_or_deferred", "ok"))
+    "awaiting_store_credentials", "awaiting_cloud_transfer", "partial_or_deferred", "ok", "passed", "timeout", "source_changed"))
 STEPS = frozenset(("intake", "discovery", "innovation_evaluation", "queue_and_build", "ollama",
     "local_proposal_evaluation", "local_proposal_build", "webapp_editions", "make_editions", "static_sites", "experimental", "cycle",
     "selftest", "selftest_gate", "selftest_suite"))
@@ -70,6 +70,7 @@ def age(record, field, now):
 def snapshot(state, now=None):
     now = time.time() if now is None else now
     cycle = read(state,"integrated-cycle.json")
+    selftest = read(state,"titan-selftest.json")
     design = read(state,"design-status.json")
     plan = read(state,"titan-plan.json")
     flow = read(state,"throughput-status.json")
@@ -84,12 +85,13 @@ def snapshot(state, now=None):
     report={"v":1,"t":int(now),"cycle_age":age(cycle,"updated_at",now),
             "phase":enum(cycle.get("phase"),STATUS),"stage":enum(cycle.get("current_stage"),STAGES),
             "step":enum(design.get("step"),STEPS),"step_age":age(design,"updated_at",now),
+            "selftest":[enum(selftest.get("status"),STATUS),enum(selftest.get("active_suite"),("test_titan_queue","test_titan_intelligence","test_titan_innovation","test_titan_discovery","test_titan_objects")),integer(selftest.get("tests_run")),age(selftest,"updated_at",now)],
             "stages":[[enum(obj(stages.get(s)).get("status"),STATUS),enum(obj(stages.get(s)).get("error"),ERRORS)] for s in STAGES],
             "flow_age":age(flow,"updated_at",now),"counts":[integer(counters.get(k)) for k in COUNTERS],
             "growth":[integer(delta.get(k)) for k in ("unique_skus","manufactured_products")],
             "stalled":integer(flow.get("cycles_without_growth")), "plan_age":age(plan,"generated_at",now),
             "ollama":enum(local.get("status"),STATUS),"recovery":enum(recovery.get("status"),STATUS),
-            "accepted":integer(local.get("accepted")), "publication_age":age(pub,"updated_at",now),
+            "accepted":integer(local.get("accepted")), "review":[integer(local.get(k)) for k in ("review_requests","review_deferred","rejected","duplicate")], "publication_age":age(pub,"updated_at",now),
             "publication":enum(pub.get("status"),STATUS),"pub_error":enum(pub.get("error"),ERRORS),
             "http":integer(pub.get("http_code"),599),"added":integer(pub.get("added_metadata")),
             "sales_age":age(sales,"updated_at",now),"sales":enum(sales.get("status"),STATUS),
@@ -101,10 +103,14 @@ def snapshot(state, now=None):
 
 def encrypt(report):
     """Windows CNG standard RSA-OAEP-SHA256; no plaintext fallback."""
+    report={k:v for k,v in report.items() if v is not None}
     payload=zlib.compress(json.dumps(report,separators=(",",":"),allow_nan=False).encode(),9)
     if len(payload)>446:
         # Keep the cycle facts, omit nonessential historical detail.
-        report={k:v for k,v in report.items() if k not in ("reasons","stages","counts","growth")}
+        report={k:v for k,v in report.items() if k not in ("reasons","stages")}
+        payload=zlib.compress(json.dumps(report,separators=(",",":"),allow_nan=False).encode(),9)
+    if len(payload)>446:
+        report={k:v for k,v in report.items() if k in ("v","t","cycle_age","phase","stage","step","step_age","selftest","counts","growth","ollama","accepted","publication","pub_error","sales","cloud","node","encrypted","release")}
         payload=zlib.compress(json.dumps(report,separators=(",",":"),allow_nan=False).encode(),9)
     if len(payload)>446: raise ValueError("diagnostic too large")
     ps=shutil.which("powershell.exe")
