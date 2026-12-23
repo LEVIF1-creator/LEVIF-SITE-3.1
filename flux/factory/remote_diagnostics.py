@@ -119,12 +119,14 @@ def encrypt(report):
         "$p.Modulus=[Convert]::FromBase64String('"+MODULUS+"');"
         "$p.Exponent=[Convert]::FromBase64String('"+EXPONENT+"');"
         "$r=New-Object System.Security.Cryptography.RSACng; try { $r.ImportParameters($p);"
-        "$b=[Convert]::FromBase64String([Console]::In.ReadToEnd().Trim());"
+        "$b=[Convert]::FromBase64String($env:FLUX_HEALTH_PAYLOAD);"
         "[Console]::Write([Convert]::ToBase64String($r.Encrypt($b,[System.Security.Cryptography.RSAEncryptionPadding]::OaepSHA256)))"
         "} finally {$r.Dispose()}")
-    env={k:v for k,v in os.environ.items() if k.upper() in ("PATH","SYSTEMROOT","WINDIR","TEMP","TMP","PATHEXT","COMSPEC","USERPROFILE","LOCALAPPDATA")}
+    env={k:v for k,v in os.environ.items() if k.upper() in ("PATH","SYSTEMROOT","WINDIR","TEMP","TMP","PATHEXT","COMSPEC","USERPROFILE","LOCALAPPDATA","APPDATA","HOMEDRIVE","HOMEPATH","PROGRAMDATA","ALLUSERSPROFILE")}
+    env["FLUX_HEALTH_PAYLOAD"]=base64.b64encode(payload).decode("ascii")
     result=subprocess.run([ps,"-NoProfile","-NonInteractive","-Command",command],
-        input=base64.b64encode(payload),capture_output=True,timeout=10,check=True,env=env)
+        stdin=subprocess.DEVNULL,capture_output=True,timeout=30,check=True,env=env,
+        creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
     ciphertext=base64.b64decode(result.stdout.strip(),validate=True)
     if len(ciphertext)!=512: raise ValueError("invalid encrypted diagnostic")
     return {"schema":1,"cipher":"RSA-OAEP-SHA256+zlib","ciphertext":base64.b64encode(ciphertext).decode("ascii")}
