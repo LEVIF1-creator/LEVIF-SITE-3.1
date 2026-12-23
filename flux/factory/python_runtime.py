@@ -269,7 +269,7 @@ def schedule_idle_cutover(state,checkout,result,windows=None):
             raw=path.read_text(encoding="utf-8-sig")
             if ("$env:FLUX_TITAN_DATA = '"+str(state).replace("'","''")+"'") in raw and "runner.lock" in raw and ("& '"+str(exe).replace("'","''")+"' -E -s -S -B") in raw:candidates.append(str(path))
         if not candidates:return "runner_not_verified"
-        cfg={"state":str(state),"worker":os.getpid(),"scripts":candidates,"exe":str(exe),"cycle_at":float(cycle["updated_at"]),"allow_watch_enable":cycle.get("phase")=="cycle_finished" and not cycle.get("invalid_control") and not cycle.get("paused")}
+        cfg={"state":str(state),"worker":os.getpid(),"scripts":candidates,"exe":str(exe),"cycle_at":float(cycle["updated_at"]),"guard_file":str(Path(__file__).resolve().with_name("watchdog_guard.ps1")),"allow_watch_enable":cycle.get("phase")=="cycle_finished" and not cycle.get("invalid_control") and not cycle.get("paused")}
         import base64
         encoded=base64.b64encode(json.dumps(cfg).encode()).decode()
         script=r'''
@@ -313,13 +313,11 @@ function Inspect-Task {
  $script:guard='deferred_watchdog_exec'
  if ([IO.Path]::GetFileName($watch.Actions[0].Execute) -ine 'powershell.exe') {return $null}
  $script:guard='deferred_watchdog_command'
- # Recognize the same single guarded FLUX restart, uninfluenced by case,
- # formatting or benign invocation switches. Never accept arbitrary scripts.
+ if (!(Test-Path -LiteralPath $c.guard_file -PathType Leaf)) {return $null}
+ . $c.guard_file
+ if (!(Ensure-FluxWatchdogCommand $watch $c.state $c.allow_watch_enable)) {return $null}
+ $watch=Get-ScheduledTask -TaskName 'LEVIF FLUX TITAN Watchdog' -TaskPath '\' -ErrorAction Stop
  $arguments=([string]$watch.Actions[0].Arguments).Trim()
- if ($arguments -notmatch '^(?<flags>(?:(?:-NoProfile|-NonInteractive|-NoLogo|-WindowStyle\s+Hidden|-ExecutionPolicy\s+Bypass)\s+)+)-Command\s+"(?<body>[^"]+)"$') {return $null}
- $flags=$Matches.flags;$watchBody=$Matches.body
- if ($flags -notmatch '(?i)(^|\s)-NoProfile(\s|$)') {return $null}
- if ($watchBody -notmatch "^if\s*\(\s*\(\s*Get-ScheduledTask\s+-TaskName\s+'LEVIF FLUX TITAN'\s+-ErrorAction\s+Stop\s*\)\s*\.State\s+-eq\s+'Ready'\s*\)\s*\{\s*Start-ScheduledTask\s+-TaskName\s+'LEVIF FLUX TITAN'\s*;?\s*\}\s*$") {return $null}
  $script:guard='deferred_watchdog_trigger'
  $validTrigger=$false
  foreach($trigger in @($watch.Triggers)){
