@@ -19,6 +19,7 @@ function fixture(db){
 function fakeDb(){
  let row,valid=true;
  return {unqualify:()=>valid=false,async query(sql,a){
+  if(sql.startsWith('SELECT price_cents,currency FROM'))return {rows:a[0]===sku?[{price_cents:2900,currency:'eur'}]:[]};
   if(sql.startsWith('SELECT sku FROM'))return {rows:valid&&a[0]===sku&&a[1]===version&&a[2]===sha256?[{sku}]:[]};
   if(sql.startsWith('INSERT INTO')){if(!row&&valid){const [sku,version,sha256,repository,releaseId,assetId,assetName,encryptedSha256,bytes,proofRef,verifiedAt]=a;
    row={sku,version,sha256,repository,releaseId:String(releaseId),assetId:String(assetId),assetName,encryptedSha256,bytes,proofRef,verifiedAt:String(verifiedAt)};
@@ -67,6 +68,44 @@ test('actual V16 resolver reads exact encrypted fixture through registry, with m
  }});
  const r=await resolveEncrypted(lookup);try{assert.equal(hash(await readFile(r.path)),encryptedSha256);assert.equal(calls,2)}finally{await r.dispose()}
 });
+// The publication CLI's existing receipt reaches the registry with real readback
+// logic and no injected proof provider. Only HTTP and DB are fixtures here.
+const receipt={schema:1,owner,repo,releaseId,assetId,sku,version,sha256,encryptedSha256,bytes,file:assetName,price_cents:2900,currency:'eur',paymentEnabled:false};
+function githubFixture({member={},payload=encrypted}={}){
+ const calls=[];
+ return {calls,fetchImpl:async(url,request)=>{
+  assert.equal(request.headers.Authorization,undefined);assert.equal(request.method,undefined);
+  calls.push(url);
+  if(url.endsWith('/releases/'+releaseId+'/assets?per_page=100&page=1'))
+   return new Response(JSON.stringify([{id:assetId,name:assetName,size:bytes+36,state:'uploaded',content_type:'application/octet-stream',digest:'sha256:'+encryptedSha256,...member}]));
+  assert.ok(url.endsWith('/releases/assets/'+assetId));
+  if(request.headers.Accept==='application/vnd.github+json')
+   return new Response(JSON.stringify({id:assetId,state:'uploaded',size:bytes+36,digest:'sha256:'+encryptedSha256}));
+  return new Response(payload,{headers:{'content-length':String(bytes+36)}});
+ }};
+}
+test('publication receipt enters existing registry only after independent GitHub readback',async()=>{
+ const f=githubFixture(),registry=createTestReleaseRegistry({mode:'test',db:fakeDb(),owner,repo,fetchImpl:f.fetchImpl,now:()=>1000});
+ assert.equal((await registry.registerReceipt(receipt)).status,'registered_test');
+ assert.equal((await registry.findRelease(lookup)).assetId,assetId);
+ assert.equal(f.calls.length,3);
+ assert.equal((await registry.registerReceipt(receipt)).status,'already_registered_test');
+ assert.equal(f.calls.length,6);
+});
+test('receipt refuses wrong price, destination, payment flags and unqualified release without network',async()=>{
+ const f=githubFixture(),db=fakeDb(),registry=createTestReleaseRegistry({mode:'test',db,owner,repo,fetchImpl:f.fetchImpl,now:()=>1000});
+ for(const change of [{price_cents:1},{currency:'usd'},{repo:'wrong'},{paymentEnabled:true},{file:'plain.zip'},{sku:'unknown'}])
+  await assert.rejects(registry.registerReceipt({...receipt,...change}));
+ db.unqualify();await assert.rejects(registry.registerReceipt(receipt));
+ assert.equal(f.calls.length,0);assert.equal(await registry.findRelease(lookup),null);
+});
+test('receipt refuses wrong release membership and corrupted remote bytes',async()=>{
+ for(const bad of [{member:{id:1234}},{member:{name:'wrong.zip'}},{member:{digest:'sha256:'+'1'.repeat(64)}},{payload:Buffer.alloc(bytes+36,99)}]){
+  const f=githubFixture(bad),registry=createTestReleaseRegistry({mode:'test',db:fakeDb(),owner,repo,fetchImpl:f.fetchImpl,now:()=>1000});
+  await assert.rejects(registry.registerReceipt(receipt));
+  assert.equal(await registry.findRelease(lookup),null);
+ }
+});
 // Only configured dedicated test DB. Unique schema, never flux_market.
 test('PostgreSQL real schema and registry constraints', {skip:!process.env.FLUX_TEST_DATABASE_URL},async()=>{
  const {default:pg}=await import('pg');const client=new pg.Client({connectionString:process.env.FLUX_TEST_DATABASE_URL,connectionTimeoutMillis:10000});
@@ -82,7 +121,9 @@ test('PostgreSQL real schema and registry constraints', {skip:!process.env.FLUX_
   INSERT INTO flux_market.releases VALUES('RELEASE-TEST-2','v1','test-object-2','${sha256}',true);`));
   const db={query:(sql,args)=>client.query(rewrite(sql),args)};
   const f=fixture(db);assert.equal(await f.registry.findRelease(lookup),null);
-  assert.equal((await f.registry.registerVerifiedAsset(candidate)).status,'registered_test');
+  const http=githubFixture(),connected=createTestReleaseRegistry({mode:'test',db,owner,repo,fetchImpl:http.fetchImpl,now:()=>1000});
+  assert.equal((await connected.registerReceipt({...receipt,price_cents:100})).status,'registered_test');
+  assert.equal(http.calls.length,3);
   assert.equal((await f.registry.registerVerifiedAsset(candidate)).status,'already_registered_test');
   const other={...candidate,sku:'RELEASE-TEST-2',assetName:hash(JSON.stringify(['RELEASE-TEST-2',version,sha256]))+'.fluxenc'};
   f.proof({...other});await assert.rejects(f.registry.registerVerifiedAsset(other));
