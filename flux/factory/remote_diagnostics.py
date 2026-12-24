@@ -244,7 +244,7 @@ def tick(state, token):
         except Exception:pass  # Optional proof must never suppress the health report.
         try:
             import pilot_qualification
-            for group,key in enumerate(("product_quality","product_quality_next","product_quality_extra")):
+            for group,key in enumerate(("product_quality","product_quality_next","product_quality_extra","product_quality_fourth","product_quality_fifth")):
                 try:
                     quality=pilot_qualification.product_quality_snapshot(state,now,group)
                     if quality is not None:envelope[key]=encrypt(quality)
