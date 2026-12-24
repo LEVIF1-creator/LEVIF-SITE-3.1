@@ -135,6 +135,7 @@ def save_checkpoint(path,data):
 def valid_historical_evidence(product):
     """Allow only the narrowly defined, source-bound historical proof schema."""
     from heritage_publication import PROFILES
+    from heritage_qualification import package_revision
     from heritage_recovery import registry
     proof=product.get("technical_evidence")
     if not isinstance(proof,dict) or set(proof)!={"kind","checks","input_rows","output_rows","alert_rows","runtime_ms","original_sha256","historical_revision"}:
@@ -149,7 +150,7 @@ def valid_historical_evidence(product):
             and (proof["checks"],proof["input_rows"],proof["output_rows"],proof["alert_rows"])==(6,n,rows,alerts)
             and 0<=proof["runtime_ms"]<=1000000 and isinstance(orig,str) and SHA.fullmatch(orig) is not None
             and proof["original_sha256"]==orig and product.get("sha256")!=orig
-            and proof["historical_revision"]==("rev2" if group=="deep" else "baseline1"))
+            and proof["historical_revision"]==(package_revision(ident) if group=="deep" else "baseline1"))
 
 def publish_partitioned(remote,export,merge,checkpoint=None,limit=LEAF):
     # All reads use one committed snapshot and the final ref move is fast-forward.

@@ -31,13 +31,13 @@ def collect(state,checkout):
             if rec.get('status')!=('technical_passed' if group=='deep' else 'independent_passed') or rec.get('windows') is not True or rec.get('checks')!=6 or rec.get('payment_enabled') is not False:continue
             if (rec.get('input_rows'),rec.get('output_rows'),rec.get('alert_rows'))!=(n,rows,alerts):continue
             source=keys.private_path(stage/'originals'/(ident+'.zip'))
-            candidate=keys.private_path(stage/('qualified' if group=='deep' else 'baseline')/(ident+('-rev2.zip' if group=='deep' else '-baseline1.zip')))
+            candidate=keys.private_path(stage/('qualified' if group=='deep' else 'baseline')/(ident+('-'+deep.package_revision(ident)+'.zip' if group=='deep' else '-baseline1.zip')))
             raw=keys.bounded(source,recovery.MAX);data=keys.bounded(candidate,recovery.MAX)
             sha=recovery.sha(data);orig=recovery.sha(raw)
             if orig!=approved.get(ident) or rec.get('original_sha256')!=orig or rec.get('candidate_sha256')!=sha:continue
             if type(rec.get('runtime_ms')) is not int or rec['runtime_ms']<0 or rec['runtime_ms']>1000000:continue
             output.append({'sku':sku,'title':title,'brand':'LEVIF FLUX','family':'Python','status':'fixture_tested','payment_enabled':False,'sha256':sha,
-                'technical_evidence':{'kind':'independent_windows_fixture','checks':6,'input_rows':n,'output_rows':rows,'alert_rows':alerts,'runtime_ms':rec['runtime_ms'],'original_sha256':orig,'historical_revision':'rev2' if group=='deep' else 'baseline1'}})
+                'technical_evidence':{'kind':'independent_windows_fixture','checks':6,'input_rows':n,'output_rows':rows,'alert_rows':alerts,'runtime_ms':rec['runtime_ms'],'original_sha256':orig,'historical_revision':deep.package_revision(ident) if group=='deep' else 'baseline1'}})
         except (OSError,ValueError,TypeError,KeyError):continue
     return output
 

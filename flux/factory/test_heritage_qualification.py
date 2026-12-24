@@ -33,6 +33,22 @@ class HeritageQualificationTests(unittest.TestCase):
    proof=h.qualify(data,'SYNTHETIC-V1',factory.inspect_members,factory.privacy_gate);self.assertEqual(proof['candidate_sha256'],r.sha(data));self.assertEqual(proof['checks'],6);self.assertEqual(proof['windows'],os.name=='nt')
    with patch.dict(h.PROFILES,{'SYNTHETIC-V1':('app.py','Proof.json',('entree',),'0'*64)}):
     with self.assertRaises(ValueError):h.upgraded(raw,'SYNTHETIC-V1',factory.inspect_members,factory.privacy_gate)
+ def test_exact_retours_migration_preserves_sources_and_flushes(self):
+  source=b"with tmp.open('rb') as f:\n    os.fsync(f.fileno())\n"
+  files={'retours.py':source,'test_retours.py':b'assert True'}
+  with self.assertRaises(ValueError):h.corrected_members('RETOURS-RAPPROCHER-V1',files)
+  with patch.object(h,'RETOURS_SOURCE_SHA',r.sha(source)):
+   fixed=h.corrected_members('RETOURS-RAPPROCHER-V1',files)
+   self.assertEqual(fixed['retours.py'],source.replace(b"'rb'",b"'r+b'"))
+   self.assertEqual(fixed['test_retours.py'],files['test_retours.py'])
+   self.assertEqual(files['retours.py'],source)
+   self.assertEqual(h.package_revision('RETOURS-RAPPROCHER-V1'),'rev3')
+   self.assertEqual(h.package_revision('DEVIS-LIGNES-V1'),'rev2')
+   with tempfile.TemporaryDirectory() as td:
+    tmp=Path(td)/'report.zip'
+    tmp.write_bytes(b'fixture')
+    exec(compile(fixed['retours.py'],'<synthetic>','exec'),{'tmp':tmp,'os':os})
+    self.assertEqual(tmp.read_bytes(),b'fixture')
  def test_status_payload_survives_no_recipient_key(self):
   with tempfile.TemporaryDirectory() as td:
    p=Path(td)/'heritage-recovery-status.json';p.write_text(json.dumps({'last_attempt':100,'received':3,'expected':107,'status':'waiting','error':'ValueError'}))
