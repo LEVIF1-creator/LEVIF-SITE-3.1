@@ -506,11 +506,12 @@
       "sha256": "fa311bc9eea63764dc0ca4484491c71156256ac58722999b2211b8ab0df5bc7e",
       "occupation_codes": [
         "E1308"
-      ]
+      ],
+      "description": "Compare les dimensions en pixels et la taille d’impression à la densité minimale du dossier. Repère les images à contrôler sans modifier les fichiers."
     },
     {
       "sku": "FLUX-PY-INNOV-082024805524F2E8C50EC0E20E16DDB5DC698A2215104CF89AE37867FB5AD98A",
-      "title": "Logistics cycle count round",
+      "title": "Planification de la ronde des comptages tournants",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -518,11 +519,12 @@
       "sha256": "e0df64713667619f05092cef189678a39e37b60a30da88623925476423f4cef7",
       "occupation_codes": [
         "N1209"
-      ]
+      ],
+      "description": "Propose une ronde d’inventaire par priorité, fréquence ABC, historique de comptage et minutes disponibles. Reporte les tâches trop longues sans modifier le stock."
     },
     {
       "sku": "FLUX-PY-INNOV-08767E49455CF0B6E644ED2BBBD2C76DFCB7EA96A52DFE6CF7868FF81F9A2ACA",
-      "title": "Ecom return reason rate",
+      "title": "Détection des motifs de retour récurrents",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -530,7 +532,8 @@
       "sha256": "4ec2385ea016596a0f6f681c4a76c7f376e4598092137e65f591426d3d39eb87",
       "occupation_codes": [
         "D1438"
-      ]
+      ],
+      "description": "Repère les motifs de retour dont la fréquence dépasse le seuil défini sur un volume suffisant. Aide à prioriser les analyses sans déduire une causalité."
     },
     {
       "sku": "FLUX-PY-INNOV-08EABB59BB311E8E38EBA12C1FDE38CB28674523EAB547AF82DC07068DABB71C",
@@ -560,11 +563,12 @@
       "sha256": "6c3fbf7d61f4b4a86804c6d77c6ea21fcd660593f9aae7eed5ff39f14d873865",
       "occupation_codes": [
         "D1401"
-      ]
+      ],
+      "description": "Compare deux versions d’un devis ligne par ligne et distingue ajouts, suppressions, changements de quantité, prix, remise ou devise. Calcule les écarts sur une base comparable."
     },
     {
       "sku": "FLUX-PY-INNOV-0E824210E88E74018EF0C69EDEF54FB0E83C4747EB361A2EAF39E2BA0481049D",
-      "title": "Logistics dock overlap",
+      "title": "Chevauchements des rendez-vous de quai",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -572,7 +576,8 @@
       "sha256": "1c811f19478ac99cb2b495d3efa2e4f3b2e87413530ce0a07a75e3687c7cdfd4",
       "occupation_codes": [
         "N1209"
-      ]
+      ],
+      "description": "Détecte les rendez-vous de quai qui se chevauchent et indique le créneau témoin et la durée du conflit. Aucune réservation modifiée."
     },
     {
       "sku": "FLUX-PY-INNOV-109B43845C0FC2B8AF6A317F5DBE921FEE8B59886ADFD973E7FC95AAB91F56A3",
@@ -629,7 +634,8 @@
       "sha256": "08f07684e265228fdd6a9e47472c98695e0378fb0f0fbde205c29d9bf0df5ac9",
       "occupation_codes": [
         "D1438"
-      ]
+      ],
+      "description": "Recalcule les totaux de panier à partir des articles, frais, taxes et remises, puis repère les écarts avec le montant enregistré. Aucun paiement modifié."
     },
     {
       "sku": "FLUX-PY-INNOV-1EE6F0AD7289660496C33D16A2EEDFF2A180193DB41F91F0AB34E9ADFB29F078",
@@ -659,7 +665,8 @@
       "sha256": "e6fd53d941c245e0d15444dc9b397c8bd5412794797048c7439146079b15e14e",
       "occupation_codes": [
         "D1502"
-      ]
+      ],
+      "description": "Calcule une référence de volume à partir des jours comparables sur seize semaines, en excluant les ruptures et événements atypiques déclarés. Ce repère n’est pas une prévision garantie."
     },
     {
       "sku": "FLUX-PY-INNOV-248F195FCCB256A3B98FC814EB5F00D7EAB789FA756DE95E85354CE73AFA8DA0",
@@ -707,11 +714,12 @@
       "sha256": "bd6f214a3402485bd7c138339043f754a71dbac68984ce1cc5475cdad3a6b0c5",
       "occupation_codes": [
         "E1120"
-      ]
+      ],
+      "description": "Repère les différences de chaînes numériques ASCII et leur multiplicité entre source et traduction, notamment les zéros initiaux. N’interprète pas les valeurs ni les unités."
     },
     {
       "sku": "FLUX-PY-INNOV-34FDCAA5AA2A849E655DD2CA8501DF7F233DB8066AC7F506A28F4045FA2C81E9",
-      "title": "Logistics fefo lot allocation",
+      "title": "Proposition de prélèvement par échéance de lot",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -719,11 +727,12 @@
       "sha256": "bba9083cec186ef2014e5c345e958950d3a6040a16201bfbcf415249862b14bc",
       "occupation_codes": [
         "N1209"
-      ]
+      ],
+      "description": "Propose les prélèvements de lots libérés en privilégiant la date limite la plus proche après utilisation. Déduit virtuellement les quantités affectées et indique les manques."
     },
     {
       "sku": "FLUX-PY-INNOV-3A499A493C6F1B86EE12D44951C0031AF2E226215312FCB388216A9B02454852",
-      "title": "Logistics otif by carrier",
+      "title": "Bilan OTIF des expéditions échues par transporteur",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -731,7 +740,8 @@
       "sha256": "67eb701326a48b67e67eca4b76ca0077863db08290d5e12344b81900b8120cd7",
       "occupation_codes": [
         "N1209"
-      ]
+      ],
+      "description": "Compare les expéditions échues par transporteur suivant leur ponctualité et leur complétude, sur les quantités et dates déclarées. Présente les effectifs et les ratios du périmètre analysé."
     },
     {
       "sku": "FLUX-PY-INNOV-421963C16E9E74318561E4470FC35F0097E7CDE0DF12D6500ADC92A0367F2EE8",
@@ -753,7 +763,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-442A13F9A60F00B6461C6A29B30B889206791E6EEAE54EB2DCA6D7614396A5DD",
-      "title": "Ecom delivery promise risk",
+      "title": "Détection des promesses de livraison à risque",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -761,7 +771,8 @@
       "sha256": "ae7ada3c3f0aea9f10cb6b24ccef2d244f6a4da1c126043464f1b2e09d37b21d",
       "occupation_codes": [
         "D1438"
-      ]
+      ],
+      "description": "Signale les colis non livrés dont la promesse est échue ou dont la nouvelle estimation dépasse la date annoncée. Aucun message ni changement de commande automatique."
     },
     {
       "sku": "FLUX-PY-INNOV-49B715B80FA05665ED40559C1062316EF6D38AD8FE16CE1DB8E3B8ECF56BA44E",
@@ -773,7 +784,8 @@
       "sha256": "e26108790a74a21d7b7fb2e2d171c215ffc5eba04a00c97d1f978be464e00d3c",
       "occupation_codes": [
         "D1401"
-      ]
+      ],
+      "description": "Calcule les échéances de relance en fonction de l’historique, du délai de grâce et du nombre de tentatives autorisé. Prépare un brouillon local, sans envoi."
     },
     {
       "sku": "FLUX-PY-INNOV-4C96F841218BA33C3FB6E0B0A86E184C97EF41731879303D83D28947C68A2FB4",
@@ -822,7 +834,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-5EAEA0D60A2962183A5EA1C97F70ECF39505A323F3D3161F571ADA5AE785EE75",
-      "title": "Translation approved memory",
+      "title": "Recherche de segments validés dans une mémoire de traduction",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -830,11 +842,12 @@
       "sha256": "ca5c54dfc3d281f790899bba789e4bfb42765adbc4b2068f7c008a68b795cd41",
       "occupation_codes": [
         "E1120"
-      ]
+      ],
+      "description": "Retrouve les segments déjà approuvés dans la paire de langues exacte et suggère une traduction uniquement lorsque les références concordent. Les divergences restent à vérifier."
     },
     {
       "sku": "FLUX-PY-INNOV-5F1214F11CBFADA301004696DE2D98369BE01E8D21E8031C0D4F1FD1321440F9",
-      "title": "Logistics carton dimension match",
+      "title": "Présélection du carton adapté aux dimensions et à la masse",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -842,7 +855,8 @@
       "sha256": "42effe669364c4836b99244ea4e8cc6c44f5b1f7c439a7ce8516f60c1820e2fa",
       "occupation_codes": [
         "N1209"
-      ]
+      ],
+      "description": "Présélectionne le plus petit carton compatible avec les dimensions, la masse et la catégorie d’un article, rotations à angle droit comprises. Ne calcule pas l’empilage ni le calage."
     },
     {
       "sku": "FLUX-PY-INNOV-61467AF93013852D403418BA89E8336B794AC027B0F50E73B329E4BC37BCC9E2",
@@ -900,7 +914,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-6B067D0892B06D97A3B8021C188063C44C869C054ABE2325BD193F5EAA65D2CA",
-      "title": "Sales quote order reconciliation",
+      "title": "Rapprochement détaillé du devis et de la commande",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -908,7 +922,8 @@
       "sha256": "ef33781cff54e679bb8250d146bd9502db121ed8b1ca45b3b61b5a026a4e8523",
       "occupation_codes": [
         "D1401"
-      ]
+      ],
+      "description": "Rapproche lignes de devis et de commande : références, quantités, prix et devises. Signale les lignes absentes ou supplémentaires et chiffre les écarts comparables, sans modifier les dossiers."
     },
     {
       "sku": "FLUX-PY-INNOV-6D38C5E48087A6FB71A2F685A860BD32562958FB6263D100839442EF4DDAB3BE",
@@ -920,7 +935,8 @@
       "sha256": "3017c083f1a234cacf3123c46f554aa464f4ce69a81536ed11d328040a0f4930",
       "occupation_codes": [
         "E1120"
-      ]
+      ],
+      "description": "Détecte les traductions divergentes de segments source identiques au sein d’une même langue et d’un même domaine. Aucune correction ni transmission automatique."
     },
     {
       "sku": "FLUX-PY-INNOV-7C3CEB878D90BD3D75E2E23214FC0300738F9755895E968B4C2BDF56E8501BC5",
@@ -941,7 +957,8 @@
       "sha256": "1e507c2227dcae640246073d5de7ee4153694aa89bdfc0eff162e93bb54be886",
       "occupation_codes": [
         "N1209"
-      ]
+      ],
+      "description": "Calcule le besoin de réapprovisionnement à partir de la consommation, du délai, du stock de sécurité et des arrivages confirmés. Arrondit au multiple de lot prévu sans passer de commande."
     },
     {
       "sku": "FLUX-PY-INNOV-7F6CA7D51ADB7D2ED77367BBC39489ADB968CECAAA4001278DBD6CFC3F4E7F9E",
@@ -971,7 +988,8 @@
       "sha256": "ad4b4802fd22159ba7730433b58030e5b788a7af5bf8048a8b908f7cc9fe74ff",
       "occupation_codes": [
         "D1502"
-      ]
+      ],
+      "description": "Calcule la largeur utilisée et restante par étagère ainsi que les dépassements des emplacements produits à partir des facings et dimensions saisis. Ne déplace pas les produits."
     },
     {
       "sku": "FLUX-PY-INNOV-814A706002EEA49EB57557CA41B08323E7AFB203E78429CA9B5AF84899E75941",
@@ -1002,7 +1020,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-8B4510BAB71DD008F25017EE38501A85EC6FECE0451EDE47E4199FF12D55E36E",
-      "title": "Ecom refund review",
+      "title": "Contrôle préalable des remboursements",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -1010,7 +1028,8 @@
       "sha256": "1b4f372d8eab81d89f8263cfb537c7be1829707fdd217fdd44706fab6e875dd8",
       "occupation_codes": [
         "D1438"
-      ]
+      ],
+      "description": "Contrôle la cohérence du remboursement envisagé avec le montant payé, les remboursements précédents et la confirmation du retour. Aucun remboursement effectué."
     },
     {
       "sku": "FLUX-PY-INNOV-8E84C98907CCCF6308FA07376BE3C97C0A34A9D884E4EB7AF6CC05ACE1E4E9F5",
@@ -1022,7 +1041,8 @@
       "sha256": "91f9d77666fe175c60384be7b711be53998bbe798f784746a1fd718f2c6e2409",
       "occupation_codes": [
         "N1209"
-      ]
+      ],
+      "description": "Répartit les ordres dans des vagues de préparation par secteur et date, selon un plafond de lignes. Identifie les ordres dépassant seuls la capacité sans lancer la préparation."
     },
     {
       "sku": "FLUX-PY-INNOV-8F5ED44C3628B90778786AD75F9592FA6A35CC54CE9960FBF1623B1603098ADD",
@@ -1053,7 +1073,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-9A9096052E4FECFD85A45536629E630AD203EDF648A81B0A220D1CD7C29C18D3",
-      "title": "Ecom conversion drop",
+      "title": "Détection du recul de conversion par canal",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -1061,11 +1081,12 @@
       "sha256": "135f6e4a85220e3ca82786cf3a899c01416a586e536066533a55d596193a5895",
       "occupation_codes": [
         "D1438"
-      ]
+      ],
+      "description": "Repère les reculs de conversion par canal entre deux périodes comparables, en tenant compte du volume minimal et du seuil de variation choisi. N’intervient pas sur les campagnes."
     },
     {
       "sku": "FLUX-PY-INNOV-A9AEFA1676C60A8747FC045D78B049224A525364B64DB48479EB0A1D2239FE8E",
-      "title": "Translation simple tag structure",
+      "title": "Contrôle de la structure des balises de traduction",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -1073,7 +1094,8 @@
       "sha256": "71ce281abbd8cde36bdcd3f0e11f9dee70b3ff2a807ed36daa000b07d700a4cf",
       "occupation_codes": [
         "E1120"
-      ]
+      ],
+      "description": "Compare l’ordre et l’imbrication des balises simples dans les segments source et cible, sans modifier le texte. Les syntaxes avec attributs non prises en charge sont signalées."
     },
     {
       "sku": "FLUX-PY-INNOV-AC798BF010C7BFBA3B5C5A3C04577C234F664AE9A7C7717459D6F17034A13188",
@@ -1121,7 +1143,8 @@
       "sha256": "130dd231fab0e7eac0982d21491c423b0d1a25549badf581148fd72dadd86c3c",
       "occupation_codes": [
         "D1438"
-      ]
+      ],
+      "description": "Rapproche le stock physique, les réservations et les allocations de plusieurs entrepôts avec les quantités affichées à la vente. Signale les incohérences sans changer le stock."
     },
     {
       "sku": "FLUX-PY-INNOV-B70D329B16A119F2D0DADC5AD4768C48C127111E5E0FC300CD3134E364FA031E",
@@ -1151,7 +1174,8 @@
       "sha256": "929d087d2bb0b81c90700144064bb0cc1f6ceef3d4fa3fa4afd005abae8b5607",
       "occupation_codes": [
         "D1225"
-      ]
+      ],
+      "description": "Repère les conflits et les temps de transition insuffisants entre prestations en cabine, selon les tampons déclarés. Ne change pas le planning."
     },
     {
       "sku": "FLUX-PY-INNOV-BE5869EA0441AFA4A1683BDF2907E2EA7DFE7E23C71C34FA972B417613B7E741",
@@ -1163,7 +1187,8 @@
       "sha256": "9962b6efac67fe451906cae715bbffe0b53b793f397bde2e701fe78f9311d14d",
       "occupation_codes": [
         "D1401"
-      ]
+      ],
+      "description": "Propose une répartition des demandes par secteur et par capacité disponible, en priorisant les plus anciennes. Le CRM n’est pas modifié."
     },
     {
       "sku": "FLUX-PY-INNOV-C14E4E8AB944C8D5402B72FC23156B9DD9BB32079758308D2B8E1EEF6A7780DD",
@@ -1185,7 +1210,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-C2C064F7B27B124870F96E345DDE503EFFCDCEE007DDBA056F2C32688920A7DB",
-      "title": "Logistics dormant stock",
+      "title": "Détection des stocks dormants",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -1193,7 +1218,8 @@
       "sha256": "c06b91af80c6943a17bb27ab96d5b844f6d9196c71298f947cd19d03e1c967ec",
       "occupation_codes": [
         "N1209"
-      ]
+      ],
+      "description": "Liste les positions de stock positives sans mouvement récent ou sans date fiable selon le seuil d’inactivité choisi. Le stock reste inchangé."
     },
     {
       "sku": "FLUX-PY-INNOV-C8FC17A2FF944D45DAEEAFB567029062F71D28D64A90F8D3A6814EE489C51BDF",
@@ -1223,7 +1249,8 @@
       "sha256": "22dff93c08accedde5cbae749fa429a79ac58ccbb523c6ece8cc202b3bbc052a",
       "occupation_codes": [
         "D1438"
-      ]
+      ],
+      "description": "Identifie les commandes payées dont la préparation reste incomplète après le délai prévu et classe les quantités à traiter. Fonctionne localement à partir d’un export CSV."
     },
     {
       "sku": "FLUX-PY-INNOV-D0B33DEDDD492C0E08ED70E18509291E98469AFB531E9F48C069F7F28504F832",
@@ -1317,7 +1344,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-E8FE476E5A4B787D39EF75D31B2DD112967A6CC98CF6FDB24D80EABA141B4CD4",
-      "title": "Ecom promotion margin",
+      "title": "Contrôle de la marge de contribution après promotion",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -1325,7 +1352,8 @@
       "sha256": "c9b002d8795973424834e16ea41b2a071212be1ce07f54c685a821189af0e8ea",
       "occupation_codes": [
         "D1438"
-      ]
+      ],
+      "description": "Recalcule la contribution après remise, frais et coûts directs pour comparer une promotion au seuil de marge défini. Ne modifie ni les prix ni les promotions."
     },
     {
       "sku": "FLUX-PY-INNOV-EC77FDF3C8425185FE16FE5C86C65E2C47E0D14CF59434AB30E29DDE48500EB6",
@@ -1337,7 +1365,8 @@
       "sha256": "51bff5291ba89f76a9570f388137f346fc92f06cc43f8f7c6e78b0cf0e313fd5",
       "occupation_codes": [
         "E1120"
-      ]
+      ],
+      "description": "Remonte depuis la date de livraison pour proposer les dates des phases successives en jours ouvrés, hors fermetures explicitement déclarées. Aucun planning d’équipe modifié."
     },
     {
       "sku": "FLUX-PY-INNOV-EDAA564156521536F3E1B46FAF39574261608D3FC64F85EEED105346FFD4EF56",
@@ -1349,11 +1378,12 @@
       "sha256": "2979feae9028d122ee7ab4fd6e7943e1ea5c0a9a4f64763e6bab3421387e4b4a",
       "occupation_codes": [
         "D1225"
-      ]
+      ],
+      "description": "Identifie les demandes de liste d’attente compatibles avec un créneau, suivant leur durée et l’autorisation déclarée. Propose un ordre de traitement sans contacter les clients."
     },
     {
       "sku": "FLUX-PY-INNOV-F17B125BE9415CFB6308F09F796309E4AF133208F33AA66053A5281A48366573",
-      "title": "Logistics asn scan reconciliation",
+      "title": "Rapprochement des avis d’expédition et des scans",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
@@ -1361,7 +1391,8 @@
       "sha256": "237adf421c7a81fceaa240d39f1ca84f27f7efe726b2caa2b165009801494355",
       "occupation_codes": [
         "N1209"
-      ]
+      ],
+      "description": "Rapproche les quantités annoncées et réceptionnées par ligne, référence, unité et lot. Sépare les écarts des scans inconnus sans modifier les mouvements de stock."
     },
     {
       "sku": "FLUX-PY-INNOV-FB72225E732715D0E8C1D58799AEE8509BB37FDB529FBEC24E7ACEA1888CF380",
@@ -1373,7 +1404,8 @@
       "sha256": "c2c0e7c184e73ab245123758602b6d72e1fc206195eda29f85beb0e3fb6492aa",
       "occupation_codes": [
         "E1120"
-      ]
+      ],
+      "description": "Compare les occurrences de variables simples entre les segments source et cible et indique les références manquantes ou supplémentaires. Les textes restent inchangés."
     },
     {
       "sku": "FLUX-PY-INNOV-FBC73D350878F81B03EFB43EB79FFD0C9960F898C02466A2E206972BCDFA248F",
