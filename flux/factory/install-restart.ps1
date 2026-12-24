@@ -22,10 +22,24 @@ try {
     $lock = [System.IO.File]::Open("$env:FLUX_TITAN_DATA\runner.lock", 'OpenOrCreate', 'ReadWrite', 'None')
     while ($true) {
         git pull --ff-only --quiet
+        $fluxCycleStarted = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() / 1000.0
         py -3.12 flux/factory/factory.py --progressive
         $status = @{ utc = [DateTime]::UtcNow.ToString('o'); exit_code = $LASTEXITCODE }
         $status | ConvertTo-Json | Set-Content -Encoding UTF8 "$env:FLUX_TITAN_DATA\runner-status.json"
-        Start-Sleep -Seconds 300
+        $fluxCycleExit = $LASTEXITCODE
+        $fluxContinue = $false
+        if ($fluxCycleExit -eq 0) {
+            try {
+                $fluxCycle = Get-Content -LiteralPath (Join-Path $env:FLUX_TITAN_DATA 'integrated-cycle.json') -Raw -ErrorAction Stop | ConvertFrom-Json
+                $fluxFlow = Get-Content -LiteralPath (Join-Path $env:FLUX_TITAN_DATA 'throughput-status.json') -Raw -ErrorAction Stop | ConvertFrom-Json
+                $fluxPlan = Get-Content -LiteralPath (Join-Path $env:FLUX_TITAN_DATA 'titan-plan.json') -Raw -ErrorAction Stop | ConvertFrom-Json
+                $fluxFresh = $fluxCycle.started_at -ge $fluxCycleStarted -and $fluxCycle.phase -eq 'cycle_finished' -and $fluxFlow.updated_at -ge $fluxCycle.started_at -and $fluxPlan.generated_at -ge $fluxCycle.started_at
+                $fluxDesign = $fluxPlan.local_design
+                $fluxProgress = $fluxFlow.delta.manufactured_products -gt 0 -or ($null -eq $fluxDesign.status -and ($fluxDesign.proposal_requests -gt 0 -or $fluxDesign.review_requests -gt 0))
+                $fluxContinue = $fluxFresh -and $fluxProgress -and -not @($fluxFlow.reasons | Where-Object { $_ -match '^resource_(critical_memory_pressure|low_available_memory|low_disk|operator_pause|evaluation_backpressure)$' })
+            } catch { $fluxContinue = $false }
+        }
+        if (-not $fluxContinue) { Start-Sleep -Seconds 300 }
     }
 } finally {
     if ($null -ne $lock) { $lock.Dispose() }

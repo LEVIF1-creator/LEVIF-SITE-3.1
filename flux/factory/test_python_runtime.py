@@ -50,6 +50,51 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(next(state.glob("run-factory.ps1.flux-backup-*")).read_bytes(),raw)
             self.assertEqual(other.read_text(encoding="utf8"),"LABIEO unrelated")
             self.assertEqual(p.repair_runner_scripts(state,exe)["updated"],0)
+    def test_continuous_runner_repairs_exact_loop_and_preserves_backup(self):
+        with tempfile.TemporaryDirectory() as d:
+            state=Path(d).resolve();exe=state/"flux-python-test"/"python.exe";exe.parent.mkdir();exe.write_bytes(b"fixture")
+            launch="py -3.12 flux/factory/factory.py --progressive"
+            bare="    while ($true) {\n        "+launch+"\n        Start-Sleep -Seconds 300\n    }\n"
+            raw=("$env:FLUX_TITAN_DATA = '"+str(state)+"'\n# runner.lock\n"+bare).encode()
+            good=state/"run-factory.ps1";good.write_bytes(raw)
+            self.assertEqual(p.repair_runner_scripts(state,exe)["updated"],1)
+            repaired=good.read_text()
+            self.assertIn(p.CYCLE_START,repaired);self.assertIn("if (-not $fluxContinue) { Start-Sleep -Seconds 300 }",repaired)
+            self.assertEqual(next(state.glob("run-factory.ps1.flux-backup-*")).read_bytes(),raw)
+            self.assertEqual(p.repair_runner_scripts(state,exe)["updated"],0)
+            custom=bare.replace("Start-Sleep -Seconds 300","Write-Host 'custom'\n        Start-Sleep -Seconds 300")
+            self.assertEqual(p.continuous_runner(custom,launch),custom)
+        for file in ("install-restart.ps1","install-isolated-runner.ps1"):
+            body=(Path(__file__).parent/file).read_text()
+            self.assertIn(p.CYCLE_START,body)
+            self.assertIn("if (-not $fluxContinue) { Start-Sleep -Seconds 300 }",body)
+
+    @unittest.skipUnless(os.name=="nt","PowerShell Windows fixture")
+    def test_continuous_delay_windows(self):
+        import json
+        with tempfile.TemporaryDirectory() as d:
+            state=Path(d);env=dict(os.environ,FLUX_TITAN_DATA=str(state))
+            script=state/"cycle-delay-test.ps1"
+            script.write_text("param([int]$ExitCode)\n$LASTEXITCODE=$ExitCode\n$fluxCycleStarted=100\n"
+                "function Start-Sleep { param([int]$Seconds) Write-Output ('wait:'+ $Seconds) }\n"
+                +p.CYCLE_DELAY+"\nWrite-Output ('continue:'+ $fluxContinue)\n",encoding="utf-8-sig")
+            cases=[
+                (0,"cycle_finished",110,1,None,0,[],False),
+                (0,"cycle_finished",110,0,None,1,[],False),
+                (0,"cycle_finished",110,0,"service_deferred",1,[],True),
+                (0,"cycle_finished",90,1,None,1,[],True),
+                (0,"paused",110,1,None,1,[],True),
+                (1,"cycle_finished",110,1,None,1,[],True),
+                (0,"cycle_finished",110,0,None,0,[],True),
+                (0,"cycle_finished",110,1,None,1,["resource_low_disk"],True)]
+            for code,phase,stamp,delta,status,requests,reasons,wait in cases:
+                with self.subTest(code=code,phase=phase,stamp=stamp,delta=delta,status=status,requests=requests,reasons=reasons):
+                    (state/"integrated-cycle.json").write_text(json.dumps({"started_at":stamp,"phase":phase}))
+                    (state/"throughput-status.json").write_text(json.dumps({"updated_at":120,"delta":{"manufactured_products":delta},"reasons":reasons}))
+                    (state/"titan-plan.json").write_text(json.dumps({"generated_at":120,"local_design":{"status":status,"proposal_requests":requests,"review_requests":0}}))
+                    result=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File",str(script),str(code)],env=env,capture_output=True,text=True,timeout=30,check=True)
+                    self.assertEqual("wait:300" in result.stdout,wait,result.stdout)
+
     def test_handoff_only_before_shared_runtime(self):
         with tempfile.TemporaryDirectory() as d:
             state=Path(d).resolve()
