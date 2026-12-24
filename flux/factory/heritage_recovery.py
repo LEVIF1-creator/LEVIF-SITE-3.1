@@ -7,6 +7,8 @@ import archive_key_windows as keys
 import factory_control as control
 
 MAX=900_000
+MAX_ORIGINALS=600
+MAX_BATCHES=32
 BRANCH='flux-titan-diagnostics'
 BASE_URL='https://api.github.com/repos/LEVIF1-creator/LEVIF-SITE-3.1/contents/'
 URL=BASE_URL+'heritage-intake.json?ref='+BRANCH
@@ -52,7 +54,7 @@ def public_snapshot(state,now):
     if pub is None:return None
     status=control_snapshot(state)
     received,expected=status.get('received',0),status.get('expected',0)
-    if not 0<=received<=expected<=500:raise ValueError('invalid intake counters')
+    if not 0<=received<=expected<=MAX_ORIGINALS:raise ValueError('invalid intake counters')
     return {'v':1,'kind':'heritage_recipient','t':int(now),'n':pub['n'],'e':pub['e'],'received':received,'expected':expected}
 
 def control_snapshot(state):
@@ -68,14 +70,14 @@ def registry(path):
     raw=Path(path).read_bytes()
     if len(raw)>100_000:raise ValueError('invalid registry size')
     doc=json.loads(raw)
-    if not isinstance(doc,dict) or doc.get('schema')!=1 or not isinstance(doc.get('archives'),dict) or not 1<=len(doc['archives'])<=500:raise ValueError('invalid registry')
+    if not isinstance(doc,dict) or doc.get('schema')!=1 or not isinstance(doc.get('archives'),dict) or not 1<=len(doc['archives'])<=MAX_ORIGINALS:raise ValueError('invalid registry')
     rows=doc['archives']
     if any(not isinstance(i,str) or not IDENT.fullmatch(i) or not isinstance(h,str) or not SHA.fullmatch(h) for i,h in rows.items()) or len(set(rows.values()))!=len(rows):raise ValueError('invalid registry identity')
     return rows
 
 def batches(path,approved):
     doc=json.loads(Path(path).read_bytes());b=doc.get('batches',{'1':list(approved)})
-    if not isinstance(b,dict) or not 1<=len(b)<=12 or set(b)!={str(i) for i in range(1,len(b)+1)}:raise ValueError('invalid batch schedule')
+    if not isinstance(b,dict) or not 1<=len(b)<=MAX_BATCHES or set(b)!={str(i) for i in range(1,len(b)+1)}:raise ValueError('invalid batch schedule')
     seen=set();result=[]
     for i in range(1,len(b)+1):
         ids=b[str(i)]
@@ -85,7 +87,7 @@ def batches(path,approved):
     return result
 
 def batch_file(batch):
-    if type(batch) is not int or not 1<=batch<=12:raise ValueError('invalid batch')
+    if type(batch) is not int or not 1<=batch<=MAX_BATCHES:raise ValueError('invalid batch')
     return 'heritage-intake.json' if batch==1 else f'heritage-intake-{batch:02d}.json'
 
 def read_envelope(token,batch=1):
@@ -173,7 +175,7 @@ def tick(state,checkout,settings,inspect_members,privacy_gate):
 
 def intake_snapshot(state,now):
     d=control_snapshot(state);r,e,t=d.get('received'),d.get('expected'),d.get('last_attempt')
-    if type(r) is not int or type(e) is not int or type(t) is not int or not 0<=r<=e<=500 or not 0<t<=now:return None
+    if type(r) is not int or type(e) is not int or type(t) is not int or not 0<=r<=e<=MAX_ORIGINALS or not 0<t<=now:return None
     batch,progress=d.get('batch',0),d.get('progress',0)
-    if type(batch) is not int or type(progress) is not int or not 0<=batch<=12 or not 0<=progress<=e:return None
+    if type(batch) is not int or type(progress) is not int or not 0<=batch<=MAX_BATCHES or not 0<=progress<=e:return None
     return {'v':1,'kind':'heritage_status','t':int(now),'attempt':t,'received':r,'expected':e,'status':d.get('status'),'error':d.get('error'),'batch':batch,'progress':progress}

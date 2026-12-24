@@ -37,6 +37,10 @@ class HeritageTests(unittest.TestCase):
             p.write_text(json.dumps({'schema':1,'archives':approved,'batches':{'1':['A'],'2':['A','C']}}))
             with self.assertRaises(ValueError):h.batches(p,approved)
             with self.assertRaises(ValueError):h.batch_file(0)
+            self.assertEqual(h.batch_file(30),'heritage-intake-30.json')
+            with self.assertRaises(ValueError):h.batch_file(h.MAX_BATCHES+1)
+            actual=Path(h.__file__).with_name('heritage-register.json');entries=h.registry(actual);batches=h.batches(actual,entries)
+            self.assertEqual((len(entries),len(batches)),(517,30));self.assertEqual(sum(len(x) for _,x in batches),517)
 
     @unittest.skipUnless(os.name=='nt','Windows recovery staging')
     def test_two_batches_follow_without_repeat(self):
