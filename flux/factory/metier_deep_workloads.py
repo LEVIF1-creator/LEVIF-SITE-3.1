@@ -157,3 +157,87 @@ def bat(root):
     return a,directory,bad,args,validate,len(reg)+len(list(directory.iterdir())),len(expected)
 
 WORKLOADS.update({'remises':remises,'photo':photo,'bat':bat})
+
+def architecte(root):
+    reg=[];rem=[];first=[];second=[]
+    for g in range(1600):
+        k=f'P{g:04}';p=g%5;reg.append((k,'V2','oui' if p in (1,2,3) else 'non'))
+        if p==0: first.append((k,'PIECE_ABSENTE','V2',''))
+        else:
+            proposed='V1' if p==1 else 'V2'
+            review='' if p==2 else proposed
+            bord='' if p==3 else 'B1'
+            rem.append((k,proposed,review,bord))
+            if p==1:first.append((k,'INDICE_DIVERGENT','V2','V1'))
+            if p==2:first.append((k,'RELECTURE_A_CONFIRMER','V2','V2'))
+            if p==3:second.append((k,'BORDEREAU_NON_REFERENCE','','V2'))
+        if g%4==0:
+            orphan=f'X{g:04}';rem.append((orphan,'V1','',''))
+            second.extend([(orphan,'HORS_REGISTRE','','V1'),(orphan,'BORDEREAU_NON_REFERENCE','','V1')])
+    a=root/'registre.csv';b=root/'remise.csv';bad=root/'bad.csv'
+    h1=['reference','indice_attendu','relecture_exigee'];h2=['reference','indice_propose','indice_relu','bordereau']
+    write(a,h1,reg);write(b,h2,rem);write(bad,h2,[rem[0],rem[0]])
+    expected=sorted(first,key=lambda x:x[0])+sorted(second,key=lambda x:x[0])
+    args=lambda bb,out:[str(a),str(bb),str(out)]
+    def validate(out):
+        rows=read(out)
+        if rows[0]!=['reference','signal','attendu','propose','action'] or any(len(r)!=5 or not r[4] for r in rows[1:]) or [tuple(r[:4]) for r in rows[1:]]!=expected:raise ValueError('architecture metadata oracle mismatch')
+    return a,b,bad,args,validate,len(reg)+len(rem),len(expected)
+
+def service(root):
+    prog=[];accord=[];expected=[]
+    for g in range(1800):
+        k=f'E{g:04}';p=g%6;d='2026-01-15'
+        prog.append((k,d,'V2',0 if p==4 else 100,'annule' if p==0 else 'prevu'))
+        def emit(s,c,x=''):expected.append((k,d,s,c,str(x)))
+        if p==0:
+            if g%4==0:
+                accord.append((k,d,'V2',100,'confirme'));emit('a_verifier','ACCORD_SUR_EVENEMENT_ANNULE')
+            else:emit('hors_service','ANNULE')
+        elif p==1:
+            emit('a_confirmer','ACCORD_ABSENT')
+        elif p==2:
+            accord.append((k,'2026-01-16','V1',100,'provisoire'))
+            emit('a_confirmer','ACCORD_PROVISOIRE');emit('a_verifier','DATE_DIVERGENTE','2026-01-16');emit('a_verifier','BRIEF_DIVERGENT','V1')
+        elif p==3:
+            accord.append((k,d,'V2',95,'confirme'));emit('a_verifier','PORTIONS_DECLAREES_INSUFFISANTES','5')
+        elif p==4:
+            accord.append((k,d,'V2',100,'confirme'));emit('a_confirmer','EFFECTIF_NON_RENSEIGNE')
+        else:
+            accord.append((k,d,'V2',100,'confirme'));emit('rapproche','CHAMPS_CONCORDANTS')
+        if g%10==0:
+            outside=f'X{g:04}';accord.append((outside,d,'V1',10,'confirme'));expected.append((outside,'','a_verifier','CONFIRMATION_HORS_REGISTRE',''))
+    a=root/'programme.csv';b=root/'accords.csv';bad=root/'bad.csv'
+    h1=['evenement','date','indice','convives','programme'];h2=['evenement','date','indice','portions','accord']
+    write(a,h1,prog);write(b,h2,accord);write(bad,h2,[accord[0],accord[0]])
+    expected.sort(key=lambda x:x[0])
+    args=lambda bb,out:[str(a),str(bb),'--debut','2026-01-01','--fin','2026-01-31','--rapport',str(out)]
+    def validate(out):
+        rows=read(out)
+        if rows[0]!=['evenement','date','etat','ecart','detail'] or [tuple(r) for r in rows[1:]]!=expected:raise ValueError('event confirmation oracle mismatch')
+    return a,b,bad,args,validate,len(prog)+len(accord),len(expected)
+
+def projection(root):
+    plan=[];cat=[];expected=[]
+    for g in range(1800):
+        k=f'S{g:04}';p=g%6;support=f'D{g:04}';film=f'F{g:04}'
+        plan.append((k,film,support,'V2','fr-FR','en'))
+        def emit(state,code,a='',b=''):expected.append((k,support,state,code,a,b))
+        if p==0:emit('A_VERIFIER','SUPPORT_ABSENT_DU_CATALOGUE');continue
+        row=[support,film,'V2','fr-fr','en','declare_disponible']
+        if p==1:row[1]='AUTRE';row[2]='V1';emit('A_VERIFIER','FILM_DIVERGENT',film,'AUTRE');emit('A_VERIFIER','INDICE_DIVERGENT','V2','V1')
+        elif p==2:row[3]='inconnu';row[4]='aucun';emit('A_CONFIRMER','AUDIO_NON_RENSEIGNE','fr-FR','inconnu');emit('A_VERIFIER','SOUS_TITRES_DIVERGENT','en','aucun')
+        elif p==3:row[5]='indisponible';emit('A_VERIFIER','DISPONIBILITE_INDISPONIBLE','declare_disponible','indisponible')
+        elif p==4:row[5]='inconnue';emit('A_CONFIRMER','DISPONIBILITE_INCONNUE','declare_disponible','inconnue')
+        else:emit('CONCORDANCE_DECLAREE','DONNEES_CONCORDANTES')
+        cat.append(row)
+    a=root/'planning.csv';b=root/'supports.csv';bad=root/'bad.csv'
+    h1=['seance','film','support','indice','audio','sous_titres'];h2=['support','film','indice','audio','sous_titres','disponibilite']
+    write(a,h1,plan);write(b,h2,cat);write(bad,h2,[cat[0],cat[0]])
+    args=lambda bb,out:[str(a),str(bb),'--rapport',str(out)]
+    def validate(out):
+        rows=read(out)
+        if rows[0]!=['seance','support','etat','ecart','attendu','declare'] or [tuple(r) for r in rows[1:]]!=expected:raise ValueError('projection version oracle mismatch')
+    return a,b,bad,args,validate,len(plan)+len(cat),len(expected)
+
+WORKLOADS.update({'architecte':architecte,'service':service,'projection':projection})

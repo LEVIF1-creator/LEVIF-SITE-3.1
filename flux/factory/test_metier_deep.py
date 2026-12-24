@@ -9,7 +9,7 @@ import factory
 class TestQualification(unittest.TestCase):
     def test_exact_profiles_and_register(self):
         registered=recovery.registry(Path(recovery.__file__).with_name('heritage-register.json'))
-        self.assertEqual(len(md.PROFILES),6)
+        self.assertEqual(len(md.PROFILES),9)
         for key,p in md.PROFILES.items():
             self.assertEqual(registered[p['id']],p['sha'])
             with self.assertRaisesRegex(ValueError,'original SHA mismatch'):md.build(b'tampered',key,factory.inspect_members,factory.privacy_gate)
@@ -69,7 +69,7 @@ class TestQualification(unittest.TestCase):
         self.assertEqual(pub.attach([], [row]),[row])
 
     def test_new_fixture_counts_and_directory_launcher(self):
-        for name,(expected,alerts) in {'remises':((5200,3200),3200),'photo':((5160,1320),1080),'bat':((2533,1332),1092)}.items():
+        for name,(expected,alerts) in {'remises':((5200,3200),3200),'photo':((5160,1320),1080),'bat':((2533,1332),1092),'architecte':((3280,2080),2080),'service':((3330,2580),2130),'projection':((3300,2400),2100)}.items():
             self.assertEqual(md.SPECS[name],expected)
             self.assertEqual(md.ALERT_COUNTS[name],alerts)
             with tempfile.TemporaryDirectory() as d:
