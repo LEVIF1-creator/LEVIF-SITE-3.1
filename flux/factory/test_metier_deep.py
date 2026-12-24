@@ -30,6 +30,35 @@ class TestQualification(unittest.TestCase):
             profile['members']['folder/f.py']='0'*64
             with self.assertRaisesRegex(ValueError,'member SHA mismatch'):md.build(raw,'location',factory.inspect_members,factory.privacy_gate)
 
+    def test_explicit_newline_preserves_csv_and_exact_lineage(self):
+        import csv,os
+        source=b'def write_new(path,text):\n    with tempfile.NamedTemporaryFile(mode="w",dir=path.parent,encoding="utf-8",delete=False) as f:\n        tmp=Path(f.name);f.write(text);f.flush();os.fsync(f.fileno())\n    os.link(tmp,path);tmp.unlink()\n'
+        corrected=source.replace(md.OLD_NEWLINE,md.NEW_NEWLINE)
+        with patch.dict(md.NEWLINE_FIXES,{'accueil':('loisirs.py',recovery.sha(corrected))}):
+            self.assertEqual(md.fix_member('accueil','loisirs.py',source),corrected)
+            with self.assertRaisesRegex(ValueError,'newline patch integrity'):
+                md.fix_member('accueil','loisirs.py',source+b'# changed')
+            with self.assertRaisesRegex(ValueError,'unexpected newline patch source'):
+                md.fix_member('accueil','loisirs.py',corrected)
+        def writer(data):
+            namespace={'Path':Path,'tempfile':tempfile,'os':os};exec(data,namespace);return namespace['write_new']
+        actual=tempfile.NamedTemporaryFile
+        def windows_default(*args,**kwargs):
+            kwargs.setdefault('newline','\r\n')
+            return actual(*args,**kwargs)
+        with tempfile.TemporaryDirectory() as d:
+            before=Path(d)/'before.csv';after=Path(d)/'after.csv'
+            with patch.object(tempfile,'NamedTemporaryFile',side_effect=windows_default):
+                writer(source)(before,'id;value\r\nA;1\r\n')
+                writer(corrected)(after,'id;value\r\nA;1\r\n')
+            self.assertEqual(before.read_bytes(),b'id;value\r\r\nA;1\r\r\n')
+            self.assertEqual(after.read_bytes(),b'id;value\r\nA;1\r\n')
+            with after.open(newline='') as f:self.assertEqual(list(csv.reader(f,delimiter=';')),[['id','value'],['A','1']])
+        self.assertEqual(md.revision('fonds'),'metier-deep1')
+        for name,(filename,digest) in md.NEWLINE_FIXES.items():
+            self.assertEqual(md.revision(name),'metier-deep2')
+            self.assertEqual(md.candidate_members(name)[filename],digest)
+
     def test_fair_queue_one_attempt(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);calls=[]

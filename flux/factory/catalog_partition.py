@@ -146,9 +146,12 @@ def valid_historical_evidence(product):
     orig=registry(Path(__file__).with_name("heritage-register.json")).get(ident)
     if group=="metier_deep":
         import metier_deep
-        expected=next(p["metier"] for p in metier_deep.PROFILES.values() if p["id"]==ident)
-        if product.get("occupation_codes")!=[expected]:return False
-        revision=metier_deep.REV
+        name=next(k for k,p in metier_deep.PROFILES.items() if p["id"]==ident)
+        if product.get("occupation_codes")!=[metier_deep.PROFILES[name]["metier"]]:return False
+        # Prior published independent proofs remain valid and immutable; the
+        # corrected candidate gets its own revision only after a new replay.
+        revision=proof["historical_revision"]
+        if revision not in (metier_deep.REV,metier_deep.revision(name)):return False
     else:revision=package_revision(ident) if group=="deep" else "baseline1"
     return (product.get("family")=="Python" and product.get("status")=="fixture_tested"
             and product.get("title")==title and proof["kind"]=="independent_windows_fixture"

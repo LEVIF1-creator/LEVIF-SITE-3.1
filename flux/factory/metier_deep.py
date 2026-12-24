@@ -65,6 +65,36 @@ PROFILES.update({'architecte': {'id': 'METIER-FLUX-METIERS-LOT-12-ARCHITECTURE-R
                            'Rapport CSV (nouveau)'],
                 'args': ['{0}', '{1}', '--rapport', '{2}']}})
 REV='metier-deep1'
+# These exact helpers wrote csv.writer CRLF through text-mode default newline
+# translation, which adds a second CR on Windows. The source archives and
+# earlier candidates remain immutable; only the affected helpers are revised.
+NEWLINE_FIXES={
+ 'accueil':('loisirs.py','0f4759eefa3fe3478480bf4050516863834fe0eb747a35f30a51bdef928d5ed3'),
+ 'remises':('bijouterie.py','3438e0b54956078a043068245ada573de4836cc2c655fc073fa1f80ece05fa0b'),
+ 'photo':('dossiers.py','ebc3410fb9a3109d208140f7e5782e488fa341792d95c7d16a01fecfa3238248'),
+ 'service':('evenements.py','66c51c7d9eba24a9d3b535f6a91b00ffa09757b60e6a5dafdf8b7bf0900cb420'),
+ 'projection':('projection.py','0450b30f24ec5360e0e2e946b4dcb79b53325598b8faaac3bff4b5ad805d21f2'),
+}
+OLD_NEWLINE=b'encoding="utf-8",delete=False'
+NEW_NEWLINE=b'encoding="utf-8",newline="",delete=False'
+def revision(name):return 'metier-deep2' if name in NEWLINE_FIXES else REV
+
+def fix_member(name,filename,data):
+    fix=NEWLINE_FIXES.get(name)
+    if fix is None or filename!=fix[0]:return data
+    if data.count(OLD_NEWLINE)!=1:raise ValueError('unexpected newline patch source')
+    result=data.replace(OLD_NEWLINE,NEW_NEWLINE)
+    if recovery.sha(result)!=fix[1]:raise ValueError('newline patch integrity')
+    return result
+
+def candidate_members(name):
+    approved={Path(n).name:h for n,h in PROFILES[name]['members'].items()}
+    if name in NEWLINE_FIXES:
+        filename,digest=NEWLINE_FIXES[name]
+        if filename not in approved:raise ValueError('newline patch source missing')
+        approved[filename]=digest
+    return approved
+
 SKUS={'location':'FLUX-METIER-D1234-PARC-RESERVATIONS-V1',
       'fonds':'FLUX-METIER-K1601-RELATIONS-NOTICES-V1',
       'accueil':'FLUX-METIER-G1414-COUVERTURE-GUICHETS-V1','remises':'FLUX-METIER-B1605-CYCLE-REMISES-V1','photo':'FLUX-METIER-E1208-LIVRABLES-PHOTO-V1','bat':'FLUX-METIER-E1308-EMPREINTES-PDF-V1'}
@@ -117,7 +147,7 @@ def build(raw,name,inspect,privacy):
             if recovery.sha(data)!=h:raise ValueError('member SHA mismatch')
             n=Path(member).name
             if n in selected:raise ValueError('member collision')
-            selected[n]=data
+            selected[n]=fix_member(name,n,data)
     guide=GUIDES[name]
     new={
       'FLUX-START-WINDOWS.bat':deep.START,
@@ -125,8 +155,11 @@ def build(raw,name,inspect,privacy):
       'FLUX-GUIDE-FR.txt':(p['name']+' — FLUX / '+p['metier']+'\nDécompresser. Ouvrir FLUX-START-WINDOWS.bat avec Python 3.12. Fournir deux exports CSV UTF-8 séparés par des points-virgules (voir les en-têtes modèles), puis un nom de rapport inédit. '+guide[2]+'\nLes sources restent inchangées. Aucun paiement, aucune action externe. Qualification technique, pas licence commerciale.\n').encode('utf8'),
       'MODELE-A.csv':(guide[0]+'\n').encode('utf-8-sig'),
       'MODELE-B.csv':(guide[1]+'\n').encode('utf-8-sig'),
-      'FLUX-FILIATION.json':recovery.canonical({'id':p['id'],'metier':p['metier'],'revision':REV,'original_sha256':p['sha'],'original_members':p['members'],'payment_enabled':False}),
+      'FLUX-FILIATION.json':recovery.canonical({'id':p['id'],'metier':p['metier'],'revision':revision(name),'original_sha256':p['sha'],'original_members':p['members'],'payment_enabled':False}),
     }
+    if name in NEWLINE_FIXES:
+        new['FLUX-FILIATION.json']=recovery.canonical({'id':p['id'],'metier':p['metier'],'revision':revision(name),'original_sha256':p['sha'],'original_members':p['members'],'candidate_members':candidate_members(name),'payment_enabled':False})
+        new['FLUX-GUIDE-FR.txt']=new['FLUX-GUIDE-FR.txt'].replace('Les sources restent inchangées.'.encode('utf8'),'L’archive d’origine reste inchangée.'.encode('utf8'))+('Révision 2 : fins de lignes CSV corrigées pour Windows, archive d’origine conservée.\n').encode('utf8')
     if name=='bat':
         new['FLUX-GUIDE-FR.txt']=(p['name']+' — FLUX / '+p['metier']+'\nDécompresser. Ouvrir FLUX-START-WINDOWS.bat avec Python 3.12. Fournir le registre CSV UTF-8 séparé par des points-virgules, le dossier PDF puis un nom de rapport CSV inédit. '+guide[2]+'\nLe registre et les fichiers sources restent inchangés. Aucun paiement, aucune action externe. Qualification technique, pas licence commerciale.\n').encode('utf8')
         new.pop('MODELE-B.csv')
@@ -147,7 +180,7 @@ def qualify(data,name,inspect,privacy):
         root=Path(d).resolve();work=root/'modules';work.mkdir();guard=root/'offline';guard.mkdir();(guard/'sitecustomize.py').write_bytes(baseline.GUARD)
         env=deep.child_env(root);env['PYTHONPATH']=str(guard)
         with zipfile.ZipFile(io.BytesIO(data)) as z:
-            inspect(z);privacy(z);allowed={Path(n).name:h for n,h in p['members'].items()}
+            inspect(z);privacy(z);allowed=candidate_members(name)
             if z.testzip() or any(recovery.sha(z.read(n))!=h for n,h in allowed.items()):raise ValueError('source invalid')
             for n in z.namelist():
                 if Path(n).name!=n:raise ValueError('unexpected path')
@@ -199,10 +232,10 @@ def tick(state,checkout,settings,inspect,privacy):
     diagnostic=failure.diagnostic_candidate(statuses,PROFILES,int(time.time()))
     for name,p in sorted(PROFILES.items(),key=lambda x:(x[0]!=diagnostic,x[0] in statuses,statuses.get(x[0],{}).get('updated_at',0),x[0])):
         original=keys.private_path(stage/'originals'/(p['id']+'.zip'))
-        candidate=keys.private_path(stage/'metier-deep'/(p['id']+'-'+REV+'.zip'))
+        candidate=keys.private_path(stage/'metier-deep'/(p['id']+'-'+revision(name)+'.zip'))
         if not original.is_file():continue
         prior=statuses.get(name,{});now=int(time.time())
-        if name!=diagnostic and prior.get('status')=='review_required' and 0<=now-prior.get('updated_at',0)<86400:continue
+        if name!=diagnostic and prior.get('status')=='review_required' and prior.get('candidate_revision',REV)==revision(name) and 0<=now-prior.get('updated_at',0)<86400:continue
         try:
             raw=keys.bounded(original,recovery.MAX)
             if recovery.sha(raw)!=p['sha']:raise ValueError('original SHA mismatch')
@@ -214,9 +247,9 @@ def tick(state,checkout,settings,inspect,privacy):
                 try:keys.secure_create(candidate,data)
                 except FileExistsError:pass
             if recovery.sha(keys.bounded(candidate,recovery.MAX))!=proof['candidate_sha256'] or recovery.sha(keys.bounded(original,recovery.MAX))!=p['sha']:raise ValueError('original or candidate changed')
-            statuses[name]={'status':'technical_passed','original_sha256':p['sha'],'updated_at':now,**proof}
+            statuses[name]={'status':'technical_passed','original_sha256':p['sha'],'updated_at':now,'candidate_revision':revision(name),**proof}
         except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError) as e:
-            statuses[name]={'status':'review_required','original_sha256':p['sha'],'updated_at':now,'error':type(e).__name__,'reason':failure.reason(e),**failure.detail(e)}
+            statuses[name]={'status':'review_required','original_sha256':p['sha'],'updated_at':now,'candidate_revision':revision(name),'error':type(e).__name__,'reason':failure.reason(e),**failure.detail(e)}
         diagnostic_time=now if name==diagnostic else prior.get('diagnostic_rechecked_at')
         if type(diagnostic_time) is int:statuses[name]['diagnostic_rechecked_at']=diagnostic_time
         control.atomic_json(state/'metier-deep-status.json',{'revision':1,'products':statuses});return True
@@ -232,9 +265,9 @@ def verified(state,checkout):
     for name,p in PROFILES.items():
         rec=rows.get(name,{})
         try:
-            if rec.get('status')!='technical_passed' or rec.get('windows') is not True or rec.get('payment_enabled') is not False or rec.get('checks')!=6 or rec.get('original_sha256')!=p['sha']:continue
+            if rec.get('status')!='technical_passed' or rec.get('candidate_revision',REV)!=revision(name) or rec.get('windows') is not True or rec.get('payment_enabled') is not False or rec.get('checks')!=6 or rec.get('original_sha256')!=p['sha']:continue
             if (rec.get('input_rows'),rec.get('output_rows'))!=SPECS[name] or type(rec.get('runtime_ms')) is not int or not 0<=rec['runtime_ms']<=1000000:continue
-            original=keys.private_path(stage/'originals'/(p['id']+'.zip'));candidate=keys.private_path(stage/'metier-deep'/(p['id']+'-'+REV+'.zip'))
+            original=keys.private_path(stage/'originals'/(p['id']+'.zip'));candidate=keys.private_path(stage/'metier-deep'/(p['id']+'-'+revision(name)+'.zip'))
             if recovery.sha(keys.bounded(original,recovery.MAX))!=p['sha'] or recovery.sha(keys.bounded(candidate,recovery.MAX))!=rec['candidate_sha256']:continue
             proofs.append([name,p['sha'],rec['candidate_sha256'],rec['input_rows'],rec['output_rows'],rec['runtime_ms'],rec['checks']])
         except (OSError,ValueError,TypeError,KeyError):continue
@@ -257,5 +290,5 @@ def public_metadata(state,checkout):
         output.append({'sku':SKUS[name],'title':p['name'],'brand':'LEVIF FLUX','family':'Python','status':'fixture_tested',
                        'payment_enabled':False,'sha256':digest,'occupation_codes':[p['metier']],
                        'technical_evidence':{'kind':'independent_windows_fixture','checks':checks,'input_rows':n,'output_rows':rows,
-                                             'alert_rows':ALERT_COUNTS[name],'runtime_ms':ms,'original_sha256':orig,'historical_revision':REV}})
+                                             'alert_rows':ALERT_COUNTS[name],'runtime_ms':ms,'original_sha256':orig,'historical_revision':revision(name)}})
     return output
