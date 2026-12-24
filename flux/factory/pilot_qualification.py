@@ -169,6 +169,9 @@ PRODUCT_PROFILES=(
     ('density', 'PRINT-EFFECTIVE-IMAGE-DENSITY', '04D2CFFE68C92BB590F5ABBB4A8DA0CD3919FAA34C6C214AFB1D48BCBFAF0B1B', None),
     ('quotes', 'SALES-QUOTE-LINE-VERSION-DIFF', '0CE5BE0A640BDB0AA9E987FEE1AE43C8F0C0969DB4B008AB8C527E99D97FFC1E', None),
     ('waitlist', 'SERVICE-WAITLIST-SLOT-MATCH', 'EDAA564156521536F3E1B46FAF39574261608D3FC64F85EEED105346FFD4EF56', None),
+    ('portfolio','SALES-SECTOR-PORTFOLIO-ALLOCATION','BE5869EA0441AFA4A1683BDF2907E2EA7DFE7E23C71C34FA972B417613B7E741',None),
+    ('buffer','SERVICE-CABIN-BUFFER-AUDIT','BAAB2E0472872EA9A58CF2C880789AD1906321222B19AE65E140DDE6D8FA3ABD',None),
+    ('followup','SALES-FOLLOWUP-DRAFT-SCHEDULE','49B715B80FA05665ED40559C1062316EF6D38AD8FE16CE1DB8E3B8ECF56BA44E',None),
 )
 
 def independent_workload(profile):
@@ -179,6 +182,40 @@ def independent_workload(profile):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='portfolio':
+        result=[]
+        for i in range(1000):
+            g=f'S{i:04}';a=g+'A';b=g+'B';x,y,z=[g+j for j in ('R1','R2','R3')];ca=i%2;cb=int(i%3!=0)
+            inputs.extend([['agent',a,g,ca,''],['agent',b,g,cb,''],['request',y,g,0,'2026-01-02'],['request',x,g,0,'2026-01-01'],['request',z,g+'U',0,'2026-01-03']])
+            # Capacities are zero or one; expected assignments independent of the heap.
+            slots=[j for j,n in ((a,ca),(b,cb)) if n]
+            for day,key,j in [('2026-01-01',x,0),('2026-01-02',y,1)]:
+                result.append((day,key,[key,g,slots[j],0,'proposed'] if j<len(slots) else [key,g,'','','capacity_exhausted']))
+            result.append(('2026-01-03',z,[z,g+'U','','','unknown_sector']))
+        return inputs,[row for _,_,row in sorted(result)]
+    if profile=='buffer':
+        for i in range(1000):
+            g=f'C{i:04}';slot=[(g+'A',10,40,0),(g+'B',30,35,5),(g+'D',42,60,5),(g+'E',65,75,i%8),(g+'F',74,80,0)]
+            inputs.extend([[key,g,start,end,required] for key,start,end,required in reversed(slot)])
+            # Exhaustive prior-candidate comparison for each row, not the sweep algorithm.
+            for j,(key,start,end,required) in enumerate(slot):
+                if not j:continue
+                prev=sorted(slot[:j],key=lambda x:(-x[2],x[0]))[0];gap=start-prev[2]
+                if gap<required:outputs.append([g,prev[0],key,gap,required,required-gap,'overlap' if gap<0 else 'buffer_short'])
+        return inputs,outputs
+    if profile=='followup':
+        for i in range(5000):
+            key=f'Q{i:05}';case=i%5
+            values=[
+             ('2026-01-01','2026-01-05','',0,3,3,'no','no','2026-01-04',1,'draft_ready'),
+             ('2026-01-01','2026-01-05','2026-01-04',1,3,3,'no','no','2026-01-07',0,'waiting'),
+             ('2026-01-01','2026-01-05','2026-01-04',1,1,3,'no','no','2026-01-07',0,'limit_reached'),
+             ('2026-01-01','2026-01-05','',0,3,3,'yes','no','2026-01-04',0,'answered'),
+             ('2026-01-01','2026-01-05','',0,3,3,'no','yes','2026-01-04',0,'closed')][case]
+            inputs.append([key,*values[:8]])
+            draft='Bonjour, je reviens vers vous au sujet du devis '+key+'. Souhaitez-vous un complément d’information ?' if case==0 else ''
+            outputs.append([key,*values[8:],draft])
+        return inputs,outputs
     if profile=='repetitions':
         for i in range(1250):
             domain=f'D{i:04d}';a=domain+'A';b=domain+'B';c=domain+'C';d=domain+'D'
@@ -426,7 +463,7 @@ def qualify_one_product(state,settings):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)

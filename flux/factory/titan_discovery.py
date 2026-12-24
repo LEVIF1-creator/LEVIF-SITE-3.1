@@ -88,12 +88,15 @@ SPECIFIC_NEEDS=(
     ('E1308', 'Densité d’image effective à vérifier', 'Comparer pixels par pouce d’après pixels source et largeur imprimée déclarée à la cible du dossier.', 'PRINT-EFFECTIVE-IMAGE-DENSITY'),
     ('D1401', 'Comparatif versions devis', "À édition d'une nouvelle version ; montre ce qui change ligne à ligne, total net de chaque ligne en centimes et différence.", 'SALES-QUOTE-LINE-VERSION-DIFF'),
     ('D1225', 'Créneau compatible avec la liste d’attente', 'Durée disponible couvre le besoin du créneau demandé et correspondance validée, avec autorisation.', 'SERVICE-WAITLIST-SLOT-MATCH'),
+    ('D1401','Affectation portefeuilles',"À l'import des demandes ; propose une affectation dans le secteur et la capacité déclarés, les plus anciennes d'abord.",'SALES-SECTOR-PORTFOLIO-ALLOCATION'),
+    ('D1225','Tampon entre deux prestations','Écart entre fin et début comparé au tampon opérationnel saisi.','SERVICE-CABIN-BUFFER-AUDIT'),
+    ('D1401','Relances brouillons','Relecture quotidienne des devis envoyés ; délais de grâce, plafond de tentatives et réponse reçue ; brouillon par ID.','SALES-FOLLOWUP-DRAFT-SCHEDULE'),
 )
 SPECIFIC_ROUTES={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():workflow
                  for job,title,benefit,workflow in SPECIFIC_NEEDS}
 SPECIFIC_OCCUPATIONS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():job
                        for job,title,benefit,workflow in SPECIFIC_NEEDS}
-SPECIFIC_ROUTE_REVISION=8
+SPECIFIC_ROUTE_REVISION=9
 def route_title(title,benefit):
     import re,unicodedata
     norm=lambda text:unicodedata.normalize("NFKD",text).encode("ascii","ignore").decode().lower()
