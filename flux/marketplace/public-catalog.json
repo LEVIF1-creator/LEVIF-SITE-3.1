@@ -122,6 +122,28 @@
       }
     },
     {
+      "sku": "FLUX-METIER-F1101-REGISTRE-REMISE-V1",
+      "title": "Contrôle du registre documentaire avant remise de plans",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "50d9f821c26260a6ee08d0f6486dfc2adfd7b82a11fb03df7d0acc7a8d433575",
+      "occupation_codes": [
+        "F1101"
+      ],
+      "technical_evidence": {
+        "kind": "independent_windows_fixture",
+        "checks": 6,
+        "input_rows": 3280,
+        "output_rows": 2080,
+        "alert_rows": 2080,
+        "runtime_ms": 467,
+        "original_sha256": "84320477eb3aea58bfdef5a5118e078dda638f084b39dc70493541c73171836e",
+        "historical_revision": "metier-deep1"
+      }
+    },
+    {
       "sku": "FLUX-METIER-K1601-RELATIONS-NOTICES-V1",
       "title": "Contrôle des relations entre notices documentaires",
       "brand": "LEVIF FLUX",
