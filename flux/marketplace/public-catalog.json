@@ -50,6 +50,18 @@
       ]
     },
     {
+      "sku": "FLUX-METIER-E1213-VERSIONS-SEANCES-V1",
+      "title": "Contrôle des versions de projection, audio et sous-titres",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "34c901f919afae1a62f905c06b34a3ff39811ba605602e64080403bcd82dbfad",
+      "occupation_codes": [
+        "E1213"
+      ]
+    },
+    {
       "sku": "FLUX-METIER-E1308-EMPREINTES-PDF-V1",
       "title": "Contrôle cryptographique des PDF avant diffusion",
       "brand": "LEVIF FLUX",
