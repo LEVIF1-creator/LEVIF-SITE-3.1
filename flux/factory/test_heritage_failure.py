@@ -33,3 +33,10 @@ class ReviewDiagnostics(unittest.TestCase):
             self.assertEqual(f.detail(error),{'exception_kind':'PermissionError','test_id':'test_valid_case'})
             error=f.test_failure('original_tests_failed','FAIL: test_not_in_source (module.Class.test_not_in_source)\nTypeError: hidden',root)
             self.assertEqual(f.detail(error),{'exception_kind':'TypeError'})
+
+    def test_native_exception_kind_visible_only_if_allowlisted(self):
+        b_id=next(iter(b.PROFILES))
+        with tempfile.TemporaryDirectory() as d:
+            with patch.object(b,'read_status',return_value={b_id:{'status':'review_required','reason':'io_error','error':'PermissionError'}}),patch.object(e,'read_status',return_value={}):
+                s=f.snapshot(Path(d),900)
+            self.assertEqual(s['receipt'],['baseline',b_id,'io_error','PermissionError',None])

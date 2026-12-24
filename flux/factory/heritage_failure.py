@@ -88,7 +88,7 @@ def snapshot(state,now):
         for ident,r in rows.items():
             if ident not in ids or not isinstance(r,dict) or r.get('status')!='review_required':continue
             if r.get('reason') not in CODES:unknown+=1;continue
-            kind=r.get('exception_kind');test=r.get('test_id')
+            kind=r.get('exception_kind') or r.get('error');test=r.get('test_id')
             total.append([label,ident,r['reason'],kind if kind in EXCEPTIONS else None,test if isinstance(test,str) and re.fullmatch(r'test_[A-Za-z0-9_]{1,60}',test) else None])
     if not total and not unknown:return None
     total.sort()
