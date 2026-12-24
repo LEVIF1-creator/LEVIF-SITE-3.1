@@ -244,7 +244,7 @@ def tick(state, token):
         except Exception:pass  # Optional proof must never suppress the health report.
         try:
             import pilot_qualification
-            groups=("product_quality","product_quality_next","product_quality_extra","product_quality_fourth","product_quality_fifth","product_quality_new","product_quality_new_next")
+            groups=("product_quality","product_quality_next","product_quality_extra","product_quality_fourth","product_quality_fifth","product_quality_new","product_quality_new_next","product_quality_new_third")
             # Keep latest proofs and rotate the historical cohorts; all local receipts remain intact.
             for group in sorted({len(groups)-1,int(now//INTERVAL)%(len(groups)-1),(int(now//INTERVAL)+1)%(len(groups)-1)}):
                 key=groups[group]
