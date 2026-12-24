@@ -469,7 +469,18 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "d8997aa5337d72d30fdc86a24f2cd18d1e00f1093a589ed38ebb2745cd1d420c"
+      "sha256": "d8997aa5337d72d30fdc86a24f2cd18d1e00f1093a589ed38ebb2745cd1d420c",
+      "qualified_revision": {
+        "kind": "independent_windows_upgrade",
+        "version": "legacy-safe2",
+        "original_sha256": "d8997aa5337d72d30fdc86a24f2cd18d1e00f1093a589ed38ebb2745cd1d420c",
+        "candidate_sha256": "0483af1245e8c78a87ae74f3d4b5ff24268b1bba8379d01cfa1bd3bd6f4d8688",
+        "input_rows": 5000,
+        "output_rows": 5000,
+        "runtime_ms": 324,
+        "checks": 10,
+        "availability": "private_candidate"
+      }
     },
     {
       "sku": "FLUX-PY-INNOV-08EABB59BB311E8E38EBA12C1FDE38CB28674523EAB547AF82DC07068DABB71C-WEBAPP-V1",
@@ -598,7 +609,18 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "db84ed667fa80ec199a41a60389bf78ef68cffe15a8fcb904c132c2d9387191b"
+      "sha256": "db84ed667fa80ec199a41a60389bf78ef68cffe15a8fcb904c132c2d9387191b",
+      "qualified_revision": {
+        "kind": "independent_windows_upgrade",
+        "version": "legacy-safe2",
+        "original_sha256": "db84ed667fa80ec199a41a60389bf78ef68cffe15a8fcb904c132c2d9387191b",
+        "candidate_sha256": "b4797b922e6c5813403f0325d94583bdacf6b690b7e42e2b2136c97b84684946",
+        "input_rows": 5000,
+        "output_rows": 32484,
+        "runtime_ms": 968,
+        "checks": 11,
+        "availability": "private_candidate"
+      }
     },
     {
       "sku": "FLUX-PY-INNOV-248F195FCCB256A3B98FC814EB5F00D7EAB789FA756DE95E85354CE73AFA8DA0-WEBAPP-V1",
@@ -1021,7 +1043,18 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "886b75696343630e899b0da9fc62e12a29930a529ae7ccf45ce95fdfc45efe7d"
+      "sha256": "886b75696343630e899b0da9fc62e12a29930a529ae7ccf45ce95fdfc45efe7d",
+      "qualified_revision": {
+        "kind": "independent_windows_upgrade",
+        "version": "legacy-safe2",
+        "original_sha256": "886b75696343630e899b0da9fc62e12a29930a529ae7ccf45ce95fdfc45efe7d",
+        "candidate_sha256": "0bf89ff7ab036e508e47fdb3fea5a7f96cfa8f2503c6fe15ecfa89a6698ca0c8",
+        "input_rows": 5000,
+        "output_rows": 5000,
+        "runtime_ms": 262,
+        "checks": 10,
+        "availability": "private_candidate"
+      }
     },
     {
       "sku": "FLUX-PY-INNOV-B70D329B16A119F2D0DADC5AD4768C48C127111E5E0FC300CD3134E364FA031E-WEBAPP-V1",
@@ -1117,7 +1150,18 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "3ec5b47d6d042fd76f5787fae605966c8d0d60ef2b5a575d8af42c43ce86c66b"
+      "sha256": "3ec5b47d6d042fd76f5787fae605966c8d0d60ef2b5a575d8af42c43ce86c66b",
+      "qualified_revision": {
+        "kind": "independent_windows_upgrade",
+        "version": "legacy-safe2",
+        "original_sha256": "3ec5b47d6d042fd76f5787fae605966c8d0d60ef2b5a575d8af42c43ce86c66b",
+        "candidate_sha256": "fd2e6da66723605a0d48c18b273e82c949ed7a3a645de9546d3a30f04e89b85e",
+        "input_rows": 5000,
+        "output_rows": 5000,
+        "runtime_ms": 314,
+        "checks": 10,
+        "availability": "private_candidate"
+      }
     },
     {
       "sku": "FLUX-PY-INNOV-D12B4A86D49298ACD04A6B4A1121D3759AE1ADA0FC4926D20F886262D0DF1CB7-WEBAPP-V1",
@@ -1249,7 +1293,18 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "3c3f735fa1dc0f44975bc9924e79741b99b8c1aa693b9266d2cd8e0695c4700a"
+      "sha256": "3c3f735fa1dc0f44975bc9924e79741b99b8c1aa693b9266d2cd8e0695c4700a",
+      "qualified_revision": {
+        "kind": "independent_windows_upgrade",
+        "version": "legacy-safe2",
+        "original_sha256": "3c3f735fa1dc0f44975bc9924e79741b99b8c1aa693b9266d2cd8e0695c4700a",
+        "candidate_sha256": "2ab63f817ee7abf4fc94bac8fb464878e1bc26f28e103b5380dc02013b780e9c",
+        "input_rows": 5000,
+        "output_rows": 2000,
+        "runtime_ms": 243,
+        "checks": 10,
+        "availability": "private_candidate"
+      }
     },
     {
       "sku": "FLUX-PY-INNOV-FBC73D350878F81B03EFB43EB79FFD0C9960F898C02466A2E206972BCDFA248F-WEBAPP-V1",
