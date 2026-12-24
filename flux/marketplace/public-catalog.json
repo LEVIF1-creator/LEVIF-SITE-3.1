@@ -78,6 +78,28 @@
       }
     },
     {
+      "sku": "FLUX-METIER-D1234-PARC-RESERVATIONS-V1",
+      "title": "Contrôle des réservations et du parc de location",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "588f75efd4fa7622dd22fed1f852e468a1c58dc7640936e5cd97296dfc13d9c9",
+      "occupation_codes": [
+        "D1234"
+      ],
+      "technical_evidence": {
+        "kind": "independent_windows_fixture",
+        "checks": 6,
+        "input_rows": 5800,
+        "output_rows": 6134,
+        "alert_rows": 6134,
+        "runtime_ms": 471,
+        "original_sha256": "1b845aa9abbb5bdc2fdb415bd83f9ea98d56be6cf6b7c5af59db8aa88bbb5687",
+        "historical_revision": "metier-deep1"
+      }
+    },
+    {
       "sku": "FLUX-METIER-K1601-RELATIONS-NOTICES-V1",
       "title": "Contrôle des relations entre notices documentaires",
       "brand": "LEVIF FLUX",
