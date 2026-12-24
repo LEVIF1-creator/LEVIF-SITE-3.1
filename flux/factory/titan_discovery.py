@@ -74,12 +74,16 @@ SPECIFIC_NEEDS=(
     ("D1438","Contrôle de remboursement","Déjà remboursé + prévu > payé, ou retour non confirmé selon la procédure saisie.","ECOM-REFUND-REVIEW"),
     ("N1209","Rapprocher asn","À réception : comparer l’avis d’expédition et les scans distincts par ligne, référence, unité et lot ; lister écarts et inconnus.","LOGISTICS-ASN-SCAN-RECONCILIATION"),
     ("D1438","Conversion boutique en recul","Volumes suffisants et écart de taux supérieur à la tolérance en points de base.","ECOM-CONVERSION-DROP"),
+    ('N1209', 'Stocks dormants', 'À la revue périodique : produire les positions positives sans mouvement récent ou sans date fiable.', 'LOGISTICS-DORMANT-STOCK'),
+    ('D1438', 'Promesse de livraison à risque', 'Colis non livré et date estimée après la promesse, ou promesse déjà dépassée.', 'ECOM-DELIVERY-PROMISE-RISK'),
+    ('D1438', 'Motif retour récurrent', 'Volume minimal atteint et ratio de retours du motif au-dessus du seuil.', 'ECOM-RETURN-REASON-RATE'),
+    ('D1438', 'Promotion sous le seuil', 'Recette après réduction et frais moins le coût direct comparée au seuil de marge demandé.', 'ECOM-PROMOTION-MARGIN'),
 )
 SPECIFIC_ROUTES={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():workflow
                  for job,title,benefit,workflow in SPECIFIC_NEEDS}
 SPECIFIC_OCCUPATIONS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():job
                        for job,title,benefit,workflow in SPECIFIC_NEEDS}
-SPECIFIC_ROUTE_REVISION=4
+SPECIFIC_ROUTE_REVISION=5
 def route_title(title,benefit):
     import re,unicodedata
     norm=lambda text:unicodedata.normalize("NFKD",text).encode("ascii","ignore").decode().lower()
