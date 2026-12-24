@@ -15,6 +15,12 @@ REASONS={
   'original member modified':'source_changed','fixture modified':'fixture_changed','origin changed':'original_integrity',
   'launcher result':'launcher_failed','launcher report parity':'report_difference','overwrite guard':'overwrite_guard_failed',
   'invalid input or changed fixture':'invalid_input_guard_failed',
+  'member SHA mismatch':'source_changed','original not registered':'original_integrity','original ZIP corrupt':'archive_crc',
+  'source invalid':'source_changed','unexpected path':'invalid_structure','launcher failed':'launcher_failed',
+  'independent report mismatch':'report_difference','invalid input':'invalid_input_guard_failed',
+  'source input changed':'fixture_changed','Windows proof mismatch':'source_or_platform',
+  'candidate revision conflict':'candidate_collision','original or candidate changed':'candidate_integrity',
+  'member collision':'candidate_collision','candidate collision':'candidate_collision',
 }
 
 CODES=frozenset((*REASONS.values(),'timeout','archive_crc','io_error','invalid_structure','subprocess_error','other_validation'))
@@ -79,8 +85,10 @@ def diagnostic_candidate(records,identities,now):
 def snapshot(state,now):
     import heritage_baseline as baseline
     import heritage_extended as extended
+    import metier_deep as metier
     groups=(('baseline',baseline.read_status(state),set(baseline.PROFILES)),
-            ('extended',extended.read_status(state),set(extended.core.PROFILES)|set(extended.independent.NAMES)))
+            ('extended',extended.read_status(state),set(extended.core.PROFILES)|set(extended.independent.NAMES)),
+            ('metier',metier.records(state),set(metier.PROFILES)))
     result={'v':1,'kind':'heritage_failure_diagnostics','t':int(now)}
     total=[]
     unknown=0
