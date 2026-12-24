@@ -98,6 +98,18 @@
       ]
     },
     {
+      "sku": "FLUX-METIER-G1613-ACCORDS-SERVICE-V1",
+      "title": "Rapprochement des confirmations de service et portions prévues",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "ae8bdd55b8c39d19e502f04feeef002a40bf12a3b55ac1a6845d5a8ffe4afff0",
+      "occupation_codes": [
+        "G1613"
+      ]
+    },
+    {
       "sku": "FLUX-METIER-K1601-RELATIONS-NOTICES-V1",
       "title": "Contrôle des relations entre notices documentaires",
       "brand": "LEVIF FLUX",
