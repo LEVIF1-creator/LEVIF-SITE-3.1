@@ -34,7 +34,11 @@ class PartitionTests(unittest.TestCase):
         r=cp.publish_partitioned(remote,export(current),factory.merge_public_feed)
         self.assertEqual(r["remote_count"],len(current));self.assertEqual(r["added_metadata"],0)
         self.assertEqual(json.loads(remote.files[cp.LEGACY])["products"],[cp.public_product(x) for x in current])
-        self.assertEqual({x["sku"]:x for x in remote.rows()},{x["sku"]:cp.public_product(x) for x in current})
+        from profession_next_workflows import exact_metadata,enrich
+        metadata=exact_metadata();actual={x["sku"]:x for x in remote.rows()}
+        self.assertEqual(actual,{x["sku"]:cp.public_product(enrich(x,metadata)) for x in current})
+        for row in current:
+            self.assertEqual({k:v for k,v in actual[row['sku']].items() if k not in ('title','description')},{k:v for k,v in cp.public_product(row).items() if k not in ('title','description')})
     def test_split_append_restart_and_immutable_conflicts(self):
         rows=[p(i) for i in range(500)];remote=Remote(rows[:100]);prior=remote.files[cp.LEGACY]
         with tempfile.TemporaryDirectory() as d:
@@ -115,6 +119,31 @@ class PartitionTests(unittest.TestCase):
         remote.files[cp.MANIFEST]=cp.encode(manifest);remote.files[cp.ROOT+entry['file']]=body;remote.files[cp.LEGACY]=cp.encode(export([]))
         cp.publish_partitioned(remote,export([]),factory.merge_public_feed)
         self.assertEqual({x['sku']:x for x in remote.rows()},{x['sku']:x for x in [cp.public_product(old),p(2)]})
+
+    def test_exact_profession_customer_copy_preserves_commercial_identity(self):
+        from profession_next_workflows import exact_metadata,enrich
+        metadata=exact_metadata()
+        from build_utilities import PROFESSION_WORKFLOW_GUIDES
+        self.assertEqual(len(metadata),len(PROFESSION_WORKFLOW_GUIDES))
+        sku='FLUX-PY-INNOV-34FDCAA5AA2A849E655DD2CA8501DF7F233DB8066AC7F506A28F4045FA2C81E9'
+        self.assertIn(sku,metadata)
+        row={'sku':sku,'title':'Logistics fefo lot allocation','brand':'LEVIF FLUX','family':'Python','status':'fixture_tested','payment_enabled':False,'sha256':'a'*64,'price_cents':3900,'occupation_codes':['N1209'],'technical_evidence':{'runtime_ms':15}}
+        title,desc,_=metadata[sku]
+        old=row.copy();current=row.copy();value,_=factory.merge_public_feed(export([old]),export([current]));new=value['products'][0]
+        self.assertEqual(new['title'],title);self.assertEqual(new['description'],desc)
+        self.assertEqual(new['price_cents'],3900);self.assertEqual(new['occupation_codes'],['N1209']);self.assertFalse(new['payment_enabled']);self.assertNotIn('technical_evidence',new)
+        self.assertNotIn('description',old);self.assertIn('technical_evidence',current)
+        self.assertEqual(factory.merge_public_feed(value,export([current]))[0],value)
+        manual={**row,'title':'Titre commercial validé','description':'Texte approuvé.'}
+        self.assertEqual(factory.merge_public_feed(export([manual]),export([current]))[0]['products'][0],cp.public_product(manual))
+        commercial={**row,'payment_enabled':True,'stripe_price_id':'price_test'}
+        self.assertEqual(factory.merge_public_feed(export([commercial]),export([current]))[0]['products'][0],cp.public_product(commercial))
+        changed={**row,'sha256':'b'*64}
+        self.assertEqual(factory.merge_public_feed(export([row]),export([changed]))[0]['products'][0],cp.public_product(row))
+        incoming=enrich({k:v for k,v in current.items() if k not in ('technical_evidence','price_cents')},metadata)
+        remote=Remote([row]);cp.publish_partitioned(remote,export([incoming]),factory.merge_public_feed)
+        self.assertEqual(remote.rows()[0]['description'],desc)
+        with self.assertRaises(cp.PartitionError):cp.publish_partitioned(remote,export([{**incoming,'description':'Texte non approuvé.'}]),factory.merge_public_feed)
 
     def test_git_ref_update_is_fast_forward_only(self):
         gh=cp.Github("synthetic");head="a"*40;commit="b"*40

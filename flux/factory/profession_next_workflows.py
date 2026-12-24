@@ -247,3 +247,62 @@ GUIDES.update({
  'TRANSLATION-APPROVED-MEMORY':('Recherche de segments validés dans une mémoire de traduction','Mémoire et demandes, paire de langues exacte ; normalisation Unicode NFC et espaces de la source, sensible à la casse. Ne suggère une cible que si tous les segments approuvés concordent. Les divergences et absences ne sont pas traduites. Cibles commençant par caractères de formule refusées pour sécurité CSV. Aucune transmission externe.'),
  'SALES-QUOTE-ORDER-RECONCILIATION':('Rapprochement détaillé du devis et de la commande','Une ligne par document et identifiant de ligne de rapprochement explicite, référence, devise, quantité et prix unitaire entier en centimes. Signale lignes manquantes, supplémentaires, références, devises, quantités et prix divergents. Variation totale de la ligne calculée seulement à référence et devise identiques. Aucun paiement, aucun changement de commande.')
 })
+
+# Customer-facing copy for exact approved profession contracts, not qualification evidence.
+import hashlib,json
+
+DESCRIPTIONS={
+ 'ECOM-PAID-ORDER-PREPARATION':'Identifie les commandes payées dont la préparation reste incomplète après le délai prévu et classe les quantités à traiter. Fonctionne localement à partir d’un export CSV.',
+ 'ECOM-BASKET-LINE-RECONCILIATION':'Recalcule les totaux de panier à partir des articles, frais, taxes et remises, puis repère les écarts avec le montant enregistré. Aucun paiement modifié.',
+ 'ECOM-SELLABLE-STOCK-RECONCILIATION':'Rapproche le stock physique, les réservations et les allocations de plusieurs entrepôts avec les quantités affichées à la vente. Signale les incohérences sans changer le stock.',
+ 'LOGISTICS-NET-REPLENISHMENT':'Calcule le besoin de réapprovisionnement à partir de la consommation, du délai, du stock de sécurité et des arrivages confirmés. Arrondit au multiple de lot prévu sans passer de commande.',
+ 'LOGISTICS-DOCK-OVERLAP':'Détecte les rendez-vous de quai qui se chevauchent et indique le créneau témoin et la durée du conflit. Aucune réservation modifiée.',
+ 'LOGISTICS-OTIF-BY-CARRIER':'Compare les expéditions échues par transporteur suivant leur ponctualité et leur complétude, sur les quantités et dates déclarées. Présente les effectifs et les ratios du périmètre analysé.',
+ 'ECOM-REFUND-REVIEW':'Contrôle la cohérence du remboursement envisagé avec le montant payé, les remboursements précédents et la confirmation du retour. Aucun remboursement effectué.',
+ 'LOGISTICS-ASN-SCAN-RECONCILIATION':'Rapproche les quantités annoncées et réceptionnées par ligne, référence, unité et lot. Sépare les écarts des scans inconnus sans modifier les mouvements de stock.',
+ 'ECOM-CONVERSION-DROP':'Repère les reculs de conversion par canal entre deux périodes comparables, en tenant compte du volume minimal et du seuil de variation choisi. N’intervient pas sur les campagnes.',
+ 'LOGISTICS-DORMANT-STOCK':'Liste les positions de stock positives sans mouvement récent ou sans date fiable selon le seuil d’inactivité choisi. Le stock reste inchangé.',
+ 'ECOM-DELIVERY-PROMISE-RISK':'Signale les colis non livrés dont la promesse est échue ou dont la nouvelle estimation dépasse la date annoncée. Aucun message ni changement de commande automatique.',
+ 'ECOM-RETURN-REASON-RATE':'Repère les motifs de retour dont la fréquence dépasse le seuil défini sur un volume suffisant. Aide à prioriser les analyses sans déduire une causalité.',
+ 'ECOM-PROMOTION-MARGIN':'Recalcule la contribution après remise, frais et coûts directs pour comparer une promotion au seuil de marge défini. Ne modifie ni les prix ni les promotions.',
+ 'TRANSLATION-PLACEHOLDER-PARITY':'Compare les occurrences de variables simples entre les segments source et cible et indique les références manquantes ou supplémentaires. Les textes restent inchangés.',
+ 'TRANSLATION-NUMBER-PARITY':'Repère les différences de chaînes numériques ASCII et leur multiplicité entre source et traduction, notamment les zéros initiaux. N’interprète pas les valeurs ni les unités.',
+ 'TRANSLATION-REPETITION-CONSISTENCY':'Détecte les traductions divergentes de segments source identiques au sein d’une même langue et d’un même domaine. Aucune correction ni transmission automatique.',
+ 'RETAIL-COMPARABLE-WEEKDAY-MEDIAN':'Calcule une référence de volume à partir des jours comparables sur seize semaines, en excluant les ruptures et événements atypiques déclarés. Ce repère n’est pas une prévision garantie.',
+ 'TRANSLATION-REVERSE-WORKDAY-SCHEDULE':'Remonte depuis la date de livraison pour proposer les dates des phases successives en jours ouvrés, hors fermetures explicitement déclarées. Aucun planning d’équipe modifié.',
+ 'RETAIL-SHELF-FACING-CAPACITY':'Calcule la largeur utilisée et restante par étagère ainsi que les dépassements des emplacements produits à partir des facings et dimensions saisis. Ne déplace pas les produits.',
+ 'LOGISTICS-PICK-WAVE-CAPACITY':'Répartit les ordres dans des vagues de préparation par secteur et date, selon un plafond de lignes. Identifie les ordres dépassant seuls la capacité sans lancer la préparation.',
+ 'PRINT-EFFECTIVE-IMAGE-DENSITY':'Compare les dimensions en pixels et la taille d’impression à la densité minimale du dossier. Repère les images à contrôler sans modifier les fichiers.',
+ 'SALES-QUOTE-LINE-VERSION-DIFF':'Compare deux versions d’un devis ligne par ligne et distingue ajouts, suppressions, changements de quantité, prix, remise ou devise. Calcule les écarts sur une base comparable.',
+ 'SERVICE-WAITLIST-SLOT-MATCH':'Identifie les demandes de liste d’attente compatibles avec un créneau, suivant leur durée et l’autorisation déclarée. Propose un ordre de traitement sans contacter les clients.',
+ 'SALES-SECTOR-PORTFOLIO-ALLOCATION':'Propose une répartition des demandes par secteur et par capacité disponible, en priorisant les plus anciennes. Le CRM n’est pas modifié.',
+ 'SERVICE-CABIN-BUFFER-AUDIT':'Repère les conflits et les temps de transition insuffisants entre prestations en cabine, selon les tampons déclarés. Ne change pas le planning.',
+ 'SALES-FOLLOWUP-DRAFT-SCHEDULE':'Calcule les échéances de relance en fonction de l’historique, du délai de grâce et du nombre de tentatives autorisé. Prépare un brouillon local, sans envoi.',
+ 'LOGISTICS-CARTON-DIMENSION-MATCH':'Présélectionne le plus petit carton compatible avec les dimensions, la masse et la catégorie d’un article, rotations à angle droit comprises. Ne calcule pas l’empilage ni le calage.',
+ 'TRANSLATION-SIMPLE-TAG-STRUCTURE':'Compare l’ordre et l’imbrication des balises simples dans les segments source et cible, sans modifier le texte. Les syntaxes avec attributs non prises en charge sont signalées.',
+ 'LOGISTICS-CYCLE-COUNT-ROUND':'Propose une ronde d’inventaire par priorité, fréquence ABC, historique de comptage et minutes disponibles. Reporte les tâches trop longues sans modifier le stock.',
+ 'LOGISTICS-FEFO-LOT-ALLOCATION':'Propose les prélèvements de lots libérés en privilégiant la date limite la plus proche après utilisation. Déduit virtuellement les quantités affectées et indique les manques.',
+ 'TRANSLATION-APPROVED-MEMORY':'Retrouve les segments déjà approuvés dans la paire de langues exacte et suggère une traduction uniquement lorsque les références concordent. Les divergences restent à vérifier.',
+ 'SALES-QUOTE-ORDER-RECONCILIATION':'Rapproche lignes de devis et de commande : références, quantités, prix et devises. Signale les lignes absentes ou supplémentaires et chiffre les écarts comparables, sans modifier les dossiers.'
+}
+
+def exact_metadata():
+    from build_utilities import PROFESSION_WORKFLOW_GUIDES
+    result={}
+    for workflow,desc in DESCRIPTIONS.items():
+        if workflow not in PROFESSION_WORKFLOW_GUIDES:continue
+        raw=json.dumps({'kind':'curated','workflow':workflow},sort_keys=True,separators=(',',':'))
+        sku='FLUX-PY-INNOV-'+hashlib.sha256(raw.encode()).hexdigest().upper()
+        result[sku]=(PROFESSION_WORKFLOW_GUIDES[workflow][0],desc,workflow.replace('-',' ').capitalize())
+    return result
+
+def enrich(row,metadata):
+    """Only exact known, unpurchased Python candidates; keep operator-edited copy."""
+    copy=metadata.get(row.get('sku'))
+    if not copy or row.get('family')!='Python' or row.get('status')!='fixture_tested' or row.get('payment_enabled') is not False:return row
+    title,description,default=copy
+    result=dict(row)
+    previous=row.get('title')
+    if not previous or previous in (default,row['sku'].removeprefix('FLUX-PY-').replace('-',' ').title()):result['title']=title
+    if not row.get('description'):result['description']=description
+    return result
