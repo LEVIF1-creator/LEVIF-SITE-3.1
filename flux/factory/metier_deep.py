@@ -21,10 +21,54 @@ PROFILES.update({
  'photo':{'id':'METIER-FLUX-METIERS-LOT-18-STUDIO-PHOTO-RC1','sha':'f0cec66e19f0ddde7069fe8c2149863e15899a4a0cd8e6c2bd811d7cb09727b4','metier':'E1208','name':'Contrôle des dernières versions et quotas de livrables photo','members':{'livrables.py':'bdf15dadd3262e8f3da083a4a8f4661fe15a50b5fe17d0487126821c3275fba6','dossiers.py':'56624f1cb5915461f567a3399a95c55de3e65a6bc46ebe9728b794cc933ab6ff','REGLES.json':'fb530505b4d70c8ea77d1510267405f1a564d8294fc2a279d962b44024d356e8'},'labels':['Plan des séries CSV','Inventaire des prises CSV','Rapport CSV (nouveau)'],'args':['{0}','{1}','--rapport','{2}']},
  'bat':{'id':'METIER-FLUX-METIERS-LOT-17-GRAPHIQUE-RC1','sha':'081865c595dd57d9d2c9a8b4fc706fa76c50c7956f432697145b1c31ebeab0e3','metier':'E1308','name':'Contrôle cryptographique des PDF avant diffusion','members':{'FLUX_INDUSTRIES_GRAPHIQUES_E1308/revue_bat.py':'879a5406f0085ba34ba0c3eb3a640e5a06c843d42b436fa632eff1d6315c7c5b'},'labels':['Registre des versions approuvées CSV','Dossier de PDF à contrôler','Rapport CSV (nouveau)'],'args':['{0}','{1}','--rapport','{2}']},
 })
+PROFILES.update({'architecte': {'id': 'METIER-FLUX-METIERS-LOT-12-ARCHITECTURE-RC1',
+                'sha': '84320477eb3aea58bfdef5a5118e078dda638f084b39dc70493541c73171836e',
+                'metier': 'F1101',
+                'name': 'Contrôle du registre documentaire avant remise de '
+                        'plans',
+                'members': {'FLUX_ARCHITECTE_F1101/avant_diffusion.py': 'edc140bb5250775f80f5df18507848460302960d091fdc1decf7c6853fd4a54f'},
+                'labels': ['Registre documentaire CSV',
+                           'Projet de remise CSV',
+                           'Rapport CSV (nouveau)'],
+                'args': ['{0}', '{1}', '{2}']},
+ 'service': {'id': 'METIER-FLUX-METIERS-LOT-16-RESTAURATION-AMBULANTE-RC1',
+             'sha': '1f45e0203674fdee35d44a22ea530efc098bb2e5feaf8fc94c439c16bc972348',
+             'metier': 'G1613',
+             'name': 'Rapprochement des confirmations de service et portions '
+                     'prévues',
+             'members': {'service.py': '647ebe60412a09a2eab495968c3696d27d05ec5d3c950db759298e2ff90a475f',
+                         'evenements.py': 'de3cdf9f87072dd6b8b6df1b8cc67e9ff1118b55ec1571b9734922e5661d6909',
+                         'REGLES.json': 'adaea4cd669ba4986d3b92a64627e8134409a23cc6348e5aa6408f6f1624a9de'},
+             'labels': ['Programme événementiel CSV',
+                        'Confirmations CSV',
+                        'Début AAAA-MM-JJ',
+                        'Fin AAAA-MM-JJ',
+                        'Rapport CSV (nouveau)'],
+             'args': ['{0}',
+                      '{1}',
+                      '--debut',
+                      '{2}',
+                      '--fin',
+                      '{3}',
+                      '--rapport',
+                      '{4}']},
+ 'projection': {'id': 'METIER-FLUX-METIERS-LOT-20-PROJECTION-RC1',
+                'sha': 'd36a622074d62eedc3b4580abf348b7e0e6e230da819ea1ca5585b6d1f7ba8ed',
+                'metier': 'E1213',
+                'name': 'Contrôle des versions de projection, audio et '
+                        'sous-titres',
+                'members': {'versions_seances.py': '6bb20c8d42cde993fad0c7e55fc0442f88d1d0009e46f0bc623d6e3d04054db2',
+                            'projection.py': '72c884d3e5e8fba3d0bb61530532db2fa91cde8955c0f0978dbdbf8f9323d048',
+                            'REGLES.json': 'b8c4cb7cacfa46cc3bba9d75f1da5cc1caf844e40c80073d592ceca08b670a1f'},
+                'labels': ['Planning des séances CSV',
+                           'Catalogue des supports CSV',
+                           'Rapport CSV (nouveau)'],
+                'args': ['{0}', '{1}', '--rapport', '{2}']}})
 REV='metier-deep1'
 SKUS={'location':'FLUX-METIER-D1234-PARC-RESERVATIONS-V1',
       'fonds':'FLUX-METIER-K1601-RELATIONS-NOTICES-V1',
       'accueil':'FLUX-METIER-G1414-COUVERTURE-GUICHETS-V1','remises':'FLUX-METIER-B1605-CYCLE-REMISES-V1','photo':'FLUX-METIER-E1208-LIVRABLES-PHOTO-V1','bat':'FLUX-METIER-E1308-EMPREINTES-PDF-V1'}
+SKUS.update({'architecte':'FLUX-METIER-F1101-REGISTRE-REMISE-V1','service':'FLUX-METIER-G1613-ACCORDS-SERVICE-V1','projection':'FLUX-METIER-E1213-VERSIONS-SEANCES-V1'})
 LAUNCHER='''import subprocess,sys
 from pathlib import Path
 LABELS={labels!r}
@@ -53,6 +97,11 @@ GUIDES.update({
  'remises':('dossier;depot;echeance;recepisse','mouvement;dossier;etape;date;bordereau','Étapes vers_atelier, retour_atelier, remis. Un mouvement unique par référence ; date civile et identifiants anonymes. Le rapport n’authentifie ni ne valorise aucun bijou.'),
  'photo':('seance;serie;minimum','seance;serie;prise;revision;etat','Dernière révision par prise ; etat=livree, retenue, a_revoir, ecartee. Contrôle déclaratif des identifiants et minimum à livrer ; aucune image lue ni droit constaté.'),
  'bat':('dossier;piece;indice;sha256','', 'Le second chemin est un dossier de PDF nommé dossier--piece--indice.pdf, pas un CSV. SHA256 des versions approuvées obtenu au préalable ; contrôle des octets uniquement, aucune inspection visuelle ni validation du BAT.'),
+})
+GUIDES.update({
+ 'architecte':('reference;indice_attendu;relecture_exigee','reference;indice_propose;indice_relu;bordereau','Les identifiants sont déclaratifs. Relecture exigée oui/non, indice relu et bordereau facultatifs. Ne valide aucun plan, ne diffuse aucun fichier.'),
+ 'service':('evenement;date;indice;convives;programme','evenement;date;indice;portions;accord','Dates de période civiles incluses ; programme prevu/annule ; accord confirme/provisoire. Revue des déclarations, ne passe aucune commande et ne garantit pas des quantités alimentaires.'),
+ 'projection':('seance;film;support;indice;audio;sous_titres','support;film;indice;audio;sous_titres;disponibilite','Langues ISO/BCP47 simples, sous-titres aucun/inconnu, disponibilité declare_disponible/indisponible/inconnue. Ne lit ni ne transmet aucun fichier audiovisuel.'),
 })
 def build(raw,name,inspect,privacy):
     p=PROFILES[name]
@@ -111,6 +160,7 @@ def qualify(data,name,inspect,privacy):
             vals=[str(first),str(bb)]
             if name=='location':vals.append('2026-01-01T12:00')
             if name=='remises':vals.append('2026-01-15')
+            if name=='service':vals.extend(('2026-01-01','2026-01-31'))
             vals.append(str(dst))
             return subprocess.run([sys.executable,'-X','utf8','-B',str(work/'FLUX-LANCER.py')],input='\n'.join(vals)+'\n',cwd=work,env=env,capture_output=True,encoding='utf8',timeout=30)
         t=time.perf_counter();r=run(b,out);ms=int((time.perf_counter()-t)*1000)
@@ -124,8 +174,9 @@ def qualify(data,name,inspect,privacy):
         return {'candidate_sha256':recovery.sha(data),'input_rows':n,'output_rows':m,'runtime_ms':ms,'checks':6,'windows':os.name=='nt','payment_enabled':False}
 
 SPECS={'location':(5800,6134),'fonds':(12000,8000),'accueil':(4000,1665),'remises':(5200,3200),'photo':(5160,1320),'bat':(2533,1332)}
+SPECS.update({'architecte':(3280,2080),'service':(3330,2580),'projection':(3300,2400)})
 ALERT_COUNTS={name:spec[1] for name,spec in SPECS.items()}
-ALERT_COUNTS.update({'photo':1080,'bat':1092})
+ALERT_COUNTS.update({'photo':1080,'bat':1092,'service':2130,'projection':2100})
 
 def records(state):
     p=Path(state)/'metier-deep-status.json'
