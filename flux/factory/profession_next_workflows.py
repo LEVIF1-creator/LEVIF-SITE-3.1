@@ -169,3 +169,81 @@ GUIDES.update({
  'TRANSLATION-SIMPLE-TAG-STRUCTURE':('Contrôle de la structure des balises de traduction','Une ligne par segment. Vérifie ordre et imbrication des balises simples sans attributs, sensibles à la casse, par exemple <b>, </b> ou <br/>. Signale la source ou la cible mal fermée, les séquences différentes ou les syntaxes non prises en charge ; ne transforme pas le texte et ne prétend pas valider HTML/XML avec attributs.'),
  'LOGISTICS-CYCLE-COUNT-ROUND':('Planification de la ronde des comptages tournants','Une ligne par position et référence avec classe A/B/C, fréquence en jours identique pour la classe, dernier comptage (vide si jamais), date et capacité totale en minutes identiques sur la ronde, durée estimée. Priorité aux positions jamais comptées, puis retard décroissant et classe ; une tâche trop longue est reportée et les suivantes restent admissibles. Proposition seulement, aucun mouvement de stock.')
 })
+
+# Three exact professional needs, with bounded local processing and no external action.
+FEFO = '''import re,heapq
+from collections import defaultdict
+from datetime import date
+lots=defaultdict(list);requests=[];seen=set()
+for r in rows:
+    kind,key,sku,unit=(r[k] for k in ('kind','id','sku','unit'))
+    if kind not in ('lot','request') or (kind,key) in seen or any(not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',x) for x in (key,sku,unit)):raise ValueError('invalid or duplicate identity')
+    seen.add((kind,key));day=date.fromisoformat(r['date']);qty=integer(r['quantity'])
+    if day.isoformat()!=r['date'] or not qty:raise ValueError('invalid date or quantity')
+    if kind=='lot':
+        if r['released'] not in ('yes','no'):raise ValueError('invalid release status')
+        if r['released']=='yes':heapq.heappush(lots[sku,unit],(day,key,qty))
+    else:
+        if r['released']:raise ValueError('request release must be empty')
+        requests.append((day,key,sku,unit,qty))
+for day,key,sku,unit,remaining in sorted(requests):
+    q=lots[sku,unit]
+    while q and q[0][0]<=day:heapq.heappop(q)
+    while remaining and q:
+        expiration,lot,qty=heapq.heappop(q);used=min(remaining,qty);remaining-=used
+        out.append([key,sku,unit,lot,used,remaining,'allocated'])
+        if qty>used:heapq.heappush(q,(expiration,lot,qty-used))
+    if remaining:out.append([key,sku,unit,'',0,remaining,'shortage'])'''
+MEMORY = '''import re,unicodedata
+from collections import defaultdict
+seen=set();memory=defaultdict(dict);requests=[]
+def normalized(value):return ' '.join(unicodedata.normalize('NFC',value).split())
+for r in rows:
+    kind,key,src_lang,dst_lang=(r[k] for k in ('kind','id','source_lang','target_lang'))
+    if kind not in ('memory','request') or (kind,key) in seen or any(not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',x) for x in (key,src_lang,dst_lang)) or src_lang==dst_lang:raise ValueError('invalid identity or language pair')
+    seen.add((kind,key));source=normalized(r['source']);target=r['target'];status=r['approved'];pair=(src_lang,dst_lang,source)
+    if not source:raise ValueError('empty source')
+    if kind=='memory':
+        if status not in ('yes','no') or not target.strip() or target.lstrip().startswith(('=','+','-','@')):raise ValueError('invalid or unsafe memory target')
+        if status=='yes':
+            previous=memory[pair].get(target);memory[pair][target]=min(previous,key) if previous is not None else key
+    else:
+        if status or target:raise ValueError('request must have no target or approval')
+        requests.append((key,pair))
+for key,pair in sorted(requests):
+    matches=memory[pair]
+    if len(matches)==1:
+        target,mid=next(iter(matches.items()));out.append([key,mid,target,1,'suggestion'])
+    else:out.append([key,'','',len(matches),'ambiguous' if matches else 'no_match'])'''
+ORDER_MATCH = '''import re
+from collections import defaultdict
+sides=defaultdict(dict)
+for r in rows:
+    side,doc,line,sku,currency=(r[k] for k in ('side','pair_id','line_id','sku','currency'))
+    if side not in ('quote','order') or any(not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',x) for x in (doc,line,sku)) or not re.fullmatch(r'[A-Z]{3}',currency):raise ValueError('invalid document line')
+    pair=(doc,line);qty=integer(r['quantity']);price=integer(r['unit_price_cents'])
+    if not qty or side in sides[pair]:raise ValueError('invalid quantity or duplicate line')
+    sides[pair][side]=(sku,currency,qty,price)
+for (doc,line),group in sorted(sides.items()):
+    a,b=group.get('quote'),group.get('order')
+    if a is None:out.append([doc,line,'',b[0],'',b[1],'',b[2],'','unexpected_order_line']);continue
+    if b is None:out.append([doc,line,a[0],'',a[1],'',a[2],'','','missing_order_line']);continue
+    differences=[label for i,label in enumerate(('sku','currency','quantity','unit_price')) if a[i]!=b[i]]
+    delta=b[2]*b[3]-a[2]*a[3] if a[0]==b[0] and a[1]==b[1] else ''
+    out.append([doc,line,a[0],b[0],a[1],b[1],a[2],b[2],delta,'+'.join(differences) or 'match'])'''
+WORKFLOWS.update({
+ 'LOGISTICS-FEFO-LOT-ALLOCATION':('kind,id,sku,unit,date,quantity,released','request_id,sku,unit,lot_id,allocated,remaining,status',
+  'lot,L1,S,unit,2027-01-03,3,yes\nlot,L2,S,unit,2027-01-05,4,yes\nlot,L3,S,unit,2027-01-08,10,no\nrequest,R1,S,unit,2027-01-02,5,\nrequest,R2,S,unit,2027-01-05,3,\n',
+  [['R1','S','unit','L1','3','2','allocated'],['R1','S','unit','L2','2','0','allocated'],['R2','S','unit','','0','3','shortage']],FEFO),
+ 'TRANSLATION-APPROVED-MEMORY':('kind,id,source_lang,target_lang,source,target,approved','request_id,memory_id,suggested_target,distinct_targets,status',
+  'memory,M1,fr,en,bonjour,hello,yes\nmemory,M2,fr,en,bonjour,hello,yes\nmemory,M3,fr,en,salut,hi,yes\nmemory,M4,fr,en,salut,hey,yes\nrequest,R1,fr,en,bonjour,,\nrequest,R2,fr,en,salut,,\nrequest,R3,fr,de,bonjour,,\n',
+  [['R1','M1','hello','1','suggestion'],['R2','','','2','ambiguous'],['R3','','','0','no_match']],MEMORY),
+ 'SALES-QUOTE-ORDER-RECONCILIATION':('side,pair_id,line_id,sku,currency,quantity,unit_price_cents','pair_id,line_id,quote_sku,order_sku,quote_currency,order_currency,quote_qty,order_qty,delta_cents,status',
+  'quote,P,L1,S,EUR,2,100\norder,P,L1,S,EUR,3,90\nquote,P,L2,S,USD,1,100\norder,P,L2,S,EUR,1,100\nquote,P,L3,S,EUR,1,100\norder,P,L4,T,EUR,1,200\n',
+  [['P','L1','S','S','EUR','EUR','2','3','70','quantity+unit_price'],['P','L2','S','S','USD','EUR','1','1','','currency'],['P','L3','S','','EUR','','1','','','missing_order_line'],['P','L4','','T','','EUR','','1','','unexpected_order_line']],ORDER_MATCH)
+})
+GUIDES.update({
+ 'LOGISTICS-FEFO-LOT-ALLOCATION':('Proposition de prélèvement par échéance de lot','Lots et demandes sur mêmes références et unités, dates ISO, quantités entières positives. Une demande consomme virtuellement les lots libérés dont la date limite est strictement après la date d’utilisation, du plus proche au plus éloigné. Les stocks sont partagés entre demandes par date puis identifiant. Signale les manques. Ne remplace pas un contrôle qualité ni ne modifie les stocks.'),
+ 'TRANSLATION-APPROVED-MEMORY':('Recherche de segments validés dans une mémoire de traduction','Mémoire et demandes, paire de langues exacte ; normalisation Unicode NFC et espaces de la source, sensible à la casse. Ne suggère une cible que si tous les segments approuvés concordent. Les divergences et absences ne sont pas traduites. Cibles commençant par caractères de formule refusées pour sécurité CSV. Aucune transmission externe.'),
+ 'SALES-QUOTE-ORDER-RECONCILIATION':('Rapprochement détaillé du devis et de la commande','Une ligne par document et identifiant de ligne de rapprochement explicite, référence, devise, quantité et prix unitaire entier en centimes. Signale lignes manquantes, supplémentaires, références, devises, quantités et prix divergents. Variation totale de la ligne calculée seulement à référence et devise identiques. Aucun paiement, aucun changement de commande.')
+})
