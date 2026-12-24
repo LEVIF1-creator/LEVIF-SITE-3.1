@@ -161,7 +161,7 @@ class PilotQualificationTests(unittest.TestCase):
             state=Path(d).resolve();out=state/'output'/'utilities';out.mkdir(parents=True)
             profiles=[]
             with closing(sqlite3.connect(state/'titan-queue.db')) as db:
-                for name,workflow,key,_ in p.PRODUCT_PROFILES:
+                for name,workflow,key,_ in p.PRODUCT_PROFILES[:3]:
                     actual=titan_innovation.intake(db,{'kind':'curated','workflow':workflow,'evidence':'synthetic acceptance fixture'})
                     self.assertEqual(actual,key.lower())
                     db.execute("UPDATE innovation_needs SET status='design_approved' WHERE id=?",(actual,));db.commit()
@@ -187,6 +187,38 @@ class PilotQualificationTests(unittest.TestCase):
                 self.assertNotIn(profiles[0][3],json.dumps(proof))
                 with patch.object(factory_control,'resource_snapshot',return_value=dict(resources,available_memory_bytes=1)),patch.object(p,'verify_exact_product') as verify:
                     p.qualify_one_product(state,factory_control.defaults());verify.assert_not_called()
+
+    def test_v65_second_and_third_cohorts_preserve_first_receipts(self):
+        import sqlite3,build_utilities,titan_innovation,factory_control,zlib
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as d:
+            state=Path(d).resolve();out=state/'output'/'utilities';out.mkdir(parents=True)
+            profiles=list(p.PRODUCT_PROFILES[:3])
+            with closing(sqlite3.connect(state/'titan-queue.db')) as db:
+                for name,workflow,key,_ in p.PRODUCT_PROFILES[3:]:
+                    actual=titan_innovation.intake(db,{'kind':'curated','workflow':workflow,'evidence':'synthetic acceptance fixture'})
+                    self.assertEqual(actual,key.lower())
+                    db.execute("UPDATE innovation_needs SET status='design_approved' WHERE id=?",(actual,));db.commit()
+                    sku='FLUX-PY-INNOV-'+key
+                    build_utilities.build_one(out,sku,build_utilities.CURATED_WORKFLOWS[workflow])
+                    digest=hashlib.sha256((out/(sku+'.zip')).read_bytes()).hexdigest()
+                    profiles.append((name,workflow,key,digest))
+            resources={'available_memory_bytes':4*factory_control.GIB,'disk_free_bytes':10*factory_control.GIB,'cpu_count':4,'load_per_cpu':0.1}
+            first={name:{'profile':name,'sha256':digest,'sku':'FLUX-PY-INNOV-'+key,'status':'technical_passed'} for name,workflow,key,digest in profiles[:3]}
+            factory_control.atomic_json(state/'product-qualification.json',{'revision':p.PRODUCT_QUALITY_REVISION,'products':first})
+            with patch.object(p,'PRODUCT_PROFILES',tuple(profiles)),patch.object(factory_control,'resource_snapshot',return_value=resources):
+                for n in range(1,8):
+                    p.qualify_one_product(state,factory_control.defaults())
+                    a=p.product_quality_snapshot(state,123,1);b=p.product_quality_snapshot(state,123,2)
+                    results=(a or {}).get('receipts',[])+(b or {}).get('receipts',[])
+                    self.assertEqual(len(results),n)
+                    self.assertTrue(all(r[2]==5000 and r[5]==6 for r in results))
+                    for proof in (a,b):
+                        if proof is not None:self.assertLessEqual(len(zlib.compress(json.dumps(proof,separators=(',',':')).encode(),9)),446)
+                current=json.loads((state/'product-qualification.json').read_text())['products']
+                self.assertEqual({name:current[name] for name in first},first)
+                self.assertEqual(len(a['receipts']),3);self.assertEqual(len(b['receipts']),4)
+                self.assertEqual(p.product_quality_snapshot(state,123,9),None)
 
 if __name__=="__main__":unittest.main()
 

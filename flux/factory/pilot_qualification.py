@@ -142,19 +142,44 @@ def receipt(state,now=None):
     return result
 
 
-# Three genuine, previously published systems: exact immutable archive identities.
+# Genuine, previously published systems: exact immutable archive identities.
 # This is a technical acceptance receipt, not a licence, release or sale approval.
 PRODUCT_QUALITY_REVISION=1
 PRODUCT_PROFILES=(
     ('basket','ECOM-BASKET-LINE-RECONCILIATION','1B8895B0A4E999F326B89B398D370A5A22DBC38DC73886D8A1F5AC3B57A90E06','08f07684e265228fdd6a9e47472c98695e0378fb0f0fbde205c29d9bf0df5ac9'),
     ('asn','LOGISTICS-ASN-SCAN-RECONCILIATION','F17B125BE9415CFB6308F09F796309E4AF133208F33AA66053A5281A48366573','237adf421c7a81fceaa240d39f1ca84f27f7efe726b2caa2b165009801494355'),
     ('promotion','ECOM-PROMOTION-MARGIN','E8FE476E5A4B787D39EF75D31B2DD112967A6CC98CF6FDB24D80EABA141B4CD4','c9b002d8795973424834e16ea41b2a071212be1ce07f54c685a821189af0e8ea'),
+    ('dormant', 'LOGISTICS-DORMANT-STOCK', 'C2C064F7B27B124870F96E345DDE503EFFCDCEE007DDBA056F2C32688920A7DB', 'c06b91af80c6943a17bb27ab96d5b844f6d9196c71298f947cd19d03e1c967ec'),
+    ('delivery', 'ECOM-DELIVERY-PROMISE-RISK', '442A13F9A60F00B6461C6A29B30B889206791E6EEAE54EB2DCA6D7614396A5DD', 'ae7ada3c3f0aea9f10cb6b24ccef2d244f6a4da1c126043464f1b2e09d37b21d'),
+    ('returns', 'ECOM-RETURN-REASON-RATE', '08767E49455CF0B6E644ED2BBBD2C76DFCB7EA96A52DFE6CF7868FF81F9A2ACA', '4ec2385ea016596a0f6f681c4a76c7f376e4598092137e65f591426d3d39eb87'),
+    ('variables', 'TRANSLATION-PLACEHOLDER-PARITY', 'FB72225E732715D0E8C1D58799AEE8509BB37FDB529FBEC24E7ACEA1888CF380', 'c2c0e7c184e73ab245123758602b6d72e1fc206195eda29f85beb0e3fb6492aa'),
+    ('numbers', 'TRANSLATION-NUMBER-PARITY', '25BDF0B064DFCB0A12C8438CD9DCB2B67741444309811DE441F51525F6EACF4A', 'bd6f214a3402485bd7c138339043f754a71dbac68984ce1cc5475cdad3a6b0c5'),
+    ('repetitions', 'TRANSLATION-REPETITION-CONSISTENCY', '6D38C5E48087A6FB71A2F685A860BD32562958FB6263D100839442EF4DDAB3BE', '3017c083f1a234cacf3123c46f554aa464f4ce69a81536ed11d328040a0f4930'),
+    ('retail', 'RETAIL-COMPARABLE-WEEKDAY-MEDIAN', '2014653CC161551DE19F9267463A350C3C9CABEC93F0D9ABF70C16F822B310E1', 'e6fd53d941c245e0d15444dc9b397c8bd5412794797048c7439146079b15e14e'),
 )
 
 def independent_workload(profile):
     """Independent integer/Fraction oracle, 5000 or 10000 rows. No user data."""
     from fractions import Fraction
+    from datetime import date,timedelta
+    from statistics import median_low
     inputs=[];outputs=[]
+    review=date(2026,12,24)
+    if profile=='repetitions':
+        for i in range(1250):
+            domain=f'D{i:04d}';a=domain+'A';b=domain+'B';c=domain+'C';d=domain+'D'
+            inputs.extend([[a,'fr',domain,'Café','Oui'],[b,'fr',domain,' Café ','Non'],[c,'en',domain,'Café','Other'],[d,'fr',domain,'Café',' Oui ']])
+            outputs.append([b,a,'inconsistent_target'])
+        return inputs,outputs
+    if profile=='retail':
+        for i in range(50):
+            scope=f'S{i:02d}';eligible=[]
+            for day in range(1,101):
+                qty=(i*17+day*23)%1000;atypical=(day+i)%5==0;stockout=(day+i)%3==0
+                inputs.append([scope,(review-timedelta(days=day)).isoformat(),review.isoformat(),qty,'yes' if atypical else 'no','yes' if stockout else 'no'])
+                if day%7==0 and not atypical and not stockout:eligible.append(qty)
+            outputs.append([scope,review.isoformat(),len(eligible),median_low(eligible) if eligible else '', 'calculated' if eligible else 'no_comparable_day'])
+        return inputs,outputs
     for i in range(5000):
         key=f'P{i:05d}'
         if profile=='basket':
@@ -170,6 +195,25 @@ def independent_workload(profile):
             gross=1000+i%137;discount=i%73;fees=i%61;cost=700+i%233;threshold=1500+i%1000
             net=gross-discount;contribution=net-fees-cost;ratio=Fraction(contribution,net)*10000
             inputs.append([key,gross,discount,fees,cost,threshold]);outputs.append([key,net,contribution,ratio.__floor__(),'below_threshold' if ratio<threshold else 'within_threshold'])
+        elif profile=='dormant':
+            qty=i%10;age=i%91;threshold=1+i%60;known=i%4!=0
+            inputs.append([key,'REF',qty,(review-timedelta(days=age)).isoformat() if known else '',review.isoformat(),threshold])
+            if qty>0 and (not known or age>=threshold):outputs.append([key,'REF',qty,age if known else '', 'dormant' if known else 'unknown_date'])
+        elif profile=='delivery':
+            promise=review+timedelta(days=i%15-7);estimate=promise+timedelta(days=i%11-5) if i%4 else None;delivered=review if i%5==0 else None
+            inputs.append([key,promise.isoformat(),estimate.isoformat() if estimate else '',delivered.isoformat() if delivered else '',review.isoformat()])
+            if delivered is None and (promise<review or (estimate is not None and estimate>promise)):
+                outputs.append([key,max(0,(review-promise).days),max(0,(estimate-promise).days) if estimate else '', 'overdue' if promise<review else 'estimated_late'])
+        elif profile=='returns':
+            orders=1+i%250;returned=i% (orders+1);minimum=1+i%99;threshold=i%10001
+            inputs.append([key,orders,returned,minimum,threshold]);ratio=Fraction(returned,orders)*10000
+            outputs.append([key,orders,returned,int(ratio) if orders>=minimum else '', 'insufficient_volume' if orders<minimum else 'above_threshold' if ratio>threshold else 'within_threshold'])
+        elif profile=='variables':
+            cases=[('Bonjour {nom} %1$d %2$s %%','Hello %2$s {nom} %1$d %%',0,0),('{x} {x} %d','{x} %d',1,0),('%s %1$d','%1$s %d',2,2),('100%% {a}','100%% {a} {b}',0,1)]
+            source,target,missing,extra=cases[i%len(cases)];inputs.append([key,source,target]);outputs.append([key,missing,extra,'mismatch' if missing or extra else 'match'])
+        elif profile=='numbers':
+            cases=[('Lot 001 10 10','Batch 10 001 10',0,0),('Lot 12 12','Lot 12',1,0),('Article 001','Article 1',1,1),('Version 7','Version 7 11',0,1)]
+            source,target,missing,extra=cases[i%len(cases)];inputs.append([key,source,target]);outputs.append([key,missing,extra,'mismatch' if missing or extra else 'match'])
         else:raise ValueError('unknown product profile')
     return inputs,outputs
 
@@ -242,14 +286,17 @@ def qualify_one_product(state,settings):
         factory_control.atomic_json(p,{'revision':PRODUCT_QUALITY_REVISION,'products':records})
         return
 
-def product_quality_snapshot(state,now):
-    """Send enum-only compact receipts for the exact three predefined identities."""
+def product_quality_snapshot(state,now,group=0):
+    """Bound the encrypted proofs; preserve the first cohort and its receipts."""
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"))
+    if type(group) is not int or not 0<=group<len(groups):return None
+    start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)
     if data.get('revision')!=PRODUCT_QUALITY_REVISION:return None
     records=data.get('products',{});result=[]
     if not isinstance(records,dict):return None
     root=Path(state).resolve()/'output'/'utilities'
-    for name,_,key,digest in PRODUCT_PROFILES:
+    for name,_,key,digest in PRODUCT_PROFILES[start:end]:
         r=records.get(name,{})
         if not isinstance(r,dict) or r.get('sha256')!=digest or r.get('sku')!='FLUX-PY-INNOV-'+key:continue
         # A cached success is never evidence for a subsequently replaced archive.
@@ -265,4 +312,4 @@ def product_quality_snapshot(state,now):
         except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile):continue
         if r.get('status')=='technical_passed' and all(type(r.get(k)) is int and 0<=r[k]<=1000000 for k in ('input_rows','expected_rows','runtime_ms','checks')) and type(r.get('windows')) is bool:
             result.append([name,digest,r['input_rows'],r['expected_rows'],r['runtime_ms'],r['checks'],r['windows']])
-    return {'v':1,'kind':'product_quality','t':int(now),'revision':PRODUCT_QUALITY_REVISION,'receipts':result} if result else None
+    return {'v':1,'kind':kind,'t':int(now),'revision':PRODUCT_QUALITY_REVISION,'receipts':result} if result else None
