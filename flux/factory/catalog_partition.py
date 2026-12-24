@@ -176,9 +176,15 @@ def publish_partitioned(remote,export,merge,checkpoint=None,limit=LEAF):
     if not isinstance(old,dict) or old.get("schema")!=1:raise PartitionError("invalid legacy schema")
     legacy_rows=list(index_products(old.get("products")).values())
     incoming=index_products(export["products"])
-    allowed={"sku","title","brand","family","status","payment_enabled","sha256","occupation_codes","technical_evidence","qualified_revision"}
+    allowed={"sku","title","brand","family","status","payment_enabled","sha256","occupation_codes","technical_evidence","qualified_revision","description"}
+    from profession_next_workflows import exact_metadata
+    copy=exact_metadata()
     for p in incoming.values():
         if set(p)-allowed or p.get("payment_enabled") is not False or p.get("status") not in {"fixture_tested","technical_candidate"} or p.get("family") not in FAMILIES or not isinstance(p.get("sha256"),str) or not SHA.fullmatch(p["sha256"]) or not isinstance(p.get("title"),str) or p.get("brand")!="LEVIF FLUX" or not isinstance(p.get("occupation_codes",[]),list) or any(not isinstance(c,str) or not CODE.fullmatch(c) for c in p.get("occupation_codes",[])):raise PartitionError("unsafe public candidate")
+        if "description" in p:
+            info=copy.get(p["sku"])
+            if not info or p["family"]!="Python" or p["status"]!="fixture_tested" or p["description"]!=info[1]:
+                raise PartitionError("unsafe candidate description")
         if "technical_evidence" in p and not valid_historical_evidence(p):
             raise PartitionError("invalid historical evidence")
         if "qualified_revision" in p:

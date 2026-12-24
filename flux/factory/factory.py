@@ -233,6 +233,8 @@ class CatalogCapacityError(RuntimeError):
 CATALOG_CONTENT_MAX_BYTES=900_000
 
 def merge_public_feed(old, export):
+    from profession_next_workflows import exact_metadata,enrich
+    metadata=exact_metadata()
     merged={p["sku"]:p for p in old.get("products",[])}
     if len(merged)!=len(old.get("products",[])): raise ValueError("duplicate existing SKU")
     conflicts=[]
@@ -256,8 +258,10 @@ def merge_public_feed(old, export):
                 old_codes=existing.get("occupation_codes",[])
                 if isinstance(old_codes,list) and all(isinstance(code,str) and re.fullmatch(r"[A-Z][0-9]{4}",code) for code in codes+old_codes):
                     merged[p["sku"]]={**merged[p["sku"]],"occupation_codes":sorted(set(codes+old_codes))}
+            if existing.get("sha256")==p.get("sha256"):
+                merged[p["sku"]]=enrich(merged[p["sku"]],metadata)
         else:
-            merged[p["sku"]]=p
+            merged[p["sku"]]=enrich(p,metadata)
             added+=1
     from catalog_partition import public_product
     # The verified local export retains the evidence. Only customer metadata
@@ -435,6 +439,9 @@ def cycle(publish=True):
         import legacy_titan_qualification
         public=legacy_titan_qualification.attach_revisions(public,STATE)
     except (OSError,ValueError,TypeError,AttributeError):pass
+    from profession_next_workflows import exact_metadata,enrich
+    metadata=exact_metadata()
+    public=[enrich(p,metadata) for p in public]
     export={"schema":1,"products":public}
     tmp=STATE/"public-catalog.tmp"
     tmp.write_text(json.dumps(export,ensure_ascii=False,indent=2),encoding="utf8")
