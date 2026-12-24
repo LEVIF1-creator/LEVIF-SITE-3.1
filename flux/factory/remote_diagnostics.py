@@ -127,6 +127,14 @@ def design_review_snapshot(state,now):
            "design_stage":[enum(design.get("status"),STATUS),enum(design.get("error"),ERRORS)],
            "cycle_age":age(cycle,"updated_at",now),
            "design_step":enum(read(state,"design-status.json").get("step"),STEPS)}
+    decision=obj(obj(report.get("resource_decisions")).get("ollama"))
+    if decision:
+        fields=("batch","workers","prototypes","proposals")
+        configured=obj(decision.get("configured_limits"));effective=obj(decision.get("limits"))
+        ram=obj(decision.get("resources")).get("available_memory_bytes")
+        band=(0 if ram<1024**3 else 1 if ram<3*1024**3 else 2 if ram<6*1024**3 else 3) if type(ram) is int and ram>=0 else None
+        proof.update(power=[integer(configured.get(k),50) for k in fields]+[integer(effective.get(k),50) for k in fields]+[band],
+                     power_requests=[integer(local.get(k),10) for k in ("proposal_requests","review_requests")])
     if isinstance(totals,dict):
         statuses=obj(totals.get("statuses"));reasons=obj(totals.get("reasons"))
         proof.update(statuses=[integer(statuses.get(k,0)) for k in REVIEW_STATUSES],

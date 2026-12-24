@@ -1237,3 +1237,24 @@ class InnovationTests(unittest.TestCase):
                 for i,row in enumerate(invalid[name]):
                     proc,out=run([row],str(i));self.assertNotEqual(proc.returncode,0);self.assertFalse(out.exists())
                 proc,out=run([rows[0],rows[0]],'duplicate');self.assertNotEqual(proc.returncode,0);self.assertFalse(out.exists())
+
+    def test_v63_serial_burst_rechecks_before_request_preserves_queue(self):
+        import json,titan_local_design as design
+        from unittest.mock import patch,MagicMock
+        with sqlite3.connect(':memory:') as db:
+            db.execute('CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)')
+            db.executemany('INSERT INTO discovery_needs VALUES(?,?,?,?)',[(str(i),'Comparaison','Un besoin à examiner',str(i)) for i in range(5)])
+            db.commit()
+            r=MagicMock();r.__enter__.return_value.read.return_value=json.dumps({'done':True,'response':'{"kind":"no_fit"}'}).encode()
+            with patch('titan_local_design.urllib.request.urlopen',return_value=r) as url:
+                check=iter([True,True,False])
+                out=design.run(db,limit=5,review_enabled=True,before_request=lambda:next(check),warm_model=False)
+                self.assertEqual(out['proposal_requests'],2)
+                self.assertEqual(out['proposal_no_fit'],2)
+                self.assertEqual(out['status'],'resource_deferred')
+                self.assertEqual(url.call_count,2)
+                self.assertTrue(all(json.loads(call.args[0].data)['keep_alive']==0 for call in url.call_args_list))
+                self.assertEqual(db.execute('SELECT count(*) FROM local_design_attempts').fetchone()[0],2)
+                out=design.run(db,limit=3,review_enabled=True,before_request=lambda:True,warm_model=False)
+                self.assertEqual(out['proposal_requests'],3)
+                self.assertEqual(db.execute('SELECT count(*) FROM local_design_attempts').fetchone()[0],5)

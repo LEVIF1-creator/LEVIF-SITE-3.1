@@ -141,5 +141,15 @@ class DiagnosticsTests(unittest.TestCase):
             plaintext=subprocess.check_output(["node","-e",dec,str(key),envelope["ciphertext"]])
             self.assertEqual(json.loads(zlib.decompress(plaintext)),payload)
 
-if __name__=="__main__": unittest.main()
 
+
+
+    def test_v63_power_receipt_bounded_without_machine_details(self):
+        with tempfile.TemporaryDirectory() as root:
+            state=Path(root)
+            (state/'titan-plan.json').write_text(json.dumps({'generated_at':99,'resource_decisions':{'ollama':{'configured_limits':{'batch':50,'workers':3,'prototypes':10,'proposals':5},'limits':{'batch':10,'workers':2,'prototypes':2,'proposals':3},'resources':{'available_memory_bytes':4*1024**3,'secret':'PRIVATE'}}},'local_design':{'review_history':{'statuses':{},'reasons':{},'pending_due':0},'proposal_requests':2,'review_requests':1}}))
+            proof=d.design_review_snapshot(state,100)
+            self.assertEqual(proof['power'],[50,3,10,5,10,2,2,3,2]);self.assertEqual(proof['power_requests'],[2,1])
+            self.assertNotIn('PRIVATE',json.dumps(proof));self.assertNotIn('available_memory_bytes',json.dumps(proof));self.assertLessEqual(len(zlib.compress(json.dumps(proof,separators=(',',':')).encode(),9)),446)
+
+if __name__=="__main__": unittest.main()
