@@ -344,6 +344,18 @@
       "sha256": "4a69b1eb0f0deefe9b1665f0a008def37ffe8b7b855f284ac711557dd2418c13"
     },
     {
+      "sku": "FLUX-PY-INNOV-08767E49455CF0B6E644ED2BBBD2C76DFCB7EA96A52DFE6CF7868FF81F9A2ACA",
+      "title": "Ecom return reason rate",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "4ec2385ea016596a0f6f681c4a76c7f376e4598092137e65f591426d3d39eb87",
+      "occupation_codes": [
+        "D1438"
+      ]
+    },
+    {
       "sku": "FLUX-PY-INNOV-08EABB59BB311E8E38EBA12C1FDE38CB28674523EAB547AF82DC07068DABB71C",
       "title": "Valorisation FIFO des sorties de stock",
       "brand": "LEVIF FLUX",
@@ -513,6 +525,18 @@
       "status": "technical_candidate",
       "payment_enabled": false,
       "sha256": "d2770ab3371d5ba6edb658776d62be89920f98120e040f3030ee8604c768292a"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-442A13F9A60F00B6461C6A29B30B889206791E6EEAE54EB2DCA6D7614396A5DD",
+      "title": "Ecom delivery promise risk",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "ae7ada3c3f0aea9f10cb6b24ccef2d244f6a4da1c126043464f1b2e09d37b21d",
+      "occupation_codes": [
+        "D1438"
+      ]
     },
     {
       "sku": "FLUX-PY-INNOV-4C96F841218BA33C3FB6E0B0A86E184C97EF41731879303D83D28947C68A2FB4",
@@ -815,6 +839,18 @@
       "sha256": "a41b7430cd3b9c6f9508d64aca3ab06a52e572552d1da4a6ccabe42e95f1e0d3"
     },
     {
+      "sku": "FLUX-PY-INNOV-C2C064F7B27B124870F96E345DDE503EFFCDCEE007DDBA056F2C32688920A7DB",
+      "title": "Logistics dormant stock",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "c06b91af80c6943a17bb27ab96d5b844f6d9196c71298f947cd19d03e1c967ec",
+      "occupation_codes": [
+        "N1209"
+      ]
+    },
+    {
       "sku": "FLUX-PY-INNOV-C8FC17A2FF944D45DAEEAFB567029062F71D28D64A90F8D3A6814EE489C51BDF",
       "title": "Calcul des besoins de nomenclature multiniveau",
       "brand": "LEVIF FLUX",
@@ -933,6 +969,18 @@
       "status": "technical_candidate",
       "payment_enabled": false,
       "sha256": "036d94fcabc440df64e6a3282aaf7759d6837003b0f44e3c089ba7a96f651562"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-E8FE476E5A4B787D39EF75D31B2DD112967A6CC98CF6FDB24D80EABA141B4CD4",
+      "title": "Ecom promotion margin",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "c9b002d8795973424834e16ea41b2a071212be1ce07f54c685a821189af0e8ea",
+      "occupation_codes": [
+        "D1438"
+      ]
     },
     {
       "sku": "FLUX-PY-INNOV-F17B125BE9415CFB6308F09F796309E4AF133208F33AA66053A5281A48366573",
