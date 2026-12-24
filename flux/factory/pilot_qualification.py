@@ -163,6 +163,9 @@ PRODUCT_PROFILES=(
     ('otif', 'LOGISTICS-OTIF-BY-CARRIER', '3A499A493C6F1B86EE12D44951C0031AF2E226215312FCB388216A9B02454852', '67eb701326a48b67e67eca4b76ca0077863db08290d5e12344b81900b8120cd7'),
     ('refund', 'ECOM-REFUND-REVIEW', '8B4510BAB71DD008F25017EE38501A85EC6FECE0451EDE47E4199FF12D55E36E', '1b4f372d8eab81d89f8263cfb537c7be1829707fdd217fdd44706fab6e875dd8'),
     ('conversion', 'ECOM-CONVERSION-DROP', '9A9096052E4FECFD85A45536629E630AD203EDF648A81B0A220D1CD7C29C18D3', '135f6e4a85220e3ca82786cf3a899c01416a586e536066533a55d596193a5895'),
+    ('reverse', 'TRANSLATION-REVERSE-WORKDAY-SCHEDULE', 'EC77FDF3C8425185FE16FE5C86C65E2C47E0D14CF59434AB30E29DDE48500EB6', None),
+    ('facing', 'RETAIL-SHELF-FACING-CAPACITY', '7FF9179E6BB58195E2EB6AB948C6DCEAF9BFE7A364AE5579EBA7C7FD4DF648E4', None),
+    ('waves', 'LOGISTICS-PICK-WAVE-CAPACITY', '8E84C98907CCCF6308FA07376BE3C97C0A34A9D884E4EB7AF6CC05ACE1E4E9F5', None),
 )
 
 def independent_workload(profile):
@@ -211,6 +214,31 @@ def independent_workload(profile):
                 inputs.append([shipment,carrier,promised.isoformat(),delivered.isoformat() if delivered else '',ordered,received,review.isoformat()])
                 if promised<=review:due.append((bool(delivered and delivered<=promised),bool(delivered and received==ordered)))
             outputs.append([carrier,len(due),sum(a for a,b in due),sum(b for a,b in due),sum(a and b for a,b in due)])
+        return inputs,outputs
+    if profile=='reverse':
+        # Oracle enumerates actual eligible weekdays once per project, rather
+        # than duplicating the production backward traversal.
+        for i in range(1000):
+            project=f'P{i:04d}';due=review+timedelta(days=i%15);closed={due-timedelta(days=3),due-timedelta(days=7)}
+            durations=(2+i%4,1+i%3,1+i%2)
+            for k,duration in enumerate(durations,1):inputs.append([project,'phase',k,f'F{k}',duration,due.isoformat(),''])
+            for holiday in sorted(closed):inputs.append([project,'closed','','','',due.isoformat(),holiday.isoformat()])
+            eligible=sorted(due-timedelta(days=j) for j in range(40) if (due-timedelta(days=j)).weekday()<5 and due-timedelta(days=j) not in closed)
+            days=eligible[-sum(durations):];cursor=0
+            for k,duration in enumerate(durations,1):
+                chunk=days[cursor:cursor+duration];cursor+=duration;outputs.append([project,k,f'F{k}',chunk[0].isoformat(),chunk[-1].isoformat(),duration])
+        return inputs,outputs
+    if profile=='facing':
+        for i in range(2500):
+            shelf=f'S{i:04d}';a=i%8;b=(i+3)%9;aw=100+i%37;bw=150+i%31;cap=500+i%123;used=a*aw+b*bw
+            inputs.extend([[shelf,'A',a,aw,cap],[shelf,'B',b,bw,cap]])
+            outputs.append([shelf,2,used,cap,max(0,cap-used),max(0,used-cap),'exceeds_capacity' if used>cap else 'within_capacity'])
+        return inputs,outputs
+    if profile=='waves':
+        for i in range(1250):
+            sector=f'S{i:04d}';cap=10+i%5;d=review.isoformat();orders=[('A',cap-1),('B',2),('C',cap+1),('D',cap-2)]
+            inputs.extend([[sector,d,o,n,cap] for o,n in reversed(orders)])
+            outputs.extend([[sector,d,'A',1,cap-1,1,'assigned'],[sector,d,'B',2,2,cap-2,'assigned'],[sector,d,'C','',cap+1,'','oversized_order'],[sector,d,'D',2,cap-2,0,'assigned']])
         return inputs,outputs
     for i in range(5000):
         key=f'P{i:05d}'
@@ -315,6 +343,32 @@ def verify_exact_product(state,profile,now=None):
     if identity(path)!=before:return None
     return {'revision':PRODUCT_QUALITY_REVISION,'profile':name,'sku':sku,'sha256':digest,'status':'technical_passed','input_rows':len(rows),'expected_rows':len(oracle),'runtime_ms':ms,'windows':sys.platform=='win32','checks':6,'updated_at':int(now),'payment_enabled':False}
 
+def resolve_profile(state,profile):
+    """For a new design bind the immutable SHA only after real fabrication and local inventory."""
+    name,workflow,key,digest=profile
+    if digest is not None:return profile
+    import sqlite3,build_utilities
+    from contextlib import closing
+    state=Path(state).resolve();sku='FLUX-PY-INNOV-'+key
+    catalog=read(state/'public-catalog.json',2_000_000);products=catalog.get('products',[])
+    if not isinstance(products,list):return None
+    matches=[p for p in products if isinstance(p,dict) and p.get('sku')==sku]
+    if len(matches)!=1:return None
+    row=matches[0];digest=row.get('sha256')
+    if row.get('status')!='fixture_tested' or row.get('payment_enabled') is not False or row.get('family')!='Python' or not isinstance(digest,str) or not re.fullmatch(r'[a-f0-9]{64}',digest):return None
+    h,c,f,e,body=build_utilities.CURATED_WORKFLOWS[workflow]
+    source_hash=hashlib.sha256(build_utilities.source(h,c,body).encode('utf8')).hexdigest()
+    try:
+        db_path=state/'titan-queue.db'
+        if db_path.resolve()!=db_path or not db_path.is_file():return None
+        with closing(sqlite3.connect(db_path.as_uri()+'?mode=ro',uri=True,timeout=2)) as db:
+            records=db.execute("SELECT spec FROM titan_tasks WHERE state='built' AND artifact_sha256=?",(digest,)).fetchall()
+        if len(records)!=1:return None
+        spec=json.loads(records[0][0])
+        if spec.get('generator')!='utility' or spec.get('generator_version')!=source_hash:return None
+    except (OSError,ValueError,TypeError,AttributeError,sqlite3.Error):return None
+    return name,workflow,key,digest
+
 def qualify_one_product(state,settings):
     """One bounded exact product per cycle; successful receipts persist by SHA."""
     import factory_control
@@ -324,7 +378,9 @@ def qualify_one_product(state,settings):
     if not factory_control.enabled(settings,'inventory_and_publication'):return
     snapshot=factory_control.resource_snapshot(state)
     if (snapshot.get('available_memory_bytes') or 0)<3*factory_control.GIB or snapshot.get('disk_free_bytes',0)<2*factory_control.GIB:return
-    for profile in PRODUCT_PROFILES:
+    for definition in PRODUCT_PROFILES:
+        profile=resolve_profile(state,definition)
+        if profile is None:continue
         name,_,key,digest=profile;record=records.get(name,{})
         if not isinstance(record,dict):record={}
         if record.get('sha256')==digest and record.get('status')=='technical_passed':continue
@@ -340,7 +396,7 @@ def qualify_one_product(state,settings):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)
@@ -348,7 +404,10 @@ def product_quality_snapshot(state,now,group=0):
     records=data.get('products',{});result=[]
     if not isinstance(records,dict):return None
     root=Path(state).resolve()/'output'/'utilities'
-    for name,_,key,digest in PRODUCT_PROFILES[start:end]:
+    for definition in PRODUCT_PROFILES[start:end]:
+        resolved=resolve_profile(state,definition)
+        if resolved is None:continue
+        name,_,key,digest=resolved
         r=records.get(name,{})
         if not isinstance(r,dict) or r.get('sha256')!=digest or r.get('sku')!='FLUX-PY-INNOV-'+key:continue
         # A cached success is never evidence for a subsequently replaced archive.

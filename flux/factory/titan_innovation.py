@@ -359,7 +359,10 @@ def public_titles(db):
       "TRANSLATION-PLACEHOLDER-PARITY":"Contrôle de parité des variables de traduction",
       "TRANSLATION-NUMBER-PARITY":"Contrôle des occurrences numériques de traduction",
       "TRANSLATION-REPETITION-CONSISTENCY":"Cohérence des répétitions dans un lot de traduction",
-      "RETAIL-COMPARABLE-WEEKDAY-MEDIAN":"Référence de vente par jour comparable sur 16 semaines"}
+      "RETAIL-COMPARABLE-WEEKDAY-MEDIAN":"Référence de vente par jour comparable sur 16 semaines",
+      "TRANSLATION-REVERSE-WORKDAY-SCHEDULE":"Planning inverse des phases de traduction",
+      "RETAIL-SHELF-FACING-CAPACITY":"Audit de capacité linéaire et facings",
+      "LOGISTICS-PICK-WAVE-CAPACITY":"Planification des vagues de préparation"}
     init(db)
     titles={}
     for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved'"):

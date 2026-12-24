@@ -82,12 +82,15 @@ SPECIFIC_NEEDS=(
     ('E1120', 'Controle nombres', 'Comparer les chaînes numériques ASCII exactes et leur multiplicité entre source et cible.', 'TRANSLATION-NUMBER-PARITY'),
     ('E1120', 'Coherence repetitions', 'Au contrôle d’un lot, regrouper répétitions par langue cible, domaine, source normalisée ; détecter cibles différentes.', 'TRANSLATION-REPETITION-CONSISTENCY'),
     ('D1502', 'Volumes jour comparable', 'À clôture, médiane basse des volumes de même jour de semaine, sur 16 semaines hors opération atypique ou rupture déclarée.', 'RETAIL-COMPARABLE-WEEKDAY-MEDIAN'),
+    ('E1120', 'Planning inverse', "À réception d'une échéance : remonter par phases, week-ends et fermetures explicitement déclarées.", 'TRANSLATION-REVERSE-WORKDAY-SCHEDULE'),
+    ('D1502', 'Audit lineaire', 'Avant implantation, calcule l’empreinte horizontale des facings et l’excès éventuel.', 'RETAIL-SHELF-FACING-CAPACITY'),
+    ('N1209', 'Vagues picking', 'Avant une série de préparations : groupement des ordres par secteur et date, selon plafond de lignes/vagues.', 'LOGISTICS-PICK-WAVE-CAPACITY'),
 )
 SPECIFIC_ROUTES={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():workflow
                  for job,title,benefit,workflow in SPECIFIC_NEEDS}
 SPECIFIC_OCCUPATIONS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():job
                        for job,title,benefit,workflow in SPECIFIC_NEEDS}
-SPECIFIC_ROUTE_REVISION=6
+SPECIFIC_ROUTE_REVISION=7
 def route_title(title,benefit):
     import re,unicodedata
     norm=lambda text:unicodedata.normalize("NFKD",text).encode("ascii","ignore").decode().lower()
