@@ -3,6 +3,58 @@ import hashlib,json,urllib.request,time
 import titan_innovation
 
 DESIGN_REVISION=6
+# Forty explicitly specified operational tasks already in the FLUX catalogue
+# (N1209 and D1438). Exact source identities, not an assertion of market demand.
+OPERATIONAL_NEED_IDS=frozenset((
+    '0a9e756f20185c07aa57a2d89184d581caf03cda2aaa424b49aeab4ef03bb634',
+    '0ca6e57b91abc49e235489a1c6bb85e313f6a76b1e6bdee88083e1040d6ccb8e',
+    '13b9d41c01fc6618ad95ad2391b7a6b73eab63170f7a829c5915d1ae9e940e5b',
+    '159701b8cf8f7ca285d1bbb63afad798a157cef98cf581f38b29fdb004a7ae44',
+    '175cb008c84efbd0173ed8ceeedd5cce632fe07cbfc651f53ad612f38f104496',
+    '1cd3360be42eaa00ba86d608087e7d0b1b89c4a35a8aed65031e4f3c9cbf90b6',
+    '1d6804d496d5eb544397112d02a7fb8397d191ee6357eeb83c2ec05d36b92d96',
+    '222677850aaa035bf94dff71ccbf2edbe9f335e548a3d9364270c8a633117de1',
+    '266fa690521aa4a8054a53a8db7fd3dafd2d76802e7c265389979a9c3c9b914d',
+    '27105ca4115096f18f0dfc145f67657e167346ca993eaae8af17c1b4463567ae',
+    '299b6c64dc28638c9cfea1510c372cba4de6149241ad48f0bec73209553b5ee3',
+    '2a2414e25c1f59604c349a5ea4140397fdbd74efb293b7672564fcc7275938fa',
+    '2d987734aed192d37349a949c3f6fefc7c44a25d040268e929936bbef20a458d',
+    '3e637e9fb1bb8fcb7ae851e08469be207471dd5432691a0d5489570a3eb00716',
+    '3fe085f4e22aa669dcd5abf3f469dfbe8f35d44c6c0d0e5866d8ced67bff9055',
+    '48715e978d1f0b36f068812533d81d5d91484151195f868ca617795e9635dd21',
+    '4d65fa40425f81c503bde429a6a05d53b5a1fad8ccf1350b23b230855589a31d',
+    '4eb423bd00e2936e74e26470b6816e0b3576b17ce4f0124b7424642ed7b0b176',
+    '519f63d94bfdad3b0494d565e034a9e14d39c9b863f030f3d12662427e15cd71',
+    '51d8808d2037a468a88e85369bbc0accc30cba3b220cb9c15392700c7536c9e9',
+    '6f784f3ccf7e2fe5d2b4bfb3ed4e884f84dabcf8ec8c31b80b38cd72e7d8b1bb',
+    '7bf200d11fbf22d4962a86a621ba20dba0f48994bd12d15d9cb558fffe7fac09',
+    '822cdb77814c07e1817b640f50b4d2734d8bf1d538e5d105bee2d6cfeb7e140d',
+    '867a781b89fce76197f3f1f57ccebeb1185982f0376aa67e5c9ace175a7c56c7',
+    '887193214a284774867890f88767cbc4f67db5ae81396b8e756d222c4d5d03f0',
+    '891ae8d580b239012f095774d0e6e2afe3af4ea147bb0feb48c38808802ae397',
+    '9c6a5f71ae1ef1b84a08229d1471f9219524bf376369230b6f26d36f477ac3fc',
+    'a1915b692c336176b21b961bdefc799f0d8017371bf187d698d801c33752f626',
+    'b16a6addca1191ed65c0766cc04841b73aebce1f190b5422af85d15d3a9af106',
+    'b18e88aa074eac842463149e649a5902c8e37c6ce537df1bc531521554e10688',
+    'be25386467df6afbb88ab07a3230156014ce6caf7db7c8e0a9bf3ac8f687087b',
+    'cef83a65178405d48b752e10a2c47e305e4eb16fd5b7144a1c444d33cbe508ba',
+    'd1929b3d1d6e8675e2f4f11c74eae034c1075699d0e5cf786530d0ba7138f401',
+    'd2b39fa37ada6457c14a1ce4197cb885720d0d92f0672ee2861b8c55291e3dd4',
+    'd63dfa6dc2a624fa6f6ccb4ef343391f3095eb4afb7a942c6c5bbb41edc057ef',
+    'e1e1090631d87ca45fb11e0d04d49105672bd8253392d82be5137f51d884f942',
+    'f7330b2b00e80a553c66106d199c60b634fd2317a0a1ccced8b65e72faae4982',
+    'fc1c7fe29d72b3037e89e1c5e79a7f8ead90bd6d8d09e836816a591616c2c334',
+    'fc8bc481756f0efde882c1367d7876d22f43b27a69bbbdea0b6acc7db5085aa4',
+    'ff325269783a54f4f9c6900ff9a5e3ecf1200c58390d1a335d5ef76a4b17c27d',
+))
+def explicit_fiction(title,benefit):
+    """Exclude explicitly fictional catalogue tasks, not ordinary simulation tools."""
+    import re
+    return int(bool(re.search(r"\bficti(?:f|fs|ve|ves)\b", " ".join(str(x or "") for x in (title,benefit)),re.IGNORECASE)))
+
+def operational_priority(need_id):
+    return int(need_id not in OPERATIONAL_NEED_IDS)
+
 # Only these closed, independently testable families can reach automatic manufacturing.
 PRODUCTION_KINDS=("pipeline","audit","reconcile","formula","compose","group")
 PRODUCTION_CANONICAL=frozenset(("pipeline","audit","reconcile","formula","group_formula"))
@@ -203,6 +255,8 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
     if review_enabled and "occupation" in columns:
         db.execute("CREATE INDEX IF NOT EXISTS discovery_need_occupation ON discovery_needs(occupation,id)")
         concrete="CASE WHEN EXISTS (SELECT 1 FROM discovery_occupation_context c WHERE c.need_id=n.id) THEN 1 ELSE 0 END" if has_context else "0"
+        db.create_function("flux_explicit_fiction",2,explicit_fiction,deterministic=True)
+        db.create_function("flux_operational_priority",1,operational_priority,deterministic=True)
         rows=db.execute(f"""WITH coverage AS (
             SELECT d.occupation,count(DISTINCT l.contract_id) AS covered
             FROM discovery_needs d JOIN discovery_contract_links l ON l.need_id=d.id
@@ -215,21 +269,23 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
         ), eligible AS (
             SELECT n.id,n.title,n.benefit,COALESCE(a.status,'new') AS previous_status,
                    n.occupation,COALESCE(a.attempts,0) AS attempts,
-                   {concrete} AS broad,COALESCE(c.covered,0) AS covered,
+                   {concrete} AS broad,flux_operational_priority(n.id) AS operational,
+                   COALESCE(c.covered,0) AS covered,
                    COALESCE(e.attempts_made,0) AS occupation_attempts
             FROM discovery_needs n LEFT JOIN local_design_attempts a ON a.need_id=n.id
             LEFT JOIN coverage c ON c.occupation=n.occupation
             LEFT JOIN occupation_effort e ON e.occupation=n.occupation
-            WHERE (a.need_id IS NULL OR (a.status!='accepted' AND a.attempts<3 AND a.retry_after<=?))
+            WHERE (a.need_id IS NULL OR (a.status NOT IN ('accepted','no_fit') AND a.attempts<3 AND a.retry_after<=?))
+            AND ({concrete}=1 OR flux_operational_priority(n.id)=0 OR flux_explicit_fiction(n.title,n.benefit)=0)
             AND NOT EXISTS (SELECT 1 FROM discovery_contract_links l
                 JOIN innovation_needs i ON i.id=l.contract_id
                 WHERE l.need_id=n.id AND i.status IN ('design_approved','review_required','fixture_passed'))
             AND NOT EXISTS (SELECT 1 FROM ecc_design_reviews r WHERE r.need_id=n.id AND r.status='pending')
         ), ranked AS (
-            SELECT *,ROW_NUMBER() OVER (PARTITION BY occupation ORDER BY broad,attempts,id) AS position FROM eligible
+            SELECT *,ROW_NUMBER() OVER (PARTITION BY occupation ORDER BY operational,broad,attempts,id) AS position FROM eligible
         )
         SELECT id,title,benefit,previous_status,occupation FROM ranked
-        ORDER BY broad,position,occupation_attempts,covered,attempts,occupation,id LIMIT ?""",(int(time.time()),min(10,max(1,limit)))).fetchall()
+        ORDER BY operational,broad,position,occupation_attempts,covered,attempts,occupation,id LIMIT ?""",(int(time.time()),min(10,max(1,limit)))).fetchall()
     else:
         rows=db.execute(f"""WITH eligible AS (
             SELECT n.id,n.title,n.benefit,COALESCE(a.status,'new') AS previous_status,
@@ -363,7 +419,7 @@ def run(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabled=F
     with db:
         rows=db.execute("""SELECT a.need_id,a.design_revision,a.status,a.attempts,a.retry_after
             FROM local_design_attempts a WHERE a.design_revision<?
-            AND (a.attempts>=3 OR (a.status IN ('accepted','duplicate') AND EXISTS
+            AND (a.attempts>=3 OR a.status='no_fit' OR (a.status IN ('accepted','duplicate') AND EXISTS
                 (SELECT 1 FROM discovery_contract_links l JOIN innovation_needs i ON i.id=l.contract_id
                  WHERE l.need_id=a.need_id AND i.status='business_review_pending')))
             AND NOT EXISTS (SELECT 1 FROM discovery_contract_links l JOIN innovation_needs i ON i.id=l.contract_id
