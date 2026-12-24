@@ -72,6 +72,28 @@ class PartitionTests(unittest.TestCase):
         for entry in [p(1,payment_enabled=True),p(1,private_path="secret"),p(1,sha256="not-a-sha"),p(1,occupation_codes=["PRIVATE"])]:
             with self.assertRaises(cp.PartitionError):cp.publish_partitioned(remote,export([entry]),factory.merge_public_feed)
         self.assertEqual(remote.commits,0)
+    def test_qualified_metadata_survives_partition_without_untrusted_fields(self):
+        from heritage_publication import PROFILES
+        from heritage_recovery import registry
+        from legacy_titan_qualification import PROFILES as legacy
+        ident,(sku,title,n,rows,alerts,group)=next(iter(PROFILES.items()))
+        orig=registry(Path(cp.__file__).with_name("heritage-register.json"))[ident]
+        proof={"kind":"independent_windows_fixture","checks":6,"input_rows":n,"output_rows":rows,"alert_rows":alerts,"runtime_ms":100,"original_sha256":orig,"historical_revision":"rev2" if group=="deep" else "baseline1"}
+        historical=p(1,sku=sku,title=title,technical_evidence=proof)
+        name,profile=next(iter(legacy.items()))
+        revision={"kind":"independent_windows_upgrade","version":"legacy-safe2","availability":"private_candidate","original_sha256":profile["archive_sha256"],"candidate_sha256":"a"*64,"input_rows":profile["input_rows"],"output_rows":profile["output_rows"],"checks":10+(name=="INVOICE-INSTALLMENT-SCHEDULE"),"runtime_ms":42}
+        upgraded=p(2,sku=profile["sku"],sha256=profile["archive_sha256"],qualified_revision=revision)
+        remote=Remote([])
+        cp.publish_partitioned(remote,export([historical,upgraded]),factory.merge_public_feed)
+        self.assertEqual({x["sku"]:x for x in remote.rows()},{x["sku"]:x for x in (historical,upgraded)})
+        prior=remote.commits
+        for bad in [{**historical,"technical_evidence":{**proof,"private_path":"secret"}},
+                    {**historical,"technical_evidence":{**proof,"original_sha256":"a"*64}},
+                    {**historical,"technical_evidence":{**proof,"input_rows":n+1}},
+                    {**upgraded,"qualified_revision":{**revision,"availability":"public"}},
+                    {**upgraded,"qualified_revision":{**revision,"candidate_sha256":profile["archive_sha256"]}}]:
+            with self.assertRaises(cp.PartitionError):cp.publish_partitioned(remote,export([bad]),factory.merge_public_feed)
+        self.assertEqual(remote.commits,prior)
     def test_git_ref_update_is_fast_forward_only(self):
         gh=cp.Github("synthetic");head="a"*40;commit="b"*40
         with patch.object(gh,"call",side_effect=[{"tree":{"sha":"c"*40}},{"sha":"d"*40},{"sha":commit},{"object":{"sha":commit}}]) as api:
