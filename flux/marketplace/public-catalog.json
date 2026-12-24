@@ -614,6 +614,15 @@
       "sha256": "42292f2428a42e8c02e4aff42d983279aa51d42489765adab0ebc4d20292cf3b"
     },
     {
+      "sku": "FLUX-PY-INNOV-7C3CEB878D90BD3D75E2E23214FC0300738F9755895E968B4C2BDF56E8501BC5",
+      "title": "Audit CSV — champ obligatoire, concordance des références",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "ccbcb2f48abbc99789786f2238c8b9bf1c1b743aca07323fd8ba50acbea80edb"
+    },
+    {
       "sku": "FLUX-PY-INNOV-7CE5B56C72671DD656A0A52698AA7BFB9C2BD77A1852E8932E682D236F232FC3",
       "title": "Logistique — Calcul de réapprovisionnement net avec délai et multiple de lot",
       "brand": "LEVIF FLUX",
