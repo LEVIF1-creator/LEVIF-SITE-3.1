@@ -166,6 +166,9 @@ PRODUCT_PROFILES=(
     ('reverse', 'TRANSLATION-REVERSE-WORKDAY-SCHEDULE', 'EC77FDF3C8425185FE16FE5C86C65E2C47E0D14CF59434AB30E29DDE48500EB6', None),
     ('facing', 'RETAIL-SHELF-FACING-CAPACITY', '7FF9179E6BB58195E2EB6AB948C6DCEAF9BFE7A364AE5579EBA7C7FD4DF648E4', None),
     ('waves', 'LOGISTICS-PICK-WAVE-CAPACITY', '8E84C98907CCCF6308FA07376BE3C97C0A34A9D884E4EB7AF6CC05ACE1E4E9F5', None),
+    ('density', 'PRINT-EFFECTIVE-IMAGE-DENSITY', '04D2CFFE68C92BB590F5ABBB4A8DA0CD3919FAA34C6C214AFB1D48BCBFAF0B1B', None),
+    ('quotes', 'SALES-QUOTE-LINE-VERSION-DIFF', '0CE5BE0A640BDB0AA9E987FEE1AE43C8F0C0969DB4B008AB8C527E99D97FFC1E', None),
+    ('waitlist', 'SERVICE-WAITLIST-SLOT-MATCH', 'EDAA564156521536F3E1B46FAF39574261608D3FC64F85EEED105346FFD4EF56', None),
 )
 
 def independent_workload(profile):
@@ -240,6 +243,28 @@ def independent_workload(profile):
             inputs.extend([[sector,d,o,n,cap] for o,n in reversed(orders)])
             outputs.extend([[sector,d,'A',1,cap-1,1,'assigned'],[sector,d,'B',2,2,cap-2,'assigned'],[sector,d,'C','',cap+1,'','oversized_order'],[sector,d,'D',2,cap-2,0,'assigned']])
         return inputs,outputs
+    if profile=='quotes':
+        for i in range(2000):
+            q=f'Q{i:04d}';ref='REF';units=1+i%7;unit=100+i%71;discount=i%11;net=units*unit-discount
+            if i%4==0:new=(ref,units,unit,discount,'EUR');changes='';status='match'
+            elif i%4==1:new=(ref,units+1,unit,discount,'EUR');changes='units';status='changed'
+            elif i%4==2:new=('OTHER',units,unit+1,discount+1,'EUR');changes='reference,unit_cents,discount_cents';status='changed'
+            else:new=(ref,units,unit,discount,'USD');changes='currency';status='currency_mismatch'
+            a=[ref,units,unit,discount,'EUR'];new_net=new[1]*new[2]-new[3]
+            inputs.extend([['old',q,'1',*a],['new',q,'1',*new]])
+            outputs.append([q,'1',net,new_net,new_net-net if status!='currency_mismatch' else '',a[4],new[4],changes,status])
+        for i in range(1000):
+            q=f'R{i:04d}';side='old' if i%2 else 'new';inputs.append([side,q,'1','REF',1,100,0,'EUR'])
+            outputs.append([q,'1',100 if side=='old' else '',100 if side=='new' else '',-100 if side=='old' else 100,'EUR' if side=='old' else '','EUR' if side=='new' else '','','removed' if side=='old' else 'added'])
+        return inputs,outputs
+    if profile=='waitlist':
+        for i in range(1000):
+            slot=f'S{i:04d}';duration=60+i%20
+            # Distinct ordering and precedence across five declared candidates.
+            candidates=[('B',duration-1,'yes','yes','2026-12-02'),('A',duration,'yes','yes','2026-12-01'),('C',duration+1,'yes','yes','2026-12-01'),('D',20,'no','yes','2026-12-01'),('E',20,'yes','no','2026-12-01')]
+            inputs.extend([[slot,duration,*v] for v in candidates])
+            outputs.extend([[slot,'A',1,0,'eligible'],[slot,'B',2,1,'eligible'],[slot,'C','','','duration_exceeds'],[slot,'D','','','correspondence_unconfirmed'],[slot,'E','','','authorization_missing']])
+        return inputs,outputs
     for i in range(5000):
         key=f'P{i:05d}'
         if profile=='basket':
@@ -294,6 +319,11 @@ def independent_workload(profile):
             else:
                 drop=max(Fraction(0),10000*(Fraction(po,pv)-Fraction(co,cv)))
                 outputs.append([key,pv,cv,int(drop),'drop_exceeds_tolerance' if drop>tol else 'within_tolerance'])
+        elif profile=='density':
+            pw=1+i%3500;ph=1+(i*17)%4000;w=1+i%2540;h=1+(i*11)%2032;target=150+i%451
+            inputs.append([key,'IMAGE',pw,ph,w,h,target]);x=Fraction(pw*254,w);y=Fraction(ph*254,h)
+            status={(True,True):'below_both',(True,False):'below_width',(False,True):'below_height',(False,False):'within_target'}[x<target,y<target]
+            outputs.append([key,'IMAGE',int(x),int(y),target,status])
         else:raise ValueError('unknown product profile')
     return inputs,outputs
 
@@ -396,7 +426,7 @@ def qualify_one_product(state,settings):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)

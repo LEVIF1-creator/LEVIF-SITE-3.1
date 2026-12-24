@@ -362,7 +362,10 @@ def public_titles(db):
       "RETAIL-COMPARABLE-WEEKDAY-MEDIAN":"Référence de vente par jour comparable sur 16 semaines",
       "TRANSLATION-REVERSE-WORKDAY-SCHEDULE":"Planning inverse des phases de traduction",
       "RETAIL-SHELF-FACING-CAPACITY":"Audit de capacité linéaire et facings",
-      "LOGISTICS-PICK-WAVE-CAPACITY":"Planification des vagues de préparation"}
+      "LOGISTICS-PICK-WAVE-CAPACITY":"Planification des vagues de préparation",
+      "PRINT-EFFECTIVE-IMAGE-DENSITY":"Contrôle de densité effective d’images à imprimer",
+      "SALES-QUOTE-LINE-VERSION-DIFF":"Comparatif ligne à ligne des versions de devis",
+      "SERVICE-WAITLIST-SLOT-MATCH":"Recherche de créneau compatible avec liste d’attente"}
     init(db)
     titles={}
     for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved'"):
