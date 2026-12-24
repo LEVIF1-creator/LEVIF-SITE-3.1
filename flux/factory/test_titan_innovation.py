@@ -1109,3 +1109,41 @@ class InnovationTests(unittest.TestCase):
                 with out.open(newline="",encoding="utf8") as f:self.assertEqual(list(csv.reader(f)),[c.split(",")]+[[str(v) for v in row] for row in expected])
                 for i,bad in enumerate(invalid):
                     proc,out=run(bad,str(i));self.assertNotEqual(proc.returncode,0);self.assertFalse(out.exists())
+
+    def test_v59_real_work_priority_and_fiction_deferral(self):
+        import json,hashlib,titan_local_design as design
+        from unittest.mock import patch,MagicMock
+        key=hashlib.sha256(json.dumps(["D1438","Conversion boutique en recul","Volumes suffisants et écart de taux supérieur à la tolérance en points de base."],ensure_ascii=False).encode()).hexdigest()
+        self.assertIn(key,design.OPERATIONAL_NEED_IDS)
+        with sqlite3.connect(":memory:") as db:
+            db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)")
+            db.executemany("INSERT INTO discovery_needs VALUES(?,?,?,?)",[
+                ("000","Dossier fictif fermé","Comparer la référence","A"),
+                ("001","Simulation de capacité","Calculer une charge réelle","B"),
+                (key,"Conversion boutique en recul","Volumes suffisants et écart de taux supérieur à la tolérance en points de base.","D1438")
+            ])
+            db.commit()
+            r=MagicMock()
+            r.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":'{"kind":"no_fit"}'}).encode()
+            with patch("titan_local_design.urllib.request.urlopen",return_value=r) as url:
+                out=design.run(db,limit=1,review_enabled=True)
+                self.assertEqual(out["proposal_no_fit"],1)
+                self.assertIn("Conversion boutique en recul",json.loads(url.call_args.args[0].data)["prompt"])
+                with db:db.execute("UPDATE local_design_attempts SET retry_after=0")
+                out=design.run(db,limit=1,review_enabled=True)
+                self.assertEqual(out["proposal_no_fit"],1)
+                self.assertIn("Simulation de capacité",json.loads(url.call_args.args[0].data)["prompt"])
+                with db:db.execute("UPDATE local_design_attempts SET retry_after=0")
+                out=design.run(db,limit=1,review_enabled=True)
+                self.assertEqual(out["proposal_requests"],0)
+                self.assertEqual(url.call_count,2)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM discovery_needs").fetchone()[0],3)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM innovation_needs").fetchone()[0],0)
+            self.assertIsNone(db.execute("SELECT status FROM local_design_attempts WHERE need_id='000'").fetchone())
+            # A new grammar revision can reopen unresolved no-fit once, preserving history.
+            with patch.object(design,"DESIGN_REVISION",design.DESIGN_REVISION+1),patch("titan_local_design.urllib.request.urlopen",return_value=r) as url:
+                out=design.run(db,limit=1,review_enabled=True)
+                self.assertEqual(out["proposal_no_fit"],1)
+                self.assertEqual(url.call_count,1)
+                self.assertIn("Conversion boutique en recul",json.loads(url.call_args.args[0].data)["prompt"])
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM local_design_history").fetchone()[0],2)
