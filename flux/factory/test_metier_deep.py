@@ -1,0 +1,71 @@
+import io,json,tempfile,unittest,zipfile
+from pathlib import Path
+from unittest.mock import patch
+import metier_deep as md
+import heritage_extended as ext
+import heritage_recovery as recovery
+import factory
+
+class TestQualification(unittest.TestCase):
+    def test_exact_profiles_and_register(self):
+        registered=recovery.registry(Path(recovery.__file__).with_name('heritage-register.json'))
+        self.assertEqual(len(md.PROFILES),3)
+        for key,p in md.PROFILES.items():
+            self.assertEqual(registered[p['id']],p['sha'])
+            with self.assertRaisesRegex(ValueError,'original SHA mismatch'):md.build(b'tampered',key,factory.inspect_members,factory.privacy_gate)
+
+    def test_immutable_candidate_and_member_check(self):
+        out=io.BytesIO()
+        source=b'print("temporary CI fixture")\n'
+        with zipfile.ZipFile(out,'w') as z:z.writestr('folder/f.py',source)
+        raw=out.getvalue();digest=recovery.sha(raw)
+        profile={**md.PROFILES['location'],'id':'CI-ONLY','sha':digest,'members':{'folder/f.py':recovery.sha(source)}}
+        with patch.dict(md.PROFILES,{'location':profile}),patch.object(recovery,'registry',return_value={'CI-ONLY':digest}):
+            candidate=md.build(raw,'location',factory.inspect_members,factory.privacy_gate)
+            self.assertEqual(candidate,md.build(raw,'location',factory.inspect_members,factory.privacy_gate))
+            with zipfile.ZipFile(io.BytesIO(candidate)) as z:
+                self.assertEqual(z.read('f.py'),source)
+                self.assertEqual(json.loads(z.read('FLUX-FILIATION.json'))['original_sha256'],digest)
+                self.assertIn('FLUX-START-WINDOWS.bat',z.namelist())
+            profile['members']['folder/f.py']='0'*64
+            with self.assertRaisesRegex(ValueError,'member SHA mismatch'):md.build(raw,'location',factory.inspect_members,factory.privacy_gate)
+
+    def test_fair_queue_one_attempt(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);calls=[]
+            def run(label):
+                def action(*a):calls.append(label);return True
+                return action
+            with patch.object(ext,'tick',side_effect=run('extended')),patch.object(ext.baseline,'tick',side_effect=run('baseline')),patch.object(md,'tick',side_effect=run('metier_deep')):
+                for _ in range(6):self.assertTrue(ext.run_fair(root,root,{},None,None))
+            self.assertEqual(calls,['extended','baseline','metier_deep']*2)
+
+    def test_empty_queue_does_not_block_existing(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);(root/'heritage-quality-turn.json').write_text('{"last":"baseline"}')
+            calls=[]
+            def action(label,result):
+                def f(*a):calls.append(label);return result
+                return f
+            with patch.object(ext,'tick',side_effect=action('extended',True)),patch.object(ext.baseline,'tick',side_effect=action('baseline',True)),patch.object(md,'tick',side_effect=action('metier',False)):
+                self.assertTrue(ext.run_fair(root,root,{},None,None))
+            self.assertEqual(calls,['metier','extended'])
+
+    def test_exact_metadata_only(self):
+        import catalog_partition as partition
+        import heritage_publication as pub
+        name='fonds';p=md.PROFILES[name]
+        with patch.object(md,'verified',return_value=[[name,p['sha'],'1'*64,12000,8000,130,6]]):
+            row=md.public_metadata(Path('.'),Path('.'))[0]
+        self.assertIn(p['id'],pub.PROFILES)
+        with patch.object(partition,'__file__',str(Path(recovery.__file__).with_name('catalog_partition.py'))):
+            self.assertTrue(partition.valid_historical_evidence(row))
+            self.assertFalse(partition.valid_historical_evidence({**row,'occupation_codes':['D1234']}))
+            self.assertFalse(partition.valid_historical_evidence({**row,'technical_evidence':{**row['technical_evidence'],'output_rows':1}}))
+            self.assertFalse(partition.valid_historical_evidence({**row,'technical_evidence':{**row['technical_evidence'],'historical_revision':'baseline1'}}))
+        self.assertFalse(row['payment_enabled'])
+        row2={**row,'sha256':'2'*64}
+        self.assertEqual(pub.attach([row2],[row]),[row2])
+        self.assertEqual(pub.attach([], [row]),[row])
+
+if __name__=='__main__':unittest.main()
