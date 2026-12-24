@@ -151,7 +151,7 @@ def tick(state,checkout,settings,inspect,privacy):
         except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError) as e:
             records[ident]={'status':'deferred','original_sha256':digest,'updated_at':now,'error':type(e).__name__}
         control.atomic_json(status_path(state),{'revision':REVISION,'products':records})
-        return
+        return True
 
 def snapshot(state,now):
     records=read_status(state);proofs=[]
