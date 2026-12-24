@@ -1289,6 +1289,8 @@ def integrated_cycle():
     try:
         import heritage_recovery
         heritage_recovery.tick(STATE,ROOT,settings,inspect_members,privacy_gate)
+        import heritage_qualification
+        heritage_qualification.tick(STATE,ROOT,settings,inspect_members,privacy_gate)
     except (OSError,ValueError,TypeError,RuntimeError,subprocess.SubprocessError):
         pass
     for name,action in (("design_and_build",lambda s:titan_plan(s)),("production",lambda s:progressive(s)),

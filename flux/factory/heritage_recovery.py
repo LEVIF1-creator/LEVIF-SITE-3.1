@@ -60,7 +60,7 @@ def control_snapshot(state):
         if p.is_symlink() or p.stat().st_size>4096:return {}
         doc=json.loads(p.read_bytes())
         if not isinstance(doc,dict):return {}
-        return {k:v for k,v in doc.items() if k in ('last_attempt','received','expected','status') and (type(v) is int or (k=='status' and v in ('waiting','complete','deferred')))}
+        return {k:v for k,v in doc.items() if k in ('last_attempt','received','expected','status','error') and (type(v) is int or (k=='status' and v in ('waiting','complete','deferred')) or (k=='error' and v in ('OSError','ValueError','TypeError','KeyError','BadZipFile','TimeoutExpired','HTTPError','URLError','PermissionError','FileNotFoundError')))}
     except (OSError,ValueError,TypeError):return {}
 
 def registry(path):
@@ -145,5 +145,11 @@ def tick(state,checkout,settings,inspect_members,privacy_gate):
             private,public=recipient(state,create=True);raw=read_envelope(token)
             if raw is not None:unpack(raw,private,public,approved,target,inspect_members,privacy_gate)
             result['received']=count_exact(target,approved);result['status']='complete' if result['received']==len(approved) else 'waiting'
-    except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError):pass
+    except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError) as exc:result['error']=type(exc).__name__
     control.atomic_json(state/'heritage-recovery-status.json',result)
+
+
+def intake_snapshot(state,now):
+    d=control_snapshot(state);r,e,t=d.get('received'),d.get('expected'),d.get('last_attempt')
+    if type(r) is not int or type(e) is not int or type(t) is not int or not 0<=r<=e<=200 or not 0<t<=now:return None
+    return {'v':1,'kind':'heritage_status','t':int(now),'attempt':t,'received':r,'expected':e,'status':d.get('status'),'error':d.get('error')}
