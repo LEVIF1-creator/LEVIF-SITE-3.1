@@ -18,5 +18,252 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/docs/FLUX-AUDIT-COMMERCIAL-2026-12-10.md",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/FLUX-QUALIFICATION-LEVIF.md",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-production-inventory.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-087-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-088-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-089-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-090-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-091-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-092-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-093-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-094-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-095-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-096-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-097-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-098-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-099-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-100-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-101-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-102-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-103-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-104-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-105-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-106-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-107-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-108-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-109-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-110-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-111-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-112-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-113-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-114-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-115-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-116-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-117-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-118-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-119-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-120-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-121-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-122-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-123-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-124-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v2-125-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v3.1-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/flux-web-v3.2-audit.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/flux/industrial/audit-2026-12-13.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/flux/industrial/inventory-current.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/flux/marketplace/stripe-reconciliation-2026-12-17.json",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/flux/programme/AUDIT-20261219.md",
+      "destination": "/flux/",
+      "permanent": false
+    },
+    {
+      "source": "/flux/factory/:path*",
+      "destination": "/flux/",
+      "permanent": false
+    }
   ]
 }

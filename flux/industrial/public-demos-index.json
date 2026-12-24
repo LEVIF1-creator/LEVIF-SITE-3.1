@@ -1,0 +1,409 @@
+{
+  "demos": [
+    {
+      "path": "flux/web-library/v3.3/demos/01/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/01/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/01/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/02/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/02/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/02/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/03/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/03/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/03/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/04/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/04/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/04/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/05/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/05/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/05/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/06/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/06/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/06/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/07/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/07/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/07/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/08/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/08/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/08/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/09/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/09/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/09/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/10/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/10/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/10/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/11/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/11/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/11/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/12/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/12/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/12/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/13/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/13/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/13/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/14/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/14/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/14/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/15/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/15/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/15/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/16/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/16/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/16/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/17/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/17/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/17/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/18/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/18/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/18/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/19/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/19/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/19/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/20/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/20/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/20/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/21/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/21/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/21/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/22/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/22/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/22/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/23/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/23/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/23/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/24/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/24/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/24/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/25/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/25/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/25/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/26/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/26/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/26/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/27/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/27/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/27/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/28/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/28/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/28/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/29/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/29/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/29/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/30/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/30/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.3/demos/30/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/01/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/01/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/01/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/02/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/02/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/02/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/03/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/03/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/03/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/04/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/04/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/04/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/05/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/05/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/05/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/06/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/06/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/06/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/07/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/07/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/07/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/08/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/08/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/08/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/09/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/09/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/09/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/10/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/10/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/10/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/11/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/11/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/11/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/12/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/12/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/12/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/13/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/13/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/13/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/14/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/14/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/14/signature/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/15/essentiel/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/15/prestige/index.html"
+    },
+    {
+      "path": "flux/web-library/v3.4/demos/15/signature/index.html"
+    }
+  ]
+}
