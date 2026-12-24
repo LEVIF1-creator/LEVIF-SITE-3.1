@@ -6,7 +6,7 @@ const sources=[
  ['../titan-catalogue/catalogue.json',d=>{const titan=unique(d,x=>x.id);return {titan,qualification:d.filter(x=>x.status==='qualification_pending').length,collision:d.filter(x=>x.status==='collision_review').length}}],
  ['../titan-next/partition-manifest.json',d=>{if(!Array.isArray(d?.partitions)||!d.partitions.every(p=>Number.isSafeInteger(p.domains)&&p.domains>=0))throw Error('manifest');return {domains:d.partitions.reduce((a,p)=>a+p.domains,0),partitions:unique(d.partitions,p=>p.file)}}],
  ['../marketplace/public-catalog.json',d=>{if(d?.schema!==1||!Array.isArray(d.products))throw Error('feed');return {tested:unique(d.products.filter(p=>p.family==='Python'&&p.status==='fixture_tested'),p=>p.sku)}}],
- ['../industrial/inventory-current.json',d=>({demos:unique(d?.demos,p=>p.path)})]
+ ['../industrial/public-demos-index.json',d=>({demos:unique(d?.demos,p=>p.path)})]
 ];
 function unique(items,key){if(!Array.isArray(items))throw Error('list');const keys=items.map(key);if(keys.some(x=>typeof x!=='string'||!x)||new Set(keys).size!==keys.length)throw Error('identity');return keys.length;}
 export async function refresh(fetcher=fetch){

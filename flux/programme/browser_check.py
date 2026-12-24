@@ -61,7 +61,10 @@ try:
             page.locator("#academy summary").first.click()
             assert page.locator("#academy details[open]").count()==1
             assert page.locator("section").count()==7
-            assert "candidats techniques" in page.locator("#quality").inner_text()
+            assert "références consultables" in page.locator("#quality").inner_text()
+            assert "offres ouvertes à l’achat" in page.locator("#quality").inner_text()
+            assert "Empreinte :" not in page.locator("#comparison").inner_text()
+            assert "Tests sur jeux de données" not in page.locator("#results").inner_text()
             assert page.locator('a[href*="buy.stripe.com"]').count()==0
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
             assert page.evaluate("window.innerWidth")<=width+1

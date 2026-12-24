@@ -55,7 +55,7 @@ class LegacyQualificationTests(unittest.TestCase):
   with patch.object(q,'verified_receipts',return_value=[receipt]):
    new=q.attach_revisions([existing],None)[0];self.assertEqual(new['sha256'],original);self.assertEqual(new['qualified_revision']['candidate_sha256'],candidate)
    result,_=factory.merge_public_feed({'products':[existing]},{'products':[new]});row=result['products'][0]
-   self.assertEqual(row['price_cents'],2900);self.assertEqual(row['sha256'],original);self.assertEqual(row['qualified_revision']['availability'],'private_candidate');self.assertFalse(row['payment_enabled'])
+   self.assertEqual(row['price_cents'],2900);self.assertEqual(row['sha256'],original);self.assertNotIn('qualified_revision',row);self.assertFalse(row['payment_enabled'])
    forged={**new,'qualified_revision':{**new['qualified_revision'],'original_sha256':'b'*64}}
    self.assertEqual(factory.merge_public_feed({'products':[existing]},{'products':[forged]})[0]['products'],[existing])
    live={**existing,'payment_enabled':True};self.assertEqual(q.attach_revisions([live],None),[live])

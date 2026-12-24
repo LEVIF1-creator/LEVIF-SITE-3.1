@@ -10,7 +10,7 @@ function render() {
     const yes=tokens.every(t=>text.includes(t));
     card.hidden=!yes || ++count>limit;
   }
-  ui.textContent=count ? Math.min(limit,count)+' sur '+count+' packs affichés' : 'Aucun pack vérifié dans ce rayon pour cette recherche.';
+  ui.textContent=count ? Math.min(limit,count)+' sur '+count+' packs affichés' : 'Aucune offre correspondante dans ce rayon.';
   more.hidden=count<=limit;
 }
 const mem=new Map();

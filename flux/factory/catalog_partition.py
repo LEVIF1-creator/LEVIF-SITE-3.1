@@ -32,6 +32,11 @@ def route(sku,split):
         if i>4:raise PartitionError("partition capacity")
     return h[:i]
 
+PRIVATE_EVIDENCE_FIELDS=frozenset(("technical_evidence","qualified_revision"))
+def public_product(product):
+    """Keep the established commercial identity; all qualification proofs stay local."""
+    return {k:v for k,v in product.items() if k not in PRIVATE_EVIDENCE_FIELDS}
+
 def index_products(rows):
     if not isinstance(rows,list):raise PartitionError("invalid feed")
     out={}
@@ -178,8 +183,14 @@ def publish_partitioned(remote,export,merge,checkpoint=None,limit=LEAF):
             if p.get("status")!="fixture_tested" or p.get("family")!="Python" or not valid_revision(p["sku"],p["sha256"],p["qualified_revision"]):
                 raise PartitionError("invalid qualified revision")
     files={};added=0;conflicts=[];dirty=False;pending=0
+    # A legacy deployment can contain old private proof summaries. Sanitize its
+    # exact rows without changing IDs, payment settings or price fields.
+    clean_legacy=[public_product(p) for p in legacy_rows]
+    if clean_legacy!=legacy_rows:
+        files[LEGACY]=encode({**old,"products":clean_legacy});dirty=True
+    legacy_rows=clean_legacy
     if raw is None:
-        # Keep the original file exactly intact for older consumers.
+        # Keep customer fields intact; remove internal proof summaries only.
         feed,result=merge(old,{"schema":1,"products":list(incoming.values())})
         split=set();groups={}
         for p in feed["products"]:groups.setdefault(route(p["sku"],split),[]).append(p)
@@ -197,9 +208,12 @@ def publish_partitioned(remote,export,merge,checkpoint=None,limit=LEAF):
         for p in legacy_rows:incoming.setdefault(p["sku"],p)
         groups={}
         for p in incoming.values():groups.setdefault(route(p["sku"],split),[]).append(p)
+        # Also process an old shard with no current local export: its customer rows
+        # are preserved, but stale proof fields must not survive the migration.
+        for prefix in shards:groups.setdefault(prefix,[])
         cache=load_checkpoint(checkpoint);processed=0
         for position,(prefix,rows) in enumerate(sorted(groups.items())):
-            old_entry=shards.get(prefix);source=digest(encode(sorted(rows,key=lambda p:p["sku"])))
+            old_entry=shards.get(prefix);source=digest(encode({"privacy":1,"rows":sorted((public_product(p) for p in rows),key=lambda p:p["sku"])}))
             remote_hash=old_entry["sha256"] if old_entry else None
             prior=cache.get(prefix)
             if isinstance(prior,dict) and prior.get("source")==source and prior.get("remote")==remote_hash and isinstance(prior.get("conflicts"),list):

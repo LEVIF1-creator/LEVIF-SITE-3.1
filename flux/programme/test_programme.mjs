@@ -13,7 +13,7 @@ test('public source counts match independently read inventories',async()=>{
  assert.equal(actual.tested,(await get('../marketplace/public-catalog.json')).products.filter(p=>p.family==='Python'&&p.status==='fixture_tested').length);
  assert.equal(actual.web,(await get('../marketplace/web-inventory-9000.json')).length);
  assert.equal(actual.sites,(await get('../sites/sites.json')).length);
- assert.equal(actual.demos,(await get('../industrial/inventory-current.json')).demos.length);
+ assert.equal(actual.demos,(await get('../industrial/public-demos-index.json')).demos.length);
  assert.equal(actual.qualification,titan.filter(x=>x.status==='qualification_pending').length);
  assert.equal(actual.collision,titan.filter(x=>x.status==='collision_review').length);
  assert.equal(actual.partitions,manifest.partitions.length);
