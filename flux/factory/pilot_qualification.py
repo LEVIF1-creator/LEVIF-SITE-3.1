@@ -175,6 +175,9 @@ PRODUCT_PROFILES=(
     ('carton_fit', 'LOGISTICS-CARTON-DIMENSION-MATCH', '5F1214F11CBFADA301004696DE2D98369BE01E8D21E8031C0D4F1FD1321440F9', None),
     ('tag_structure', 'TRANSLATION-SIMPLE-TAG-STRUCTURE', 'A9AEFA1676C60A8747FC045D78B049224A525364B64DB48479EB0A1D2239FE8E', None),
     ('cycle_round', 'LOGISTICS-CYCLE-COUNT-ROUND', '082024805524F2E8C50EC0E20E16DDB5DC698A2215104CF89AE37867FB5AD98A', None),
+    ('fefo', 'LOGISTICS-FEFO-LOT-ALLOCATION', '34FDCAA5AA2A849E655DD2CA8501DF7F233DB8066AC7F506A28F4045FA2C81E9', None),
+    ('memory', 'TRANSLATION-APPROVED-MEMORY', '5EAEA0D60A2962183A5EA1C97F70ECF39505A323F3D3161F571ADA5AE785EE75', None),
+    ('order_match', 'SALES-QUOTE-ORDER-RECONCILIATION', '6B067D0892B06D97A3B8021C188063C44C869C054ABE2325BD193F5EAA65D2CA', None),
 )
 
 def independent_workload(profile):
@@ -185,6 +188,24 @@ def independent_workload(profile):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='fefo':
+        for i in range(1000):
+            g=f'G{i:04d}';u=i%7+1;sku=g+'SKU';a=g+'L1';b=g+'L2';x=g+'R1';y=g+'R2'
+            inputs.extend([['lot',b,sku,'EA','2027-01-05',u+2,'yes'],['request',y,sku,'EA','2027-01-05',u,''],['lot',g+'L3',sku,'EA','2027-01-08',100,'no'],['lot',a,sku,'EA','2027-01-03',u,'yes'],['request',x,sku,'EA','2027-01-02',u+1,'']])
+            outputs.extend([[x,sku,'EA',a,u,1,'allocated'],[x,sku,'EA',b,1,0,'allocated'],[y,sku,'EA','',0,u,'shortage']])
+        return inputs,sorted(outputs,key=lambda r:(r[0][-2:]!='R1',r[0],r[3]))
+    if profile=='memory':
+        for i in range(1000):
+            g=f'G{i:04d}';a='Bonjour '+g;b='Salut '+g
+            inputs.extend([['memory',g+'M2','fr','en',a,'Hello '+g,'yes'],['memory',g+'M1','fr','en','  '+a+' ','Hello '+g,'yes'],['memory',g+'M3','fr','en',b,'Hi '+g,'yes'],['memory',g+'M4','fr','en',b,'Hey '+g,'yes'],['request',g+'R1','fr','en',a,'',''],['request',g+'R2','fr','en',b,'',''],['request',g+'R3','fr','de',a,'','']])
+            outputs.extend([[g+'R1',g+'M1','Hello '+g,1,'suggestion'],[g+'R2','','',2,'ambiguous'],[g+'R3','','',0,'no_match']])
+        return list(reversed(inputs)),outputs
+    if profile=='order_match':
+        for i in range(1000):
+            g=f'P{i:04d}';p=100+i;qty=i%17+1
+            inputs.extend([['order',g,'L1','S','EUR',qty+1,p-1],['quote',g,'L1','S','EUR',qty,p],['quote',g,'L2','S','USD',1,100],['order',g,'L2','S','EUR',1,100],['quote',g,'L3','S','EUR',1,100],['order',g,'L4','T','EUR',1,200]])
+            outputs.extend([[g,'L1','S','S','EUR','EUR',qty,qty+1,p-qty-1,'quantity+unit_price'],[g,'L2','S','S','USD','EUR',1,1,'','currency'],[g,'L3','S','','EUR','',1,'','','missing_order_line'],[g,'L4','','T','','EUR','',1,'','unexpected_order_line']])
+        return list(reversed(inputs)),outputs
     if profile=='carton_fit':
         from itertools import permutations
         for i in range(1000):
@@ -500,7 +521,7 @@ def qualify_one_product(state,settings):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)

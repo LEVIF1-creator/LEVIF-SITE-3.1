@@ -94,12 +94,15 @@ SPECIFIC_NEEDS=(
     ('N1209','Preselection cartons','À la mise en colis : présélectionner au plus petit volume un contenant selon dimensions, catégorie, masse.','LOGISTICS-CARTON-DIMENSION-MATCH'),
     ('E1120','Controle balises','Avant recette, comparer les suites de balises simples et l’imbrication en source/cible.','TRANSLATION-SIMPLE-TAG-STRUCTURE'),
     ('N1209','Comptages tournants','Au lancement de la ronde : fréquence par classe A/B/C, date du dernier comptage, capacité déclarée.','LOGISTICS-CYCLE-COUNT-ROUND'),
+    ('N1209','Lots fefo',"À la préparation d'un lot : épuiser d'abord la date limite la plus proche après la date d’utilisation, pour lots déclarés libérés et unités identiques.",'LOGISTICS-FEFO-LOT-ALLOCATION'),
+    ('E1120','Memoire approuvee','Pendant la préparation, retrouver la même source normalisée dans les segments approuvés de la paire.','TRANSLATION-APPROVED-MEMORY'),
+    ('D1401','Controle devis commande','Au bon client reçu ; rapproche références, quantités, prix, devises et lignes présentes ; signale les divergences.','SALES-QUOTE-ORDER-RECONCILIATION'),
 )
 SPECIFIC_ROUTES={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():workflow
                  for job,title,benefit,workflow in SPECIFIC_NEEDS}
 SPECIFIC_OCCUPATIONS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():job
                        for job,title,benefit,workflow in SPECIFIC_NEEDS}
-SPECIFIC_ROUTE_REVISION=10
+SPECIFIC_ROUTE_REVISION=11
 def route_title(title,benefit):
     import re,unicodedata
     norm=lambda text:unicodedata.normalize("NFKD",text).encode("ascii","ignore").decode().lower()
