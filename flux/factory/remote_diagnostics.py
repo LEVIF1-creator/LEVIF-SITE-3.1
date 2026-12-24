@@ -268,6 +268,11 @@ def tick(state, token):
             quality=heritage_qualification.snapshot(state,now)
             if quality is not None:envelope["heritage_quality"]=encrypt(quality)
         except Exception:pass
+        try:
+            import heritage_baseline
+            baseline=heritage_baseline.snapshot(state,now)
+            if baseline is not None:envelope["heritage_baseline"]=encrypt(baseline)
+        except Exception:pass
         # Separate encrypted enum-only proof; no raw path, command line or
         # credential is transmitted. Only a verified FLUX shortcut can be repaired.
         if isolation_ready:

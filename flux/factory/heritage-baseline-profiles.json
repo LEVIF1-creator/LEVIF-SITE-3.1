@@ -1,0 +1,3212 @@
+{
+  "D1234-PRETS-V1": {
+    "app": "prets.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Prets.csv",
+      "Prets.json"
+    ],
+    "tests": 13,
+    "inner_sha256": "66c28f0a0d8f0e78cd1754fcc74aed6af8ec27ce9f8d8a50a6a44436bb657f79"
+  },
+  "F1201-AVENANTS-V1": {
+    "app": "avenants.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Avenants.csv",
+      "Avenants.json"
+    ],
+    "tests": 13,
+    "inner_sha256": "de6f183dea1bd7c8c9623f9b4901e7ec9cb2e5e2e425adb20b3af2726813dc0a"
+  },
+  "F25-PLACES-V1": {
+    "app": "places.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Places.csv",
+      "Places.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "5c1ce62682a52576bed4aa230683668d05577e3b6282776972d2b094a2941556"
+  },
+  "CHUTES-V1": {
+    "app": "chutes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Reemploi.csv",
+      "Reemploi.json"
+    ],
+    "tests": 12,
+    "inner_sha256": "e658eaf60d2952143b442e92d563492613b51734b14b4ce1afaa29d18f249944"
+  },
+  "CONSIGNES-V1": {
+    "app": "consignes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Consignes.csv",
+      "Consignes.json"
+    ],
+    "tests": 13,
+    "inner_sha256": "ca5623aff198623fe2c9a97f37fb77ac8bd5467a7de5932f6c027a52f08e0313"
+  },
+  "E1310-EPREUVES-V1": {
+    "app": "epreuves.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Epreuves.csv",
+      "Epreuves.json"
+    ],
+    "tests": 14,
+    "inner_sha256": "7a8e00d84ad15a1b99c44d180b4bfc11bbbeda2ab1d9e47b47b84a53fc8bd715"
+  },
+  "RESERVE-STOCK-V1": {
+    "app": "reserve.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Reserve.csv",
+      "Reserve.json"
+    ],
+    "tests": 13,
+    "inner_sha256": "4b660a1f671ad69cba4e45bbc491d5ef329e14a14aa680ba336608965a0a54b3"
+  },
+  "KITS-COMPLETS-V1": {
+    "app": "kits.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Prelevements.csv",
+      "Kits.json"
+    ],
+    "tests": 13,
+    "inner_sha256": "4322379a0daad74aff1abde39335519e5578e8c6a057290b615fdd1bcb84893d"
+  },
+  "D1431-TARIFS-V1": {
+    "app": "tarifs.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Tarifs.csv",
+      "Tarifs.json"
+    ],
+    "tests": 14,
+    "inner_sha256": "b8dc5828d05d8ce0baf4c7fb2022baa25176ac7bd1eebcee25d76ed24138437c"
+  },
+  "PASSATION-MAINTENANCE-V1": {
+    "app": "passation.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Releve.csv",
+      "Releve.json"
+    ],
+    "tests": 14,
+    "inner_sha256": "a6e3ffe568af6be066ba0a51cf4d3b992a3298205ab07e66efdf3569d69af2b0"
+  },
+  "COUVERTURE-PRESTATIONS-V1": {
+    "app": "couverture.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Ecarts.csv",
+      "Couverture.json"
+    ],
+    "tests": 13,
+    "inner_sha256": "3c23b1ac2a7bf9973851df3ab31c00703825f15c578573b443b8a23457c3ed83"
+  },
+  "SORTIES-FIFO-V1": {
+    "app": "fifo.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Sorties.csv",
+      "Inventaire.json"
+    ],
+    "tests": 13,
+    "inner_sha256": "afb5e90569606bb790dd1fe76c43fcc7d67954985991c98bca21aab32efcd807"
+  },
+  "TEMPS-PRESTATIONS-V1": {
+    "app": "temps.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Temps.csv",
+      "Temps.json"
+    ],
+    "tests": 14,
+    "inner_sha256": "df484fe88bbf2a0577fcd006091ab8b4eb897f0b400e8b8ecceb56581b042b11"
+  },
+  "PREREQUIS-ATELIER-V1": {
+    "app": "ordres.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Ordres.csv",
+      "Ordres.json"
+    ],
+    "tests": 14,
+    "inner_sha256": "b44086c04a4bce438d86a5264710ff58023f133c0f4fe7d824edee52dfbf6671"
+  },
+  "PIECES-COMPATIBLES-V1": {
+    "app": "pieces.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Pieces.csv",
+      "Pieces.json"
+    ],
+    "tests": 14,
+    "inner_sha256": "f17254d2b237eb0c4523e1ddfc6b8bfed731c7063cc66847962d6461173a0788"
+  },
+  "G1410-REMISES-V1": {
+    "app": "remises.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Remises.csv",
+      "Remises.json"
+    ],
+    "tests": 13,
+    "inner_sha256": "bc76dbd010efae5cf1fdc41213521e52ae7b6796f8227860e920fdcac5475346"
+  },
+  "QUAIS-CAPACITE-V1": {
+    "app": "quais.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Repartition.csv",
+      "Quais.json"
+    ],
+    "tests": 14,
+    "inner_sha256": "b32d37402fe4811c39b94f7195850af877b7347ba64beb598cb16b4da7929cf5"
+  },
+  "SUBSTITUTIONS-COMMANDE-V1": {
+    "app": "substitutions.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Substitutions.csv",
+      "Substitutions.json"
+    ],
+    "tests": 14,
+    "inner_sha256": "959064a6c08edfab2487cb2f35aa470b0ab8e87f7d97112a34a08511aea8f870"
+  },
+  "COMPTEURS-ENTRETIEN-V1": {
+    "app": "entretien.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Entretien.csv",
+      "Entretien.json"
+    ],
+    "tests": 14,
+    "inner_sha256": "9a2b4fe96c27b7c7795860a45c0ce4f290d49105709724090ffec7de5f50684b"
+  },
+  "CONVERSIONS-CONDITIONNEMENT-V1": {
+    "app": "conversions.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Conversions.csv",
+      "Conversions.json"
+    ],
+    "tests": 14,
+    "inner_sha256": "4c9cefeaf73fe6d6ebc7186ea1d4fd547f57820478dce11702f7e74d3060fdb8"
+  },
+  "SAV-RECIDIVES-V1": {
+    "app": "sav.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Historique-SAV.csv",
+      "Historique-SAV.json"
+    ],
+    "tests": 14,
+    "inner_sha256": "84903b5e9fddff4a7684e9f08ded08884d350d660baa3ad1e08fcf5562984c7b"
+  },
+  "FORFAITS-IMPUTATION-V1": {
+    "app": "forfait.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Imputation.csv",
+      "Imputation.json"
+    ],
+    "tests": 14,
+    "inner_sha256": "fc383811089282bce1f397a5c500bdfef3c84f0137a48a9737b08936c552b4e0"
+  },
+  "COLIS-CHARGEMENT-V1": {
+    "app": "colis.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Chargements.csv",
+      "Chargements.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "63eaf5d6cf0cbaccf3dad4ca260e97360381c008859ff48ce9e4f78d1ddd0387"
+  },
+  "PIECES-INTERVENTION-V1": {
+    "app": "pieces.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Pieces-intervention.csv",
+      "Pieces-intervention.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "05c4677c499bfb95ec7092005c96b5cd32c436570254d276a7d38ccc926ac170"
+  },
+  "BILANS-SOUS-COMPTEURS-V1": {
+    "app": "ventilation.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Bilans.csv",
+      "Bilans.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "5ea2f00a96af8b1854d3ce0caf8b81fa07703951174fbabba5304c9d235dc948"
+  },
+  "FORMATION-PRESENCE-V1": {
+    "app": "presence.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Presence.csv",
+      "Presence.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "34e7946d05af2a6e60823c10e2a454723abef8278699795e41088240ac2f2fea"
+  },
+  "FEUILLES-COUPE-V1": {
+    "app": "coupe.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Feuilles.csv",
+      "Feuilles.json"
+    ],
+    "tests": 14,
+    "inner_sha256": "60f316e8307feb94af12a77fa3d8cc8ecd4abe09504a7b9656d134e763c98276"
+  },
+  "DELAIS-FOURNISSEURS-V1": {
+    "app": "echeances.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Echeances.csv",
+      "Echeances.json"
+    ],
+    "tests": 16,
+    "inner_sha256": "c4fab5829e7dbc341de7609a2f8ccccde27ed5b0d85f9a6f3ad2278c6533ed53"
+  },
+  "RENDEMENT-MATIERE-V1": {
+    "app": "rendement.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Rendement.csv",
+      "Rendement.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "c3cb93818944a2737f9f1e35d1f6b11acc10e6d03691c15e5389ec0fe3b20091"
+  },
+  "CHAMBRES-NUITEES-V1": {
+    "app": "nuitees.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Sejours.csv",
+      "Sejours.json"
+    ],
+    "tests": 14,
+    "inner_sha256": "4e05e617dbd108bf5dd229f5c2b65029554cc7aa9f02e8de92e89599ce9d63ae"
+  },
+  "INVENTAIRE-DECALE-V1": {
+    "app": "inventaire.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Inventaire.csv",
+      "Inventaire.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "a823bb37fdb9c4c0ca75c42d539fce094b5c7d6ee409589510de387bb5309ecb"
+  },
+  "RETOURS-QUALITE-V1": {
+    "app": "qualite.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Retours.csv",
+      "Qualite.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "019f9b3344af37392cd2e4afadbbc326ebd6a6114ab4147378fea4b4b9880a05"
+  },
+  "ACCEPTATION-STOCK-V1": {
+    "app": "acceptation.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Acceptations.csv",
+      "Reservations.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "19b249dd0da8333c3531ec5fd2e6cbdda4ab0be183185795f4e09ed3628e57aa"
+  },
+  "ANNULATION-EXPEDITION-V1": {
+    "app": "annulation.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Annulations.csv",
+      "Expeditions.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "015499e0f1e9349a6b9bb0ba7612afd964780e364c23cb3c49abb459c8bd9593"
+  },
+  "DOUBLE-LIVRAISON-V1": {
+    "app": "livraisons.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Doubles.csv",
+      "Colis.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "a843a071440b95d16dbd0b0d38a635c88813609a4c3926479049bb11c4ab4971"
+  },
+  "ADRESSE-ETIQUETTE-V1": {
+    "app": "adresse.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Etiquettes.csv",
+      "Versions.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "9b8472828bd875296a63b3562d60c084c0a0c0fe2e9e34d9f7eb84bb48fe6d13"
+  },
+  "AVOIRS-RETOURS-V1": {
+    "app": "avoirs.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Avoirs.csv",
+      "Retours.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "3110b6ff9c3e2d1af5013bea7e53c46e2dbabe92949e1e96dd0d7a95b623b98f"
+  },
+  "PERIMETRE-SIGNATURE-V1": {
+    "app": "signature.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Signatures.csv",
+      "Mandats.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "95febb6223c505bd212c35782874a8df6a426e42e4671d9dc05600b1a5d17bd6"
+  },
+  "RETOUR-KIT-V1": {
+    "app": "kit.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Restitutions.csv",
+      "Composants.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "2adc90aec05a347d02f178add3dd11151745de4e9a4ef338fcb0b8f90de9f44a"
+  },
+  "LECTURE-CONSIGNE-V1": {
+    "app": "consigne.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Consignes.csv",
+      "Lectures.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "2c0d8614450c6bcae5bc730b2af24b4cb288e720bd895330eb43cfe8cc167965"
+  },
+  "DELAIS-RECLAMATION-V1": {
+    "app": "delais.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Echeances.csv",
+      "Reclamations.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "7a8ea9b5eac5997d6625635c8a2246cd0af64cbcc9bce4093a97cd362303d3bb"
+  },
+  "REFERENCE-HISTORIQUE-V1": {
+    "app": "reference.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "References.csv",
+      "Correspondances.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "7a21500979cf10d9a1bf55dfca4b4baa3a590309558bb4196fd54021594425e8"
+  },
+  "APPELS-CADENCE-V1": {
+    "app": "appels.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Cadences.csv",
+      "Appels.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "67e3c71aed6c15c6995d8baf5c6c49acda6d61183e6216198301a0aafd1349d9"
+  },
+  "VISITES-CADENCE-V1": {
+    "app": "visites.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Visites.csv",
+      "Cadence.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "de0617a8434e129f46343046909dd18f9578f0d7035e81ea97a1dbb701dd6af0"
+  },
+  "REMISE-EN-ETAT-V1": {
+    "app": "marges.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Marges.csv",
+      "Locations.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "35640c858daf62910a373d1f8371337987a835d0a4d6c03563e07a1d66432218"
+  },
+  "TAUX-CONVENU-V1": {
+    "app": "taux.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Conversions.csv",
+      "Taux.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "05fcad97ac8151252fbfe13d6ab4d12226da7c2a108c8cb8c2ced28ef6a93b4a"
+  },
+  "OCCUPATION-POSTES-V1": {
+    "app": "occupation.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Occupation.csv",
+      "Equipes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "39f43fa7043c3f7646a71315f08251933e6c8c8939a680f33303d59dc5e1de2b"
+  },
+  "IMPORT-DELTA-V1": {
+    "app": "delta.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Ecarts.csv",
+      "Import.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "276c19e91db7ecc7b385ef49924b51af74b89e0afbb7e71af7873597ce5afbbf"
+  },
+  "PRORATA-COLIS-V1": {
+    "app": "prorata.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Ventilation.csv",
+      "Lots.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "0be914a73ff22e3343428b37a2d4598a3acb841789c6f901bf27fb581e1e9a65"
+  },
+  "BONS-PREPAYES-V1": {
+    "app": "bons.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Prestations.csv",
+      "Bons.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "31ef511e27ca3d8f171a74b2ee22e9010f623483249f84afa78b1902584dbd1a"
+  },
+  "PERIMETRE-MEDIAS-V1": {
+    "app": "medias.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Perimetres.csv",
+      "Medias.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "639f68702b688da6c4e4ac4236f55979ab87eed7e021c88326105ee3d72a58fc"
+  },
+  "RELAIS-COLIS-V1": {
+    "app": "relais.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Relais.csv",
+      "Relais.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "e567ddbf38585d883563e42674a78db157233c3c80178b4ae457d492b4fb92ef"
+  },
+  "ACHATS-FRACTIONNES-V1": {
+    "app": "achats.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Achats.csv",
+      "Achats.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "9e033b4e738332560fe9d812e4130258510179b9fa390ec187b3c15790402b1d"
+  },
+  "PRET-SAV-V1": {
+    "app": "pret.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Prets.csv",
+      "Prets.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "332b4bb2fc961c9918fb4515ea6d720fb7c963ec2f2e50d47543b6e1c1b42109"
+  },
+  "CAPACITE-NETTE-V1": {
+    "app": "capacite.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Capacite.csv",
+      "Capacite.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "cb5f3af34d88074835c67e060de760992faeb20c634d3404c965677f40e811e4"
+  },
+  "ACOMPTES-COMMANDES-V1": {
+    "app": "acomptes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Acomptes.csv",
+      "Acomptes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "feb62b1b61d4758fc64c93548ed6e520b6b0022b64a7faf9f298f4f29f5219c3"
+  },
+  "CASIERS-RETRAIT-V1": {
+    "app": "casiers.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Affectations.csv",
+      "Affectations.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "efc894de6bd123a9efac4b82a55148075b9ee4f5c7a1932b2759e60df6a2d378"
+  },
+  "ROTATION-CHAMBRES-V1": {
+    "app": "rotation.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Rotation.csv",
+      "Rotation.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "3889c561bacd0bb23848d9bd3b4da9438c867657283555a304c284308ff294b0"
+  },
+  "HORLOGES-ATELIER-V1": {
+    "app": "horloges.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Chronologie.csv",
+      "Chronologie.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "00606407ada2cffc87d7abc97e23b33a864a50f4421bdfc23eaa94d2f6ec15b6"
+  },
+  "RELEVES-HORS-LIGNE-V1": {
+    "app": "releves.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Releves.csv",
+      "Releves.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "3353c905548bd0ded5a2b3cd941c7efebe9b10e4dd5f352255551a2a46382fff"
+  },
+  "PANIERS-FOURNISSEURS-V1": {
+    "app": "paniers.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Paniers.csv",
+      "Paniers.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "70104b07d20e5c6ebdd448177e63c65ec748a5088770cf704b1c551f52315033"
+  },
+  "CORRECTIONS-EPREUVE-V1": {
+    "app": "epreuve.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Corrections.csv",
+      "Corrections.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "8200a1c0ec25072d0a8d7814bdc5ab7494ee2716c19e8c1ccdc3c58365132d4a"
+  },
+  "PRESENCE-SALLES-V1": {
+    "app": "presence.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Salles.csv",
+      "Salles.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "2d8a37fadf743ec26231a5709425b720ac98996322cd454c68b2fd353fcc861c"
+  },
+  "FORFAIT-IMPRESSIONS-V1": {
+    "app": "impressions.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Impressions.csv",
+      "Impressions.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "053f2028d481620a3d0efccde20f35c740d80dcfd4796b7068a384388280b6f9"
+  },
+  "REMISES-CAISSE-V1": {
+    "app": "caisse.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Remises.csv",
+      "Remises.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "2314b6147d58fb74c360389ac4d3beeb57a2f493cff3821b458500f90270bfd9"
+  },
+  "LOTS-FINITIONS-V1": {
+    "app": "finitions.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Finitions.csv",
+      "Finitions.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "d5adb39382592b77cdac738effacc6a9e18974ee9c8cf1612b2ed12ae250cf67"
+  },
+  "VISUELS-GRAND-FORMAT-V1": {
+    "app": "visuels.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Visuels.csv",
+      "Visuels.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "f271cf91cb10398ba4f05b278d0548aed47dcc247727d77a8cb7a8ba4a190596"
+  },
+  "DECORS-VITRINES-V1": {
+    "app": "vitrines.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Vitrines.csv",
+      "Vitrines.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "39db8143b92989fb7a392c07b97edb414fcbd9136b8fcfcb0b52e7d2216fbf33"
+  },
+  "DELAIS-SUPPORT-V1": {
+    "app": "support.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Delais.csv",
+      "Delais.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "1aa4239152da19b0d8f46621ae1735fed90e100373c6bbc633e59745fb935605"
+  },
+  "TRACES-NOTIFICATIONS-V1": {
+    "app": "notifications.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Notifications.csv",
+      "Notifications.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "b76e19c7429bf00258b9cb9f4391218440851478de105b4363bbf4b7fc02936c"
+  },
+  "PESEES-COLLECTE-V1": {
+    "app": "pesees.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Collectes.csv",
+      "Collectes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "d318c2f0a6f1af8deac6e7a0ffd1ec2390a0d2617bef01687c34721c0f52f10e"
+  },
+  "PLACES-ATELIERS-V1": {
+    "app": "places.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Ateliers.csv",
+      "Ateliers.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "7209c79310695e073d83adab1d49256c84ea1e294ccb99130c5e02a6177f4cf4"
+  },
+  "CONTROLES-CROISES-V1": {
+    "app": "croises.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Controles.csv",
+      "Controles.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "e26ef6500db1669405a0a1408a66722cfda92d57ff6bb0d9b0fe1b5edc4d5381"
+  },
+  "OBJETS-TROUVES-V1": {
+    "app": "objets.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Objets.csv",
+      "Objets.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "74e22a21511c6ff5ab4d7b0b70b3e4dfe2b56953d94eb59ea7f8df40d10ed20e"
+  },
+  "LECTURE-SOUS-TITRES-V1": {
+    "app": "lecture.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Lecture.csv",
+      "Lecture.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "55d72b6dac19b476948db265490d3ebcf8cd8b8de1201552c35682260269fca2"
+  },
+  "ROTATION-EXPOSITIONS-V1": {
+    "app": "expos.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Expositions.csv",
+      "Expositions.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "b47e3a39e31c25a4d9fc9173b4f15e54eadfd71a2be60f7f5ce92d1d284679aa"
+  },
+  "COPIES-RUSHES-V1": {
+    "app": "rushes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Rushes.csv",
+      "Rushes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "ef6212c3120a5ee1c1ea788bd5ae90393431da0f265892e06b2bd8a7a40fa427"
+  },
+  "RESERVES-POSE-V1": {
+    "app": "reserves.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Reserves.csv",
+      "Reserves.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "1b107c5e7c5124a7bfb8b576125111b8593cbff93be3101e352b8275c137367b"
+  },
+  "TRADUCTIONS-VARIABLES-V1": {
+    "app": "variables.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Traductions.csv",
+      "Traductions.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "444302fbff77d594c52ca1b6c95caff79ede07bd620a7083179da53bc29b6bba"
+  },
+  "PRIX-RAYON-V1": {
+    "app": "prix_rayon.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Prix-rayon.csv",
+      "Prix-rayon.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "55aabe759c452d50e7f1df953722e3dfad18e59401436cb5e057e484d6a80bca"
+  },
+  "ZONES-EXPEDITION-V1": {
+    "app": "zones.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Zones-expedition.csv",
+      "Zones-expedition.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "2fc54084d80489d32c817b3ab4afdbfe5e853d20c83969d524ba4e905b2112ad"
+  },
+  "SECHAGE-ATELIER-V1": {
+    "app": "sechage.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Sechage.csv",
+      "Sechage.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "5ac602f9c7ec044b5d31b7716d4b63398cb7100d140beb5afaccd9ec78802a24"
+  },
+  "CARTES-TOURNAGE-V1": {
+    "app": "cartes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Cartes.csv",
+      "Cartes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "727c3b22d1d718755eea5158767d0aab189b1ce2129770045fe0a87c17e9f3af"
+  },
+  "SIGNALETIQUE-EXPO-V1": {
+    "app": "signaletique.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Signaletique.csv",
+      "Signaletique.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "15d871480939bf32caa5f8638b9dc5dd7873ae74df4c5076ae73a1b58a8cb7d6"
+  },
+  "ORDRE-EPUB-V1": {
+    "app": "ordre_epub.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Ordre-epub.csv",
+      "Ordre-epub.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "ef88e75a1cb7163748b39d4341d62ce98ebd6747569cf49c4ea8f152122d346f"
+  },
+  "ACCORDS-FINITION-V1": {
+    "app": "finition.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Finition.csv",
+      "Finition.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "0e2f5021e9b462c273af9e284397febc7d85b546f4d46ff57195a8714b7fe2db"
+  },
+  "DERIVE-AUDIO-V1": {
+    "app": "derive.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Derive.csv",
+      "Derive.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "aa27adc54ef0b290618179240fb7e9f275b8aa91c2aa1011fdb4b1274b14ec46"
+  },
+  "RUBAN-DEFAUTS-V1": {
+    "app": "ruban.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Ruban.csv",
+      "Ruban.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "20714bdd65f34621db507cf3538c2086ce65ae6ce4c89b1d09940983caa92d43"
+  },
+  "CADRAN-REPARTI-V1": {
+    "app": "cadran.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Cadran.csv",
+      "Cadran.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "55b2d97a1131096b3038723c1f88b1de9d1af152fd5f144ae3b9d18f178fc504"
+  },
+  "COUPONS-TEXTILE-V1": {
+    "app": "coupons.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Coupons.csv",
+      "Coupons.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "6b93cdd14f3ee77d53b7cd1cf345d791799e6c5cb00edea8fca92e02e02439cb"
+  },
+  "ORDRE-PRESSE-V1": {
+    "app": "presse.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Presse.csv",
+      "Presse.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "3287d94b5d724ec7d76965c1249979f786f712da2c1ec31a9fded32c770737a3"
+  },
+  "POINTS-RETOUCHES-V1": {
+    "app": "points.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Points.csv",
+      "Points.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "27195dadf79f971f2dc3978af598b4e3dd80fda088a1627d325eedd2d7cf719a"
+  },
+  "COTES-COLLECTION-V1": {
+    "app": "cotes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Cotes.csv",
+      "Cotes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "16b66d5607dfe2058542789b33ebaafb0cf949d6fa526cd9f95c2536eb031bee"
+  },
+  "ORDRE-FILMS-V1": {
+    "app": "films.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Films.csv",
+      "Films.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "5026d536eaf476c7132fe17538294537cae23380621f225b99994a620e8062e2"
+  },
+  "TIROIRS-FONDS-V1": {
+    "app": "tiroirs.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Tiroirs.csv",
+      "Tiroirs.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "5d0756bdc57631faf069b295ae3976fc5a20e287a7c4fad82babb503ec052aa7"
+  },
+  "CARTOGRAPHIE-WAV-V1": {
+    "app": "canaux.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Canaux.csv",
+      "Canaux.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "15493b39c1b4c556c01efa5ffe5c58506a6979d99aa81e46fc239ae23eb6ddc3"
+  },
+  "STOCK-ORDRE-V1": {
+    "app": "stock.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Stock.csv",
+      "Stock.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "ed0f28a0f81f66a201264fab771bad6b762cb2b58654a198a66efe2dc6b72e28"
+  },
+  "CORRECTIONS-PLAGES-V1": {
+    "app": "corrections.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Corrections.csv",
+      "Corrections.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "c1d23a316d838bf38a2939a84d051d24a5e79fdb057332669f5481cf020167ca"
+  },
+  "TRACES-POLYLIGNES-V1": {
+    "app": "traces.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Traces.csv",
+      "Traces.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "2f0fc2f972590657d78e557ce41b7e16a764c03eec14ec1f43434cd6c9169c84"
+  },
+  "PUPITRES-V1": {
+    "app": "pupitres.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Pupitres.csv",
+      "Pupitres.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "511a2453587ef9ca280b40ea4604b13c98d20f39e6fd60f0997c71bc72057c83"
+  },
+  "COUVERTURE-VIGNETTES-V1": {
+    "app": "vues.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Couverture.csv",
+      "Couverture.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "65939f3f58a296bdc3406831dea5720b71787526a4b76fcfaa9eaab53f739359"
+  },
+  "ANNEXES-TOURNEE-V1": {
+    "app": "annexes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Annexes.csv",
+      "Annexes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "319e1104b9682361e0ac4c3af78b8c9b9fdabf4fe1ec77bd1ff8f88b4554fc54"
+  },
+  "ALIGNEMENT-FOLIOS-V1": {
+    "app": "folios.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Folios.csv",
+      "Folios.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "428bb7d7b9d2b5f6ccfd823a2c677b6fbdc5711985eafcac09c4ea86979ea2b8"
+  },
+  "ORDRE-CUISSON-V1": {
+    "app": "ordre.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Ordre.csv",
+      "Ordre.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "0bc16166b949ac08bea86d2dfa21c7e75eef87680bb7948b6892aba53dffb6e9"
+  },
+  "TRAJET-CHASSIS-V1": {
+    "app": "trajet.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Trajet.csv",
+      "Trajet.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "fd5b5462570495244c554c5d649b344e8e8fb76cc51a966066e8c7c27a840630"
+  },
+  "COTES-NUMERISEES-V1": {
+    "app": "cotes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Cotes.csv",
+      "Cotes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "01fe400e769059132464f9adb4420f34eabd3510cfa6212c1d23e43d2acaa674"
+  },
+  "PASSAGE-VERSIONS-V1": {
+    "app": "passage.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Passage.csv",
+      "Passage.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "f62b1d1c3777669527be45d29cc9399f9946cd831615bcebce4f946e65e1c681"
+  },
+  "PLIAGE-CUBIQUE-V1": {
+    "app": "pliage.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Pliage.csv",
+      "Pliage.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "87f7412b6d5d414d8c09551a0ecaf09e8f4824bf3623b7b5d7dc99107a6a6085"
+  },
+  "EPROUVETTES-PAPIER-V1": {
+    "app": "papier.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Papier.csv",
+      "Papier.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "bfcaed3c694d1db9e8eefb8e3d2e774c463de2874ac29980da5949a23dc90d0a"
+  },
+  "BOUCLES-REGIE-V1": {
+    "app": "boucles.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Boucles.csv",
+      "Boucles.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "114b9cc98b6875cb80841e69f788a349e385d458cb69d3cf8db522d52cbcff0a"
+  },
+  "COUVERTURE-ZOOM-V1": {
+    "app": "zoom.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Zoom.csv",
+      "Zoom.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "91e6ff3a5e0f59035291b808aadc1e7840aa6fe0b74c2e644fd8d1bec92c2b3d"
+  },
+  "COLLATION-SERIES-V1": {
+    "app": "collation.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Collation.csv",
+      "Collation.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "db8b039f44f37509470a5c15000778a30863b9cb62ef6b6755977ba3b24361ab"
+  },
+  "RESPIRATION-SOUS-TITRES-V1": {
+    "app": "respiration.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Respiration.csv",
+      "Respiration.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "5573060c54a45d945c3102f29993ed8cbafcd85ce9ee2c285f4ad0e4f6402c78"
+  },
+  "JOINTS-DECALES-V1": {
+    "app": "joints.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Joints.csv",
+      "Joints.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "a6132d239b691f905103a8269bd9d21745ef2f4cdd1dd1cf58f5a9eadfecb5af"
+  },
+  "CALAGE-PANNEAUX-V1": {
+    "app": "calage.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Calage.csv",
+      "Calage.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "e1e566cfbf0093038445b13d8556b58ce9d039e41ab683aa4c1c16493ffb3d78"
+  },
+  "NAVETTE-PARTAGEE-V1": {
+    "app": "navette.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Repartition.csv",
+      "Repartition.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "68d135c6046ff81a6e82f4855d279ae4e56bbe4fddefa58f28dea65cc39c991f"
+  },
+  "LECTURES-PAR-TOTAUX-V1": {
+    "app": "lectures.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Lectures.csv",
+      "Lectures.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "7256c216fb39e9a2386c4af60f7a4b0b440c83d2bd9f16e9b1a180f3766db02c"
+  },
+  "RETRAITS-BIBLIOBUS-V1": {
+    "app": "bibliobus.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Bibliobus.csv",
+      "Bibliobus.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "5e1e58819db344c1252e6951243d2ddfe91202ccfd65ab1db3155dc2dbfe300b"
+  },
+  "REPRISES-ENTRE-MICROS-V1": {
+    "app": "micros.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Micros.csv",
+      "Micros.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "352ec961b1e35542b200d2aa0def01b97efee83e02b2f3523770c129fd95c5db"
+  },
+  "POINTS-ATTACHE-POCHOIR-V1": {
+    "app": "pochoir.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Pochoir.csv",
+      "Pochoir.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "373594cca55c012479b440c06961bd2a1a89fbd8e897b13859585a6e8afca080"
+  },
+  "VUES-EN-SALLE-V1": {
+    "app": "vues.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Vues.csv",
+      "Vues.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "da5ec48154ce07ff059cc1aacf9e3a1cbcd74dfa8640fd630e7b8a9e239b981f"
+  },
+  "SIGNATURE-MOTIFS-V1": {
+    "app": "motifs.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Motifs.csv",
+      "Motifs.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "dd7fca03c2502d696c5584d79a40becb093ff09a8f03efe2c7ce8b03214b5b5d"
+  },
+  "FASCICULES-V1": {
+    "app": "fascicules.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Fascicules.csv",
+      "Fascicules.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "91b247b9ed09bb0686d4a431e00e23509a4202786fc45fb7193a61a966c1203f"
+  },
+  "VITRINE-LIBRAIRIE-V1": {
+    "app": "vitrine.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Vitrine.csv",
+      "Vitrine.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "e90961de0adc0801123750ffae0261cd754624a064aec086d9b6d7369a77f1bc"
+  },
+  "EQUERRAGE-CADRES-V1": {
+    "app": "equerrage.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Equerrage.csv",
+      "Equerrage.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "9f0d2573be8275f6dbbc0ea04a069d316a93608cf103039a360f6610652b0416"
+  },
+  "COUVERTURE-NETTETE-V1": {
+    "app": "nettete.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Nettete.csv",
+      "Nettete.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "6c1a6ca4f0f0b9b1e42444c7a8e30a1adbea60ee914ae7099da6f8e7491a9bac"
+  },
+  "APPOINT-CAISSE-V1": {
+    "app": "appoint.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Appoint.csv",
+      "Appoint.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "7cd40e720b2d87926436c281a7b23e8e33ff0eb2872a028fab39fff5c8f2e02a"
+  },
+  "TRACES-ENTRETIENS-V1": {
+    "app": "traces.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Traces.csv",
+      "Traces.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "9fb42c0661efe98e99b2d5599cc062e96cae058dd6aeac6218320bed1fbe21b5"
+  },
+  "JAUGE-EAU-PLUIE-V1": {
+    "app": "jauge.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Jauge.csv",
+      "Jauge.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "d41e5c3500f6b98613c4e087cdd18bac067824cf1fbe5839dd7ffd71005d983c"
+  },
+  "COUVERTURE-PERMANENCE-V1": {
+    "app": "permanence.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Permanence.csv",
+      "Permanence.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "74b4a1462e8e7725f385d968dec584a1c726e0afd9303859d3fa8128a54cc8d2"
+  },
+  "BOITES-EN-SALLE-V1": {
+    "app": "boites.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Boites.csv",
+      "Boites.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "715eb3446231f390086c9933ea561441ca7ced6a50b973431ea43baf603afaed"
+  },
+  "CONTINUITE-LANGUES-V1": {
+    "app": "langues.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Langues.csv",
+      "Langues.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "8ce4039e2d2b86c25dd3536d0fb4bde2a500fe30d0f5b3ae6288492f33785eda"
+  },
+  "ATELIER-ZIP-V1": {
+    "app": "assemblage.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Assemblage.csv",
+      "Assemblage.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "7ce8b3c12d472083a28b4d086575a71c72d0b42f7b7649832aeb3a4324bb7041"
+  },
+  "IMPORTS-LIVRAISON-V1": {
+    "app": "imports.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Imports.csv",
+      "Imports.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "17b00ba3005853adfcb10c37e5d543593b67157e83c5d2471a986081ef0aa34b"
+  },
+  "ADAPTATEURS-REGIE-V1": {
+    "app": "adaptateurs.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Adaptateurs.csv",
+      "Adaptateurs.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "e6c0479f9d58ad6f1b72f15d4f1e4db492769927ddf8b32763d095a7279ba3bb"
+  },
+  "FENETRES-DE-PRESSE-V1": {
+    "app": "presse.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Presse.csv",
+      "Presse.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "40d3cbebfa6eed791d282361eba6f95af7db14cb834d517ae12ae3c75a64c220"
+  },
+  "TRAITS-DE-COUPE-V1": {
+    "app": "traits.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Traits.csv",
+      "Traits.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "912224160fbc37c8a97114508554bb3aef1e962d19561d46885ccfd25839ce70"
+  },
+  "FILS-DE-SAUT-V1": {
+    "app": "fils.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Fils.csv",
+      "Fils.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "6e5a1ffcbcac6e6f382f087240ec77d1bf96a8e23e29635a824027f52de09198"
+  },
+  "EQUILIBRE-CAISSES-V1": {
+    "app": "equilibre.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Equilibre.csv",
+      "Equilibre.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "134e71dff683b677cb1f4edbab5f66e242bdfae6c7b848f9de37a76415f1dcae"
+  },
+  "RECTIFICATIONS-STOCK-V1": {
+    "app": "rectifications.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Rectifications.csv",
+      "Rectifications.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "736491df74cce5e71e19d2df89e47b9e9402911bff070c9defd8a85152bf2e60"
+  },
+  "RETRAIT-CUISSON-V1": {
+    "app": "retrait.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Retrait.csv",
+      "Retrait.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "84ae6662ac35035bff6dab0f64bfcb4f339cb0f5d8b7ec87f3c92d5a5baa393d"
+  },
+  "PERFORATIONS-RELIURE-V1": {
+    "app": "perforations.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Perforations.csv",
+      "Perforations.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "d423c605bd2ad8c4ee78f15142a2d5b4fb16ef09256063b30e828a36862b13f1"
+  },
+  "QUETES-SORTIES-V1": {
+    "app": "quetes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Quetes.csv",
+      "Quetes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "46efdac51a2da614f546eaef97246af59042b0140b0099c9e94f9dee1194c5b8"
+  },
+  "CUMUL-TOLERANCES-V1": {
+    "app": "tolerances.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Tolerances.csv",
+      "Tolerances.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "1a82d353c21741caf6694c21ce610b8f407fce275033d8f14059679034e50f36"
+  },
+  "CHASSE-LIVRETS-V1": {
+    "app": "chasse.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Chasse.csv",
+      "Chasse.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "34afc855cd68b25495702b3b056c48813f5aeb4c7020f1e21638655ba148f7c2"
+  },
+  "MEMOIRE-SCENES-V1": {
+    "app": "scenes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Scenes.csv",
+      "Scenes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "7873e07c570057adcc932452ddafbc6427146b36bb5464c01bc793e2d8a54de5"
+  },
+  "COLLISIONS-IMPORT-V1": {
+    "app": "collisions.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Collisions.csv",
+      "Collisions.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "4cc358b16b8f980001c18dd6652c8c012a004f23cd008795403193c87b8085d5"
+  },
+  "CONSOLIDATION-BRANCHES-V1": {
+    "app": "fusion.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Consolidation.csv",
+      "Consolidation.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "4e3f6d60962cc0a24fe7fa35c52ca06607fdca5bf1cb4360b9a7b6698bdbf39c"
+  },
+  "ROTATIONS-ANIMATION-V1": {
+    "app": "rotations.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Rotations.csv",
+      "Rotations.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "9e3922f7d0132117312d4bd041bc158819b2f1c82bbff27b1294c83e7702ed33"
+  },
+  "RESERVE-NOTES-V1": {
+    "app": "notes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Notes.csv",
+      "Notes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "6837173fddc04c4aa429963c63f737f837934013391a3e7a78cf797f231cd622"
+  },
+  "STATUTS-MIGRATION-V1": {
+    "app": "statuts.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Statuts.csv",
+      "Statuts.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "6b45094e341c674d23a75a3472ff62adbaa1bc91b51959cb6f132088ae4ed2bb"
+  },
+  "INDEX-THEMATIQUE-V1": {
+    "app": "index.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Index.csv",
+      "Index.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "9fbd6c4fd2dc17d4ebe23d2cbade7a70ca975f1ea96b3cc2451c509ece7317d6"
+  },
+  "ENCARTS-LANGUES-V1": {
+    "app": "encarts.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Encarts.csv",
+      "Encarts.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "eb7180385af8961040e8919b411288a92228e5e1dc1aaef74be82d6eac30fab6"
+  },
+  "COUVERTURE-PANORAMAS-V1": {
+    "app": "panorama.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Panorama.csv",
+      "Panorama.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "3e3005c54a8c666859c6924a2e916a1381e91bfa4cbec89b9b374c621608e765"
+  },
+  "TRICOT-RAPPORTS-V1": {
+    "app": "tricot.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Rangs.csv",
+      "Rangs.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "05c22274f0a2e14235bc15655f32709cfb06903e65f6211f6473486a18c24f62"
+  },
+  "MAILLAGE-ARETES-V1": {
+    "app": "maillage.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Maillage.csv",
+      "Maillage.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "7d7f426040961e2b094a77fdf99496c5c07d23e454ae7c9213f40b3f99a70d71"
+  },
+  "CONTRASTE-THEMES-V1": {
+    "app": "contraste.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Contraste.csv",
+      "Contraste.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "018d159b0c1d11d62a813a9a0a15f8a75a27ac88925213dc148ced9d91be0e45"
+  },
+  "RACCOURCIS-CONTEXTES-V1": {
+    "app": "raccourcis.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Raccourcis.csv",
+      "Raccourcis.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "5f654b7ff81f913021f80423d35561263decc5077d909f6cdb262b5eced2d97e"
+  },
+  "BOUCLES-MUSICALES-V1": {
+    "app": "boucles.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Boucles.csv",
+      "Boucles.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "e761cfd4c724cf3be2c5544f07d0e65af919be6fb7f19a9b90f674ad08adaf0c"
+  },
+  "ATLAS-PIVOTS-V1": {
+    "app": "pivots.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Pivots.csv",
+      "Pivots.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "668880da560dc31b844c0dac6858725c57bca30e4b1f095df51433d2b91af438"
+  },
+  "SERIES-EXPOSITION-V1": {
+    "app": "series.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Exposition.csv",
+      "Exposition.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "164817ec1d783cacf0f21b9954352c9a792e6468e0606183d68b8169a3df5ce6"
+  },
+  "NOTICES-MONTAGE-V1": {
+    "app": "notice.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Notice.csv",
+      "Notice.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "f4f53ce7e6898bdccf023ee1b4cdf9e7ca8356b32b240394456205371a460e19"
+  },
+  "ACCORD-ANNOTATIONS-V1": {
+    "app": "accord.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Accord.csv",
+      "Accord.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "94cba4f9cdb635be9ab41e2b78eaa9ff287cc18ed9590870694794cc03b55572"
+  },
+  "CLOISON-DATASETS-V1": {
+    "app": "cloison.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Decoupage.csv",
+      "Decoupage.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "4930236118bf61333668f897e15df3d7f19419dc334a494377b64a2e61ae8eb8"
+  },
+  "PRISES-AMBIANCE-V1": {
+    "app": "ambiance.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Ambiance.csv",
+      "Ambiance.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "bbbcd08df60ff3f40efa906b6491dbf561bb591771e24fc9652b44980dee9c9a"
+  },
+  "COUTURES-MOTIFS-V1": {
+    "app": "coutures.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Coutures.csv",
+      "Coutures.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "d65d65d9310669a4a15de4b17750181bd429458c844be1df9242d267ecc2d6c4"
+  },
+  "CHUTES-POLYGONES-V1": {
+    "app": "surfaces.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Surfaces.csv",
+      "Surfaces.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "9bbbc5617811faac6c24447a6b5dee403bfe72c773a8567de30109a36ee58f59"
+  },
+  "FUSIONS-TABLEUR-V1": {
+    "app": "fusions.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Fusions.csv",
+      "Fusions.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "196392191609d54c753d456346ddda4727153618ac2c16400fdfdd5116c6a0cb"
+  },
+  "TOTAUX-FENETRES-V1": {
+    "app": "totaux.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Periodes.csv",
+      "Periodes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "bacb7590f5406bde892e323a0f48085e8ad2d1d25767093e6ae83a3aa27b288e"
+  },
+  "COUVERTURE-POLICES-V1": {
+    "app": "glyphes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Glyphes.csv",
+      "Glyphes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "8d7233ac2e6725aa785fa14011382ce0033551695484b2c1b3f4693eb98c716c"
+  },
+  "CREDITS-VERSIONS-V1": {
+    "app": "credits.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Credits.csv",
+      "Credits.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "dee638eff04f24f299f429e11d9965f5b35d9e6aa34db8c96373e11eba002ecc"
+  },
+  "BASES-CONSOLIDEES-V1": {
+    "app": "consolide.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Consolidation.csv",
+      "Consolidation.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "ed5e5cee37dff9933af4405c606db2f1a4abcf044ab80498111faaa1afaef745"
+  },
+  "ATTENTES-ACCUEIL-V1": {
+    "app": "attentes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Attentes.csv",
+      "Attentes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "04f6a50e51cb781fc208e0bb2802e7b2f4f83ff256a1783373f4e9446efc49a4"
+  },
+  "ECHELLES-PLANS-V1": {
+    "app": "echelles.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Echelles.csv",
+      "Echelles.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "48d06b499f95cb156c5e2360f544848164a0d20d95fccf22c02e492e41577116"
+  },
+  "REGLES-OPTIONS-V1": {
+    "app": "options.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Options.csv",
+      "Options.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "71bd41ee4251f46c76855a3eb426f02d168c57710c2f669662d3e19c363fa370"
+  },
+  "TRIANGLES-REPERES-V1": {
+    "app": "reperes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Reperes.csv",
+      "Reperes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "213bb930dc8553f59fd3436691f46ae47acd81d25229cc4cb743d63312c86897"
+  },
+  "FENETRES-VISITE-V1": {
+    "app": "visite.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Visite.csv",
+      "Visite.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "86f40fc51d9df61e80ca8baa65cc42fd8728671d42c52f6af04ce5a8367ae02d"
+  },
+  "REGLES-QUANTITES-V1": {
+    "app": "grille.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Grille.csv",
+      "Grille.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "8c454dd5795d012d989a75dd1c6876803eae9e445ed3da02976c04a24679b8b0"
+  },
+  "MARGES-ALPHA-V1": {
+    "app": "alpha.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Alpha.csv",
+      "Alpha.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "056ffc12029ddf53fead59ed33830c129a931309e8adf7f150c16fb2348479a4"
+  },
+  "CHAPITRES-VTT-V1": {
+    "app": "chapitres.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Chapitres.csv",
+      "Chapitres.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "43f07108d8b5d17f02eaf768e42f98bc24af643da281f1f4c38121b47098e91b"
+  },
+  "PARTAGES-EQUIPES-V1": {
+    "app": "partages.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Partages.csv",
+      "Partages.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "82a47ac9bd6642218a049b0b4b3e7cc275f6814d4f8d2c9c57d866c594c64419"
+  },
+  "PARCOURS-CLAVIER-V1": {
+    "app": "clavier.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Clavier.csv",
+      "Clavier.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "55990304c5a15973126308d0c86fa5ca1948b5f119c837cb7e749e22a86c0c46"
+  },
+  "PALIERS-PHOTO-V1": {
+    "app": "paliers.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Paliers.csv",
+      "Paliers.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "f3a274c9e78e9f8085c28e863924813666e9258085378aae6ba27bd0404c64ef"
+  },
+  "CONCORDANCE-CITATIONS-V1": {
+    "app": "citations.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Citations.csv",
+      "Citations.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "86bb6a767d23df9adb10673ce927fd347b3953fc57e2848db2b5fb485846a03b"
+  },
+  "LIENS-DOSSIERS-V1": {
+    "app": "liens.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Liens.csv",
+      "Liens.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "be2faf78d3ef5afaad5fe4ce4b8a20f30047b3fddbb58d6f492ddd02e7e3cd8c"
+  },
+  "COUVERTURE-EXPORT-V1": {
+    "app": "export.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Export.csv",
+      "Export.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "7185c7343e691410314e82dc885448205888c57494a46d35b08ae6aad9a9d44a"
+  },
+  "COHERENCE-CAMPAGNES-V1": {
+    "app": "campagnes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Campagnes.csv",
+      "Campagnes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "b65062769777a054d8fae75fa612dbd355807ec120440cac3d5751b8af642f17"
+  },
+  "LECTURES-INDEPENDANTES-V1": {
+    "app": "lectures.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Lectures.csv",
+      "Lectures.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "52b7eab87b33d6ccaa0b69699fdfdd22e656d992f1f5192271acf8891e77651d"
+  },
+  "BASES-QUESTIONNAIRES-V1": {
+    "app": "bases.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Depouillement.csv",
+      "Depouillement.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "18b17c0e3c0fa9ec455e7d193f6b40ad436a2fe53f8167819c9d58cf2b959f69"
+  },
+  "RACCORDS-MOSAIQUE-V1": {
+    "app": "mosaique.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Mosaique.csv",
+      "Mosaique.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "b4928bd4001029bb2efb6420c4c5353819a1010141e28f2bb83656b00014cf20"
+  },
+  "FOLIOS-TIRAGE-V1": {
+    "app": "folios.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Folios.csv",
+      "Folios.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "39630e07465469c3dcadf2a4d0cbaa9b92ea0458ab1b98e61b6cea92a5a11b1b"
+  },
+  "ENCRES-NOMMEES-V1": {
+    "app": "encres.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Encres.csv",
+      "Encres.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "80779034e62cc70ab6630d8a80aabaa1785781b56483143d10c1a97c350130c3"
+  },
+  "PUBLIPOSTAGE-EPREUVES-V1": {
+    "app": "epreuves.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Epreuves.csv",
+      "Epreuves.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "7f2c2debad2530d2ca0080fbe8231bf82c495ae4b40f73fe1a6efe8674a86f64"
+  },
+  "DESTINATIONS-MIGRATION-V1": {
+    "app": "migration.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Migration.csv",
+      "Migration.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "67bb12338b03dc0daa760e296583c36eebb5f41fdb3be27e23765fc87da322d9"
+  },
+  "CADRES-TIRAGE-V1": {
+    "app": "cadres.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Cadres.csv",
+      "Cadres.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "5e897c61a0bdb231f40ec0239559b20f9b91cea3734351bc96bcff53cbde28c3"
+  },
+  "FORMULES-PROTEGEES-V1": {
+    "app": "formules.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Formules.csv",
+      "Formules.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "44103cba5f0dd0d7334acb783ac99199eea19ace2101839d04fcfbe99c125cb2"
+  },
+  "EXCEPTIONS-AGENDA-V1": {
+    "app": "exceptions.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Exceptions.csv",
+      "Exceptions.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "3898571d03928ea1ed66202310e62cae34d24c4c8c3b132569cc533da75c59ce"
+  },
+  "CLASSEUR-AUTONOME-V1": {
+    "app": "classeur.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Autonomie.csv",
+      "Autonomie.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "cc40c6f581447ae287402df773641d7a99e51a95184970201a630ae5252d1e5b"
+  },
+  "CSV-ALLER-RETOUR-V1": {
+    "app": "allerretour.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "AllerRetour.csv",
+      "AllerRetour.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "3956eeb1d0a4153d0ec0c4ec021601c8eb030a804f90d6f3c23d80e7f1c36171"
+  },
+  "JPEG-METADONNEES-V1": {
+    "app": "jpeg_meta.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "JPEGMeta.csv",
+      "JPEGMeta.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "0c6c17536e019553d408b38e72e4e0d695530d9d77511bbf9f91216ad9e81154"
+  },
+  "SERIES-CERAMIQUE-V1": {
+    "app": "series.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Series.csv",
+      "Series.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "6d6affae5d0594e6a5142c25f4393bf2b16211ba103b9477a97711c39fdc0800"
+  },
+  "REPERES-COUTURE-V1": {
+    "app": "couture.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Couture.csv",
+      "Couture.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "2d11cde7c92f05d1174a15e3f96a4fd0a719ead9e223fd20ccba92ae3324b28b"
+  },
+  "BOUCLES-NOTES-V1": {
+    "app": "notes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Notes.csv",
+      "Notes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "295ead2552c5a356c0effce64f6552e1644b0591c18c6c7ab7fba7484ae9cc9b"
+  },
+  "REPOS-TOURNOI-V1": {
+    "app": "repos.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Repos.csv",
+      "Repos.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "4992554dbbf6d9722a3b2324b006f97d8bc4e93a6d6cc22cb778424d739514f2"
+  },
+  "DIFF-VISUEL-V1": {
+    "app": "diff.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "DiffVisuel.csv",
+      "DiffVisuel.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "c115491092e111b41e77d0312ee78328be340172d8b2d447def47987235dac10"
+  },
+  "PLACER-CARTOUCHES-V1": {
+    "app": "placer.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Cartouches.csv",
+      "Cartouches.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "f905f5af67911ee905d608962d59b84da70438eb674f9a661350ec8752b0b890"
+  },
+  "COUPE-RACCORD-V1": {
+    "app": "raccord.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Raccord.csv",
+      "Raccord.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "e791ef454facf6b6a5eed5c81e0fedeeba4ebddaa5bd6020666d56e2ed3e29ce"
+  },
+  "INSERTIONS-PODCAST-V1": {
+    "app": "insertions.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Insertions.csv",
+      "Insertions.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "266d56b499f08dd5d7ea2b7072b4a26bfccb288477d2103fd0d65d9335e18764"
+  },
+  "PLAQUES-IMPRESSION-V1": {
+    "app": "plaques.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Plaques.csv",
+      "Plaques.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "03f740dbaaf88e4718b1186de86ebf43301a0a7c3ce50a84aea653a32dc00db8"
+  },
+  "MEDIAS-SECOURS-V1": {
+    "app": "secours.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Secours.csv",
+      "Secours.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "a8c90432bb8fffa05c58d5b793635c45ee8d8ff05de367b0579f82965527a5af"
+  },
+  "DOSE-LUMIERE-V1": {
+    "app": "lumiere.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Lumiere.csv",
+      "Lumiere.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "f6fe9e46aa4301a4ad72297ff2a2eb204e9f6d445fedef353cb552881e26d66a"
+  },
+  "REPLI-MONO-V1": {
+    "app": "mono.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "RepliMono.csv",
+      "RepliMono.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "1492a35eeb257378011103acab22245d6a711c06bff85b1d6d79059873ce8864"
+  },
+  "DEPOTS-BIBLIOTHEQUE-V1": {
+    "app": "depots.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Depots.csv",
+      "Depots.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "0e7f77f1c151ef53084c6846bf4000765f633f202ebe582c141d9104ddc84373"
+  },
+  "ORDRE-RAYONNAGE-V1": {
+    "app": "rayons.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Rayons.csv",
+      "Rayons.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "d08bb6e3fc3420475643506299a8b5b0b8b0386a2bd2dee3346eed7c2b3143ae"
+  },
+  "SENS-BOBINES-V1": {
+    "app": "bobines.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Bobines.csv",
+      "Bobines.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "09e5ed1c12a121a7fd060db33857b8dc46c5361153995b76294a1a2dd7e387a6"
+  },
+  "BORNES-EXPORTS-V1": {
+    "app": "bornes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Bornes.csv",
+      "Bornes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "34ce7f2a6f05a101ebb5aa2eabd8054139637dfecc77c097e4ed611200e78af1"
+  },
+  "LECTEURS-AUTONOMIE-V1": {
+    "app": "lecteurs.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Lecteurs.csv",
+      "Lecteurs.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "fb430174c84f08da0cc67f845915585fc9512cb6b3d449cb6e8a64326fdcf4b2"
+  },
+  "POINTES-WAV-V1": {
+    "app": "pointes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Pointes.csv",
+      "Pointes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "67de8ebbdc208f8b96a539d92eca415674a720409e87515f8d55d6b81ce7e351"
+  },
+  "JETONS-ATELIER-V1": {
+    "app": "jetons.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Jetons.csv",
+      "Jetons.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "fe088a4fa90c4ff20f908a41a9b76977e0a4b7ae336e545b3ac5e3f30095dd6c"
+  },
+  "PASSAGES-DOCUMENTS-V1": {
+    "app": "passages.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Passages.csv",
+      "Passages.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "3451c0157e8003410f9f67349884f9b7d24159d18a47e1ff978c1de265f404f4"
+  },
+  "LOTS-TEINTES-V1": {
+    "app": "teintes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Teintes.csv",
+      "Teintes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "3982477135ed52f64ede665d75c63165217e1cecbdf99302b5301b3939eb6304"
+  },
+  "RETOUCHES-VETEMENTS-V1": {
+    "app": "retouches.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Retouches.csv",
+      "Retouches.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "edd72f0886fc0f74274c18cab7ff956b82fc8907fed541687970438a6f49735c"
+  },
+  "COUVERTURE-SEGMENTS-V1": {
+    "app": "segments.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Segments.csv",
+      "Segments.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "a6d872cf0ecc4b2a0ce3a326e4ea5041c78af1d3711b32b545a7d066f4658c05"
+  },
+  "PREUVES-LOTS-EXPEDIES-V1": {
+    "app": "preuves.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Preuves.csv",
+      "Preuves.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "a5099eef8bf3e2ce11d1580ad82ca5a1094edf122dd9243446ebe7dc453c2b9b"
+  },
+  "ANCRES-HTML-V1": {
+    "app": "ancres.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Ancres.csv",
+      "Ancres.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "fb02429a9fc5443fda6684579659baa399c874400e0482f972597baf91229649"
+  },
+  "VUES-CATALOGUE-V1": {
+    "app": "vues.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Vues.csv",
+      "Vues.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "0d2d7bc096b97257b6463df570a86def1df33a87eafe8e8381e780030f7ce591"
+  },
+  "RETOURS-CLES-V1": {
+    "app": "retours.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Retours.csv",
+      "Retours.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "5f4bfd9ad66e6d42b5b7ce776815c515593b2e213feb0f919a22fa6b47e3c384"
+  },
+  "REPRISES-COLLECTE-V1": {
+    "app": "reprises.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Collecte.csv",
+      "Collecte.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "6676c7b40235312fdac679dd51adb8f9cbe933748af65556a41af087ad34e651"
+  },
+  "QUOTAS-BILLETTERIE-V1": {
+    "app": "quotas.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Quotas.csv",
+      "Quotas.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "92d1a3538448f38458fb617e98c25b1d5ef76dfb34e6d6e5b63741c3d10b5ea6"
+  },
+  "PLACEMENTS-EXPOSITION-V1": {
+    "app": "placement.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Exposition.csv",
+      "Exposition.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "2182543e419909dbac3a0caeb2489e5d6a220bb8687b90dcd9e9c9b1969e2e5d"
+  },
+  "TRADUCTIONS-PIVOT-V1": {
+    "app": "pivots.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Traductions.csv",
+      "Traductions.json"
+    ],
+    "tests": 16,
+    "inner_sha256": "7c13a9ee0f31a32be86c9cc6f08ea668316a3c7f52bf2ea0ca3bb563872ce853"
+  },
+  "TARES-CONTENANTS-V1": {
+    "app": "tares.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Tares.csv",
+      "Tares.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "bd9196449178cfd3bb587c5aab0f711e75a1cf0ba868bbdf9275aecfeb26a399"
+  },
+  "COUVERTURE-NUMERISATION-V1": {
+    "app": "couverture.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Couverture.csv",
+      "Couverture.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "fc3e5215fbf125f9ee530bbbe359fa45a1b7c796a359267e839d0e397053d440"
+  },
+  "TRANSFERTS-BILLETS-V1": {
+    "app": "billets.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Billets.csv",
+      "Billets.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "fe488ee2844281b9c76aafab9dbbd834577482b968751795768630d5a97ee335"
+  },
+  "RINCAGES-TEXTILE-V1": {
+    "app": "rincages.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Rincages.csv",
+      "Rincages.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "2336670454eb9ae9d3aafb3f537134cb4ca245d24bbcd2488d3897708d6774e6"
+  },
+  "DOSSIERS-FABRICATION-V1": {
+    "app": "dossiers.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Dossiers.csv",
+      "Dossiers.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "bae11f03d7f5c1c311659b24be3c29cd2625b440bd91b13acfe57858e786e6d0"
+  },
+  "ECHEANCE-RENDUS-V1": {
+    "app": "rendus.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Rendus.csv",
+      "Rendus.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "760680302c19c9cc9d70c55ceaf70bdd9135300e86a7381f76acd55a5e7ef95c"
+  },
+  "AFFICHES-CAMPAGNES-V1": {
+    "app": "affiches.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Affiches.csv",
+      "Affiches.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "cce2ff8090a5bb70471617fb5997f4aab34f35d88bd30f2177593aef5f78a01a"
+  },
+  "FOURNEES-CERAMIQUE-V1": {
+    "app": "fournees.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Fournees.csv",
+      "Fournees.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "619416b3f479004588ec775b8034ae0af9b48905fa51ccae11cbf410c99a5237"
+  },
+  "TRONCONS-ACCUEIL-V1": {
+    "app": "parcours.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Parcours.csv",
+      "Parcours.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "3baa7ac0cde11cb5ac211701588fcf4e61ad1d82682ca21e2c730255e46df314"
+  },
+  "DEPOT-VENTE-RAYON-V1": {
+    "app": "rayon.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Depot.csv",
+      "Depot.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "6213c14bcfd760f055e15ddd66670f5f786e9344d1a3366772210a282e1769e5"
+  },
+  "ECARTS-EAU-V1": {
+    "app": "eau.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Compteurs.csv",
+      "Compteurs.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "d5a976a1e7045c0cc881da4e8932e036d3730a7bf368c8d315a1c6bef3b638a0"
+  },
+  "VIS-A-VIS-BILINGUE-V1": {
+    "app": "visavis.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Visavis.csv",
+      "Visavis.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "b36aa105fc6a067a6db59af7e29b5c2eb82ae0138a405d02a1e6b2c982fd732b"
+  },
+  "ECARTS-KILOMETRAGE-V1": {
+    "app": "km.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Kilometrage.csv",
+      "Kilometrage.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "60057181994b376321156471a9408113d0ae6b38a17853e0d8e6a3d8d4264d49"
+  },
+  "HORAIRES-EXCEPTIONNELS-V1": {
+    "app": "horaires.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Horaires.csv",
+      "Horaires.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "40ec72f69b236eddfa5aca969e28945d29289ece578166a510a37c162dd79fed"
+  },
+  "COLLECTE-COMPARTIMENTS-V1": {
+    "app": "collectes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Collectes.csv",
+      "Collectes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "d1554015d8892801deb9953afeccaf9e7b91bcd10a0516bf8af7c5cbf7e49ba0"
+  },
+  "COUVERTURE-AUDIOGUIDE-V1": {
+    "app": "audio.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Audioguide.csv",
+      "Audioguide.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "e1722d6f76189704b8a312a39fe807bc646b8f2d2b71f896cced3d1f35fc7194"
+  },
+  "CONTENANTS-PEPINIERE-V1": {
+    "app": "rempotage.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Contenants.csv",
+      "Contenants.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "8f36fc9d3ac1eec1c69cf275ed94c48c3f21638a3f080c90fdb1bb0dfdb467ee"
+  },
+  "RECHARGE-DEPOT-V1": {
+    "app": "recharge.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Recharge.csv",
+      "Recharge.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "7f304f7c928ba9638c9313491c3f1a12bc1d1f661ab8ef7d494f2c02f9e3c73d"
+  },
+  "BOBINES-IMPRESSION-V1": {
+    "app": "bobines.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Bobines.csv",
+      "Bobines.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "c6f61129cd2c7da385dc553134d8ad91c6b0ba8cc5fc41feade7975c5f99dd12"
+  },
+  "ROTATIONS-PARCELLES-V1": {
+    "app": "rotations.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Rotations.csv",
+      "Rotations.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "5aca9170cdfbc477d20c5130a8b6471998ee4a9dd9132e86c4e3c72f5da6421e"
+  },
+  "EDITIONS-COMMANDE-V1": {
+    "app": "editions.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Editions.csv",
+      "Editions.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "c3a7f2e1baee5c766c633fd8cc7bc940e5e7445d0cb46021a49a9ada3802ad85"
+  },
+  "TRACES-COULEUR-V1": {
+    "app": "couleur.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Couleur.csv",
+      "Couleur.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "bc52bfd1776421b00d5bf02c75856947dac802b54bf0d55ceeeac4a09ff1849e"
+  },
+  "IMAGES-FIGEES-V1": {
+    "app": "gels.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Images.csv",
+      "Images.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "74428d0bbb4b3bf900c2cc6517d7a854c0a5ce4e4352d9b57a748fdc24727b27"
+  },
+  "CONDUITE-REGIE-V1": {
+    "app": "conduite.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Conduite.csv",
+      "Conduite.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "965645ab2351d4ce67fff42a89453dbcfbb2cb599dc894504ec690faebd428c3"
+  },
+  "COUVERTURE-ANGLES-V1": {
+    "app": "angles.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Angles.csv",
+      "Angles.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "096654a6a7406d615afa1145527e6f31565f0afd488c8388254ef9c806810ac1"
+  },
+  "VOLUMES-TRADUCTION-V1": {
+    "app": "volumes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Volumes.csv",
+      "Volumes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "05bd6ef9bb6c2b85507f8d519991811a52f0055f18d349d28671dd2e57ef7639"
+  },
+  "RACCORD-COSTUMES-V1": {
+    "app": "costumes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Costumes.csv",
+      "Costumes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "7c89a5b9c8f3ea5869a92e5cbf6c53adf715d565a9c2272ac62cbf974441f136"
+  },
+  "AMBIANCE-EXPOSITION-V1": {
+    "app": "ambiance.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Ambiance.csv",
+      "Ambiance.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "9a5f2172a71c9f5dd68f13be19d8ef925669d8b6ce941b22ca6c918d5b0cf6c8"
+  },
+  "RENVOIS-CATALOGUE-V1": {
+    "app": "renvois.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Renvois.csv",
+      "Renvois.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "97325cf16f8852a9bb0c45d6c7eab29a6456808818aaa261232371813b29456d"
+  },
+  "SURFACES-STANDS-V1": {
+    "app": "stands.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Surfaces.csv",
+      "Surfaces.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "23f9f7365cd30a4349bcb60fc2953cb71a649a3b3f70ef88449b23f6aca559c5"
+  },
+  "CONTINUITE-COLLECTE-V1": {
+    "app": "collecte.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Continuite.csv",
+      "Continuite.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "62037ce2e3ddec17c21e84a53d956a4eaf6879d69bf04521e6587863fe5a39e1"
+  },
+  "RETOURS-MONTAGES-V1": {
+    "app": "montages.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Montages.csv",
+      "Montages.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "c181fa108ecd6d3801774364fadb4f5adf7c263c6338cf705eeb70926bb924b6"
+  },
+  "ALLOCATION-ENCRES-V1": {
+    "app": "encres.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Encres.csv",
+      "Encres.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "071cb086cc40c89a22733c83dd11788e12011f7b7888c32c90221c2248b8fca2"
+  },
+  "LEGENDES-CREDITS-V1": {
+    "app": "legendes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Legendes.csv",
+      "Legendes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "e7ef3977c1d032a47cb4055c559f35802db39134bda26f792be5f5621481892b"
+  },
+  "ECHANGES-SEANCES-V1": {
+    "app": "billets.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Billets.csv",
+      "Billets.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "edcc37a1271746b12ba68c95450f09b3d97641d51f92ff0754ae4ead27561567"
+  },
+  "PARCOURS-VISITE-V1": {
+    "app": "parcours.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Parcours.csv",
+      "Parcours.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "b2455fd8272f3ef3c1c286bfbaececda7a92ff2a4e00934361135014c5fa9abd"
+  },
+  "PIECES-RECUPERABLES-V1": {
+    "app": "recuperation.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Recuperation.csv",
+      "Recuperation.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "2cb2eff93cbe96efde2d3c78524e3abec1d320e7554dc64959d1ba32492d3f89"
+  },
+  "ERRATA-TRADUCTIONS-V1": {
+    "app": "errata.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Errata.csv",
+      "Errata.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "66e325e433763e77df23cd4a8f95fad4d28c8a9d4214006799f12b8b98870039"
+  },
+  "PRISES-REPLIQUES-V1": {
+    "app": "prises.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Prises.csv",
+      "Prises.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "39302f980efe911742e828296d759936394fe0f1d241d0554b8181b5f10dc5a8"
+  },
+  "PLACEMENT-NAVETTES-V1": {
+    "app": "navettes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Navettes.csv",
+      "Navettes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "607cf53f59f8cf12beeda55c739ac18357ebd600ca8701a5766020f83e3bd682"
+  },
+  "FUSION-EDITIONS-V1": {
+    "app": "fusion.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Fusion.csv",
+      "Fusion.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "07e7d6eeeec3ebd3bee285fd1c3eb09b5fb1dc51b93bc8232e03cf9d01e2af7e"
+  },
+  "COUVERTURE-ARCHIVES-V1": {
+    "app": "cotes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Cotes.csv",
+      "Cotes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "3570d013febb340e7aea01797e9b4c22e230a2ba84e39f18fa717d5127654eef"
+  },
+  "GABARITS-POSTES-V1": {
+    "app": "gabarits.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Gabarits.csv",
+      "Gabarits.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "80d0c61e0310c161155220048d0e4d0210c6ba314356a945d60ca756aca67b17"
+  },
+  "SELECTION-LIVRAISON-V1": {
+    "app": "selection.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Selection.csv",
+      "Selection.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "d9249b4e15665ab8e893cec3ef31f885eed2770995daebb88cb935859792cc3b"
+  },
+  "SERIES-ETIQUETTES-V1": {
+    "app": "series.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Series.csv",
+      "Series.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "498f576452b8dfb02d56beeb983565211adb93973811229b7da1828c95dc203c"
+  },
+  "POINTAGE-DECORS-V1": {
+    "app": "decors.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Decors.csv",
+      "Decors.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "316335613467b61decb77c08b7b2df0b19f2e93681c9677714087adc987453c9"
+  },
+  "LAVAGE-SITES-V1": {
+    "app": "lavage.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Lavage.csv",
+      "Lavage.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "21457521a89e1d5a8794cdc568bc53237cef678aa3a985313f170c2b0844f5fc"
+  },
+  "PATCH-REGIE-V1": {
+    "app": "patch.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Patch.csv",
+      "Patch.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "07a3218b651c1b27e7646eec0af87fe8035e303e01a5ca9b6b8bea3506cd218f"
+  },
+  "PAGES-REPETEES-V1": {
+    "app": "pages.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Pages.csv",
+      "Pages.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "826bcb4a867b8b4cc28d4c2fb58dc9c7e2eb3b309c720544fe36c14dc81e537a"
+  },
+  "ECRANS-TIRAGE-V1": {
+    "app": "ecrans.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Ecrans.csv",
+      "Ecrans.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "0f6cc0687223ac9f0d01efdb712b93994c1cdeda58a53d1d026b7808f5e78c59"
+  },
+  "TRACES-PALETTE-V1": {
+    "app": "palettes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Palettes.csv",
+      "Palettes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "8e8361b6e1e8110449ec4925d41c98eaa76a66598d2a698d33a158553a4c63a9"
+  },
+  "REMISE-TROUSSEAUX-V1": {
+    "app": "trousseaux.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Trousseaux.csv",
+      "Trousseaux.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "5878d9f19479f115ad146219c8e82c968416e2f37c609df2f93b62059872b304"
+  },
+  "TABLEAU-TOURNOI-V1": {
+    "app": "tournoi.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Tournoi.csv",
+      "Tournoi.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "abdcdfde5add3d0398f311ca16ccf84f202b52ac9214f00ee79c2a6069b5b52b"
+  },
+  "DOSSIERS-RENOUVELLEMENT-V1": {
+    "app": "renouvellements.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Renouvellements.csv",
+      "Renouvellements.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "737b8e324faa4cd990d3190f3c5f8b6450b40d3640cb1b562d35acc7a1f7b394"
+  },
+  "COMMANDES-MUTUALISEES-V1": {
+    "app": "mutualisees.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Mutualisees.csv",
+      "Mutualisees.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "976dd76f6e4dbb6c18f5cccf9ae3db3fcceb53cd21c54fb22baf86c13357376c"
+  },
+  "COUVERTURE-PANNEAUX-V1": {
+    "app": "couverture.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Couverture.csv",
+      "Couverture.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "1ebf431b3c4c26d558670a7a8d3b68a88038bddfa61b0697237d8c9f1fd466df"
+  },
+  "ATELIERS-RESSOURCES-V1": {
+    "app": "ateliers.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Ateliers.csv",
+      "Ateliers.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "9b1fbcb2ade4abad004dd9642bde2210899c30775cb8c2f301c82c019149fd95"
+  },
+  "EXPORTS-PHOTO-V1": {
+    "app": "exports.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Exports.csv",
+      "Exports.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "101ccfaf37a20c5c6aba7015802933c0c89992e972ad3635b3b6c340838a6126"
+  },
+  "IMPOSITION-LIVRET-V1": {
+    "app": "livret.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Imposition.csv",
+      "Imposition.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "6730da48cc9495a37c91731a496bb7c2ab059010240c17b0fdd216e1825648fd"
+  },
+  "AMENAGEMENTS-EXAMENS-V1": {
+    "app": "examens.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Examens.csv",
+      "Examens.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "b3c65be5d6f393ed81af73cdb024e00381c06e5afc72e3c46bb25347e6b4d358"
+  },
+  "ACCUEIL-GROUPES-V1": {
+    "app": "accueil.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Accueil.csv",
+      "Accueil.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "fc5df3b37fc5f400abb4f3d3fcbc0a12a73c2cb08afd068b10e44bde03aee888"
+  },
+  "POINTS-RESTAURATION-V1": {
+    "app": "restauration.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Restauration.csv",
+      "Restauration.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "647e51745e678d513aa2455c826c7fd287717d9442166115c6bb646fb95481c8"
+  },
+  "REPERES-APRES-COUPE-V1": {
+    "app": "reperes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Reperes.csv",
+      "Reperes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "16ef4bc50ce81019eff2ab4deb6aaa1e687ead1df501f041260dbea501f05c31"
+  },
+  "ENCHAINEMENT-SEANCES-V1": {
+    "app": "seances.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Seances.csv",
+      "Seances.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "3621b86fa1032f85a60234bad644a6d7f0424c7e4f4849668f038b5f5db9c2f0"
+  },
+  "RESERVATIONS-BIBLIOTHEQUE-V1": {
+    "app": "bibliotheque.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Reservations.csv",
+      "Reservations.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "a1e3adf44ba5b214f95e5ba2103a7da44bd5ef25a655532412913d13d41ef8c8"
+  },
+  "PLAFONDS-CAMPAGNE-V1": {
+    "app": "plafonds.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Plafonds.csv",
+      "Plafonds.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "0807baf9e60af80839e8b9f846a65d37e8bbd6b615cb728632ce4288eed9c887"
+  },
+  "TRANCHES-TARIFAIRES-V1": {
+    "app": "tranches.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Tranches.csv",
+      "Tranches.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "9d0acca2874dafa580d63a6d9e59c68d37c6a431a289e95540942a13d1009c60"
+  },
+  "SILENCES-MONTAGE-V1": {
+    "app": "silences.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Silences.csv",
+      "Silences.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "f73288aa9c0f1ee9d28dfb9757063f59c5e810ad5236a1e8e9995b293bc2052f"
+  },
+  "INTERPRETES-V1": {
+    "app": "interpretation.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Interpretation.csv",
+      "Interpretation.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "0365a9386df3367f5d02cf0c0d3a162ab71a0a87399027242b13475ee046ed6f"
+  },
+  "SVG-LIVRABLE-V1": {
+    "app": "svg_livrable.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Ressources.csv",
+      "Ressources.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "4b3c57b505de2e63db2c921d39941ebe4951336de170b95b5fe8b9d7e1130309"
+  },
+  "VESTIAIRE-V1": {
+    "app": "vestiaire.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Vestiaire.csv",
+      "Vestiaire.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "6de1892ddbc6912bb4806796e25572413c2be84ec2448c27c6e168847665c0d7"
+  },
+  "REIMPRESSIONS-V1": {
+    "app": "reimpressions.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Reimpressions.csv",
+      "Reimpressions.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "39e2f660e94f1f165f419400b2ccd0b16c4dbb1cb72dce32be4bec72d343fc35"
+  },
+  "PLACEMENT-GROUPES-V1": {
+    "app": "placement.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Placement.csv",
+      "Placement.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "746ce3a626471a8aac086c80f9032ed3e57bf571150e4e7ded41819d64fa4d27"
+  },
+  "ORDRE-DEBALLAGE-V1": {
+    "app": "deballage.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Ordre.csv",
+      "Ordre.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "db72db59f89dfac8026b9e65213271523900f4e04d1473f94964ef8c4b9991a7"
+  },
+  "PERSONNALISATION-RECTO-VERSO-V1": {
+    "app": "personnalisation.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Tirage.csv",
+      "Tirage.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "98e7d893f409825fea86620d0a8895cbbaef0713ad1b08d82bfa75da0395d01e"
+  },
+  "REMISES-PALIERS-V1": {
+    "app": "paliers.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Paliers.csv",
+      "Paliers.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "6b558f1dd106587834da92de1cc9f662fd44497403f3df4721a625bc9944a678"
+  },
+  "CIBLES-QR-V1": {
+    "app": "cibles.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Cibles-qr.csv",
+      "Cibles-qr.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "754c02a2ea26bee74cd10d29f9b07ef65a67f06193557fbac00536b650ae25f3"
+  },
+  "CAISSES-EXPO-V1": {
+    "app": "caisses.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Caisses.csv",
+      "Caisses.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "ea73c682052cd49a47cda24e54c5109ac55c08222fecea1f03d2693177bf7606"
+  },
+  "PREFLIGHT-PNG-V1": {
+    "app": "impression_png.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Impression-png.csv",
+      "Impression-png.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "6dacc3f5669bce3c65bda9a9880dac8a54bcb3b1a0ada54f3aec67373513a0ae"
+  },
+  "ENCADREMENTS-V1": {
+    "app": "cadres.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Encadrements.csv",
+      "Encadrements.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "564e4448e1a44b4a09161a472d5164350a7fab7d3a32b7ce4a8b085f18b58128"
+  },
+  "CARTELS-EXPO-V1": {
+    "app": "cartels.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Cartels.csv",
+      "Cartels.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "e19dfcf2057dc34274c5bd6db7e1fae49d950f39ac2cd02def859e5e71f4bb3c"
+  },
+  "COUPES-TEXTILE-V1": {
+    "app": "coupes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Coupes.csv",
+      "Coupes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "ccbd12bcc81d3a003fff4e6316d148553353f9b580ded342ffbdd65dc0fbedc6"
+  },
+  "ENCRE-ENTAMEE-V1": {
+    "app": "encre.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Encre.csv",
+      "Encre.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "8259eeb55d24b6f72bafe9ce90bc55dad62d0751d6a3cb9c80a2f3ec067c8c34"
+  },
+  "SURFACES-VITRINE-V1": {
+    "app": "surfaces.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Surfaces.csv",
+      "Surfaces.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "7972a12c4ef9f64bf72afa03925351b37542d7a27f14a9a80e9442b812a9fc72"
+  },
+  "REPERES-RECTO-VERSO-V1": {
+    "app": "reperes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Reperes.csv",
+      "Reperes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "3a6af953cb0352723c3e42cdd2bed2183442d4f1e15eb22603afa75e9760b8c9"
+  },
+  "CREDITS-SALLES-V1": {
+    "app": "credits.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Credits-salles.csv",
+      "Credits-salles.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "11b86872f1ca5695ca386404375f883a676ce53ef68edcda56682143015e8b10"
+  },
+  "PLACEMENTS-MUSIQUE-V1": {
+    "app": "placements.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Placements.csv",
+      "Placements.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "fa6e8aeab14428185b9b58f656c0df94d704da4444f60e8844fd95aa0084e2e4"
+  },
+  "BAT-GRAVURE-V1": {
+    "app": "gravure.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Gravure.csv",
+      "Gravure.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "2b20363d2622811f9a0f0877b8af1fa393dd4455e0257114c190052e82168a39"
+  },
+  "TIRAGES-NUMEROTES-V1": {
+    "app": "tirages.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Tirages.csv",
+      "Tirages.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "e40c1d9b461181838d8d18fb8d30072a9c4cd4c2d8033f00c8a872805e29e266"
+  },
+  "HORAIRES-SALON-V1": {
+    "app": "horaires.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Horaires.csv",
+      "Horaires.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "6a6b8b7f10ff12a4e02904ec10eba5ba15fc5107cd2f2f4a2356d430e59af2c6"
+  }
+}
