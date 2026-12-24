@@ -8,7 +8,8 @@ import factory_control as control
 
 MAX=900_000
 BRANCH='flux-titan-diagnostics'
-URL='https://api.github.com/repos/LEVIF1-creator/LEVIF-SITE-3.1/contents/heritage-intake.json?ref='+BRANCH
+BASE_URL='https://api.github.com/repos/LEVIF1-creator/LEVIF-SITE-3.1/contents/'
+URL=BASE_URL+'heritage-intake.json?ref='+BRANCH
 AAD=b'LEVIF-FLUX-HERITAGE-V1'
 SHA=re.compile(r'[a-f0-9]{64}')
 IDENT=re.compile(r'[A-Z0-9][A-Z0-9-]{0,80}')
@@ -51,7 +52,7 @@ def public_snapshot(state,now):
     if pub is None:return None
     status=control_snapshot(state)
     received,expected=status.get('received',0),status.get('expected',0)
-    if not 0<=received<=expected<=200:raise ValueError('invalid intake counters')
+    if not 0<=received<=expected<=500:raise ValueError('invalid intake counters')
     return {'v':1,'kind':'heritage_recipient','t':int(now),'n':pub['n'],'e':pub['e'],'received':received,'expected':expected}
 
 def control_snapshot(state):
@@ -60,30 +61,45 @@ def control_snapshot(state):
         if p.is_symlink() or p.stat().st_size>4096:return {}
         doc=json.loads(p.read_bytes())
         if not isinstance(doc,dict):return {}
-        return {k:v for k,v in doc.items() if k in ('last_attempt','received','expected','status','error') and (type(v) is int or (k=='status' and v in ('waiting','complete','deferred')) or (k=='error' and v in ('OSError','ValueError','TypeError','KeyError','BadZipFile','TimeoutExpired','HTTPError','URLError','PermissionError','FileNotFoundError')))}
+        return {k:v for k,v in doc.items() if k in ('last_attempt','received','expected','status','error','progress','batch') and (type(v) is int or (k=='status' and v in ('waiting','complete','deferred')) or (k=='error' and v in ('OSError','ValueError','TypeError','KeyError','BadZipFile','TimeoutExpired','HTTPError','URLError','PermissionError','FileNotFoundError')))}
     except (OSError,ValueError,TypeError):return {}
 
 def registry(path):
     raw=Path(path).read_bytes()
-    if len(raw)>50_000:raise ValueError('invalid registry size')
+    if len(raw)>100_000:raise ValueError('invalid registry size')
     doc=json.loads(raw)
-    if not isinstance(doc,dict) or doc.get('schema')!=1 or not isinstance(doc.get('archives'),dict) or not 1<=len(doc['archives'])<=200:raise ValueError('invalid registry')
+    if not isinstance(doc,dict) or doc.get('schema')!=1 or not isinstance(doc.get('archives'),dict) or not 1<=len(doc['archives'])<=500:raise ValueError('invalid registry')
     rows=doc['archives']
     if any(not isinstance(i,str) or not IDENT.fullmatch(i) or not isinstance(h,str) or not SHA.fullmatch(h) for i,h in rows.items()) or len(set(rows.values()))!=len(rows):raise ValueError('invalid registry identity')
     return rows
 
-def read_envelope(token):
+def batches(path,approved):
+    doc=json.loads(Path(path).read_bytes());b=doc.get('batches',{'1':list(approved)})
+    if not isinstance(b,dict) or not 1<=len(b)<=12 or set(b)!={str(i) for i in range(1,len(b)+1)}:raise ValueError('invalid batch schedule')
+    seen=set();result=[]
+    for i in range(1,len(b)+1):
+        ids=b[str(i)]
+        if not isinstance(ids,list) or not 1<=len(ids)<=200 or len(set(ids))!=len(ids) or any(x not in approved or x in seen for x in ids):raise ValueError('invalid batch members')
+        seen.update(ids);result.append((i,{x:approved[x] for x in ids}))
+    if seen!=set(approved):raise ValueError('incomplete batch schedule')
+    return result
+
+def batch_file(batch):
+    if type(batch) is not int or not 1<=batch<=12:raise ValueError('invalid batch')
+    return 'heritage-intake.json' if batch==1 else f'heritage-intake-{batch:02d}.json'
+
+def read_envelope(token,batch=1):
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self,*a,**kw):return None
     headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','User-Agent':'LEVIF-FLUX-Heritage'}
     try:
-        with urllib.request.build_opener(NoRedirect()).open(urllib.request.Request(URL,headers=headers),timeout=10) as r:data=r.read(1_300_001)
+        with urllib.request.build_opener(NoRedirect()).open(urllib.request.Request(BASE_URL+batch_file(batch)+'?ref='+BRANCH,headers=headers),timeout=10) as r:data=r.read(1_300_001)
     except urllib.error.HTTPError as e:
         if e.code==404:return None
         raise
     if len(data)>1_300_000:raise ValueError('transfer response too large')
     item=json.loads(data)
-    if item.get('path')!='heritage-intake.json' or item.get('encoding')!='base64' or type(item.get('size')) is not int or not 0<item['size']<=MAX:raise ValueError('invalid transfer')
+    if item.get('path')!=batch_file(batch) or item.get('encoding')!='base64' or type(item.get('size')) is not int or not 0<item['size']<=MAX:raise ValueError('invalid transfer')
     raw=base64.b64decode(item['content'])
     if len(raw)!=item['size']:raise ValueError('transfer size mismatch')
     return raw
@@ -133,23 +149,31 @@ def tick(state,checkout,settings,inspect_members,privacy_gate):
     token=os.environ.get('FLUX_CATALOG_TOKEN')
     if not token:return
     state=Path(state).resolve();now=int(time.time());prior=control_snapshot(state)
-    if 0<=now-prior.get('last_attempt',0)<900:return
     if shutil.disk_usage(state).free<2*1024**3:return
-    result={'last_attempt':now,'received':0,'expected':0,'status':'deferred'}
+    manifest=Path(__file__).with_name('heritage-register.json')
+    result={'last_attempt':now,'received':0,'expected':0,'status':'deferred','batch':0,'progress':0}
     try:
-        approved=registry(Path(__file__).with_name('heritage-register.json'));result['expected']=len(approved)
+        approved=registry(manifest);result['expected']=len(approved)
+        plan=batches(manifest,approved)
+        # A successful bounded batch can be followed at the next useful cycle;
+        # a missing file, network failure or idle check retains the safety wait.
+        if prior.get('expected')==len(approved) and prior.get('progress',0)==0 and 0<=now-prior.get('last_attempt',0)<900:return
         target=keys.private_path(control.private_staging_root(state,checkout)[0].parent/'heritage-recovery'/'originals')
-        result['received']=count_exact(target,approved)
-        if result['received']==len(approved):result['status']='complete'
+        before=count_exact(target,approved);result['received']=before
+        if before==len(approved):result['status']='complete'
         else:
-            private,public=recipient(state,create=True);raw=read_envelope(token)
-            if raw is not None:unpack(raw,private,public,approved,target,inspect_members,privacy_gate)
-            result['received']=count_exact(target,approved);result['status']='complete' if result['received']==len(approved) else 'waiting'
+            index,subset=next((i,b) for i,b in plan if count_exact(target,b)<len(b));result['batch']=index
+            private,public=recipient(state,create=True);raw=read_envelope(token,index)
+            if raw is not None:unpack(raw,private,public,subset,target,inspect_members,privacy_gate)
+            result['received']=count_exact(target,approved);result['progress']=max(0,result['received']-before)
+            result['status']='complete' if result['received']==len(approved) else 'waiting'
     except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError) as exc:result['error']=type(exc).__name__
     control.atomic_json(state/'heritage-recovery-status.json',result)
 
 
 def intake_snapshot(state,now):
     d=control_snapshot(state);r,e,t=d.get('received'),d.get('expected'),d.get('last_attempt')
-    if type(r) is not int or type(e) is not int or type(t) is not int or not 0<=r<=e<=200 or not 0<t<=now:return None
-    return {'v':1,'kind':'heritage_status','t':int(now),'attempt':t,'received':r,'expected':e,'status':d.get('status'),'error':d.get('error')}
+    if type(r) is not int or type(e) is not int or type(t) is not int or not 0<=r<=e<=500 or not 0<t<=now:return None
+    batch,progress=d.get('batch',0),d.get('progress',0)
+    if type(batch) is not int or type(progress) is not int or not 0<=batch<=12 or not 0<=progress<=e:return None
+    return {'v':1,'kind':'heritage_status','t':int(now),'attempt':t,'received':r,'expected':e,'status':d.get('status'),'error':d.get('error'),'batch':batch,'progress':progress}
