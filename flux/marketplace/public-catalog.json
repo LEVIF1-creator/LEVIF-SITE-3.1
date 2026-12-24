@@ -38,6 +38,18 @@
       "sha256": "800ff0b5be3189f3f383c58c2046b1919bd756d59516461dcbcacbb82cc42dee"
     },
     {
+      "sku": "FLUX-METIER-B1605-CYCLE-REMISES-V1",
+      "title": "Contrôle du cycle dépôt-atelier-remise en bijouterie",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "c57fad0aa567ead2edcf252bc8b7a0a49214ac6951c507e6ec6c8e28ba50e6be",
+      "occupation_codes": [
+        "B1605"
+      ]
+    },
+    {
       "sku": "FLUX-METIER-D1234-PARC-RESERVATIONS-V1",
       "title": "Contrôle des réservations et du parc de location",
       "brand": "LEVIF FLUX",
