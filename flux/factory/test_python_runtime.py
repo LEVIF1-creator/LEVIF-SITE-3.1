@@ -95,6 +95,40 @@ class RuntimeTests(unittest.TestCase):
                     result=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File",str(script),str(code)],env=env,capture_output=True,text=True,timeout=30,check=True)
                     self.assertEqual("wait:300" in result.stdout,wait,result.stdout)
 
+    def test_cadence_reload_only_for_exact_main_backup_and_unpaused_idle(self):
+        import json,time
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve();exe=root/"flux-python-test"/"python.exe";exe.parent.mkdir();exe.write_bytes(b"fixture")
+            script=root/"run-factory.ps1"
+            launch="& '"+str(exe)+"' -E -s -S -B flux/factory/factory.py --progressive"
+            bare=("$env:FLUX_TITAN_DATA = '"+str(root)+"'\n# runner.lock\nwhile ($true) {\n    "+launch+"\n"
+                  "    $status = @{ utc = [DateTime]::UtcNow.ToString('o'); exit_code = $LASTEXITCODE }\n"
+                  '    $status | ConvertTo-Json | Set-Content -Encoding UTF8 "$env:FLUX_TITAN_DATA\\runner-status.json"\n'
+                  "    Start-Sleep -Seconds 300\n}\n")
+            script.write_bytes(bare.encode())
+            self.assertIsNone(p.cadence_candidate(root,exe))
+            self.assertEqual(p.repair_runner_scripts(root,exe)["updated"],1)
+            raw=script.read_bytes()
+            self.assertEqual(p.cadence_candidate(root,exe),(str(script),hashlib.sha256(raw).hexdigest()))
+            backup=next(root.glob("run-factory.ps1.flux-backup-*"))
+            original=backup.read_bytes()
+            backup.write_bytes(original+b"# changed")
+            self.assertIsNone(p.cadence_candidate(root,exe))
+            backup.write_bytes(original)
+            script.write_bytes(raw+b"# changed")
+            self.assertIsNone(p.cadence_candidate(root,exe))
+            script.write_bytes(raw)
+            (root/"runtime-isolation-status.json").write_text(json.dumps({"runner":"flux","parent_runner":"independent_flux_task","t":time.time()}))
+            (root/"integrated-cycle.json").write_text(json.dumps({"pid":os.getpid(),"phase":"paused","current_stage":None,"updated_at":time.time(),"paused":True}))
+            with patch.object(p.sys,"executable",str(exe)),patch.object(p.subprocess,"Popen") as launch:
+                self.assertEqual(p.schedule_idle_cutover(root,root,0,windows=True),"not_idle")
+                launch.assert_not_called()
+            (root/"integrated-cycle.json").write_text(json.dumps({"pid":os.getpid(),"phase":"cycle_finished","current_stage":None,"updated_at":time.time()}))
+            (root/"python-cadence-cutover.json").write_text(json.dumps({"fingerprint":hashlib.sha256(raw).hexdigest(),"status":"restart_complete","updated_at":time.time()}))
+            with patch.object(p.sys,"executable",str(exe)),patch.object(p.subprocess,"Popen") as launch:
+                self.assertEqual(p.schedule_idle_cutover(root,root,0,windows=True),"restart_complete")
+                launch.assert_not_called()
+
     def test_handoff_only_before_shared_runtime(self):
         with tempfile.TemporaryDirectory() as d:
             state=Path(d).resolve()
@@ -212,8 +246,22 @@ Start-ScheduledTask -TaskName 'LEVIF FLUX TITAN';Start-ScheduledTask -TaskName '
 if (!(Test-FluxWatchdogBody $validLegacy)) {exit 27}
 if (Test-FluxWatchdogBody $invalidLegacy) {exit 28}
 if (Test-FluxWatchdogBody $crossLegacy) {exit 29}
+# Model only the cadence guards; never execute the stop/restart section.
+$watch.Actions[0].Arguments=$original
+$c.cadence=$true
+$c.fingerprint=(Get-FluxRunnerHash $c.scripts[0])
+$c.allow_watch_enable=$false
+if ((Inspect-Task) -ine $c.scripts[0]) {exit 30}
+$mtime=(Get-Item -LiteralPath $c.scripts[0]).LastWriteTimeUtc
+if (!(Test-CadenceParent ($mtime.AddSeconds(-1)) $c.scripts[0])) {exit 31}
+if (Test-CadenceParent ($mtime.AddSeconds(1)) $c.scripts[0]) {exit 32}
+if (Test-CadenceParent $null $c.scripts[0]) {exit 33}
+$c.fingerprint='0000000000000000000000000000000000000000000000000000000000000000'
+if ((Inspect-Task) -or $script:guard -ne 'deferred_cadence_hash') {exit 34}
+
 
 '''
+            fixture=fixture.replace("$c.fingerprint=(Get-FluxRunnerHash $c.scripts[0])","$c.fingerprint=\'"+hashlib.sha256(script.read_bytes()).hexdigest()+"\'")
             source.write_text(prefix+"\n"+fixture,encoding="utf-8-sig")
             r=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File",str(source)],capture_output=True,timeout=20)
             self.assertEqual(r.returncode,0, r.stderr.decode("utf8",errors="replace")[-1200:])
