@@ -1,0 +1,275 @@
+{
+  "CORE-PING": {
+    "id": "ping",
+    "tests": 14,
+    "demo_commands": 1,
+    "suite": "produit",
+    "prototype": false
+  },
+  "CORE-STASH": {
+    "id": "stash",
+    "tests": 16,
+    "demo_commands": 1,
+    "suite": "produit",
+    "prototype": false
+  },
+  "CORE-NUDGE": {
+    "id": "nudge",
+    "tests": 14,
+    "demo_commands": 1,
+    "suite": "produit",
+    "prototype": false
+  },
+  "CORE-TALLY": {
+    "id": "tally",
+    "tests": 14,
+    "demo_commands": 1,
+    "suite": "produit",
+    "prototype": false
+  },
+  "CORE-RADAR": {
+    "id": "radar",
+    "tests": 12,
+    "demo_commands": 1,
+    "suite": "produit",
+    "prototype": false
+  },
+  "CORE-FLUX": {
+    "id": "flux",
+    "tests": 12,
+    "demo_commands": 1,
+    "suite": "produit",
+    "prototype": false
+  },
+  "CORE-MEMOIRE": {
+    "id": "memoire",
+    "tests": 33,
+    "demo_commands": 2,
+    "suite": "produit",
+    "prototype": false
+  },
+  "CORE-ATELIER": {
+    "id": "atelier",
+    "tests": 13,
+    "demo_commands": 1,
+    "suite": "produit",
+    "prototype": false
+  },
+  "CORE-RELAIS": {
+    "id": "relais",
+    "tests": 17,
+    "demo_commands": 1,
+    "suite": "produit",
+    "prototype": false
+  },
+  "CORE-F01": {
+    "id": "f01",
+    "tests": 22,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F02": {
+    "id": "f02",
+    "tests": 19,
+    "demo_commands": 1,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F03": {
+    "id": "f03",
+    "tests": 16,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F04": {
+    "id": "f04",
+    "tests": 21,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F05": {
+    "id": "f05",
+    "tests": 16,
+    "demo_commands": 3,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F06": {
+    "id": "f06",
+    "tests": 19,
+    "demo_commands": 1,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F07": {
+    "id": "f07",
+    "tests": 18,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F08": {
+    "id": "f08",
+    "tests": 17,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F09": {
+    "id": "f09",
+    "tests": 18,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F10": {
+    "id": "f10",
+    "tests": 25,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F11": {
+    "id": "f11",
+    "tests": 12,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F12": {
+    "id": "f12",
+    "tests": 15,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F13": {
+    "id": "f13",
+    "tests": 14,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F14": {
+    "id": "f14",
+    "tests": 15,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F15": {
+    "id": "f15",
+    "tests": 26,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F16": {
+    "id": "f16",
+    "tests": 17,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F17": {
+    "id": "f17",
+    "tests": 12,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F18": {
+    "id": "f18",
+    "tests": 13,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F19": {
+    "id": "f19",
+    "tests": 15,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F20": {
+    "id": "f20",
+    "tests": 20,
+    "demo_commands": 3,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F21": {
+    "id": "f21",
+    "tests": 14,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F22": {
+    "id": "f22",
+    "tests": 14,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F23": {
+    "id": "f23",
+    "tests": 18,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F24": {
+    "id": "f24",
+    "tests": 15,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F25": {
+    "id": "f25",
+    "tests": 12,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F26": {
+    "id": "f26",
+    "tests": 14,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F27": {
+    "id": "f27",
+    "tests": 18,
+    "demo_commands": 1,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F28": {
+    "id": "f28",
+    "tests": 13,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  },
+  "CORE-F29": {
+    "id": "f29",
+    "tests": 16,
+    "demo_commands": 2,
+    "suite": "produit/PYTHON",
+    "prototype": true
+  },
+  "CORE-F30": {
+    "id": "f30",
+    "tests": 14,
+    "demo_commands": 3,
+    "suite": "produit/PYTHON",
+    "prototype": false
+  }
+}

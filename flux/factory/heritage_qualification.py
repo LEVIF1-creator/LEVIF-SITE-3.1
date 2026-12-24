@@ -149,7 +149,8 @@ def tick(state,checkout,settings,inspect,privacy):
             if recovery.sha(keys.bounded(dst,recovery.MAX))!=proof['candidate_sha256'] or recovery.sha(keys.bounded(src,recovery.MAX))!=digest:raise ValueError('source or destination changed')
             records[ident]={'status':'technical_passed','original_sha256':digest,'updated_at':now,**proof}
         except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError) as e:
-            records[ident]={'status':'deferred','original_sha256':digest,'updated_at':now,'error':type(e).__name__}
+            known={'original SHA mismatch':'source_sha','Windows qualification required':'windows_required','immutable version collision':'version_collision','source or destination changed':'source_or_dest_changed','qualification launcher failed':'launcher_failed','independent oracle mismatch':'oracle_mismatch','input modified':'input_modified','overwrite guard':'overwrite_guard','invalid input accepted':'invalid_input','legacy wrapper':'wrapper','legacy source mismatch':'source_mismatch','actual executable or tests absent':'source_incomplete','package conflict':'package_conflict','original code changed':'source_changed'}
+            records[ident]={'status':'deferred','original_sha256':digest,'updated_at':now,'error':type(e).__name__,'reason':known.get(str(e),'other')}
         control.atomic_json(status_path(state),{'revision':REVISION,'products':records})
         return True
 
@@ -166,4 +167,5 @@ def snapshot(state,now):
     # RSA report is size bounded; rotate exact receipts, never delete local proofs.
     if not proofs:return None
     n=int(now//900)%len(proofs)
-    return {'v':1,'kind':'heritage_quality','t':int(now),'qualified':len(proofs),'receipt':proofs[n]}
+    deferred=[[i,records[i].get('error','unknown'),records[i].get('reason','unknown')] for i in PROFILES if i in records and records[i].get('status')=='deferred']
+    return {'v':1,'kind':'heritage_quality','t':int(now),'qualified':len(proofs),'receipt':proofs[n],'deferred':deferred}
