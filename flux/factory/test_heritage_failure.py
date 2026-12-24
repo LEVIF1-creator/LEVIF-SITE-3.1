@@ -4,6 +4,7 @@ from unittest.mock import patch
 import heritage_failure as f
 import heritage_baseline as b
 import heritage_extended as e
+import metier_deep as md
 
 class ReviewDiagnostics(unittest.TestCase):
     def test_exact_errors_only(self):
@@ -40,3 +41,12 @@ class ReviewDiagnostics(unittest.TestCase):
             with patch.object(b,'read_status',return_value={b_id:{'status':'review_required','reason':'io_error','error':'PermissionError'}}),patch.object(e,'read_status',return_value={}):
                 s=f.snapshot(Path(d),900)
             self.assertEqual(s['receipt'],['baseline',b_id,'io_error','PermissionError',None])
+
+    def test_exact_metier_failure_and_no_raw_data(self):
+        with tempfile.TemporaryDirectory() as d:
+            with patch.object(b,'read_status',return_value={}),patch.object(e,'read_status',return_value={}),patch.object(md,'records',return_value={'accueil':{'status':'review_required','reason':'report_difference','error':'ValueError'},'unknown':{'status':'review_required','reason':'source_changed','error':'secret'}}):
+                s=f.snapshot(Path(d),900)
+            self.assertEqual(s['receipt'],['metier','accueil','report_difference','ValueError',None])
+            self.assertEqual((s['known'],s['unknown']),(1,0))
+        self.assertEqual(f.reason(ValueError('independent report mismatch')),'report_difference')
+        self.assertEqual(f.reason(ValueError('secret file location')),'other_validation')

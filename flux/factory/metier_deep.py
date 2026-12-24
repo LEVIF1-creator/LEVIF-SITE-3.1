@@ -9,16 +9,22 @@ import heritage_recovery as recovery
 import heritage_baseline as baseline
 import heritage_qualification as deep
 import metier_deep_workloads as workloads
+import heritage_failure as failure
 
 PROFILES={
  'location':{'id':'METIER-FLUX-METIERS-LOT-09-LOCATION-RC2','sha':'1b845aa9abbb5bdc2fdb415bd83f9ea98d56be6cf6b7c5af59db8aa88bbb5687','metier':'D1234','name':'Contrôle des réservations et du parc de location','members':{'FLUX_LOCATION_D1234/rapprochement.py':'382c3f9f501b59d81c3dd8f4d0d9d42d650efd754053e75c1e5100e10b9b328a'},'labels':['Registre parc CSV','Réservations CSV','Horodatage AAAA-MM-JJTHH:MM','Rapport CSV (nouveau)'],'args':['--parc','{0}','--reservations','{1}','--le','{2}','--rapport','{3}']},
  'fonds':{'id':'METIER-FLUX-METIERS-LOT-13-DOCUMENTALISTE-RC1','sha':'766278f4c0771c5560f86719d7671f82e0b4f536f1969723e87b9d4470f357ef','metier':'K1601','name':'Contrôle des relations entre notices documentaires','members':{'fonds.py':'58646ffe5641ca6487b2130b7a64a2a5ca89a200fa103c457c92975039b2a5c6'},'labels':['Registre notices CSV','Relations CSV','Rapport CSV (nouveau)'],'args':['{0}','{1}','--rapport','{2}']},
  'accueil':{'id':'METIER-FLUX-METIERS-LOT-21-ACCUEIL-LOISIRS-RC1','sha':'c84e0100d2b91aaf295cd8200b0d52caf1d37f220cc117cca5dd2ff0b3dc297c','metier':'G1414','name':'Couverture des guichets d’accueil par créneau','members':{'couverture_accueil.py':'38fb48b2d719f51f4a46627abfe6f1db719b22431d7314af6ec238fa47f57869','loisirs.py':'266a338e81b9ee04d39f759fbff0df86edcb5b0c131f2f7080a2460f56f98125','REGLES.json':'fbbc684d79e99307ba4c92c3c17214f2db124e9395298e6f7e6ff1cff472222c'},'labels':['Objectifs guichets CSV','Affectations déclarées CSV','Rapport CSV (nouveau)'],'args':['{0}','{1}','--rapport','{2}']},
 }
+PROFILES.update({
+ 'remises':{'id':'METIER-FLUX-METIERS-LOT-15-BIJOUTERIE-RC1','sha':'52ec90b2287b627e35d3d21e62bc9cf1c72acbab2989a8af46ebdb2018e24428','metier':'B1605','name':'Contrôle du cycle dépôt-atelier-remise en bijouterie','members':{'remises.py':'6d71f749aa46261d2a04b81e7cf23c9c3738d115145f2413b13802217f72c935','bijouterie.py':'9f5e5fb3a82bd6c4e540ac011af46a94b6f0dfd814a46e41379ee37580297e3f','REGLES.json':'9eafc5bd7f89ded23315e57101c61c795f614f47d29d1abb886e0ea3f77c597b'},'labels':['Registre des dépôts CSV','Mouvements CSV','Date de revue AAAA-MM-JJ','Rapport CSV (nouveau)'],'args':['{0}','{1}','--date','{2}','--rapport','{3}']},
+ 'photo':{'id':'METIER-FLUX-METIERS-LOT-18-STUDIO-PHOTO-RC1','sha':'f0cec66e19f0ddde7069fe8c2149863e15899a4a0cd8e6c2bd811d7cb09727b4','metier':'E1208','name':'Contrôle des dernières versions et quotas de livrables photo','members':{'livrables.py':'bdf15dadd3262e8f3da083a4a8f4661fe15a50b5fe17d0487126821c3275fba6','dossiers.py':'56624f1cb5915461f567a3399a95c55de3e65a6bc46ebe9728b794cc933ab6ff','REGLES.json':'fb530505b4d70c8ea77d1510267405f1a564d8294fc2a279d962b44024d356e8'},'labels':['Plan des séries CSV','Inventaire des prises CSV','Rapport CSV (nouveau)'],'args':['{0}','{1}','--rapport','{2}']},
+ 'bat':{'id':'METIER-FLUX-METIERS-LOT-17-GRAPHIQUE-RC1','sha':'081865c595dd57d9d2c9a8b4fc706fa76c50c7956f432697145b1c31ebeab0e3','metier':'E1308','name':'Contrôle cryptographique des PDF avant diffusion','members':{'FLUX_INDUSTRIES_GRAPHIQUES_E1308/revue_bat.py':'879a5406f0085ba34ba0c3eb3a640e5a06c843d42b436fa632eff1d6315c7c5b'},'labels':['Registre des versions approuvées CSV','Dossier de PDF à contrôler','Rapport CSV (nouveau)'],'args':['{0}','{1}','--rapport','{2}']},
+})
 REV='metier-deep1'
 SKUS={'location':'FLUX-METIER-D1234-PARC-RESERVATIONS-V1',
       'fonds':'FLUX-METIER-K1601-RELATIONS-NOTICES-V1',
-      'accueil':'FLUX-METIER-G1414-COUVERTURE-GUICHETS-V1'}
+      'accueil':'FLUX-METIER-G1414-COUVERTURE-GUICHETS-V1','remises':'FLUX-METIER-B1605-CYCLE-REMISES-V1','photo':'FLUX-METIER-E1208-LIVRABLES-PHOTO-V1','bat':'FLUX-METIER-E1308-EMPREINTES-PDF-V1'}
 LAUNCHER='''import subprocess,sys
 from pathlib import Path
 LABELS={labels!r}
@@ -37,11 +43,17 @@ def main():
         print("Vérifiez les fichiers et le nom du nouveau rapport.",file=sys.stderr);return 2
 if __name__=="__main__":sys.exit(main())
 '''
+DIRECTORY_LAUNCHER=LAUNCHER.replace('not Path(values[1]).is_file()','not Path(values[1]).is_dir()')
 GUIDES={
  'location':('materiel;disponibilite','dossier;materiel;debut;fin;etat;kit_pret','Données déclarées : disponibilite=disponible/indisponible ; etat=reserve/sorti/rendu/annule ; kit_pret=oui/non. Dates locales au même fuseau, pas de modification de réservation.'),
  'fonds':('notice','source;cible;relation','Relations : cite, annexe, remplace. Un identifiant stable par notice. Le rapport ne lit pas les documents et n’effectue aucune modification.'),
  'accueil':('jour;guichet;debut;fin;objectif','jour;guichet;debut;fin;equipe_id','Dates AAAA-MM-JJ, horaires HH:MM même journée, effectif anonymisé stable. La couverture est une revue administrative des tableaux déclarés, pas une décision de sécurité ni de capacité.'),
 }
+GUIDES.update({
+ 'remises':('dossier;depot;echeance;recepisse','mouvement;dossier;etape;date;bordereau','Étapes vers_atelier, retour_atelier, remis. Un mouvement unique par référence ; date civile et identifiants anonymes. Le rapport n’authentifie ni ne valorise aucun bijou.'),
+ 'photo':('seance;serie;minimum','seance;serie;prise;revision;etat','Dernière révision par prise ; etat=livree, retenue, a_revoir, ecartee. Contrôle déclaratif des identifiants et minimum à livrer ; aucune image lue ni droit constaté.'),
+ 'bat':('dossier;piece;indice;sha256','', 'Le second chemin est un dossier de PDF nommé dossier--piece--indice.pdf, pas un CSV. SHA256 des versions approuvées obtenu au préalable ; contrôle des octets uniquement, aucune inspection visuelle ni validation du BAT.'),
+})
 def build(raw,name,inspect,privacy):
     p=PROFILES[name]
     if recovery.sha(raw)!=p['sha']:raise ValueError('original SHA mismatch')
@@ -60,12 +72,15 @@ def build(raw,name,inspect,privacy):
     guide=GUIDES[name]
     new={
       'FLUX-START-WINDOWS.bat':deep.START,
-      'FLUX-LANCER.py':LAUNCHER.format(labels=p['labels'],args=p['args'],entry=next(iter(selected))).encode('utf8'),
+      'FLUX-LANCER.py':(DIRECTORY_LAUNCHER if name=='bat' else LAUNCHER).format(labels=p['labels'],args=p['args'],entry=next(iter(selected))).encode('utf8'),
       'FLUX-GUIDE-FR.txt':(p['name']+' — FLUX / '+p['metier']+'\nDécompresser. Ouvrir FLUX-START-WINDOWS.bat avec Python 3.12. Fournir deux exports CSV UTF-8 séparés par des points-virgules (voir les en-têtes modèles), puis un nom de rapport inédit. '+guide[2]+'\nLes sources restent inchangées. Aucun paiement, aucune action externe. Qualification technique, pas licence commerciale.\n').encode('utf8'),
       'MODELE-A.csv':(guide[0]+'\n').encode('utf-8-sig'),
       'MODELE-B.csv':(guide[1]+'\n').encode('utf-8-sig'),
       'FLUX-FILIATION.json':recovery.canonical({'id':p['id'],'metier':p['metier'],'revision':REV,'original_sha256':p['sha'],'original_members':p['members'],'payment_enabled':False}),
     }
+    if name=='bat':
+        new['FLUX-GUIDE-FR.txt']=(p['name']+' — FLUX / '+p['metier']+'\nDécompresser. Ouvrir FLUX-START-WINDOWS.bat avec Python 3.12. Fournir le registre CSV UTF-8 séparé par des points-virgules, le dossier PDF puis un nom de rapport CSV inédit. '+guide[2]+'\nLe registre et les fichiers sources restent inchangés. Aucun paiement, aucune action externe. Qualification technique, pas licence commerciale.\n').encode('utf8')
+        new.pop('MODELE-B.csv')
     if set(selected)&set(new):raise ValueError('candidate collision')
     out=io.BytesIO()
     with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
@@ -89,24 +104,28 @@ def qualify(data,name,inspect,privacy):
                 if Path(n).name!=n:raise ValueError('unexpected path')
                 (work/n).write_bytes(z.read(n))
         a,b,bad,args,validate,n,m=workloads.WORKLOADS[name](root)
-        out=root/'rapport avec espaces.csv';invalid=root/'refus.csv';files=[a,b,bad,*work.iterdir()]
+        out=root/'rapport avec espaces.csv';invalid=root/'refus.csv';files=[a,bad,*work.iterdir(),*(list(b.iterdir()) if name=='bat' else [b])]
         before={x:recovery.sha(x.read_bytes()) for x in files}
-        def run(bb,dst):
-            vals=[str(a),str(bb)]
+        original_listing=set(b.iterdir()) if name=='bat' else None
+        def run(bb,dst,first=a):
+            vals=[str(first),str(bb)]
             if name=='location':vals.append('2026-01-01T12:00')
+            if name=='remises':vals.append('2026-01-15')
             vals.append(str(dst))
             return subprocess.run([sys.executable,'-X','utf8','-B',str(work/'FLUX-LANCER.py')],input='\n'.join(vals)+'\n',cwd=work,env=env,capture_output=True,encoding='utf8',timeout=30)
         t=time.perf_counter();r=run(b,out);ms=int((time.perf_counter()-t)*1000)
-        if r.returncode or not out.is_file():raise ValueError('launcher failed')
+        if r.returncode or not out.is_file():raise failure.test_failure('launcher_failed',r.stderr)
         try:validate(out)
         except AssertionError:raise ValueError('independent report mismatch') from None
         h=recovery.sha(out.read_bytes())
         if run(b,out).returncode!=2 or recovery.sha(out.read_bytes())!=h:raise ValueError('overwrite guard')
-        if run(bad,invalid).returncode!=2 or invalid.exists():raise ValueError('invalid input')
-        if any(recovery.sha(x.read_bytes())!=v for x,v in before.items()):raise ValueError('source input changed')
+        if (run(b,invalid,bad) if name=='bat' else run(bad,invalid)).returncode!=2 or invalid.exists():raise ValueError('invalid input')
+        if any(recovery.sha(x.read_bytes())!=v for x,v in before.items()) or (original_listing is not None and set(b.iterdir())!=original_listing):raise ValueError('source input changed')
         return {'candidate_sha256':recovery.sha(data),'input_rows':n,'output_rows':m,'runtime_ms':ms,'checks':6,'windows':os.name=='nt','payment_enabled':False}
 
-SPECS={'location':(5800,6134),'fonds':(12000,8000),'accueil':(4000,1665)}
+SPECS={'location':(5800,6134),'fonds':(12000,8000),'accueil':(4000,1665),'remises':(5200,3200),'photo':(5160,1320),'bat':(2533,1332)}
+ALERT_COUNTS={name:spec[1] for name,spec in SPECS.items()}
+ALERT_COUNTS.update({'photo':1080,'bat':1092})
 
 def records(state):
     p=Path(state)/'metier-deep-status.json'
@@ -126,12 +145,13 @@ def tick(state,checkout,settings,inspect,privacy):
     if (snap.get('available_memory_bytes') or 0)<3*control.GIB or snap.get('disk_free_bytes',0)<2*control.GIB:return False
     stage=keys.private_path(control.private_staging_root(state,checkout)[0].parent/'heritage-recovery')
     statuses=records(state)
-    for name,p in sorted(PROFILES.items(),key=lambda x:(x[0] in statuses,statuses.get(x[0],{}).get('updated_at',0),x[0])):
+    diagnostic=failure.diagnostic_candidate(statuses,PROFILES,int(time.time()))
+    for name,p in sorted(PROFILES.items(),key=lambda x:(x[0]!=diagnostic,x[0] in statuses,statuses.get(x[0],{}).get('updated_at',0),x[0])):
         original=keys.private_path(stage/'originals'/(p['id']+'.zip'))
         candidate=keys.private_path(stage/'metier-deep'/(p['id']+'-'+REV+'.zip'))
         if not original.is_file():continue
         prior=statuses.get(name,{});now=int(time.time())
-        if prior.get('status')=='review_required' and 0<=now-prior.get('updated_at',0)<86400:continue
+        if name!=diagnostic and prior.get('status')=='review_required' and 0<=now-prior.get('updated_at',0)<86400:continue
         try:
             raw=keys.bounded(original,recovery.MAX)
             if recovery.sha(raw)!=p['sha']:raise ValueError('original SHA mismatch')
@@ -145,7 +165,9 @@ def tick(state,checkout,settings,inspect,privacy):
             if recovery.sha(keys.bounded(candidate,recovery.MAX))!=proof['candidate_sha256'] or recovery.sha(keys.bounded(original,recovery.MAX))!=p['sha']:raise ValueError('original or candidate changed')
             statuses[name]={'status':'technical_passed','original_sha256':p['sha'],'updated_at':now,**proof}
         except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError) as e:
-            statuses[name]={'status':'review_required','original_sha256':p['sha'],'updated_at':now,'error':type(e).__name__}
+            statuses[name]={'status':'review_required','original_sha256':p['sha'],'updated_at':now,'error':type(e).__name__,'reason':failure.reason(e),**failure.detail(e)}
+        diagnostic_time=now if name==diagnostic else prior.get('diagnostic_rechecked_at')
+        if type(diagnostic_time) is int:statuses[name]['diagnostic_rechecked_at']=diagnostic_time
         control.atomic_json(state/'metier-deep-status.json',{'revision':1,'products':statuses});return True
     return False
 
@@ -174,7 +196,7 @@ def snapshot(state,now):
     return {'v':1,'kind':'metier_deep_qualification','t':int(now),'passed':len(proofs),'expected':len(PROFILES),'review':sum(isinstance(x,dict) and x.get('status')=='review_required' for x in rows.values()),'receipt':proofs[int(now//900)%len(proofs)] if proofs else None}
 
 def public_profiles():
-    return {p['id']:(SKUS[n],p['name'],SPECS[n][0],SPECS[n][1],SPECS[n][1],'metier_deep') for n,p in PROFILES.items()}
+    return {p['id']:(SKUS[n],p['name'],SPECS[n][0],SPECS[n][1],ALERT_COUNTS[n],'metier_deep') for n,p in PROFILES.items()}
 
 def public_metadata(state,checkout):
     """Public metadata only, for the verified physical archive and exact source."""
@@ -184,5 +206,5 @@ def public_metadata(state,checkout):
         output.append({'sku':SKUS[name],'title':p['name'],'brand':'LEVIF FLUX','family':'Python','status':'fixture_tested',
                        'payment_enabled':False,'sha256':digest,'occupation_codes':[p['metier']],
                        'technical_evidence':{'kind':'independent_windows_fixture','checks':checks,'input_rows':n,'output_rows':rows,
-                                             'alert_rows':rows,'runtime_ms':ms,'original_sha256':orig,'historical_revision':REV}})
+                                             'alert_rows':ALERT_COUNTS[name],'runtime_ms':ms,'original_sha256':orig,'historical_revision':REV}})
     return output

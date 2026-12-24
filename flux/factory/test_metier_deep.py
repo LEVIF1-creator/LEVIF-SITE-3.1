@@ -9,7 +9,7 @@ import factory
 class TestQualification(unittest.TestCase):
     def test_exact_profiles_and_register(self):
         registered=recovery.registry(Path(recovery.__file__).with_name('heritage-register.json'))
-        self.assertEqual(len(md.PROFILES),3)
+        self.assertEqual(len(md.PROFILES),6)
         for key,p in md.PROFILES.items():
             self.assertEqual(registered[p['id']],p['sha'])
             with self.assertRaisesRegex(ValueError,'original SHA mismatch'):md.build(b'tampered',key,factory.inspect_members,factory.privacy_gate)
@@ -67,5 +67,16 @@ class TestQualification(unittest.TestCase):
         row2={**row,'sha256':'2'*64}
         self.assertEqual(pub.attach([row2],[row]),[row2])
         self.assertEqual(pub.attach([], [row]),[row])
+
+    def test_new_fixture_counts_and_directory_launcher(self):
+        for name,(expected,alerts) in {'remises':((5200,3200),3200),'photo':((5160,1320),1080),'bat':((2533,1332),1092)}.items():
+            self.assertEqual(md.SPECS[name],expected)
+            self.assertEqual(md.ALERT_COUNTS[name],alerts)
+            with tempfile.TemporaryDirectory() as d:
+                a,b,bad,_,_,n,m=md.workloads.WORKLOADS[name](Path(d))
+                self.assertEqual((n,m),expected)
+                self.assertEqual(b.is_dir(),name=='bat')
+        self.assertIn('Path(values[1]).is_dir()',md.DIRECTORY_LAUNCHER)
+        self.assertIn('Path(values[1]).is_file()',md.LAUNCHER)
 
 if __name__=='__main__':unittest.main()
