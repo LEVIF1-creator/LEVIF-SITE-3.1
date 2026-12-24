@@ -461,6 +461,18 @@
       "sha256": "9b96e341e9ae617d97e9ca1f10e766cf05c39f1eb5e9e9e0e9d1c3f0051e61b0"
     },
     {
+      "sku": "FLUX-PY-INNOV-2014653CC161551DE19F9267463A350C3C9CABEC93F0D9ABF70C16F822B310E1",
+      "title": "Référence de vente par jour comparable sur 16 semaines",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "e6fd53d941c245e0d15444dc9b397c8bd5412794797048c7439146079b15e14e",
+      "occupation_codes": [
+        "D1502"
+      ]
+    },
+    {
       "sku": "FLUX-PY-INNOV-248F195FCCB256A3B98FC814EB5F00D7EAB789FA756DE95E85354CE73AFA8DA0",
       "title": "Invoice installment schedule",
       "brand": "LEVIF FLUX",
@@ -495,6 +507,18 @@
       "status": "technical_candidate",
       "payment_enabled": false,
       "sha256": "52d323044ad2d4e2d3089200139c2b217229f0e7a0edcc95a53264d53e3266df"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-25BDF0B064DFCB0A12C8438CD9DCB2B67741444309811DE441F51525F6EACF4A",
+      "title": "Contrôle des occurrences numériques de traduction",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "bd6f214a3402485bd7c138339043f754a71dbac68984ce1cc5475cdad3a6b0c5",
+      "occupation_codes": [
+        "E1120"
+      ]
     },
     {
       "sku": "FLUX-PY-INNOV-3A499A493C6F1B86EE12D44951C0031AF2E226215312FCB388216A9B02454852",
@@ -636,6 +660,18 @@
       "status": "technical_candidate",
       "payment_enabled": false,
       "sha256": "42292f2428a42e8c02e4aff42d983279aa51d42489765adab0ebc4d20292cf3b"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-6D38C5E48087A6FB71A2F685A860BD32562958FB6263D100839442EF4DDAB3BE",
+      "title": "Cohérence des répétitions dans un lot de traduction",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "3017c083f1a234cacf3123c46f554aa464f4ce69a81536ed11d328040a0f4930",
+      "occupation_codes": [
+        "E1120"
+      ]
     },
     {
       "sku": "FLUX-PY-INNOV-7C3CEB878D90BD3D75E2E23214FC0300738F9755895E968B4C2BDF56E8501BC5",
@@ -992,6 +1028,18 @@
       "sha256": "237adf421c7a81fceaa240d39f1ca84f27f7efe726b2caa2b165009801494355",
       "occupation_codes": [
         "N1209"
+      ]
+    },
+    {
+      "sku": "FLUX-PY-INNOV-FB72225E732715D0E8C1D58799AEE8509BB37FDB529FBEC24E7ACEA1888CF380",
+      "title": "Contrôle de parité des variables de traduction",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "c2c0e7c184e73ab245123758602b6d72e1fc206195eda29f85beb0e3fb6492aa",
+      "occupation_codes": [
+        "E1120"
       ]
     },
     {
