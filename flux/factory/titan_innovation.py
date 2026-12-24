@@ -355,7 +355,11 @@ def public_titles(db):
       "ECOM-PAID-ORDER-PREPARATION":"E-commerce — Suivi des commandes payées non préparées",
       "ECOM-BASKET-LINE-RECONCILIATION":"E-commerce — Contrôle des totaux de panier et des remises",
       "ECOM-SELLABLE-STOCK-RECONCILIATION":"E-commerce — Rapprochement du stock vendable multi-entrepôts",
-      "LOGISTICS-NET-REPLENISHMENT":"Logistique — Calcul de réapprovisionnement net avec délai et multiple de lot"}
+      "LOGISTICS-NET-REPLENISHMENT":"Logistique — Calcul de réapprovisionnement net avec délai et multiple de lot",
+      "TRANSLATION-PLACEHOLDER-PARITY":"Contrôle de parité des variables de traduction",
+      "TRANSLATION-NUMBER-PARITY":"Contrôle des occurrences numériques de traduction",
+      "TRANSLATION-REPETITION-CONSISTENCY":"Cohérence des répétitions dans un lot de traduction",
+      "RETAIL-COMPARABLE-WEEKDAY-MEDIAN":"Référence de vente par jour comparable sur 16 semaines"}
     init(db)
     titles={}
     for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved'"):
