@@ -1285,6 +1285,12 @@ def integrated_cycle():
         runtime_status=node_runtime.prepare(STATE,ROOT,settings)
     except (OSError,ValueError,TypeError):
         print(json.dumps({"node_runtime":"deferred"}),flush=True)
+    # Historical stock intake is separate from manufacturing and is bounded, private and no-clobber.
+    try:
+        import heritage_recovery
+        heritage_recovery.tick(STATE,ROOT,settings,inspect_members,privacy_gate)
+    except (OSError,ValueError,TypeError,RuntimeError,subprocess.SubprocessError):
+        pass
     for name,action in (("design_and_build",lambda s:titan_plan(s)),("production",lambda s:progressive(s)),
                         ("inventory_and_publication",lambda s:cycle(publish=control_api.enabled(s,"publication"))),
                         ("storage",lambda s:titan_storage_audit()),("commerce_tests",lambda s:commerce_audit()),

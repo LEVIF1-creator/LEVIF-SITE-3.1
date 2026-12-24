@@ -244,11 +244,19 @@ def tick(state, token):
         except Exception:pass  # Optional proof must never suppress the health report.
         try:
             import pilot_qualification
-            for group,key in enumerate(("product_quality","product_quality_next","product_quality_extra","product_quality_fourth","product_quality_fifth","product_quality_new","product_quality_new_next")):
+            groups=("product_quality","product_quality_next","product_quality_extra","product_quality_fourth","product_quality_fifth","product_quality_new","product_quality_new_next")
+            # Keep latest proofs and rotate the historical cohorts; all local receipts remain intact.
+            for group in sorted({len(groups)-1,int(now//INTERVAL)%(len(groups)-1),(int(now//INTERVAL)+1)%(len(groups)-1)}):
+                key=groups[group]
                 try:
                     quality=pilot_qualification.product_quality_snapshot(state,now,group)
                     if quality is not None:envelope[key]=encrypt(quality)
                 except Exception:pass
+        except Exception:pass
+        try:
+            import heritage_recovery
+            heritage=heritage_recovery.public_snapshot(state,now)
+            if heritage is not None:envelope["heritage_recipient"]=encrypt(heritage)
         except Exception:pass
         # Separate encrypted enum-only proof; no raw path, command line or
         # credential is transmitted. Only a verified FLUX shortcut can be repaired.
