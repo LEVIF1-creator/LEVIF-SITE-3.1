@@ -66,7 +66,12 @@ def run_fair(state,checkout,settings,inspect,privacy):
         if p.is_symlink() or p.stat().st_size>1024:raise ValueError('invalid cursor')
         last=json.loads(p.read_bytes()).get('last')
     except (OSError,ValueError,TypeError,AttributeError):last=None
-    order=(('baseline',baseline.tick),('extended',tick)) if last=='extended' else (('extended',tick),('baseline',baseline.tick))
+    import metier_deep
+    # Reuse the same qualification slot: rotate the three existing-stock queues.
+    actions=(('extended',tick),('baseline',baseline.tick),('metier_deep',metier_deep.tick))
+    labels=tuple(x[0] for x in actions)
+    offset=(labels.index(last)+1)%len(labels) if last in labels else 0
+    order=actions[offset:]+actions[:offset]
     for label,action in order:
         if action(state,checkout,settings,inspect,privacy):
             control.atomic_json(p,{'last':label});return True

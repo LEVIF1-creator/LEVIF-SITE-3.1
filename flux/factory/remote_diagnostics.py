@@ -283,6 +283,11 @@ def tick(state, token):
             legacy=legacy_titan_qualification.snapshot(state,now)
             if legacy is not None:envelope["legacy_titan_qualification"]=encrypt(legacy)
         except Exception:pass
+        try:
+            import metier_deep
+            proof=metier_deep.snapshot(state,now)
+            if proof is not None:envelope["metier_deep_qualification"]=encrypt(proof)
+        except Exception:pass
         # Separate encrypted enum-only proof; no raw path, command line or
         # credential is transmitted. Only a verified FLUX shortcut can be repaired.
         if isolation_ready:

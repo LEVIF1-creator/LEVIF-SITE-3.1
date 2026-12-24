@@ -8,6 +8,7 @@ import factory_control as control
 import heritage_recovery as recovery
 import heritage_qualification as deep
 import heritage_extended as extended
+import metier_deep
 
 # Exact inner archive stems, titles and synthetic verification scope from recovered source.
 PROFILES={
@@ -19,6 +20,8 @@ PROFILES={
  'ZONES-EXPEDITION-V1':('FLUX-ZONES-EXPEDITION-V1','Vérification des zones et promesses d’expédition',5000,3000,2000,'extended'),
  'ORDRE-RAYONNAGE-V1':('FLUX-ORDRE-RAYONNAGE-V1','Replacer le minimum d’exemplaires en rayon',5000,5000,1000,'extended'),
 }
+PROFILES.update(metier_deep.public_profiles())
+
 def collect(state,checkout):
     """Only physical Windows proof with the exact source and immutable candidate."""
     stage=keys.private_path(control.private_staging_root(state,checkout)[0].parent/'heritage-recovery')
@@ -26,6 +29,7 @@ def collect(state,checkout):
     records={'deep':deep.read_status(state),'extended':extended.read_status(state)}
     output=[]
     for ident,(sku,title,n,rows,alerts,group) in PROFILES.items():
+        if group=='metier_deep':continue
         rec=records[group].get(ident,{})
         try:
             if rec.get('status')!=('technical_passed' if group=='deep' else 'independent_passed') or rec.get('windows') is not True or rec.get('checks')!=6 or rec.get('payment_enabled') is not False:continue
@@ -39,6 +43,7 @@ def collect(state,checkout):
             output.append({'sku':sku,'title':title,'brand':'LEVIF FLUX','family':'Python','status':'fixture_tested','payment_enabled':False,'sha256':sha,
                 'technical_evidence':{'kind':'independent_windows_fixture','checks':6,'input_rows':n,'output_rows':rows,'alert_rows':alerts,'runtime_ms':rec['runtime_ms'],'original_sha256':orig,'historical_revision':deep.package_revision(ident) if group=='deep' else 'baseline1'}})
         except (OSError,ValueError,TypeError,KeyError):continue
+    output.extend(metier_deep.public_metadata(state,checkout))
     return output
 
 

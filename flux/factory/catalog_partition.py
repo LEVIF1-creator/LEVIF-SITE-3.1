@@ -144,13 +144,19 @@ def valid_historical_evidence(product):
     if profile is None:return False
     ident,(_,title,n,rows,alerts,group)=profile
     orig=registry(Path(__file__).with_name("heritage-register.json")).get(ident)
+    if group=="metier_deep":
+        import metier_deep
+        expected=next(p["metier"] for p in metier_deep.PROFILES.values() if p["id"]==ident)
+        if product.get("occupation_codes")!=[expected]:return False
+        revision=metier_deep.REV
+    else:revision=package_revision(ident) if group=="deep" else "baseline1"
     return (product.get("family")=="Python" and product.get("status")=="fixture_tested"
             and product.get("title")==title and proof["kind"]=="independent_windows_fixture"
             and all(type(proof[k]) is int for k in ("checks","input_rows","output_rows","alert_rows","runtime_ms"))
             and (proof["checks"],proof["input_rows"],proof["output_rows"],proof["alert_rows"])==(6,n,rows,alerts)
             and 0<=proof["runtime_ms"]<=1000000 and isinstance(orig,str) and SHA.fullmatch(orig) is not None
             and proof["original_sha256"]==orig and product.get("sha256")!=orig
-            and proof["historical_revision"]==(package_revision(ident) if group=="deep" else "baseline1"))
+            and proof["historical_revision"]==revision)
 
 def publish_partitioned(remote,export,merge,checkpoint=None,limit=LEAF):
     # All reads use one committed snapshot and the final ref move is fast-forward.

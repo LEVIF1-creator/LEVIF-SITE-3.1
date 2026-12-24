@@ -1,0 +1,188 @@
+"""Requalification of explicitly approved, recovered FLUX métier modules.
+
+No duplicate manufacturing: extract exact source members from an existing archive.
+The original archive remains immutable. No commercial availability is implied.
+"""
+import io,json,os,subprocess,sys,tempfile,time,zipfile
+from pathlib import Path
+import heritage_recovery as recovery
+import heritage_baseline as baseline
+import heritage_qualification as deep
+import metier_deep_workloads as workloads
+
+PROFILES={
+ 'location':{'id':'METIER-FLUX-METIERS-LOT-09-LOCATION-RC2','sha':'1b845aa9abbb5bdc2fdb415bd83f9ea98d56be6cf6b7c5af59db8aa88bbb5687','metier':'D1234','name':'Contrôle des réservations et du parc de location','members':{'FLUX_LOCATION_D1234/rapprochement.py':'382c3f9f501b59d81c3dd8f4d0d9d42d650efd754053e75c1e5100e10b9b328a'},'labels':['Registre parc CSV','Réservations CSV','Horodatage AAAA-MM-JJTHH:MM','Rapport CSV (nouveau)'],'args':['--parc','{0}','--reservations','{1}','--le','{2}','--rapport','{3}']},
+ 'fonds':{'id':'METIER-FLUX-METIERS-LOT-13-DOCUMENTALISTE-RC1','sha':'766278f4c0771c5560f86719d7671f82e0b4f536f1969723e87b9d4470f357ef','metier':'K1601','name':'Contrôle des relations entre notices documentaires','members':{'fonds.py':'58646ffe5641ca6487b2130b7a64a2a5ca89a200fa103c457c92975039b2a5c6'},'labels':['Registre notices CSV','Relations CSV','Rapport CSV (nouveau)'],'args':['{0}','{1}','--rapport','{2}']},
+ 'accueil':{'id':'METIER-FLUX-METIERS-LOT-21-ACCUEIL-LOISIRS-RC1','sha':'c84e0100d2b91aaf295cd8200b0d52caf1d37f220cc117cca5dd2ff0b3dc297c','metier':'G1414','name':'Couverture des guichets d’accueil par créneau','members':{'couverture_accueil.py':'38fb48b2d719f51f4a46627abfe6f1db719b22431d7314af6ec238fa47f57869','loisirs.py':'266a338e81b9ee04d39f759fbff0df86edcb5b0c131f2f7080a2460f56f98125','REGLES.json':'fbbc684d79e99307ba4c92c3c17214f2db124e9395298e6f7e6ff1cff472222c'},'labels':['Objectifs guichets CSV','Affectations déclarées CSV','Rapport CSV (nouveau)'],'args':['{0}','{1}','--rapport','{2}']},
+}
+REV='metier-deep1'
+SKUS={'location':'FLUX-METIER-D1234-PARC-RESERVATIONS-V1',
+      'fonds':'FLUX-METIER-K1601-RELATIONS-NOTICES-V1',
+      'accueil':'FLUX-METIER-G1414-COUVERTURE-GUICHETS-V1'}
+LAUNCHER='''import subprocess,sys
+from pathlib import Path
+LABELS={labels!r}
+ARGS={args!r}
+ENTRY={entry!r}
+def main():
+    try:
+        values=[input(label+" : ").strip().strip('"') for label in LABELS]
+        if not all(values):return 2
+        if not Path(values[0]).is_file() or not Path(values[1]).is_file():return 2
+        dest=Path(values[-1])
+        if dest.exists() or dest.is_symlink():return 2
+        cmd=[sys.executable,"-X","utf8","-B",str(Path(__file__).resolve().parent/ENTRY),*[s.format(*values) for s in ARGS]]
+        return subprocess.run(cmd,check=False).returncode
+    except (OSError,ValueError,EOFError):
+        print("Vérifiez les fichiers et le nom du nouveau rapport.",file=sys.stderr);return 2
+if __name__=="__main__":sys.exit(main())
+'''
+GUIDES={
+ 'location':('materiel;disponibilite','dossier;materiel;debut;fin;etat;kit_pret','Données déclarées : disponibilite=disponible/indisponible ; etat=reserve/sorti/rendu/annule ; kit_pret=oui/non. Dates locales au même fuseau, pas de modification de réservation.'),
+ 'fonds':('notice','source;cible;relation','Relations : cite, annexe, remplace. Un identifiant stable par notice. Le rapport ne lit pas les documents et n’effectue aucune modification.'),
+ 'accueil':('jour;guichet;debut;fin;objectif','jour;guichet;debut;fin;equipe_id','Dates AAAA-MM-JJ, horaires HH:MM même journée, effectif anonymisé stable. La couverture est une revue administrative des tableaux déclarés, pas une décision de sécurité ni de capacité.'),
+}
+def build(raw,name,inspect,privacy):
+    p=PROFILES[name]
+    if recovery.sha(raw)!=p['sha']:raise ValueError('original SHA mismatch')
+    approved=recovery.registry(Path(recovery.__file__).with_name('heritage-register.json'))
+    if approved.get(p['id'])!=p['sha']:raise ValueError('original not registered')
+    selected={}
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        inspect(z);privacy(z)
+        if z.testzip():raise ValueError('original ZIP corrupt')
+        for member,h in p['members'].items():
+            data=z.read(member)
+            if recovery.sha(data)!=h:raise ValueError('member SHA mismatch')
+            n=Path(member).name
+            if n in selected:raise ValueError('member collision')
+            selected[n]=data
+    guide=GUIDES[name]
+    new={
+      'FLUX-START-WINDOWS.bat':deep.START,
+      'FLUX-LANCER.py':LAUNCHER.format(labels=p['labels'],args=p['args'],entry=next(iter(selected))).encode('utf8'),
+      'FLUX-GUIDE-FR.txt':(p['name']+' — FLUX / '+p['metier']+'\nDécompresser. Ouvrir FLUX-START-WINDOWS.bat avec Python 3.12. Fournir deux exports CSV UTF-8 séparés par des points-virgules (voir les en-têtes modèles), puis un nom de rapport inédit. '+guide[2]+'\nLes sources restent inchangées. Aucun paiement, aucune action externe. Qualification technique, pas licence commerciale.\n').encode('utf8'),
+      'MODELE-A.csv':(guide[0]+'\n').encode('utf-8-sig'),
+      'MODELE-B.csv':(guide[1]+'\n').encode('utf-8-sig'),
+      'FLUX-FILIATION.json':recovery.canonical({'id':p['id'],'metier':p['metier'],'revision':REV,'original_sha256':p['sha'],'original_members':p['members'],'payment_enabled':False}),
+    }
+    if set(selected)&set(new):raise ValueError('candidate collision')
+    out=io.BytesIO()
+    with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
+        for n,b in sorted({**selected,**new}.items()):
+            info=zipfile.ZipInfo(n,(2020,1,1,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;z.writestr(info,b)
+    data=out.getvalue()
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        inspect(z);privacy(z)
+        if z.testzip() or any(z.read(n)!=b for n,b in selected.items()):raise ValueError('source changed')
+    return data
+
+def qualify(data,name,inspect,privacy):
+    p=PROFILES[name]
+    with tempfile.TemporaryDirectory() as d:
+        root=Path(d).resolve();work=root/'modules';work.mkdir();guard=root/'offline';guard.mkdir();(guard/'sitecustomize.py').write_bytes(baseline.GUARD)
+        env=deep.child_env(root);env['PYTHONPATH']=str(guard)
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            inspect(z);privacy(z);allowed={Path(n).name:h for n,h in p['members'].items()}
+            if z.testzip() or any(recovery.sha(z.read(n))!=h for n,h in allowed.items()):raise ValueError('source invalid')
+            for n in z.namelist():
+                if Path(n).name!=n:raise ValueError('unexpected path')
+                (work/n).write_bytes(z.read(n))
+        a,b,bad,args,validate,n,m=workloads.WORKLOADS[name](root)
+        out=root/'rapport avec espaces.csv';invalid=root/'refus.csv';files=[a,b,bad,*work.iterdir()]
+        before={x:recovery.sha(x.read_bytes()) for x in files}
+        def run(bb,dst):
+            vals=[str(a),str(bb)]
+            if name=='location':vals.append('2026-01-01T12:00')
+            vals.append(str(dst))
+            return subprocess.run([sys.executable,'-X','utf8','-B',str(work/'FLUX-LANCER.py')],input='\n'.join(vals)+'\n',cwd=work,env=env,capture_output=True,encoding='utf8',timeout=30)
+        t=time.perf_counter();r=run(b,out);ms=int((time.perf_counter()-t)*1000)
+        if r.returncode or not out.is_file():raise ValueError('launcher failed')
+        try:validate(out)
+        except AssertionError:raise ValueError('independent report mismatch') from None
+        h=recovery.sha(out.read_bytes())
+        if run(b,out).returncode!=2 or recovery.sha(out.read_bytes())!=h:raise ValueError('overwrite guard')
+        if run(bad,invalid).returncode!=2 or invalid.exists():raise ValueError('invalid input')
+        if any(recovery.sha(x.read_bytes())!=v for x,v in before.items()):raise ValueError('source input changed')
+        return {'candidate_sha256':recovery.sha(data),'input_rows':n,'output_rows':m,'runtime_ms':ms,'checks':6,'windows':os.name=='nt','payment_enabled':False}
+
+SPECS={'location':(5800,6134),'fonds':(12000,8000),'accueil':(4000,1665)}
+
+def records(state):
+    p=Path(state)/'metier-deep-status.json'
+    try:
+        if p.is_symlink() or p.stat().st_size>10000:return {}
+        doc=json.loads(p.read_bytes())
+        return doc['products'] if doc.get('revision')==1 and isinstance(doc.get('products'),dict) else {}
+    except (OSError,ValueError,TypeError,KeyError,AttributeError):return {}
+
+def tick(state,checkout,settings,inspect,privacy):
+    """One exact historical candidate, no additional workload outside the existing turn."""
+    import factory_control as control
+    import archive_key_windows as keys
+    if os.name!='nt' or os.environ.get('GITHUB_ACTIONS')=='true' or not control.enabled(settings,'inventory_and_publication'):return False
+    state=Path(state).resolve()
+    snap=control.resource_snapshot(state)
+    if (snap.get('available_memory_bytes') or 0)<3*control.GIB or snap.get('disk_free_bytes',0)<2*control.GIB:return False
+    stage=keys.private_path(control.private_staging_root(state,checkout)[0].parent/'heritage-recovery')
+    statuses=records(state)
+    for name,p in sorted(PROFILES.items(),key=lambda x:(x[0] in statuses,statuses.get(x[0],{}).get('updated_at',0),x[0])):
+        original=keys.private_path(stage/'originals'/(p['id']+'.zip'))
+        candidate=keys.private_path(stage/'metier-deep'/(p['id']+'-'+REV+'.zip'))
+        if not original.is_file():continue
+        prior=statuses.get(name,{});now=int(time.time())
+        if prior.get('status')=='review_required' and 0<=now-prior.get('updated_at',0)<86400:continue
+        try:
+            raw=keys.bounded(original,recovery.MAX)
+            if recovery.sha(raw)!=p['sha']:raise ValueError('original SHA mismatch')
+            if prior.get('status')=='technical_passed' and prior.get('original_sha256')==p['sha'] and candidate.is_file() and recovery.sha(keys.bounded(candidate,recovery.MAX))==prior.get('candidate_sha256'):continue
+            data=build(raw,name,inspect,privacy);proof=qualify(data,name,inspect,privacy)
+            if not proof['windows'] or (proof['input_rows'],proof['output_rows'])!=SPECS[name]:raise ValueError('Windows proof mismatch')
+            if candidate.exists() and recovery.sha(keys.bounded(candidate,recovery.MAX))!=proof['candidate_sha256']:raise ValueError('candidate revision conflict')
+            if not candidate.exists():
+                try:keys.secure_create(candidate,data)
+                except FileExistsError:pass
+            if recovery.sha(keys.bounded(candidate,recovery.MAX))!=proof['candidate_sha256'] or recovery.sha(keys.bounded(original,recovery.MAX))!=p['sha']:raise ValueError('original or candidate changed')
+            statuses[name]={'status':'technical_passed','original_sha256':p['sha'],'updated_at':now,**proof}
+        except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError) as e:
+            statuses[name]={'status':'review_required','original_sha256':p['sha'],'updated_at':now,'error':type(e).__name__}
+        control.atomic_json(state/'metier-deep-status.json',{'revision':1,'products':statuses});return True
+    return False
+
+def verified(state,checkout):
+    """Verify local original and qualified revision, never trust a naked counter."""
+    import factory_control as control
+    import archive_key_windows as keys
+    state=Path(state).resolve()
+    stage=keys.private_path(control.private_staging_root(state,checkout)[0].parent/'heritage-recovery')
+    rows=records(state);proofs=[]
+    for name,p in PROFILES.items():
+        rec=rows.get(name,{})
+        try:
+            if rec.get('status')!='technical_passed' or rec.get('windows') is not True or rec.get('payment_enabled') is not False or rec.get('checks')!=6 or rec.get('original_sha256')!=p['sha']:continue
+            if (rec.get('input_rows'),rec.get('output_rows'))!=SPECS[name] or type(rec.get('runtime_ms')) is not int or not 0<=rec['runtime_ms']<=1000000:continue
+            original=keys.private_path(stage/'originals'/(p['id']+'.zip'));candidate=keys.private_path(stage/'metier-deep'/(p['id']+'-'+REV+'.zip'))
+            if recovery.sha(keys.bounded(original,recovery.MAX))!=p['sha'] or recovery.sha(keys.bounded(candidate,recovery.MAX))!=rec['candidate_sha256']:continue
+            proofs.append([name,p['sha'],rec['candidate_sha256'],rec['input_rows'],rec['output_rows'],rec['runtime_ms'],rec['checks']])
+        except (OSError,ValueError,TypeError,KeyError):continue
+    return proofs
+
+def snapshot(state,now):
+    rows=records(state)
+    if not rows:return None
+    proofs=verified(state,Path(__file__).resolve().parents[2])
+    return {'v':1,'kind':'metier_deep_qualification','t':int(now),'passed':len(proofs),'expected':len(PROFILES),'review':sum(isinstance(x,dict) and x.get('status')=='review_required' for x in rows.values()),'receipt':proofs[int(now//900)%len(proofs)] if proofs else None}
+
+def public_profiles():
+    return {p['id']:(SKUS[n],p['name'],SPECS[n][0],SPECS[n][1],SPECS[n][1],'metier_deep') for n,p in PROFILES.items()}
+
+def public_metadata(state,checkout):
+    """Public metadata only, for the verified physical archive and exact source."""
+    output=[]
+    for name,orig,digest,n,rows,ms,checks in verified(state,checkout):
+        p=PROFILES[name]
+        output.append({'sku':SKUS[name],'title':p['name'],'brand':'LEVIF FLUX','family':'Python','status':'fixture_tested',
+                       'payment_enabled':False,'sha256':digest,'occupation_codes':[p['metier']],
+                       'technical_evidence':{'kind':'independent_windows_fixture','checks':checks,'input_rows':n,'output_rows':rows,
+                                             'alert_rows':rows,'runtime_ms':ms,'original_sha256':orig,'historical_revision':REV}})
+    return output
