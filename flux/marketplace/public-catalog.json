@@ -78,6 +78,25 @@
       }
     },
     {
+      "sku": "FLUX-ORDRE-RAYONNAGE-V1",
+      "title": "Replacer le minimum d’exemplaires en rayon",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "4fb85d58f4fd1b51b29d570e7ab2e54185d3fa23d752fd5c2f1457a07d4b45e7",
+      "technical_evidence": {
+        "kind": "independent_windows_fixture",
+        "checks": 6,
+        "input_rows": 5000,
+        "output_rows": 5000,
+        "alert_rows": 1000,
+        "runtime_ms": 345,
+        "original_sha256": "226ef29a62391be03e68c1ef1239e02e1ab22d2b287b312410b4e979674cd71b",
+        "historical_revision": "baseline1"
+      }
+    },
+    {
       "sku": "FLUX-PY-ABC-STOCK-001",
       "title": "Abc Stock",
       "brand": "LEVIF FLUX",
