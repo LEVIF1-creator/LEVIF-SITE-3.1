@@ -719,6 +719,18 @@
       "sha256": "e4518a0550b482d489734f4a5fe16c6453f55517a4106c97a661a5dba2f50040"
     },
     {
+      "sku": "FLUX-PY-INNOV-9A9096052E4FECFD85A45536629E630AD203EDF648A81B0A220D1CD7C29C18D3",
+      "title": "Ecom conversion drop",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "135f6e4a85220e3ca82786cf3a899c01416a586e536066533a55d596193a5895",
+      "occupation_codes": [
+        "D1438"
+      ]
+    },
+    {
       "sku": "FLUX-PY-INNOV-AC798BF010C7BFBA3B5C5A3C04577C234F664AE9A7C7717459D6F17034A13188",
       "title": "Analyse des commandes répétées par cohorte",
       "brand": "LEVIF FLUX",
@@ -921,6 +933,18 @@
       "status": "technical_candidate",
       "payment_enabled": false,
       "sha256": "036d94fcabc440df64e6a3282aaf7759d6837003b0f44e3c089ba7a96f651562"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-F17B125BE9415CFB6308F09F796309E4AF133208F33AA66053A5281A48366573",
+      "title": "Logistics asn scan reconciliation",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "237adf421c7a81fceaa240d39f1ca84f27f7efe726b2caa2b165009801494355",
+      "occupation_codes": [
+        "N1209"
+      ]
     },
     {
       "sku": "FLUX-PY-INNOV-FBC73D350878F81B03EFB43EB79FFD0C9960F898C02466A2E206972BCDFA248F",
