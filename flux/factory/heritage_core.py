@@ -6,6 +6,7 @@ import io,json,os,re,sys,subprocess,tempfile,time,zipfile
 from pathlib import Path
 import heritage_baseline as base
 import heritage_recovery as recovery
+import heritage_failure as failure
 PROFILES=json.loads(Path(__file__).with_name('heritage-core-profiles.json').read_text(encoding='utf8'))
 
 def qualify(raw,ident,expected,inspect,privacy):
@@ -27,12 +28,12 @@ def qualify(raw,ident,expected,inspect,privacy):
         start=time.perf_counter()
         q=subprocess.run([sys.executable,'-X','utf8','-W','error::DeprecationWarning','-B','-m','unittest','discover','-s','tests'],cwd=suite,env=env,capture_output=True,encoding='utf8',errors='replace',timeout=90)
         msg=q.stdout+'\n'+q.stderr;m=re.search(r'Ran (\d+) tests? in',msg)
-        if q.returncode or not m or int(m[1])!=p['tests'] or 'skipped=' in msg:raise ValueError('original tests not all passed')
+        if q.returncode or not m or int(m[1])!=p['tests'] or 'skipped=' in msg:raise failure.test_failure('original_tests_failed',msg,suite/'tests')
         tests_ms=round((time.perf_counter()-start)*1000)
         start=time.perf_counter()
         q=subprocess.run([sys.executable,'-X','utf8','-B',str(work/'demo_pro.py'),'--json'],cwd=work,env=env,capture_output=True,encoding='utf8',errors='replace',timeout=120)
         demo_ms=round((time.perf_counter()-start)*1000)
-        if q.returncode:raise ValueError('demo failed')
+        if q.returncode:raise failure.test_failure('demo_exit_failed',q.stdout+'\n'+q.stderr)
         result=json.loads(q.stdout);commands=result.get(p['id'])
         if set(result)!={p['id']} or not isinstance(commands,list) or len(commands)!=p['demo_commands'] or any(type(x.get('code')) is not int or x['code']!=0 for x in commands):raise ValueError('demo incomplete')
         if any(not (work/n).is_file() or recovery.sha((work/n).read_bytes())!=h for n,h in originals.items()):raise ValueError('original member modified')

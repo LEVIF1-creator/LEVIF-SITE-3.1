@@ -288,6 +288,11 @@ def tick(state, token):
             proof=metier_deep.snapshot(state,now)
             if proof is not None:envelope["metier_deep_qualification"]=encrypt(proof)
         except Exception:pass
+        try:
+            import heritage_failure
+            proof=heritage_failure.snapshot(state,now)
+            if proof is not None:envelope["heritage_failure_diagnostics"]=encrypt(proof)
+        except Exception:pass
         # Separate encrypted enum-only proof; no raw path, command line or
         # credential is transmitted. Only a verified FLUX shortcut can be repaired.
         if isolation_ready:
