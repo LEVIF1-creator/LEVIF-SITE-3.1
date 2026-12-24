@@ -152,5 +152,91 @@
     "source_sha256": "cd0886074a614ca5c4ce7e4138e2f53d1f41ec7b5e08c1b9b1d2816aec297e75",
     "input_rows": 5000,
     "output_rows": 2000
+  },
+  "DYNAMIC-AUDIT-DATE-REFERENCE": {
+    "sku": "FLUX-PY-INNOV-109B43845C0FC2B8AF6A317F5DBE921FEE8B59886ADFD973E7FC95AAB91F56A3",
+    "archive_sha256": "2237c1087fc3c232725a0b7d5135cf60bf6b153debbcfbd564edeefdacc1dcf8",
+    "kind": "audit",
+    "contract": {
+      "kind": "audit",
+      "checks": [
+        "date_order",
+        "reference_match"
+      ]
+    },
+    "source_sha256": "4045b6f18b1ec11698c104693ca92a650b5b54465e88b978ff5c85cf30a59489",
+    "input_rows": 5000,
+    "output_rows": 2685
+  },
+  "DYNAMIC-PIPELINE-DEDUP-ALERT": {
+    "sku": "FLUX-PY-INNOV-4C96F841218BA33C3FB6E0B0A86E184C97EF41731879303D83D28947C68A2FB4",
+    "archive_sha256": "e28a305e197ee35bd824af8519ad80c01edbb7ca5c39513d9bf75423b6c9c2df",
+    "kind": "pipeline",
+    "contract": {
+      "kind": "pipeline",
+      "stages": [
+        "unique",
+        "aggregate",
+        "alert"
+      ]
+    },
+    "source_sha256": "555d9a54e1361909957c740702482426d89dec022990b11803ae899f62d1f72a",
+    "input_rows": 5000,
+    "output_rows": 334
+  },
+  "DYNAMIC-AUDIT-REQUIRED-REFERENCE": {
+    "sku": "FLUX-PY-INNOV-7C3CEB878D90BD3D75E2E23214FC0300738F9755895E968B4C2BDF56E8501BC5",
+    "archive_sha256": "ccbcb2f48abbc99789786f2238c8b9bf1c1b743aca07323fd8ba50acbea80edb",
+    "kind": "audit",
+    "contract": {
+      "kind": "audit",
+      "checks": [
+        "required",
+        "reference_match"
+      ]
+    },
+    "source_sha256": "240b34251123fe0756b399aa4b37b2051ca887af5b5f0d544ba38681faa320c4",
+    "input_rows": 5000,
+    "output_rows": 2970
+  },
+  "DYNAMIC-AUDIT-REQUIRED-REFERENCE-UNIQUE": {
+    "sku": "FLUX-PY-INNOV-814A706002EEA49EB57557CA41B08323E7AFB203E78429CA9B5AF84899E75941",
+    "archive_sha256": "bdf8552b2d6023ccd62047fdf1f3a1b0c421a802d85b260fcd06b12dcad00657",
+    "kind": "audit",
+    "contract": {
+      "kind": "audit",
+      "checks": [
+        "required",
+        "reference_match",
+        "unique"
+      ]
+    },
+    "source_sha256": "0c2a839f708e81acd598bf1ba5b3209230960d989fc49738c5594ae65bd15e3b",
+    "input_rows": 5000,
+    "output_rows": 5470
+  },
+  "DYNAMIC-PIPELINE-DEDUP-RANK": {
+    "sku": "FLUX-PY-INNOV-8F5ED44C3628B90778786AD75F9592FA6A35CC54CE9960FBF1623B1603098ADD",
+    "archive_sha256": "57b2cc9274cd56fb8e129e53c2ac6d7032c3009c2c06a4c19898d7863b44af2a",
+    "kind": "pipeline",
+    "contract": {
+      "kind": "pipeline",
+      "stages": [
+        "unique",
+        "aggregate",
+        "alert",
+        "rank"
+      ]
+    },
+    "source_sha256": "3d88f0f179d12aaea30ae16c24646ef28d0a725a66e586a976fe40fc8252e89c",
+    "input_rows": 5000,
+    "output_rows": 334
+  },
+  "DYNAMIC-ALLOCATION": {
+    "sku": "FLUX-PY-INNOV-DF08488A287C84E896FC6AD1F6EB507010EE0F1B81BD76D6DBF995051057C554",
+    "archive_sha256": "f86f66d4cd7fe0457810445a9a312022417452af5af19dbbb46abb20be4f0afb",
+    "kind": "allocation",
+    "input_rows": 5000,
+    "output_rows": 5000
   }
 }

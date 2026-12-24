@@ -3,23 +3,42 @@ from unittest.mock import patch
 import factory
 import legacy_titan_qualification as q
 
-def fixture(name):
- h,c,f,e,b=q.utilities.CURATED_WORKFLOWS[name]
+def fixture(name,spec=None):
+ h,c,f,e,b=q.contract_definition(name,spec)
  return q.zip_members({'app.py':q.utilities.source(h,c,b).encode(),'example.csv':(h+'\n'+f).encode(),'README.txt':b'Existing synthetic test fixture.', 'START.bat':b'@echo off\r\npy -3.12 app.py example.csv result.csv\r\n'})
 
 class LegacyQualificationTests(unittest.TestCase):
  def test_exact_revisions_preserve_original_and_reject_wrong_digest(self):
   for name,p in q.PROFILES.items():
    with self.subTest(name=name):
-    raw=fixture(name)
-    with self.assertRaises(ValueError):q.prepare(raw,name,factory.inspect_members,factory.privacy_gate)
+    spec=p.get('contract')
+    if p.get('kind')=='allocation':
+     spec={'kind':'allocation','identifier':'request_id','resource':'resource','available':'available','requested':'requested','priority':'priority'}
+     p={**p,'sku':'FLUX-PY-INNOV-'+q.dynamic.canonical_id(spec)}
+    with patch.dict(q.PROFILES,{name:p}):
+     raw=fixture(name,spec)
+     with self.assertRaises(ValueError):q.prepare(raw,name,factory.inspect_members,factory.privacy_gate,spec)
     with patch.dict(q.PROFILES,{name:{**p,'archive_sha256':q.recovery.sha(raw)}}):
-     candidate=q.prepare(raw,name,factory.inspect_members,factory.privacy_gate)
-     self.assertEqual(candidate,q.prepare(raw,name,factory.inspect_members,factory.privacy_gate))
+     candidate=q.prepare(raw,name,factory.inspect_members,factory.privacy_gate,spec)
+     self.assertEqual(candidate,q.prepare(raw,name,factory.inspect_members,factory.privacy_gate,spec))
      with zipfile.ZipFile(io.BytesIO(raw)) as z,zipfile.ZipFile(io.BytesIO(candidate)) as c:
       self.assertEqual(z.read('example.csv'),c.read('example.csv'));self.assertEqual(z.read('README.txt'),c.read('README.txt'));self.assertNotEqual(z.read('app.py'),c.read('app.py'))
-     result=q.verify(candidate,name,factory.inspect_members,factory.privacy_gate)
+     result=q.verify(candidate,name,factory.inspect_members,factory.privacy_gate,spec)
      self.assertEqual(result['input_rows'],5000);self.assertEqual(result['expected_rows'],p['output_rows']);self.assertEqual(result['windows'],os.name=='nt');self.assertFalse(result['payment_enabled'])
+ def test_dynamic_contract_identity_requires_exact_approved_database_row(self):
+  import tempfile,sqlite3,json,titan_innovation
+  from pathlib import Path
+  name='DYNAMIC-AUDIT-DATE-REFERENCE';p=q.PROFILES[name];spec=p['contract']
+  self.assertEqual(q.dynamic.canonical_id(spec),p['sku'].removeprefix('FLUX-PY-INNOV-'))
+  with self.assertRaises(ValueError):q.contract_definition(name,{'kind':'audit','checks':['required','unique']})
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d).resolve();db=sqlite3.connect(root/'titan-queue.db');titan_innovation.init(db)
+   key=p['sku'].removeprefix('FLUX-PY-INNOV-').lower()
+   db.execute("INSERT INTO innovation_needs(id,contract,evidence,status) VALUES(?,?,?,'design_approved')",(key,json.dumps(spec),'synthetic'))
+   db.commit();self.assertEqual(q.dynamic.approved_spec(root,p),spec)
+   db.execute("UPDATE innovation_needs SET contract=? WHERE id=?",(json.dumps({'kind':'audit','checks':['required','unique']}),key));db.commit()
+   with self.assertRaises(ValueError):q.dynamic.approved_spec(root,p)
+   db.close()
  def test_fair_ratio_and_fallback(self):
   import tempfile,heritage_extended as ext
   from pathlib import Path
