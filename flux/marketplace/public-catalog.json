@@ -1712,6 +1712,25 @@
       "status": "technical_candidate",
       "payment_enabled": false,
       "sha256": "230b033b5758e8f63b700a6e77ffdee9d59beb687f181e892b8d8f6ff235870e"
+    },
+    {
+      "sku": "FLUX-ZONES-EXPEDITION-V1",
+      "title": "Vérification des zones et promesses d’expédition",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "64167a7faee7698227fd20badb0af29b895415a2241156ed62d5a27904ac82af",
+      "technical_evidence": {
+        "kind": "independent_windows_fixture",
+        "checks": 6,
+        "input_rows": 5000,
+        "output_rows": 3000,
+        "alert_rows": 2000,
+        "runtime_ms": 1149,
+        "original_sha256": "cd86f54182d60aa571cb69f7063d18b1e6f6ea92ab659aebee8ba66369bec8b1",
+        "historical_revision": "baseline1"
+      }
     }
   ]
 }
