@@ -79,3 +79,93 @@ GUIDES={
  'SERVICE-CABIN-BUFFER-AUDIT':('Audit des temps tampons entre prestations en cabine','Entrer l’identifiant unique, la cabine, les bornes en minutes sur un même repère continu et le tampon requis avant chaque prestation. Repère le précédent intervalle se terminant le plus tard, y compris les chevauchements imbriqués. Les bornes jointives sont compatibles si tampon zéro. Aucun changement de planning.'),
  'SALES-FOLLOWUP-DRAFT-SCHEDULE':('Préparation locale des relances de devis','Entrer les dates ISO, historique déclaré, maximum et délai de grâce, réponse et clôture. Calcule l’échéance depuis le dernier rappel ou l’envoi, produit une proposition de brouillon générique uniquement quand dû. Aucun envoi, aucun contact, valider destinataire et pertinence manuellement.')
 }
+
+# Three further exact catalogue needs. No external actions or variant counting.
+CARTON = """import re,math
+from collections import defaultdict
+boxes=defaultdict(list);items=[];seen=set()
+for r in rows:
+    kind,key,category=(r[k] for k in ('kind','id','category'))
+    if kind not in ('item','carton') or (kind,key) in seen or any(not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',v) for v in (key,category)):raise ValueError('invalid identity')
+    seen.add((kind,key))
+    dims=sorted(integer(r[k]) for k in ('length_mm','width_mm','height_mm'))
+    mass=integer(r['mass_g'])
+    if not all(0<d<=100000 for d in dims) or not 0<mass<=10**9:raise ValueError('invalid dimensions or mass')
+    if kind=='carton':
+        if len(boxes[category])>=500:raise ValueError('carton category limit')
+        boxes[category].append((math.prod(dims),key,dims,mass))
+    else:items.append((key,category,dims,mass))
+for candidates in boxes.values():candidates.sort(key=lambda c:(c[0],c[1]))
+for key,category,dims,mass in sorted(items):
+    chosen=next((c for c in boxes[category] if mass<=c[3] and all(x<=y for x,y in zip(dims,c[2]))),None)
+    if chosen:out.append([key,chosen[1],chosen[0],chosen[0]-math.prod(dims),'fits'])
+    else:out.append([key,'','','','no_fit' if boxes[category] else 'unknown_category'])"""
+
+TAG_SEQUENCE = """import re
+simple=re.compile(r'<(/?)([A-Za-z][A-Za-z0-9_.:-]{0,39})(/?)>')
+seen=set()
+def shape(text):
+    stack=[];tokens=[];offset=0
+    for token in simple.finditer(text):
+        if any(c in text[offset:token.start()] for c in '<>'):return None,'unsupported_syntax'
+        offset=token.end();opening,name,closing=token.groups()
+        if opening and closing:return None,'unsupported_syntax'
+        if opening:
+            if not stack or stack.pop()!=name:return None,'unbalanced'
+            tokens.append(('end',name))
+        elif closing:tokens.append(('single',name))
+        else:stack.append(name);tokens.append(('start',name))
+    if any(c in text[offset:] for c in '<>'):return None,'unsupported_syntax'
+    if stack:return None,'unbalanced'
+    return tokens,'valid'
+for r in rows:
+    key=r['segment_id']
+    if key in seen or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',key):raise ValueError('invalid segment identifier')
+    seen.add(key)
+    a,ast=shape(r['source']);b,bst=shape(r['target'])
+    status='source_'+ast if ast!='valid' else 'target_'+bst if bst!='valid' else 'match' if a==b else 'sequence_mismatch'
+    out.append([key,len(a) if a is not None else '',len(b) if b is not None else '',status])"""
+
+CYCLE_COUNT = """import re
+from datetime import date
+seen=set();schedule=[];freq={};shared=None
+for r in rows:
+    key=(r['position_id'],r['sku']);abc=r['abc']
+    if key in seen or abc not in ('A','B','C') or any(not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',x) for x in key):raise ValueError('invalid position')
+    seen.add(key)
+    review=date.fromisoformat(r['review_date']);last=date.fromisoformat(r['last_count_date']) if r['last_count_date'] else None
+    if review.isoformat()!=r['review_date'] or last and (last.isoformat()!=r['last_count_date'] or last>review):raise ValueError('invalid count chronology')
+    days,minutes,capacity=(integer(r[k]) for k in ('frequency_days','estimated_minutes','capacity_minutes'))
+    if not 1<=days<=3660 or not 1<=minutes<=1440 or capacity>1000000:raise ValueError('invalid frequency or capacity')
+    if freq.setdefault(abc,days)!=days:raise ValueError('inconsistent class frequency')
+    if shared is None:shared=(review,capacity)
+    if shared!=(review,capacity):raise ValueError('one round and capacity required')
+    elapsed=(review-last).days if last else None
+    rank=-1 if elapsed is None else 0 if elapsed>=days else 1
+    overdue=None if elapsed is None else max(0,elapsed-days)
+    schedule.append((rank,-(overdue or 0),abc,*key,minutes,overdue))
+remaining=shared[1] if shared else 0
+for rank,neg,abc,pos,sku,minutes,overdue in sorted(schedule):
+    status='not_due' if rank==1 else 'deferred' if minutes>remaining else 'scheduled'
+    if status=='scheduled':remaining-=minutes
+    out.append([pos,sku,abc,'' if overdue is None else overdue,minutes if status=='scheduled' else 0,remaining,status])"""
+
+WORKFLOWS.update({
+ 'LOGISTICS-CARTON-DIMENSION-MATCH':(
+  'kind,id,category,length_mm,width_mm,height_mm,mass_g','item_id,carton_id,volume_mm3,unused_volume_mm3,status',
+  'carton,C1,fragile,100,80,40,500\ncarton,C2,fragile,80,70,30,300\nitem,A,fragile,60,25,70,200\nitem,B,fragile,50,35,90,400\nitem,C,fragile,100,100,40,200\nitem,D,other,1,1,1,1\n',
+  [['A','C2','168000','63000','fits'],['B','C1','320000','162500','fits'],['C','','','','no_fit'],['D','','','','unknown_category']],CARTON),
+ 'TRANSLATION-SIMPLE-TAG-STRUCTURE':(
+  'segment_id,source,target','segment_id,source_tokens,target_tokens,status',
+  'A,<b>Bonjour</b>,<b>Hello</b>\nB,<b><i>x</i></b>,<i><b>y</b></i>\nC,<b>x</b>,<b>y\nD,<x/>,<x/>\nE,<a href=x>test</a>,test\n',
+  [['A','2','2','match'],['B','4','4','sequence_mismatch'],['C','2','','target_unbalanced'],['D','1','1','match'],['E','','0','source_unsupported_syntax']],TAG_SEQUENCE),
+ 'LOGISTICS-CYCLE-COUNT-ROUND':(
+  'position_id,sku,abc,last_count_date,review_date,frequency_days,estimated_minutes,capacity_minutes','position_id,sku,abc,days_overdue,allocated_minutes,remaining_minutes,status',
+  'P2,S,A,2026-01-01,2026-01-20,7,5,8\nP1,S,B,,2026-01-20,30,4,8\nP3,S,A,2026-01-13,2026-01-20,7,3,8\nP4,S,C,2026-01-19,2026-01-20,30,2,8\n',
+  [['P1','S','B','','4','4','scheduled'],['P2','S','A','12','0','4','deferred'],['P3','S','A','0','3','1','scheduled'],['P4','S','C','0','0','1','not_due']],CYCLE_COUNT),
+})
+GUIDES.update({
+ 'LOGISTICS-CARTON-DIMENSION-MATCH':('Présélection du carton adapté aux dimensions et à la masse','Saisir articles et types de cartons disponibles par catégorie exacte. Dimensions intérieures du carton, dimensions de l’article déjà emballé, masse et charge maximale déclarées ; dimensions en mm et masses en g. Présélection d’un seul article par carton, toutes rotations à angle droit permises ; plus petit volume puis identifiant. Ne calcule ni calage, ni empilage, ni stock, ni expédition.'),
+ 'TRANSLATION-SIMPLE-TAG-STRUCTURE':('Contrôle de la structure des balises de traduction','Une ligne par segment. Vérifie ordre et imbrication des balises simples sans attributs, sensibles à la casse, par exemple <b>, </b> ou <br/>. Signale la source ou la cible mal fermée, les séquences différentes ou les syntaxes non prises en charge ; ne transforme pas le texte et ne prétend pas valider HTML/XML avec attributs.'),
+ 'LOGISTICS-CYCLE-COUNT-ROUND':('Planification de la ronde des comptages tournants','Une ligne par position et référence avec classe A/B/C, fréquence en jours identique pour la classe, dernier comptage (vide si jamais), date et capacité totale en minutes identiques sur la ronde, durée estimée. Priorité aux positions jamais comptées, puis retard décroissant et classe ; une tâche trop longue est reportée et les suivantes restent admissibles. Proposition seulement, aucun mouvement de stock.')
+})

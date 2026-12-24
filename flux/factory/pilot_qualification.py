@@ -172,6 +172,9 @@ PRODUCT_PROFILES=(
     ('portfolio','SALES-SECTOR-PORTFOLIO-ALLOCATION','BE5869EA0441AFA4A1683BDF2907E2EA7DFE7E23C71C34FA972B417613B7E741',None),
     ('buffer','SERVICE-CABIN-BUFFER-AUDIT','BAAB2E0472872EA9A58CF2C880789AD1906321222B19AE65E140DDE6D8FA3ABD',None),
     ('followup','SALES-FOLLOWUP-DRAFT-SCHEDULE','49B715B80FA05665ED40559C1062316EF6D38AD8FE16CE1DB8E3B8ECF56BA44E',None),
+    ('carton_fit', 'LOGISTICS-CARTON-DIMENSION-MATCH', '5F1214F11CBFADA301004696DE2D98369BE01E8D21E8031C0D4F1FD1321440F9', None),
+    ('tag_structure', 'TRANSLATION-SIMPLE-TAG-STRUCTURE', 'A9AEFA1676C60A8747FC045D78B049224A525364B64DB48479EB0A1D2239FE8E', None),
+    ('cycle_round', 'LOGISTICS-CYCLE-COUNT-ROUND', '082024805524F2E8C50EC0E20E16DDB5DC698A2215104CF89AE37867FB5AD98A', None),
 )
 
 def independent_workload(profile):
@@ -182,6 +185,40 @@ def independent_workload(profile):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='carton_fit':
+        from itertools import permutations
+        for i in range(1000):
+            c=f'C{i:04d}';u=i%9
+            cartons=[(c+'1',(100+u,80,40),500),(c+'2',(80,70+u,30),300)]
+            items=[(c+'A',(60,25,70),200,c),(c+'B',(50,35,90+u),400,c),(c+'C',(100+u,100,40),200,c),(c+'D',(1,1,1),1,c+'U')]
+            inputs.extend([['carton',key,c,*dim,limit] for key,dim,limit in cartons])
+            for key,dim,mass,cat in items:
+                inputs.append(['item',key,cat,*dim,mass]);eligible=[]
+                for box,bd,limit in cartons if cat==c else []:
+                    if mass<=limit and any(all(x<=y for x,y in zip(rotation,bd)) for rotation in permutations(dim)):
+                        eligible.append((bd[0]*bd[1]*bd[2],box))
+                if eligible:
+                    volume,box=min(eligible);outputs.append([key,box,volume,volume-dim[0]*dim[1]*dim[2],'fits'])
+                else:outputs.append([key,'','','','no_fit' if cat==c else 'unknown_category'])
+        return inputs,outputs
+    if profile=='tag_structure':
+        cases=[('<b>bonjour</b>','<b>hello</b>',2,2,'match'),('<a><b>x</b></a>','<b><a>y</a></b>',4,4,'sequence_mismatch'),('<b>x</b>','<b>y',2,'','target_unbalanced'),('<a/>','<a/>',1,1,'match'),('x','<a href=x>y</a>',0,'','target_unsupported_syntax'),('<a><b>x</a></b>','y','','0','source_unbalanced'),('<x/>','<X/>',1,1,'sequence_mismatch')]
+        for i in range(5000):
+            key=f'T{i:05d}';a,b,n,m,status=cases[i%len(cases)];inputs.append([key,a,b]);outputs.append([key,n,m,status])
+        return inputs,outputs
+    if profile=='cycle_round':
+        pending=[];not_due=[];remaining=9500;review=date(2026,1,20)
+        for i in range(5000):
+            key=f'P{i:05d}';abc=('A','B','C')[i%3];freq={'A':7,'B':30,'C':90}[abc];minutes=1+i%19
+            age=None if i%7==0 else (i*3)%120;last='' if age is None else (review-timedelta(days=age)).isoformat()
+            inputs.append([key,'REF',abc,last,review.isoformat(),freq,minutes,9500]);overdue='' if age is None else max(0,age-freq)
+            if age is not None and age<freq:not_due.append((abc,key,overdue));continue
+            pending.append((age is not None,-int(overdue or 0),abc,key,minutes,overdue))
+        for _,neg,abc,key,minutes,overdue in sorted(pending):
+            used=minutes if remaining>=minutes else 0;remaining-=used
+            outputs.append([key,'REF',abc,overdue,used,remaining,'scheduled' if used else 'deferred'])
+        outputs.extend([key,'REF',abc,overdue,0,remaining,'not_due'] for abc,key,overdue in sorted(not_due))
+        return list(reversed(inputs)),outputs
     if profile=='portfolio':
         result=[]
         for i in range(1000):
@@ -463,7 +500,7 @@ def qualify_one_product(state,settings):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)

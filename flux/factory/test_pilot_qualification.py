@@ -348,5 +348,45 @@ class PilotQualificationTests(unittest.TestCase):
                 factory_control.atomic_json(state/'public-catalog.json',feed)
                 self.assertIsNone(p.resolve_profile(state,definitions[0]));self.assertEqual(len(p.product_quality_snapshot(state,124,7)['receipts']),2)
 
+    def test_v88_exact_professional_workflows_end_to_end(self):
+        import sqlite3,build_utilities,titan_innovation,titan_design,titan_build,factory,factory_control,zlib
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as d:
+            state=Path(d).resolve();definitions=p.PRODUCT_PROFILES[26:29];resources={'available_memory_bytes':4*factory_control.GIB,'disk_free_bytes':10*factory_control.GIB,'cpu_count':4,'load_per_cpu':0.1}
+            with closing(sqlite3.connect(state/'titan-queue.db')) as db,patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                from titan_discovery import discover,route_contracts,public_specific_occupations,SPECIFIC_NEEDS
+                jobs={}
+                for job,title,benefit,workflow in SPECIFIC_NEEDS[-3:]:jobs.setdefault(job,[]).append({'title':title,'benefit':benefit})
+                source=state/'flux/metiers/systems.json';source.parent.mkdir(parents=True);source.write_text(json.dumps(jobs,ensure_ascii=False),encoding='utf8')
+                self.assertEqual(discover(db,state)['new_candidates'],3)
+                self.assertEqual(route_contracts(db)['new_contracts'],3)
+                self.assertEqual(route_contracts(db)['processed'],0)
+                for name,workflow,key,digest in definitions:
+                    self.assertIsNone(digest)
+                    self.assertIsNotNone(db.execute('SELECT id FROM innovation_needs WHERE id=?',(key.lower(),)).fetchone())
+                self.assertEqual(titan_innovation.evaluate_pending(db,state)['fixture_passed'],3)
+                self.assertEqual(titan_innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],3)
+                self.assertEqual(sorted(x[0] for x in public_specific_occupations(db).values()),["E1120","N1209","N1209"])
+                titan_design.seed(db)
+                batch=titan_build.run(db,state,factory.inspect,factory.privacy_gate);self.assertEqual(len(batch),3);self.assertTrue(all(x['built'] for x in batch))
+                self.assertTrue(all(p.resolve_profile(state,profile) is None for profile in definitions))
+                with patch.object(factory,'STATE',state),patch.object(factory,'discover',return_value=[]),patch.object(p,'qualify_one_product'),patch.object(factory_control,'resource_snapshot',return_value=resources):
+                    factory.cycle(publish=False)
+                resolved=[p.resolve_profile(state,profile) for profile in definitions];self.assertTrue(all(v is not None for v in resolved))
+                # Preserve prior cohort results without re-executing unavailable archives.
+                first={name:{'profile':name,'sha256':digest,'sku':'FLUX-PY-INNOV-'+key,'status':'technical_passed'} for name,workflow,key,digest in p.PRODUCT_PROFILES[:26]}
+                factory_control.atomic_json(state/'product-qualification.json',{'revision':p.PRODUCT_QUALITY_REVISION,'products':first})
+                with patch.object(factory_control,'resource_snapshot',return_value=resources):
+                    for n in range(1,4):
+                        p.qualify_one_product(state,factory_control.defaults());proof=p.product_quality_snapshot(state,123,8);self.assertEqual(len(proof['receipts']),n)
+                self.assertEqual([(r[0],r[2],r[3],r[5]) for r in proof['receipts']],[('carton_fit',6000,4000,6),('tag_structure',5000,5000,6),('cycle_round',5000,5000,6)])
+                self.assertLessEqual(len(zlib.compress(json.dumps(proof,separators=(',',':')).encode(),9)),446)
+                # A nonmatching local metadata digest cannot authorize a different archive.
+                feed=json.loads((state/'public-catalog.json').read_text());sku='FLUX-PY-INNOV-'+definitions[0][2]
+                for row in feed['products']:
+                    if row['sku']==sku:row['sha256']='f'*64
+                factory_control.atomic_json(state/'public-catalog.json',feed)
+                self.assertIsNone(p.resolve_profile(state,definitions[0]));self.assertEqual(len(p.product_quality_snapshot(state,124,8)['receipts']),2)
+
 if __name__=="__main__":unittest.main()
 

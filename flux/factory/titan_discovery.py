@@ -91,12 +91,15 @@ SPECIFIC_NEEDS=(
     ('D1401','Affectation portefeuilles',"À l'import des demandes ; propose une affectation dans le secteur et la capacité déclarés, les plus anciennes d'abord.",'SALES-SECTOR-PORTFOLIO-ALLOCATION'),
     ('D1225','Tampon entre deux prestations','Écart entre fin et début comparé au tampon opérationnel saisi.','SERVICE-CABIN-BUFFER-AUDIT'),
     ('D1401','Relances brouillons','Relecture quotidienne des devis envoyés ; délais de grâce, plafond de tentatives et réponse reçue ; brouillon par ID.','SALES-FOLLOWUP-DRAFT-SCHEDULE'),
+    ('N1209','Preselection cartons','À la mise en colis : présélectionner au plus petit volume un contenant selon dimensions, catégorie, masse.','LOGISTICS-CARTON-DIMENSION-MATCH'),
+    ('E1120','Controle balises','Avant recette, comparer les suites de balises simples et l’imbrication en source/cible.','TRANSLATION-SIMPLE-TAG-STRUCTURE'),
+    ('N1209','Comptages tournants','Au lancement de la ronde : fréquence par classe A/B/C, date du dernier comptage, capacité déclarée.','LOGISTICS-CYCLE-COUNT-ROUND'),
 )
 SPECIFIC_ROUTES={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():workflow
                  for job,title,benefit,workflow in SPECIFIC_NEEDS}
 SPECIFIC_OCCUPATIONS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():job
                        for job,title,benefit,workflow in SPECIFIC_NEEDS}
-SPECIFIC_ROUTE_REVISION=9
+SPECIFIC_ROUTE_REVISION=10
 def route_title(title,benefit):
     import re,unicodedata
     norm=lambda text:unicodedata.normalize("NFKD",text).encode("ascii","ignore").decode().lower()
