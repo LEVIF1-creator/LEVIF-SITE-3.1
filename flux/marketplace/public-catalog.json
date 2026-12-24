@@ -62,6 +62,18 @@
       ]
     },
     {
+      "sku": "FLUX-METIER-E1208-LIVRABLES-PHOTO-V1",
+      "title": "Contrôle des dernières versions et quotas de livrables photo",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "b82cd7f2beb824c05c6b1c53821f220c47391a1d4630cb7d9c0aa5f2be67aaf5",
+      "occupation_codes": [
+        "E1208"
+      ]
+    },
+    {
       "sku": "FLUX-METIER-E1213-VERSIONS-SEANCES-V1",
       "title": "Contrôle des versions de projection, audio et sous-titres",
       "brand": "LEVIF FLUX",
