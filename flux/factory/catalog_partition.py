@@ -132,6 +132,25 @@ def save_checkpoint(path,data):
         tmp.write_bytes(encode(data));tmp.replace(path)
     except OSError:pass
 
+def valid_historical_evidence(product):
+    """Allow only the narrowly defined, source-bound historical proof schema."""
+    from heritage_publication import PROFILES
+    from heritage_recovery import registry
+    proof=product.get("technical_evidence")
+    if not isinstance(proof,dict) or set(proof)!={"kind","checks","input_rows","output_rows","alert_rows","runtime_ms","original_sha256","historical_revision"}:
+        return False
+    profile=next(((ident,data) for ident,data in PROFILES.items() if data[0]==product.get("sku")),None)
+    if profile is None:return False
+    ident,(_,title,n,rows,alerts,group)=profile
+    orig=registry(Path(__file__).with_name("heritage-register.json")).get(ident)
+    return (product.get("family")=="Python" and product.get("status")=="fixture_tested"
+            and product.get("title")==title and proof["kind"]=="independent_windows_fixture"
+            and all(type(proof[k]) is int for k in ("checks","input_rows","output_rows","alert_rows","runtime_ms"))
+            and (proof["checks"],proof["input_rows"],proof["output_rows"],proof["alert_rows"])==(6,n,rows,alerts)
+            and 0<=proof["runtime_ms"]<=1000000 and isinstance(orig,str) and SHA.fullmatch(orig) is not None
+            and proof["original_sha256"]==orig and product.get("sha256")!=orig
+            and proof["historical_revision"]==("rev2" if group=="deep" else "baseline1"))
+
 def publish_partitioned(remote,export,merge,checkpoint=None,limit=LEAF):
     # All reads use one committed snapshot and the final ref move is fast-forward.
     # An ambiguous write is never retried blindly: next cycle re-reads main.
@@ -142,9 +161,15 @@ def publish_partitioned(remote,export,merge,checkpoint=None,limit=LEAF):
     if not isinstance(old,dict) or old.get("schema")!=1:raise PartitionError("invalid legacy schema")
     legacy_rows=list(index_products(old.get("products")).values())
     incoming=index_products(export["products"])
-    allowed={"sku","title","brand","family","status","payment_enabled","sha256","occupation_codes"}
+    allowed={"sku","title","brand","family","status","payment_enabled","sha256","occupation_codes","technical_evidence","qualified_revision"}
     for p in incoming.values():
         if set(p)-allowed or p.get("payment_enabled") is not False or p.get("status") not in {"fixture_tested","technical_candidate"} or p.get("family") not in FAMILIES or not isinstance(p.get("sha256"),str) or not SHA.fullmatch(p["sha256"]) or not isinstance(p.get("title"),str) or p.get("brand")!="LEVIF FLUX" or not isinstance(p.get("occupation_codes",[]),list) or any(not isinstance(c,str) or not CODE.fullmatch(c) for c in p.get("occupation_codes",[])):raise PartitionError("unsafe public candidate")
+        if "technical_evidence" in p and not valid_historical_evidence(p):
+            raise PartitionError("invalid historical evidence")
+        if "qualified_revision" in p:
+            from legacy_titan_qualification import valid_revision
+            if p.get("status")!="fixture_tested" or p.get("family")!="Python" or not valid_revision(p["sku"],p["sha256"],p["qualified_revision"]):
+                raise PartitionError("invalid qualified revision")
     files={};added=0;conflicts=[];dirty=False;pending=0
     if raw is None:
         # Keep the original file exactly intact for older consumers.

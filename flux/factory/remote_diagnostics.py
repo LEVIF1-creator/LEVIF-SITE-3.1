@@ -278,6 +278,11 @@ def tick(state, token):
             extended=heritage_extended.snapshot(state,now)
             if extended is not None:envelope["heritage_extended"]=encrypt(extended)
         except Exception:pass
+        try:
+            import legacy_titan_qualification
+            legacy=legacy_titan_qualification.snapshot(state,now)
+            if legacy is not None:envelope["legacy_titan_qualification"]=encrypt(legacy)
+        except Exception:pass
         # Separate encrypted enum-only proof; no raw path, command line or
         # credential is transmitted. Only a verified FLUX shortcut can be repaired.
         if isolation_ready:

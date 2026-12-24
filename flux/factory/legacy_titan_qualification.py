@@ -1,0 +1,175 @@
+"""Private revision of exact older TITAN utilities, not new manufacture or an edition count."""
+import csv,hashlib,io,json,os,re,stat,subprocess,sys,tempfile,time,zipfile
+from pathlib import Path
+import build_utilities as utilities
+import pilot_qualification as pilot
+import heritage_qualification as heritage
+import heritage_recovery as recovery
+import archive_key_windows as keys
+import factory_control as control
+from harden_legacy_source import hardened
+from legacy_titan_workloads import cases
+PROFILES=json.loads(Path(__file__).with_name('legacy-titan-profiles.json').read_bytes())
+START=b'@echo off\r\ncd /d "%~dp0"\r\npy -3.12 launcher.py\r\npause\r\n'
+GUIDES={
+ 'STOCK-MOVEMENT-LEDGER':'Retrouve le solde de stock par référence et séquence, et signale les quantités non couvertes. Un événement sortant ne crée pas de stock négatif. N’écrit pas dans le stock réel.',
+ 'MACHINE-DOWNTIME-UNION':'Réunit les plages horaires d’arrêt qui se chevauchent ou se touchent. Mesure la durée totale, sans compter deux fois les mêmes minutes.',
+ 'INVOICE-INSTALLMENT-SCHEDULE':'Répartit un montant entier en centimes sur les échéances indiquées. Les centimes restants sont attribués aux premières échéances. Ne crée ni facture ni prélèvement.',
+ 'SUPPLIER-BID-LANDED-COST':'Compare les offres d’une même demande sur quantité, prix, transport, remise et délai. Ignore les délais incompatibles ; départage coût puis délai puis fournisseur. Ne commande rien.',
+ 'PURCHASE-THREE-WAY-MATCH':'Rapproche par commande et ligne les quantités commandées, reçues et facturées ainsi que les prix unitaires. Signale les écarts à examiner.',
+ 'PACKING-CARTON-ALLOCATION':'Calcule par ligne le nombre de cartons complets, le reliquat et le nombre total de cartons selon la capacité indiquée. Ne mélange pas les articles entre lignes.',
+ 'LOT-TRACEABILITY-IMPACT':'Identifie les lots descendants concernés et leur distance depuis les sources signalées, en suivant les liens orientés. Ne décide ni retrait ni rappel.',
+ 'PROJECT-DEPENDENCY-SCHEDULE':'Calcule les dates relatives minimales de début et de fin des tâches selon leurs dépendances. Les durées sont des entiers en jours, sans calendrier de jours ouvrés.',
+ 'FEFO-LOT-PICKING':'Répartit la demande de chaque référence en commençant par la date de péremption la plus proche puis le nom de lot. Les dates ne sont pas filtrées par rapport à aujourd’hui : exclure les lots non éligibles avant import.',
+ 'PAYMENT-RECONCILIATION':'Calcule les totaux de paiements déclarés, les montants restant dus et les trop-perçus par facture. Le modèle historique ne possède pas d’identifiant unique de transaction : ne fournir que des lignes préalablement dédupliquées. Aucune opération financière.',
+ 'FIFO-STOCK-ISSUE-COST':'Valorise les sorties selon les lots entrés en premier. Signale les quantités non couvertes, sans modifier votre stock réel.',
+ 'RECURRING-SERVICE-CALENDAR':'Calcule les échéances d’entretien suivant un intervalle fixe en jours et une date de fin. Ne déclenche aucun rendez-vous.',
+ 'CONDITIONAL-TRACE-CHECK':'Signale les enregistrements à l’état exigeant une référence justificative quand celle-ci manque.',
+ 'OPEN-REVIEW-DEADLINE':'Signale les revues ouvertes dont la date limite est passée, à partir de la date de référence fournie.',
+ 'REGISTER-MEMBERSHIP-RECONCILIATION':'Compare deux registres par référence. Compte les occurrences dans chacun et indique les références absentes de l’un des deux.',
+ 'AMOUNT-TOLERANCE-RECONCILIATION':'Compare des montants en centimes et signale les écarts dépassant la tolérance définie pour chaque ligne.',
+ 'REGISTER-VERSION-CHECK':'Signale les versions absentes ou divergentes pour chaque identifiant de registre.',
+ 'CUSTOMER-REPEAT-ORDER-COHORT':'Regroupe les clients par mois de première commande, mesure les répétitions et le montant net déclaré pendant les 30 premiers jours. Identifiants de commandes obligatoires et uniques.',
+ 'SHIPMENT-WEIGHT-BINNING':'Répartit les colis d’une destination par poids en utilisant une heuristique premier emplacement disponible, plus lourds d’abord. N’affirme pas une optimalité globale et ne vérifie pas les dimensions physiques.',
+ 'SERVICE-APPOINTMENT-CONFLICTS':'Identifie les chevauchements de rendez-vous d’une même ressource, en minutes, sans modifier le calendrier.',
+ 'MULTILEVEL-BOM-EXPLOSION':'Calcule les besoins totaux des composants terminaux pour une nomenclature multiniveau, à partir de la quantité planifiée. Refuse les cycles.',
+ 'DECLARED-REFERENCE-CONFLICT':'Repère les valeurs contradictoires ou manquantes pour les déclarations portant sur le même identifiant et attribut.',
+}
+POSITIONS={'STOCK-MOVEMENT-LEDGER':3,'MACHINE-DOWNTIME-UNION':2,'INVOICE-INSTALLMENT-SCHEDULE':1,'SUPPLIER-BID-LANDED-COST':2,'PURCHASE-THREE-WAY-MATCH':2,'PACKING-CARTON-ALLOCATION':2,'PROJECT-DEPENDENCY-SCHEDULE':2,'FEFO-LOT-PICKING':3,'PAYMENT-RECONCILIATION':1,'LOT-TRACEABILITY-IMPACT':2,'FIFO-STOCK-ISSUE-COST':3,'RECURRING-SERVICE-CALENDAR':2,'OPEN-REVIEW-DEADLINE':1,'AMOUNT-TOLERANCE-RECONCILIATION':1,'CUSTOMER-REPEAT-ORDER-COHORT':3,'SHIPMENT-WEIGHT-BINNING':2,'SERVICE-APPOINTMENT-CONFLICTS':3,'MULTILEVEL-BOM-EXPLOSION':3}
+
+def zip_members(members):
+ out=io.BytesIO()
+ with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
+  for n,b in sorted(members.items()):
+   info=zipfile.ZipInfo(n,(2020,1,1,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;z.writestr(info,b)
+ return out.getvalue()
+
+def prepare(raw,name,inspect,privacy):
+ p=PROFILES[name];h,c,f,e,b=utilities.CURATED_WORKFLOWS[name]
+ if recovery.sha(raw)!=p['archive_sha256']:raise ValueError('original archive SHA mismatch')
+ with zipfile.ZipFile(io.BytesIO(raw)) as z:
+  inspect(z);privacy(z);expected={'app.py','example.csv','README.txt','START.bat'}
+  if set(z.namelist())!=expected or len(z.namelist())!=len(expected) or z.testzip():raise ValueError('old archive layout mismatch')
+  old={n:z.read(n) for n in expected}
+ code=utilities.source(h,c,b).encode('utf8')
+ if old['app.py']!=code or recovery.sha(code)!=p['source_sha256'] or old['example.csv']!=(h+'\n'+f).encode('utf8'):raise ValueError('old source or fixture mismatch')
+ new=hardened(code.decode('utf8')).encode('utf8')
+ guide=(GUIDES[name]+f'\n\nLEVIF FLUX : {p["sku"]}\nInstallation : Python 3.12, aucun paquet externe. Décompresser puis double-cliquer sur START.bat. Choisir le CSV et un nouveau fichier résultat.\nColonnes entrée : {h}\nColonnes sortie : {c}\nLimites : 32 Mio, 100 000 lignes en entrée, 200 000 en sortie, cellules de 200 caractères, entiers 0 à 10^12. Les résultats restent locaux. Aucun paiement, ni transmission ni écrasement. Licence et qualification commerciale non validées.\n').encode('utf8')
+ members={**old,'app.py':new,'START.bat':START,'launcher.py':utilities.PROFESSION_LAUNCHER.encode(),'GUIDE-FR.txt':guide,'FLUX-FILIATION.json':recovery.canonical({'sku':p['sku'],'revision':'legacy-safe2','original_sha256':p['archive_sha256'],'original_source_sha256':p['source_sha256'],'candidate_source_sha256':recovery.sha(new),'payment_enabled':False})}
+ data=zip_members(members)
+ with zipfile.ZipFile(io.BytesIO(data)) as z:inspect(z);privacy(z);assert z.testzip() is None
+ return data
+
+def verify(data,name,inspect,privacy):
+ p=PROFILES[name];h,c,*_=utilities.CURATED_WORKFLOWS[name];rows,oracle=cases(name)
+ if (len(rows),len(oracle))!=(p['input_rows'],p['output_rows']):raise ValueError('oracle scope mismatch')
+ with tempfile.TemporaryDirectory() as d:
+  root=Path(d).resolve();work=root/'product';work.mkdir();env=heritage.child_env(root)
+  with zipfile.ZipFile(io.BytesIO(data)) as z:
+   inspect(z);privacy(z)
+   if set(z.namelist())!={'app.py','example.csv','README.txt','START.bat','launcher.py','GUIDE-FR.txt','FLUX-FILIATION.json'}:raise ValueError('candidate layout')
+   for n in z.namelist():(work/n).write_bytes(z.read(n))
+  def write(path,values):
+   with path.open('w',encoding='utf-8-sig',newline='') as f:csv.writer(f).writerows([h.split(',')]+values)
+  def run(src,dst):return subprocess.run([sys.executable,'-X','utf8','-I',str(work/'launcher.py')],input=str(src)+'\n'+str(dst)+'\n',text=True,encoding='utf8',errors='replace',cwd=work,env=env,capture_output=True,timeout=60)
+  src=root/'source.csv';dst=root/'rapport avec espaces.csv';write(src,rows);dig=recovery.sha(src.read_bytes());start=time.perf_counter();r=run(src,dst);ms=round((time.perf_counter()-start)*1000)
+  if r.returncode or not dst.is_file():raise ValueError('launcher failed')
+  with dst.open(encoding='utf8',newline='') as f:
+   if list(csv.reader(f))!=[c.split(',')]+oracle:raise ValueError('oracle mismatch')
+  if recovery.sha(src.read_bytes())!=dig:raise ValueError('input modified')
+  prev=recovery.sha(dst.read_bytes());r=run(src,dst)
+  if r.returncode==0 or recovery.sha(dst.read_bytes())!=prev:raise ValueError('overwrite guard')
+  base=rows[-1] if name=='PROJECT-DEPENDENCY-SCHEDULE' else rows[0]
+  variants=[base+['extra'],base[:-1],['=1+1',*base[1:]],['X'*201,*base[1:]],['\t=1+1',*base[1:]]];large=base.copy();large[POSITIONS.get(name,0)]=10**12+1 if name in POSITIONS else "";variants.append(large)
+  bad=root/'bad.csv';badout=root/'badout.csv'
+  for variant in variants:
+   write(bad,[variant]);r=run(bad,badout)
+   if r.returncode==0 or badout.exists():raise ValueError('malformed row accepted')
+  write(bad,[rows[0]]*100001);r=run(bad,badout)
+  if r.returncode==0 or badout.exists():raise ValueError('input row cap')
+  if name=='INVOICE-INSTALLMENT-SCHEDULE':
+   write(bad,[[f'B{i:04}',120,120,'2026-01-01',1] for i in range(1667)]);r=run(bad,badout)
+   if r.returncode==0 or badout.exists():raise ValueError('output cap')
+  return {'input_rows':len(rows),'expected_rows':len(oracle),'runtime_ms':ms,'checks':10+(name=='INVOICE-INSTALLMENT-SCHEDULE'),'candidate_sha256':recovery.sha(data),'windows':os.name=='nt','payment_enabled':False}
+
+def records(state):
+ d=pilot.read(Path(state)/'legacy-titan-qualification.json',65536)
+ return d['products'] if d.get('revision')==1 and isinstance(d.get('products'),dict) else {}
+
+def tick(state,checkout,settings,inspect,privacy):
+ if os.name!='nt' or os.environ.get('GITHUB_ACTIONS')=='true' or not control.enabled(settings,'inventory_and_publication'):return False
+ state=Path(state).resolve();snap=control.resource_snapshot(state)
+ if (snap.get('available_memory_bytes') or 0)<3*control.GIB or snap.get('disk_free_bytes',0)<2*control.GIB:return False
+ dest=keys.private_path(control.private_staging_root(state,checkout)[0].parent/'legacy-titan-revisions');root=state/'output'/'utilities';status=records(state)
+ if root.resolve()!=root:return False
+ for name,p in sorted(PROFILES.items()):
+  sku=p['sku'];original=root/(sku+'.zip');out=keys.private_path(dest/(sku+'-legacy-safe2.zip'));prior=status.get(name,{});now=int(time.time())
+  if original.resolve()!=original or not original.is_file():continue
+  if prior.get('status')=='review_required' and 0<=now-prior.get('updated_at',0)<86400:continue
+  try:
+   ident=pilot.identity(original)
+   if not 0<ident[2]<=pilot.MAX_ARCHIVE:raise ValueError('archive bound')
+   raw=original.read_bytes()
+   if recovery.sha(raw)!=p['archive_sha256']:raise ValueError('source digest')
+   if prior.get('status')=='technical_passed' and prior.get('original_sha256')==p['archive_sha256'] and out.is_file() and recovery.sha(keys.bounded(out,pilot.MAX_ARCHIVE))==prior.get('candidate_sha256'):continue
+   with zipfile.ZipFile(io.BytesIO(raw)) as z:
+    inspect(z);privacy(z);source=z.read('app.py')
+   if not all(pilot.source_provenance(state,sku,source).values()):raise ValueError('admitted contract provenance')
+   data=prepare(raw,name,inspect,privacy);proof=verify(data,name,inspect,privacy)
+   if not proof['windows']:raise ValueError('Windows proof needed')
+   if out.exists() and recovery.sha(keys.bounded(out,pilot.MAX_ARCHIVE))!=proof['candidate_sha256']:raise ValueError('version collision')
+   if not out.exists():
+    try:keys.secure_create(out,data)
+    except FileExistsError:pass
+   if recovery.sha(keys.bounded(out,pilot.MAX_ARCHIVE))!=proof['candidate_sha256'] or pilot.identity(original)!=ident or recovery.sha(original.read_bytes())!=p['archive_sha256']:raise ValueError('source or destination changed')
+   status[name]={'status':'technical_passed','sku':sku,'original_sha256':p['archive_sha256'],'updated_at':now,**proof}
+  except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError) as exc:status[name]={'status':'review_required','sku':sku,'updated_at':now,'error':type(exc).__name__}
+  control.atomic_json(state/'legacy-titan-qualification.json',{'revision':1,'products':status});return True
+ return False
+
+def run_fair(state,checkout,settings,inspect,privacy):
+ """One attempt maximum, two turns for existing heritage then one older TITAN."""
+ import heritage_extended as extended
+ state=Path(state).resolve();path=state/'heritage-quality-legacy-turn.json';saved=pilot.read(path,1024).get('turn',0)
+ turn=saved if type(saved) is int and saved in (0,1,2) else 0
+ actions=(tick,extended.run_fair) if turn==2 else (extended.run_fair,tick)
+ for action in actions:
+  if action(state,checkout,settings,inspect,privacy):
+   control.atomic_json(path,{'turn':(turn+1)%3});return True
+ return False
+
+def verified_receipts(state):
+ state=Path(state).resolve();data=records(state)
+ if not data:return []
+ target=keys.private_path(control.private_staging_root(state,Path(__file__).resolve().parents[2])[0].parent/'legacy-titan-revisions');root=state/'output'/'utilities';receipts=[]
+ if root.resolve()!=root:return []
+ for name,p in PROFILES.items():
+  q=data.get(name,{})
+  try:
+   if q.get('status')!='technical_passed' or q.get('windows') is not True or q.get('payment_enabled') is not False or q.get('sku')!=p['sku'] or q.get('original_sha256')!=p['archive_sha256']:continue
+   if (q.get('input_rows'),q.get('expected_rows'),q.get('checks'))!=(p['input_rows'],p['output_rows'],10+(name=='INVOICE-INSTALLMENT-SCHEDULE')):continue
+   if type(q.get('runtime_ms')) is not int or not 0<=q['runtime_ms']<=1000000:continue
+   src=root/(p['sku']+'.zip');out=target/(p['sku']+'-legacy-safe2.zip')
+   if src.resolve()!=src or not src.is_file() or not 0<src.stat().st_size<=pilot.MAX_ARCHIVE or recovery.sha(src.read_bytes())!=p['archive_sha256']:continue
+   if recovery.sha(keys.bounded(out,pilot.MAX_ARCHIVE))!=q['candidate_sha256']:continue
+   receipts.append([name,p['sku'],p['archive_sha256'],q['candidate_sha256'],q['input_rows'],q['expected_rows'],q['runtime_ms'],q['checks']])
+  except (OSError,ValueError,TypeError,KeyError,AttributeError):continue
+ return receipts
+
+def snapshot(state,now):
+ data=records(state)
+ if not data:return None
+ receipts=verified_receipts(state)
+ return {'v':1,'kind':'legacy_titan_qualification','t':int(now),'passed':len(receipts),'expected':len(PROFILES),'review':sum(isinstance(x,dict) and x.get('status')=='review_required' for x in data.values()),'receipt':receipts[int(now//900)%len(receipts)] if receipts else None}
+
+def valid_revision(sku,digest,proof):
+ if not isinstance(proof,dict) or set(proof)!={'kind','version','original_sha256','candidate_sha256','input_rows','output_rows','runtime_ms','checks','availability'}:return False
+ profile=next(((name,p) for name,p in PROFILES.items() if p['sku']==sku and p['archive_sha256']==digest),None)
+ if profile is None:return False
+ name,p=profile
+ return (proof['kind']=='independent_windows_upgrade' and proof['version']=='legacy-safe2' and proof['availability']=='private_candidate' and proof['original_sha256']==digest and isinstance(proof['candidate_sha256'],str) and re.fullmatch(r'[a-f0-9]{64}',proof['candidate_sha256']) is not None and proof['candidate_sha256']!=digest and (proof['input_rows'],proof['output_rows'],proof['checks'])==(p['input_rows'],p['output_rows'],10+(name=='INVOICE-INSTALLMENT-SCHEDULE')) and type(proof['runtime_ms']) is int and 0<=proof['runtime_ms']<=1000000)
+
+def attach_revisions(products,state):
+ revisions={sku:{'kind':'independent_windows_upgrade','version':'legacy-safe2','original_sha256':orig,'candidate_sha256':candidate,'input_rows':inputs,'output_rows':outputs,'runtime_ms':ms,'checks':checks,'availability':'private_candidate'} for name,sku,orig,candidate,inputs,outputs,ms,checks in verified_receipts(state)}
+ return [{**p,'qualified_revision':revisions[p['sku']]} if p.get('sku') in revisions and p.get('payment_enabled') is False and p.get('status')=='fixture_tested' and valid_revision(p['sku'],p.get('sha256'),revisions[p['sku']]) else p for p in products]
+

@@ -1,0 +1,55 @@
+import io,os,unittest,zipfile
+from unittest.mock import patch
+import factory
+import legacy_titan_qualification as q
+
+def fixture(name):
+ h,c,f,e,b=q.utilities.CURATED_WORKFLOWS[name]
+ return q.zip_members({'app.py':q.utilities.source(h,c,b).encode(),'example.csv':(h+'\n'+f).encode(),'README.txt':b'Existing synthetic test fixture.', 'START.bat':b'@echo off\r\npy -3.12 app.py example.csv result.csv\r\n'})
+
+class LegacyQualificationTests(unittest.TestCase):
+ def test_exact_revisions_preserve_original_and_reject_wrong_digest(self):
+  for name,p in q.PROFILES.items():
+   with self.subTest(name=name):
+    raw=fixture(name)
+    with self.assertRaises(ValueError):q.prepare(raw,name,factory.inspect_members,factory.privacy_gate)
+    with patch.dict(q.PROFILES,{name:{**p,'archive_sha256':q.recovery.sha(raw)}}):
+     candidate=q.prepare(raw,name,factory.inspect_members,factory.privacy_gate)
+     self.assertEqual(candidate,q.prepare(raw,name,factory.inspect_members,factory.privacy_gate))
+     with zipfile.ZipFile(io.BytesIO(raw)) as z,zipfile.ZipFile(io.BytesIO(candidate)) as c:
+      self.assertEqual(z.read('example.csv'),c.read('example.csv'));self.assertEqual(z.read('README.txt'),c.read('README.txt'));self.assertNotEqual(z.read('app.py'),c.read('app.py'))
+     result=q.verify(candidate,name,factory.inspect_members,factory.privacy_gate)
+     self.assertEqual(result['input_rows'],5000);self.assertEqual(result['expected_rows'],p['output_rows']);self.assertEqual(result['windows'],os.name=='nt');self.assertFalse(result['payment_enabled'])
+ def test_fair_ratio_and_fallback(self):
+  import tempfile,heritage_extended as ext
+  from pathlib import Path
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d)
+   with patch.object(ext,'run_fair',return_value=True) as e,patch.object(q,'tick',return_value=True) as t:
+    for _ in range(6):self.assertTrue(q.run_fair(root,root,{},None,None))
+    self.assertEqual(e.call_count,4);self.assertEqual(t.call_count,2)
+    e.return_value=False;self.assertTrue(q.run_fair(root,root,{},None,None));self.assertEqual(t.call_count,3)
+ def test_catalogue_keeps_original_sha_and_existing_price(self):
+  name='STOCK-MOVEMENT-LEDGER';p=q.PROFILES[name];sku=p['sku'];original=p['archive_sha256'];candidate='a'*64
+  existing={'sku':sku,'sha256':original,'title':'old product','status':'fixture_tested','payment_enabled':False,'price_cents':2900}
+  receipt=[name,sku,original,candidate,p['input_rows'],p['output_rows'],123,10]
+  with patch.object(q,'verified_receipts',return_value=[receipt]):
+   new=q.attach_revisions([existing],None)[0];self.assertEqual(new['sha256'],original);self.assertEqual(new['qualified_revision']['candidate_sha256'],candidate)
+   result,_=factory.merge_public_feed({'products':[existing]},{'products':[new]});row=result['products'][0]
+   self.assertEqual(row['price_cents'],2900);self.assertEqual(row['sha256'],original);self.assertEqual(row['qualified_revision']['availability'],'private_candidate');self.assertFalse(row['payment_enabled'])
+   forged={**new,'qualified_revision':{**new['qualified_revision'],'original_sha256':'b'*64}}
+   self.assertEqual(factory.merge_public_feed({'products':[existing]},{'products':[forged]})[0]['products'],[existing])
+   live={**existing,'payment_enabled':True};self.assertEqual(q.attach_revisions([live],None),[live])
+ @unittest.skipUnless(os.name=='nt','Windows private physical path handling')
+ def test_windows_original_exact_provenance_no_clobber(self):
+  import tempfile,sqlite3,json,titan_innovation
+  from pathlib import Path
+  name='STOCK-MOVEMENT-LEDGER';p=q.PROFILES[name];raw=fixture(name);profile={**p,'archive_sha256':q.recovery.sha(raw)}
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d).resolve();state=root/'data';utilities=state/'output'/'utilities';utilities.mkdir(parents=True);source=utilities/(p['sku']+'.zip');source.write_bytes(raw)
+   db=sqlite3.connect(state/'titan-queue.db');titan_innovation.init(db);db.execute("INSERT INTO innovation_needs(id,contract,evidence,status) VALUES(?,?,?,'design_approved')",(p['sku'].removeprefix('FLUX-PY-INNOV-').lower(),json.dumps({'kind':'curated','workflow':name}),'synthetic existing test'));db.commit();db.close()
+   with patch.object(q,'PROFILES',{name:profile}),patch.object(q.control,'private_staging_root',return_value=(root/'private'/'commerce-staging','test')),patch.object(q.control,'resource_snapshot',return_value={'available_memory_bytes':4*q.control.GIB,'disk_free_bytes':4*q.control.GIB}),patch.dict(os.environ,{'GITHUB_ACTIONS':'false'}):
+    self.assertTrue(q.tick(state,root,q.control.defaults(),factory.inspect_members,factory.privacy_gate));r=q.records(state)[name];self.assertEqual(r['status'],'technical_passed');self.assertTrue(r['windows']);out=root/'private'/'legacy-titan-revisions'/(p['sku']+'-legacy-safe2.zip');self.assertEqual(q.recovery.sha(out.read_bytes()),r['candidate_sha256']);self.assertEqual(source.read_bytes(),raw)
+    self.assertEqual(q.snapshot(state,r['updated_at'])['passed'],1);self.assertFalse(q.tick(state,root,q.control.defaults(),factory.inspect_members,factory.privacy_gate))
+    out.write_bytes(b'changed');self.assertEqual(q.snapshot(state,r['updated_at'])['passed'],0);self.assertTrue(q.tick(state,root,q.control.defaults(),factory.inspect_members,factory.privacy_gate));self.assertEqual(out.read_bytes(),b'changed');self.assertEqual(q.records(state)[name]['status'],'review_required')
+if __name__=='__main__':unittest.main()
