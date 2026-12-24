@@ -371,6 +371,15 @@ function Save([string]$s) {
  @{status=$s;fingerprint=$c.fingerprint;updated_at=[DateTimeOffset]::UtcNow.ToUnixTimeSeconds()}|ConvertTo-Json -Compress|Set-Content -LiteralPath $tmp -Encoding UTF8
  Move-Item -LiteralPath $tmp -Destination $report -Force
 }
+function Get-FluxRunnerHash([string]$runner) {
+ # Native .NET avoids reliance on ambient PowerShell modules, which FLUX isolates.
+ $stream=[IO.File]::Open($runner,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+ try {
+  if ($stream.Length -gt 65536) {throw 'Runner too large'}
+  $sha=[Security.Cryptography.SHA256]::Create()
+  try {return [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','').ToLowerInvariant()} finally {$sha.Dispose()}
+ } finally {$stream.Dispose()}
+}
 function Test-CadenceParent($created,[string]$runner) {
  # Must prove the process started before the precise on-disk replacement.
  if (!($created -is [DateTime])) {return $false}
@@ -401,7 +410,7 @@ function Inspect-Task {
  if (!$body.Contains("& '"+$c.exe.Replace("'","''")+"' -E -s -S -B")) {return $null}
  if ($c.cadence) {
   $script:guard='deferred_cadence_hash'
-  if ((Get-FileHash -LiteralPath $runnerFile -Algorithm SHA256 -ErrorAction Stop).Hash -ine $c.fingerprint) {return $null}
+  if ((Get-FluxRunnerHash $runnerFile) -ine $c.fingerprint) {return $null}
  }
  $script:guard='deferred_watchdog_lookup'
  try {$watch=Get-ScheduledTask -TaskName 'LEVIF FLUX TITAN Watchdog' -TaskPath '\' -ErrorAction Stop}catch{return $null}

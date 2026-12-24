@@ -249,7 +249,7 @@ if (Test-FluxWatchdogBody $crossLegacy) {exit 29}
 # Model only the cadence guards; never execute the stop/restart section.
 $watch.Actions[0].Arguments=$original
 $c.cadence=$true
-$c.fingerprint=(Get-FileHash -LiteralPath $c.scripts[0] -Algorithm SHA256).Hash
+$c.fingerprint=(Get-FluxRunnerHash $c.scripts[0])
 $c.allow_watch_enable=$false
 if ((Inspect-Task) -ine $c.scripts[0]) {exit 30}
 $mtime=(Get-Item -LiteralPath $c.scripts[0]).LastWriteTimeUtc
@@ -261,6 +261,7 @@ if ((Inspect-Task) -or $script:guard -ne 'deferred_cadence_hash') {exit 34}
 
 
 '''
+            fixture=fixture.replace("$c.fingerprint=(Get-FluxRunnerHash $c.scripts[0])","$c.fingerprint=\'"+hashlib.sha256(script.read_bytes()).hexdigest()+"\'")
             source.write_text(prefix+"\n"+fixture,encoding="utf-8-sig")
             r=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File",str(source)],capture_output=True,timeout=20)
             self.assertEqual(r.returncode,0, r.stderr.decode("utf8",errors="replace")[-1200:])
