@@ -344,6 +344,18 @@
       "sha256": "4a69b1eb0f0deefe9b1665f0a008def37ffe8b7b855f284ac711557dd2418c13"
     },
     {
+      "sku": "FLUX-PY-INNOV-04D2CFFE68C92BB590F5ABBB4A8DA0CD3919FAA34C6C214AFB1D48BCBFAF0B1B",
+      "title": "Contrôle de densité effective d’images à imprimer",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "fa311bc9eea63764dc0ca4484491c71156256ac58722999b2211b8ab0df5bc7e",
+      "occupation_codes": [
+        "E1308"
+      ]
+    },
+    {
       "sku": "FLUX-PY-INNOV-08767E49455CF0B6E644ED2BBBD2C76DFCB7EA96A52DFE6CF7868FF81F9A2ACA",
       "title": "Ecom return reason rate",
       "brand": "LEVIF FLUX",
@@ -372,6 +384,18 @@
       "status": "technical_candidate",
       "payment_enabled": false,
       "sha256": "e854c57d4a9eebced7d70279e317ccf629a95ea029b37e222f594db548fd26b1"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-0CE5BE0A640BDB0AA9E987FEE1AE43C8F0C0969DB4B008AB8C527E99D97FFC1E",
+      "title": "Comparatif ligne à ligne des versions de devis",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "6c3fbf7d61f4b4a86804c6d77c6ea21fcd660593f9aae7eed5ff39f14d873865",
+      "occupation_codes": [
+        "D1401"
+      ]
     },
     {
       "sku": "FLUX-PY-INNOV-0E824210E88E74018EF0C69EDEF54FB0E83C4747EB361A2EAF39E2BA0481049D",
@@ -1052,6 +1076,18 @@
       "sha256": "51bff5291ba89f76a9570f388137f346fc92f06cc43f8f7c6e78b0cf0e313fd5",
       "occupation_codes": [
         "E1120"
+      ]
+    },
+    {
+      "sku": "FLUX-PY-INNOV-EDAA564156521536F3E1B46FAF39574261608D3FC64F85EEED105346FFD4EF56",
+      "title": "Recherche de créneau compatible avec liste d’attente",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "2979feae9028d122ee7ab4fd6e7943e1ea5c0a9a4f64763e6bab3421387e4b4a",
+      "occupation_codes": [
+        "D1225"
       ]
     },
     {
