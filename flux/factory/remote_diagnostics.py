@@ -242,6 +242,11 @@ def tick(state, token):
             proof=pilot_qualification.receipt(state,now)
             if proof is not None:envelope["pilot"]=encrypt(proof)
         except Exception:pass  # Optional proof must never suppress the health report.
+        try:
+            import pilot_qualification
+            quality=pilot_qualification.product_quality_snapshot(state,now)
+            if quality is not None:envelope["product_quality"]=encrypt(quality)
+        except Exception:pass
         # Separate encrypted enum-only proof; no raw path, command line or
         # credential is transmitted. Only a verified FLUX shortcut can be repaired.
         if isolation_ready:

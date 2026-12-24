@@ -444,6 +444,13 @@ def cycle(publish=True):
             if isinstance(getattr(e,"code",None),int):publication["http_code"]=e.code
             print("Catalog publication deferred: "+type(e).__name__,flush=True)
     control_api.atomic_json(STATE/"publication-status.json",publication)
+    # One independent product-level acceptance pass, never a parallel factory.
+    try:
+        import pilot_qualification
+        pilot_qualification.qualify_one_product(STATE,control_api.load(STATE))
+    except Exception as exc:
+        print(json.dumps({"product_qualification":"deferred","error":type(exc).__name__}),flush=True)
+
 
 
     with closing(sqlite3.connect(STATE/"factory.db")) as db:
