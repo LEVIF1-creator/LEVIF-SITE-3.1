@@ -1056,3 +1056,56 @@ class InnovationTests(unittest.TestCase):
                 self.assertEqual(len(batch),1)
                 self.assertTrue(batch[0]["built"],batch)
 
+    def test_v58_exact_reception_and_conversion_oracles(self):
+        import csv,sys,subprocess,random,build_utilities
+        from fractions import Fraction
+        rng=random.Random(5824)
+        asn=[];expect_asn=[]
+        for i in range(120):
+            line=f"L{i:03d}";qty=rng.randrange(1,40);scans=[rng.randrange(1,20) for _ in range(i%4)]
+            asn.append(["asn",line,line,"REF","EA","LOT",qty])
+            asn.extend(["scan",f"{line}-{j}",line,"REF","EA","LOT",n] for j,n in enumerate(scans))
+            actual=sum(scans)
+            expect_asn.append([line,"REF","EA","LOT",qty,actual,actual-qty,"missing" if not actual else "short" if actual<qty else "match" if actual==qty else "excess"])
+        asn += [["scan","unknown1","L000","REF","EA","OTHER",4],["scan","unknown2","L000","REF","EA","OTHER",2]]
+        expect_asn += [["L000","REF","EA","OTHER",0,6,6,"unknown"]]
+        expect_asn.sort(key=lambda row:tuple(row[:4]))
+        rng.shuffle(asn)
+        conversion=[];expect_conversion=[]
+        for i in range(200):
+            channel=f"C{i:03d}";pv,cv=rng.randrange(0,2000),rng.randrange(0,2000);po,co=rng.randrange(pv+1),rng.randrange(cv+1);minimum=rng.randrange(1,200);tol=rng.randrange(0,10000)
+            conversion.append([channel,pv,po,cv,co,minimum,tol])
+            if min(pv,cv)<minimum:
+                expect_conversion.append([channel,pv,cv,"","insufficient_volume"])
+            else:
+                drop=max(Fraction(0),10000*(Fraction(po,pv)-Fraction(co,cv)))
+                expect_conversion.append([channel,pv,cv,int(drop),"drop_exceeds_tolerance" if drop>tol else "within_tolerance"])
+        cases=[
+            ("LOGISTICS-ASN-SCAN-RECONCILIATION",asn,expect_asn,[
+                [["asn","a","L","REF","EA","LOT",1],["asn","b","L","OTHER","EA","LOT",1]],
+                [["scan","a","L","REF","EA","LOT",1],["scan","a","L","REF","EA","LOT",1]],
+                [["scan","a","L","=REF","EA","LOT",1]],
+                [["scan","a","L","REF","EA","LOT",0]],
+                [["other","a","L","REF","EA","LOT",1]]
+            ]),
+            ("ECOM-CONVERSION-DROP",conversion,expect_conversion,[
+                [["C",1,2,1,1,1,0]],
+                [["C",0,0,1,1,0,0]],
+                [["C",1,1,1,1,1,10001]],
+                [["@C",1,1,1,1,1,0]],
+                [["C",1,1,1,1,1,0],["C",1,1,1,1,1,0]]
+            ])
+        ]
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for name,rows,expected,invalid in cases:
+                h,c,_,_,body=build_utilities.CURATED_WORKFLOWS[name]
+                app=root/(name+".py");app.write_text(build_utilities.source(h,c,body),encoding="utf8")
+                def run(rows,suffix):
+                    src=root/(name+suffix+".csv");out=root/(name+suffix+"-out.csv")
+                    with src.open("w",newline="",encoding="utf8") as f:csv.writer(f).writerows([h.split(",")]+rows)
+                    return subprocess.run([sys.executable,str(app),str(src),str(out)],capture_output=True,timeout=20),out
+                proc,out=run(rows,"good");self.assertEqual(proc.returncode,0,proc.stderr.decode(errors="replace"))
+                with out.open(newline="",encoding="utf8") as f:self.assertEqual(list(csv.reader(f)),[c.split(",")]+[[str(v) for v in row] for row in expected])
+                for i,bad in enumerate(invalid):
+                    proc,out=run(bad,str(i));self.assertNotEqual(proc.returncode,0);self.assertFalse(out.exists())
