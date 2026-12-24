@@ -24,6 +24,11 @@ def tick(state,checkout,settings,inspect,privacy):
     if (snap.get('available_memory_bytes') or 0)<3*control.GIB or snap.get('disk_free_bytes',0)<2*control.GIB:return False
     stage=keys.private_path(control.private_staging_root(state,checkout)[0].parent/'heritage-recovery')
     approved=recovery.registry(Path(recovery.__file__).with_name('heritage-register.json'));records=read_status(state)
+    import heritage_core_revision as revised
+    # The original 39 products share an exact logging helper; recover the
+    # corrected stock in the same slot instead of repeating opaque refusals.
+    if revised.tick(state,stage,approved,records,inspect,privacy):return True
+    revised_records=revised.records(state)
     base_records=baseline.read_status(state)
     candidates=[*independent.NAMES,*core.PROFILES]
     diagnostic=failure.diagnostic_candidate(records,candidates,int(time.time()))
@@ -31,6 +36,7 @@ def tick(state,checkout,settings,inspect,privacy):
         source=keys.private_path(stage/'originals'/(ident+'.zip'));prior=records.get(ident,{})
         digest=approved.get(ident)
         if not digest or not source.is_file():continue
+        if ident in core.PROFILES and revised_records.get(ident,{}).get("status")=="revision_passed":continue
         is_core=ident in core.PROFILES
         candidate=None
         if not is_core:

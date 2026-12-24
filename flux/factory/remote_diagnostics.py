@@ -288,6 +288,11 @@ def tick(state, token):
             if extended is not None:envelope["heritage_extended"]=encrypt(extended)
         except Exception:pass
         try:
+            import heritage_core_revision
+            revised=heritage_core_revision.snapshot(state,now)
+            if revised is not None:envelope["heritage_core_revision"]=encrypt(revised)
+        except Exception:pass
+        try:
             import legacy_titan_qualification
             legacy=legacy_titan_qualification.snapshot(state,now)
             if legacy is not None:envelope["legacy_titan_qualification"]=encrypt(legacy)

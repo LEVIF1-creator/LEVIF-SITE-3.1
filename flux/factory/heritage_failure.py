@@ -86,8 +86,12 @@ def snapshot(state,now):
     import heritage_baseline as baseline
     import heritage_extended as extended
     import metier_deep as metier
+    import heritage_core_revision as revised
+    revised_rows=revised.records(state)
+    historical={k:v for k,v in extended.read_status(state).items() if revised_rows.get(k,{}).get("status")!="revision_passed"}
     groups=(('baseline',baseline.read_status(state),set(baseline.PROFILES)),
-            ('extended',extended.read_status(state),set(extended.core.PROFILES)|set(extended.independent.NAMES)),
+            ('extended',historical,set(extended.core.PROFILES)|set(extended.independent.NAMES)),
+            ('core_revision',revised_rows,revised.CORE_IDS),
             ('metier',metier.records(state),set(metier.PROFILES)))
     result={'v':1,'kind':'heritage_failure_diagnostics','t':int(now)}
     total=[]
