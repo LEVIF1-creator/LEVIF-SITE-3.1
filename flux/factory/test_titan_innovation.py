@@ -1147,3 +1147,44 @@ class InnovationTests(unittest.TestCase):
                 self.assertEqual(url.call_count,1)
                 self.assertIn("Conversion boutique en recul",json.loads(url.call_args.args[0].data)["prompt"])
             self.assertEqual(db.execute("SELECT COUNT(*) FROM local_design_history").fetchone()[0],2)
+
+    def test_v61_capacity_new_workflows_against_independent_oracles(self):
+        import csv,sys,subprocess,random,build_utilities
+        from fractions import Fraction
+        from datetime import date,timedelta
+        rng=random.Random(6101);day=date(2026,12,24)
+        workload={name:([],[]) for name in ('LOGISTICS-DORMANT-STOCK','ECOM-DELIVERY-PROMISE-RISK','ECOM-RETURN-REASON-RATE','ECOM-PROMOTION-MARGIN')}
+        for i in range(150):
+            id=f'R{i}';age=rng.randrange(90);qty=rng.randrange(10);limit=rng.randrange(1,90);known=i%3!=0
+            rows,out=workload['LOGISTICS-DORMANT-STOCK'];rows.append([id,'A',qty,day-timedelta(days=age) if known else '',day,limit])
+            if qty and (not known or age>=limit):out.append([id,'A',qty,age if known else '', 'dormant' if known else 'unknown_date'])
+            promise=day+timedelta(days=rng.randrange(-7,8));estimate=promise+timedelta(days=rng.randrange(-7,8)) if i%4 else None;delivered=day if i%5==0 else None
+            rows,out=workload['ECOM-DELIVERY-PROMISE-RISK'];rows.append([id,promise,estimate or '',delivered or '',day])
+            if not delivered and (promise<day or (estimate and estimate>promise)):
+                out.append([id,max(0,(day-promise).days),max(0,(estimate-promise).days) if estimate else '', 'overdue' if promise<day else 'estimated_late'])
+            n=rng.randrange(1,1000);a=rng.randrange(n+1);m=rng.randrange(1,100);t=rng.randrange(10001)
+            rows,out=workload['ECOM-RETURN-REASON-RATE'];rows.append([id,n,a,m,t]);ratio=Fraction(a,n)*10000
+            out.append([id,n,a,int(ratio) if n>=m else '', 'insufficient_volume' if n<m else 'above_threshold' if ratio>t else 'within_threshold'])
+            g=rng.randrange(10000);discount=rng.randrange(g+1);f=rng.randrange(10000);cost=rng.randrange(10000);t=rng.randrange(10001)
+            rows,out=workload['ECOM-PROMOTION-MARGIN'];rows.append([id,g,discount,f,cost,t]);net=g-discount;contribution=net-f-cost
+            ratio=Fraction(contribution,net)*10000 if net else None
+            out.append([id,net,contribution,ratio.__floor__() if net else '', 'no_net_revenue' if not net else 'below_threshold' if ratio<t else 'within_threshold'])
+        invalid={
+            'LOGISTICS-DORMANT-STOCK':[['=bad','A',1,'2026-12-01',day,30],['P','A',1,'2026-12-25',day,30]],
+            'ECOM-DELIVERY-PROMISE-RISK':[['@bad',day,'','',day],['R',day,'','2026-12-25',day]],
+            'ECOM-RETURN-REASON-RATE':[['reason',10,11,1,1],['reason',0,0,0,1]],
+            'ECOM-PROMOTION-MARGIN':[['offer',100,101,0,0,0],['offer',100,0,0,0,10001]]}
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for name,(rows,expected) in workload.items():
+                h,c,_,_,body=build_utilities.CURATED_WORKFLOWS[name]
+                app=root/(name+'.py');app.write_text(build_utilities.source(h,c,body),encoding='utf8')
+                def run(rows,suffix):
+                    src=root/(name+suffix+'.csv');out=root/(name+suffix+'-out.csv')
+                    with src.open('w',newline='',encoding='utf8') as f:csv.writer(f).writerows([h.split(',')]+rows)
+                    return subprocess.run([sys.executable,str(app),str(src),str(out)],capture_output=True,timeout=20),out
+                proc,out=run(rows,'good');self.assertEqual(proc.returncode,0,proc.stderr.decode(errors='replace'))
+                with out.open(newline='',encoding='utf8') as f:self.assertEqual(list(csv.reader(f)),[c.split(',')]+[[str(v) for v in row] for row in expected])
+                for i,row in enumerate(invalid[name]):
+                    proc,out=run([row],str(i));self.assertNotEqual(proc.returncode,0);self.assertFalse(out.exists())
+                proc,out=run([rows[0],rows[0]],'duplicate');self.assertNotEqual(proc.returncode,0);self.assertFalse(out.exists())
