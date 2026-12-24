@@ -2,6 +2,63 @@
   "schema": 1,
   "products": [
     {
+      "sku": "FLUX-CADRAN-REPARTI-V1",
+      "title": "Cadran réparti — reconstitution des relevés",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "570db1a214137f18563b9f55b3eb7a5c6fbf03b6d4cefcf7bf3355d09657de5c",
+      "technical_evidence": {
+        "kind": "independent_windows_fixture",
+        "checks": 6,
+        "input_rows": 10001,
+        "output_rows": 5000,
+        "alert_rows": 0,
+        "runtime_ms": 279,
+        "original_sha256": "eea72f1b088b21d11ed208977e8560b6412706769066087edb2b54db6bc5088b",
+        "historical_revision": "baseline1"
+      }
+    },
+    {
+      "sku": "FLUX-DEVIS-LIGNES-V1",
+      "title": "Devis révisés et acceptations partielles",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "0384cd3cea19d3221370b0596c03afcd35f4dba4ca0318fa19ded4812bd9846f",
+      "technical_evidence": {
+        "kind": "independent_windows_fixture",
+        "checks": 6,
+        "input_rows": 5000,
+        "output_rows": 3000,
+        "alert_rows": 2000,
+        "runtime_ms": 343,
+        "original_sha256": "e40c8eccd5207d18f3c4228e4f7f8de92b71160f4ccba5eccf61584524330ea4",
+        "historical_revision": "rev2"
+      }
+    },
+    {
+      "sku": "FLUX-DUREES-V1",
+      "title": "Durées de location attestées et immobilisations",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "800ff0b5be3189f3f383c58c2046b1919bd756d59516461dcbcacbb82cc42dee",
+      "technical_evidence": {
+        "kind": "independent_windows_fixture",
+        "checks": 6,
+        "input_rows": 5000,
+        "output_rows": 1000,
+        "alert_rows": 2500,
+        "runtime_ms": 269,
+        "original_sha256": "f903c8a0e46b95d3616336a0a43d5442031abd1a41c4d1a821903352dd8533e8",
+        "historical_revision": "rev2"
+      }
+    },
+    {
       "sku": "FLUX-PY-ABC-STOCK-001",
       "title": "Abc Stock",
       "brand": "LEVIF FLUX",
