@@ -21,6 +21,25 @@
       }
     },
     {
+      "sku": "FLUX-COUVERTURE-ARCHIVES-V1",
+      "title": "Couverture d’une recherche en archives",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "75f7d68099081e088a113bcd400ce8ea3557c83c48a53db5d920109ba53e2d35",
+      "technical_evidence": {
+        "kind": "independent_windows_fixture",
+        "checks": 6,
+        "input_rows": 5000,
+        "output_rows": 1000,
+        "alert_rows": 1000,
+        "runtime_ms": 270,
+        "original_sha256": "20499cbf22544985eb68dc7842c868176f8e2571da5945011f080e0fa95c30cd",
+        "historical_revision": "baseline1"
+      }
+    },
+    {
       "sku": "FLUX-DEVIS-LIGNES-V1",
       "title": "Devis révisés et acceptations partielles",
       "brand": "LEVIF FLUX",
