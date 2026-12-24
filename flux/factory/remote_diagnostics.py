@@ -258,6 +258,16 @@ def tick(state, token):
             heritage=heritage_recovery.public_snapshot(state,now)
             if heritage is not None:envelope["heritage_recipient"]=encrypt(heritage)
         except Exception:pass
+        try:
+            import heritage_recovery
+            intake=heritage_recovery.intake_snapshot(state,now)
+            if intake is not None:envelope["heritage_status"]=encrypt(intake)
+        except Exception:pass
+        try:
+            import heritage_qualification
+            quality=heritage_qualification.snapshot(state,now)
+            if quality is not None:envelope["heritage_quality"]=encrypt(quality)
+        except Exception:pass
         # Separate encrypted enum-only proof; no raw path, command line or
         # credential is transmitted. Only a verified FLUX shortcut can be repaired.
         if isolation_ready:
