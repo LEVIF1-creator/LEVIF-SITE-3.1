@@ -18,7 +18,7 @@ class Remote:
         return self.files[path]
     def commit(self,head,files):
         if self.fail:raise RuntimeError("concurrent update")
-        assert head==self.head() and cp.LEGACY not in files
+        assert head==self.head()
         self.commits+=1;self.files.update(files)
     def rows(self):
         manifest=cp.read_manifest(self.files[cp.MANIFEST])
@@ -33,8 +33,8 @@ class PartitionTests(unittest.TestCase):
         remote=Remote(current);prior=remote.files[cp.LEGACY]
         r=cp.publish_partitioned(remote,export(current),factory.merge_public_feed)
         self.assertEqual(r["remote_count"],len(current));self.assertEqual(r["added_metadata"],0)
-        self.assertEqual(remote.files[cp.LEGACY],prior)
-        self.assertEqual({x["sku"]:x for x in remote.rows()},{x["sku"]:x for x in current})
+        self.assertEqual(json.loads(remote.files[cp.LEGACY])["products"],[cp.public_product(x) for x in current])
+        self.assertEqual({x["sku"]:x for x in remote.rows()},{x["sku"]:cp.public_product(x) for x in current})
     def test_split_append_restart_and_immutable_conflicts(self):
         rows=[p(i) for i in range(500)];remote=Remote(rows[:100]);prior=remote.files[cp.LEGACY]
         with tempfile.TemporaryDirectory() as d:
@@ -72,7 +72,7 @@ class PartitionTests(unittest.TestCase):
         for entry in [p(1,payment_enabled=True),p(1,private_path="secret"),p(1,sha256="not-a-sha"),p(1,occupation_codes=["PRIVATE"])]:
             with self.assertRaises(cp.PartitionError):cp.publish_partitioned(remote,export([entry]),factory.merge_public_feed)
         self.assertEqual(remote.commits,0)
-    def test_qualified_metadata_survives_partition_without_untrusted_fields(self):
+    def test_qualified_metadata_stays_private_and_validation_remains(self):
         from heritage_publication import PROFILES
         from heritage_recovery import registry
         from legacy_titan_qualification import PROFILES as legacy
@@ -85,7 +85,7 @@ class PartitionTests(unittest.TestCase):
         upgraded=p(2,sku=profile["sku"],sha256=profile["archive_sha256"],qualified_revision=revision)
         remote=Remote([])
         cp.publish_partitioned(remote,export([historical,upgraded]),factory.merge_public_feed)
-        self.assertEqual({x["sku"]:x for x in remote.rows()},{x["sku"]:x for x in (historical,upgraded)})
+        self.assertEqual({x["sku"]:x for x in remote.rows()},{x["sku"]:cp.public_product(x) for x in (historical,upgraded)})
         prior=remote.commits
         for bad in [{**historical,"technical_evidence":{**proof,"private_path":"secret"}},
                     {**historical,"technical_evidence":{**proof,"original_sha256":"a"*64}},
@@ -94,6 +94,28 @@ class PartitionTests(unittest.TestCase):
                     {**upgraded,"qualified_revision":{**revision,"candidate_sha256":profile["archive_sha256"]}}]:
             with self.assertRaises(cp.PartitionError):cp.publish_partitioned(remote,export([bad]),factory.merge_public_feed)
         self.assertEqual(remote.commits,prior)
+    def test_remove_existing_proofs_without_changing_commercial_fields(self):
+        old=p(1,price_cents=3900,stripe_price_id="price_existing",payment_enabled=True,
+              technical_evidence={"runtime_ms":42},qualified_revision={"checks":6})
+        new=p(2,technical_evidence={"runtime_ms":17})
+        # The local receipt objects themselves are immutable.
+        merged,_=factory.merge_public_feed(export([old]),export([new]))
+        self.assertEqual(merged['products'],[cp.public_product(old),cp.public_product(new)])
+        self.assertIn('technical_evidence',old);self.assertIn('qualified_revision',old)
+        remote=Remote([old]);cp.publish_partitioned(remote,export([p(2)]),factory.merge_public_feed)
+        self.assertEqual(json.loads(remote.files[cp.LEGACY])['products'],[cp.public_product(old)])
+        self.assertEqual({x['sku']:x for x in remote.rows()},{x['sku']:x for x in [cp.public_product(old),p(2)]})
+        # Simulate an older partition-only row with a stale health receipt, and
+        # verify that a later (empty) local export cannot leave it accessible.
+        manifest=cp.read_manifest(remote.files[cp.MANIFEST]);split=set(manifest['split'])
+        prefix=cp.route(old['sku'],split);entry=manifest['shards'][prefix]
+        dirty_rows=cp.read_leaf(prefix,entry,remote.files[cp.ROOT+entry['file']],split)
+        dirty_rows=[{**x,'technical_evidence':{'runtime_ms':3}} if x['sku']==old['sku'] else x for x in dirty_rows]
+        entry,body=cp.leaf_data(prefix,dirty_rows,cp.LEAF);manifest['shards'][prefix]=entry
+        remote.files[cp.MANIFEST]=cp.encode(manifest);remote.files[cp.ROOT+entry['file']]=body;remote.files[cp.LEGACY]=cp.encode(export([]))
+        cp.publish_partitioned(remote,export([]),factory.merge_public_feed)
+        self.assertEqual({x['sku']:x for x in remote.rows()},{x['sku']:x for x in [cp.public_product(old),p(2)]})
+
     def test_git_ref_update_is_fast_forward_only(self):
         gh=cp.Github("synthetic");head="a"*40;commit="b"*40
         with patch.object(gh,"call",side_effect=[{"tree":{"sha":"c"*40}},{"sha":"d"*40},{"sha":commit},{"object":{"sha":commit}}]) as api:

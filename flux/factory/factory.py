@@ -248,12 +248,6 @@ def merge_public_feed(old, export):
                   and isinstance(p.get("title"),str) and p["title"].strip()):
                 # Replace only the old hash placeholder; retain every other field.
                 merged[p["sku"]]={**existing,"title":p["title"]}
-            if (existing.get('sha256')==p.get('sha256') and existing.get('payment_enabled') is False and p.get('payment_enabled') is False and existing.get('status')==p.get('status')=='fixture_tested' and isinstance(p.get('qualified_revision'),dict)):
-                import legacy_titan_qualification
-                if legacy_titan_qualification.valid_revision(p['sku'],p.get('sha256'),p['qualified_revision']):
-                    merged[p['sku']]={**merged[p['sku']],'qualified_revision':p['qualified_revision']}
-            if (existing.get('sha256')==p.get('sha256') and existing.get('payment_enabled') is False and p.get('payment_enabled') is False and existing.get('status')==p.get('status')=='fixture_tested' and isinstance(p.get('technical_evidence'),dict) and p['technical_evidence'].get('kind')=='independent_windows_fixture'):
-                merged[p['sku']]={**merged[p['sku']],'technical_evidence':p['technical_evidence']}
             if (existing.get("sha256")==p.get("sha256") and existing.get("payment_enabled") is False
                 and p.get("payment_enabled") is False and existing.get("status")==p.get("status")=="fixture_tested"
                 and isinstance(p.get("occupation_codes"),list) and p["occupation_codes"]):
@@ -265,7 +259,10 @@ def merge_public_feed(old, export):
         else:
             merged[p["sku"]]=p
             added+=1
-    feed={"schema":1,"products":sorted(merged.values(),key=lambda p:p["sku"])}
+    from catalog_partition import public_product
+    # The verified local export retains the evidence. Only customer metadata
+    # crosses this boundary, including when re-reading an older remote feed.
+    feed={"schema":1,"products":sorted((public_product(p) for p in merged.values()),key=lambda p:p["sku"])}
     result={"remote_count":len(merged),"added_metadata":added,"version_conflicts":sorted(set(conflicts))}
     return feed,result
 
