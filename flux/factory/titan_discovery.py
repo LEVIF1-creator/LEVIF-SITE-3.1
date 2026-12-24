@@ -78,12 +78,16 @@ SPECIFIC_NEEDS=(
     ('D1438', 'Promesse de livraison à risque', 'Colis non livré et date estimée après la promesse, ou promesse déjà dépassée.', 'ECOM-DELIVERY-PROMISE-RISK'),
     ('D1438', 'Motif retour récurrent', 'Volume minimal atteint et ratio de retours du motif au-dessus du seuil.', 'ECOM-RETURN-REASON-RATE'),
     ('D1438', 'Promotion sous le seuil', 'Recette après réduction et frais moins le coût direct comparée au seuil de marge demandé.', 'ECOM-PROMOTION-MARGIN'),
+    ('E1120', 'Parite variables', 'Avant intégration, comparer les occurrences des variables `{nom}`, `%s`, `%d` et formes printf positionnées simples.', 'TRANSLATION-PLACEHOLDER-PARITY'),
+    ('E1120', 'Controle nombres', 'Comparer les chaînes numériques ASCII exactes et leur multiplicité entre source et cible.', 'TRANSLATION-NUMBER-PARITY'),
+    ('E1120', 'Coherence repetitions', 'Au contrôle d’un lot, regrouper répétitions par langue cible, domaine, source normalisée ; détecter cibles différentes.', 'TRANSLATION-REPETITION-CONSISTENCY'),
+    ('D1502', 'Volumes jour comparable', 'À clôture, médiane basse des volumes de même jour de semaine, sur 16 semaines hors opération atypique ou rupture déclarée.', 'RETAIL-COMPARABLE-WEEKDAY-MEDIAN'),
 )
 SPECIFIC_ROUTES={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():workflow
                  for job,title,benefit,workflow in SPECIFIC_NEEDS}
 SPECIFIC_OCCUPATIONS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():job
                        for job,title,benefit,workflow in SPECIFIC_NEEDS}
-SPECIFIC_ROUTE_REVISION=5
+SPECIFIC_ROUTE_REVISION=6
 def route_title(title,benefit):
     import re,unicodedata
     norm=lambda text:unicodedata.normalize("NFKD",text).encode("ascii","ignore").decode().lower()

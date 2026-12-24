@@ -1188,3 +1188,52 @@ class InnovationTests(unittest.TestCase):
                 for i,row in enumerate(invalid[name]):
                     proc,out=run([row],str(i));self.assertNotEqual(proc.returncode,0);self.assertFalse(out.exists())
                 proc,out=run([rows[0],rows[0]],'duplicate');self.assertNotEqual(proc.returncode,0);self.assertFalse(out.exists())
+
+    def test_v62_translation_and_retail_against_independent_oracles(self):
+        import csv,sys,subprocess,random,build_utilities,statistics
+        from collections import Counter
+        from datetime import date,timedelta
+        rng=random.Random(6201);day=date(2026,12,24)
+        workload={name:([],[]) for name in ('TRANSLATION-PLACEHOLDER-PARITY','TRANSLATION-NUMBER-PARITY','TRANSLATION-REPETITION-CONSISTENCY','RETAIL-COMPARABLE-WEEKDAY-MEDIAN')}
+        tokens=['{name}','{count}','%s','%d','%1$s','%2$d','%%']
+        numbers=['001','1','10','2026','012','12','123']
+        for i in range(150):
+            id=f'R{i}'
+            for name,all_tokens,ignore in [('TRANSLATION-PLACEHOLDER-PARITY',tokens,'%%'),('TRANSLATION-NUMBER-PARITY',numbers,None)]:
+                left=rng.choices(all_tokens,k=rng.randrange(7));right=rng.choices(all_tokens,k=rng.randrange(7))
+                rows,out=workload[name];rows.append([id,' texte '.join(left),' text '.join(right)])
+                expected_left=Counter(t for t in left if t!=ignore);expected_right=Counter(t for t in right if t!=ignore)
+                missing=sum(max(0,expected_left[t]-expected_right[t]) for t in all_tokens);extra=sum(max(0,expected_right[t]-expected_left[t]) for t in all_tokens)
+                out.append([id,missing,extra,'mismatch' if missing or extra else 'match'])
+        rows,out=workload['TRANSLATION-REPETITION-CONSISTENCY']
+        for i in range(100):
+            a=f'A{i}';b=f'B{i}';c=f'C{i}';d=f'D{i}';domain=f'Domain{i}'
+            rows.extend([[a,'fr',domain,'Café','Oui'],[b,'fr',domain,' Cafe\u0301 ','Non'],[c,'en',domain,'Café','Other'],[d,'fr',domain,'Café',' Oui ']])
+            out.append([b,a,'inconsistent_target'])
+        rows,out=workload['RETAIL-COMPARABLE-WEEKDAY-MEDIAN']
+        for i in range(25):
+            scope=f'S{i:02d}';expected=[]
+            for offset in range(1,120):
+                obs=day-timedelta(days=offset);qty=rng.randrange(100);atypical=(offset+i)%5==0;stockout=(offset+i)%3==0
+                rows.append([scope,obs,day,qty,'yes' if atypical else 'no','yes' if stockout else 'no'])
+                if offset%7==0 and offset<=112 and not atypical and not stockout:expected.append(qty)
+            out.append([scope,day,len(expected),statistics.median_low(expected) if expected else '', 'calculated' if expected else 'no_comparable_day'])
+        invalid={
+            'TRANSLATION-PLACEHOLDER-PARITY':[['=bad','%s','%d']],
+            'TRANSLATION-NUMBER-PARITY':[['@bad','42','1']],
+            'TRANSLATION-REPETITION-CONSISTENCY':[['R','fr','domain','text','']],
+            'RETAIL-COMPARABLE-WEEKDAY-MEDIAN':[['scope',day,day,1,'no','no'],['scope','2026-12-01',day,1,'unknown','no']]}
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for name,(rows,expected) in workload.items():
+                h,c,_,_,body=build_utilities.CURATED_WORKFLOWS[name]
+                app=root/(name+'.py');app.write_text(build_utilities.source(h,c,body),encoding='utf8')
+                def run(rows,suffix):
+                    src=root/(name+suffix+'.csv');out=root/(name+suffix+'-out.csv')
+                    with src.open('w',newline='',encoding='utf8') as f:csv.writer(f).writerows([h.split(',')]+rows)
+                    return subprocess.run([sys.executable,str(app),str(src),str(out)],capture_output=True,timeout=20),out
+                proc,out=run(rows,'good');self.assertEqual(proc.returncode,0,proc.stderr.decode(errors='replace'))
+                with out.open(newline='',encoding='utf8') as f:self.assertEqual(list(csv.reader(f)),[c.split(',')]+[[str(v) for v in row] for row in expected])
+                for i,row in enumerate(invalid[name]):
+                    proc,out=run([row],str(i));self.assertNotEqual(proc.returncode,0);self.assertFalse(out.exists())
+                proc,out=run([rows[0],rows[0]],'duplicate');self.assertNotEqual(proc.returncode,0);self.assertFalse(out.exists())
