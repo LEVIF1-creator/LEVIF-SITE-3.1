@@ -156,6 +156,13 @@ PRODUCT_PROFILES=(
     ('numbers', 'TRANSLATION-NUMBER-PARITY', '25BDF0B064DFCB0A12C8438CD9DCB2B67741444309811DE441F51525F6EACF4A', 'bd6f214a3402485bd7c138339043f754a71dbac68984ce1cc5475cdad3a6b0c5'),
     ('repetitions', 'TRANSLATION-REPETITION-CONSISTENCY', '6D38C5E48087A6FB71A2F685A860BD32562958FB6263D100839442EF4DDAB3BE', '3017c083f1a234cacf3123c46f554aa464f4ce69a81536ed11d328040a0f4930'),
     ('retail', 'RETAIL-COMPARABLE-WEEKDAY-MEDIAN', '2014653CC161551DE19F9267463A350C3C9CABEC93F0D9ABF70C16F822B310E1', 'e6fd53d941c245e0d15444dc9b397c8bd5412794797048c7439146079b15e14e'),
+    ('paid_orders', 'ECOM-PAID-ORDER-PREPARATION', 'CE561F12D9EFB8A38B9996A381C189803BCEEBB2309AEDFE9409074A4CEF1F11', '22dff93c08accedde5cbae749fa429a79ac58ccbb523c6ece8cc202b3bbc052a'),
+    ('sellable_stock', 'ECOM-SELLABLE-STOCK-RECONCILIATION', 'B45FDAE24038EFA5D13423A811EDD715F1D37E637C6B5047549F61B035D31BAA', '130dd231fab0e7eac0982d21491c423b0d1a25549badf581148fd72dadd86c3c'),
+    ('replenishment', 'LOGISTICS-NET-REPLENISHMENT', '7CE5B56C72671DD656A0A52698AA7BFB9C2BD77A1852E8932E682D236F232FC3', '1e507c2227dcae640246073d5de7ee4153694aa89bdfc0eff162e93bb54be886'),
+    ('dock', 'LOGISTICS-DOCK-OVERLAP', '0E824210E88E74018EF0C69EDEF54FB0E83C4747EB361A2EAF39E2BA0481049D', '1c811f19478ac99cb2b495d3efa2e4f3b2e87413530ce0a07a75e3687c7cdfd4'),
+    ('otif', 'LOGISTICS-OTIF-BY-CARRIER', '3A499A493C6F1B86EE12D44951C0031AF2E226215312FCB388216A9B02454852', '67eb701326a48b67e67eca4b76ca0077863db08290d5e12344b81900b8120cd7'),
+    ('refund', 'ECOM-REFUND-REVIEW', '8B4510BAB71DD008F25017EE38501A85EC6FECE0451EDE47E4199FF12D55E36E', '1b4f372d8eab81d89f8263cfb537c7be1829707fdd217fdd44706fab6e875dd8'),
+    ('conversion', 'ECOM-CONVERSION-DROP', '9A9096052E4FECFD85A45536629E630AD203EDF648A81B0A220D1CD7C29C18D3', '135f6e4a85220e3ca82786cf3a899c01416a586e536066533a55d596193a5895'),
 )
 
 def independent_workload(profile):
@@ -163,6 +170,7 @@ def independent_workload(profile):
     from fractions import Fraction
     from datetime import date,timedelta
     from statistics import median_low
+    from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
     if profile=='repetitions':
@@ -179,6 +187,30 @@ def independent_workload(profile):
                 inputs.append([scope,(review-timedelta(days=day)).isoformat(),review.isoformat(),qty,'yes' if atypical else 'no','yes' if stockout else 'no'])
                 if day%7==0 and not atypical and not stockout:eligible.append(qty)
             outputs.append([scope,review.isoformat(),len(eligible),median_low(eligible) if eligible else '', 'calculated' if eligible else 'no_comparable_day'])
+        return inputs,outputs
+    if profile=='sellable_stock':
+        for i in range(2500):
+            sku=f'S{i:04d}';p1=10+i%10;p2=15+i%11;u1=3+i%3;u2=4+i%4;physical=p1+p2;unavailable=u1+u2;net=physical-unavailable;display=net+(i%3-1)
+            inputs.extend([[sku,'W1',p1,1,1,u1-2,display],[sku,'W2',p2,2,1,u2-3,display]])
+            outputs.append([sku,2,physical,unavailable,net,display,display-net,'oversell_risk' if display>net else 'underlisted' if display<net else 'match'])
+        return inputs,outputs
+    if profile=='dock':
+        for i in range(1250):
+            dock=f'D{i:04d}';a=dock+'A';b=dock+'B';c=dock+'C';d=dock+'D'
+            def stamp(hour):return '2026-12-24T'+hour+':00Z'
+            inputs.extend([[dock,a,stamp('08:00'),stamp('10:00')],[dock,b,stamp('09:00'),stamp('09:30')],[dock,c,stamp('09:45'),stamp('11:00')],[dock,d,stamp('11:00'),stamp('12:00')]])
+            outputs.extend([[dock,b,a,1800],[dock,c,a,900]])
+        return inputs,outputs
+    if profile=='otif':
+        for i in range(100):
+            carrier=f'C{i:03d}';due=[]
+            for j in range(50):
+                shipment=f'{carrier}S{j:02d}';promised=review+timedelta(days=(j+i)%7-3);ordered=1+j%7
+                delivered=min(review,promised+timedelta(days=j%3-1)) if j%5 else None
+                received=(ordered if j%2 else max(1,ordered-1)) if delivered else 0
+                inputs.append([shipment,carrier,promised.isoformat(),delivered.isoformat() if delivered else '',ordered,received,review.isoformat()])
+                if promised<=review:due.append((bool(delivered and delivered<=promised),bool(delivered and received==ordered)))
+            outputs.append([carrier,len(due),sum(a for a,b in due),sum(b for a,b in due),sum(a and b for a,b in due)])
         return inputs,outputs
     for i in range(5000):
         key=f'P{i:05d}'
@@ -214,6 +246,26 @@ def independent_workload(profile):
         elif profile=='numbers':
             cases=[('Lot 001 10 10','Batch 10 001 10',0,0),('Lot 12 12','Lot 12',1,0),('Article 001','Article 1',1,1),('Version 7','Version 7 11',0,1)]
             source,target,missing,extra=cases[i%len(cases)];inputs.append([key,source,target]);outputs.append([key,missing,extra,'mismatch' if missing or extra else 'match'])
+        elif profile=='paid_orders':
+            age=i%20;limit=i%7;ordered=1+i%19;prepared=i% (ordered+1);payment=('confirmed','pending','refunded','cancelled')[i%4]
+            inputs.append([key,payment,(review-timedelta(days=age)).isoformat(),review.isoformat(),limit,ordered,prepared])
+            if payment=='confirmed' and age>limit and prepared<ordered:outputs.append([key,ordered-prepared,age-limit,'urgent_unstarted' if not prepared else 'urgent_partial'])
+        elif profile=='replenishment':
+            usage=i%20;lead=i%11;safety=i%19;available=i%31;inbound=i%13;multiple=1+i%7;target=usage*lead+safety;projected=available+inbound;shortage=max(0,target-projected);order=ceil(Fraction(shortage,multiple))*multiple
+            inputs.append([key,usage,lead,safety,available,inbound,multiple]);outputs.append([key,usage*lead,target,projected,shortage,order,order-shortage])
+        elif profile=='refund':
+            paid=1+i%2000;refunded=i%2500;proposed=1+i%1000;required=i%3==0;confirmed=i%5==0
+            inputs.append([key,paid,refunded,proposed,'yes' if required else 'no','yes' if confirmed else 'no'])
+            excess=max(0,refunded+proposed-paid);missing=required and not confirmed
+            outcomes={(True,True):'exceeds_limit_and_return_unconfirmed',(True,False):'exceeds_limit',(False,True):'return_unconfirmed',(False,False):'within_recorded_limit'}
+            outputs.append([key,max(0,paid-refunded),excess,outcomes[bool(excess),missing]])
+        elif profile=='conversion':
+            pv=i%300;cv=(i*17)%331;po=i%(pv+1);co=i%(cv+1);minimum=1+i%100;tol=(i*3)%10001
+            inputs.append([key,pv,po,cv,co,minimum,tol])
+            if min(pv,cv)<minimum:outputs.append([key,pv,cv,'','insufficient_volume'])
+            else:
+                drop=max(Fraction(0),10000*(Fraction(po,pv)-Fraction(co,cv)))
+                outputs.append([key,pv,cv,int(drop),'drop_exceeds_tolerance' if drop>tol else 'within_tolerance'])
         else:raise ValueError('unknown product profile')
     return inputs,outputs
 
@@ -288,7 +340,7 @@ def qualify_one_product(state,settings):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)
