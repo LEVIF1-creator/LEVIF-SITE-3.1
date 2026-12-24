@@ -1747,6 +1747,25 @@
       "sha256": "230b033b5758e8f63b700a6e77ffdee9d59beb687f181e892b8d8f6ff235870e"
     },
     {
+      "sku": "FLUX-RETOURS-RAPPROCHER-V1",
+      "title": "Retours fractionnés et remboursements à rapprocher",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "65811ba6f7a99028a4c46238b0c97c3d8b3773934b7a79dacb5f8feb7efb8579",
+      "technical_evidence": {
+        "kind": "independent_windows_fixture",
+        "checks": 6,
+        "input_rows": 5000,
+        "output_rows": 1000,
+        "alert_rows": 500,
+        "runtime_ms": 280,
+        "original_sha256": "d5525999c977b1349e5aae7cc8d2eb44832662a41c3fc90addf4040cec43a79f",
+        "historical_revision": "rev3"
+      }
+    },
+    {
       "sku": "FLUX-ZONES-EXPEDITION-V1",
       "title": "Vérification des zones et promesses d’expédition",
       "brand": "LEVIF FLUX",
