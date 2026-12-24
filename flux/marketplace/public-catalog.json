@@ -1391,7 +1391,18 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "dd0f053db8e7bdf137b6a69968ab0b2400b7b0db48f72c01b5939f9d5a51c000"
+      "sha256": "dd0f053db8e7bdf137b6a69968ab0b2400b7b0db48f72c01b5939f9d5a51c000",
+      "qualified_revision": {
+        "kind": "independent_windows_upgrade",
+        "version": "legacy-safe2",
+        "original_sha256": "dd0f053db8e7bdf137b6a69968ab0b2400b7b0db48f72c01b5939f9d5a51c000",
+        "candidate_sha256": "7c4a0bcbea92e8b7756d35512a5d54abc8f1a0b11040802fa14178b3aa74e967",
+        "input_rows": 5000,
+        "output_rows": 1000,
+        "runtime_ms": 408,
+        "checks": 10,
+        "availability": "private_candidate"
+      }
     },
     {
       "sku": "FLUX-PY-INNOV-D7F528A87C67FEF1C1AC45B1C616F14429F3B53006C306DF6AB2B7D8F0D9CD8F-WEBAPP-V1",
