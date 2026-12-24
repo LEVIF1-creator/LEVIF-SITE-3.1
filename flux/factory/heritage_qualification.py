@@ -13,6 +13,7 @@ PROFILES={
  'RETOURS-RAPPROCHER-V1':('retours.py','Retours.json',('commandes','retours','remboursements'),'21d5f408257c601b3fd8d1f07a5434d04d078dfa2636dfc0b4d50184058690ca'),
 }
 REVISION=1
+RETOURS_SOURCE_SHA="2b113d5391cee0127ce10bbecfa2858903fe3ad17d1ff6dee59cfa693ba85860"
 START=b'@echo off\r\ncd /d "%~dp0"\r\npy -3.12 FLUX-LANCER.py\r\npause\r\n'
 
 def launcher(app,fields):
@@ -34,11 +35,29 @@ def original_members(raw,ident,inspect,privacy):
   if any(k in members for k in ('FLUX-START-WINDOWS.bat','FLUX-LANCER.py','FLUX-GUIDE-FR.txt','FLUX-FILIATION.json')):raise ValueError('package conflict')
   return members,receipt
 
+def package_revision(ident):
+ return "rev3" if ident=="RETOURS-RAPPROCHER-V1" else "rev2"
+
+def corrected_members(ident,original):
+ """Exact source-scoped migration: Windows FlushFileBuffers needs write rights."""
+ members=dict(original)
+ if ident=="RETOURS-RAPPROCHER-V1":
+  app="retours.py";source=members[app]
+  if recovery.sha(source)!=RETOURS_SOURCE_SHA:
+   raise ValueError("legacy source mismatch")
+  before=b"with tmp.open('rb') as f:";after=b"with tmp.open('r+b') as f:"
+  if source.count(before)!=1:raise ValueError("legacy source mismatch")
+  members[app]=source.replace(before,after,1)
+ return members
+
 def upgraded(raw,ident,inspect,privacy):
- original,receipt=original_members(raw,ident,inspect,privacy);app,_,fields,inner=PROFILES[ident];members=dict(original)
+ original,receipt=original_members(raw,ident,inspect,privacy);app,_,fields,inner=PROFILES[ident];members=corrected_members(ident,original)
  members['FLUX-START-WINDOWS.bat']=START;members['FLUX-LANCER.py']=launcher(app,fields)
  members['FLUX-GUIDE-FR.txt']=(ident+' — LEVIF FLUX\nPython 3.12, aucun paquet externe.\nDécompresser l’archive en entier et ouvrir FLUX-START-WINDOWS.bat.\nRenseigner les chemins des fichiers sources : '+', '.join(fields)+'.\nChoisir un nouveau rapport .zip. Code 3 : rapport créé avec alertes, pas un échec.\nLes fichiers sources restent inchangés. Consulter la documentation d’origine et les exemples.\nAucun paiement ni envoi automatique. Licence et qualification commerciale encore requises.\n').encode('utf8')
- members['FLUX-FILIATION.json']=recovery.canonical({'id':ident,'revision':REVISION,'original_sha256':recovery.sha(raw),'inner_sha256':inner,'original_members':{n:recovery.sha(b) for n,b in original.items()},'payment_enabled':False})
+ lineage={'id':ident,'revision':REVISION,'original_sha256':recovery.sha(raw),'inner_sha256':inner,'original_members':{n:recovery.sha(b) for n,b in original.items()},'payment_enabled':False}
+ if package_revision(ident)=="rev3":
+  lineage.update({'package_revision':'rev3','changed_members':{app:{'original_sha256':recovery.sha(original[app]),'candidate_sha256':recovery.sha(members[app]),'reason':'windows_writable_flush_handle'}}})
+ members['FLUX-FILIATION.json']=recovery.canonical(lineage)
  out=io.BytesIO()
  with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
   for n,b in sorted(members.items()):
@@ -46,7 +65,7 @@ def upgraded(raw,ident,inspect,privacy):
  data=out.getvalue()
  with zipfile.ZipFile(io.BytesIO(data)) as z:
   inspect(z);privacy(z)
-  if any(z.read(n)!=b for n,b in original.items()):raise ValueError('original code changed')
+  if any(z.read(n)!=b for n,b in corrected_members(ident,original).items()):raise ValueError('original code changed')
  return data
 
 def stamp(hour):return f'2026-12-24T{hour:02d}:00:00Z'
@@ -130,12 +149,12 @@ def tick(state,checkout,settings,inspect,privacy):
     if (snap.get('available_memory_bytes') or 0)<3*control.GIB or snap.get('disk_free_bytes',0)<2*control.GIB:return
     stage=keys.private_path(control.private_staging_root(state,checkout)[0].parent/'heritage-recovery');approved=recovery.registry(Path(recovery.__file__).with_name('heritage-register.json'));records=read_status(state)
     for ident in PROFILES:
-        src=keys.private_path(stage/'originals'/(ident+'.zip'));dst=keys.private_path(stage/'qualified'/(ident+'-rev2.zip'));prior=records.get(ident,{})
+        src=keys.private_path(stage/'originals'/(ident+'.zip'));dst=keys.private_path(stage/'qualified'/(ident+'-'+package_revision(ident)+'.zip'));prior=records.get(ident,{})
         if not src.is_file():continue
         digest=approved.get(ident)
         if not digest:continue
         now=int(time.time())
-        if prior.get('status')=='deferred' and 0<=now-prior.get('updated_at',0)<3600:continue
+        if prior.get('status')=='deferred' and (ident!='RETOURS-RAPPROCHER-V1' or prior.get('package_revision')=='rev3') and 0<=now-prior.get('updated_at',0)<3600:continue
         try:
             raw=keys.bounded(src,recovery.MAX)
             if recovery.sha(raw)!=digest:raise ValueError('original SHA mismatch')
@@ -147,10 +166,10 @@ def tick(state,checkout,settings,inspect,privacy):
                 try:keys.secure_create(dst,package)
                 except FileExistsError:pass
             if recovery.sha(keys.bounded(dst,recovery.MAX))!=proof['candidate_sha256'] or recovery.sha(keys.bounded(src,recovery.MAX))!=digest:raise ValueError('source or destination changed')
-            records[ident]={'status':'technical_passed','original_sha256':digest,'updated_at':now,**proof}
+            records[ident]={'status':'technical_passed','original_sha256':digest,'updated_at':now,'package_revision':package_revision(ident),**proof}
         except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError) as e:
             known={'original SHA mismatch':'source_sha','Windows qualification required':'windows_required','immutable version collision':'version_collision','source or destination changed':'source_or_dest_changed','qualification launcher failed':'launcher_failed','independent oracle mismatch':'oracle_mismatch','input modified':'input_modified','overwrite guard':'overwrite_guard','invalid input accepted':'invalid_input','legacy wrapper':'wrapper','legacy source mismatch':'source_mismatch','actual executable or tests absent':'source_incomplete','package conflict':'package_conflict','original code changed':'source_changed'}
-            records[ident]={'status':'deferred','original_sha256':digest,'updated_at':now,'error':type(e).__name__,'reason':known.get(str(e),'other')}
+            records[ident]={'status':'deferred','original_sha256':digest,'updated_at':now,'error':type(e).__name__,'reason':known.get(str(e),'other'),'package_revision':package_revision(ident)}
         control.atomic_json(status_path(state),{'revision':REVISION,'products':records})
         return True
 
@@ -161,7 +180,7 @@ def snapshot(state,now):
         r=records.get(ident,{})
         if r.get('status')=='technical_passed' and r.get('windows') is True and r.get('checks')==6 and isinstance(r.get('candidate_sha256'),str) and recovery.SHA.fullmatch(r['candidate_sha256']) and isinstance(r.get('original_sha256'),str) and recovery.SHA.fullmatch(r['original_sha256']) and all(type(r.get(k)) is int and 0<=r[k]<=1000000 for k in ('input_rows','output_rows','alert_rows','runtime_ms')):
             try:
-                if recovery.sha(keys.bounded(stage/'originals'/(ident+'.zip'),recovery.MAX))!=r['original_sha256'] or recovery.sha(keys.bounded(stage/'qualified'/(ident+'-rev2.zip'),recovery.MAX))!=r['candidate_sha256']:continue
+                if recovery.sha(keys.bounded(stage/'originals'/(ident+'.zip'),recovery.MAX))!=r['original_sha256'] or recovery.sha(keys.bounded(stage/'qualified'/(ident+'-'+package_revision(ident)+'.zip'),recovery.MAX))!=r['candidate_sha256']:continue
             except (OSError,ValueError):continue
             proofs.append([ident,r['original_sha256'],r['candidate_sha256'],r['input_rows'],r['output_rows'],r['alert_rows'],r['runtime_ms'],r['checks']])
     # RSA report is size bounded; rotate exact receipts, never delete local proofs.
