@@ -100,6 +100,28 @@
       }
     },
     {
+      "sku": "FLUX-METIER-E1308-EMPREINTES-PDF-V1",
+      "title": "Contrôle cryptographique des PDF avant diffusion",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "b4468dca867f90673fed819610cc77c9c76bb8146dd3a41c7e03025f27692ae7",
+      "occupation_codes": [
+        "E1308"
+      ],
+      "technical_evidence": {
+        "kind": "independent_windows_fixture",
+        "checks": 6,
+        "input_rows": 2533,
+        "output_rows": 1332,
+        "alert_rows": 1092,
+        "runtime_ms": 1080,
+        "original_sha256": "081865c595dd57d9d2c9a8b4fc706fa76c50c7956f432697145b1c31ebeab0e3",
+        "historical_revision": "metier-deep1"
+      }
+    },
+    {
       "sku": "FLUX-METIER-K1601-RELATIONS-NOTICES-V1",
       "title": "Contrôle des relations entre notices documentaires",
       "brand": "LEVIF FLUX",
