@@ -120,7 +120,8 @@ def tick(state,checkout,settings,inspect,privacy):
     stage=keys.private_path(control.private_staging_root(state,checkout)[0].parent/'heritage-recovery')
     approved=recovery.registry(Path(recovery.__file__).with_name('heritage-register.json'));records=read_status(state)
     # First-time candidates before retrying platform-incompatible or failed cases.
-    for ident in sorted(PROFILES,key=lambda i:(i in records, records.get(i,{}).get('updated_at',0),i)):
+    priority={'CADRAN-REPARTI-V1','COUVERTURE-ARCHIVES-V1','ZONES-EXPEDITION-V1','ORDRE-RAYONNAGE-V1'}
+    for ident in sorted(PROFILES,key=lambda i:(i in records, i not in priority, records.get(i,{}).get('updated_at',0),i)):
         src=keys.private_path(stage/'originals'/(ident+'.zip'));dst=keys.private_path(stage/'baseline'/(ident+'-baseline1.zip'));prior=records.get(ident,{})
         digest=approved.get(ident)
         if not digest or not src.is_file():continue
@@ -140,7 +141,7 @@ def tick(state,checkout,settings,inspect,privacy):
             records[ident]={'status':'baseline_passed','original_sha256':digest,'updated_at':now,**proof}
         except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError) as e:
             records[ident]={'status':'review_required','original_sha256':digest,'updated_at':now,'error':type(e).__name__}
-        control.atomic_json(state/'heritage-baseline-status.json',{'revision':1,'products':records});return
+        control.atomic_json(state/'heritage-baseline-status.json',{'revision':1,'products':records});return True
 
 def snapshot(state,now):
     import factory_control as control
