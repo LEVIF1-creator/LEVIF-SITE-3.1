@@ -181,6 +181,56 @@ def ensure(state,checkout,allow_download=True):
         finally:
             f.seek(0);msvcrt.locking(f.fileno(),msvcrt.LK_UNLCK,1)
 
+# Skip idle waiting only after verified, fresh useful work. Error, pause, resource
+# gates and no-work cycles retain the existing bounded backoff.
+CYCLE_START = "$fluxCycleStarted = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() / 1000.0"
+CYCLE_DELAY = r'''$fluxCycleExit = $LASTEXITCODE
+$fluxContinue = $false
+if ($fluxCycleExit -eq 0) {
+    try {
+        $fluxCycle = Get-Content -LiteralPath (Join-Path $env:FLUX_TITAN_DATA 'integrated-cycle.json') -Raw -ErrorAction Stop | ConvertFrom-Json
+        $fluxFlow = Get-Content -LiteralPath (Join-Path $env:FLUX_TITAN_DATA 'throughput-status.json') -Raw -ErrorAction Stop | ConvertFrom-Json
+        $fluxPlan = Get-Content -LiteralPath (Join-Path $env:FLUX_TITAN_DATA 'titan-plan.json') -Raw -ErrorAction Stop | ConvertFrom-Json
+        $fluxFresh = $fluxCycle.started_at -ge $fluxCycleStarted -and $fluxCycle.phase -eq 'cycle_finished' -and $fluxFlow.updated_at -ge $fluxCycle.started_at -and $fluxPlan.generated_at -ge $fluxCycle.started_at
+        $fluxDesign = $fluxPlan.local_design
+        $fluxProgress = $fluxFlow.delta.manufactured_products -gt 0 -or ($null -eq $fluxDesign.status -and ($fluxDesign.proposal_requests -gt 0 -or $fluxDesign.review_requests -gt 0))
+        $fluxContinue = $fluxFresh -and $fluxProgress -and -not @($fluxFlow.reasons | Where-Object { $_ -match '^resource_(critical_memory_pressure|low_available_memory|low_disk|operator_pause|evaluation_backpressure)$' })
+    } catch { $fluxContinue = $false }
+}
+if (-not $fluxContinue) { Start-Sleep -Seconds 300 }'''
+
+
+def continuous_runner(text, launch):
+    # Only the existing single FLUX loop and its single unconditional wait.
+    # Preserve all unknown/custom scripts unchanged.
+    if CYCLE_START in text or "$fluxContinue" in text:
+        return text
+    lines = text.splitlines(keepends=True)
+    matches = [i for i, line in enumerate(lines) if line.strip() == launch]
+    waits = [i for i, line in enumerate(lines) if line.strip() == "Start-Sleep -Seconds 300"]
+    loops = [i for i,line in enumerate(lines) if line.strip() == "while ($true) {"]
+    if len(matches) != 1 or len(waits) != 1 or len(loops) != 1:
+        return text
+    i,j = matches[0],waits[0]
+    if not loops[0] < i < j or j+1 >= len(lines) or lines[j+1].strip() != "}":
+        return text
+    # The legacy main runner records exit status before its wait; the
+    # isolated runner goes directly from child exit to the wait.
+    middle = [line.strip() for line in lines[i+1:j]]
+    if middle and middle != [
+        "$status = @{ utc = [DateTime]::UtcNow.ToString('o'); exit_code = $LASTEXITCODE }",
+        r'$status | ConvertTo-Json | Set-Content -Encoding UTF8 "$env:FLUX_TITAN_DATA\runner-status.json"']:
+        return text
+    indent = lines[i][:len(lines[i])-len(lines[i].lstrip())]
+    waitindent = lines[j][:len(lines[j])-len(lines[j].lstrip())]
+    if indent != waitindent:
+        return text
+    newline = "\r\n" if lines[i].endswith("\r\n") else "\n"
+    lines[j] = newline.join(waitindent+part for part in CYCLE_DELAY.splitlines()) + newline
+    lines.insert(i,indent+CYCLE_START+newline)
+    return "".join(lines)
+
+
 def repair_runner_scripts(state,exe):
     """Update only exact installed FLUX launch lines, with backup and no task stop."""
     state=Path(state).resolve()
@@ -199,9 +249,14 @@ def repair_runner_scripts(state,exe):
             raw=p.read_bytes()
             text=raw.decode("utf-8-sig")
             if "$env:FLUX_TITAN_DATA = "+quote(state) not in text or "runner.lock" not in text:raise ValueError("not exact FLUX runner")
-            if new in text and old not in text:continue
-            if len(re.findall(r"(?m)^\s*"+re.escape(old)+r"\s*$",text))!=1:raise ValueError("unknown FLUX launch line")
-            changed=text.replace(old,new,1).encode("utf-8-sig" if raw.startswith(b"\xef\xbb\xbf") else "utf-8")
+            if new in text and old not in text:
+                candidate=text
+            else:
+                if len(re.findall(r"(?m)^\s*"+re.escape(old)+r"\s*$",text))!=1:raise ValueError("unknown FLUX launch line")
+                candidate=text.replace(old,new,1)
+            candidate=continuous_runner(candidate,new)
+            if candidate==text:continue
+            changed=candidate.encode("utf-8-sig" if raw.startswith(b"\xef\xbb\xbf") else "utf-8")
             backup=state/(name+".flux-backup-"+hashlib.sha256(raw).hexdigest()[:16])
             if backup.exists():
                 if backup.is_symlink() or backup.read_bytes()!=raw:raise ValueError("runner backup conflict")
