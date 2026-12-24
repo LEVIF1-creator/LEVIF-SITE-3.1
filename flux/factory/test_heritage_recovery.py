@@ -36,9 +36,11 @@ class HeritageTests(unittest.TestCase):
             self.assertNotIn('PRIVATE',json.dumps(proof))
     @unittest.skipUnless(os.name=='nt','Windows DPAPI')
     def test_windows_persistent_isolated_key(self):
-        with tempfile.TemporaryDirectory() as td,patch.dict(os.environ,{'LOCALAPPDATA':td}),patch('node_runtime.verified_node',return_value=True):
-            state=Path(td)/'flux-state';p,pub=h.recipient(state,True);p2,pub2=h.recipient(state,True)
-            self.assertEqual(p,p2);self.assertEqual(pub,pub2);self.assertNotIn(b'PRIVATE KEY',h.recipient_path(state).read_bytes())
-            self.assertIsNone(h.recipient(Path(td)/'different-flux-state')[0])
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td).resolve();profile=root/'profile';profile.mkdir();state=root/'flux-state';state.mkdir()
+            with patch.dict(os.environ,{'LOCALAPPDATA':str(profile)}),patch('node_runtime.verified_node',return_value=True):
+                p,pub=h.recipient(state,True);p2,pub2=h.recipient(state,True)
+                self.assertEqual(p,p2);self.assertEqual(pub,pub2);self.assertNotIn(b'PRIVATE KEY',h.recipient_path(state).read_bytes())
+                self.assertIsNone(h.recipient(root/'different-flux-state')[0])
 
 if __name__=='__main__':unittest.main()
