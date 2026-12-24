@@ -10,9 +10,9 @@ MODULES = {
     "publication":"Publication des métadonnées","storage":"Contrôle du stockage",
     "commerce_tests":"Tests commerciaux hors ligne","sales_preparation":"Préparation commerciale",
     "capacity":"Mesure de capacité"}
-LIMITS={"batch":(1,50,50),"workers":(1,3,3),"prototypes":(1,10,10),"proposals":(1,5,5)}
+LIMITS={"batch":(1,50,20),"workers":(1,3,3),"prototypes":(1,10,5),"proposals":(1,5,2)}
 LEGACY_LIMITS={"batch":20,"workers":3,"prototypes":5,"proposals":2}
-CAPACITY_REVISION=1
+CAPACITY_REVISION=2
 def defaults():
     return {"schema":1,"paused":False,"modules":{k:True for k in MODULES},
             "ollama":"auto",**{k:v[2] for k,v in LIMITS.items()},"capacity_revision":CAPACITY_REVISION,"updated_at":0}
@@ -27,13 +27,15 @@ def validate(raw):
     if raw.get("ollama","auto") not in ("auto","on","off"):raise ValueError("invalid Ollama mode")
     result["ollama"]=raw.get("ollama","auto")
     revision=raw.get("capacity_revision",0)
-    if type(revision) is not int or revision not in (0,CAPACITY_REVISION):raise ValueError("invalid capacity revision")
-    # Upgrade only the old stock preset; preserve any explicitly customized limits.
+    if type(revision) is not int or revision not in (0,1,CAPACITY_REVISION):raise ValueError("invalid capacity revision")
+    # Preserve manual settings. A V63 default stock preset is returned to normal;
+    # no change to pause, modules or a manually customized preset.
     legacy_stock=revision==0 and all(raw.get(k,v)==v for k,v in LEGACY_LIMITS.items())
+    previous_max=revision==1 and all(raw.get(k,high)==high for k,(_,high,_) in LIMITS.items())
     for key,(low,high,default) in LIMITS.items():
         value=raw.get(key,default)
         if type(value) is not int or not low<=value<=high:raise ValueError("invalid limit")
-        result[key]=default if legacy_stock else value
+        result[key]=default if legacy_stock or previous_max else value
     updated=raw.get("updated_at",0)
     if type(updated) not in (int,float) or not 0<=updated<10**11:raise ValueError("invalid timestamp")
     result["updated_at"]=updated
@@ -190,7 +192,7 @@ def adaptive_budget(settings,resources,pending_evaluations=0,serial_ollama=False
         result.update(workers=1,batch=min(result["batch"],5),prototypes=min(result["prototypes"],1),proposals=0)
         reasons.append("low_available_memory")
     elif free<6*GIB:
-        result.update(workers=min(result["workers"],2),batch=min(result["batch"],10),prototypes=min(result["prototypes"],2),proposals=min(result["proposals"],3 if serial_ollama else 1))
+        result.update(workers=min(result["workers"],2),batch=min(result["batch"],10),prototypes=min(result["prototypes"],2),proposals=min(result["proposals"],1))
         reasons.append("moderate_memory_pressure")
     load=resources.get("load_per_cpu")
     if load is not None and load>=1.0:

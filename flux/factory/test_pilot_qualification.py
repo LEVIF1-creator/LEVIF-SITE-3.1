@@ -154,5 +154,39 @@ class PilotQualificationTests(unittest.TestCase):
                 self.assertEqual(p.receipt(state)["status"],"digest_mismatch")
                 target.unlink()
                 self.assertIsNone(p.receipt(state))
+    def test_v64_exact_product_qualification_workload_and_receipt(self):
+        import sqlite3,build_utilities,titan_innovation,factory_control,zlib
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as d:
+            state=Path(d).resolve();out=state/'output'/'utilities';out.mkdir(parents=True)
+            profiles=[]
+            with closing(sqlite3.connect(state/'titan-queue.db')) as db:
+                for name,workflow,key,_ in p.PRODUCT_PROFILES:
+                    actual=titan_innovation.intake(db,{'kind':'curated','workflow':workflow,'evidence':'synthetic acceptance fixture'})
+                    self.assertEqual(actual,key.lower())
+                    db.execute("UPDATE innovation_needs SET status='design_approved' WHERE id=?",(actual,));db.commit()
+                    sku='FLUX-PY-INNOV-'+key
+                    build_utilities.build_one(out,sku,build_utilities.CURATED_WORKFLOWS[workflow])
+                    digest=hashlib.sha256((out/(sku+'.zip')).read_bytes()).hexdigest()
+                    profiles.append((name,workflow,key,digest))
+            resources={'available_memory_bytes':4*factory_control.GIB,'disk_free_bytes':10*factory_control.GIB,'cpu_count':4,'load_per_cpu':0.1}
+            with patch.object(p,'PRODUCT_PROFILES',tuple(profiles)),patch.object(factory_control,'resource_snapshot',return_value=resources):
+                for n in range(1,4):
+                    p.qualify_one_product(state,factory_control.defaults())
+                    proof=p.product_quality_snapshot(state,123)
+                    self.assertEqual(len(proof['receipts']),n)
+                    self.assertTrue(all(r[2] in (5000,10000) and r[3]==5000 and r[5]==6 for r in proof['receipts']))
+                self.assertLessEqual(len(zlib.compress(json.dumps(proof,separators=(',',':')).encode(),9)),446)
+                self.assertNotIn(str(state),json.dumps(proof))
+                before=(state/'product-qualification.json').read_bytes()
+                p.qualify_one_product(state,factory_control.defaults());self.assertEqual((state/'product-qualification.json').read_bytes(),before)
+                # A changed ZIP is never represented by the old positive receipt.
+                path=out/('FLUX-PY-INNOV-'+profiles[0][2]+'.zip');path.write_bytes(path.read_bytes()+b'changed')
+                proof=p.product_quality_snapshot(state,124)
+                self.assertEqual(len(proof['receipts']),2)
+                self.assertNotIn(profiles[0][3],json.dumps(proof))
+                with patch.object(factory_control,'resource_snapshot',return_value=dict(resources,available_memory_bytes=1)),patch.object(p,'verify_exact_product') as verify:
+                    p.qualify_one_product(state,factory_control.defaults());verify.assert_not_called()
+
 if __name__=="__main__":unittest.main()
 
