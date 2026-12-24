@@ -710,6 +710,18 @@
       ]
     },
     {
+      "sku": "FLUX-PY-INNOV-34FDCAA5AA2A849E655DD2CA8501DF7F233DB8066AC7F506A28F4045FA2C81E9",
+      "title": "Logistics fefo lot allocation",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "bba9083cec186ef2014e5c345e958950d3a6040a16201bfbcf415249862b14bc",
+      "occupation_codes": [
+        "N1209"
+      ]
+    },
+    {
       "sku": "FLUX-PY-INNOV-3A499A493C6F1B86EE12D44951C0031AF2E226215312FCB388216A9B02454852",
       "title": "Logistics otif by carrier",
       "brand": "LEVIF FLUX",
@@ -809,6 +821,18 @@
       "sha256": "7120b94b7fdffe62135ad163faf429a6cb621c97a439eb28a178d7bf37c77d7e"
     },
     {
+      "sku": "FLUX-PY-INNOV-5EAEA0D60A2962183A5EA1C97F70ECF39505A323F3D3161F571ADA5AE785EE75",
+      "title": "Translation approved memory",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "ca5c54dfc3d281f790899bba789e4bfb42765adbc4b2068f7c008a68b795cd41",
+      "occupation_codes": [
+        "E1120"
+      ]
+    },
+    {
       "sku": "FLUX-PY-INNOV-5F1214F11CBFADA301004696DE2D98369BE01E8D21E8031C0D4F1FD1321440F9",
       "title": "Logistics carton dimension match",
       "brand": "LEVIF FLUX",
@@ -873,6 +897,18 @@
       "status": "technical_candidate",
       "payment_enabled": false,
       "sha256": "42292f2428a42e8c02e4aff42d983279aa51d42489765adab0ebc4d20292cf3b"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-6B067D0892B06D97A3B8021C188063C44C869C054ABE2325BD193F5EAA65D2CA",
+      "title": "Sales quote order reconciliation",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "ef33781cff54e679bb8250d146bd9502db121ed8b1ca45b3b61b5a026a4e8523",
+      "occupation_codes": [
+        "D1401"
+      ]
     },
     {
       "sku": "FLUX-PY-INNOV-6D38C5E48087A6FB71A2F685A860BD32562958FB6263D100839442EF4DDAB3BE",
