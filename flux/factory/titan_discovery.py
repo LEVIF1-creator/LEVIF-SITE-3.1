@@ -72,12 +72,14 @@ SPECIFIC_NEEDS=(
     ("N1209","Conflits quais","Avant la journée : ordonner les fenêtres par quai et identifier un rendez-vous témoin par chevauchement.","LOGISTICS-DOCK-OVERLAP"),
     ("N1209","Bilan otif","À la revue des expéditions échues : dénominateur et numérateurs à temps / complet / les deux, par transporteur.","LOGISTICS-OTIF-BY-CARRIER"),
     ("D1438","Contrôle de remboursement","Déjà remboursé + prévu > payé, ou retour non confirmé selon la procédure saisie.","ECOM-REFUND-REVIEW"),
+    ("N1209","Rapprocher asn","À réception : comparer l’avis d’expédition et les scans distincts par ligne, référence, unité et lot ; lister écarts et inconnus.","LOGISTICS-ASN-SCAN-RECONCILIATION"),
+    ("D1438","Conversion boutique en recul","Volumes suffisants et écart de taux supérieur à la tolérance en points de base.","ECOM-CONVERSION-DROP"),
 )
 SPECIFIC_ROUTES={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():workflow
                  for job,title,benefit,workflow in SPECIFIC_NEEDS}
 SPECIFIC_OCCUPATIONS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():job
                        for job,title,benefit,workflow in SPECIFIC_NEEDS}
-SPECIFIC_ROUTE_REVISION=3
+SPECIFIC_ROUTE_REVISION=4
 def route_title(title,benefit):
     import re,unicodedata
     norm=lambda text:unicodedata.normalize("NFKD",text).encode("ascii","ignore").decode().lower()
