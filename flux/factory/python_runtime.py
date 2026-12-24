@@ -300,6 +300,30 @@ def handoff(state,checkout,script,args,windows=None):
         cwd=str(Path(script).resolve().parent),env=env)
     except OSError:return 75
 
+def cadence_candidate(state,exe):
+    """Prove the installed main runner is exactly a V57 repair of a backed-up loop.
+    No unrecognized or isolated runner is ever eligible for a reload.
+    """
+    state=Path(state).resolve();path=state/"run-factory.ps1"
+    if not path.is_file() or path.is_symlink() or path.resolve()!=path or path.stat().st_size>65536:return None
+    raw=path.read_bytes();text=raw.decode("utf-8-sig")
+    launch="& '"+str(Path(exe).resolve()).replace("'","''")+"' -E -s -S -B flux/factory/factory.py --progressive"
+    owner="$env:FLUX_TITAN_DATA = '"+str(state).replace("'","''")+"'"
+    if owner not in text or "runner.lock" not in text or CYCLE_START not in text:return None
+    backups=list(state.glob("run-factory.ps1.flux-backup-*"))
+    if len(backups)>100:return None
+    for backup in backups:
+        if backup.is_symlink() or not backup.is_file() or backup.resolve()!=backup or backup.stat().st_size>65536:continue
+        old=backup.read_bytes()
+        if backup.name!="run-factory.ps1.flux-backup-"+hashlib.sha256(old).hexdigest()[:16]:continue
+        before=old.decode("utf-8-sig")
+        # Only the previous independent main loop with its actual post-exit
+        # status record and unconditional delay is a safe idle predecessor.
+        if "runner-status.json" not in before or CYCLE_START in before or owner not in before:continue
+        repaired=continuous_runner(before,launch)
+        if repaired!=before and repaired==text:return (str(path),hashlib.sha256(raw).hexdigest())
+    return None
+
 # The old PowerShell loop may still have the former launcher loaded in memory.
 # Only its already-idle, exact FLUX scheduled task may be restarted.
 def schedule_idle_cutover(state,checkout,result,windows=None):
@@ -311,9 +335,19 @@ def schedule_idle_cutover(state,checkout,result,windows=None):
         cycle=json.loads((state/"integrated-cycle.json").read_text(encoding="utf-8-sig"))
         if cycle.get("pid")!=os.getpid() or cycle.get("phase") not in ("cycle_finished","paused") or cycle.get("current_stage") is not None or not 0<=time.time()-float(cycle["updated_at"])<=90:return "not_idle"
         proof=json.loads((state/"runtime-isolation-status.json").read_text(encoding="utf-8-sig"))
-        if proof.get("runner")!="flux" or proof.get("parent_runner")!="shared_flux_task" or not 0<=time.time()-float(proof.get("t",0))<=1800:return "awaiting_parent_proof"
+        parent=proof.get("parent_runner")
+        if proof.get("runner")!="flux" or parent not in ("shared_flux_task","independent_flux_task") or not 0<=time.time()-float(proof.get("t",0))<=1800:return "awaiting_parent_proof"
+        cadence=parent=="independent_flux_task"
+        fingerprint=None
+        if cadence:
+            if cycle.get("phase")!="cycle_finished" or cycle.get("invalid_control") or cycle.get("paused"):return "not_idle"
+            candidate=cadence_candidate(state,exe)
+            if candidate is None:return "not_required"
+            p=state/"python-cadence-cutover.json"
+            fingerprint=candidate[1]
         prior=json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else {}
-        if prior.get("status") in ("restart_requested","restart_complete"):return prior["status"]
+        if cadence and prior.get("fingerprint")!=fingerprint:prior={}
+        if prior.get("status") in ("restart_requested","restart_complete","cadence_current"):return prior["status"]
         if type(prior.get("updated_at")) in (int,float) and time.time()-prior["updated_at"]<300:return "cooldown"
         # Launch only if the two known scripts are exact FLUX data owners and
         # at least one contains the verified private Python command.
@@ -323,18 +357,24 @@ def schedule_idle_cutover(state,checkout,result,windows=None):
             if not path.is_file() or path.is_symlink() or path.stat().st_size>65536:continue
             raw=path.read_text(encoding="utf-8-sig")
             if ("$env:FLUX_TITAN_DATA = '"+str(state).replace("'","''")+"'") in raw and "runner.lock" in raw and ("& '"+str(exe).replace("'","''")+"' -E -s -S -B") in raw:candidates.append(str(path))
+        if cadence:candidates=[candidate[0]] if candidate[0] in candidates else []
         if not candidates:return "runner_not_verified"
-        cfg={"state":str(state),"worker":os.getpid(),"scripts":candidates,"exe":str(exe),"cycle_at":float(cycle["updated_at"]),"guard_file":str(Path(__file__).resolve().with_name("watchdog_guard.ps1")),"allow_watch_enable":cycle.get("phase")=="cycle_finished" and not cycle.get("invalid_control") and not cycle.get("paused")}
+        cfg={"state":str(state),"worker":os.getpid(),"scripts":candidates,"exe":str(exe),"cycle_at":float(cycle["updated_at"]),"guard_file":str(Path(__file__).resolve().with_name("watchdog_guard.ps1")),"allow_watch_enable":not cadence and cycle.get("phase")=="cycle_finished" and not cycle.get("invalid_control") and not cycle.get("paused"),"cadence":cadence,"fingerprint":fingerprint,"report_name":p.name}
         import base64
         encoded=base64.b64encode(json.dumps(cfg).encode()).decode()
         script=r'''
 $ErrorActionPreference='Stop'
 $c=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('__CONFIG__')) | ConvertFrom-Json
-$report=Join-Path $c.state 'python-launcher-cutover.json'
+$report=Join-Path $c.state $c.report_name
 function Save([string]$s) {
  $tmp=$report+'.tmp'
- @{status=$s;updated_at=[DateTimeOffset]::UtcNow.ToUnixTimeSeconds()}|ConvertTo-Json -Compress|Set-Content -LiteralPath $tmp -Encoding UTF8
+ @{status=$s;fingerprint=$c.fingerprint;updated_at=[DateTimeOffset]::UtcNow.ToUnixTimeSeconds()}|ConvertTo-Json -Compress|Set-Content -LiteralPath $tmp -Encoding UTF8
  Move-Item -LiteralPath $tmp -Destination $report -Force
+}
+function Test-CadenceParent($created,[string]$runner) {
+ # Must prove the process started before the precise on-disk replacement.
+ if (!($created -is [DateTime])) {return $false}
+ return $created.ToUniversalTime() -lt (Get-Item -LiteralPath $runner -ErrorAction Stop).LastWriteTimeUtc
 }
 function Inspect-Task {
  $script:guard='deferred_task_lookup'
@@ -359,6 +399,10 @@ function Inspect-Task {
  $script:guard='deferred_task_script'
  $body=Get-Content -LiteralPath $runnerFile -Raw
  if (!$body.Contains("& '"+$c.exe.Replace("'","''")+"' -E -s -S -B")) {return $null}
+ if ($c.cadence) {
+  $script:guard='deferred_cadence_hash'
+  if ((Get-FileHash -LiteralPath $runnerFile -Algorithm SHA256 -ErrorAction Stop).Hash -ine $c.fingerprint) {return $null}
+ }
  $script:guard='deferred_watchdog_lookup'
  try {$watch=Get-ScheduledTask -TaskName 'LEVIF FLUX TITAN Watchdog' -TaskPath '\' -ErrorAction Stop}catch{return $null}
  $script:guard='deferred_watchdog_multiple'
@@ -423,7 +467,11 @@ try {
   }
   $pidNow=[int]$q.ParentProcessId
  }
- if (!$parentFound -or !$foreignFound -or $waiters.Count -lt 2) {Save 'not_shared_scheduled_parent';exit 0}
+ if ($c.cadence) {
+  if (!$parentFound -or $foreignFound -or $waiters.Count -lt 1) {Save 'not_independent_scheduled_parent';exit 0}
+  if (!($runnerCreated -is [DateTime])) {Save 'deferred_task_identity';exit 0}
+  if (!(Test-CadenceParent $runnerCreated $runner)) {Save 'cadence_current';exit 0}
+ } elseif (!$parentFound -or !$foreignFound -or $waiters.Count -lt 2) {Save 'not_shared_scheduled_parent';exit 0}
  Save 'armed'
  $deadline=[DateTime]::UtcNow.AddSeconds(90)
  do {
@@ -440,9 +488,20 @@ try {
  Start-Sleep -Seconds 2
  $status=Get-Content -LiteralPath (Join-Path $c.state 'runner-status.json') -Raw | ConvertFrom-Json
  if ($status.exit_code -ne 0 -or ([DateTimeOffset]::Parse($status.utc).ToUnixTimeSeconds()) -lt [int64]$c.cycle_at) {Save 'deferred_unverified_idle';exit 0}
+ if ($c.cadence) {
+  $finished=Get-Content -LiteralPath (Join-Path $c.state 'integrated-cycle.json') -Raw | ConvertFrom-Json
+  $age=[DateTimeOffset]::UtcNow.ToUnixTimeSeconds()-[double]$finished.updated_at
+  if ($finished.pid -ne $c.worker -or $finished.phase -ne 'cycle_finished' -or $finished.current_stage -or $finished.paused -or $finished.invalid_control -or $age -lt 0 -or $age -gt 90) {Save 'deferred_unverified_idle';exit 0}
+  $controlFile=Join-Path $c.state 'factory-control.json'
+  if (Test-Path -LiteralPath $controlFile -PathType Leaf) {
+   $latestControl=Get-Content -LiteralPath $controlFile -Raw | ConvertFrom-Json
+   if ($latestControl.paused -ne $false) {Save 'deferred_unverified_idle';exit 0}
+  }
+ }
  if ((Inspect-Task) -ine $runner) {Save $script:guard;exit 0}
  $q=Get-CimInstance Win32_Process -Filter "ProcessId=$runnerPid" -OperationTimeoutSec 5 -ErrorAction Stop
  if (!$q -or $q.CreationDate -ne $runnerCreated -or ([string]$q.CommandLine).IndexOf($runner,[StringComparison]::OrdinalIgnoreCase) -lt 0) {Save 'deferred_task_identity';exit 0}
+ if ($c.cadence -and !(Test-CadenceParent $q.CreationDate $runner)) {Save 'cadence_current';exit 0}
  $workers=Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe' OR Name='py.exe' OR Name='pyw.exe'" -OperationTimeoutSec 5 -ErrorAction Stop
  if (@($workers|Where-Object {$_.CommandLine -match '(?i)[\\/]flux[\\/]factory[\\/](factory|isolated_cycle)\.py(?:["\s]|$)'}).Count -gt 0) {Save 'deferred_active_worker';exit 0}
  # This is the verified idle PowerShell FLUX task, not a worker or another project.
@@ -462,7 +521,7 @@ try {
         env=clean_environment(True)
         command=base64.b64encode(script.encode("utf-16le")).decode("ascii")
         if len(command)>30000:return "deferred"
-        control.atomic_json(p,{"status":"checking","updated_at":time.time()})
+        control.atomic_json(p,{"status":"checking","updated_at":time.time(),"fingerprint":fingerprint})
         child=subprocess.Popen([str(system),"-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-EncodedCommand",command],env=env,cwd=str(state),
              stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
              creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
