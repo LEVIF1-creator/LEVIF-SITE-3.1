@@ -548,6 +548,21 @@ class ControlTests(unittest.TestCase):
             self.assertEqual(plan["local_design"]["status"],"service_deferred")
             self.assertEqual(plan["ollama_recovery"]["status"],"start_requested")
             self.assertEqual((root/"factory-control.json").read_bytes(),original)
+            # The actual factory entry point grants a short serial burst and
+            # refuses the next request when memory drops below the safe floor.
+            def run_serial(*args,**kwargs):
+                self.assertEqual(kwargs["limit"],3)
+                self.assertFalse(kwargs["warm_model"])
+                with patch.object(control,"resource_snapshot",side_effect=[ample,ample,low]):
+                    self.assertTrue(kwargs["before_request"]())
+                    self.assertTrue(kwargs["before_request"]())
+                    self.assertFalse(kwargs["before_request"]())
+                return {"status":"resource_deferred","proposal_requests":2}
+            model.side_effect=run_serial
+            with patch.object(control,"resource_snapshot",return_value=ample):
+                factory.titan_plan()
+            self.assertEqual((root/"factory-control.json").read_bytes(),original)
+
 
 
     def test_analysis_application_two_views_and_stale_certificate(self):
@@ -594,3 +609,26 @@ class ControlTests(unittest.TestCase):
                 self.assertEqual(json.loads((root/"metrics.json").read_text())["analysis_apps"],0)
                 self.assertFalse(any(x["sku"]==sku for x in json.loads((root/"public-catalog.json").read_text())["products"]))
                 self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(),before)
+
+
+    def test_v63_max_safe_stock_preset_and_serial_budget(self):
+        c=control.defaults()
+        self.assertEqual({k:c[k] for k in control.LIMITS},{"batch":50,"workers":3,"prototypes":10,"proposals":5})
+        old=dict(c,**control.LEGACY_LIMITS);old.pop('capacity_revision');old['paused']=True;old['modules']['publication']=False
+        upgraded=control.validate(old)
+        self.assertTrue(upgraded['paused']);self.assertFalse(upgraded['modules']['publication'])
+        self.assertEqual(upgraded['proposals'],5)
+        old['proposals']=1
+        self.assertEqual(control.validate(old)['proposals'],1)
+        manual=dict(c,proposals=2,batch=10)
+        self.assertEqual(control.validate(manual)['proposals'],2)
+        ample={"available_memory_bytes":12*control.GIB,"cpu_count":8,"load_per_cpu":0.1,"disk_free_bytes":100*control.GIB}
+        moderate=dict(ample,available_memory_bytes=4*control.GIB)
+        self.assertEqual(control.adaptive_budget(c,moderate,serial_ollama=True)['limits']['proposals'],3)
+        self.assertEqual(control.adaptive_budget(c,moderate)['limits']['proposals'],1)
+        self.assertEqual(control.adaptive_budget(manual,moderate,serial_ollama=True)['limits']['proposals'],2)
+        for snapshot in (dict(moderate,available_memory_bytes=2*control.GIB),dict(moderate,disk_free_bytes=1),):
+            self.assertEqual(control.adaptive_budget(c,snapshot,serial_ollama=True)['limits']['proposals'],0)
+        self.assertEqual(control.adaptive_budget(c,dict(moderate,load_per_cpu=1.1),serial_ollama=True)['limits']['proposals'],1)
+        self.assertEqual(control.adaptive_budget(c,dict(moderate,available_memory_bytes=None),serial_ollama=True)['limits']['proposals'],1)
+        self.assertEqual(control.adaptive_budget(c,ample,pending_evaluations=100,serial_ollama=True)['limits']['proposals'],0)

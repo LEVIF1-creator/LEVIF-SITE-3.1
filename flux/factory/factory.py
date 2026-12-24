@@ -1024,7 +1024,7 @@ def titan_plan(settings=None):
         resource_decisions={}
         def budget(step,current):
             pending=db.execute("SELECT count(*) FROM innovation_needs WHERE status='review_required'").fetchone()[0]
-            decision=control_api.adaptive_budget(current,control_api.resource_snapshot(STATE),pending)
+            decision=control_api.adaptive_budget(current,control_api.resource_snapshot(STATE),pending,serial_ollama=step=="ollama")
             resource_decisions[step]=decision
             control_api.atomic_json(STATE/"resource-status.json",{"updated_at":time.time(),"stage":step,**decision})
             return decision["limits"]
@@ -1076,7 +1076,21 @@ def titan_plan(settings=None):
         if limits["proposals"] and control_api.ollama_enabled(settings,STATE) and db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='discovery_needs'").fetchone():
             try:
                 import titan_local_design
-                report['local_design']=titan_local_design.run(db,limit=limits['proposals'],model=os.environ.get('FLUX_LOCAL_MODEL','qwen3:4b'),should_continue=lambda:control_api.ollama_enabled(control_api.load(STATE),STATE),review_enabled=True)
+                # Model requests are sequential; do not treat three serial requests as
+                # three resident models. Recheck real resources before every call.
+                used=0
+                def before_request():
+                    nonlocal used
+                    current=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
+                    if not control_api.ollama_enabled(current,STATE):return False
+                    pending=db.execute("SELECT count(*) FROM innovation_needs WHERE status='review_required'").fetchone()[0]
+                    fresh=control_api.adaptive_budget(current,control_api.resource_snapshot(STATE),pending,serial_ollama=True)
+                    if used>=fresh['limits']['proposals']:return False
+                    used+=1
+                    return True
+                ram=resource_decisions['ollama']['resources'].get('available_memory_bytes')
+                warm=type(ram) is int and ram>=6*control_api.GIB
+                report['local_design']=titan_local_design.run(db,limit=limits['proposals'],model=os.environ.get('FLUX_LOCAL_MODEL','qwen3:4b'),should_continue=lambda:control_api.ollama_enabled(control_api.load(STATE),STATE),review_enabled=True,before_request=before_request,warm_model=warm)
             except Exception as e:
                 report['local_design']={'status':'deferred','error':type(e).__name__}
         else:report['local_design']={'status':'resource_deferred' if not limits["proposals"] and control_api.ollama_enabled(settings,STATE) else 'disabled_or_source_missing'}
