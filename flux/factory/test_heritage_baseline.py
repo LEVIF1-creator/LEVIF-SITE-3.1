@@ -46,6 +46,34 @@ class BaselineTests(unittest.TestCase):
                 self.assertEqual(z.read('app.py'),APP)
                 self.assertEqual(json.loads(z.read('FLUX-FILIATION.json'))['original_sha256'],r.sha(raw))
             with self.assertRaises(ValueError):b.build(raw,ident,'0'*64,factory.inspect_members,factory.privacy_gate)
+    def test_exact_fsync_fix_keeps_original_and_version(self):
+        ident,raw,prof=fixture()
+        original=APP+b"\n# "+b.FSYNC_OLD+b"\n"
+        revised=APP+b"\n# "+b.FSYNC_NEW+b"\n"
+        prefix='TEST/'
+        inner=pack({prefix+'app.py':original,prefix+'test_app.py':TEST,prefix+'exemple.json':b'{"correct":true}',prefix+'README.txt':'Synthetic fixture'})
+        prof['inner_sha256']=r.sha(inner)
+        receipt={'produit':ident,'archive_sha256':r.sha(inner),'commande':['app.py','exemple.json','--sortie'],'sorties':['Proof.json'],'tests':1,'refuses_ecrasement':True}
+        raw=pack({'synthetic.zip':inner,'RECETTE-LINUX.json':json.dumps(receipt)})
+        with patch.object(b,'PROFILES',{ident:prof}),patch.object(b,'FSYNC_REVISIONS',{ident:(r.sha(original),r.sha(revised))}):
+            v1=b.build(raw,ident,r.sha(raw),factory.inspect_members,factory.privacy_gate)
+            v2=b.build(raw,ident,r.sha(raw),factory.inspect_members,factory.privacy_gate,2)
+            self.assertNotEqual(v1,v2)
+            with zipfile.ZipFile(io.BytesIO(v1)) as z1,zipfile.ZipFile(io.BytesIO(v2)) as z2:
+                self.assertEqual(z1.read('app.py'),original);self.assertEqual(z2.read('app.py'),revised)
+                self.assertEqual(z1.read('test_app.py'),z2.read('test_app.py'))
+                self.assertEqual(json.loads(z2.read('FLUX-REVISION.json'))['original_sha256'],r.sha(original))
+                self.assertEqual(json.loads(z2.read('FLUX-FILIATION.json'))['revision'],'baseline-2')
+            self.assertEqual(b.qualify(v2,ident,factory.inspect_members,factory.privacy_gate)['checks'],5)
+            with self.assertRaises(ValueError):b.patch_fsync(ident,original+b'x')
+    @unittest.skipUnless(os.name=='nt','Windows file handle semantics')
+    def test_windows_fsync_requires_writable_handle(self):
+        with tempfile.TemporaryDirectory() as td:
+            q=Path(td)/'report.zip';q.write_bytes(b'complete')
+            with q.open('rb') as f:
+                with self.assertRaises(OSError):os.fsync(f.fileno())
+            with q.open('r+b') as f:os.fsync(f.fileno())
+            self.assertEqual(q.read_bytes(),b'complete')
     def test_refuses_bad_receipt(self):
         ident,raw,prof=fixture()
         with patch.object(b,'PROFILES',{ident:{**prof,'tests':2}}):

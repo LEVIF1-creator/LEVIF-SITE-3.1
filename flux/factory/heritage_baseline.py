@@ -11,6 +11,20 @@ import heritage_qualification as deep
 
 PROFILES=json.loads(Path(__file__).with_name('heritage-baseline-profiles.json').read_text(encoding='utf8'))
 START=deep.START
+# Exact original source -> corrected source. Never modify the recovered original.
+FSYNC_REVISIONS={'D1234-PRETS-V1': ('6c6767dcc72b9d71614630bc88371d64c50662447f4e958829edbce3f39e7206', '1c26ea436f030b1d166598677103a06efb41d50b2376c20104b2fbc10bd2e9d1'), 'F1201-AVENANTS-V1': ('c6e8f8ea04e1129159c5f22668243195194926fb63ccb8c92be8f573c8b2e264', 'd778fc04a9b427f8d6444926747ef8b5a89c9c667e3381d6c47c436aaa6bcd28'), 'F25-PLACES-V1': ('990a5fcb2537ef065d27b66b060182e2fbd237b1091f0ade85e8d80c6a2f2b24', '2be7d21d7c70dfff8135d32e7e5bc21643c128ad8e0a46df95587f0e0d311806'), 'CHUTES-V1': ('b78a5d83109943d3c992e1b18dce22f649327eb16972171cbb7444c896059c70', '6dfb5bd9e55c99b8572a352670fd4a7c35663cb85a7bcc56e1bd7c245a57bbef'), 'CONSIGNES-V1': ('168a94917b0e1b47e5a651f14b415f018e1a5e369e546440c1e05e9de879334a', 'e8217ba948db875f2fc30716601bdc5b9426344004a3db675f2af7a46f2b4662'), 'E1310-EPREUVES-V1': ('eef9d02687b848f85f1d079a27ffd23a12fe5e14897bcbd113d1c9e8e3117512', '8568b3f33fcdee7e61ecfe044165741b95343ba7b040b240119d10cba3b2ca88'), 'RESERVE-STOCK-V1': ('2a5c0ed54ccc2f5965ecb95089c2e6114a9368dc28fba0d498711570d10704a1', '14957c9fe20e75f09363210fe0045b2f073b8dff0e0b26e4ff1d579e9ce04016')}
+FSYNC_OLD=b"with q.open('rb') as f:os.fsync(f.fileno())"
+FSYNC_NEW=b"with q.open('r+b') as f:os.fsync(f.fileno())"
+def revision_path(stage,ident,revision):
+    if type(revision) is not int or revision not in (1,2):raise ValueError("unsupported baseline revision")
+    return stage/"baseline"/(ident+"-baseline"+str(revision)+".zip")
+
+def patch_fsync(ident,source):
+    expected,corrected=FSYNC_REVISIONS[ident]
+    if recovery.sha(source)!=expected or source.count(FSYNC_OLD)!=1:raise ValueError("fsync source changed")
+    result=source.replace(FSYNC_OLD,FSYNC_NEW,1)
+    if recovery.sha(result)!=corrected:raise ValueError("fsync revision mismatch")
+    return result
 # Test-only circuit breaker, not a sandbox for untrusted code.
 GUARD=b'''import socket,ipaddress
 def local(a):
@@ -34,7 +48,7 @@ def addr(host,*args,**kw):
 socket.socket.connect=connect;socket.socket.connect_ex=connect_ex;socket.socket.sendto=sendto;socket.getaddrinfo=addr
 '''
 
-def build(raw,ident,expected_outer,inspect,privacy):
+def build(raw,ident,expected_outer,inspect,privacy,revision=1):
     if recovery.sha(raw)!=expected_outer:raise ValueError('original SHA mismatch')
     p=PROFILES[ident]
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
@@ -50,18 +64,24 @@ def build(raw,ident,expected_outer,inspect,privacy):
         prefix=next(iter(parents))+'/' if len(parents)==1 and all('/' in n for n in names) else ''
         original={n.removeprefix(prefix):z.read(n) for n in names}
     if p['app'] not in original or p['fixture'] not in original:raise ValueError('source incomplete')
+    content=dict(original)
+    if revision==2:
+        content[p['app']]=patch_fsync(ident,original[p['app']])
+    elif revision!=1:raise ValueError("unsupported baseline revision")
     new={'FLUX-START-WINDOWS.bat':START,'FLUX-LANCER.py':deep.launcher(p['app'],('entree',)),
       'FLUX-GUIDE-FR.txt':('LEVIF FLUX – '+ident+'\nDécompresser complètement. Ouvrir FLUX-START-WINDOWS.bat avec Python 3.12. Renseigner un fichier de données et un nouveau rapport ZIP. Consulter la notice originale et le fichier exemple. Aucun paiement, aucun envoi automatique. Qualification de base distincte de validation métier et licence commerciale.\n').encode('utf8'),
-      'FLUX-FILIATION.json':recovery.canonical({'id':ident,'revision':'baseline-1','original_sha256':expected_outer,'inner_sha256':p['inner_sha256'],'original_members':{n:recovery.sha(b) for n,b in original.items()},'payment_enabled':False})}
+      'FLUX-FILIATION.json':recovery.canonical({'id':ident,'revision':'baseline-'+str(revision),'original_sha256':expected_outer,'inner_sha256':p['inner_sha256'],'original_members':{n:recovery.sha(b) for n,b in original.items()},'payment_enabled':False})}
+    if revision==2:
+        new['FLUX-REVISION.json']=recovery.canonical({'reason':'Windows writable handle for file sync; no overwrite guard changes','source':p['app'],'original_sha256':recovery.sha(original[p['app']]),'revised_sha256':recovery.sha(content[p['app']])})
     if set(new)&set(original):raise ValueError('immutable version collision')
     out=io.BytesIO()
     with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
-        for n,b in sorted({**original,**new}.items()):
+        for n,b in sorted({**content,**new}.items()):
             info=zipfile.ZipInfo(n,(2020,1,1,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;z.writestr(info,b)
     data=out.getvalue()
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         inspect(z);privacy(z)
-        if z.testzip() or any(z.read(n)!=b for n,b in original.items()):raise ValueError('origin changed')
+        if z.testzip() or any(z.read(n)!=b for n,b in content.items()):raise ValueError('candidate changed')
     return data
 
 def qualify(data,ident,inspect,privacy):
@@ -123,26 +143,34 @@ def tick(state,checkout,settings,inspect,privacy):
     # First-time candidates before retrying platform-incompatible or failed cases.
     priority={'CADRAN-REPARTI-V1','COUVERTURE-ARCHIVES-V1','ZONES-EXPEDITION-V1','ORDRE-RAYONNAGE-V1'}
     diagnostic=failure.diagnostic_candidate(records,PROFILES,int(time.time()))
-    for ident in sorted(PROFILES,key=lambda i:(i!=diagnostic,i in records, i not in priority, records.get(i,{}).get('updated_at',0),i)):
-        src=keys.private_path(stage/'originals'/(ident+'.zip'));dst=keys.private_path(stage/'baseline'/(ident+'-baseline1.zip'));prior=records.get(ident,{})
+    def correction_due(i):
+        prior=records.get(i,{})
+        return i in FSYNC_REVISIONS and prior.get('status')!='baseline_passed' and prior.get('candidate_revision',1)!=2
+    for ident in sorted(PROFILES,key=lambda i:(i!=diagnostic,not correction_due(i),i in records, i not in priority, records.get(i,{}).get('updated_at',0),i)):
+        src=keys.private_path(stage/'originals'/(ident+'.zip'));prior=records.get(ident,{})
+        old_revision=prior.get('candidate_revision',1)
+        revision=2 if ident in FSYNC_REVISIONS and (old_revision==2 or prior.get('status')!='baseline_passed') else 1
+        dst=keys.private_path(revision_path(stage,ident,revision))
         digest=approved.get(ident)
         if not digest or not src.is_file():continue
         now=int(time.time())
-        if ident!=diagnostic and prior.get('status')=='review_required' and 0<=now-prior.get('updated_at',0)<86400:continue
+        if old_revision==revision and ident!=diagnostic and prior.get('status')=='review_required' and 0<=now-prior.get('updated_at',0)<86400:continue
         try:
             raw=keys.bounded(src,recovery.MAX)
             if recovery.sha(raw)!=digest:raise ValueError('original SHA mismatch')
             if prior.get('status')=='baseline_passed' and prior.get('original_sha256')==digest and dst.is_file() and recovery.sha(keys.bounded(dst,recovery.MAX))==prior.get('candidate_sha256'):continue
-            candidate=build(raw,ident,digest,inspect,privacy);proof=qualify(candidate,ident,inspect,privacy)
+            candidate=build(raw,ident,digest,inspect,privacy,revision);proof=qualify(candidate,ident,inspect,privacy)
             if not proof['windows']:raise ValueError('Windows baseline required')
             if dst.exists() and recovery.sha(keys.bounded(dst,recovery.MAX))!=proof['candidate_sha256']:raise ValueError('immutable version collision')
             if not dst.exists():
                 try:keys.secure_create(dst,candidate)
                 except FileExistsError:pass
             if recovery.sha(keys.bounded(dst,recovery.MAX))!=proof['candidate_sha256'] or recovery.sha(keys.bounded(src,recovery.MAX))!=digest:raise ValueError('source or destination changed')
-            records[ident]={'status':'baseline_passed','original_sha256':digest,'updated_at':now,**proof}
+            records[ident]={'status':'baseline_passed','original_sha256':digest,'updated_at':now,'candidate_revision':revision,**proof}
         except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError) as e:
-            records[ident]={'status':'review_required','original_sha256':digest,'updated_at':now,'error':type(e).__name__,'reason':failure.reason(e),**failure.detail(e)}
+            records[ident]={'status':'review_required','original_sha256':digest,'updated_at':now,'candidate_revision':revision,'error':type(e).__name__,'reason':failure.reason(e),**failure.detail(e)}
+        if 'previous_baseline' in prior:records[ident]['previous_baseline']=prior['previous_baseline']
+        elif revision!=old_revision and prior:records[ident]['previous_baseline']=prior
         diagnostic_time=now if ident==diagnostic else prior.get('diagnostic_rechecked_at')
         if type(diagnostic_time) is int:records[ident]['diagnostic_rechecked_at']=diagnostic_time
         control.atomic_json(state/'heritage-baseline-status.json',{'revision':1,'products':records});return True
@@ -157,7 +185,7 @@ def snapshot(state,now):
         r=records.get(ident,{})
         if r.get('status')!='baseline_passed' or r.get('windows') is not True or r.get('checks')!=5 or r.get('tests_run')!=PROFILES[ident]['tests']:continue
         try:
-            if recovery.sha(keys.bounded(stage/'originals'/(ident+'.zip'),recovery.MAX))!=r['original_sha256'] or recovery.sha(keys.bounded(stage/'baseline'/(ident+'-baseline1.zip'),recovery.MAX))!=r['candidate_sha256']:continue
+            if recovery.sha(keys.bounded(stage/'originals'/(ident+'.zip'),recovery.MAX))!=r['original_sha256'] or recovery.sha(keys.bounded(revision_path(stage,ident,r.get('candidate_revision',1)),recovery.MAX))!=r['candidate_sha256']:continue
             if any(type(r.get(k)) is not int or not 0<=r[k]<=1000000 for k in ('tests_run','tests_ms','launcher_ms')):continue
             proofs.append([ident,r['original_sha256'],r['candidate_sha256'],r['tests_run'],r['tests_ms'],r['launcher_ms'],r['checks']])
         except (OSError,ValueError,KeyError,TypeError):continue
