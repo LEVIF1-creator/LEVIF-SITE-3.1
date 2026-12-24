@@ -248,6 +248,10 @@ def merge_public_feed(old, export):
                   and isinstance(p.get("title"),str) and p["title"].strip()):
                 # Replace only the old hash placeholder; retain every other field.
                 merged[p["sku"]]={**existing,"title":p["title"]}
+            if (existing.get('sha256')==p.get('sha256') and existing.get('payment_enabled') is False and p.get('payment_enabled') is False and existing.get('status')==p.get('status')=='fixture_tested' and isinstance(p.get('qualified_revision'),dict)):
+                import legacy_titan_qualification
+                if legacy_titan_qualification.valid_revision(p['sku'],p.get('sha256'),p['qualified_revision']):
+                    merged[p['sku']]={**merged[p['sku']],'qualified_revision':p['qualified_revision']}
             if (existing.get('sha256')==p.get('sha256') and existing.get('payment_enabled') is False and p.get('payment_enabled') is False and existing.get('status')==p.get('status')=='fixture_tested' and isinstance(p.get('technical_evidence'),dict) and p['technical_evidence'].get('kind')=='independent_windows_fixture'):
                 merged[p['sku']]={**merged[p['sku']],'technical_evidence':p['technical_evidence']}
             if (existing.get("sha256")==p.get("sha256") and existing.get("payment_enabled") is False
@@ -431,6 +435,8 @@ def cycle(publish=True):
     try:
         import heritage_publication
         public=heritage_publication.attach(public,heritage_publication.collect(STATE,ROOT))
+        import legacy_titan_qualification
+        public=legacy_titan_qualification.attach_revisions(public,STATE)
     except (OSError,ValueError,TypeError,AttributeError):pass
     export={"schema":1,"products":public}
     tmp=STATE/"public-catalog.tmp"
@@ -1297,8 +1303,8 @@ def integrated_cycle():
         heritage_recovery.tick(STATE,ROOT,settings,inspect_members,privacy_gate)
         import heritage_qualification
         if not heritage_qualification.tick(STATE,ROOT,settings,inspect_members,privacy_gate):
-            import heritage_extended
-            heritage_extended.run_fair(STATE,ROOT,settings,inspect_members,privacy_gate)
+            import legacy_titan_qualification
+            legacy_titan_qualification.run_fair(STATE,ROOT,settings,inspect_members,privacy_gate)
     except (OSError,ValueError,TypeError,RuntimeError,subprocess.SubprocessError):
         pass
     for name,action in (("design_and_build",lambda s:titan_plan(s)),("production",lambda s:progressive(s)),
