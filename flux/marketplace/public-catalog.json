@@ -78,6 +78,28 @@
       }
     },
     {
+      "sku": "FLUX-METIER-K1601-RELATIONS-NOTICES-V1",
+      "title": "Contrôle des relations entre notices documentaires",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "ce6e31c35e7579faac04c22e1ef06b936ad13d40467a2d1da32441eb903470b8",
+      "occupation_codes": [
+        "K1601"
+      ],
+      "technical_evidence": {
+        "kind": "independent_windows_fixture",
+        "checks": 6,
+        "input_rows": 12000,
+        "output_rows": 8000,
+        "alert_rows": 8000,
+        "runtime_ms": 573,
+        "original_sha256": "766278f4c0771c5560f86719d7671f82e0b4f536f1969723e87b9d4470f357ef",
+        "historical_revision": "metier-deep1"
+      }
+    },
+    {
       "sku": "FLUX-ORDRE-RAYONNAGE-V1",
       "title": "Replacer le minimum d’exemplaires en rayon",
       "brand": "LEVIF FLUX",
