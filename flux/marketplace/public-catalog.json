@@ -713,6 +713,18 @@
       "sha256": "f4ba030305cabdf02a3342a691847407ac6f5261cdaf38d78f486707228be6a9"
     },
     {
+      "sku": "FLUX-PY-INNOV-7FF9179E6BB58195E2EB6AB948C6DCEAF9BFE7A364AE5579EBA7C7FD4DF648E4",
+      "title": "Audit de capacité linéaire et facings",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "ad4b4802fd22159ba7730433b58030e5b788a7af5bf8048a8b908f7cc9fe74ff",
+      "occupation_codes": [
+        "D1502"
+      ]
+    },
+    {
       "sku": "FLUX-PY-INNOV-814A706002EEA49EB57557CA41B08323E7AFB203E78429CA9B5AF84899E75941",
       "title": "Audit CSV — champ obligatoire, concordance des références, identifiant unique",
       "brand": "LEVIF FLUX",
@@ -749,6 +761,18 @@
       "sha256": "1b4f372d8eab81d89f8263cfb537c7be1829707fdd217fdd44706fab6e875dd8",
       "occupation_codes": [
         "D1438"
+      ]
+    },
+    {
+      "sku": "FLUX-PY-INNOV-8E84C98907CCCF6308FA07376BE3C97C0A34A9D884E4EB7AF6CC05ACE1E4E9F5",
+      "title": "Planification des vagues de préparation",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "91f9d77666fe175c60384be7b711be53998bbe798f784746a1fd718f2c6e2409",
+      "occupation_codes": [
+        "N1209"
       ]
     },
     {
@@ -1016,6 +1040,18 @@
       "sha256": "c9b002d8795973424834e16ea41b2a071212be1ce07f54c685a821189af0e8ea",
       "occupation_codes": [
         "D1438"
+      ]
+    },
+    {
+      "sku": "FLUX-PY-INNOV-EC77FDF3C8425185FE16FE5C86C65E2C47E0D14CF59434AB30E29DDE48500EB6",
+      "title": "Planning inverse des phases de traduction",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "51bff5291ba89f76a9570f388137f346fc92f06cc43f8f7c6e78b0cf0e313fd5",
+      "occupation_codes": [
+        "E1120"
       ]
     },
     {
