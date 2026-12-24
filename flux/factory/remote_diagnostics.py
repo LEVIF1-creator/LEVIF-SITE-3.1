@@ -17,6 +17,9 @@ BRANCH = "flux-titan-diagnostics"
 URL = "https://api.github.com/repos/LEVIF1-creator/LEVIF-SITE-3.1/contents/heartbeat.json"
 INTERVAL = 900
 RETRY = 300
+# The API returns base64 content plus commit metadata. A complete encrypted
+# report with the current proof groups already exceeds 16 KiB in its wrapper.
+MAX_GITHUB_RESPONSE = 128 * 1024
 MODULUS = "sHUtr/fAnCzIlOcU9sCYvyOAyij6HrrkDz1yI3iEVvNOGsRH1TQjOmVfk21YB8Fh6jgucSO/MGcnaGTOxRFy1Ep06UiiR5BuoYwlvF0rzLOntsDFuLy6n3IyPHXLwBg4B1YKXAwrxBNgLJ3DMBetF87f4+WCmZobKU0Jrva9vzZEU5bDQaFMrm+9o7+83bhAZJR16DrG/LRBuamJBvDI8b3YY7KKJHH8xAoohalKdPthtf0UVzXamEPcmnH7qAMgG7lYZdCDBJxFuflMgnergv1rRBpImxoZ7pBqQpDHNqTqFX4ToZO9MMFBA7JkWcGLWIcdGZCbY4V73JGARFWIflkrzVQJZ9cRDdAfmcdioYG2tsiLAeP/fUwc0G9Qd8cs5FYLaz/OjA0cI54SKPMxQCfK8n35017wvthpm4UMFcNMiS9RvVgdiFTYzLFdzyK8aYvLEg9de0wxJOxrmMfZNoCkkSrZIans4dc7lEyjDmtNH8ezlq2xXWa28ZhjgHfzDiWR9KBUWoLxOufVpDh7n1tu8yOLK00xigm9z9WTf0GIWlOdA2aVKNunYmmzJkGMGM5v9FhFSkNf26E37s8c2qhCQh8775FIMilZhncjBCXXxuZ2qnpHMYf3ulU+D9aFuO1Uvxw9/K6fNMAkByBW2ky7Jk5hwTcoWVuDkWVIGCE="
 EXPONENT = "AQAB"
 STAGES = ("design_and_build", "production", "inventory_and_publication", "storage", "commerce_tests", "sales_preparation", "capacity")
@@ -207,7 +210,13 @@ def publish(envelope, token):
     headers={"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","User-Agent":"LEVIF-FLUX-Diagnostics","Content-Type":"application/json"}
     def request(url, data=None):
         with opener.open(urllib.request.Request(url,data=data,headers=headers,method="PUT" if data else "GET"),timeout=10) as reply:
-            return json.loads(reply.read(16384))
+            data = reply.read(MAX_GITHUB_RESPONSE + 1)
+            if len(data) > MAX_GITHUB_RESPONSE:
+                raise ValueError("health response limit")
+            result = json.loads(data)
+            if not isinstance(result, dict):
+                raise ValueError("invalid health response")
+            return result
     current=request(URL+"?ref="+BRANCH)
     sha=current.get("sha")
     if current.get("path")!="heartbeat.json" or not isinstance(sha,str) or not re.fullmatch(r"[a-f0-9]{40}",sha):

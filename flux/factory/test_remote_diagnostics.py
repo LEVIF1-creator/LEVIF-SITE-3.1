@@ -127,6 +127,50 @@ class DiagnosticsTests(unittest.TestCase):
         self.assertEqual(json.loads(base64.b64decode(body["content"])),{"schema":1,"ciphertext":"test"})
         self.assertNotIn("token",json.dumps(body))
 
+    def test_full_encrypted_receipt_response_not_truncated(self):
+        # 15 encrypted optional proof groups plus the main report match the
+        # physically observed envelope. GitHub adds base64 line breaks and
+        # metadata on both the GET and the PUT acknowledgement.
+        import textwrap
+        encrypted={"schema":1,"cipher":"RSA-OAEP-SHA256+zlib","ciphertext":"A"*684}
+        groups=("pilot","product_quality","product_quality_next","product_quality_new_third",
+                "heritage_recipient","heritage_status","heritage_quality","heritage_baseline",
+                "heritage_extended","legacy_titan_qualification","metier_deep_qualification",
+                "heritage_failure_diagnostics","isolation","design_review")
+        envelope=dict(encrypted,**{name:encrypted for name in groups})
+        content="\n".join(textwrap.wrap(base64.b64encode(json.dumps(envelope,separators=(",",":")).encode()).decode(),60))+"\n"
+        meta={"path":"heartbeat.json","name":"heartbeat.json","sha":"a"*40,
+              "content":content,"encoding":"base64","type":"file",
+              "url":d.URL+"?ref="+d.BRANCH,"html_url":"https://github.com/LEVIF1-creator/LEVIF-SITE-3.1/blob/"+d.BRANCH+"/heartbeat.json",
+              "git_url":"https://api.github.com/repos/LEVIF1-creator/LEVIF-SITE-3.1/git/blobs/"+"a"*40,
+              "download_url":"https://raw.githubusercontent.com/LEVIF1-creator/LEVIF-SITE-3.1/"+d.BRANCH+"/heartbeat.json",
+              "_links":{"self":d.URL,"git":"https://api.github.com/repos/LEVIF1-creator/LEVIF-SITE-3.1/git/blobs/"+"a"*40,"html":"https://github.com/LEVIF1-creator/LEVIF-SITE-3.1/blob/"+d.BRANCH+"/heartbeat.json"}}
+        ack={"content":dict(meta,sha="b"*40),"commit":{"sha":"c"*40,"message":"FLUX: encrypted health report"}}
+        get_bytes=json.dumps(meta).encode();put_bytes=json.dumps(ack).encode()
+        for body in (get_bytes,put_bytes):
+            self.assertGreater(len(body),16384)
+            with self.assertRaises(json.JSONDecodeError):json.loads(body[:16384])
+        class Reply:
+            def __init__(self,body):self.body=body
+            def __enter__(self):return self
+            def __exit__(self,*args):pass
+            def read(self,n):return self.body[:n]
+        calls=[]
+        class Opener:
+            def open(self,req,timeout):
+                calls.append(req);return Reply(get_bytes if len(calls)==1 else put_bytes)
+        with patch.object(d.urllib.request,"build_opener",return_value=Opener()):
+            d.publish(envelope,"token")
+        self.assertEqual(len(calls),2)
+        self.assertEqual(json.loads(base64.b64decode(json.loads(calls[1].data)["content"])),envelope)
+        calls.clear()
+        class Oversize:
+            def open(self,req,timeout):
+                calls.append(req);return Reply(b" "*(d.MAX_GITHUB_RESPONSE+1))
+        with patch.object(d.urllib.request,"build_opener",return_value=Oversize()):
+            with self.assertRaisesRegex(ValueError,"health response limit"):d.publish(envelope,"token")
+        self.assertEqual(len(calls),1)
+
     @unittest.skipUnless(os.name=="nt" and shutil.which("node"),"Windows CNG interoperability")
     def test_actual_windows_encryption_node_decryption(self):
         with tempfile.TemporaryDirectory() as root:
