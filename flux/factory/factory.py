@@ -248,6 +248,8 @@ def merge_public_feed(old, export):
                   and isinstance(p.get("title"),str) and p["title"].strip()):
                 # Replace only the old hash placeholder; retain every other field.
                 merged[p["sku"]]={**existing,"title":p["title"]}
+            if (existing.get('sha256')==p.get('sha256') and existing.get('payment_enabled') is False and p.get('payment_enabled') is False and existing.get('status')==p.get('status')=='fixture_tested' and isinstance(p.get('technical_evidence'),dict) and p['technical_evidence'].get('kind')=='independent_windows_fixture'):
+                merged[p['sku']]={**merged[p['sku']],'technical_evidence':p['technical_evidence']}
             if (existing.get("sha256")==p.get("sha256") and existing.get("payment_enabled") is False
                 and p.get("payment_enabled") is False and existing.get("status")==p.get("status")=="fixture_tested"
                 and isinstance(p.get("occupation_codes"),list) and p["occupation_codes"]):
@@ -426,6 +428,10 @@ def cycle(publish=True):
         if not family:continue
         public.append({"sku":sku,"title":innovation_titles.get(sku,sku.removeprefix("FLUX-PY-").removesuffix("-001").replace("-"," ").title()),"brand":"LEVIF FLUX","family":family,"status":"fixture_tested" if family=="Python" else "technical_candidate","payment_enabled":False,"sha256":record["variants"][0]["sha256"]})
         if family=="Python" and sku in innovation_occupations:public[-1]["occupation_codes"]=innovation_occupations[sku]
+    try:
+        import heritage_publication
+        public=heritage_publication.attach(public,heritage_publication.collect(STATE,ROOT))
+    except (OSError,ValueError,TypeError,AttributeError):pass
     export={"schema":1,"products":public}
     tmp=STATE/"public-catalog.tmp"
     tmp.write_text(json.dumps(export,ensure_ascii=False,indent=2),encoding="utf8")
