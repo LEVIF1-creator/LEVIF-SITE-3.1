@@ -29,6 +29,27 @@ class HeritageTests(unittest.TestCase):
             with self.assertRaises(ValueError):h.unpack(h.canonical(altered),private,public,approved,target,factory.inspect_members,factory.privacy_gate)
             with self.assertRaises(ValueError):h.unpack(raw,private,public,{'A':h.sha(x),'B':'0'*64},Path(td)/'wrong',factory.inspect_members,factory.privacy_gate)
             self.assertFalse((Path(td)/'wrong').exists())
+    def test_batch_schedule_no_duplicate_or_unapproved_members(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'registry.json';approved={'A':'a'*64,'B':'b'*64,'C':'c'*64}
+            p.write_text(json.dumps({'schema':1,'archives':approved,'batches':{'1':['A'],'2':['B','C']}}))
+            self.assertEqual(h.registry(p),approved);self.assertEqual(h.batches(p,approved),[(1,{'A':'a'*64}),(2,{'B':'b'*64,'C':'c'*64})]);self.assertEqual(h.batch_file(1),'heritage-intake.json');self.assertEqual(h.batch_file(2),'heritage-intake-02.json')
+            p.write_text(json.dumps({'schema':1,'archives':approved,'batches':{'1':['A'],'2':['A','C']}}))
+            with self.assertRaises(ValueError):h.batches(p,approved)
+            with self.assertRaises(ValueError):h.batch_file(0)
+
+    @unittest.skipUnless(os.name=='nt','Windows recovery staging')
+    def test_two_batches_follow_without_repeat(self):
+        import factory_control as control
+        with tempfile.TemporaryDirectory() as td,patch('node_runtime.verified_node',return_value=True):
+            root=Path(td).resolve();state=root/'data';state.mkdir();private=h.node(h.KEYGEN);public=json.loads(h.node(h.PUBLIC,private))
+            x=zip_bytes({'README.txt':'original A'});y=zip_bytes({'README.txt':'original B'});approved={'A':h.sha(x),'B':h.sha(y)};plan=[(1,{'A':approved['A']}),(2,{'B':approved['B']})];raw=[self.pack(public,zip_bytes({'A.zip':x})),self.pack(public,zip_bytes({'B.zip':y}))]
+            with patch.dict(os.environ,{'GITHUB_ACTIONS':'false','FLUX_CATALOG_TOKEN':'fixture'}),patch.object(h,'registry',return_value=approved),patch.object(h,'batches',return_value=plan),patch.object(h,'recipient',return_value=(private,public)),patch.object(h,'read_envelope',side_effect=raw) as fetch,patch.object(h.control,'private_staging_root',return_value=(root/'private'/'commerce-staging','test')):
+                h.tick(state,root,control.defaults(),factory.inspect_members,factory.privacy_gate);first=h.control_snapshot(state);self.assertEqual(first['received'],1);self.assertEqual(first['progress'],1)
+                h.tick(state,root,control.defaults(),factory.inspect_members,factory.privacy_gate);second=h.control_snapshot(state);self.assertEqual(second['received'],2);self.assertEqual(second['status'],'complete')
+                h.tick(state,root,control.defaults(),factory.inspect_members,factory.privacy_gate);self.assertEqual(fetch.call_count,2)
+                target=root/'private'/'heritage-recovery'/'originals';self.assertEqual((target/'A.zip').read_bytes(),x);self.assertEqual((target/'B.zip').read_bytes(),y)
+
     def test_public_receipt_bound(self):
         with patch('node_runtime.verified_node',return_value=True):
             private=h.node(h.KEYGEN);pub=json.loads(h.node(h.PUBLIC,private));proof={'v':1,'kind':'heritage_recipient','t':1798119000,'n':pub['n'],'e':pub['e'],'received':107,'expected':107}
