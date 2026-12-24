@@ -715,6 +715,18 @@
       ]
     },
     {
+      "sku": "FLUX-PY-INNOV-49B715B80FA05665ED40559C1062316EF6D38AD8FE16CE1DB8E3B8ECF56BA44E",
+      "title": "Préparation locale des relances de devis",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "e26108790a74a21d7b7fb2e2d171c215ffc5eba04a00c97d1f978be464e00d3c",
+      "occupation_codes": [
+        "D1401"
+      ]
+    },
+    {
       "sku": "FLUX-PY-INNOV-4C96F841218BA33C3FB6E0B0A86E184C97EF41731879303D83D28947C68A2FB4",
       "title": "Analyse CSV — déduplication contrôlée, agrégation par groupe, alertes de dépassement",
       "brand": "LEVIF FLUX",
@@ -1064,6 +1076,30 @@
       "status": "technical_candidate",
       "payment_enabled": false,
       "sha256": "100f7c3f5b514974a6b9b5c6c2c11323e30f449cc088898ebb722da3d3c18546"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-BAAB2E0472872EA9A58CF2C880789AD1906321222B19AE65E140DDE6D8FA3ABD",
+      "title": "Audit des temps tampons entre prestations en cabine",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "929d087d2bb0b81c90700144064bb0cc1f6ceef3d4fa3fa4afd005abae8b5607",
+      "occupation_codes": [
+        "D1225"
+      ]
+    },
+    {
+      "sku": "FLUX-PY-INNOV-BE5869EA0441AFA4A1683BDF2907E2EA7DFE7E23C71C34FA972B417613B7E741",
+      "title": "Proposition d’affectation des demandes par secteur et capacité",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "9962b6efac67fe451906cae715bbffe0b53b793f397bde2e701fe78f9311d14d",
+      "occupation_codes": [
+        "D1401"
+      ]
     },
     {
       "sku": "FLUX-PY-INNOV-C14E4E8AB944C8D5402B72FC23156B9DD9BB32079758308D2B8E1EEF6A7780DD",
