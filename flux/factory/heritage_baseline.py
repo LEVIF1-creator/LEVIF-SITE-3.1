@@ -6,6 +6,7 @@ business acceptance; never implies sale, publication or a new product.
 import io,json,os,re,sys,subprocess,tempfile,time,zipfile
 from pathlib import Path,PurePosixPath
 import heritage_recovery as recovery
+import heritage_failure as failure
 import heritage_qualification as deep
 
 PROFILES=json.loads(Path(__file__).with_name('heritage-baseline-profiles.json').read_text(encoding='utf8'))
@@ -78,7 +79,7 @@ def qualify(data,ident,inspect,privacy):
         begin=time.perf_counter()
         r=subprocess.run([sys.executable,'-X','utf8','-B','-m','unittest','discover','-v'],cwd=work,env=env,capture_output=True,encoding='utf8',errors='replace',timeout=60)
         output=r.stdout+'\n'+r.stderr;match=re.search(r'Ran (\d+) tests? in',output)
-        if r.returncode or not match or int(match[1])!=p['tests'] or 'skipped=' in output:raise ValueError('original tests not all passed')
+        if r.returncode or not match or int(match[1])!=p['tests'] or 'skipped=' in output:raise failure.test_failure('original_tests_failed',output,work)
         tests_ms=int((time.perf_counter()-begin)*1000)
         if recovery.sha(fixture.read_bytes())!=before:raise ValueError('fixture modified')
         # Original CLI output and the new interactive Windows launcher must agree.
@@ -89,7 +90,7 @@ def qualify(data,ident,inspect,privacy):
         begin=time.perf_counter()
         r2=subprocess.run(launcher,input=str(fixture)+'\n'+str(b)+'\n',cwd=work,env=env,capture_output=True,encoding='utf8',timeout=30)
         launch_ms=int((time.perf_counter()-begin)*1000)
-        if r1.returncode!=r2.returncode or r2.returncode not in (0,3) or not a.is_file() or not b.is_file():raise ValueError('launcher result')
+        if r1.returncode!=r2.returncode or r2.returncode not in (0,3) or not a.is_file() or not b.is_file():raise failure.test_failure('launcher_failed',(r1.stderr or b'').decode('utf8',errors='replace')+'\n'+str(r2.stderr or ''))
         with zipfile.ZipFile(a) as za,zipfile.ZipFile(b) as zb:
             inspect(za);inspect(zb)
             if za.testzip() or zb.testzip() or sorted(za.namelist())!=sorted(p['report_members']) or sorted(zb.namelist())!=sorted(p['report_members']) or any(za.read(n)!=zb.read(n) for n in za.namelist()):raise ValueError('launcher report parity')
@@ -121,12 +122,13 @@ def tick(state,checkout,settings,inspect,privacy):
     approved=recovery.registry(Path(recovery.__file__).with_name('heritage-register.json'));records=read_status(state)
     # First-time candidates before retrying platform-incompatible or failed cases.
     priority={'CADRAN-REPARTI-V1','COUVERTURE-ARCHIVES-V1','ZONES-EXPEDITION-V1','ORDRE-RAYONNAGE-V1'}
-    for ident in sorted(PROFILES,key=lambda i:(i in records, i not in priority, records.get(i,{}).get('updated_at',0),i)):
+    diagnostic=failure.diagnostic_candidate(records,PROFILES,int(time.time()))
+    for ident in sorted(PROFILES,key=lambda i:(i!=diagnostic,i in records, i not in priority, records.get(i,{}).get('updated_at',0),i)):
         src=keys.private_path(stage/'originals'/(ident+'.zip'));dst=keys.private_path(stage/'baseline'/(ident+'-baseline1.zip'));prior=records.get(ident,{})
         digest=approved.get(ident)
         if not digest or not src.is_file():continue
         now=int(time.time())
-        if prior.get('status')=='review_required' and 0<=now-prior.get('updated_at',0)<86400:continue
+        if ident!=diagnostic and prior.get('status')=='review_required' and 0<=now-prior.get('updated_at',0)<86400:continue
         try:
             raw=keys.bounded(src,recovery.MAX)
             if recovery.sha(raw)!=digest:raise ValueError('original SHA mismatch')
@@ -140,7 +142,9 @@ def tick(state,checkout,settings,inspect,privacy):
             if recovery.sha(keys.bounded(dst,recovery.MAX))!=proof['candidate_sha256'] or recovery.sha(keys.bounded(src,recovery.MAX))!=digest:raise ValueError('source or destination changed')
             records[ident]={'status':'baseline_passed','original_sha256':digest,'updated_at':now,**proof}
         except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError) as e:
-            records[ident]={'status':'review_required','original_sha256':digest,'updated_at':now,'error':type(e).__name__}
+            records[ident]={'status':'review_required','original_sha256':digest,'updated_at':now,'error':type(e).__name__,'reason':failure.reason(e),**failure.detail(e)}
+        diagnostic_time=now if ident==diagnostic else prior.get('diagnostic_rechecked_at')
+        if type(diagnostic_time) is int:records[ident]['diagnostic_rechecked_at']=diagnostic_time
         control.atomic_json(state/'heritage-baseline-status.json',{'revision':1,'products':records});return True
 
 def snapshot(state,now):

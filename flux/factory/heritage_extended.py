@@ -4,6 +4,7 @@ from pathlib import Path
 import factory_control as control
 import archive_key_windows as keys
 import heritage_recovery as recovery
+import heritage_failure as failure
 import heritage_baseline as baseline
 import heritage_core as core
 import heritage_independent_workloads as independent
@@ -25,7 +26,8 @@ def tick(state,checkout,settings,inspect,privacy):
     approved=recovery.registry(Path(recovery.__file__).with_name('heritage-register.json'));records=read_status(state)
     base_records=baseline.read_status(state)
     candidates=[*independent.NAMES,*core.PROFILES]
-    for ident in sorted(candidates,key=lambda i:(i in records, records.get(i,{}).get('updated_at',0),candidates.index(i))):
+    diagnostic=failure.diagnostic_candidate(records,candidates,int(time.time()))
+    for ident in sorted(candidates,key=lambda i:(i!=diagnostic,i in records, records.get(i,{}).get('updated_at',0),candidates.index(i))):
         source=keys.private_path(stage/'originals'/(ident+'.zip'));prior=records.get(ident,{})
         digest=approved.get(ident)
         if not digest or not source.is_file():continue
@@ -37,7 +39,7 @@ def tick(state,checkout,settings,inspect,privacy):
             candidate=keys.private_path(stage/'baseline'/(ident+'-baseline1.zip'))
             if not candidate.is_file():continue
         now=int(time.time())
-        if prior.get('status')=='review_required' and 0<=now-prior.get('updated_at',0)<86400:continue
+        if ident!=diagnostic and prior.get('status')=='review_required' and 0<=now-prior.get('updated_at',0)<86400:continue
         try:
             raw=keys.bounded(source,recovery.MAX)
             if recovery.sha(raw)!=digest:raise ValueError('original SHA mismatch')
@@ -55,7 +57,9 @@ def tick(state,checkout,settings,inspect,privacy):
             if proof.get('windows') is not True or recovery.sha(keys.bounded(source,recovery.MAX))!=digest:raise ValueError('source or Windows proof')
             records[ident]={'status':status,'original_sha256':digest,'updated_at':now,**proof}
         except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError) as e:
-            records[ident]={'status':'review_required','original_sha256':digest,'updated_at':now,'error':type(e).__name__}
+            records[ident]={'status':'review_required','original_sha256':digest,'updated_at':now,'error':type(e).__name__,'reason':failure.reason(e),**failure.detail(e)}
+        diagnostic_time=now if ident==diagnostic else prior.get('diagnostic_rechecked_at')
+        if type(diagnostic_time) is int:records[ident]['diagnostic_rechecked_at']=diagnostic_time
         control.atomic_json(state/'heritage-extended-status.json',{'revision':1,'products':records});return True
     return False
 
