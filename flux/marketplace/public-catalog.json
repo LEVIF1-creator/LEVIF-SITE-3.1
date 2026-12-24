@@ -509,6 +509,18 @@
       ]
     },
     {
+      "sku": "FLUX-PY-INNOV-082024805524F2E8C50EC0E20E16DDB5DC698A2215104CF89AE37867FB5AD98A",
+      "title": "Logistics cycle count round",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "e0df64713667619f05092cef189678a39e37b60a30da88623925476423f4cef7",
+      "occupation_codes": [
+        "N1209"
+      ]
+    },
+    {
       "sku": "FLUX-PY-INNOV-08767E49455CF0B6E644ED2BBBD2C76DFCB7EA96A52DFE6CF7868FF81F9A2ACA",
       "title": "Ecom return reason rate",
       "brand": "LEVIF FLUX",
@@ -797,6 +809,18 @@
       "sha256": "7120b94b7fdffe62135ad163faf429a6cb621c97a439eb28a178d7bf37c77d7e"
     },
     {
+      "sku": "FLUX-PY-INNOV-5F1214F11CBFADA301004696DE2D98369BE01E8D21E8031C0D4F1FD1321440F9",
+      "title": "Logistics carton dimension match",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "42effe669364c4836b99244ea4e8cc6c44f5b1f7c439a7ce8516f60c1820e2fa",
+      "occupation_codes": [
+        "N1209"
+      ]
+    },
+    {
       "sku": "FLUX-PY-INNOV-61467AF93013852D403418BA89E8336B794AC027B0F50E73B329E4BC37BCC9E2",
       "title": "Packing carton allocation",
       "brand": "LEVIF FLUX",
@@ -1001,6 +1025,18 @@
       "sha256": "135f6e4a85220e3ca82786cf3a899c01416a586e536066533a55d596193a5895",
       "occupation_codes": [
         "D1438"
+      ]
+    },
+    {
+      "sku": "FLUX-PY-INNOV-A9AEFA1676C60A8747FC045D78B049224A525364B64DB48479EB0A1D2239FE8E",
+      "title": "Translation simple tag structure",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "71ce281abbd8cde36bdcd3f0e11f9dee70b3ff2a807ed36daa000b07d700a4cf",
+      "occupation_codes": [
+        "E1120"
       ]
     },
     {
