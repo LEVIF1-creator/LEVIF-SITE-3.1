@@ -98,6 +98,18 @@
       ]
     },
     {
+      "sku": "FLUX-METIER-G1414-COUVERTURE-GUICHETS-V1",
+      "title": "Couverture des guichets d’accueil par créneau",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "737b5f4870d0bfb81df655bf54cc68c1569ace85952882ee73a969c5973f1a30",
+      "occupation_codes": [
+        "G1414"
+      ]
+    },
+    {
       "sku": "FLUX-METIER-G1613-ACCORDS-SERVICE-V1",
       "title": "Rapprochement des confirmations de service et portions prévues",
       "brand": "LEVIF FLUX",
