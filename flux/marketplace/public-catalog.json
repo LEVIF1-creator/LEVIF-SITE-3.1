@@ -1035,6 +1035,19 @@
       "description": "Compare le coût fixe des commandes et le coût de stockage pour répartir les approvisionnements sur un horizon de demandes connues. Produit un calendrier de quantités, de stocks et de coûts, avec un minimum exact sous les hypothèses déclarées, sans passer de commande."
     },
     {
+      "sku": "FLUX-PY-INNOV-3FCEF4951C8A07483D576B83D57780C02ED32257FA08C2D80E08BB0B1012C014-MAKE-V1",
+      "title": "Logistics exact lot cost plan — Make",
+      "brand": "LEVIF FLUX",
+      "family": "Make",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "e164f20f986596a4397f2e83155c49cd2b9a716391eda32405d4cbd311243ef3",
+      "occupation_codes": [
+        "N1303"
+      ],
+      "description": "Édition Make du calcul métier FLUX. Le moteur et ses exemples sont vérifiés hors ligne ; import et exécution dans Make restent à valider. Aucun envoi ni connexion externe préconfigurés."
+    },
+    {
       "sku": "FLUX-PY-INNOV-421963C16E9E74318561E4470FC35F0097E7CDE0DF12D6500ADC92A0367F2EE8",
       "title": "Suivi des revues en retard",
       "brand": "LEVIF FLUX",
