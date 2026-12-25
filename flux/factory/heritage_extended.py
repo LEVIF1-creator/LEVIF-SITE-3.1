@@ -42,7 +42,9 @@ def tick(state,checkout,settings,inspect,privacy):
         if not is_core:
             bd=base_records.get(ident,{})
             if bd.get('status')!='baseline_passed' or bd.get('windows') is not True or bd.get('original_sha256')!=digest:continue
-            candidate=keys.private_path(stage/'baseline'/(ident+'-baseline1.zip'))
+            revision=bd.get('candidate_revision',1)
+            if revision!=baseline.expected_revision(ident):continue
+            candidate=keys.private_path(baseline.revision_path(stage,ident,revision))
             if not candidate.is_file():continue
         now=int(time.time())
         if ident!=diagnostic and prior.get('status')=='review_required' and 0<=now-prior.get('updated_at',0)<86400:continue
@@ -56,9 +58,10 @@ def tick(state,checkout,settings,inspect,privacy):
             else:
                 data=keys.bounded(candidate,recovery.MAX)
                 sha=recovery.sha(data)
-                if sha!=bd.get('candidate_sha256') or sha!=recovery.sha(baseline.build(raw,ident,digest,inspect,privacy)):raise ValueError('baseline candidate mismatch')
+                if sha!=bd.get('candidate_sha256') or sha!=recovery.sha(baseline.build(raw,ident,digest,inspect,privacy,revision,dependency_cache=stage/'dependency-wheel-cache')):raise ValueError('baseline candidate mismatch')
                 if prior.get('status')=='independent_passed' and prior.get('original_sha256')==digest and prior.get('candidate_sha256')==sha and prior.get('windows') is True:continue
                 proof=independent.qualify(data,ident,inspect,privacy);status='independent_passed'
+                proof['candidate_revision']=revision
                 if proof.get('candidate_sha256')!=sha or recovery.sha(keys.bounded(candidate,recovery.MAX))!=sha:raise ValueError('candidate changed')
             if proof.get('windows') is not True or recovery.sha(keys.bounded(source,recovery.MAX))!=digest:raise ValueError('source or Windows proof')
             records[ident]={'status':status,'original_sha256':digest,'updated_at':now,**proof}
@@ -92,6 +95,7 @@ def snapshot(state,now):
     if not records:return None
     stage=keys.private_path(control.private_staging_root(state,Path(__file__).resolve().parents[2])[0].parent/'heritage-recovery')
     approved=recovery.registry(Path(recovery.__file__).with_name('heritage-register.json'))
+    base_records=baseline.read_status(state)
     cores=[];deep=[]
     for ident,rec in records.items():
         try:
@@ -103,7 +107,9 @@ def snapshot(state,now):
                 if rec['tests_run']!=profile['tests'] or rec['commands_run']!=profile['demo_commands'] or rec['checks']!=5 or rec['prototype'] is not profile['prototype']:continue
                 cores.append([ident,rec['original_sha256'],rec['tests_run'],rec['commands_run'],rec['tests_ms'],rec['demo_ms'],rec['checks'],rec['prototype']])
             elif ident in independent.NAMES and rec['status']=='independent_passed':
-                dst=stage/'baseline'/(ident+'-baseline1.zip')
+                revision=rec.get('candidate_revision',1);bd=base_records.get(ident,{})
+                if revision!=baseline.expected_revision(ident) or bd.get('status')!='baseline_passed' or bd.get('windows') is not True or bd.get('candidate_revision',1)!=revision or bd.get('candidate_sha256')!=rec.get('candidate_sha256') or bd.get('original_sha256')!=rec.get('original_sha256'):continue
+                dst=baseline.revision_path(stage,ident,revision)
                 if recovery.sha(keys.bounded(dst,recovery.MAX))!=rec['candidate_sha256'] or rec['checks']!=6 or tuple(rec[k] for k in ('input_rows','output_rows','alert_rows'))!=independent.EXPECTED_COUNTS[ident]:continue
                 deep.append([ident,rec['original_sha256'],rec['candidate_sha256'],rec['input_rows'],rec['output_rows'],rec['alert_rows'],rec['runtime_ms'],rec['checks']])
         except (OSError,ValueError,KeyError,TypeError,AttributeError):continue

@@ -109,12 +109,15 @@ SPECIFIC_NEEDS=(
     ('H1403','Dépendance amont non clôturée','Ordre aval déclaré au calendrier et opération amont non signalée terminée.','MANUFACTURING-OPERATION-DEPENDENCY-AUDIT'),
     ('N1301','Dispersion delais','Affiche minimum et p90 de délais déclarés si taille minimale.','LOGISTICS-TRANSIT-DELAY-DISPERSION'),
     ('N1301','Seuil egalite scenarios','Compare les coûts fixes et unitaires à un volume donné, et résout l’égalité exacte.','LOGISTICS-SCENARIO-COST-CROSSOVER'),
+    ('E1308','Occupation de la feuille incohérente','Le produit des poses horizontal et vertical ne peut dépasser la capacité déclarée.','PRINT-IMPOSITION-GEOMETRY-AUDIT'),
+    ('G1305','Chevauchements saisons','Repère les intervalles en conflit par produit.','TRAVEL-SEASON-COVERAGE-MAP'),
+    ('G1411','Besoin logistique en linge','Comparer capacité déclarée avec départs et recouches pondérés selon règles internes.','HOTEL-LINEN-DEMAND-CAPACITY'),
 )
 SPECIFIC_ROUTES={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():workflow
                  for job,title,benefit,workflow in SPECIFIC_NEEDS}
 SPECIFIC_OCCUPATIONS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():job
                        for job,title,benefit,workflow in SPECIFIC_NEEDS}
-SPECIFIC_ROUTE_REVISION=15
+SPECIFIC_ROUTE_REVISION=16
 def route_title(title,benefit):
     import re,unicodedata
     norm=lambda text:unicodedata.normalize("NFKD",text).encode("ascii","ignore").decode().lower()

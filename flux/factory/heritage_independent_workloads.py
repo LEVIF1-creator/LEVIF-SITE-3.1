@@ -6,9 +6,9 @@ from pathlib import Path
 import heritage_baseline as base
 import heritage_recovery as r
 
-NAMES=('CADRAN-REPARTI-V1','COUVERTURE-ARCHIVES-V1','ZONES-EXPEDITION-V1','ORDRE-RAYONNAGE-V1','CAPACITE-NETTE-V1','ACOMPTES-COMMANDES-V1','INVENTAIRE-DECALE-V1')
+NAMES=('CADRAN-REPARTI-V1','COUVERTURE-ARCHIVES-V1','ZONES-EXPEDITION-V1','ORDRE-RAYONNAGE-V1','CAPACITE-NETTE-V1','ACOMPTES-COMMANDES-V1','INVENTAIRE-DECALE-V1','REGLES-OPTIONS-V1')
 
-EXPECTED_COUNTS={NAMES[0]:(10001,5000,0),NAMES[1]:(5000,1000,1000),NAMES[2]:(5000,3000,2000),NAMES[3]:(5000,5000,1000),NAMES[4]:(5000,1000,333),NAMES[5]:(5000,1000,500),NAMES[6]:(5000,2000,1500)}
+EXPECTED_COUNTS={NAMES[0]:(10001,5000,0),NAMES[1]:(5000,1000,1000),NAMES[2]:(5000,3000,2000),NAMES[3]:(5000,5000,1000),NAMES[4]:(5000,1000,333),NAMES[5]:(5000,1000,500),NAMES[6]:(5000,2000,1500),NAMES[7]:(8,50,1)}
 
 def workload(ident):
     if ident==NAMES[0]:
@@ -86,6 +86,20 @@ def workload(ident):
             moves.extend([{'id':m1,'article':a,'date':stamp(10),'sequence':1,'origine':'A','destination':'B','quantite':3,'preuve':'BON1'},{'id':m2,'article':a,'date':stamp(11,30),'sequence':1,'origine':'A','destination':None,'quantite':2,'preuve':proof},{'id':m3,'article':a,'date':stamp(11,45),'sequence':1,'origine':None,'destination':'B','quantite':1,'preuve':'BON3'}])
             rows.extend([{'article':a,'emplacement':'A','comptage':10,'quantite_arretee':None if bad else 5,'theorique':5,'ecart':None if bad else 0,'statut':'bloque' if bad else 'rapproche','anomalies':['mouvement_sans_preuve'] if bad else [],'mouvements':[{'id':m1,'preuve':'BON1','delta':-3},{'id':m2,'preuve':proof,'delta':-2}]},{'article':a,'emplacement':'B','comptage':7,'quantite_arretee':8,'theorique':7,'ecart':1,'statut':'ecart_a_expliquer','anomalies':[],'mouvements':[{'id':m3,'preuve':'BON3','delta':1}]}])
         return {'arrete':stamp(12),'journal_depuis':stamp(8),'journal_complet':True,'comptages':list(reversed(counts)),'mouvements':list(reversed(moves))},{'arrete':stamp(12),'lignes':rows},5000,2000,1500,3
+    if ident==NAMES[7]:
+        # 5 groups of 10 options; closed-form counts from disjoint exclusions,
+        # not a copy of the product's exhaustive traversal.
+        groups='ABCDE';options=[f'V{k}' for k in range(10)]
+        source={'groupes':[{'id':g,'options':list(reversed(options))} for g in reversed(groups)],'regles':[{'id':'R1','si':{'A':'V0'},'mode':'impose','alors':{'B':'V0'}},{'id':'R2','si':{'A':'V0'},'mode':'impose','alors':{'B':'V1'}},{'id':'R3','si':{'A':'V1'},'mode':'interdit','alors':{'C':'V0'}}]}
+        rows=[]
+        for g in groups:
+            for k,option in enumerate(options):
+                n=(0 if k==0 else 9000 if k==1 else 10000) if g=='A' else (8000 if k==0 else 9000) if g=='C' else 8900
+                values=dict(zip(groups,('V1','V0','V1','V0','V0')));values[g]=option
+                if g=='A' and k>=2:values['C']='V0'
+                if g=='C' and k==0:values['A']='V2'
+                rows.append(dict(groupe=g,option=option,statut='possible' if n else 'option_inaccessible',variantes_valides=n,anomalies=[f'{a}={values[a]}' for a in groups] if n else []))
+        return source,dict(lignes=rows,a_revoir=1,combinaisons_valides=89000,combinaisons_testees=100000,exclusions_par_regle={'R1':9000,'R2':9000,'R3':1000}),8,50,1,3
     raise ValueError('unknown profile')
 
 def qualify(data,ident,inspect,privacy):
