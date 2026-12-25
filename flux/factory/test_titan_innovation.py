@@ -899,6 +899,58 @@ class InnovationTests(unittest.TestCase):
             self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
             self.assertEqual(innovation.metrics(db)["verified_grouped_capabilities"],1)
 
+    def test_v95_direct_group_design_without_scalar_product(self):
+        import csv,json,sys,subprocess,titan_local_design as design,build_utilities
+        from unittest.mock import patch,MagicMock
+        proposal={"kind":"group_formula","expression":["a","b","sub","0","max"],"reduction":"sum"}
+        def response(value):
+            r=MagicMock();r.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps(value)}).encode()
+            return r
+        with sqlite3.connect(":memory:") as db, tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)")
+            db.executemany("INSERT INTO discovery_needs VALUES(?,?,?,?)",[
+                ("a","Besoins nets par dépôt","Somme des quantités manquantes après stock, par dépôt","N1209"),
+                ("b","Planification de rendez-vous","Identifier les créneaux libres","D1208"),
+            ])
+            design.run(db,limit=1,review_enabled=True,should_continue=lambda:False)
+            with db:db.executemany("INSERT INTO local_design_attempts VALUES(?,'no_fit',1,0,6)",[("a",),("b",)])
+            with patch("titan_local_design.urllib.request.urlopen",return_value=response(proposal)) as url:
+                self.assertEqual(design.run(db,limit=1,review_enabled=True)["review_pending"],1)
+                request=json.loads(url.call_args.args[0].data)
+                self.assertTrue(design.reviewed_shape(proposal,request["format"]))
+                self.assertNotIn("group",{b["properties"]["kind"]["enum"][0] for b in request["format"]["oneOf"]})
+                self.assertIn("Besoins nets par dépôt",request["prompt"])
+            self.assertEqual(db.execute("SELECT design_revision,status FROM local_design_attempts WHERE need_id='b'").fetchone(),(6,"no_fit"))
+            self.assertEqual(db.execute("SELECT need_id,design_revision,status FROM local_design_history").fetchall(),[("a",6,"no_fit")])
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM innovation_needs").fetchone()[0],0)
+            with patch("titan_local_design.urllib.request.urlopen",return_value=response({"decision":"accept","reason":"fit"})) as url:
+                self.assertEqual(design.run(db,limit=1,review_enabled=True)["accepted"],1)
+                self.assertIn('group_id',json.loads(url.call_args.args[0].data)["prompt"])
+            key,raw=db.execute("SELECT id,contract FROM innovation_needs").fetchone()
+            self.assertEqual(json.loads(raw)["kind"],"group_formula")
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            self.assertEqual(innovation.metrics(db)["verified_grouped_capabilities"],1)
+            programs={};self.assertEqual(innovation.load_approved(db,programs),1)
+            self.assertEqual(innovation.intake(db,dict(proposal,evidence="same calculation for another need")),key)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM innovation_needs").fetchone()[0],1)
+            h,c,_,_,body=programs["FLUX-PY-INNOV-"+key.upper()]
+            app=root/"group.py";app.write_text(build_utilities.source(h,c,body),encoding="utf8")
+            inp=root/"input.csv";out=root/"output.csv";expected={}
+            with inp.open("w",encoding="utf8",newline="") as f:
+                writer=csv.writer(f);writer.writerow(h.split(","))
+                for i in range(5000):
+                    bucket=f"Depot-{i%101:03d}";a=(i*17)%211;b=(i*29)%199
+                    writer.writerow([bucket,str(i),a,b]);count,total=expected.get(bucket,(0,0));expected[bucket]=(count+1,total+max(a-b,0))
+            run=subprocess.run([sys.executable,"-I",str(app),str(inp),str(out)],capture_output=True,timeout=20)
+            self.assertEqual(run.returncode,0,run.stderr.decode(errors="replace"))
+            with out.open(encoding="utf8",newline="") as f:
+                self.assertEqual(list(csv.reader(f)),[c.split(",")]+[[group,str(count),str(total)] for group,(count,total) in sorted(expected.items())])
+            with self.assertRaises(ValueError):design.canonical_candidate(dict(proposal,reduction="exec"))
+            with self.assertRaises(ValueError):design.canonical_candidate(dict(proposal,expression=["a","b","__import__","0","max"]))
+            self.assertEqual(design.run(db,limit=1,review_enabled=True)["proposal_requests"],0)
+
     def test_grouped_capability_independent_reductions_and_tamper(self):
         from titan_intelligence import compile_group_formula
         from titan_unique import verify_group_formula
@@ -1007,7 +1059,9 @@ class InnovationTests(unittest.TestCase):
         invalids=[({"kind":"no_fit"},"proposal_no_fit"),({},"proposal_no_fit"),
                   ({"kind":"formula"},"proposal_invalid"),
                   ({"kind":"audit","checks":["required","unique"],"expression":["a"]},"proposal_invalid"),
-                  ({"kind":"group","capability":"c3","reduction":"sum"},"proposal_invalid")]
+                  ({"kind":"group","capability":"c3","reduction":"sum"},"proposal_invalid"),
+                  ({"kind":"group_formula","expression":["a","b","sub","0","max"],"reduction":"exec"},"proposal_invalid"),
+                  ({"kind":"group_formula","expression":["a","b","sub","0","max"]},"proposal_invalid")]
         for value,reason in invalids:
             with self.subTest(value=value),sqlite3.connect(":memory:") as db:
                 db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)")
@@ -1050,7 +1104,7 @@ class InnovationTests(unittest.TestCase):
             out=design.run(db,limit=1,review_enabled=True)
             self.assertEqual(out["review_pending"],1)
             request=json.loads(url.call_args.args[0].data)
-            self.assertEqual({b["properties"]["kind"]["enum"][0] for b in request["format"]["oneOf"]},{"no_fit","pipeline","audit","reconcile","formula"})
+            self.assertEqual({b["properties"]["kind"]["enum"][0] for b in request["format"]["oneOf"]},{"no_fit","pipeline","audit","reconcile","formula","group_formula"})
             self.assertTrue(all(set(b["required"])==set(b["properties"]) for b in request["format"]["oneOf"]))
             self.assertIn("not_auto_manufacturable",request["prompt"])
         with patch("titan_local_design.urllib.request.urlopen",return_value=response({"decision":"accept","reason":"fit"})):
