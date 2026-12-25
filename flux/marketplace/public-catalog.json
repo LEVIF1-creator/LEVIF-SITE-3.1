@@ -184,6 +184,19 @@
       ]
     },
     {
+      "sku": "FLUX-METIER-H2219-CATALOGUE-CANAUX-V1",
+      "title": "Contrôle des variantes de mobilier diffusées par canal",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "a6e7f19657354c2cf3bc738344ef4d72d766bca864dbfb43aa9bc7a9045b5a26",
+      "occupation_codes": [
+        "H2219"
+      ],
+      "description": "Compare le plan de diffusion du mobilier aux exports par canal. Signale les références absentes, retirées mais encore présentes et les révisions divergentes."
+    },
+    {
       "sku": "FLUX-METIER-K1601-RELATIONS-NOTICES-V1",
       "title": "Contrôle des relations entre notices documentaires",
       "brand": "LEVIF FLUX",
