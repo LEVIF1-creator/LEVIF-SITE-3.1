@@ -46,7 +46,13 @@ class BaselineTests(unittest.TestCase):
                 with self.assertRaises((ValueError,FileExistsError)):b.unpack_dependency('pkg.whl',raw,dest)
                 with self.assertRaises(ValueError):b.unpack_dependency('pkg.whl',raw[:-1]+b'x',dest)
             for i,bad in enumerate(('../escape.py','/absolute.py','other.pth','bad/CON.txt','bad/back\\slash.py')):
-                current=pack({bad:b'forbidden'});invalid={'pkg.whl':('https://files.pythonhosted.org/packages/pkg.whl',len(current),r.sha(current))}
+                # zipfile normalizes backslashes in ZipInfo on Windows.
+                # Preserve the actual malformed member in both ZIP headers.
+                if '\\' in bad:
+                    safe=bad.replace('\\','/')
+                    current=pack({safe:b'forbidden'}).replace(safe.encode(),bad.encode())
+                else:current=pack({bad:b'forbidden'})
+                invalid={'pkg.whl':('https://files.pythonhosted.org/packages/pkg.whl',len(current),r.sha(current))}
                 with patch.object(b,'WHEEL_LOCK',invalid),self.assertRaises(ValueError):b.unpack_dependency('pkg.whl',current,dest)
             self.assertFalse((root/'escape.py').exists())
     def test_dependency_profiles_exact_requirements_no_arbitrary_install(self):

@@ -31,6 +31,19 @@ def webapp_members(sku,spec):
         "README.txt":"LEVIF FLUX — édition web locale du produit "+sku+"\nPython 3.12 requis. Extraire le ZIP puis lancer START.bat. Sous Linux/macOS : python3 server.py. Interface accessible uniquement sur 127.0.0.1; aucun serveur distant, compte ou abonnement. Fermer le terminal pour arrêter. Import CSV de 256 Kio maximum. Exemple fourni; résultats à vérifier. Recette navigateur et revue commerciale requises."
     }.items()}
 
+def fixture_http_request(opener,url,data,headers):
+    """Retry one transient Windows loopback disconnect, never an HTTP result."""
+    import urllib.request,urllib.error
+    for attempt in range(2):
+        try:
+            with opener.open(urllib.request.Request(url,data=data,headers=headers),timeout=40) as response:
+                return response.status,response.read()
+        except urllib.error.HTTPError as error:
+            return error.code,error.read()
+        except OSError as error:
+            cause=error.reason if isinstance(error,urllib.error.URLError) else error
+            if attempt or getattr(cause,"winerror",None) not in (10053,10054):raise
+
 def verify_webapp(path,sku,spec,analysis_contract=None):
     """Test exact trusted archive members via HTTP; do not execute arbitrary ZIP code."""
     import csv,io,re,threading,urllib.request,urllib.error,zipfile
@@ -57,10 +70,7 @@ def verify_webapp(path,sku,spec,analysis_contract=None):
                 if data is not None:headers.update({"Content-Type":"text/plain;charset=UTF-8","Origin":origin or base})
                 if token:headers["X-Local-Token"]=token
                 if host:headers["Host"]=host
-                try:
-                    with opener.open(urllib.request.Request(base+path,data=data,headers=headers),timeout=40) as r:
-                        return r.status,r.read()
-                except urllib.error.HTTPError as e:return e.code,e.read()
+                return fixture_http_request(opener,base+path,data,headers)
             try:
                 status,page=request("/")
                 if status!=200:raise ValueError("interface unavailable")

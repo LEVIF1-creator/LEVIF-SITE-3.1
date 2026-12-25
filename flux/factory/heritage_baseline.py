@@ -85,7 +85,10 @@ def unpack_dependency(name,raw,dest):
         if len(z.infolist())>5000 or sum(x.file_size for x in z.infolist())>64*1024**2:raise ValueError('dependency wheel bounds')
         seen=set()
         for item in z.infolist():
-            name=item.filename;path=PurePosixPath(name)
+            # Reject paths normalized by ZipInfo on Windows (or truncated NULs).
+            name=item.orig_filename
+            if name!=item.filename:raise ValueError('normalized dependency member')
+            path=PurePosixPath(name)
             if not name or name.startswith('/') or '\\' in name or ':' in name or any(x in ('.','..') or x.endswith((' ','.')) or any(ord(c)<32 or c in '<>"|?*' for c in x) or re.fullmatch(r'(?i)(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?',x) for x in path.parts) or stat.S_ISLNK(item.external_attr>>16) or name.lower().endswith('.pth'):raise ValueError('unsafe dependency member')
             canon=path.as_posix().casefold()
             if canon in seen:raise ValueError('duplicate dependency member')
