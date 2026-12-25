@@ -274,6 +274,19 @@
       ]
     },
     {
+      "sku": "FLUX-METIER-M1881-COUVERTURE-RECETTE-V1",
+      "title": "Couverture de recette fonctionnelle par exigence et révision",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "35b9a98b38368718c92ae8e94feb49b0879d93bdad8c5f9bc648649af0f239e5",
+      "occupation_codes": [
+        "M1881"
+      ],
+      "description": "Rapproche les cas de recette prévus et leurs résultats déclarés : cas non exécutés, versions obsolètes, échecs et cas hors périmètre sont distingués avant toute validation."
+    },
+    {
       "sku": "FLUX-ORDRE-RAYONNAGE-V1",
       "title": "Replacer le minimum d’exemplaires en rayon",
       "brand": "LEVIF FLUX",
