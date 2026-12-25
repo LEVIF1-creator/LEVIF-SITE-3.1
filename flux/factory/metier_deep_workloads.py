@@ -304,3 +304,72 @@ def catalogue_canaux(root):
     return comma_pair(root,['collection','variante','canal','etat','revision'],['collection','variante','canal','revision'],a,b,expected)
 
 WORKLOADS.update({'sav_accessoires':sav_accessoires,'transmissions':transmissions,'catalogue_canaux':catalogue_canaux})
+
+def portfolio_motion(root):
+    import json
+    from collections import Counter
+    before=[];after=[];moves=[]
+    templates=[
+      (None,('OUVERT','DECOUVERTE'),'NOUVEAU_DANS_EXPORT'),
+      (('OUVERT','NEGOCIATION'),None,'ABSENT_DU_SECOND_EXPORT'),
+      (('OUVERT','NEGOCIATION'),('GAGNE',''),'CLOTURE_GAGNE'),
+      (('PERDU',''),('OUVERT','PROPOSITION'),'REOUVERT'),
+      (('GAGNE',''),('PERDU',''),'CLOTURE_REQUALIFIEE'),
+      (('OUVERT','DECOUVERTE'),('OUVERT','NEGOCIATION'),'ETAPE_AVANCEE'),
+      (('OUVERT','PROPOSITION'),('OUVERT','DECOUVERTE'),'ETAPE_RECULEE'),
+      (('OUVERT','PROPOSITION'),('OUVERT','PROPOSITION'),None),
+    ]
+    for g in range(500):
+        for j,(a,b,kind) in enumerate(templates):
+            k=f'D{g:04}-{j}'
+            if a:before.append(dict(id=k,etat=a[0],etape=a[1]))
+            if b:after.append(dict(id=k,etat=b[0],etape=b[1]))
+            if kind:moves.append(dict(id=k,mouvement=kind,etat_avant=a[0] if a else None,etat_apres=b[0] if b else None,etape_avant=a[1] if a else None,etape_apres=b[1] if b else None))
+    a=root/'avant.json';b=root/'apres.json';bad=root/'doublon.json'
+    for path,day,lines in [(a,'2026-12-24',before),(b,'2026-12-25',after),(bad,'2026-12-25',[after[0],after[0]])]:
+        path.write_text(json.dumps(dict(perimetre='P',jour=day,lignes=lines)),encoding='utf8')
+    expected=dict(perimetre='P',jour_avant='2026-12-24',jour_apres='2026-12-25',dossiers_avant=len(before),dossiers_apres=len(after),mouvements=moves,compteurs=dict(Counter(x['mouvement'] for x in moves)))
+    def validate(out):
+        if json.loads(out.read_bytes())!=expected:raise ValueError('portfolio independent oracle mismatch')
+    return a,b,bad,lambda bb,out:[str(a),str(bb),'--sortie',str(out)],validate,len(before)+len(after),len(moves)
+
+def correction_history(root):
+    import json
+    base=[];journal=[];expected=[]
+    for g in range(500):
+        k=f'C{g:04}';lot=f'L{g:04}'
+        for suffix,due in [('A','2026-12-20'),('B','2026-12-20'),('C','2026-12-20'),('D','2026-12-25'),('E','2026-12-27')]:base.append((k+suffix,lot,due))
+        journal.extend([(k+'B','2026-12-21',1,'close'),(k+'C','2026-12-22',1,'close'),
+                        (k+'C','2026-12-23',2,'rouverte'),(k+'D','2026-12-24',1,'ouverte'),
+                        (k+'E','2026-12-24',1,'ouverte'),(k+'E','2026-12-26',2,'close'),
+                        (k+'X','2026-12-24',1,'ouverte')])
+        for suffix,l,due,last,state,status in [
+            ('A',lot,'2026-12-20',None,None,'sans_historique'),
+            ('B',lot,'2026-12-20','2026-12-21','close','close_hors_delai'),
+            ('C',lot,'2026-12-20','2026-12-23','rouverte','rouverte_en_retard'),
+            ('D',lot,'2026-12-25','2026-12-24','ouverte','a_traiter_aujourdhui'),
+            ('E',lot,'2026-12-27','2026-12-24','ouverte','a_venir'),
+            ('X',None,None,'2026-12-24','ouverte','journal_sans_correction')]:
+            expected.append(dict(correction=k+suffix,lot=l,echeance=due,dernier_evenement=last,etat=state,statut=status))
+    a=root/'corrections.csv';b=root/'journal.csv';bad=root/'doublon.csv'
+    write(a,['correction','lot','echeance'],base);write(b,['correction','date','sequence','etat'],list(reversed(journal)));write(bad,['correction','date','sequence','etat'],[journal[0],journal[0]])
+    def validate(out):
+        if json.loads(out.read_bytes())!=dict(au='2026-12-25',corrections=expected):raise ValueError('correction independent oracle mismatch')
+    return a,b,bad,lambda bb,out:['--corrections',str(a),'--journal',str(bb),'--au','2026-12-25','--rapport',str(out)],validate,len(base)+len(journal),len(expected)
+
+def campaign_visas(root):
+    import json
+    plan=[];visas=[];expected=[]
+    for g in range(1000):
+        k=f'P{g:04}';channel=f'WEB{g:04}';start='2026-12-25T10:00Z';end='2026-12-25T12:00Z'
+        for suffix,version,t,approved,flags in [('A','V2',start,'V2',[]),('B','V1',end,'V2',['version_non_visee','visa_expire','creneau_partage']),('C','V1',end,None,['visa_absent','creneau_partage'])]:
+            support=k+suffix;plan.append((support,support,channel,version,t))
+            if approved:visas.append((support,channel,approved,start,end))
+            expected.append(dict(publication=support,support=support,canal=channel,creneau=t,version=version,version_visee=approved,ecarts=flags))
+    a=root/'planning.csv';b=root/'visas.csv';bad=root/'doublon.csv'
+    write(a,['publication','support','canal','version','creneau'],plan);write(b,['support','canal','version','debut','fin'],visas);write(bad,['support','canal','version','debut','fin'],[visas[0],visas[0]])
+    def validate(out):
+        if json.loads(out.read_bytes())!=dict(pretes=1000,total=3000,revue=expected):raise ValueError('campaign independent oracle mismatch')
+    return a,b,bad,lambda bb,out:['--planning',str(a),'--visas',str(bb),'--rapport',str(out)],validate,len(plan)+len(visas),len(expected)
+
+WORKLOADS.update({'portfolio_motion':portfolio_motion,'correction_history':correction_history,'campaign_visas':campaign_visas})
