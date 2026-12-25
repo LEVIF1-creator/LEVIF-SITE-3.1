@@ -1085,6 +1085,19 @@
       "description": "Repère les reculs de conversion par canal entre deux périodes comparables, en tenant compte du volume minimal et du seuil de variation choisi. N’intervient pas sur les campagnes."
     },
     {
+      "sku": "FLUX-PY-INNOV-A87D57B9F35FFDF05643E531C0FB5551B783648A94A0CD1699F8D611FEB84E89",
+      "title": "Prévision des besoins en feuilles et lots de support",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "4811d4188c2ab01abe6c39d8ea55a1e5adee57a2c5d87d0086fa1fdceaead511",
+      "occupation_codes": [
+        "E1308"
+      ],
+      "description": "Simule la répartition des lots de papier ou autres supports entre dossiers d’impression, marge de calage comprise, selon les dates et quantités disponibles. Indique les manques sans commander."
+    },
+    {
       "sku": "FLUX-PY-INNOV-A9AEFA1676C60A8747FC045D78B049224A525364B64DB48479EB0A1D2239FE8E",
       "title": "Contrôle de la structure des balises de traduction",
       "brand": "LEVIF FLUX",
@@ -1176,6 +1189,19 @@
         "D1225"
       ],
       "description": "Repère les conflits et les temps de transition insuffisants entre prestations en cabine, selon les tampons déclarés. Ne change pas le planning."
+    },
+    {
+      "sku": "FLUX-PY-INNOV-BC0C0740307BFD1DD1BF763982DED0FAC347F32432006FCBFA271ECFCAC780E3",
+      "title": "Rapprochement des soldes de palettes et supports",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "2c2b9396529bb57432689e3cb42ac2200d434d5ca238f77b73cf69afc276256f",
+      "occupation_codes": [
+        "N1209"
+      ],
+      "description": "Recalcule les soldes de palettes et supports par partenaire à partir du solde initial et des mouvements postérieurs. Repère les soldes négatifs et registres incomplets."
     },
     {
       "sku": "FLUX-PY-INNOV-BE5869EA0441AFA4A1683BDF2907E2EA7DFE7E23C71C34FA972B417613B7E741",
@@ -1305,6 +1331,19 @@
       "status": "technical_candidate",
       "payment_enabled": false,
       "sha256": "64051e8195a60958ce08120d6f18419c2d46a3ae4b80722499f30dc9e464ee6a"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-D9523524394B1A2CE5485764D67951E0263974E8A2D260F824DF75AD79DC0796",
+      "title": "Contrôle de couverture des livrables par langue",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "c3fb3115b5ef157e4a3e991e2c7d82c07de5793d8f98b82fc4fbeb4281e2f1a4",
+      "occupation_codes": [
+        "E1120"
+      ],
+      "description": "Compare les segments et locales prévus aux livraisons reçues. Signale les traductions manquantes, livrées en double ou hors périmètre, sans modifier les fichiers."
     },
     {
       "sku": "FLUX-PY-INNOV-DF08488A287C84E896FC6AD1F6EB507010EE0F1B81BD76D6DBF995051057C554",
