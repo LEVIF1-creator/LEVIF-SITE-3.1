@@ -197,6 +197,19 @@
       "description": "Compare le plan de diffusion du mobilier aux exports par canal. Signale les références absentes, retirées mais encore présentes et les révisions divergentes."
     },
     {
+      "sku": "FLUX-METIER-I1408-ACCESSOIRES-SAV-V1",
+      "title": "Rapprochement des accessoires déposés et restitués",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "86891c94ccc4fbe953e9df2025b9a14009fa19834a7eba16a8b9f2286c24645d",
+      "occupation_codes": [
+        "I1408"
+      ],
+      "description": "Compare les accessoires déposés et restitués par ticket. Détecte les manques, excédents et reçus attribués à plusieurs dossiers."
+    },
+    {
       "sku": "FLUX-METIER-K1601-RELATIONS-NOTICES-V1",
       "title": "Contrôle des relations entre notices documentaires",
       "brand": "LEVIF FLUX",
