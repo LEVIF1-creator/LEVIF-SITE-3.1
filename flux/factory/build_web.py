@@ -143,7 +143,7 @@ def prepare_site_ui_revision(raw,base,contract,digest,inspect,privacy_gate,node)
         checks=verify_site(path,base,contract,node)
     return data,len(checks),verify_site_safety(safe,node)
 
-def produce_sites(db,state,inspect,privacy_gate,limit=5):
+def produce_sites(db,state,inspect,privacy_gate,limit=5,*,revision_only=False):
     import os,time,re,build_utilities,titan_queue,titan_innovation
     state=Path(state)
     node=shutil.which("node")
@@ -164,10 +164,11 @@ def produce_sites(db,state,inspect,privacy_gate,limit=5):
         sku=base+"-SITE-V1";dest=out/(sku+".zip")
         old=db.execute("SELECT digest,attempts,retry_after FROM static_site_editions WHERE sku=?",(sku,)).fetchone()
         if old and old[0] and dest.is_file() and not dest.is_symlink() and hashlib.sha256(dest.read_bytes()).hexdigest()==old[0]:
-            if not revision_attempted and os.name=='nt' and os.environ.get('GITHUB_ACTIONS')!='true':
+            if not revision_attempted and (revision_only or (os.name=='nt' and os.environ.get('GITHUB_ACTIONS')!='true')):
                 import build_apps
                 revision_attempted=build_apps.upgrade_ui_artifact(db,state,dest,old[0],lambda raw:prepare_site_ui_revision(raw,base,contract,old[0],inspect,privacy_gate,node))
             continue
+        if revision_only:continue  # Never manufacture a missing edition in the revision pass.
         if old and (old[1]>=5 or old[2]>time.time()):continue
         source=state/"output"/"utilities"/(base+".zip")
         if not source.is_file() or source.is_symlink() or hashlib.sha256(source.read_bytes()).hexdigest() not in built:continue

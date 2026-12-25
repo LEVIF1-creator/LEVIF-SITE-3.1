@@ -269,12 +269,14 @@ def ui_revision_receipts(state):
 
 def ui_revision_snapshot(state,now):
     rows=ui_revision_receipts(state)
-    return {'v':1,'kind':'product_revision','t':int(now),'passed':len(rows),'receipt':list(rows[0][:5])} if rows else None
+    if not rows:return None
+    formats=[sum(ui_revision_version(row[0])==v for row in rows) for v in ('websafe2','sitesafe2','makecall2')]
+    return {'v':1,'kind':'product_revision','t':int(now),'passed':len(rows),'formats':formats,'receipt':list(rows[int(now//900)%len(rows)][:5])}
 
 def private_ui_candidates(state):
     return [(edition,ui_revision_version(edition),new,ui_revision_path(state,edition)) for edition,old,new,http,ui,updated in ui_revision_receipts(state)]
 
-def produce_webapps(db,state,inspect,privacy_gate,limit=5):
+def produce_webapps(db,state,inspect,privacy_gate,limit=5,*,revision_only=False):
     """Produce bounded, resumable editions from existing verified innovation ZIPs."""
     import hashlib,os,re,time,zipfile,build_utilities,titan_queue,titan_innovation
     state=Path(state)
@@ -302,9 +304,10 @@ def produce_webapps(db,state,inspect,privacy_gate,limit=5):
         if old and old[0] and dest.is_file() and not dest.is_symlink() and hashlib.sha256(dest.read_bytes()).hexdigest()==old[0]:
             # Bound old-app improvement to one attempt per factory cycle. Do
             # not overwrite a published archive or change its SKU/digest.
-            if contract is None and not revision_attempted and os.name=='nt' and os.environ.get('GITHUB_ACTIONS')!='true':
+            if contract is None and not revision_attempted and (revision_only or (os.name=='nt' and os.environ.get('GITHUB_ACTIONS')!='true')):
                 revision_attempted=upgrade_existing_ui(db,state,dest,sku,spec,old[0],inspect,privacy_gate)
             continue
+        if revision_only:continue  # Never manufacture a missing edition in the revision pass.
         if old and (old[1]>=5 or old[2]>time.time()):continue
         source=state/"output"/"utilities"/(sku+".zip")
         if not source.is_file() or source.is_symlink() or hashlib.sha256(source.read_bytes()).hexdigest() not in built:continue

@@ -1055,6 +1055,25 @@ def titan_selftest():
         tmp.replace(stamp)
     return True
 
+def local_revision_runtime():
+    return os.name=='nt' and os.environ.get('GITHUB_ACTIONS')!='true'
+
+
+def revise_preserved_format(db,state,settings,limits,kind):
+    """Qualify existing editions only. Never reactivate automatic clones."""
+    if kind not in ('apps','web'):raise ValueError('unknown revision format')
+    if not local_revision_runtime() or not limits['prototypes'] or not control_api.enabled(settings,'design_and_build') or not control_api.enabled(settings,kind):
+        return {'status':'preserved_no_automatic_variants'}
+    try:
+        if kind=='apps':
+            import build_apps
+            return build_apps.produce_webapps(db,state,inspect,privacy_gate,limit=1,revision_only=True)
+        import build_web
+        return build_web.produce_sites(db,state,inspect,privacy_gate,limit=1,revision_only=True)
+    except (OSError,ValueError,sqlite3.Error,subprocess.SubprocessError) as e:
+        return {'status':'deferred','error':type(e).__name__}
+
+
 def titan_plan(settings=None):
     """Persist real generator contracts without duplicating existing archives."""
     from contextlib import closing
@@ -1168,7 +1187,8 @@ def titan_plan(settings=None):
         # existing production builders. Do not spend automatic design cycles on clones.
         report["production_policy"]={"distinct_functions_first":True,"derived_webapps_and_sites":False,
                                      "make_is_paired_format":True}
-        report["webapp_editions"]={"status":"preserved_no_automatic_variants"}
+        design_status("webapp_editions_revision")
+        report["webapp_editions"]=revise_preserved_format(db,STATE,settings,budget("webapp_editions_revision",settings),"apps")
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status("make_editions")
         limits=budget("make_editions",settings)
@@ -1178,7 +1198,8 @@ def titan_plan(settings=None):
             except (OSError,ValueError,sqlite3.Error) as e:report["make_editions"]={"status":"deferred","error":type(e).__name__}
         else:report["make_editions"]={"status":"paused"}
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
-        report["static_sites"]={"status":"preserved_no_automatic_variants"}
+        design_status("static_sites_revision")
+        report["static_sites"]=revise_preserved_format(db,STATE,settings,budget("static_sites_revision",settings),"web")
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status('experimental')
         limits=budget("experimental",settings)
