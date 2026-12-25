@@ -112,12 +112,15 @@ SPECIFIC_NEEDS=(
     ('E1308','Occupation de la feuille incohérente','Le produit des poses horizontal et vertical ne peut dépasser la capacité déclarée.','PRINT-IMPOSITION-GEOMETRY-AUDIT'),
     ('G1305','Chevauchements saisons','Repère les intervalles en conflit par produit.','TRAVEL-SEASON-COVERAGE-MAP'),
     ('G1411','Besoin logistique en linge','Comparer capacité déclarée avec départs et recouches pondérés selon règles internes.','HOTEL-LINEN-DEMAND-CAPACITY'),
+    ('D1213', 'Minimum de commande grossiste', 'Comparer quantité à un minimum interne déclaré.', 'WHOLESALE-MINIMUM-PACK-FEASIBILITY'),
+    ('N1301', 'Concentration prestataires', 'Calcule la somme des carrés de parts de volume par région et unité.', 'LOGISTICS-PROVIDER-VOLUME-CONCENTRATION'),
+    ('F1106', 'Simulation option', 'Affiche base et scénario activé sans modifier un document commercial.', 'ESTIMATE-ACTIVATED-OPTION-SCENARIO'),
 )
 SPECIFIC_ROUTES={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():workflow
                  for job,title,benefit,workflow in SPECIFIC_NEEDS}
 SPECIFIC_OCCUPATIONS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():job
                        for job,title,benefit,workflow in SPECIFIC_NEEDS}
-SPECIFIC_ROUTE_REVISION=16
+SPECIFIC_ROUTE_REVISION=17
 def route_title(title,benefit):
     import re,unicodedata
     norm=lambda text:unicodedata.normalize("NFKD",text).encode("ascii","ignore").decode().lower()
