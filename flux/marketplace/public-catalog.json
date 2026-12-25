@@ -160,6 +160,19 @@
       ]
     },
     {
+      "sku": "FLUX-METIER-F1607-ACCUSES-SERVICES-V1",
+      "title": "Contrôle des accusés de réception par révision et service",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "5428272839b8c05fc220969da64024f164ef31cea12c0882ba16016b315c8e6e",
+      "occupation_codes": [
+        "F1607"
+      ],
+      "description": "Rapproche les révisions attendues des derniers accusés de réception de chaque service, et repère les accusés retirés, manquants ou associés à une autre version."
+    },
+    {
       "sku": "FLUX-METIER-G1414-COUVERTURE-GUICHETS-V1",
       "title": "Couverture des guichets d’accueil par créneau",
       "brand": "LEVIF FLUX",
