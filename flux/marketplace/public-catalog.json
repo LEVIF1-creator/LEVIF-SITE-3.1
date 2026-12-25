@@ -236,6 +236,19 @@
       ]
     },
     {
+      "sku": "FLUX-METIER-H1227-AVIS-LECTEURS-V1",
+      "title": "Suivi des avis de lecteurs par version documentaire",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "9bf3ed268c428373aec3cf555e64667f6ccaa35ff0404b92ad380aee9ff5adf0",
+      "occupation_codes": [
+        "H1227"
+      ],
+      "description": "Compare les lecteurs attendus, la révision du document et les avis déclarés. Distingue les retours manquants, les réserves, les demandes de relecture et les avis sur une version obsolète."
+    },
+    {
       "sku": "FLUX-METIER-H2219-CATALOGUE-CANAUX-V1",
       "title": "Contrôle des variantes de mobilier diffusées par canal",
       "brand": "LEVIF FLUX",
