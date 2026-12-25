@@ -64,6 +64,37 @@ PROFILES.update({'architecte': {'id': 'METIER-FLUX-METIERS-LOT-12-ARCHITECTURE-R
                            'Catalogue des supports CSV',
                            'Rapport CSV (nouveau)'],
                 'args': ['{0}', '{1}', '--rapport', '{2}']}})
+PROFILES.update({'sav_accessoires': {'id': 'METIER-FLUX-METIERS-LOT-22-SAV-PHOTO-RC1',
+                     'sha': '7d027d3235847e07b945501ca2bcb8e35a3240ab852c68a3b2df857a8a48f3b4',
+                     'metier': 'I1408',
+                     'name': 'Rapprochement des accessoires déposés et '
+                             'restitués',
+                     'members': {'restitution.py': '5a3afc346345e087f87fd1eec2b13b87196cb25794aa278a2834e717c8d47547'},
+                     'labels': ['Premier registre CSV',
+                                'Second registre CSV',
+                                'Rapport JSON (nouveau)'],
+                     'args': ['{0}', '{1}', '--sortie', '{2}']},
+ 'transmissions': {'id': 'METIER-FLUX-METIERS-LOT-23-TRANSMISSIONS-MENUISERIE-RC1',
+                   'sha': '7b87aea6bf0936701df738340dea9dd9299d7f62f99f5644e3bd38c327ba5383',
+                   'metier': 'F1607',
+                   'name': 'Contrôle des accusés de réception par révision et '
+                           'service',
+                   'members': {'transmissions.py': 'baa9ee3c11f255a86e56ec87a361fe89041edff22f55e87b8ed62d4e5e938e2a'},
+                   'labels': ['Premier registre CSV',
+                              'Second registre CSV',
+                              'Rapport JSON (nouveau)'],
+                   'args': ['{0}', '{1}', '--sortie', '{2}']},
+ 'catalogue_canaux': {'id': 'METIER-FLUX-METIERS-LOT-24-CATALOGUE-AMEUBLEMENT-RC1',
+                      'sha': '8e27f4694d2ea74008e07553de74def2b698f5e14d5d63a3e5c005c024f6c573',
+                      'metier': 'H2219',
+                      'name': 'Contrôle des variantes de mobilier diffusées '
+                              'par canal',
+                      'members': {'catalogue.py': '491982b5d917a5d67f05377b241d57e4b459cc0ccad224e724b9bd980987742f'},
+                      'labels': ['Premier registre CSV',
+                                 'Second registre CSV',
+                                 'Rapport JSON (nouveau)'],
+                      'args': ['{0}', '{1}', '--sortie', '{2}']}})
+JSON_REPORTS=('sav_accessoires', 'transmissions', 'catalogue_canaux')
 REV='metier-deep1'
 # These exact helpers wrote csv.writer CRLF through text-mode default newline
 # translation, which adds a second CR on Windows. The source archives and
@@ -99,6 +130,8 @@ SKUS={'location':'FLUX-METIER-D1234-PARC-RESERVATIONS-V1',
       'fonds':'FLUX-METIER-K1601-RELATIONS-NOTICES-V1',
       'accueil':'FLUX-METIER-G1414-COUVERTURE-GUICHETS-V1','remises':'FLUX-METIER-B1605-CYCLE-REMISES-V1','photo':'FLUX-METIER-E1208-LIVRABLES-PHOTO-V1','bat':'FLUX-METIER-E1308-EMPREINTES-PDF-V1'}
 SKUS.update({'architecte':'FLUX-METIER-F1101-REGISTRE-REMISE-V1','service':'FLUX-METIER-G1613-ACCORDS-SERVICE-V1','projection':'FLUX-METIER-E1213-VERSIONS-SEANCES-V1'})
+SKUS.update({'sav_accessoires': 'FLUX-METIER-I1408-ACCESSOIRES-SAV-V1', 'transmissions': 'FLUX-METIER-F1607-ACCUSES-SERVICES-V1', 'catalogue_canaux': 'FLUX-METIER-H2219-CATALOGUE-CANAUX-V1'})
+DESCRIPTIONS={'sav_accessoires': 'Compare les accessoires déposés et restitués par ticket. Détecte les manques, excédents et reçus attribués à plusieurs dossiers.', 'transmissions': 'Rapproche les révisions attendues des derniers accusés de réception de chaque service, et repère les accusés retirés, manquants ou associés à une autre version.', 'catalogue_canaux': 'Compare le plan de diffusion du mobilier aux exports par canal. Signale les références absentes, retirées mais encore présentes et les révisions divergentes.'}
 LAUNCHER='''import subprocess,sys
 from pathlib import Path
 LABELS={labels!r}
@@ -117,6 +150,7 @@ def main():
         print("Vérifiez les fichiers et le nom du nouveau rapport.",file=sys.stderr);return 2
 if __name__=="__main__":sys.exit(main())
 '''
+JSON_LAUNCHER=LAUNCHER.replace('dest=Path(values[-1])','if any(Path(v).stat().st_size>8*1024*1024 for v in values[:2]):return 2\n        dest=Path(values[-1])')
 DIRECTORY_LAUNCHER=LAUNCHER.replace('not Path(values[1]).is_file()','not Path(values[1]).is_dir()')
 GUIDES={
  'location':('materiel;disponibilite','dossier;materiel;debut;fin;etat;kit_pret','Données déclarées : disponibilite=disponible/indisponible ; etat=reserve/sorti/rendu/annule ; kit_pret=oui/non. Dates locales au même fuseau, pas de modification de réservation.'),
@@ -133,6 +167,23 @@ GUIDES.update({
  'service':('evenement;date;indice;convives;programme','evenement;date;indice;portions;accord','Dates de période civiles incluses ; programme prevu/annule ; accord confirme/provisoire. Revue des déclarations, ne passe aucune commande et ne garantit pas des quantités alimentaires.'),
  'projection':('seance;film;support;indice;audio;sous_titres','support;film;indice;audio;sous_titres;disponibilite','Langues ISO/BCP47 simples, sous-titres aucun/inconnu, disponibilité declare_disponible/indisponible/inconnue. Ne lit ni ne transmet aucun fichier audiovisuel.'),
 })
+GUIDES.update({'sav_accessoires': ('ticket,code,quantite',
+                     'ticket,code,quantite,recu',
+                     'Identifiants anonymes en majuscules, quantité entière de '
+                     '1 à 9999 ; un reçu peut concerner un seul ticket. '
+                     'Vérifie uniquement les déclarations, sans diagnostic ni '
+                     'décision de garantie.'),
+ 'transmissions': ('dossier,document,service,revision',
+                   'dossier,document,service,revision,sequence,statut',
+                   'Codes anonymes en majuscules ; statut ACCUSE ou RETIRE ; '
+                   'séquence positive unique par remise. Contrôle les '
+                   'déclarations, sans transmission ni validation technique.'),
+ 'catalogue_canaux': ('collection,variante,canal,etat,revision',
+                      'collection,variante,canal,revision',
+                      'Codes anonymes en majuscules ; plan ACTIF ou RETIRE, '
+                      'une seule ligne par collection/variante/canal. Revue '
+                      'des déclarations ; aucune modification de catalogue ni '
+                      'diffusion.')})
 def build(raw,name,inspect,privacy):
     p=PROFILES[name]
     if recovery.sha(raw)!=p['sha']:raise ValueError('original SHA mismatch')
@@ -151,7 +202,7 @@ def build(raw,name,inspect,privacy):
     guide=GUIDES[name]
     new={
       'FLUX-START-WINDOWS.bat':deep.START,
-      'FLUX-LANCER.py':(DIRECTORY_LAUNCHER if name=='bat' else LAUNCHER).format(labels=p['labels'],args=p['args'],entry=next(iter(selected))).encode('utf8'),
+      'FLUX-LANCER.py':(DIRECTORY_LAUNCHER if name=='bat' else JSON_LAUNCHER if name in JSON_REPORTS else LAUNCHER).format(labels=p['labels'],args=p['args'],entry=next(iter(selected))).encode('utf8'),
       'FLUX-GUIDE-FR.txt':(p['name']+' — FLUX / '+p['metier']+'\nDécompresser. Ouvrir FLUX-START-WINDOWS.bat avec Python 3.12. Fournir deux exports CSV UTF-8 séparés par des points-virgules (voir les en-têtes modèles), puis un nom de rapport inédit. '+guide[2]+'\nLes sources restent inchangées. Aucun paiement, aucune action externe. Qualification technique, pas licence commerciale.\n').encode('utf8'),
       'MODELE-A.csv':(guide[0]+'\n').encode('utf-8-sig'),
       'MODELE-B.csv':(guide[1]+'\n').encode('utf-8-sig'),
@@ -160,6 +211,8 @@ def build(raw,name,inspect,privacy):
     if name in NEWLINE_FIXES:
         new['FLUX-FILIATION.json']=recovery.canonical({'id':p['id'],'metier':p['metier'],'revision':revision(name),'original_sha256':p['sha'],'original_members':p['members'],'candidate_members':candidate_members(name),'payment_enabled':False})
         new['FLUX-GUIDE-FR.txt']=new['FLUX-GUIDE-FR.txt'].replace('Les sources restent inchangées.'.encode('utf8'),'L’archive d’origine reste inchangée.'.encode('utf8'))+('Révision 2 : fins de lignes CSV corrigées pour Windows, archive d’origine conservée.\n').encode('utf8')
+    if name in JSON_REPORTS:
+        new['FLUX-GUIDE-FR.txt']=(p['name']+' — FLUX / '+p['metier']+'\nDécompresser. Ouvrir FLUX-START-WINDOWS.bat avec Python 3.12. Fournir deux exports CSV UTF-8 séparés par des virgules (8 Mio maximum chacun, 50 000 lignes par registre), puis le chemin d’un nouveau rapport JSON. '+guide[2]+'\nLes fichiers sources restent inchangés. Aucun paiement, aucune action externe. Qualification technique, pas licence commerciale.\n').encode('utf8')
     if name=='bat':
         new['FLUX-GUIDE-FR.txt']=(p['name']+' — FLUX / '+p['metier']+'\nDécompresser. Ouvrir FLUX-START-WINDOWS.bat avec Python 3.12. Fournir le registre CSV UTF-8 séparé par des points-virgules, le dossier PDF puis un nom de rapport CSV inédit. '+guide[2]+'\nLe registre et les fichiers sources restent inchangés. Aucun paiement, aucune action externe. Qualification technique, pas licence commerciale.\n').encode('utf8')
         new.pop('MODELE-B.csv')
@@ -186,7 +239,7 @@ def qualify(data,name,inspect,privacy):
                 if Path(n).name!=n:raise ValueError('unexpected path')
                 (work/n).write_bytes(z.read(n))
         a,b,bad,args,validate,n,m=workloads.WORKLOADS[name](root)
-        out=root/'rapport avec espaces.csv';invalid=root/'refus.csv';files=[a,bad,*work.iterdir(),*(list(b.iterdir()) if name=='bat' else [b])]
+        out=root/('rapport avec espaces.json' if name in JSON_REPORTS else 'rapport avec espaces.csv');invalid=root/('refus.json' if name in JSON_REPORTS else 'refus.csv');files=[a,bad,*work.iterdir(),*(list(b.iterdir()) if name=='bat' else [b])]
         before={x:recovery.sha(x.read_bytes()) for x in files}
         original_listing=set(b.iterdir()) if name=='bat' else None
         def run(bb,dst,first=a):
@@ -208,13 +261,14 @@ def qualify(data,name,inspect,privacy):
 
 SPECS={'location':(5800,6134),'fonds':(12000,8000),'accueil':(4000,1665),'remises':(5200,3200),'photo':(5160,1320),'bat':(2533,1332)}
 SPECS.update({'architecte':(3280,2080),'service':(3330,2580),'projection':(3300,2400)})
+SPECS.update({'sav_accessoires':(5400,3000),'transmissions':(6000,2400),'catalogue_canaux':(5400,2400)})
 ALERT_COUNTS={name:spec[1] for name,spec in SPECS.items()}
 ALERT_COUNTS.update({'photo':1080,'bat':1092,'service':2130,'projection':2100})
 
 def records(state):
     p=Path(state)/'metier-deep-status.json'
     try:
-        if p.is_symlink() or p.stat().st_size>10000:return {}
+        if p.is_symlink() or p.stat().st_size>max(10000,1500*len(PROFILES)):return {}
         doc=json.loads(p.read_bytes())
         return doc['products'] if doc.get('revision')==1 and isinstance(doc.get('products'),dict) else {}
     except (OSError,ValueError,TypeError,KeyError,AttributeError):return {}
@@ -288,7 +342,7 @@ def public_metadata(state,checkout):
     for name,orig,digest,n,rows,ms,checks in verified(state,checkout):
         p=PROFILES[name]
         output.append({'sku':SKUS[name],'title':p['name'],'brand':'LEVIF FLUX','family':'Python','status':'fixture_tested',
-                       'payment_enabled':False,'sha256':digest,'occupation_codes':[p['metier']],
+                       'payment_enabled':False,'sha256':digest,'occupation_codes':[p['metier']],**({'description':DESCRIPTIONS[name]} if name in DESCRIPTIONS else {}),
                        'technical_evidence':{'kind':'independent_windows_fixture','checks':checks,'input_rows':n,'output_rows':rows,
                                              'alert_rows':ALERT_COUNTS[name],'runtime_ms':ms,'original_sha256':orig,'historical_revision':revision(name)}})
     return output

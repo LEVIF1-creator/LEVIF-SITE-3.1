@@ -113,6 +113,40 @@ class PartitionTests(unittest.TestCase):
         for bad in [{**rule,'technical_evidence':{**rule['technical_evidence'],'historical_revision':'baseline1'}},{**rule,'description':'Texte non validé'},{k:v for k,v in rule.items() if k!='technical_evidence'}]:
             with self.assertRaises(cp.PartitionError):cp.publish_partitioned(remote,export([bad]),factory.merge_public_feed)
         self.assertEqual(prior,remote.commits)
+    def test_proofless_exact_legacy_replay_never_admits_changed_metadata(self):
+        import heritage_publication as pub
+        sku='FLUX-KITS-V1'
+        title=next(v[1] for v in pub.PROFILES.values() if v[0]==sku)
+        existing=p(1,sku=sku,title=title,description=pub.DESCRIPTIONS[sku])
+        remote=Remote([existing])
+        cp.publish_partitioned(remote,export([existing]),factory.merge_public_feed)
+        self.assertEqual(remote.rows(),[existing])
+        prior=remote.commits
+        cp.publish_partitioned(remote,export([existing]),factory.merge_public_feed)
+        self.assertEqual(remote.commits,prior)
+        for changed in [{**existing,"sha256":"b"*64},{**existing,"occupation_codes":["D1439"]},
+                        {**existing,"title":"Changed title"},{**existing,"technical_evidence":{}}]:
+            with self.assertRaises(cp.PartitionError):cp.publish_partitioned(remote,export([changed]),factory.merge_public_feed)
+        self.assertEqual(remote.commits,prior)
+        empty=Remote([])
+        with self.assertRaises(cp.PartitionError):cp.publish_partitioned(empty,export([existing]),factory.merge_public_feed)
+        self.assertEqual(empty.commits,0)
+
+    def test_restored_metier_json_copy_and_private_proof_gate(self):
+        import metier_deep as md
+        proofs=[[name,md.PROFILES[name]['sha'],cp.digest(name.encode()),*md.SPECS[name],300,6] for name in md.JSON_REPORTS]
+        with patch.object(md,'verified',return_value=proofs):
+            rows=md.public_metadata(Path('.'),Path('.'))
+        remote=Remote([]);cp.publish_partitioned(remote,export(rows),factory.merge_public_feed)
+        self.assertEqual(len(remote.rows()),3)
+        self.assertTrue(all('technical_evidence' not in row and 'description' in row for row in remote.rows()))
+        prior=remote.commits
+        for row in rows:
+            for bad in [{**row,'description':'rapport privé'}, {**row,'occupation_codes':['D1234']},
+                        {k:v for k,v in row.items() if k!='technical_evidence'}]:
+                with self.assertRaises(cp.PartitionError):cp.publish_partitioned(remote,export([bad]),factory.merge_public_feed)
+        self.assertEqual(remote.commits,prior)
+
     def test_remove_existing_proofs_without_changing_commercial_fields(self):
         old=p(1,price_cents=3900,stripe_price_id="price_existing",payment_enabled=True,
               technical_evidence={"runtime_ms":42},qualified_revision={"checks":6})
