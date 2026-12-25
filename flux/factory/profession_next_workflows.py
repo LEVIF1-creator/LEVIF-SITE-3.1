@@ -770,3 +770,79 @@ DESCRIPTIONS.update({
  'TRAVEL-SEASON-COVERAGE-MAP':'Décompose un calendrier saisonnier en périodes couvertes, sans saison ou en chevauchement, indépendamment par produit et marché. Présente les durées, les effectifs et les références témoins.',
  'HOTEL-LINEN-DEMAND-CAPACITY':'Calcule les besoins de linge par jour et article selon les départs et recouches et les coefficients de chaque catégorie. Identifie les quantités manquantes et les données incomplètes, sans commander.'
 })
+
+# Three further distinct business contracts: wholesale lot constraints, market
+# concentration from volume shares, and option-aware estimate scenarios.
+WHOLESALE_PACKS="""import re
+seen=set()
+for r in rows:
+    key=r['line_id']
+    if key in seen or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',key):raise ValueError('invalid or duplicate line')
+    seen.add(key)
+    requested,minimum,pack,available=(integer(r[k]) for k in ('requested','minimum','pack_size','available'))
+    if not requested or not pack:raise ValueError('positive order and pack required')
+    candidate=((max(requested,minimum)+pack-1)//pack)*pack
+    maximum=(available//pack)*pack
+    status='insufficient_capacity' if candidate>maximum else 'adjustment_proposed' if candidate!=requested else 'compliant'
+    out.append([key,requested,minimum,pack,available,int(requested<minimum),requested%pack,candidate,maximum,candidate-requested,max(0,candidate-maximum),status])
+out.sort(key=lambda x:x[0])"""
+PROVIDER_CONCENTRATION="""import re
+from collections import defaultdict
+groups=defaultdict(lambda:defaultdict(int));seen=set();declared={}
+for r in rows:
+    kind,region,unit,provider,ref=(r[k] for k in ('kind','region','unit','provider_id','record_id'))
+    if kind not in ('total','volume') or ref in seen or any(not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',v) for v in (region,unit,ref)):raise ValueError('invalid identity')
+    seen.add(ref);key=(region,unit);volume=integer(r['volume'])
+    if kind=='total':
+        if provider or key in declared:raise ValueError('invalid or duplicate scope total')
+        declared[key]=volume
+    else:
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',provider):raise ValueError('invalid provider')
+        groups[key][provider]+=volume
+for key in sorted(set(groups)|set(declared)):
+    providers={p:v for p,v in groups[key].items() if v};total=sum(providers.values());expected=declared.get(key)
+    status='missing_scope_total' if expected is None else 'scope_mismatch' if total!=expected else 'no_volume' if total==0 else 'complete'
+    if status!='complete':out.append([*key,'' if expected is None else expected,total,len(providers),'','','','','',status]);continue
+    biggest=min(providers,key=lambda p:(-providers[p],p));numerator=sum(v*v for v in providers.values());denominator=total*total
+    from math import gcd
+    common=gcd(numerator,denominator);index=(10000*numerator+denominator//2)//denominator;share=(10000*providers[biggest]+total//2)//total
+    out.append([*key,expected,total,len(providers),numerator//common,denominator//common,index,biggest,share,status])"""
+ESTIMATE_OPTIONS="""import re
+from collections import defaultdict
+plans=defaultdict(lambda:{'base':{},'options':{}});seen=set()
+for r in rows:
+    kind,plan,currency,line,target,active=(r[k] for k in ('kind','scenario','currency','line_id','target_line','active'))
+    if kind not in ('base','add','replace','remove') or any(not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',v) for v in (plan,line)) or not re.fullmatch(r'[A-Z]{3}',currency) or (plan,currency,line) in seen:raise ValueError('invalid or duplicate identity')
+    seen.add((plan,currency,line));key=(plan,currency);q,cost=integer(r['quantity']),integer(r['unit_cents']);amount=q*cost
+    if kind=='base':
+        if target or active!='yes' or not q:raise ValueError('invalid base line')
+        plans[key]['base'][line]=amount
+    else:
+        if active not in ('yes','no') or (kind=='add' and target) or (kind in ('replace','remove') and not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',target)) or (kind=='remove' and (q or cost)) or (kind!='remove' and not q):raise ValueError('invalid option')
+        plans[key]['options'][line]=(kind,target,active,amount)
+for key,data in sorted(plans.items()):
+    base=data['base'];options=data['options'];total=sum(base.values());changes=defaultdict(list);additions=[];missing=[]
+    for line,(kind,target,active,amount) in sorted(options.items()):
+        if active=='no':continue
+        if kind=='add':additions.append(amount)
+        elif target not in base:missing.append(line)
+        else:changes[target].append((line,amount))
+    conflict=sorted(k for k,options2 in changes.items() if len(options2)>1)
+    status='missing_base' if not base else 'invalid_targets' if missing else 'conflicting_options' if conflict else 'computed'
+    delta=sum(additions)+sum(options2[0][1]-base[k] for k,options2 in changes.items()) if status=='computed' else ''
+    out.append([*key,len(base),sum(v[2]=='yes' for v in options.values()),total,delta,total+delta if status=='computed' else '',len(missing),len(conflict),missing[0] if missing else '',conflict[0] if conflict else '',status])"""
+WORKFLOWS.update({
+ 'WHOLESALE-MINIMUM-PACK-FEASIBILITY':('line_id,requested,minimum,pack_size,available','line_id,requested,minimum,pack_size,available,below_minimum,pack_remainder,proposed_quantity,maximum_feasible,additional_units,missing_units,status','A,17,20,6,40\nB,24,20,6,23\nC,30,20,6,40\n',[['A','17','20','6','40','1','5','24','36','7','0','adjustment_proposed'],['B','24','20','6','23','0','0','24','18','0','6','insufficient_capacity'],['C','30','20','6','40','0','0','30','36','0','0','compliant']],WHOLESALE_PACKS),
+ 'LOGISTICS-PROVIDER-VOLUME-CONCENTRATION':('kind,region,unit,provider_id,record_id,volume','region,unit,declared_total,observed_total,active_providers,index_numerator,index_denominator,index_10000,largest_provider,largest_share_bp,status','total,R,COL,,T,100\nvolume,R,COL,A,V1,50\nvolume,R,COL,B,V2,30\nvolume,R,COL,B,V3,20\n',[['R','COL','100','100','2','1','2','5000','A','5000','complete']],PROVIDER_CONCENTRATION),
+ 'ESTIMATE-ACTIVATED-OPTION-SCENARIO':('kind,scenario,currency,line_id,target_line,active,quantity,unit_cents','scenario,currency,base_lines,active_options,base_cents,delta_cents,scenario_cents,missing_targets,conflicts,first_missing_option,first_conflicting_line,status','base,S,EUR,L1,,yes,2,100\nbase,S,EUR,L2,,yes,1,50\nreplace,S,EUR,O1,L1,yes,3,100\nremove,S,EUR,O2,L2,yes,0,0\nadd,S,EUR,O3,,yes,1,30\n',[['S','EUR','2','3','250','80','330','0','0','','','computed']],ESTIMATE_OPTIONS)
+})
+GUIDES.update({
+ 'WHOLESALE-MINIMUM-PACK-FEASIBILITY':('Simulation de commande grossiste par minimum et colisage','Indiquer quantité demandée, minimum explicite, taille du colis en unités et stock disponible sur la même référence. Calcule le plus petit multiple compatible couvrant les deux demandes, le plus grand multiple disponible et le manque éventuel. Aucun ajustement de commande ni réservation automatique.'),
+ 'LOGISTICS-PROVIDER-VOLUME-CONCENTRATION':('Analyse de concentration des volumes par prestataire','Déclarer un total attendu par région et unité, puis des lignes de volume identifiées par prestataire. Agrège les volumes réellement attribués, calcule la somme exacte des carrés de parts et la présente sur 10 000 avec le premier prestataire et sa part. Aucun indice calculé lorsque le périmètre est incomplet ou vide. Ne mélange pas les unités et ne choisit aucun prestataire.'),
+ 'ESTIMATE-ACTIVATED-OPTION-SCENARIO':('Simulation de chiffrage par options activées','Déclarer les lignes de base et les options add, replace ou remove par scénario et devise, avec quantités entières et coûts unitaires en centimes. Une option inactive ne change rien. Identifie les cibles absentes et les remplacements/suppressions concurrents ; en cas de conflit, n’affiche aucun total scénario calculé. Aucun devis ou document d’origine modifié.')
+})
+DESCRIPTIONS.update({
+ 'WHOLESALE-MINIMUM-PACK-FEASIBILITY':'Vérifie le minimum d’une commande grossiste, le multiple de colisage et la capacité disponible. Propose une quantité compatible et signale les unités supplémentaires ou manquantes.',
+ 'LOGISTICS-PROVIDER-VOLUME-CONCENTRATION':'Mesure la concentration des volumes confiés aux prestataires par région et unité. Identifie le premier prestataire et vérifie que le périmètre déclaré est complet avant de calculer les parts.',
+ 'ESTIMATE-ACTIVATED-OPTION-SCENARIO':'Compare un chiffrage de base à un scénario d’options activées, incluant ajouts, remplacements et suppressions. Signale les cibles absentes et les options incompatibles sans modifier le devis.'
+})
