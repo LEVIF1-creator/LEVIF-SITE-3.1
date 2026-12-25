@@ -184,12 +184,107 @@ def critical_oracle(rows):
         result.append([str(v) for v in [n,es,finish[n],ls,ls+durations[n],total,free,project,'yes' if total==0 else 'no']])
     return result
 
+TRACE_INPUT='kind,lot,related_lot'
+TRACE_COLUMNS='focus_lot,direction,lot,depth,via_lot,cycle_member'
+TRACE_START=b'@echo off\r\ncd /d "%~dp0"\r\npy -3.12 launcher-trace.py\r\npause\r\n'
+TRACE_EXAMPLE_ROWS=[['link','A','B'],['link','A','D'],['link','B','C'],['link','D','C'],['focus','C',''],['focus','A','']]
+TRACE_BODY="""from collections import defaultdict,deque
+nodes=set();focus=set();forward=defaultdict(set);reverse=defaultdict(set)
+for r in rows:
+    kind,a,b=r['kind'],r['lot'].strip(),r['related_lot'].strip()
+    if not a:raise ValueError('missing lot')
+    if kind=='link':
+        if not b or a==b:raise ValueError('invalid lot link')
+        nodes.update((a,b));forward[a].add(b);reverse[b].add(a)
+    elif kind=='lot' and not b:nodes.add(a)
+    elif kind=='focus' and not b:focus.add(a)
+    else:raise ValueError('invalid trace record')
+if not focus or not focus<=nodes:raise ValueError('unknown or absent focus lot')
+fwd={n:tuple(sorted(forward[n])) for n in nodes};rev={n:tuple(sorted(reverse[n])) for n in nodes}
+# Iterative Kosaraju: SCC membership distinguishes a real directed cycle
+# from a converging branch. Avoid recursive depth failure on long chains.
+seen=set();order=[]
+for first in sorted(nodes):
+    if first in seen:continue
+    seen.add(first);stack=[(first,iter(fwd[first]))]
+    while stack:
+        n,it=stack[-1];child=next(it,None)
+        if child is None:
+            order.append(n);stack.pop()
+        elif child not in seen:
+            seen.add(child);stack.append((child,iter(fwd[child])))
+seen.clear();cycles=set()
+for first in reversed(order):
+    if first in seen:continue
+    seen.add(first);stack=[first];component=[]
+    while stack:
+        n=stack.pop();component.append(n)
+        for child in rev[n]:
+            if child not in seen:seen.add(child);stack.append(child)
+    if len(component)>1:cycles.update(component)
+visits=0
+for selected in sorted(focus):
+    out.append([selected,'focus',selected,0,'','yes' if selected in cycles else 'no'])
+    for direction,graph in [('upstream',rev),('downstream',fwd)]:
+        seen={selected};queue=deque([(selected,0)])
+        while queue:
+            parent,depth=queue.popleft()
+            for lot in graph[parent]:
+                visits+=1
+                if visits>2000000:raise ValueError('trace exploration budget exceeded; split the focus list')
+                if lot in seen:continue
+                seen.add(lot);queue.append((lot,depth+1))
+                out.append([selected,direction,lot,depth+1,parent,'yes' if lot in cycles else 'no'])
+"""
+
+def trace_source():
+    code=hardened(utilities.source(TRACE_INPUT,TRACE_COLUMNS,TRACE_BODY))
+    for old,new in (('reader=csv.DictReader(f)','reader=csv.DictReader(f,strict=True)'),
+      ('any(ord(c)<32 for c in v)','any(ord(c)<32 or ord(c)==127 for c in v)'),
+      ('            if any(v.lstrip().startswith','            import unicodedata\n            if any(unicodedata.normalize("NFKC",v).lstrip().startswith')):
+        if code.count(old)!=1:raise ValueError('trace compiler template mismatch')
+        code=code.replace(old,new,1)
+    return code
+
+def trace_independent(rows):
+    # Floyd-Warshall is intentionally different from the production BFS/SCC.
+    nodes=sorted({v for kind,a,b in rows if kind!='focus' for v in (a,b) if v})
+    links={(a,b) for kind,a,b in rows if kind=='link'};focus={a for kind,a,b in rows if kind=='focus'}
+    inf=len(nodes)+1;dist={(a,b):0 if a==b else 1 if (a,b) in links else inf for a in nodes for b in nodes}
+    for k in nodes:
+        for a in nodes:
+            for b in nodes:dist[a,b]=min(dist[a,b],dist[a,k]+dist[k,b])
+    cycle={a:any(b!=a and dist[a,b]<inf and dist[b,a]<inf for b in nodes) for a in nodes}
+    expected={}
+    for a in focus:
+        expected[a,'focus',a]=(0,cycle[a])
+        for b in nodes:
+            if b==a:continue
+            if dist[a,b]<inf:expected[a,'downstream',b]=(dist[a,b],cycle[b])
+            if dist[b,a]<inf:expected[a,'upstream',b]=(dist[b,a],cycle[b])
+    return expected,links
+
+def trace_verify_rows(rows,result):
+    expected,links=trace_independent(rows);observed={}
+    for a,d,b,n,via,cycle in result:
+        key=(a,d,b)
+        if key in observed or key not in expected or cycle not in ('yes','no'):raise ValueError('unexpected trace row')
+        observed[key]=(int(n),cycle=='yes')
+        if observed[key]!=expected[key]:raise ValueError('trace distance or cycle mismatch')
+        if d=='focus':
+            if via:raise ValueError('focus witness')
+        else:
+            edge=(via,b) if d=='downstream' else (b,via)
+            preceding=expected.get((a,'focus' if via==a else d,via))
+            if edge not in links or preceding is None or preceding[0]+1!=int(n):raise ValueError('trace witness mismatch')
+    if observed!=expected:raise ValueError('incomplete trace')
+
 def example_csv(header,rows):
     stream=io.StringIO(newline='');csv.writer(stream,lineterminator='\r\n').writerows([header.split(',')]+rows)
     return stream.getvalue().encode('utf-8-sig')
 
 def check_count(name,p):
-    return 10+(name=='INVOICE-INSTALLMENT-SCHEDULE' or 'kind' in p)+2*bool(p.get('modern_pack'))+5*bool(p.get('promotion_plan'))+2*bool(p.get('customer_pack'))+4*bool(p.get('critical_path'))
+    return 10+(name=='INVOICE-INSTALLMENT-SCHEDULE' or 'kind' in p)+2*bool(p.get('modern_pack'))+5*bool(p.get('promotion_plan'))+2*bool(p.get('customer_pack'))+4*bool(p.get('critical_path'))+4*bool(p.get('bidirectional_trace'))
 
 def revision_for(p):
     return p.get('revision','legacy-safe2')
@@ -239,6 +334,14 @@ def prepare(raw,name,inspect,privacy,spec=None):
   members['CRITIQUE-EXEMPLE.csv']=example_csv(CRITICAL_COLUMNS,[['A',0,2,0,2,0,0,9,'yes'],['B',2,5,2,5,0,0,9,'yes'],['C',5,9,5,9,0,0,9,'yes'],['D',0,1,8,9,8,8,9,'no']])
   members['CRITIQUE-MODELE.csv']=example_csv(h,[])
   members['GUIDE-FR.txt']+=('\nCHEMIN-CRITIQUE.bat : même fichier CSV que le calcul historique. Le rapport affiche dates relatives au plus tôt et au plus tard, marges totale et libre, durée minimale globale et tâches sans marge. Tous les liens sont fin-début sans décalage. Une tâche sans marge retarde la date de fin si sa durée augmente et que rien d’autre ne change. Les durées sont des jours relatifs (0 autorisé pour un jalon) ; il n’y a ni calendrier ouvrable, ni gestion de ressources, ni dates imposées. Traitez chaque projet dans son propre fichier. Comparez au CRITIQUE-EXEMPLE.csv ; le modèle à remplir est CRITIQUE-MODELE.csv. Aucun planning réel n’est modifié.\n').encode('utf8')
+ if p.get('bidirectional_trace'):
+  members['lot-trace.py']=trace_source().encode('utf8')
+  members['launcher-trace.py']=utilities.PROFESSION_LAUNCHER.replace('app.py','lot-trace.py').replace('example.csv','TRACE-EXEMPLE-ENTREE.csv').encode('utf8')
+  members['TRACE-AMONT-AVAL.bat']=TRACE_START
+  members['TRACE-EXEMPLE-ENTREE.csv']=example_csv(TRACE_INPUT,TRACE_EXAMPLE_ROWS)
+  members['TRACE-EXEMPLE-RESULTAT.csv']=example_csv(TRACE_COLUMNS,[['A','focus','A',0,'','no'],['A','downstream','B',1,'A','no'],['A','downstream','D',1,'A','no'],['A','downstream','C',2,'B','no'],['C','focus','C',0,'','no'],['C','upstream','B',1,'C','no'],['C','upstream','D',1,'C','no'],['C','upstream','A',2,'B','no']])
+  members['TRACE-MODELE.csv']=example_csv(TRACE_INPUT,[])
+  members['GUIDE-FR.txt']+=('\nTRACE-AMONT-AVAL.bat : utilise le modèle TRACE-MODELE.csv (kind,lot,related_lot). Renseignez link pour chaque lien amont → aval, lot pour déclarer un lot isolé, focus pour sélectionner un lot déjà déclaré. Pour chaque lot choisi, le résultat distingue amont et aval, profondeur minimale et lien témoin via_lot, avec indicateur de lot appartenant à un cycle dans les liens déclarés. En cas de chemins équivalents, le premier chemin lexicographique est retenu ; les doublons identiques sont réunis. Un lot inconnu ou un lien vers lui-même est refusé. Maximum 100 000 lignes source, 200 000 résultats et 2 millions de parcours de liens ; répartissez les lots étudiés en plusieurs fichiers si nécessaire. Les résultats décrivent les liens fournis, jamais une traçabilité exhaustive garantie, aucune quantité ou date, certification GS1 ni rappel automatique. Vérifiez les données auprès de vos systèmes métier. Aucun fichier source ni stock réel modifié.\n').encode('utf8')
  data=zip_members(members)
  with zipfile.ZipFile(io.BytesIO(data)) as z:inspect(z);privacy(z);assert z.testzip() is None
  return data
@@ -255,6 +358,7 @@ def verify(data,name,inspect,privacy,spec=None):
    if p.get('modern_pack'):expected_members|={'MODELE.csv','RESULTAT-EXEMPLE.csv'}
    if p.get('promotion_plan'):expected_members|={'promotion-plan.py','launcher-plan.py','PLAN-PROMOTION.bat','PLAN-EXEMPLE.csv','PLAN-MODELE.csv','PLAN-FRAIS-EXEMPLE.csv','PLAN-FRAIS-RESULTAT.csv'}
    if p.get('critical_path'):expected_members|={'critical-path.py','launcher-critical.py','CHEMIN-CRITIQUE.bat','CRITIQUE-EXEMPLE.csv','CRITIQUE-MODELE.csv'}
+   if p.get('bidirectional_trace'):expected_members|={'lot-trace.py','launcher-trace.py','TRACE-AMONT-AVAL.bat','TRACE-EXEMPLE-ENTREE.csv','TRACE-EXEMPLE-RESULTAT.csv','TRACE-MODELE.csv'}
    if set(z.namelist())!=expected_members:raise ValueError('candidate layout')
    for n in z.namelist():(work/n).write_bytes(z.read(n))
   def write(path,values):
@@ -368,6 +472,43 @@ def verify(data,name,inspect,privacy,spec=None):
     if run_critical(invalid,invalid_out).returncode==0 or invalid_out.exists():raise ValueError('invalid critical path accepted')
    previous=recovery.sha(dst2.read_bytes())
    if run_critical(src2,dst2).returncode==0 or recovery.sha(dst2.read_bytes())!=previous:raise ValueError('critical path overwrite guard')
+  if p.get('bidirectional_trace'):
+   def run_trace(src,dst):return subprocess.run([sys.executable,'-X','utf8','-I',str(work/'launcher-trace.py')],input=str(src)+'\n'+str(dst)+'\n',text=True,encoding='utf8',errors='replace',cwd=work,env=env,capture_output=True,timeout=60)
+   import random
+   rng=random.Random(137)
+   for idx in range(24):
+    nodes=[f'L{i}' for i in range(8)];graph=[['lot',n,''] for n in nodes]
+    graph.extend(['link',a,b] for a in nodes for b in nodes if a!=b and rng.randrange(5)==0)
+    graph.extend([['focus',nodes[0],''],['focus',nodes[-1],'']]);rng.shuffle(graph)
+    source=root/'trace.csv';target=root/f'trace-{idx}.csv';source.write_bytes(example_csv(TRACE_INPUT,graph));digest=recovery.sha(source.read_bytes())
+    if run_trace(source,target).returncode:raise ValueError('trace graph failed')
+    with target.open(encoding='utf8',newline='') as stream:
+     reader=csv.reader(stream)
+     if next(reader)!=TRACE_COLUMNS.split(','):raise ValueError('trace columns')
+     trace_verify_rows(graph,list(reader))
+    if recovery.sha(source.read_bytes())!=digest:raise ValueError('trace source changed')
+   sample=root/'trace-exemple.csv'
+   if run_trace(work/'TRACE-EXEMPLE-ENTREE.csv',sample).returncode:raise ValueError('trace example failed')
+   with sample.open(encoding='utf-8-sig',newline='') as a,(work/'TRACE-EXEMPLE-RESULTAT.csv').open(encoding='utf-8-sig',newline='') as b:
+    if list(csv.reader(a))!=list(csv.reader(b)):raise ValueError('trace example mismatch')
+   if (work/'TRACE-MODELE.csv').read_bytes()!=example_csv(TRACE_INPUT,[]):raise ValueError('trace template mismatch')
+   # 20 000 nodes in a chain, exact depth and witness, no recursion depth.
+   n=20000;chain=root/'trace-long.csv';chain_result=root/'trace-long-result.csv';center=n//2
+   chain.write_bytes(example_csv(TRACE_INPUT,[['link',f'L{i:05}',f'L{i+1:05}'] for i in range(n-1)]+[['focus',f'L{center:05}','']]))
+   started=time.perf_counter()
+   if run_trace(chain,chain_result).returncode:raise ValueError('trace chain failed')
+   trace_customer_ms=round((time.perf_counter()-started)*1000)
+   with chain_result.open(encoding='utf8',newline='') as stream:
+    reader=csv.reader(stream)
+    if next(reader)!=TRACE_COLUMNS.split(','):raise ValueError('trace chain columns')
+    expected=[[f'L{center:05}','focus',f'L{center:05}','0','','no']]+[[f'L{center:05}','upstream',f'L{i:05}',str(center-i),f'L{i+1:05}','no'] for i in range(center-1,-1,-1)]+[[f'L{center:05}','downstream',f'L{i:05}',str(i-center),f'L{i-1:05}','no'] for i in range(center+1,n)]
+    if list(reader)!=expected:raise ValueError('trace chain oracle mismatch')
+   malformed=root/'trace-invalid.csv';badout=root/'trace-invalid-out.csv'
+   for graph in ([['focus','absent','']],[['link','A','A'],['focus','A','']],[['lot','A','B'],['focus','A','']],[['link','A','＝1+1'],['focus','A','']]):
+    malformed.write_bytes(example_csv(TRACE_INPUT,graph))
+    if run_trace(malformed,badout).returncode==0 or badout.exists():raise ValueError('invalid trace accepted')
+   old=recovery.sha(sample.read_bytes())
+   if run_trace(work/'TRACE-EXEMPLE-ENTREE.csv',sample).returncode==0 or recovery.sha(sample.read_bytes())!=old:raise ValueError('trace overwrite guard')
   bad=root/'bad.csv';badout=root/'badout.csv'
   for variant in variants:
    write(bad,[variant]);r=run(bad,badout)
@@ -385,7 +526,7 @@ def verify(data,name,inspect,privacy,spec=None):
   if name=='INVOICE-INSTALLMENT-SCHEDULE':
    write(bad,[[f'B{i:04}',120,120,'2026-01-01',1] for i in range(1667)]);r=run(bad,badout)
    if r.returncode==0 or badout.exists():raise ValueError('output cap')
-  return {'input_rows':len(rows),'expected_rows':len(oracle),'runtime_ms':ms,'checks':check_count(name,p),'candidate_sha256':recovery.sha(data),'windows':os.name=='nt','payment_enabled':False,**({'plan_customer_rows':100,'plan_customer_ms':plan_customer_ms} if p.get('promotion_plan') else {}),**({'critical_customer_rows':20000,'critical_customer_ms':critical_customer_ms} if p.get('critical_path') else {})}
+  return {'input_rows':len(rows),'expected_rows':len(oracle),'runtime_ms':ms,'checks':check_count(name,p),'candidate_sha256':recovery.sha(data),'windows':os.name=='nt','payment_enabled':False,**({'plan_customer_rows':100,'plan_customer_ms':plan_customer_ms} if p.get('promotion_plan') else {}),**({'critical_customer_rows':20000,'critical_customer_ms':critical_customer_ms} if p.get('critical_path') else {}),**({'trace_customer_rows':20000,'trace_customer_ms':trace_customer_ms} if p.get('bidirectional_trace') else {})}
 
 def records(state):
  d=pilot.read(Path(state)/'legacy-titan-qualification.json',65536)

@@ -61,6 +61,47 @@ class LegacyQualificationTests(unittest.TestCase):
    print('critical path 100000 tasks (incl. zero-day milestones) in %.3f s'%elapsed,flush=True)
    with src.open('a',encoding='utf8',newline='') as stream:csv.writer(stream).writerow(['EXTRA','',1])
    bad=root/'oversized.csv';self.assertNotEqual(subprocess.run([sys.executable,'-I',str(app),str(src),str(bad)],capture_output=True,timeout=60).returncode,0);self.assertFalse(bad.exists())
+ def test_bidirectional_trace_exact_provenance_and_independent_graph_oracle(self):
+  name='LOT-TRACEABILITY-IMPACT';p=q.PROFILES[name];raw=fixture(name)
+  self.assertEqual(q.revision_scope(name,p,'legacy-safe2'),(5000,5000,10))
+  self.assertEqual(q.revision_scope(name,p,'legacy-pro3'),(5000,5000,14))
+  h,c,f,e,b=q.contract_definition(name)
+  self.assertEqual(q.recovery.sha(q.utilities.source(h,c,b).encode()),p['source_sha256'])
+  with patch.dict(q.PROFILES,{name:{**p,'archive_sha256':q.recovery.sha(raw)}}):
+   upgraded=q.prepare(raw,name,factory.inspect_members,factory.privacy_gate)
+   receipt=q.verify(upgraded,name,factory.inspect_members,factory.privacy_gate)
+   self.assertEqual(receipt['checks'],14);self.assertEqual(receipt['trace_customer_rows'],20000);self.assertGreaterEqual(receipt['trace_customer_ms'],0)
+   print('bidirectional lot trace 20 000 nodes in %d ms'%receipt['trace_customer_ms'],flush=True)
+   with zipfile.ZipFile(io.BytesIO(upgraded)) as z:
+    self.assertEqual(z.read('app.py'),q.hardened(q.utilities.source(h,c,b)).encode())
+    self.assertIn('TRACE-AMONT-AVAL.bat',z.namelist());self.assertIn('TRACE-MODELE.csv',z.namelist())
+ def test_bidirectional_trace_caps_and_exact_cycles(self):
+  import csv,sys,subprocess,tempfile,time
+  from pathlib import Path
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d);app=root/'trace.py';src=root/'network.csv';dst=root/'result.csv'
+   app.write_text(q.trace_source(),encoding='utf8')
+   def run(rows,out):
+    src.write_bytes(q.example_csv(q.TRACE_INPUT,rows));return subprocess.run([sys.executable,'-I',str(app),str(src),str(out)],capture_output=True,timeout=60)
+   n=100000;center=n//2
+   chain=[['link',f'L{i:06}',f'L{i+1:06}'] for i in range(n-1)]+[['focus',f'L{center:06}','']]
+   start=time.perf_counter();self.assertEqual(run(chain,dst).returncode,0);elapsed=time.perf_counter()-start
+   with dst.open(encoding='utf8',newline='') as stream:
+    reader=csv.reader(stream);self.assertEqual(next(reader),q.TRACE_COLUMNS.split(','));self.assertEqual(next(reader),[f'L{center:06}','focus',f'L{center:06}','0','','no'])
+    for i,r in zip(range(center-1,-1,-1),reader):self.assertEqual(r,[f'L{center:06}','upstream',f'L{i:06}',str(center-i),f'L{i+1:06}','no'])
+    for i,r in zip(range(center+1,n),reader,strict=True):self.assertEqual(r,[f'L{center:06}','downstream',f'L{i:06}',str(i-center),f'L{i-1:06}','no'])
+    self.assertEqual(reader.line_num,n+1)
+   print('bidirectional lot trace 100000 nodes in %.3f s'%elapsed,flush=True)
+   cycle=[['link','A','B'],['link','B','C'],['link','C','B'],['link','C','D'],['link','A','D'],['lot','X',''],['focus','B',''],['focus','X','']]
+   cycle_out=root/'cycle.csv';self.assertEqual(run(cycle,cycle_out).returncode,0)
+   with cycle_out.open(encoding='utf8',newline='') as stream:
+    reader=csv.reader(stream);next(reader);q.trace_verify_rows(cycle,list(reader))
+   reordered=root/'cycle-reordered.csv';self.assertEqual(run(list(reversed(cycle))+[['link','A','B']],reordered).returncode,0);self.assertEqual(cycle_out.read_bytes(),reordered.read_bytes())
+   dense=[['link',f'N{i}',f'N{j}'] for i in range(160) for j in range(160) if i!=j]+[['focus',f'N{i}',''] for i in range(100)]
+   output=root/'dense.csv';res=run(dense,output);self.assertNotEqual(res.returncode,0);self.assertFalse(output.exists());self.assertIn(b'trace exploration budget',res.stderr)
+   many=[['link',f'T{i}',f'T{i+1}'] for i in range(999)]+[['focus',f'T{i}',''] for i in range(201)]
+   too_many=root/'too-many-results.csv';res=run(many,too_many);self.assertNotEqual(res.returncode,0);self.assertFalse(too_many.exists());self.assertIn(b'maximum 200000 output rows',res.stderr)
+   bad=root/'oversized.csv';self.assertNotEqual(run(chain+[['lot','EXTRA','']],bad).returncode,0);self.assertFalse(bad.exists())
  def test_customer_pack_output_validation_preserves_calculated_negative_numbers(self):
   import csv,subprocess,sys,tempfile
   from pathlib import Path
