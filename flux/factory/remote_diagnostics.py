@@ -308,6 +308,11 @@ def tick(state, token):
             if legacy is not None:envelope["legacy_titan_qualification"]=encrypt(legacy)
         except Exception:pass
         try:
+            import build_apps
+            proof=build_apps.ui_revision_snapshot(state,now)
+            if proof is not None:envelope["product_revision"]=encrypt(proof)
+        except Exception:pass
+        try:
             import metier_deep
             proof=metier_deep.snapshot(state,now)
             if proof is not None:envelope["metier_deep_qualification"]=encrypt(proof)

@@ -37,6 +37,38 @@ STATIC_PAGE="<!doctype html><html lang=\"fr\"><head><meta charset=\"utf-8\"><met
 STATIC_STYLE=":root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f4f4ef;color:#212824;font:16px/1.6 system-ui,sans-serif}header,footer{padding:18px 5%;border-bottom:1px solid #c9cfc5}nav{display:flex;flex-wrap:wrap;gap:20px;align-items:center}nav strong{margin-right:auto}a{color:#243d31}main{max-width:980px;margin:auto;padding:20px}section{margin:20px 0;padding:24px;background:white;border:1px solid #c9cfc5}.hero{padding:clamp(24px,7vw,72px);background:#e3e9dc}.eyebrow{font-size:12px;letter-spacing:.13em}h1{font-size:clamp(30px,5vw,56px);line-height:1.08;overflow-wrap:anywhere}h2{font-size:25px}label{display:block;font-weight:600;margin:12px 0}textarea{width:100%;min-height:145px;font:14px monospace;padding:12px;border:1px solid #7d8c82}button,.cta{display:inline-block;padding:11px 16px;border:1px solid #243d31;background:white;color:#243d31;cursor:pointer;text-decoration:none}.primary,.cta{background:#243d31;color:white}button:disabled{opacity:.55}code{overflow-wrap:anywhere}footer{font-size:13px}#status{min-height:1.5em}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #a47721;outline-offset:3px}"
 STATIC_VERIFY="const fs=require(\"node:fs\"),path=require(\"node:path\"),assert=require(\"node:assert/strict\");const dir=process.argv[2];const engine=require(path.join(dir,\"engine.js\"));const x=JSON.parse(fs.readFileSync(path.join(dir,\"fixture.json\"),\"utf8\"));const run=s=>engine.parseCSV(engine.run(x.contract,x.header,x.columns,s));assert.deepEqual(run(x.example),[x.columns,...x.expected]);assert.deepEqual(run(\"\\uFEFF\"+x.example),[x.columns,...x.expected]);assert.deepEqual(run(x.header.join(\",\")+\"\\n\"),[x.columns]);assert.throws(()=>run(\"wrong\\n1\\n\"));assert.throws(()=>run(x.header.join(\",\")+\"\\n\\\"unterminated\"));assert.deepEqual(engine.parseCSV('a,b\\r\\n\"hello, world\",\"quote\"\"here\"\\r\\n'),[[\"a\",\"b\"],[\"hello, world\",'quote\"here']]);assert.throws(()=>engine.parseCSV(\"a\".repeat(262145)));console.log(\"7 offline engine checks passed\");"
 
+STATIC_UI_SAFE='"use strict";\nconst $=id=>document.getElementById(id);\nlet generation=0,result="",resultInput=null,loading=false;\nfunction controls(){$("run").disabled=loading||!$("input").value.trim();$("save").disabled=!result||resultInput!==$("input").value;$("run").setAttribute("aria-busy",String(loading));}\nfunction reset(){generation++;loading=false;result="";resultInput=null;$("output").value="";controls();return generation;}\nfunction status(text){$("status").textContent=text;}\n$("sample").onclick=()=>{reset();$("file").value="";$("input").value=FluxConfig.example;controls();status("Exemple chargé.");};\n$("input").oninput=()=>{reset();$("file").value="";status("Données modifiées : recalcul nécessaire.");};\n$("file").onchange=async()=>{const job=reset();const f=$("file").files[0];$("input").value="";loading=true;controls();try{if(!f){status("Aucun fichier sélectionné.");return;}if(f.size>262144){status("Fichier trop volumineux.");return;}status("Lecture du fichier…");const text=await f.text();if(job!==generation)return;$("input").value=text;status("Fichier chargé.");}catch{if(job===generation)status("Lecture impossible.");}finally{if(job===generation){loading=false;controls();}}};\n$("run").onclick=()=>{if(loading||!$("input").value.trim())return;reset();try{const input=$("input").value;result=FluxEngine.run(FluxConfig.contract,FluxConfig.header,FluxConfig.columns,input);resultInput=input;$("output").value=result;controls();status("Traitement terminé. Vérifiez le résultat.");}catch(e){status(e.message);}};\n$("save").onclick=()=>{if(!result||resultInput!==$("input").value){reset();status("Données modifiées : recalcul nécessaire.");return;}const url=URL.createObjectURL(new Blob([result],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="flux-resultat.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};\ncontrols();\n'
+STATIC_SAFETY_HARNESS='const fs=require(\'node:fs\'),vm=require(\'node:vm\'),assert=require(\'node:assert/strict\');\nconst parts=JSON.parse(fs.readFileSync(0,\'utf8\'));const elements={};for(const id of [\'status\',\'file\',\'sample\',\'input\',\'output\',\'run\',\'save\'])elements[id]={value:\'\',files:[],disabled:false,textContent:\'\',attrs:{},setAttribute(k,v){this.attrs[k]=v;}};\nlet downloads=0;const spec={kind:\'rule\',identifier:\'id\',actual:\'value\',threshold:\'limit\',operator:\'gt\'};const ctx={TextEncoder,AbortController,document:{getElementById:id=>elements[id],createElement:()=>({click(){downloads++;}})},FluxConfig:{contract:spec,header:[\'id\',\'value\',\'limit\'],columns:[\'id\',\'observed\',\'threshold\'],example:\'id,value,limit\\nA,2,1\\n\'},Blob,URL:{createObjectURL:()=>"blob:fixture",revokeObjectURL:()=>{}},setTimeout:()=>{}};\nvm.createContext(ctx);vm.runInContext(parts.engine,ctx);vm.runInContext(parts.ui,ctx);const e=elements,input=v=>{e.input.value=v;e.input.oninput();};\nconst run=s=>ctx.FluxEngine.run(spec,ctx.FluxConfig.header,ctx.FluxConfig.columns,s);\n(async()=>{\nassert(e.run.disabled);e.sample.onclick();e.run.onclick();assert.equal(e.output.value,\'id,observed,threshold\\r\\nA,2,1\\r\\n\');assert(!e.save.disabled);e.save.onclick();assert.equal(downloads,1);\nfor(const id of [\'=1+1\',\'+1\',\'-1\',\'@A\',\'＝1\',\'"X;=1"\',\'"X\\nA"\',\'\'])assert.throws(()=>run(\'id,value,limit\\n\'+id+\',2,1\\n\'));\nassert.throws(()=>ctx.FluxEngine.parseCSV(\'é\'.repeat(150000)));assert.equal(ctx.FluxEngine.parseCSV(\'é\'.repeat(131072))[0][0].length,131072);\n// Exact large integers and standard legitimate input are preserved.\nassert.equal(run(\'id,value,limit\\nA,999999999999999999999999999999,999999999999999999999999999998\\n\'),\'id,observed,threshold\\r\\nA,999999999999999999999999999999,999999999999999999999999999998\\r\\n\');\nlet finish;e.file.files=[{size:10,text:()=>new Promise(r=>finish=r)}];const read=e.file.onchange();assert(e.run.disabled);input(\'id,value,limit\\nB,3,1\\n\');finish(\'OLD_FILE\');await read;assert(e.input.value.includes(\'B,3,1\'));e.run.onclick();assert(e.output.value.includes(\'B,3,1\'));\ne.file.files=[{size:262145,text:async()=>{throw Error(\'must not read\')}}];await e.file.onchange();assert.equal(e.input.value,\'\');assert(e.run.disabled);assert(e.save.disabled);\ne.sample.onclick();e.run.onclick();e.input.value=\'changed\';e.save.onclick();assert.equal(downloads,1);assert(e.save.disabled);\nconsole.log(\'PASS 7 offline site safety scenarios\');})().catch(err=>{console.error(err);process.exitCode=1;});\n'
+
+def safe_site_engine():
+    pairs=(
+        ('input.length>LIMIT','input.length>LIMIT||new TextEncoder().encode(input).length>LIMIT'),
+        ('function run(contract,header,columns,input){','function identifier(v){\n  const trimmed=v.trim();const normalized=trimmed.normalize("NFKC");\n  if(!trimmed||trimmed.length>200||/^[=+@-]/.test(normalized)||/[;",]/.test(normalized)||/[\\x00-\\x1f\\x7f]/.test(v))throw Error("Identifiant vide ou non sûr pour CSV");\n  return v;\n}\nfunction run(contract,header,columns,input){'),
+        ('if(op(a,b))result.push([r[contract.identifier],a,b]);','const id=identifier(r[contract.identifier]);if(op(a,b))result.push([id,a,b]);'),
+        ('const id=r.record_id.trim();if(!id)throw Error("Identifiant manquant");','const id=identifier(r.record_id).trim();'),
+        ('const id=r.record_id.trim(),g=r.group_id.trim(),v=number(r.value),lim=number(r.limit);','const id=identifier(r.record_id).trim(),g=identifier(r.group_id).trim(),v=number(r.value),lim=number(r.limit);'),
+    )
+    code=STATIC_ENGINE
+    for old,new in pairs:
+        if code.count(old)!=1:raise ValueError('static engine template mismatch')
+        code=code.replace(old,new,1)
+    return code
+
+def safe_site_members(base,contract,original):
+    members=dict(original)
+    if members.get('engine.js')!=STATIC_ENGINE.encode('utf8') or members.get('interface.js')!=STATIC_UI.encode('utf8'):raise ValueError('unrecognized source site')
+    members['engine.js']=safe_site_engine().encode('utf8');members['interface.js']=STATIC_UI_SAFE.encode('utf8')
+    members['style.css']+=b'button,.cta{min-height:44px}input[type=file]{max-width:100%}textarea{font-size:16px}button:disabled{opacity:1;color:#666;background:#eee}@media(max-width:480px){main{padding:10px}section{padding:12px}}'
+    members['README.txt']+=('\nProtection : 256 Kio UTF-8 réels, identifiants non vides et sans préfixes de formule, séparateurs ou caractères de contrôle ; conserver les identifiants originaux en réserve si le CSV est refusé. Un résultat n’est exportable que pour les données affichées. Aucun accès réseau.\n').encode('utf8')
+    return members
+
+def verify_site_safety(members,node):
+    if members.get('engine.js')!=safe_site_engine().encode('utf8') or members.get('interface.js')!=STATIC_UI_SAFE.encode('utf8'):raise ValueError('unexpected static UI source')
+    data=json.dumps({'engine':members['engine.js'].decode('utf8'),'ui':members['interface.js'].decode('utf8')})
+    result=subprocess.run([node,'-e',STATIC_SAFETY_HARNESS],input=data.encode(),capture_output=True,timeout=20,check=True)
+    if result.stdout.strip()!=b'PASS 7 offline site safety scenarios':raise ValueError('site safety acceptance failed')
+    return 7
+
 def approved_sites(db):
     import titan_innovation,build_utilities
     titan_innovation.init(db)
@@ -76,7 +108,10 @@ def verify_site(path,base,contract,node=None):
     """Run only exact trusted generated JS against an independently supplied fixture."""
     expected=site_members(base,contract)
     with zipfile.ZipFile(path) as z:
-        if sorted(z.namelist())!=sorted(expected) or any(z.read(n)!=data for n,data in expected.items()):raise ValueError("unrecognized static edition")
+        def matches(members):return sorted(z.namelist())==sorted(members) and all(z.read(n)==data for n,data in members.items())
+        if not matches(expected):
+            expected=safe_site_members(base,contract,expected)
+            if not matches(expected):raise ValueError("unrecognized static edition")
     node=node or shutil.which("node")
     if not node:raise OSError("Node runtime unavailable")
     with tempfile.TemporaryDirectory() as d:
@@ -88,6 +123,25 @@ def verify_site(path,base,contract,node=None):
         for name in ("config.js","interface.js"):
             subprocess.run([node,"--check",str(folder/name)],cwd=folder,check=True,timeout=15,capture_output=True)
     return ["exact_archive","expected_output_js","utf8_bom","empty_input","invalid_header","malformed_csv","quoted_csv","bounded_input","interface_syntax"]
+
+def prepare_site_ui_revision(raw,base,contract,digest,inspect,privacy_gate,node):
+    import io
+    if hashlib.sha256(raw).hexdigest()!=digest:raise ValueError('old site digest mismatch')
+    original=site_members(base,contract);safe=safe_site_members(base,contract,original)
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        privacy_gate(z)
+        if sorted(z.namelist())==sorted(safe) and all(z.read(k)==v for k,v in safe.items()):return None
+        if sorted(z.namelist())!=sorted(original) or any(z.read(k)!=v for k,v in original.items()) or z.testzip():raise ValueError('unrecognized source site')
+    stream=io.BytesIO()
+    with zipfile.ZipFile(stream,'w',zipfile.ZIP_DEFLATED) as z:
+        for k,v in sorted(safe.items()):
+            info=zipfile.ZipInfo(k,(2020,1,1,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;z.writestr(info,v)
+    data=stream.getvalue()
+    with tempfile.TemporaryDirectory() as d:
+        path=Path(d)/'candidate.zip';path.write_bytes(data);inspect(path)
+        with zipfile.ZipFile(path) as z:privacy_gate(z)
+        checks=verify_site(path,base,contract,node)
+    return data,len(checks),verify_site_safety(safe,node)
 
 def produce_sites(db,state,inspect,privacy_gate,limit=5):
     import os,time,re,build_utilities,titan_queue,titan_innovation
@@ -103,13 +157,17 @@ def produce_sites(db,state,inspect,privacy_gate,limit=5):
         retry_after REAL NOT NULL DEFAULT 0,error TEXT)""")
     db.commit()
     built={r[0] for r in db.execute("SELECT artifact_sha256 FROM titan_tasks WHERE state='built'")}
-    results=[]
+    results=[];revision_attempted=False
     for base,contract in sorted(approved_sites(db).items()):
         if len(results)>=max(1,min(10,limit)):break
         if not re.fullmatch(r"FLUX-PY-[A-Z0-9-]{1,140}",base):continue
         sku=base+"-SITE-V1";dest=out/(sku+".zip")
         old=db.execute("SELECT digest,attempts,retry_after FROM static_site_editions WHERE sku=?",(sku,)).fetchone()
-        if old and old[0] and dest.is_file() and not dest.is_symlink() and hashlib.sha256(dest.read_bytes()).hexdigest()==old[0]:continue
+        if old and old[0] and dest.is_file() and not dest.is_symlink() and hashlib.sha256(dest.read_bytes()).hexdigest()==old[0]:
+            if not revision_attempted and os.name=='nt' and os.environ.get('GITHUB_ACTIONS')!='true':
+                import build_apps
+                revision_attempted=build_apps.upgrade_ui_artifact(db,state,dest,old[0],lambda raw:prepare_site_ui_revision(raw,base,contract,old[0],inspect,privacy_gate,node))
+            continue
         if old and (old[1]>=5 or old[2]>time.time()):continue
         source=state/"output"/"utilities"/(base+".zip")
         if not source.is_file() or source.is_symlink() or hashlib.sha256(source.read_bytes()).hexdigest() not in built:continue
@@ -122,8 +180,9 @@ def produce_sites(db,state,inspect,privacy_gate,limit=5):
                 if z.read("app.py")!=build_utilities.source(h,c,b).encode("utf8") or z.read("example.csv")!=(h+"\n"+f).encode("utf8"):raise ValueError("base archive mismatch")
             with tempfile.TemporaryDirectory(dir=out) as d:
                 staged=Path(d)/dest.name
+                members=safe_site_members(base,contract,site_members(base,contract));verify_site_safety(members,node)
                 with zipfile.ZipFile(staged,"w",zipfile.ZIP_DEFLATED) as z:
-                    for n,data in site_members(base,contract).items():z.writestr(n,data)
+                    for n,data in members.items():z.writestr(n,data)
                 inspect(staged)
                 with zipfile.ZipFile(staged) as z:privacy_gate(z)
                 verify_site(staged,base,contract,node)
