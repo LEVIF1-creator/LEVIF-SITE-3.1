@@ -101,7 +101,7 @@ def run(db,state,inspect,privacy_gate,limit=10,workers=1,should_continue=lambda:
             sku,definition=contracts[spec["generator_version"]]
             with tempfile.TemporaryDirectory(dir=state) as d:
                 stage=Path(d)
-                build_utilities.build_one(stage,sku,definition,enhanced_launcher=True)
+                build_utilities.build_one(stage,sku,definition,enhanced_launcher=True,generic_safety=True)
                 archive=stage/(sku+".zip")
                 expected=member_hashes(archive)
                 dest=output/archive.name
@@ -123,8 +123,11 @@ def run(db,state,inspect,privacy_gate,limit=10,workers=1,should_continue=lambda:
                     if not sku.startswith("FLUX-PY-INNOV-"):raise ValueError("existing version differs")
                     with tempfile.TemporaryDirectory(dir=state) as old_stage:
                         prior=Path(old_stage)
-                        build_utilities.build_one(prior,sku,definition)
-                        if actual!=member_hashes(prior/(sku+".zip")):raise ValueError("existing version differs")
+                        # Exact V113 launcher package first, then pre-V113 package.
+                        build_utilities.build_one(prior,sku,definition,enhanced_launcher=True)
+                        if actual!=member_hashes(prior/(sku+".zip")):
+                            build_utilities.build_one(prior,sku,definition)
+                            if actual!=member_hashes(prior/(sku+".zip")):raise ValueError("existing version differs")
                 digest=hashlib.sha256(dest.read_bytes()).hexdigest()
             return digest,None
         except Exception as exc:
