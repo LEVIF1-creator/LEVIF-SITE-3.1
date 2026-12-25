@@ -1111,6 +1111,19 @@
       "description": "Repère les reculs de conversion par canal entre deux périodes comparables, en tenant compte du volume minimal et du seuil de variation choisi. N’intervient pas sur les campagnes."
     },
     {
+      "sku": "FLUX-PY-INNOV-A4580196C7531B5847D9055AFE3D6D040E575D76F602005A56559A34ADA7A160",
+      "title": "Ventilation de la démarque constatée et expliquée",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "a8dde618e968e7a24b415f380f39f7ff48131c96d0d24f73b4dfde8a0628dae2",
+      "occupation_codes": [
+        "D1502"
+      ],
+      "description": "Rapproche le stock théorique, le comptage validé et les pertes identifiées. Sépare démarque expliquée, écarts inexpliqués et surplus, sans modifier le stock."
+    },
+    {
       "sku": "FLUX-PY-INNOV-A87D57B9F35FFDF05643E531C0FB5551B783648A94A0CD1699F8D611FEB84E89",
       "title": "Prévision des besoins en feuilles et lots de support",
       "brand": "LEVIF FLUX",
@@ -1385,6 +1398,19 @@
       "description": "Compare les segments et locales prévus aux livraisons reçues. Signale les traductions manquantes, livrées en double ou hors périmètre, sans modifier les fichiers."
     },
     {
+      "sku": "FLUX-PY-INNOV-DA1067AF6DFC56C04A606F479E0B5E38CD84102F64A94F3C49E45A6156760D5C",
+      "title": "Suivi du pickup hôtelier par date d’arrivée",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "52338a1ada6fc71cc4042023a3cdbd59c35d719d61c11010c1b999488bc1b4bf",
+      "occupation_codes": [
+        "G1411"
+      ],
+      "description": "Mesure l’évolution nette des réservations entre deux instantanés par date d’arrivée et catégorie. Compare au pickup cible, sans extrapolation ni modification des réservations."
+    },
+    {
       "sku": "FLUX-PY-INNOV-DF08488A287C84E896FC6AD1F6EB507010EE0F1B81BD76D6DBF995051057C554",
       "title": "Allocation de ressources — request id",
       "brand": "LEVIF FLUX",
@@ -1458,6 +1484,19 @@
         "D1225"
       ],
       "description": "Identifie les demandes de liste d’attente compatibles avec un créneau, suivant leur durée et l’autorisation déclarée. Propose un ordre de traitement sans contacter les clients."
+    },
+    {
+      "sku": "FLUX-PY-INNOV-EFFC7B44EFA904F8C090C0A6EEE51AAD7323B44131626252A6E770FAF6874ECA",
+      "title": "Contrôle du circuit de revue des campagnes par révision",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "7889a0faefc1dbda39e1794225d670ee522709016610aa9114e0b15784ef8836",
+      "occupation_codes": [
+        "E1109"
+      ],
+      "description": "Compare le circuit de revue attendu avec les traces enregistrées pour la révision actuelle. Distingue les avis absents, anciens ou doublés sans autoriser une diffusion."
     },
     {
       "sku": "FLUX-PY-INNOV-F17B125BE9415CFB6308F09F796309E4AF133208F33AA66053A5281A48366573",
