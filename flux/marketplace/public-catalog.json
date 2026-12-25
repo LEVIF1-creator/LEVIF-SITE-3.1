@@ -274,6 +274,19 @@
       ]
     },
     {
+      "sku": "FLUX-METIER-L1304-MINUTAGE-SEQUENCES-V1",
+      "title": "Contrôle des minutages déclarés par séquence",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "27404ab2139a3852659c9451db05cbe7a96f5a3c0dbe62c41a9d844eb91812ff",
+      "occupation_codes": [
+        "L1304"
+      ],
+      "description": "Compare les intervalles prévus aux minutages effectivement relevés par séquence. Repère les débuts trop précoces, fins tardives et séquences absentes ou hors feuille."
+    },
+    {
       "sku": "FLUX-METIER-M1716-COMPTEURS-CAMPAGNE-V1",
       "title": "Contrôle du périmètre et des compteurs de campagne",
       "brand": "LEVIF FLUX",
