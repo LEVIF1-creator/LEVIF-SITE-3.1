@@ -139,8 +139,7 @@ def save_checkpoint(path,data):
 
 def valid_historical_evidence(product):
     """Allow only the narrowly defined, source-bound historical proof schema."""
-    from heritage_publication import PROFILES
-    from heritage_qualification import package_revision
+    from heritage_publication import PROFILES,expected_revision
     from heritage_recovery import registry
     proof=product.get("technical_evidence")
     if not isinstance(proof,dict) or set(proof)!={"kind","checks","input_rows","output_rows","alert_rows","runtime_ms","original_sha256","historical_revision"}:
@@ -157,7 +156,7 @@ def valid_historical_evidence(product):
         # corrected candidate gets its own revision only after a new replay.
         revision=proof["historical_revision"]
         if revision not in (metier_deep.REV,metier_deep.revision(name)):return False
-    else:revision=package_revision(ident) if group=="deep" else "baseline1"
+    else:revision=expected_revision(ident,group)
     return (product.get("family")=="Python" and product.get("status")=="fixture_tested"
             and product.get("title")==title and proof["kind"]=="independent_windows_fixture"
             and all(type(proof[k]) is int for k in ("checks","input_rows","output_rows","alert_rows","runtime_ms"))
@@ -178,12 +177,16 @@ def publish_partitioned(remote,export,merge,checkpoint=None,limit=LEAF):
     incoming=index_products(export["products"])
     allowed={"sku","title","brand","family","status","payment_enabled","sha256","occupation_codes","technical_evidence","qualified_revision","description"}
     from profession_next_workflows import exact_metadata
+    from heritage_publication import DESCRIPTIONS as HISTORICAL_COPY
     copy=exact_metadata()
     for p in incoming.values():
         if set(p)-allowed or p.get("payment_enabled") is not False or p.get("status") not in {"fixture_tested","technical_candidate"} or p.get("family") not in FAMILIES or not isinstance(p.get("sha256"),str) or not SHA.fullmatch(p["sha256"]) or not isinstance(p.get("title"),str) or p.get("brand")!="LEVIF FLUX" or not isinstance(p.get("occupation_codes",[]),list) or any(not isinstance(c,str) or not CODE.fullmatch(c) for c in p.get("occupation_codes",[])):raise PartitionError("unsafe public candidate")
         if "description" in p:
             info=copy.get(p["sku"])
-            if not info or p["family"]!="Python" or p["status"]!="fixture_tested" or p["description"]!=info[1]:
+            historical=HISTORICAL_COPY.get(p["sku"])
+            if historical is not None:
+                if p["description"]!=historical or not valid_historical_evidence(p):raise PartitionError("unsafe historical description")
+            elif not info or p["family"]!="Python" or p["status"]!="fixture_tested" or p["description"]!=info[1]:
                 raise PartitionError("unsafe candidate description")
         if "technical_evidence" in p and not valid_historical_evidence(p):
             raise PartitionError("invalid historical evidence")

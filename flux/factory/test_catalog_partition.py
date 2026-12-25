@@ -98,6 +98,21 @@ class PartitionTests(unittest.TestCase):
                     {**upgraded,"qualified_revision":{**revision,"candidate_sha256":profile["archive_sha256"]}}]:
             with self.assertRaises(cp.PartitionError):cp.publish_partitioned(remote,export([bad]),factory.merge_public_feed)
         self.assertEqual(remote.commits,prior)
+    def test_current_historical_revision_and_customer_copy_remain_private(self):
+        import heritage_publication as pub
+        from heritage_recovery import registry
+        rows=[]
+        for ident,(sku,title,n,out,alerts,group) in pub.PROFILES.items():
+            if sku not in pub.DESCRIPTIONS:continue
+            original=registry(Path(cp.__file__).with_name('heritage-register.json'))[ident]
+            proof={'kind':'independent_windows_fixture','checks':6,'input_rows':n,'output_rows':out,'alert_rows':alerts,'runtime_ms':150,'original_sha256':original,'historical_revision':pub.expected_revision(ident,group)}
+            rows.append({'sku':sku,'title':title,'brand':'LEVIF FLUX','family':'Python','status':'fixture_tested','payment_enabled':False,'sha256':cp.digest(sku.encode()),'description':pub.DESCRIPTIONS[sku],'technical_evidence':proof})
+        self.assertEqual(len(rows),6);remote=Remote([]);cp.publish_partitioned(remote,export(rows),factory.merge_public_feed);self.assertEqual({r['sku']:r for r in remote.rows()},{r['sku']:cp.public_product(r) for r in rows})
+        self.assertTrue(all('technical_evidence' not in r and 'qualified_revision' not in r for r in remote.rows()))
+        rule=next(r for r in rows if r['sku']=='FLUX-REGLES-OPTIONS-V1');prior=remote.commits
+        for bad in [{**rule,'technical_evidence':{**rule['technical_evidence'],'historical_revision':'baseline1'}},{**rule,'description':'Texte non validé'},{k:v for k,v in rule.items() if k!='technical_evidence'}]:
+            with self.assertRaises(cp.PartitionError):cp.publish_partitioned(remote,export([bad]),factory.merge_public_feed)
+        self.assertEqual(prior,remote.commits)
     def test_remove_existing_proofs_without_changing_commercial_fields(self):
         old=p(1,price_cents=3900,stripe_price_id="price_existing",payment_enabled=True,
               technical_evidence={"runtime_ms":42},qualified_revision={"checks":6})
