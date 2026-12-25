@@ -1187,8 +1187,8 @@ def titan_plan(settings=None):
         # existing production builders. Do not spend automatic design cycles on clones.
         report["production_policy"]={"distinct_functions_first":True,"derived_webapps_and_sites":False,
                                      "make_is_paired_format":True}
-        design_status("webapp_editions_revision")
-        report["webapp_editions"]=revise_preserved_format(db,STATE,settings,budget("webapp_editions_revision",settings),"apps")
+        design_status("webapp_editions")
+        report["webapp_editions"]=revise_preserved_format(db,STATE,settings,budget("webapp_editions",settings),"apps")
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status("make_editions")
         limits=budget("make_editions",settings)
@@ -1198,8 +1198,8 @@ def titan_plan(settings=None):
             except (OSError,ValueError,sqlite3.Error) as e:report["make_editions"]={"status":"deferred","error":type(e).__name__}
         else:report["make_editions"]={"status":"paused"}
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
-        design_status("static_sites_revision")
-        report["static_sites"]=revise_preserved_format(db,STATE,settings,budget("static_sites_revision",settings),"web")
+        design_status("static_sites")
+        report["static_sites"]=revise_preserved_format(db,STATE,settings,budget("static_sites",settings),"web")
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status('experimental')
         limits=budget("experimental",settings)
