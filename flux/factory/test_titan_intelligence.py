@@ -90,13 +90,13 @@ class ExactDeliveryRouteTests(unittest.TestCase):
         from contextlib import closing
         with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(':memory:')) as db:
             root=Path(d)
-            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],2)
+            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],3)
             self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],0)
-            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':2})
-            self.assertEqual(discovery.route_contracts(db)['new_contracts'],2)
-            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],2)
-            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],2)
-            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['H2206'],['N4105']])
+            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':3})
+            self.assertEqual(discovery.route_contracts(db)['new_contracts'],3)
+            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],3)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],3)
+            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['H2206'],['N1303'],['N4105']])
             self.assertEqual(discovery.route_contracts(db)['new_contracts'],0)
 
     def test_exact_delivery_coverage_and_return_against_exhaustive_oracle(self):
@@ -228,3 +228,103 @@ class ExactLinearCutTests(unittest.TestCase):
             bad=[r[:] for r in rows];bad[0][-1]=500;run(bad,'impossible-trim',False)
             bad=[r[:] for r in rows];bad[1][2]='=2+2';run(bad,'unsafe-identity',False)
             run(bulk+[['B20','stock','S',1000,3,5],['B20','piece','P',300,'','']],'too-many-batches',False)
+
+class ExactLotCostTests(unittest.TestCase):
+    def test_exact_lot_cost_against_independent_order_subsets(self):
+        import random,time
+        from build_utilities import CURATED_WORKFLOWS
+        h,o,f,e,body=CURATED_WORKFLOWS['LOGISTICS-EXACT-LOT-COST-PLAN'];rng=random.Random(826)
+        def oracle(demands,opening,setup,hold):
+            # Enumerate arbitrary order periods, then simulate consumption and
+            # top-up just enough to meet all demand before the next chosen date.
+            n=len(demands);best=None
+            for bits in range(1<<n):
+                chosen=[i for i in range(n) if bits>>i&1];stock=opening;cost=count=0
+                for i,d in enumerate(demands):
+                    if i in chosen:
+                        end=next((x for x in chosen if x>i),n);q=max(0,sum(demands[i:end])-stock)
+                        if q:stock+=q;cost+=setup;count+=1
+                    stock-=d
+                    if stock<0:break
+                    cost+=hold*stock
+                else:
+                    rank=(cost,count)
+                    if best is None or rank<best:best=rank
+            return best
+        def fixture(sku,demands,opening,setup,hold):
+            return [["config",sku,'','',opening,setup,hold]]+[["demand",sku,i+1,d,'','',''] for i,d in enumerate(demands)]
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);app=root/'app.py';app.write_text(source(h,o,body),encoding='utf8')
+            def run(rows,name,ok=True):
+                src=root/(name+'-in.csv');dst=root/(name+'-out.csv')
+                with src.open('w',encoding='utf8',newline='') as stream:w=csv.writer(stream);w.writerow(h.split(','));w.writerows(rows)
+                q=subprocess.run([sys.executable,str(app),str(src),str(dst)],capture_output=True,timeout=40)
+                if not ok:self.assertNotEqual(q.returncode,0);self.assertFalse(dst.exists());return
+                self.assertEqual(q.returncode,0,q.stderr.decode(errors='replace'))
+                with dst.open(encoding='utf8',newline='') as stream:return list(csv.DictReader(stream))
+            cases={};data=[]
+            for i in range(80):
+                sku=f'S{i:02d}';d=[rng.randrange(6) for _ in range(1+i%9)];opening=rng.randrange(13);setup=rng.randrange(15);hold=rng.randrange(6);cases[sku]=(d,opening,setup,hold);data.extend(fixture(sku,d,opening,setup,hold))
+            rng.shuffle(data);result=run(data,'oracle')
+            for sku,(demand,opening,setup,hold) in cases.items():
+                rows=[r for r in result if r['sku']==sku];summary=rows[-1];self.assertEqual(summary['status'],'horizon_total');self.assertEqual(len(rows),len(demand)+1);stock=opening;cost=count=0
+                for i,(r,d) in enumerate(zip(rows,demand),1):
+                    q=int(r['order_units']);self.assertGreaterEqual(q,0);self.assertEqual((int(r['period']),int(r['demand_units']),int(r['opening_inventory'])),(i,d,stock));stock+=q-d;self.assertGreaterEqual(stock,0);fee=setup if q else 0;cost+=fee+stock*hold;count+=bool(q)
+                    self.assertEqual((int(r['closing_inventory']),int(r['setup_cost_cents']),int(r['holding_cost_cents']),int(r['total_cost_cents'])),(stock,fee,stock*hold,fee+stock*hold))
+                self.assertEqual((cost,count),oracle(demand,opening,setup,hold));self.assertEqual(int(summary['total_cost_cents']),cost);self.assertEqual(stock,max(0,opening-sum(demand)));self.assertEqual(int(summary['order_units']),max(0,sum(demand)-opening))
+            rng.shuffle(data);self.assertEqual(run(data,'reordered'),result)
+            bulk=[]
+            for i in range(100):bulk.extend(fixture(f'M{i:03d}',[1]*120,0,3,1))
+            t=time.perf_counter();res=run(bulk,'bounded-max');self.assertEqual(len(res),12100);summ=[r for r in res if r['status']=='horizon_total'];self.assertEqual(len(summ),100);self.assertTrue(all(int(r['total_cost_cents'])==240 and int(r['order_units'])==120 and int(r['closing_inventory'])==0 for r in summ));self.assertEqual(sum(r['status']=='order' for r in res),4000);print('Exact lot cost 100 x 120 periods, local wall milliseconds',round((time.perf_counter()-t)*1000),flush=True)
+            sample=fixture('B',[2,0,5],1,2,1);run(sample+[sample[-1]],'duplicate',False);run(sample[:2]+sample[3:],'missing-period',False);run(sample[1:],'missing-config',False);run(fixture('BIG',[1]*121,0,2,1),'too-many-periods',False);run(bulk+fixture('M100',[1],0,2,1),'too-many-items',False)
+            bad=[r[:] for r in sample];bad[0][1]='=1+1';run(bad,'unsafe-identity',False)
+            bad=fixture('HUGE',[0]*120,10**9,0,10**6);run(bad,'cost-overflow',False)
+
+class MakeCodeEditionTests(unittest.TestCase):
+    def test_curated_make_code_local_exact_workloads_no_service(self):
+        import io,json,zipfile,build_make_code as code,build_utilities,pilot_qualification as pilot,factory
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            for name,(profile,max_rows) in code.WORKFLOWS.items():
+                with self.subTest(workflow=name):
+                    definition=next(x for x in pilot.PRODUCT_PROFILES if x[1]==name);base='FLUX-PY-INNOV-'+definition[2];contract={'kind':'curated','workflow':name};digest='a'*64
+                    members=code.code_edition_members(base,contract,digest);dest=root/(profile+'.zip')
+                    with zipfile.ZipFile(dest,'w') as z:
+                        for k,v in members.items():z.writestr(k,v)
+                    with zipfile.ZipFile(dest) as z:factory.privacy_gate(z)
+                    self.assertEqual(len(code.verify_code_edition(dest,base,contract,digest,stress=True)),4)
+                    design=json.loads(members['scenario-design.json']);self.assertFalse(design['autoActivate']);self.assertFalse(design['scope']['make_execution_verified']);self.assertEqual(design['modules'][1]['config']['mapper']['language'],'python')
+                    # No untrusted source execution: changed code rejected at the boundary.
+                    design['modules'][1]['config']['mapper']['codeEditorPython']='raise RuntimeError("untrusted")'
+                    with self.assertRaises(ValueError):code.simulate(design,base,contract,members['EXEMPLE-ENTREE.json'].decode())
+    def test_code_edition_enqueues_only_exact_proven_base_and_remains_unpurchasable(self):
+        import os,sqlite3,json,build_make,build_make_code as code,build_utilities,pilot_qualification as pilot,titan_innovation,titan_design,titan_build,titan_discovery,factory,factory_control
+        from contextlib import closing
+        from unittest.mock import patch
+        name='LOGISTICS-EXACT-LOT-COST-PLAN';definition=next(x for x in pilot.PRODUCT_PROFILES if x[1]==name);base='FLUX-PY-INNOV-'+definition[2];contract={'kind':'curated','workflow':name};lot=tuple(n for n in titan_discovery.RESEARCHED_NEEDS if n[-1]==name)
+        with tempfile.TemporaryDirectory() as td:
+            state=Path(td).resolve();resources={'available_memory_bytes':4*factory_control.GIB,'disk_free_bytes':10*factory_control.GIB,'cpu_count':4,'load_per_cpu':0.1}
+            with closing(sqlite3.connect(state/'titan-queue.db')) as db,patch.dict(build_utilities.PROGRAMS,{},clear=True),patch.object(titan_discovery,'RESEARCHED_NEEDS',lot),patch.object(factory_control,'resource_snapshot',return_value=resources):
+                self.assertEqual(titan_discovery.register_researched_needs(db)['new_candidates'],1);self.assertEqual(titan_discovery.route_contracts(db)['new_contracts'],1);self.assertEqual(titan_innovation.evaluate_pending(db,state)['fixture_passed'],1);self.assertEqual(titan_innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],1)
+                titan_design.seed(db);batch=titan_build.run(db,state,factory.inspect,factory.privacy_gate);self.assertEqual(len(batch),1);self.assertTrue(batch[0]['built'])
+                self.assertEqual(build_make.produce_rule_editions(db,state,factory.inspect,factory.privacy_gate)['new'],0)
+                with patch.object(factory,'STATE',state),patch.object(factory,'discover',return_value=[]),patch.object(pilot,'qualify_one_product'):factory.cycle(publish=False)
+                pilot.qualify_one_product(state,factory_control.defaults());self.assertIsNone(code.base_proof(state,base,contract));pilot.qualify_one_product(state,factory_control.defaults())
+                if os.name!='nt':
+                    self.assertIsNone(code.base_proof(state,base,contract))
+                    # Test-only Windows receipt simulation, not physical proof.
+                    for path in (state/'product-qualification.json',state/'product-stress.json'):
+                        doc=json.loads(path.read_bytes());doc['products']['lot_cost_exact']['windows']=True;factory_control.atomic_json(path,doc)
+                digest=code.base_proof(state,base,contract);self.assertIsNotNone(digest)
+                report=build_make.produce_rule_editions(db,state,factory.inspect,factory.privacy_gate);self.assertEqual(report['new'],1);self.assertFalse(report['make_import_verified']);self.assertEqual(report['commercially_qualified'],0)
+                dest=state/'output'/'make-editions'/(base+'-MAKE-V1.zip');self.assertTrue(dest.is_file())
+                with patch.object(factory,'STATE',state):
+                    quality=factory.quality(dest);self.assertEqual(quality['status'],'make_candidate_import_review_required');self.assertFalse(quality['make_import_verified']);self.assertIn('exact_scenario_design',quality['runtime_checks'])
+                self.assertEqual(build_make.produce_rule_editions(db,state,factory.inspect,factory.privacy_gate)['new'],0)
+                with patch.object(factory,'STATE',state),patch.object(factory,'discover',return_value=[]),patch.object(pilot,'qualify_one_product'):factory.cycle(publish=False)
+                feed=json.loads((state/'public-catalog.json').read_bytes());matches=[r for r in feed['products'] if r['sku']==base+'-MAKE-V1'];self.assertEqual(len(matches),1)
+                row=matches[0];self.assertEqual((row['family'],row['status'],row['payment_enabled']),('Make','technical_candidate',False));self.assertIn('import et exécution dans Make restent à valider',row['description']);self.assertTrue(row['title'].endswith(' — Make'));self.assertNotIn('technical_evidence',row)
+                old=dest.read_bytes();doc=json.loads((state/'product-stress.json').read_bytes());doc['products']['lot_cost_exact']['sha256']='f'*64;factory_control.atomic_json(state/'product-stress.json',doc)
+                with patch.object(factory,'STATE',state),self.assertRaises(ValueError):factory.quality(dest)
+                self.assertEqual(dest.read_bytes(),old)

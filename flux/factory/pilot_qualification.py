@@ -201,6 +201,7 @@ PRODUCT_PROFILES=(
     ('hotel_arrivals','HOTEL-ARRIVAL-WINDOW-WORKLOAD','96459B20F1B2045DF76B46E620FDFEF57E6AB1549238BD5D21F2ABA3DE0A1362',None),
     ('delivery_exact','DELIVERY-EXACT-TIME-WINDOW-ROUTE','43C65089664391192D98974DCE99CC7BFA5657CB766F74049DF0B211CCF2E798',None),
     ('cut_exact','WOOD-LINEAR-CUT-PLAN-EXACT','A688D0BCCE3F78BE525541B01F141720C3B616D84BFA088AAA01BC4AF0B52247',None),
+    ('lot_cost_exact','LOGISTICS-EXACT-LOT-COST-PLAN','3FCEF4951C8A07483D576B83D57780C02ED32257FA08C2D80E08BB0B1012C014',None),
 )
 
 def independent_workload(profile,scale=1):
@@ -212,6 +213,24 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='lot_cost_exact':
+        # Four independently known optima: setup 3 / holding 1 / unit demand
+        # has min 2 cost per period, tie minimum number of 3-period lots;
+        # zero setup orders only on demand; zero holding one replenishment;
+        # opening stock covering the horizon has no new order.
+        for i in range(25*scale):
+            sku=f'S{i:03d}';kind=i%4;opening,setup,hold=(0,3,1) if kind==0 else (i%7,0,2) if kind==1 else (i%5,7,0) if kind==2 else (121+i%11,3,2)
+            inputs.append(['config',sku,'','',opening,setup,hold]);stock=opening;setup_sum=hold_sum=order_sum=0
+            for period in range(1,121):
+                inputs.append(['demand',sku,period,1,'','','']);prior=stock
+                if kind==0:order=3 if (period-1)%3==0 else 0
+                elif kind==1:order=1 if period>opening else 0
+                elif kind==2:order=120-opening if period==opening+1 else 0
+                else:order=0
+                stock=prior+order-1;fee=setup if order else 0;carrying=hold*stock;setup_sum+=fee;hold_sum+=carrying;order_sum+=order
+                outputs.append([sku,period,1,prior,order,stock,fee,carrying,fee+carrying,'order' if order else 'no_order'])
+            outputs.append([sku,'',120,opening,order_sum,stock,setup_sum,hold_sum,setup_sum+hold_sum,'horizon_total'])
+        return list(reversed(inputs)),outputs
     if profile=='cut_exact':
         # Equal weighted pieces fill two, three or four placements exactly.
         # The independent lower bound ceil(total/capacity) equals the trivial
@@ -814,7 +833,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)

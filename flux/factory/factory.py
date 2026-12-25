@@ -205,14 +205,18 @@ def quality(p):
                     report.update(status="analysis_app_candidate_browser_review_required",runtime_fixture_passed=True,
                                   runtime_checks=checks,input_columns=spec[0].split(","),output_columns=spec[1].split(","))
         if p.parent.name=="make-editions" and p.stem.endswith("-MAKE-V1"):
-            import build_make
+            import build_make,build_make_code
             from contextlib import closing
             base=p.stem.removesuffix("-MAKE-V1")
             if (STATE/"titan-queue.db").is_file():
                 with closing(sqlite3.connect(STATE/"titan-queue.db",timeout=30)) as queue_db:
-                    contract=build_make.approved_rules(queue_db).get(base)
+                    contract=build_make.approved_rules(queue_db).get(base) or build_make_code.approved_contracts(queue_db).get(base)
                 if contract:
-                    checks=build_make.verify_rule_edition(p,base,contract)
+                    if contract.get('kind')=='curated':
+                        digest=build_make_code.base_proof(STATE,base,contract)
+                        if digest is None:raise ValueError('Make code base proof unavailable')
+                        checks=build_make_code.verify_code_edition(p,base,contract,digest)
+                    else:checks=build_make.verify_rule_edition(p,base,contract)
                     report.update(status="make_candidate_import_review_required",runtime_checks=checks,make_import_verified=False)
         if p.parent.name=="static-sites" and p.stem.endswith("-SITE-V1"):
             import build_web
@@ -433,6 +437,11 @@ def cycle(publish=True):
         if not family:continue
         public.append({"sku":sku,"title":innovation_titles.get(sku,sku.removeprefix("FLUX-PY-").removesuffix("-001").replace("-"," ").title()),"brand":"LEVIF FLUX","family":family,"status":"fixture_tested" if family=="Python" else "technical_candidate","payment_enabled":False,"sha256":record["variants"][0]["sha256"]})
         if family=="Python" and sku in innovation_occupations:public[-1]["occupation_codes"]=innovation_occupations[sku]
+        if family=="Make" and "exact_scenario_design" in record['variants'][0].get('technical_evidence',{}).get('runtime_checks',[]):
+            base=sku.removesuffix('-MAKE-V1')
+            if base in innovation_titles:public[-1]['title']=innovation_titles[base]+' — Make'
+            if base in innovation_occupations:public[-1]['occupation_codes']=innovation_occupations[base]
+            public[-1]['description']='Édition Make du calcul métier FLUX. Le moteur et ses exemples sont vérifiés hors ligne ; import et exécution dans Make restent à valider. Aucun envoi ni connexion externe préconfigurés.'
     try:
         import heritage_publication
         public=heritage_publication.attach(public,heritage_publication.collect(STATE,ROOT))

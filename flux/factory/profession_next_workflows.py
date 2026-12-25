@@ -1124,3 +1124,72 @@ _CUT_EXAMPLE='A,stock,S,1000,5,10\nA,piece,P1,600,,\nA,piece,P2,350,,\nA,piece,P
 WORKFLOWS['WOOD-LINEAR-CUT-PLAN-EXACT']=(_CUT_HEADER,_CUT_OUTPUT,_CUT_EXAMPLE,[['A','1','P1','600','5','605','375','allocated'],['A','1','P2','350','5','960','20','allocated'],['A','1','','','5','960','20','bar_total'],['A','','P3','990','5','','','too_long']],CUT_PLAN_EXACT)
 GUIDES['WOOD-LINEAR-CUT-PLAN-EXACT']=('Optimisation exacte de débit linéaire en atelier','Traiter au maximum 20 lots indépendants de 16 pièces. Une ligne stock par lot définit la longueur identique des barres, la perte réservée par pièce (trait de coupe) et la marge à retirer à chaque extrémité. Une ligne piece par pièce avec identifiant unique et longueur en millimètres ; laisser les colonnes de marge et de trait vides. Le calcul minimise le nombre de barres parmi les pièces compatibles et donne le reliquat de capacité utile par barre. Les pièces trop longues sont signalées ; aucune pièce n’est silencieusement éliminée. Hypothèses : barres identiques en longueur, matériau et section compatibles par lot, une perte par pièce même la dernière ; pas de stock de chutes hétérogènes, défauts de matière, tolérance machine, optimisation 2D ni commande de machine. Vérifier les mesures réelles et la proposition avant fabrication.')
 DESCRIPTIONS['WOOD-LINEAR-CUT-PLAN-EXACT']='Calcule la quantité minimale de barres identiques nécessaire à de petits lots de pièces, en réservant le trait de coupe et les marges aux extrémités. Présente les affectations, les longueurs restantes et les pièces trop longues, sans piloter les machines.'
+
+# Exact bounded dynamic lot sizing: known demand, constant nonnegative setup
+# and holding costs, zero lead time, unlimited order quantities. Advisory only.
+LOT_COST_EXACT = """import re
+from collections import defaultdict
+groups=defaultdict(lambda:{'config':None,'demand':{}})
+identity=re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}')
+for r in rows:
+    kind,sku=r['kind'],r['sku']
+    if not identity.fullmatch(sku):raise ValueError('invalid stock identifier')
+    g=groups[sku]
+    if len(groups)>100:raise ValueError('maximum 100 independent items')
+    if kind=='config':
+        if g['config'] is not None or r['period'] or r['demand_units']:raise ValueError('invalid or duplicate configuration')
+        opening,setup,hold=(integer(r[k]) for k in ('opening_stock','setup_cents','holding_cents_per_unit_period'))
+        if opening>10**9 or max(setup,hold)>10**6:raise ValueError('configuration outside supported range')
+        g['config']=(opening,setup,hold)
+    elif kind=='demand':
+        if any(r[k] for k in ('opening_stock','setup_cents','holding_cents_per_unit_period')):raise ValueError('unexpected configuration in demand row')
+        period,demand=integer(r['period']),integer(r['demand_units'])
+        if not 1<=period<=120 or demand>10**6 or period in g['demand']:raise ValueError('invalid or duplicate period')
+        g['demand'][period]=demand
+    else:raise ValueError('invalid row kind')
+for sku,g in sorted(groups.items()):
+    if g['config'] is None or not g['demand']:raise ValueError('configuration and demand required')
+    opening,setup,hold=g['config'];n=max(g['demand'])
+    if set(g['demand'])!=set(range(1,n+1)):raise ValueError('periods must be contiguous including zero demand')
+    # Opening stock is consumed first. Its unavoidable carrying cost is
+    # independent of new orders; optimize only demand not already covered.
+    remaining=opening;needs=[];demand=[g['demand'][i] for i in range(1,n+1)]
+    for i,qty in enumerate(demand,1):
+        used=min(remaining,qty);remaining-=used
+        if qty>used:needs.append((i,qty-used))
+    # Constant nonnegative holding cost and identical setup: there is an
+    # optimum ordering only when net inventory would run out. Partition
+    # positive net demand into successive lots, costing each lot exactly.
+    m=len(needs);sumq=[0];sumt=[0]
+    for i,q in needs:sumq.append(sumq[-1]+q);sumt.append(sumt[-1]+i*q)
+    dp=[(0,0)]+[None]*m;prev=[None]*(m+1)
+    for end in range(1,m+1):
+        best=None
+        for start in range(end):
+            at=needs[start][0];qty=sumq[end]-sumq[start]
+            carried=sumt[end]-sumt[start]-at*qty
+            candidate=(dp[start][0]+setup+hold*carried,dp[start][1]+1,start)
+            if best is None or candidate<best:best=candidate
+        dp[end]=best[:2];prev[end]=best[2]
+    orders={};end=m
+    while end:
+        start=prev[end];orders[needs[start][0]]=sumq[end]-sumq[start];end=start
+    stock=opening;setup_total=holding_total=0;limit=2**53-1;result=[]
+    for i,qty in enumerate(demand,1):
+        prior=stock;order=orders.get(i,0);stock+=order-qty
+        if stock<0:raise ValueError('internal stock conservation')
+        fee=setup if order else 0;carrying=hold*stock;setup_total+=fee;holding_total+=carrying
+        if setup_total+holding_total>limit:raise ValueError('cost outside supported exact range')
+        result.append([sku,i,qty,prior,order,stock,fee,carrying,fee+carrying,'order' if order else 'no_order'])
+    # Independently recompute holding for opening stock to cross-check DP total.
+    remaining=opening;unavoidable=0
+    for qty in demand:remaining=max(0,remaining-qty);unavoidable+=hold*remaining
+    if stock!=remaining or setup_total+holding_total!=dp[m][0]+unavoidable:raise ValueError('cost conservation')
+    out.extend(result)
+    out.append([sku,'',sum(demand),opening,sum(orders.values()),stock,setup_total,holding_total,setup_total+holding_total,'horizon_total'])"""
+_LOT_HEADER='kind,sku,period,demand_units,opening_stock,setup_cents,holding_cents_per_unit_period'
+_LOT_OUTPUT='sku,period,demand_units,opening_inventory,order_units,closing_inventory,setup_cost_cents,holding_cost_cents,total_cost_cents,status'
+_LOT_EXAMPLE='config,A,,,2,10,1\ndemand,A,1,3,,,\ndemand,A,2,2,,,\ndemand,A,3,4,,,\n'
+WORKFLOWS['LOGISTICS-EXACT-LOT-COST-PLAN']=(_LOT_HEADER,_LOT_OUTPUT,_LOT_EXAMPLE,[['A','1','3','2','7','6','10','6','16','order'],['A','2','2','6','0','4','0','4','4','no_order'],['A','3','4','4','0','0','0','0','0','no_order'],['A','','9','2','7','0','10','10','20','horizon_total']],LOT_COST_EXACT)
+GUIDES['LOGISTICS-EXACT-LOT-COST-PLAN']=('Plan d’approvisionnement multi-périodes à coût minimal','Saisir pour chaque référence une ligne config avec stock initial en unités, coût fixe par commande en centimes et coût de stockage par unité restant en fin de période, puis les lignes demand numérotées de 1 à 120 sans lacune, y compris les périodes à zéro. Optimise exactement le coût de lancement des commandes et de stockage, avec demandes connues et coûts constants non négatifs, livraison immédiate, sans rupture planifiée. Le stock initial est consommé en premier et son coût de stockage inévitable est inclus ; l’excédent initial demeure signalé. Quantité totale commandée fixée par le besoin net : le prix unitaire constant n’entre pas dans la comparaison. Coût exprimé en centimes d’une même devise. Jusqu’à 100 références indépendantes, 120 périodes chacune. Pas de délai fournisseur, capacité, quantité minimale, prix variable, péremption, prévision ou stock de sécurité calculé. Aucun achat ou changement de stock. Contrôler les hypothèses avant de décider.')
+DESCRIPTIONS['LOGISTICS-EXACT-LOT-COST-PLAN']='Compare le coût fixe des commandes et le coût de stockage pour répartir les approvisionnements sur un horizon de demandes connues. Produit un calendrier de quantités, de stocks et de coûts, avec un minimum exact sous les hypothèses déclarées, sans passer de commande.'

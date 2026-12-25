@@ -124,8 +124,9 @@ SPECIFIC_NEEDS=(
 RESEARCHED_NEEDS=(
     ('N4105','Ordre de tournée avec créneaux','Avec une matrice de temps déclarée, maximiser les visites réalisables et minimiser le retour à la base sans dépasser les horaires.','DELIVERY-EXACT-TIME-WINDOW-ROUTE'),
     ('H2206','Débit linéaire optimisé en atelier','Minimiser le nombre de barres identiques pour un petit lot de pièces avec marge aux extrémités et perte par pièce, signaler celles trop longues.','WOOD-LINEAR-CUT-PLAN-EXACT'),
+    ('N1303','Plan de commandes à coût minimal','Planifier les commandes et stocks par périodes à partir de demandes connues et de coûts fixes de commande et de stockage par unité.','LOGISTICS-EXACT-LOT-COST-PLAN'),
 )
-RESEARCHED_REVISION='research:'+hashlib.sha256(b'France Travail N4105 conducteur-livreur; H2206 menuiserie; independent fixed time matrix and bounded linear cut models v2').hexdigest()
+RESEARCHED_REVISION='research:'+hashlib.sha256(b'France Travail N4105 conducteur-livreur; H2206 menuiserie; N1303 approvisionnement; independent fixed time matrix, bounded linear cut and exact lot cost models v3').hexdigest()
 def register_researched_needs(db):
     db.execute("CREATE TABLE IF NOT EXISTS discovery_needs(id TEXT PRIMARY KEY, occupation TEXT, title TEXT, benefit TEXT, source_revision TEXT)")
     added=0
