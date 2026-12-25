@@ -1009,7 +1009,10 @@ class PilotQualificationTests(unittest.TestCase):
             state=Path(d).resolve();definition=p.PRODUCT_PROFILES[-1]
             self.assertEqual(definition[0],'delivery_exact')
             resources={'available_memory_bytes':4*factory_control.GIB,'disk_free_bytes':10*factory_control.GIB,'cpu_count':4,'load_per_cpu':0.1}
-            with closing(sqlite3.connect(state/'titan-queue.db')) as db,patch.dict(build_utilities.PROGRAMS,{},clear=True):
+            # This exact archive fixture isolates the delivery need; the production router retains every researched need.
+            delivery=tuple(n for n in titan_discovery.RESEARCHED_NEEDS if n[-1]=='DELIVERY-EXACT-TIME-WINDOW-ROUTE')
+            self.assertEqual(len(delivery),1)
+            with closing(sqlite3.connect(state/'titan-queue.db')) as db,patch.dict(build_utilities.PROGRAMS,{},clear=True),patch.object(titan_discovery,'RESEARCHED_NEEDS',delivery):
                 self.assertEqual(titan_discovery.register_researched_needs(db)['new_candidates'],1)
                 self.assertEqual(titan_discovery.route_contracts(db)['new_contracts'],1)
                 self.assertEqual(titan_innovation.evaluate_pending(db,state)['fixture_passed'],1)
