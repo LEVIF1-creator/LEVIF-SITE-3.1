@@ -2,6 +2,16 @@
   "schema": 1,
   "products": [
     {
+      "sku": "FLUX-ACOMPTES-COMMANDES-V1",
+      "title": "Acomptes affectés aux commandes",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "8b034dcb22a8c77649c3b26eaf69f72389cd29b574e19b8aeb4e348e482c4dcd",
+      "description": "Reconstitue les affectations d’acomptes, libérations et commandes annulées. Signale les incohérences et distingue le disponible confirmé des montants à vérifier, sans effectuer de paiement."
+    },
+    {
       "sku": "FLUX-CADRAN-REPARTI-V1",
       "title": "Cadran réparti — reconstitution des relevés",
       "brand": "LEVIF FLUX",
@@ -9,6 +19,16 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "570db1a214137f18563b9f55b3eb7a5c6fbf03b6d4cefcf7bf3355d09657de5c"
+    },
+    {
+      "sku": "FLUX-CAPACITE-NETTE-V1",
+      "title": "Capacité nette des machines et charge déclarée",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "467bce815d89371c8ebd04be828c221416414a19444857a92464868d37c072c8",
+      "description": "Calcule les périodes d’ouverture réellement disponibles après les interruptions déclarées. Compare la capacité nette à la charge prévue en évitant les doubles déductions."
     },
     {
       "sku": "FLUX-COUVERTURE-ARCHIVES-V1",
@@ -36,6 +56,36 @@
       "status": "fixture_tested",
       "payment_enabled": false,
       "sha256": "800ff0b5be3189f3f383c58c2046b1919bd756d59516461dcbcacbb82cc42dee"
+    },
+    {
+      "sku": "FLUX-FIFO-V1",
+      "title": "Contrôle de l’ordre FIFO des sorties de stock",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "c968950dc81f04b88d17f465130444fe64c6bb0277985c5f0195aa63baa5fbe5",
+      "description": "Reconstitue les lots disponibles et bloqués à partir du journal de stock, puis compare les prélèvements déclarés à l’ordre des lots les plus anciens. Ne modifie pas les stocks."
+    },
+    {
+      "sku": "FLUX-INVENTAIRE-DECALE-V1",
+      "title": "Rapprochement des inventaires à horaires décalés",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "b29bfe8aaa76f71777f60042ca214cdf434125e1710df84b110f59940efa49aa",
+      "description": "Ramène des comptages réalisés à des horaires différents à un arrêté commun grâce aux mouvements déclarés. Identifie les quantités à rapprocher et les mouvements sans justificatif."
+    },
+    {
+      "sku": "FLUX-KITS-V1",
+      "title": "Préparation de kits complets avec substitutions",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "4a8a40bc9b1ae826c48d0f2232dc80dcf8552b2e7b86933f2c5c9d81a944cf39",
+      "description": "Simule la préparation complète des kits selon leur priorité, leurs besoins et leurs substitutions autorisées. Évite de réserver virtuellement un kit incomplet et présente les manques."
     },
     {
       "sku": "FLUX-METIER-B1605-CYCLE-REMISES-V1",
@@ -2144,6 +2194,16 @@
       "status": "technical_candidate",
       "payment_enabled": false,
       "sha256": "230b033b5758e8f63b700a6e77ffdee9d59beb687f181e892b8d8f6ff235870e"
+    },
+    {
+      "sku": "FLUX-REGLES-OPTIONS-V1",
+      "title": "Contrôle des règles de compatibilité des options",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "d511a50977a8137a1232e42b39dc172769639d8619bb16f9c2b9e945c1c2c3d7",
+      "description": "Analyse les combinaisons d’options selon les contraintes explicites de configuration. Identifie les options inaccessibles, les combinaisons compatibles et des exemples de choix possibles."
     },
     {
       "sku": "FLUX-RETOURS-RAPPROCHER-V1",
