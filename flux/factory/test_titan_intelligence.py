@@ -90,13 +90,13 @@ class ExactDeliveryRouteTests(unittest.TestCase):
         from contextlib import closing
         with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(':memory:')) as db:
             root=Path(d)
-            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],1)
+            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],2)
             self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],0)
-            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':1})
-            self.assertEqual(discovery.route_contracts(db)['new_contracts'],1)
-            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],1)
-            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],1)
-            self.assertEqual(list(discovery.public_specific_occupations(db).values()),[['N4105']])
+            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':2})
+            self.assertEqual(discovery.route_contracts(db)['new_contracts'],2)
+            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],2)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],2)
+            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['H2206'],['N4105']])
             self.assertEqual(discovery.route_contracts(db)['new_contracts'],0)
 
     def test_exact_delivery_coverage_and_return_against_exhaustive_oracle(self):
@@ -174,3 +174,57 @@ class ExactDeliveryRouteTests(unittest.TestCase):
             r=run(impossible,'impossible');self.assertEqual([x['status'] for x in r],['partial_return','not_scheduled'])
 
 if __name__=="__main__":unittest.main()
+
+class ExactLinearCutTests(unittest.TestCase):
+    def test_exact_linear_cut_against_independent_partitions(self):
+        import random,time
+        from build_utilities import CURATED_WORKFLOWS
+        h,o,f,e,body=CURATED_WORKFLOWS['WOOD-LINEAR-CUT-PLAN-EXACT'];rng=random.Random(631)
+        def oracle(weights,capacity):
+            # Enumerate assignments to unordered bins, unlike implementation's subset-order DP.
+            weights=sorted(weights,reverse=True);best=len(weights)
+            if not weights:return 0
+            def visit(i,loads):
+                nonlocal best
+                if i==len(weights):best=min(best,len(loads));return
+                if len(loads)>=best:return
+                seen=set()
+                for j,load in enumerate(loads):
+                    if load in seen or load+weights[i]>capacity:continue
+                    seen.add(load);loads[j]+=weights[i];visit(i+1,loads);loads[j]-=weights[i]
+                visit(i+1,loads+[weights[i]])
+            visit(0,[]);return best
+        def fixture(batch,n):
+            stock=rng.randrange(150,301);kerf=rng.randrange(0,6);trim=rng.randrange(0,10);pieces={f'P{i:02d}':rng.randrange(1,stock+30) for i in range(n)}
+            return [[batch,'stock','S',stock,kerf,trim]]+[[batch,'piece',key,size,'',''] for key,size in pieces.items()],stock,kerf,trim,pieces
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);app=root/'app.py';app.write_text(source(h,o,body),encoding='utf8')
+            def run(rows,name,ok=True):
+                src=root/(name+'-in.csv');dst=root/(name+'-out.csv')
+                with src.open('w',encoding='utf8',newline='') as stream:
+                    w=csv.writer(stream);w.writerow(h.split(','));w.writerows(rows)
+                q=subprocess.run([sys.executable,str(app),str(src),str(dst)],capture_output=True,timeout=40)
+                if not ok:self.assertNotEqual(q.returncode,0);self.assertFalse(dst.exists());return
+                self.assertEqual(q.returncode,0,q.stderr.decode(errors='replace'))
+                with dst.open(encoding='utf8',newline='') as stream:return list(csv.DictReader(stream))
+            for wave in range(3):
+                allrows=[];cases={}
+                for i in range(20):
+                    batch=f'B{i:02d}';rows,stock,kerf,trim,pieces=fixture(batch,1+(20*wave+i)%9);allrows.extend(rows);cases[batch]=(stock,kerf,trim,pieces)
+                rng.shuffle(allrows);result=run(allrows,f'oracle{wave}')
+                for batch,(stock,kerf,trim,pieces) in cases.items():
+                    capacity=stock-2*trim;fits={k for k,v in pieces.items() if v+kerf<=capacity};rows=[r for r in result if r['batch_id']==batch];allocated=[r for r in rows if r['status']=='allocated'];totals=[r for r in rows if r['status']=='bar_total'];too_long=[r['piece_id'] for r in rows if r['status']=='too_long']
+                    self.assertEqual(sorted(r['piece_id'] for r in allocated),sorted(fits));self.assertEqual(sorted(too_long),sorted(set(pieces)-fits));self.assertEqual(len(totals),oracle([pieces[k]+kerf for k in fits],capacity))
+                    for total in totals:
+                        used=0
+                        for r in [r for r in allocated if r['bar_number']==total['bar_number']]:
+                            used+=pieces[r['piece_id']]+kerf;self.assertEqual((int(r['used_mm']),int(r['remaining_mm'])),(used,capacity-used));self.assertLessEqual(used,capacity)
+                        self.assertEqual((int(total['used_mm']),int(total['remaining_mm'])),(used,capacity-used))
+                rng.shuffle(allrows);self.assertEqual(run(allrows,f'reorder{wave}'),result)
+            rows=[['M','stock','S',1000,3,5]]+[['M','piece',f'P{i:02d}',300,'',''] for i in range(16)]
+            t=time.perf_counter();a=run(rows,'maximum');self.assertEqual(sum(r['status']=='bar_total' for r in a),6);self.assertEqual(sum(r['status']=='allocated' for r in a),16);print('Exact cut 16 pieces, local wall milliseconds',round((time.perf_counter()-t)*1000),flush=True)
+            bulk=[[f'B{i:02d}',*r[1:]] for i in range(20) for r in rows];t=time.perf_counter();a=run(bulk,'bounded-bulk');self.assertEqual(sum(r['status']=='bar_total' for r in a),120);self.assertEqual(sum(r['status']=='allocated' for r in a),320);print('Exact cut 20x16, local wall milliseconds',round((time.perf_counter()-t)*1000),flush=True)
+            run(rows+[rows[-1]],'duplicate',False);run(rows[1:],'missing-stock',False);run(rows+[['M','piece','P16',300,'','']],'oversized',False)
+            bad=[r[:] for r in rows];bad[0][-1]=500;run(bad,'impossible-trim',False)
+            bad=[r[:] for r in rows];bad[1][2]='=2+2';run(bad,'unsafe-identity',False)
+            run(bulk+[['B20','stock','S',1000,3,5],['B20','piece','P',300,'','']],'too-many-batches',False)

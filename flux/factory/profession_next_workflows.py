@@ -1064,3 +1064,63 @@ _DELIVERY_EXAMPLE='R,shift,D,,480,600,\nR,stop,A,,480,530,10\nR,stop,B,,510,570,
 WORKFLOWS['DELIVERY-EXACT-TIME-WINDOW-ROUTE']=(_DELIVERY_HEADER,_DELIVERY_OUTPUT,_DELIVERY_EXAMPLE,[['R','1','A','15','495','495','505','0','scheduled'],['R','2','B','10','515','515','525','0','scheduled'],['R','3','D','10','535','535','535','0','complete_return']],DELIVERY_WINDOWS)
 GUIDES['DELIVERY-EXACT-TIME-WINDOW-ROUTE']=('Planification exacte des petites tournées à créneaux','Préparer jusqu’à 40 tournées indépendantes de 1 à 12 visites. Pour chaque tournée : une ligne shift avec dépôt et début/fin de service (minutes de 0 à 1440 sur la même journée), une ligne stop par visite avec heure au plus tôt, heure limite de fin et durée, puis une ligne leg pour chaque trajet dirigé entre dépôt et visites, durée en minutes. Le calcul maximise les visites réalisables et, parmi elles, minimise l’heure de retour, avec des durées fixes fournies ; il ne minimise pas les kilomètres. Les visites non retenues sont explicitement signalées. Les pauses, capacités et contraintes réglementaires ne sont pas calculées : réserver des créneaux compatibles avant utilisation et contrôler la proposition. Pas de GPS, de trafic temps réel ni d’envoi automatique.')
 DESCRIPTIONS['DELIVERY-EXACT-TIME-WINDOW-ROUTE']='Planifie les petites tournées de livraison par créneaux horaires à partir de vos propres durées de trajet. Repère les visites impossibles dans les horaires déclarés, calcule le meilleur nombre de visites et l’heure de retour la plus précoce pour ce nombre. Le calcul s’effectue localement, sans abonnement cartographique.'
+
+# Exact bounded one-dimensional stock allocation for small workshop batches.
+# User supplies dimensions, trim and kerf; no machine instructions or control.
+CUT_PLAN_EXACT = """import re
+from collections import defaultdict
+plans=defaultdict(lambda:{'stock':None,'pieces':{}})
+identity=re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}')
+for r in rows:
+    batch,kind,key=r['batch_id'],r['kind'],r['item_id']
+    if not identity.fullmatch(batch) or not identity.fullmatch(key):raise ValueError('invalid identifier')
+    g=plans[batch]
+    if len(plans)>20:raise ValueError('maximum 20 independent batches')
+    length=integer(r['length_mm'])
+    if not 0<length<=1000000:raise ValueError('length outside supported range')
+    if kind=='stock':
+        if g['stock'] is not None:raise ValueError('duplicate stock specification')
+        kerf,trim=integer(r['kerf_mm']),integer(r['trim_each_end_mm'])
+        if kerf>1000 or trim>100000 or 2*trim>=length:raise ValueError('invalid kerf or trimming')
+        g['stock']=(length,kerf,trim)
+    elif kind=='piece':
+        if r['kerf_mm'] or r['trim_each_end_mm'] or key in g['pieces']:raise ValueError('invalid or duplicate piece')
+        g['pieces'][key]=length
+        if len(g['pieces'])>16:raise ValueError('maximum 16 pieces per batch')
+    else:raise ValueError('unknown row kind')
+for batch,g in sorted(plans.items()):
+    if g['stock'] is None or not g['pieces']:raise ValueError('stock and pieces required')
+    stock,kerf,trim=g['stock'];capacity=stock-2*trim
+    ids=sorted(k for k,v in g['pieces'].items() if v+kerf<=capacity)
+    weights=[g['pieces'][k]+kerf for k in ids];n=len(ids);full=(1<<n)-1
+    # Every ordering is represented by successive subsets. For fixed count of
+    # bars, the smaller load on the last bar dominates all future additions.
+    # Lexicographic DP therefore proves the minimum bar count without MIP.
+    dp=[None]*(full+1);previous=[None]*(full+1);dp[0]=(0,0)
+    for mask in range(full+1):
+        bars,load=dp[mask];remaining=full^mask
+        while remaining:
+            bit=remaining&-remaining;remaining-=bit;i=bit.bit_length()-1
+            new_bar=bars==0 or load+weights[i]>capacity
+            candidate=(bars+1,weights[i]) if new_bar else (bars,load+weights[i])
+            target=mask|bit
+            if dp[target] is None or candidate<dp[target]:dp[target]=candidate;previous[target]=(mask,i,new_bar)
+    order=[];mask=full
+    while mask:
+        prior,i,new_bar=previous[mask];order.append((i,new_bar));mask=prior
+    order.reverse();bar=0;used=0
+    for i,new_bar in order:
+        if new_bar:
+            if bar:out.append([batch,bar,'','',kerf,used,capacity-used,'bar_total'])
+            bar+=1;used=0
+        used+=weights[i];key=ids[i]
+        out.append([batch,bar,key,g['pieces'][key],kerf,used,capacity-used,'allocated'])
+    if bar:out.append([batch,bar,'','',kerf,used,capacity-used,'bar_total'])
+    for key in sorted(set(g['pieces'])-set(ids)):
+        out.append([batch,'',key,g['pieces'][key],kerf,'','','too_long'])"""
+_CUT_HEADER='batch_id,kind,item_id,length_mm,kerf_mm,trim_each_end_mm'
+_CUT_OUTPUT='batch_id,bar_number,piece_id,length_mm,kerf_mm,used_mm,remaining_mm,status'
+_CUT_EXAMPLE='A,stock,S,1000,5,10\nA,piece,P1,600,,\nA,piece,P2,350,,\nA,piece,P3,990,,\n'
+WORKFLOWS['WOOD-LINEAR-CUT-PLAN-EXACT']=(_CUT_HEADER,_CUT_OUTPUT,_CUT_EXAMPLE,[['A','1','P1','600','5','605','375','allocated'],['A','1','P2','350','5','960','20','allocated'],['A','1','','','5','960','20','bar_total'],['A','','P3','990','5','','','too_long']],CUT_PLAN_EXACT)
+GUIDES['WOOD-LINEAR-CUT-PLAN-EXACT']=('Optimisation exacte de débit linéaire en atelier','Traiter au maximum 20 lots indépendants de 16 pièces. Une ligne stock par lot définit la longueur identique des barres, la perte réservée par pièce (trait de coupe) et la marge à retirer à chaque extrémité. Une ligne piece par pièce avec identifiant unique et longueur en millimètres ; laisser les colonnes de marge et de trait vides. Le calcul minimise le nombre de barres parmi les pièces compatibles et donne le reliquat de capacité utile par barre. Les pièces trop longues sont signalées ; aucune pièce n’est silencieusement éliminée. Hypothèses : barres identiques en longueur, matériau et section compatibles par lot, une perte par pièce même la dernière ; pas de stock de chutes hétérogènes, défauts de matière, tolérance machine, optimisation 2D ni commande de machine. Vérifier les mesures réelles et la proposition avant fabrication.')
+DESCRIPTIONS['WOOD-LINEAR-CUT-PLAN-EXACT']='Calcule la quantité minimale de barres identiques nécessaire à de petits lots de pièces, en réservant le trait de coupe et les marges aux extrémités. Présente les affectations, les longueurs restantes et les pièces trop longues, sans piloter les machines.'

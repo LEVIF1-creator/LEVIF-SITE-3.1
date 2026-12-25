@@ -123,8 +123,9 @@ SPECIFIC_NEEDS=(
 # not evidence of paying demand. Keep it separate from source catalogue rows.
 RESEARCHED_NEEDS=(
     ('N4105','Ordre de tournée avec créneaux','Avec une matrice de temps déclarée, maximiser les visites réalisables et minimiser le retour à la base sans dépasser les horaires.','DELIVERY-EXACT-TIME-WINDOW-ROUTE'),
+    ('H2206','Débit linéaire optimisé en atelier','Minimiser le nombre de barres identiques pour un petit lot de pièces avec marge aux extrémités et perte par pièce, signaler celles trop longues.','WOOD-LINEAR-CUT-PLAN-EXACT'),
 )
-RESEARCHED_REVISION='research:'+hashlib.sha256(b'France Travail N4105 conducteur-livreur; independent fixed time matrix model v1').hexdigest()
+RESEARCHED_REVISION='research:'+hashlib.sha256(b'France Travail N4105 conducteur-livreur; H2206 menuiserie; independent fixed time matrix and bounded linear cut models v2').hexdigest()
 def register_researched_needs(db):
     db.execute("CREATE TABLE IF NOT EXISTS discovery_needs(id TEXT PRIMARY KEY, occupation TEXT, title TEXT, benefit TEXT, source_revision TEXT)")
     added=0
