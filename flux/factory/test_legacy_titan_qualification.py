@@ -6,7 +6,7 @@ import legacy_titan_qualification as q
 def fixture(name,spec=None):
  h,c,f,e,b=q.contract_definition(name,spec)
  members={'app.py':q.utilities.source(h,c,b).encode(),'example.csv':(h+'\n'+f).encode(),'README.txt':b'Existing synthetic test fixture.', 'START.bat':b'@echo off\r\npy -3.12 app.py example.csv result.csv\r\n'}
- if name=='LOGISTICS-CARTON-DIMENSION-MATCH':members.update({'launcher.py':q.utilities.PROFESSION_LAUNCHER.encode(),'GUIDE-FR.txt':b'Existing guide','START.bat':q.START})
+ if name in ('LOGISTICS-CARTON-DIMENSION-MATCH','TRANSLATION-REVERSE-WORKDAY-SCHEDULE'):members.update({'launcher.py':q.utilities.PROFESSION_LAUNCHER.encode(),'GUIDE-FR.txt':b'Existing guide','START.bat':q.START})
  return q.zip_members(members)
 
 class LegacyQualificationTests(unittest.TestCase):
@@ -86,6 +86,96 @@ class LegacyQualificationTests(unittest.TestCase):
    forged={**new,'qualified_revision':{**new['qualified_revision'],'original_sha256':'b'*64}}
    self.assertEqual(factory.merge_public_feed({'products':[existing]},{'products':[forged]})[0]['products'],[existing])
    live={**existing,'payment_enabled':True};self.assertEqual(q.attach_revisions([live],None),[live])
+ def test_schedule_rank_randomized_byte_parity_and_bounds(self):
+  import csv,random,subprocess,sys,tempfile
+  from datetime import date,timedelta
+  from pathlib import Path
+  name='TRANSLATION-REVERSE-WORKDAY-SCHEDULE';h,c,f,e,body=q.contract_definition(name)
+  source=q.utilities.source(h,c,body);optimized=q.optimized_schedule_source(source);rng=random.Random(437)
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d);original=root/'original.py';candidate=root/'candidate.py'
+   original.write_text(source,encoding='utf8');candidate.write_text(optimized,encoding='utf8');rows=[]
+   for i in range(400):
+    project=f'P{i:04d}';due=date(2028,2,29)+timedelta(days=rng.randrange(-1000,1000));n=rng.randint(1,8)
+    for j in range(1,n+1):rows.append([project,'phase',j,f'P{j}',rng.randint(1,365),due.isoformat(),''])
+    for offset in rng.sample(range(900),25):rows.append([project,'closed','','','',due.isoformat(),(due-timedelta(days=offset)).isoformat()])
+   rng.shuffle(rows);src=root/'input.csv'
+   with src.open('w',encoding='utf8',newline='') as fp:csv.writer(fp).writerows([h.split(',')]+rows)
+   outputs=[]
+   for script in (original,candidate):
+    out=root/(script.stem+'.csv');subprocess.run([sys.executable,'-I',str(script),str(src),str(out)],check=True,capture_output=True,timeout=60)
+    outputs.append(out.read_bytes())
+   self.assertEqual(*outputs)
+   # Calendar underflow must be rejected, with no partial output.
+   bad=root/'bad.csv';target=root/'bad-out.csv'
+   with bad.open('w',encoding='utf8',newline='') as fp:csv.writer(fp).writerows([h.split(','),['P','phase',1,'P1',2,'0001-01-01','']])
+   self.assertNotEqual(subprocess.run([sys.executable,'-I',str(candidate),str(bad),str(target)],capture_output=True,timeout=30).returncode,0)
+   self.assertFalse(target.exists())
+
+ def test_shipping_revision_scope_and_public_identity(self):
+  name='SHIPMENT-WEIGHT-BINNING';p=q.PROFILES[name];sku=p['sku'];original=p['archive_sha256']
+  self.assertEqual(q.revision_scope(name,p,'legacy-safe2'),(5000,5000,10))
+  self.assertEqual(q.revision_scope(name,p,'legacy-fast3'),(25000,25000,10))
+  self.assertIsNone(q.revision_scope(name,p,'../../bad'))
+  existing={'sku':sku,'sha256':original,'title':'existing','status':'fixture_tested','payment_enabled':False,'price_cents':2900}
+  for version,n in (('legacy-safe2',5000),('legacy-fast3',25000)):
+   receipt=[name,sku,original,'a'*64,n,n,123,10]
+   with patch.object(q,'verified_receipts',return_value=[receipt]):
+    revised=q.attach_revisions([existing],None)[0]
+    self.assertEqual(revised['qualified_revision']['version'],version)
+    self.assertTrue(q.valid_revision(sku,original,revised['qualified_revision']))
+    self.assertFalse(q.valid_revision(sku,original,{**revised['qualified_revision'],'version':'legacy-fast3' if version=='legacy-safe2' else 'legacy-safe2'}))
+    merged,_=factory.merge_public_feed({'products':[existing]},{'products':[revised]})
+    self.assertEqual(merged['products'],[existing])
+
+ def test_shipping_segment_tree_randomized_byte_parity(self):
+  import csv,random,subprocess,sys,tempfile
+  from pathlib import Path
+  name='SHIPMENT-WEIGHT-BINNING';h,c,f,e,body=q.contract_definition(name)
+  source=q.hardened(q.utilities.source(h,c,body));optimized=q.optimized_shipping_source(source)
+  rng=random.Random(437)
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d);original=root/'original.py';candidate=root/'candidate.py'
+   original.write_text(source,encoding='utf8');candidate.write_text(optimized,encoding='utf8')
+   rows=[]
+   for category,n in [('A',1),('B',31),('C',32),('D',4000)]:
+    for i in range(n):rows.append([category,category+f'{i:05d}',rng.randint(1,1000),1000])
+   src=root/'input.csv'
+   with src.open('w',encoding='utf8',newline='') as fp:csv.writer(fp).writerows([h.split(',')]+rows)
+   outputs=[]
+   for script in (original,candidate):
+    out=root/(script.stem+'.csv');subprocess.run([sys.executable,'-I',str(script),str(src),str(out)],check=True,capture_output=True,timeout=60)
+    outputs.append(out.read_bytes())
+   self.assertEqual(*outputs)
+
+ @unittest.skipUnless(os.name=='nt','Windows private physical path handling')
+ def test_windows_shipping_preserves_prior_version_and_recovers(self):
+  import tempfile,sqlite3,json,titan_innovation
+  from pathlib import Path
+  name='SHIPMENT-WEIGHT-BINNING';p=q.PROFILES[name];raw=fixture(name);profile={**p,'archive_sha256':q.recovery.sha(raw)}
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d).resolve();state=root/'data';utilities=state/'output'/'utilities';utilities.mkdir(parents=True)
+   source=utilities/(p['sku']+'.zip');source.write_bytes(raw)
+   db=sqlite3.connect(state/'titan-queue.db');titan_innovation.init(db)
+   db.execute("INSERT INTO innovation_needs(id,contract,evidence,status) VALUES(?,?,?,'design_approved')",(p['sku'].removeprefix('FLUX-PY-INNOV-').lower(),json.dumps({'kind':'curated','workflow':name}),'synthetic existing test'));db.commit();db.close()
+   old_profile={k:v for k,v in profile.items() if k not in ('revision','optimized','previous_input_rows','previous_output_rows')};old_profile.update(input_rows=5000,output_rows=5000)
+   with patch.object(q,'PROFILES',{name:old_profile}):old=q.prepare(raw,name,factory.inspect_members,factory.privacy_gate)
+   with patch.object(q,'PROFILES',{name:profile}),patch.object(q.control,'private_staging_root',return_value=(root/'private'/'commerce-staging','test')),patch.object(q.control,'resource_snapshot',return_value={'available_memory_bytes':4*q.control.GIB,'disk_free_bytes':4*q.control.GIB}),patch.dict(os.environ,{'GITHUB_ACTIONS':'false'}):
+    oldpath=q.keys.private_path(root/'private'/'legacy-titan-revisions'/(p['sku']+'-legacy-safe2.zip'));q.keys.secure_create(oldpath,old)
+    prior={'status':'technical_passed','sku':p['sku'],'original_sha256':profile['archive_sha256'],'candidate_sha256':q.recovery.sha(old),'input_rows':5000,'expected_rows':5000,'checks':10,'runtime_ms':123,'windows':True,'payment_enabled':False,'updated_at':1}
+    q.control.atomic_json(state/'legacy-titan-qualification.json',{'revision':1,'products':{name:prior}})
+    self.assertEqual(q.verified_receipts(state)[0][4],5000)
+    self.assertTrue(q.tick(state,root,q.control.defaults(),factory.inspect_members,factory.privacy_gate))
+    active=q.records(state)[name];self.assertEqual(active['candidate_revision'],'legacy-fast3')
+    self.assertEqual(active['previous_revision'],prior)
+    self.assertEqual(q.verified_receipts(state)[0][4],25000)
+    newpath=oldpath.with_name(p['sku']+'-legacy-fast3.zip');self.assertEqual(oldpath.read_bytes(),old);self.assertEqual(source.read_bytes(),raw)
+    newpath.write_bytes(b'changed');self.assertEqual(q.verified_receipts(state)[0][4],5000)
+    self.assertTrue(q.tick(state,root,q.control.defaults(),factory.inspect_members,factory.privacy_gate))
+    self.assertEqual(q.records(state)[name]['upgrade_attempt']['revision'],'legacy-fast3')
+    self.assertEqual(q.verified_receipts(state)[0][4],5000)
+    self.assertEqual(newpath.read_bytes(),b'changed');self.assertEqual(oldpath.read_bytes(),old)
+
  @unittest.skipUnless(os.name=='nt','Windows private physical path handling')
  def test_windows_original_exact_provenance_no_clobber(self):
   import tempfile,sqlite3,json,titan_innovation

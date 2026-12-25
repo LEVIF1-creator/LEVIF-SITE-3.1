@@ -14,6 +14,7 @@ import titan_innovation
 PROFILES=json.loads(Path(__file__).with_name('legacy-titan-profiles.json').read_bytes())
 START=b'@echo off\r\ncd /d "%~dp0"\r\npy -3.12 launcher.py\r\npause\r\n'
 GUIDES={
+ 'TRANSLATION-REVERSE-WORKDAY-SCHEDULE':'Calcule les dates de début et fin des phases successives de traduction en jours ouvrés, depuis la date limite. Déduit les fermetures déclarées, les week-ends et détecte les phases manquantes ou incohérentes. Recherche calendaire indexée, aucun planning réel modifié.',
  'LOGISTICS-CARTON-DIMENSION-MATCH':'Sélectionne le carton compatible de plus petit volume, puis identifiant à égalité, en autorisant la rotation orthogonale. Indexe les dimensions et la masse pour éviter de rescanner tous les cartons à chaque article. Aucun achat ni changement de stock. 500 formats maximum par catégorie.',
  'STOCK-MOVEMENT-LEDGER':'Retrouve le solde de stock par référence et séquence, et signale les quantités non couvertes. Un événement sortant ne crée pas de stock négatif. N’écrit pas dans le stock réel.',
  'MACHINE-DOWNTIME-UNION':'Réunit les plages horaires d’arrêt qui se chevauchent ou se touchent. Mesure la durée totale, sans compter deux fois les mêmes minutes.',
@@ -46,7 +47,7 @@ GUIDES.update({
  'DYNAMIC-PIPELINE-DEDUP-RANK':'Déduplique les enregistrements, agrège par groupe, signale les dépassements et classe par total décroissant avec départage stable.',
  'DYNAMIC-ALLOCATION':'Alloue les ressources limitées aux demandes par priorité numérique croissante, à égalité dans l’ordre d’entrée. Ne réserve ni ne modifie les ressources réelles.',
 })
-POSITIONS={'LOGISTICS-CARTON-DIMENSION-MATCH':3,'STOCK-MOVEMENT-LEDGER':3,'MACHINE-DOWNTIME-UNION':2,'INVOICE-INSTALLMENT-SCHEDULE':1,'SUPPLIER-BID-LANDED-COST':2,'PURCHASE-THREE-WAY-MATCH':2,'PACKING-CARTON-ALLOCATION':2,'PROJECT-DEPENDENCY-SCHEDULE':2,'FEFO-LOT-PICKING':3,'PAYMENT-RECONCILIATION':1,'LOT-TRACEABILITY-IMPACT':2,'FIFO-STOCK-ISSUE-COST':3,'RECURRING-SERVICE-CALENDAR':2,'OPEN-REVIEW-DEADLINE':1,'AMOUNT-TOLERANCE-RECONCILIATION':1,'CUSTOMER-REPEAT-ORDER-COHORT':3,'SHIPMENT-WEIGHT-BINNING':2,'SERVICE-APPOINTMENT-CONFLICTS':3,'MULTILEVEL-BOM-EXPLOSION':3}
+POSITIONS={'TRANSLATION-REVERSE-WORKDAY-SCHEDULE':4,'LOGISTICS-CARTON-DIMENSION-MATCH':3,'STOCK-MOVEMENT-LEDGER':3,'MACHINE-DOWNTIME-UNION':2,'INVOICE-INSTALLMENT-SCHEDULE':1,'SUPPLIER-BID-LANDED-COST':2,'PURCHASE-THREE-WAY-MATCH':2,'PACKING-CARTON-ALLOCATION':2,'PROJECT-DEPENDENCY-SCHEDULE':2,'FEFO-LOT-PICKING':3,'PAYMENT-RECONCILIATION':1,'LOT-TRACEABILITY-IMPACT':2,'FIFO-STOCK-ISSUE-COST':3,'RECURRING-SERVICE-CALENDAR':2,'OPEN-REVIEW-DEADLINE':1,'AMOUNT-TOLERANCE-RECONCILIATION':1,'CUSTOMER-REPEAT-ORDER-COHORT':3,'SHIPMENT-WEIGHT-BINNING':2,'SERVICE-APPOINTMENT-CONFLICTS':3,'MULTILEVEL-BOM-EXPLOSION':3}
 
 def zip_members(members):
  out=io.BytesIO()
@@ -68,20 +69,42 @@ def optimized_carton_source(code):
     if code.count(old)!=1:raise ValueError('carton source fragment mismatch')
     return code.replace(old,new,1)
 
+def optimized_shipping_source(code):
+    old='    for dest,parcels in sorted(groups.items()):\n        remaining=[]\n        for weight,parcel in sorted(parcels,key=lambda p:(-p[0],p[1])):\n            index=next((i for i,free in enumerate(remaining) if free>=weight),None)\n            if index is None:\n                index=len(remaining)\n                remaining.append(caps[dest])\n            remaining[index]-=weight\n            out.append([dest,parcel,index+1])\n'
+    new='    for dest,parcels in sorted(groups.items()):\n        if len(parcels)<32:\n            remaining=[]\n            for weight,parcel in sorted(parcels,key=lambda p:(-p[0],p[1])):\n                index=next((i for i,free in enumerate(remaining) if free>=weight),None)\n                if index is None:\n                    index=len(remaining);remaining.append(caps[dest])\n                remaining[index]-=weight\n                out.append([dest,parcel,index+1])\n            continue\n        size=1<<(len(parcels)-1).bit_length()\n        tree=[0]*(2*size)\n        used=0\n        for weight,parcel in sorted(parcels,key=lambda p:(-p[0],p[1])):\n            if tree[1]<weight:\n                index=used;used+=1;free=caps[dest]\n            else:\n                node=1\n                while node<size:\n                    node=2*node if tree[2*node]>=weight else 2*node+1\n                index=node-size;free=tree[node]\n            node=size+index;tree[node]=free-weight\n            while node>1:\n                node//=2;tree[node]=max(tree[2*node],tree[2*node+1])\n            out.append([dest,parcel,index+1])\n'
+    if code.count(old)!=1:raise ValueError('shipping source fragment mismatch')
+    return code.replace(old,new,1)
+
+def optimized_schedule_source(code):
+    old='        def previous_workday(d):\n            while d.weekday()>=5 or d in closed:d-=timedelta(days=1)\n            return d\n        end=previous_workday(due);result=[]\n        for order,(phase,duration) in sorted(phases.items(),reverse=True):\n            start=end\n            for _ in range(duration-1):start=previous_workday(start-timedelta(days=1))\n            result.append([project,order,phase,start.isoformat(),end.isoformat(),duration])\n            if order>1:end=previous_workday(start-timedelta(days=1))\n'
+    new='        from bisect import bisect_right\n        excluded=sorted(d.toordinal() for d in closed if d.weekday()<5)\n        def weekday_count(n):\n            weeks,rest=divmod(n,7)\n            return weeks*5+min(rest,5)\n        def work_count(n):\n            return weekday_count(n)-bisect_right(excluded,n)\n        def select_back(d,n):\n            end=d.toordinal();target=work_count(end)-n+1\n            if target<1:raise ValueError("insufficient calendar history")\n            lo,hi=1,end\n            while lo<hi:\n                mid=(lo+hi)//2\n                if work_count(mid)>=target:hi=mid\n                else:lo=mid+1\n            return date.fromordinal(lo)\n        end=select_back(due,1);result=[]\n        for order,(phase,duration) in sorted(phases.items(),reverse=True):\n            start=select_back(end,duration)\n            result.append([project,order,phase,start.isoformat(),end.isoformat(),duration])\n            if order>1:end=select_back(start-timedelta(days=1),1)\n'
+    if code.count(old)!=1:raise ValueError('schedule source fragment mismatch')
+    return code.replace(old,new,1)
+
+def revision_for(p):
+    return p.get('revision','legacy-safe2')
+
+def revision_scope(name,p,revision):
+    checks=10+(name=='INVOICE-INSTALLMENT-SCHEDULE' or 'kind' in p)
+    if revision==revision_for(p):return p['input_rows'],p['output_rows'],checks
+    if revision=='legacy-safe2' and p.get('revision')=='legacy-fast3':return p['previous_input_rows'],p['previous_output_rows'],checks
+    return None
+
 def prepare(raw,name,inspect,privacy,spec=None):
  p=PROFILES[name];h,c,f,e,b=contract_definition(name,spec)
  if recovery.sha(raw)!=p['archive_sha256']:raise ValueError('original archive SHA mismatch')
  with zipfile.ZipFile(io.BytesIO(raw)) as z:
   inspect(z);privacy(z);expected={'app.py','example.csv','README.txt','START.bat'}
-  if ('kind' in p or p.get('optimized')=='carton_bitset') and set(z.namelist())==expected|{'launcher.py','GUIDE-FR.txt'}:
+  if ('kind' in p or p.get('optimized') in ('carton_bitset','schedule_rank')) and set(z.namelist())==expected|{'launcher.py','GUIDE-FR.txt'}:
    expected|={'launcher.py','GUIDE-FR.txt'}
   if set(z.namelist())!=expected or len(z.namelist())!=len(expected) or z.testzip():raise ValueError('old archive layout mismatch')
   old={n:z.read(n) for n in expected}
  code=utilities.source(h,c,b).encode('utf8')
  if old['app.py']!=code or recovery.sha(code)!=p.get('source_sha256',recovery.sha(code)) or old['example.csv']!=(h+'\n'+f).encode('utf8'):raise ValueError('old source or fixture mismatch')
- new=(optimized_carton_source(code.decode('utf8')) if p.get('optimized')=='carton_bitset' else hardened(code.decode('utf8'))).encode('utf8')
+ new=(optimized_carton_source(code.decode('utf8')) if p.get('optimized')=='carton_bitset' else optimized_schedule_source(code.decode('utf8')) if p.get('optimized')=='schedule_rank' else hardened(code.decode('utf8'))).encode('utf8')
+ if p.get('optimized')=='shipping_segment_tree':new=optimized_shipping_source(new.decode('utf8')).encode('utf8')
  guide=(GUIDES[name]+f'\n\nLEVIF FLUX : {p["sku"]}\nInstallation : Python 3.12, aucun paquet externe. Décompresser puis double-cliquer sur START.bat. Choisir le CSV et un nouveau fichier résultat.\nColonnes entrée : {h}\nColonnes sortie : {c}\nLimites : 32 Mio, 100 000 lignes en entrée, 200 000 en sortie, cellules de 200 caractères, entiers 0 à 10^12. Les résultats restent locaux. Aucun paiement, ni transmission ni écrasement. Licence et qualification commerciale non validées.\n').encode('utf8')
- members={**old,'app.py':new,'START.bat':START,'launcher.py':utilities.PROFESSION_LAUNCHER.encode(),'GUIDE-FR.txt':guide,'FLUX-FILIATION.json':recovery.canonical({'sku':p['sku'],'revision':'legacy-safe2','original_sha256':p['archive_sha256'],'original_source_sha256':recovery.sha(code),'candidate_source_sha256':recovery.sha(new),'payment_enabled':False})}
+ members={**old,'app.py':new,'START.bat':START,'launcher.py':utilities.PROFESSION_LAUNCHER.encode(),'GUIDE-FR.txt':guide,'FLUX-FILIATION.json':recovery.canonical({'sku':p['sku'],'revision':revision_for(p),'original_sha256':p['archive_sha256'],'original_source_sha256':recovery.sha(code),'candidate_source_sha256':recovery.sha(new),'payment_enabled':False})}
  data=zip_members(members)
  with zipfile.ZipFile(io.BytesIO(data)) as z:inspect(z);privacy(z);assert z.testzip() is None
  return data
@@ -137,15 +160,17 @@ def tick(state,checkout,settings,inspect,privacy):
  dest=keys.private_path(control.private_staging_root(state,checkout)[0].parent/'legacy-titan-revisions');root=state/'output'/'utilities';status=records(state)
  if root.resolve()!=root:return False
  for name,p in sorted(PROFILES.items(),key=lambda item:('kind' in item[1],item[0])):
-  sku=p['sku'];original=root/(sku+'.zip');out=keys.private_path(dest/(sku+'-legacy-safe2.zip'));prior=status.get(name,{});now=int(time.time())
+  sku=p['sku'];revision=revision_for(p);original=root/(sku+'.zip');out=keys.private_path(dest/(sku+'-'+revision+'.zip'));prior=status.get(name,{});now=int(time.time())
   if original.resolve()!=original or not original.is_file():continue
+  pending=prior.get('upgrade_attempt',{})
+  if isinstance(pending,dict) and pending.get('revision')==revision and 0<=now-pending.get('updated_at',0)<86400:continue
   if prior.get('status')=='review_required' and 0<=now-prior.get('updated_at',0)<86400:continue
   try:
    ident=pilot.identity(original)
    if not 0<ident[2]<=pilot.MAX_ARCHIVE:raise ValueError('archive bound')
    raw=original.read_bytes()
    if recovery.sha(raw)!=p['archive_sha256']:raise ValueError('source digest')
-   if prior.get('status')=='technical_passed' and prior.get('original_sha256')==p['archive_sha256'] and out.is_file() and recovery.sha(keys.bounded(out,pilot.MAX_ARCHIVE))==prior.get('candidate_sha256'):continue
+   if prior.get('status')=='technical_passed' and prior.get('candidate_revision','legacy-safe2')==revision and prior.get('original_sha256')==p['archive_sha256'] and out.is_file() and recovery.sha(keys.bounded(out,pilot.MAX_ARCHIVE))==prior.get('candidate_sha256'):continue
    with zipfile.ZipFile(io.BytesIO(raw)) as z:
     inspect(z);privacy(z);source=z.read('app.py')
    if not all(pilot.source_provenance(state,sku,source).values()):raise ValueError('admitted contract provenance')
@@ -158,7 +183,19 @@ def tick(state,checkout,settings,inspect,privacy):
     except FileExistsError:pass
    if recovery.sha(keys.bounded(out,pilot.MAX_ARCHIVE))!=proof['candidate_sha256'] or pilot.identity(original)!=ident or recovery.sha(original.read_bytes())!=p['archive_sha256']:raise ValueError('source or destination changed')
    status[name]={'status':'technical_passed','sku':sku,'original_sha256':p['archive_sha256'],'updated_at':now,**proof}
-  except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError) as exc:status[name]={'status':'review_required','sku':sku,'updated_at':now,'error':type(exc).__name__}
+   if revision!='legacy-safe2':
+    status[name]['candidate_revision']=revision
+    previous=prior.get('previous_revision')
+    if prior.get('status')=='technical_passed' and prior.get('candidate_revision','legacy-safe2')=='legacy-safe2':
+     previous={k:v for k,v in prior.items() if k not in ('previous_revision','upgrade_attempt')}
+    if isinstance(previous,dict):status[name]['previous_revision']=previous
+  except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError) as exc:
+   # Never erase a known earlier exact receipt or overwrite its archive.
+   previous=prior if prior.get('status')=='technical_passed' and prior.get('candidate_revision','legacy-safe2')!=revision else prior.get('previous_revision')
+   if revision!='legacy-safe2' and isinstance(previous,dict) and previous.get('status')=='technical_passed':
+    status[name]={**previous,'upgrade_attempt':{'revision':revision,'updated_at':now,'error':type(exc).__name__}}
+   else:status[name]={'status':'review_required','sku':sku,'updated_at':now,'error':type(exc).__name__}
+
   control.atomic_json(state/'legacy-titan-qualification.json',{'revision':1,'products':status});return True
  return False
 
@@ -179,32 +216,54 @@ def verified_receipts(state):
  target=keys.private_path(control.private_staging_root(state,Path(__file__).resolve().parents[2])[0].parent/'legacy-titan-revisions');root=state/'output'/'utilities';receipts=[]
  if root.resolve()!=root:return []
  for name,p in PROFILES.items():
-  q=data.get(name,{})
-  try:
-   if q.get('status')!='technical_passed' or q.get('windows') is not True or q.get('payment_enabled') is not False or q.get('sku')!=p['sku'] or q.get('original_sha256')!=p['archive_sha256']:continue
-   if (q.get('input_rows'),q.get('expected_rows'),q.get('checks'))!=(p['input_rows'],p['output_rows'],10+(name=='INVOICE-INSTALLMENT-SCHEDULE' or 'kind' in p)):continue
-   if type(q.get('runtime_ms')) is not int or not 0<=q['runtime_ms']<=1000000:continue
-   src=root/(p['sku']+'.zip');out=target/(p['sku']+'-legacy-safe2.zip')
-   if src.resolve()!=src or not src.is_file() or not 0<src.stat().st_size<=pilot.MAX_ARCHIVE or recovery.sha(src.read_bytes())!=p['archive_sha256']:continue
-   if recovery.sha(keys.bounded(out,pilot.MAX_ARCHIVE))!=q['candidate_sha256']:continue
-   receipts.append([name,p['sku'],p['archive_sha256'],q['candidate_sha256'],q['input_rows'],q['expected_rows'],q['runtime_ms'],q['checks']])
-  except (OSError,ValueError,TypeError,KeyError,AttributeError):continue
+  active=data.get(name,{})
+  # If an upgraded archive cannot be re-read, retain only the old exact
+  # receipt when its independent digest still matches the immutable file.
+  versions=[active]
+  if isinstance(active,dict) and isinstance(active.get('previous_revision'),dict):versions.append(active['previous_revision'])
+  for q in versions:
+   try:
+    if q.get('status')!='technical_passed' or q.get('windows') is not True or q.get('payment_enabled') is not False or q.get('sku')!=p['sku'] or q.get('original_sha256')!=p['archive_sha256']:continue
+    revision=q.get('candidate_revision','legacy-safe2')
+    if (q.get('input_rows'),q.get('expected_rows'),q.get('checks'))!=revision_scope(name,p,revision):continue
+    if type(q.get('runtime_ms')) is not int or not 0<=q['runtime_ms']<=1000000:continue
+    src=root/(p['sku']+'.zip');out=target/(p['sku']+'-'+revision+'.zip')
+    if src.resolve()!=src or not src.is_file() or not 0<src.stat().st_size<=pilot.MAX_ARCHIVE or recovery.sha(src.read_bytes())!=p['archive_sha256']:continue
+    if recovery.sha(keys.bounded(out,pilot.MAX_ARCHIVE))!=q['candidate_sha256']:continue
+    receipts.append([name,p['sku'],p['archive_sha256'],q['candidate_sha256'],q['input_rows'],q['expected_rows'],q['runtime_ms'],q['checks']]);break
+   except (OSError,ValueError,TypeError,KeyError,AttributeError):continue
  return receipts
 
 def snapshot(state,now):
  data=records(state)
  if not data:return None
  receipts=verified_receipts(state)
- return {'v':1,'kind':'legacy_titan_qualification','t':int(now),'passed':len(receipts),'expected':len(PROFILES),'review':sum(isinstance(x,dict) and x.get('status')=='review_required' for x in data.values()),'receipt':receipts[int(now//900)%len(receipts)] if receipts else None}
+ recent=next((r for r in receipts if PROFILES[r[0]].get('revision')=='legacy-fast3' and r[4]==PROFILES[r[0]]['input_rows'] and 0<=now-data[r[0]].get('updated_at',0)<1800),None)
+ report={'v':1,'kind':'legacy_titan_qualification','t':int(now),'passed':len(receipts),'expected':len(PROFILES),'review':sum(isinstance(x,dict) and x.get('status')=='review_required' for x in data.values()),'receipt':recent or (receipts[int(now//900)%len(receipts)] if receipts else None)}
+ if any(isinstance(x,dict) and isinstance(x.get('upgrade_attempt'),dict) for x in data.values()):report['upgrade_pending']=True
+ return report
 
 def valid_revision(sku,digest,proof):
  if not isinstance(proof,dict) or set(proof)!={'kind','version','original_sha256','candidate_sha256','input_rows','output_rows','runtime_ms','checks','availability'}:return False
  profile=next(((name,p) for name,p in PROFILES.items() if p['sku']==sku and p['archive_sha256']==digest),None)
  if profile is None:return False
  name,p=profile
- return (proof['kind']=='independent_windows_upgrade' and proof['version']=='legacy-safe2' and proof['availability']=='private_candidate' and proof['original_sha256']==digest and isinstance(proof['candidate_sha256'],str) and re.fullmatch(r'[a-f0-9]{64}',proof['candidate_sha256']) is not None and proof['candidate_sha256']!=digest and (proof['input_rows'],proof['output_rows'],proof['checks'])==(p['input_rows'],p['output_rows'],10+(name=='INVOICE-INSTALLMENT-SCHEDULE' or 'kind' in p)) and type(proof['runtime_ms']) is int and 0<=proof['runtime_ms']<=1000000)
+ return (proof['kind']=='independent_windows_upgrade' and revision_scope(name,p,proof['version']) is not None and proof['availability']=='private_candidate' and proof['original_sha256']==digest and isinstance(proof['candidate_sha256'],str) and re.fullmatch(r'[a-f0-9]{64}',proof['candidate_sha256']) is not None and proof['candidate_sha256']!=digest and (proof['input_rows'],proof['output_rows'],proof['checks'])==revision_scope(name,p,proof['version']) and type(proof['runtime_ms']) is int and 0<=proof['runtime_ms']<=1000000)
+
+def private_encryption_candidates(state,staging):
+ # Reuse the exact locally verified revisions, separately from the transfer
+ # manifest. A versioned candidate is never implicitly a commercial release.
+ target=keys.private_path(Path(staging).parent/'legacy-titan-revisions')
+ candidates=[]
+ for name,sku,orig,digest,inputs,outputs,ms,checks in verified_receipts(state):
+  p=PROFILES[name]
+  revision=next((v for v in (revision_for(p),'legacy-safe2') if revision_scope(name,p,v)==(inputs,outputs,checks)),None)
+  if revision is None or digest==orig:continue
+  path=keys.private_path(target/(sku+'-'+revision+'.zip'))
+  candidates.append((sku,revision,digest,path))
+ return candidates
 
 def attach_revisions(products,state):
- revisions={sku:{'kind':'independent_windows_upgrade','version':'legacy-safe2','original_sha256':orig,'candidate_sha256':candidate,'input_rows':inputs,'output_rows':outputs,'runtime_ms':ms,'checks':checks,'availability':'private_candidate'} for name,sku,orig,candidate,inputs,outputs,ms,checks in verified_receipts(state)}
+ revisions={sku:{'kind':'independent_windows_upgrade','version':next(v for v in (revision_for(PROFILES[name]),'legacy-safe2') if revision_scope(name,PROFILES[name],v)==(inputs,outputs,checks)),'original_sha256':orig,'candidate_sha256':candidate,'input_rows':inputs,'output_rows':outputs,'runtime_ms':ms,'checks':checks,'availability':'private_candidate'} for name,sku,orig,candidate,inputs,outputs,ms,checks in verified_receipts(state)}
  return [{**p,'qualified_revision':revisions[p['sku']]} if p.get('sku') in revisions and p.get('payment_enabled') is False and p.get('status')=='fixture_tested' and valid_revision(p['sku'],p.get('sha256'),revisions[p['sku']]) else p for p in products]
 
