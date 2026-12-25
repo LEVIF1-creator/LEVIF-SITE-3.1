@@ -372,4 +372,40 @@ class LegacyQualificationTests(unittest.TestCase):
     self.assertEqual(source.read_bytes(),raw);self.assertFalse(q.tick(state,root,q.control.defaults(),factory.inspect_members,factory.privacy_gate))
     candidate[0][3].write_bytes(b'changed');self.assertEqual(q.private_encryption_candidates(state,private),[])
 
+ def test_new_stress_proven_product_enters_existing_private_pack_lane(self):
+  import tempfile,sqlite3,json,titan_innovation,titan_design,titan_build,titan_discovery
+  from pathlib import Path
+  from contextlib import closing
+  name='WOOD-LINEAR-CUT-PLAN-EXACT';definition=next(x for x in q.pilot.PRODUCT_PROFILES if x[1]==name);sku='FLUX-PY-INNOV-'+definition[2];static=dict(q.PROFILES)
+  cut=tuple(n for n in titan_discovery.RESEARCHED_NEEDS if n[-1]==name);self.assertEqual(len(cut),1)
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d).resolve();state=root/'data';state.mkdir();private=root/'private'/'commerce-staging';resources={'available_memory_bytes':4*q.control.GIB,'disk_free_bytes':10*q.control.GIB,'cpu_count':4,'load_per_cpu':0.1}
+   with closing(sqlite3.connect(state/'titan-queue.db')) as db,patch.dict(q.utilities.PROGRAMS,{},clear=True),patch.object(titan_discovery,'RESEARCHED_NEEDS',cut),patch.object(q.control,'resource_snapshot',return_value=resources),patch.object(q.control,'private_staging_root',return_value=(private,'test')):
+    self.assertEqual(titan_discovery.register_researched_needs(db)['new_candidates'],1);self.assertEqual(titan_discovery.route_contracts(db)['new_contracts'],1)
+    self.assertEqual(titan_innovation.evaluate_pending(db,state)['fixture_passed'],1);self.assertEqual(titan_innovation.auto_review(db,{},{},curated_workflows=q.utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],1)
+    titan_design.seed(db);batch=titan_build.run(db,state,factory.inspect,factory.privacy_gate);self.assertEqual(len(batch),1);self.assertTrue(batch[0]['built'])
+    with patch.object(factory,'STATE',state),patch.object(factory,'discover',return_value=[]),patch.object(q.pilot,'qualify_one_product'):factory.cycle(publish=False)
+    self.assertNotIn(name,q.profiles_for_state(state));q.pilot.qualify_one_product(state,q.control.defaults());self.assertNotIn(name,q.profiles_for_state(state));q.pilot.qualify_one_product(state,q.control.defaults())
+    source=state/'output'/'utilities'/(sku+'.zip');raw=source.read_bytes();digest=q.recovery.sha(raw)
+    if os.name!='nt':
+     # Linux fixture proofs are never accepted as Windows customer packs.
+     self.assertNotIn(name,q.profiles_for_state(state))
+     for path in (state/'product-qualification.json',state/'product-stress.json'):
+      doc=json.loads(path.read_bytes());doc['products']['cut_exact']['windows']=True;q.control.atomic_json(path,doc) # test-only Windows receipt simulation
+    profile=q.profiles_for_state(state)[name];self.assertEqual((profile['archive_sha256'],profile['input_rows'],profile['output_rows']),(digest,85,111));self.assertEqual(q.PROFILES,static)
+    candidate=q.prepare(raw,name,factory.inspect_members,factory.privacy_gate,profile=profile);proof=q.verify(candidate,name,factory.inspect_members,factory.privacy_gate,profile=profile)
+    self.assertEqual(proof['checks'],14);self.assertFalse(proof['payment_enabled'])
+    with zipfile.ZipFile(io.BytesIO(candidate)) as z:self.assertTrue({'MODELE.csv','RESULTAT-EXEMPLE.csv','GUIDE-FR.txt'}<=set(z.namelist()))
+    if os.name=='nt':
+     with patch.dict(os.environ,{'GITHUB_ACTIONS':'false'}):
+      self.assertTrue(q.tick(state,root,q.control.defaults(),factory.inspect_members,factory.privacy_gate));result=q.records(state)[name]
+      self.assertEqual(result['checks'],14);self.assertEqual(q.snapshot(state,result['updated_at'])['passed'],1)
+      packages=q.private_encryption_candidates(state,private);self.assertEqual(len(packages),1);self.assertEqual(packages[0][:3],(sku,'legacy-safe2',result['candidate_sha256']))
+      # Dynamic proof cannot relax the public admission gate.
+      row={'sku':sku,'sha256':digest,'status':'fixture_tested','payment_enabled':False};self.assertEqual(q.attach_revisions([row],state),[row]);self.assertFalse(q.tick(state,root,q.control.defaults(),factory.inspect_members,factory.privacy_gate))
+    self.assertEqual(source.read_bytes(),raw)
+    doc=json.loads((state/'product-stress.json').read_bytes());doc['products']['cut_exact']['sha256']='f'*64;q.control.atomic_json(state/'product-stress.json',doc)
+    self.assertNotIn(name,q.profiles_for_state(state))
+    if os.name=='nt':self.assertEqual(q.private_encryption_candidates(state,private),[])
+
 if __name__=='__main__':unittest.main()

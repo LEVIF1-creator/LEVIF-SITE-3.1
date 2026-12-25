@@ -200,6 +200,7 @@ PRODUCT_PROFILES=(
     ('forecast_bias','LOGISTICS-FORECAST-BIAS-ABSOLUTE-ERROR','AE1F8A67D1885605FFEDD8559CD6CE51E15BED0298EA59723D543B6EFF6E2E13',None),
     ('hotel_arrivals','HOTEL-ARRIVAL-WINDOW-WORKLOAD','96459B20F1B2045DF76B46E620FDFEF57E6AB1549238BD5D21F2ABA3DE0A1362',None),
     ('delivery_exact','DELIVERY-EXACT-TIME-WINDOW-ROUTE','43C65089664391192D98974DCE99CC7BFA5657CB766F74049DF0B211CCF2E798',None),
+    ('cut_exact','WOOD-LINEAR-CUT-PLAN-EXACT','A688D0BCCE3F78BE525541B01F141720C3B616D84BFA088AAA01BC4AF0B52247',None),
 )
 
 def independent_workload(profile,scale=1):
@@ -211,6 +212,22 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='cut_exact':
+        # Equal weighted pieces fill two, three or four placements exactly.
+        # The independent lower bound ceil(total/capacity) equals the trivial
+        # consecutive-ID packing, including odd quantities and oversize pieces.
+        for i in range(5*scale):
+            batch=f'B{i:02d}';per=2+i%3;weight=200+5*i;capacity=per*weight;kerf=1+i%7;trim=5+i%13;stock=capacity+2*trim;length=weight-kerf
+            n=15 if i%2 else 16
+            inputs.append([batch,'stock','S',stock,kerf,trim])
+            for j in range(n):inputs.append([batch,'piece',f'P{j:02d}',length,'',''])
+            if n==15:inputs.append([batch,'piece','P15',capacity,'',''])
+            for j in range(n):
+                bar=j//per+1;used=(j%per+1)*weight
+                outputs.append([batch,bar,f'P{j:02d}',length,kerf,used,capacity-used,'allocated'])
+                if (j+1)%per==0 or j+1==n:outputs.append([batch,bar,'','',kerf,used,capacity-used,'bar_total'])
+            if n==15:outputs.append([batch,'','P15',capacity,kerf,'','','too_long'])
+        return list(reversed(inputs)),outputs
     if profile=='delivery_exact':
         # Independently constructed unique optimum: the only path with minimal
         # directed travel follows the cheap chain; any deviation adds >=29
@@ -797,7 +814,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)

@@ -56,8 +56,38 @@ def zip_members(members):
    info=zipfile.ZipInfo(n,(2020,1,1,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;z.writestr(info,b)
  return out.getvalue()
 
-def contract_definition(name,spec=None):
- p=PROFILES[name]
+def profiles_for_state(state):
+    # Extend the existing packaging lane only for a known, compiled workflow
+    # with a real archive-bound Windows stress receipt. Static legacy profiles
+    # and their receipts are never replaced. Newly fabricated products need no
+    # hand-written SHA registry edit to enter private customer conditioning.
+    profiles=dict(PROFILES)
+    if state is None:return profiles
+    doc=pilot.read(Path(state)/'product-stress.json',65536)
+    if doc.get('revision')!=pilot.STRESS_REVISION:return profiles
+    records=doc.get('products',{});base_doc=pilot.read(Path(state)/'product-qualification.json',65536)
+    if base_doc.get('revision')!=pilot.PRODUCT_QUALITY_REVISION:return profiles
+    baseline=base_doc.get('products',{})
+    if not isinstance(records,dict) or not isinstance(baseline,dict):return profiles
+    for definition in pilot.PRODUCT_PROFILES:
+        name,workflow,key,_=definition
+        if workflow in profiles or workflow not in utilities.PROFESSION_WORKFLOW_GUIDES:continue
+        r=records.get(name,{});base=baseline.get(name,{})
+        if any(not isinstance(q,dict) or q.get('status')!='technical_passed' or q.get('windows') is not True or q.get('payment_enabled') is not False or q.get('checks')!=6 for q in (r,base)):continue
+        if any(type(q.get(k)) is not int or not 0<=q[k]<=1000000 for q in (r,base) for k in ('input_rows','expected_rows')) or not base['input_rows'] or r['input_rows']!=4*base['input_rows']:continue
+        resolved=pilot.resolve_profile(state,definition)
+        if resolved is None:continue
+        digest=resolved[3];sku='FLUX-PY-INNOV-'+key
+        if any(q.get('sku')!=sku or q.get('sha256')!=digest for q in (r,base)):continue
+        if any(p['sku']==sku for p in profiles.values()):continue
+        # Actual independent oracle is replayed by verify() before the pack
+        # exists. Do not regenerate large workloads at every status poll.
+        h,c,f,e,b=utilities.CURATED_WORKFLOWS[workflow];code=utilities.source(h,c,b).encode('utf8')
+        profiles[workflow]={'sku':sku,'archive_sha256':digest,'source_sha256':recovery.sha(code),'input_rows':base['input_rows'],'output_rows':base['expected_rows'],'modern_pack':name,'customer_pack':True}
+    return profiles
+
+def contract_definition(name,spec=None,profile=None):
+ p=PROFILES[name] if profile is None else profile
  if 'kind' not in p:return utilities.CURATED_WORKFLOWS[name]
  if not isinstance(spec,dict) or spec.get('kind')!=p['kind'] or dynamic.canonical_id(spec)!=p['sku'].removeprefix('FLUX-PY-INNOV-'):raise ValueError('exact admitted contract required')
  if 'contract' in p and spec!=p['contract']:raise ValueError('contract mismatch')
@@ -295,8 +325,8 @@ def revision_scope(name,p,revision):
     if revision=='legacy-safe2' and p.get('revision') in ('legacy-fast3','legacy-pro3'):return p['previous_input_rows'],p['previous_output_rows'],p.get('previous_checks',checks)
     return None
 
-def prepare(raw,name,inspect,privacy,spec=None):
- p=PROFILES[name];h,c,f,e,b=contract_definition(name,spec)
+def prepare(raw,name,inspect,privacy,spec=None,profile=None):
+ p=PROFILES[name] if profile is None else profile;h,c,f,e,b=contract_definition(name,spec,p)
  if recovery.sha(raw)!=p['archive_sha256']:raise ValueError('original archive SHA mismatch')
  with zipfile.ZipFile(io.BytesIO(raw)) as z:
   inspect(z);privacy(z);expected={'app.py','example.csv','README.txt','START.bat'}
@@ -346,8 +376,8 @@ def prepare(raw,name,inspect,privacy,spec=None):
  with zipfile.ZipFile(io.BytesIO(data)) as z:inspect(z);privacy(z);assert z.testzip() is None
  return data
 
-def verify(data,name,inspect,privacy,spec=None):
- p=PROFILES[name];h,c,fixture_text,e,b=contract_definition(name,spec);rows,oracle=pilot.independent_workload(p['modern_pack']) if p.get('modern_pack') else dynamic.cases(spec) if 'kind' in p else cases(name)
+def verify(data,name,inspect,privacy,spec=None,profile=None):
+ p=PROFILES[name] if profile is None else profile;h,c,fixture_text,e,b=contract_definition(name,spec,p);rows,oracle=pilot.independent_workload(p['modern_pack']) if p.get('modern_pack') else dynamic.cases(spec) if 'kind' in p else cases(name)
  if p.get('modern_pack'):oracle=[[str(v) for v in row] for row in oracle]
  if (len(rows),len(oracle))!=(p['input_rows'],p['output_rows']):raise ValueError('oracle scope mismatch')
  with tempfile.TemporaryDirectory() as d:
@@ -538,7 +568,7 @@ def tick(state,checkout,settings,inspect,privacy):
  if (snap.get('available_memory_bytes') or 0)<3*control.GIB or snap.get('disk_free_bytes',0)<2*control.GIB:return False
  dest=keys.private_path(control.private_staging_root(state,checkout)[0].parent/'legacy-titan-revisions');root=state/'output'/'utilities';status=records(state)
  if root.resolve()!=root:return False
- for name,p in sorted(PROFILES.items(),key=lambda item:('kind' in item[1],item[0])):
+ for name,p in sorted(profiles_for_state(state).items(),key=lambda item:('kind' in item[1],item[0])):
   sku=p['sku'];revision=revision_for(p);original=root/(sku+'.zip');out=keys.private_path(dest/(sku+'-'+revision+'.zip'));prior=status.get(name,{});now=int(time.time())
   if original.resolve()!=original or not original.is_file():continue
   pending=prior.get('upgrade_attempt',{})
@@ -554,7 +584,7 @@ def tick(state,checkout,settings,inspect,privacy):
     inspect(z);privacy(z);source=z.read('app.py')
    if not all(pilot.source_provenance(state,sku,source).values()):raise ValueError('admitted contract provenance')
    spec=dynamic.approved_spec(state,p) if 'kind' in p else None
-   data=prepare(raw,name,inspect,privacy,spec);proof=verify(data,name,inspect,privacy,spec)
+   data=prepare(raw,name,inspect,privacy,spec,profile=p);proof=verify(data,name,inspect,privacy,spec,profile=p)
    if not proof['windows']:raise ValueError('Windows proof needed')
    if out.exists() and recovery.sha(keys.bounded(out,pilot.MAX_ARCHIVE))!=proof['candidate_sha256']:raise ValueError('version collision')
    if not out.exists():
@@ -589,12 +619,13 @@ def run_fair(state,checkout,settings,inspect,privacy):
    control.atomic_json(path,{'turn':(turn+1)%3});return True
  return False
 
-def verified_receipts(state):
+def verified_receipts(state,profiles=None):
  state=Path(state).resolve();data=records(state)
+ profiles=profiles_for_state(state) if profiles is None else profiles
  if not data:return []
  target=keys.private_path(control.private_staging_root(state,Path(__file__).resolve().parents[2])[0].parent/'legacy-titan-revisions');root=state/'output'/'utilities';receipts=[]
  if root.resolve()!=root:return []
- for name,p in PROFILES.items():
+ for name,p in profiles.items():
   active=data.get(name,{})
   # If an upgraded archive cannot be re-read, retain only the old exact
   # receipt when its independent digest still matches the immutable file.
@@ -616,9 +647,9 @@ def verified_receipts(state):
 def snapshot(state,now):
  data=records(state)
  if not data:return None
- receipts=verified_receipts(state)
- recent=next((r for r in receipts if PROFILES[r[0]].get('revision') in ('legacy-fast3','legacy-pro3') and r[4]==PROFILES[r[0]]['input_rows'] and 0<=now-data[r[0]].get('updated_at',0)<1800),None)
- report={'v':1,'kind':'legacy_titan_qualification','t':int(now),'passed':len(receipts),'expected':len(PROFILES),'review':sum(isinstance(x,dict) and x.get('status')=='review_required' for x in data.values()),'receipt':recent or (receipts[int(now//900)%len(receipts)] if receipts else None)}
+ profiles=profiles_for_state(state);receipts=verified_receipts(state,profiles)
+ recent=next((r for r in receipts if (r[0] not in PROFILES or profiles[r[0]].get('revision') in ('legacy-fast3','legacy-pro3')) and r[4]==profiles[r[0]]['input_rows'] and 0<=now-data[r[0]].get('updated_at',0)<1800),None)
+ report={'v':1,'kind':'legacy_titan_qualification','t':int(now),'passed':len(receipts),'expected':len(profiles),'review':sum(name in profiles and isinstance(x,dict) and x.get('status')=='review_required' for name,x in data.items()),'receipt':recent or (receipts[int(now//900)%len(receipts)] if receipts else None)}
  if any(isinstance(x,dict) and isinstance(x.get('upgrade_attempt'),dict) for x in data.values()):report['upgrade_pending']=True
  return report
 
@@ -634,8 +665,9 @@ def private_encryption_candidates(state,staging):
  # manifest. A versioned candidate is never implicitly a commercial release.
  target=keys.private_path(Path(staging).parent/'legacy-titan-revisions')
  candidates=[]
- for name,sku,orig,digest,inputs,outputs,ms,checks in verified_receipts(state):
-  p=PROFILES[name]
+ profiles=profiles_for_state(state)
+ for name,sku,orig,digest,inputs,outputs,ms,checks in verified_receipts(state,profiles):
+  p=profiles[name]
   revision=next((v for v in (revision_for(p),'legacy-safe2') if revision_scope(name,p,v)==(inputs,outputs,checks)),None)
   if revision is None or digest==orig:continue
   path=keys.private_path(target/(sku+'-'+revision+'.zip'))
@@ -643,6 +675,6 @@ def private_encryption_candidates(state,staging):
  return candidates
 
 def attach_revisions(products,state):
- revisions={sku:{'kind':'independent_windows_upgrade','version':next(v for v in (revision_for(PROFILES[name]),'legacy-safe2') if revision_scope(name,PROFILES[name],v)==(inputs,outputs,checks)),'original_sha256':orig,'candidate_sha256':candidate,'input_rows':inputs,'output_rows':outputs,'runtime_ms':ms,'checks':checks,'availability':'private_candidate'} for name,sku,orig,candidate,inputs,outputs,ms,checks in verified_receipts(state)}
+ revisions={sku:{'kind':'independent_windows_upgrade','version':next(v for v in (revision_for(PROFILES[name]),'legacy-safe2') if revision_scope(name,PROFILES[name],v)==(inputs,outputs,checks)),'original_sha256':orig,'candidate_sha256':candidate,'input_rows':inputs,'output_rows':outputs,'runtime_ms':ms,'checks':checks,'availability':'private_candidate'} for name,sku,orig,candidate,inputs,outputs,ms,checks in verified_receipts(state) if name in PROFILES}
  return [{**p,'qualified_revision':revisions[p['sku']]} if p.get('sku') in revisions and p.get('payment_enabled') is False and p.get('status')=='fixture_tested' and valid_revision(p['sku'],p.get('sha256'),revisions[p['sku']]) else p for p in products]
 
