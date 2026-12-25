@@ -142,7 +142,7 @@ class InnovationTests(unittest.TestCase):
     def test_v113_generic_launcher_and_immutable_orphan_recovery(self):
         import hashlib,zipfile,subprocess,sys,build_utilities,titan_design,titan_build,factory
         from unittest.mock import patch
-        for mode in ('new','legacy_orphan','tampered_orphan'):
+        for mode in ('new','legacy_orphan','v113_orphan','tampered_orphan'):
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d,sqlite3.connect(':memory:') as db:
                 root=Path(d);key=innovation.intake(db,dict(kind="aggregate",identifier="shipment_id",actual="parcel_count",threshold="vehicle_limit",evidence="synthetic acceptance case"))
                 self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
@@ -153,7 +153,7 @@ class InnovationTests(unittest.TestCase):
                     output=root/'output'/'utilities';output.mkdir(parents=True,exist_ok=True)
                     archive=output/(sku+'.zip');before=None
                     if mode!='new':
-                        build_utilities.build_one(output,sku,definition)
+                        build_utilities.build_one(output,sku,definition,enhanced_launcher=mode=='v113_orphan')
                         if mode=='tampered_orphan':
                             with zipfile.ZipFile(archive,'a') as z:z.writestr('unexpected.txt','not part of either approved package')
                         before=hashlib.sha256(archive.read_bytes()).hexdigest()
@@ -172,6 +172,28 @@ class InnovationTests(unittest.TestCase):
                         self.assertEqual(run().returncode,0);self.assertTrue(dst.is_file())
                         result=dst.read_bytes();self.assertNotEqual(run().returncode,0);self.assertEqual(dst.read_bytes(),result)
                         self.assertEqual(hashlib.sha256(inp.read_bytes()).hexdigest(),inp_hash)
+                        # Generic launchers reject invalid input before the immutable
+                        # engine runs, including spreadsheet formula-like identifiers.
+                        header=definition[0]
+                        bad=root/'bad.csv'
+                        def refuse(content):
+                            bad.write_text(content,encoding='utf8')
+                            h=hashlib.sha256(bad.read_bytes()).hexdigest()
+                            target=root/'refused.csv'
+                            result=subprocess.run(cmd,input=str(bad)+'\n'+str(target)+'\n',text=True,capture_output=True,timeout=20)
+                            self.assertNotEqual(result.returncode,0);self.assertFalse(target.exists())
+                            self.assertEqual(hashlib.sha256(bad.read_bytes()).hexdigest(),h)
+                        refuse(header+'\n=unsafe,1,1\n')
+                        refuse(header+'\n'+'X'*201+',1,1\n')
+                        refuse(header+'\nA,1\n')
+                        refuse(header+'\n'+''.join(f'R{i},1,1\n' for i in range(100001)))
+                        with bad.open('wb') as f:f.truncate(32*1024*1024+1)
+                        target=root/'oversize.csv'
+                        result=subprocess.run(cmd,input=str(bad)+'\n'+str(target)+'\n',text=True,capture_output=True,timeout=20)
+                        self.assertNotEqual(result.returncode,0);self.assertFalse(target.exists())
+                    elif mode=='v113_orphan':
+                        with zipfile.ZipFile(archive) as z:
+                            self.assertIn('launcher.py',z.namelist());self.assertNotIn(b'validate_input',z.read('launcher.py'))
                     elif mode=='legacy_orphan':
                         with zipfile.ZipFile(archive) as z:self.assertNotIn('launcher.py',z.namelist())
 

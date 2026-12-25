@@ -637,7 +637,42 @@ def main():
         return 1
 if __name__=="__main__":raise SystemExit(main())
 """
-def build_one(output,sku,spec,enhanced_launcher=False):
+# The generic compiler source is immutable once an archive is recorded.
+# Bound customer-supplied CSV at the launcher boundary rather than silently
+# changing the functional contract/source hash of a previously built utility.
+GENERIC_SAFE_LAUNCHER=PROFESSION_LAUNCHER.replace(
+    "import subprocess,sys","import csv,subprocess,sys,tempfile"
+).replace(
+    "def main():",
+    """def validate_input(src):
+    if not 0<src.stat().st_size<=32*1024*1024:raise ValueError("CSV vide ou supérieur à 32 Mio")
+    with src.open(encoding="utf-8-sig",newline="") as stream:
+        reader=csv.reader(stream,strict=True)
+        header=next(reader,None)
+        if header!=EXPECTED_COLUMNS:raise ValueError("Colonnes CSV non conformes")
+        for i,row in enumerate(reader):
+            if i>=100000:raise ValueError("Maximum 100 000 lignes")
+            if len(row)!=len(header) or any(len(v)>200 or any(ord(c)<32 or ord(c)==127 for c in v) for v in row):
+                raise ValueError("Ligne ou cellule hors limites")
+            # Generic outputs may reproduce identifiers/free text in a CSV.
+            # Fail closed on spreadsheet formula prefixes (including '+').
+            # No negative numeric input is required by these closed contracts.
+            if any(v.lstrip().startswith(("=","+","-","@")) for v in row):
+                raise ValueError("Préfixe de formule non autorisé")
+def main():"""
+).replace(
+    'result=subprocess.run([sys.executable,"-I",str(ROOT/"app.py"),str(src),str(dst)],timeout=120,capture_output=True,text=True,errors="replace")',
+    """with tempfile.TemporaryDirectory() as work:
+            snapshot=Path(work)/"input.csv"
+            with src.open("rb") as f:data=f.read(32*1024*1024+1)
+            if not 0<len(data)<=32*1024*1024:raise ValueError("CSV vide ou supérieur à 32 Mio")
+            snapshot.write_bytes(data)
+            del data
+            validate_input(snapshot)
+            result=subprocess.run([sys.executable,"-I",str(ROOT/"app.py"),str(snapshot),str(dst)],timeout=120,capture_output=True,text=True,errors="replace")"""
+).replace("except (OSError,ValueError,EOFError,subprocess.TimeoutExpired)","except (OSError,ValueError,csv.Error,EOFError,subprocess.TimeoutExpired)")
+
+def build_one(output,sku,spec,enhanced_launcher=False,generic_safety=False):
     header,columns,fixture,expected,body=spec
     code=source(header,columns,body)
     example=header+"\n"+fixture
@@ -667,7 +702,8 @@ def build_one(output,sku,spec,enhanced_launcher=False):
             assert list(csv.reader(f))==[columns.split(",")]+expected
 
     guide=next((PROFESSION_WORKFLOW_GUIDES[name] for name in PROFESSION_WORKFLOW_GUIDES if CURATED_WORKFLOWS[name]==spec),None)
-    if guide is None and enhanced_launcher and sku.startswith("FLUX-PY-INNOV-"):
+    generic=guide is None and enhanced_launcher and sku.startswith("FLUX-PY-INNOV-")
+    if generic:
         # New approved generic contracts receive a real input/output launcher.
         # Do not invent business semantics for generic compiler field names.
         guide=("Traitement local CSV","Utilisez les colonnes exactes et les données de votre dossier. Le programme calcule un rapport local selon son contrat ; les noms génériques doivent être associés aux champs métier appropriés. Il ne modifie aucun fichier d’origine ni service externe.")
@@ -677,9 +713,11 @@ def build_one(output,sku,spec,enhanced_launcher=False):
         z.writestr("README.txt",sku+" — LEVIF FLUX\nPython 3.12, standard library only.\nRun: python app.py example.csv result.csv\nCSV columns: "+header+"\nOutput: "+columns+"\nUse a new output filename. Fixture-tested candidate; business validation pending.")
         if guide:
             title,detail=guide
-            z.writestr("GUIDE-FR.txt",title+" — LEVIF FLUX\n\n"+detail+"\n\nInstallation : Python 3.12, aucun paquet externe.\nLancement Windows : double-cliquez START.bat, choisissez votre CSV puis le fichier résultat. En ligne de commande : python app.py example.csv resultat.csv\nColonnes d’entrée : "+header+"\nColonnes de sortie : "+columns+"\nUtilisez une copie CSV et un nouveau fichier de résultat.\nMaximum 100 000 lignes et 32 Mio par traitement ; cellules jusqu’à 200 caractères, identifiants sans préfixes de formule de tableur, valeurs entières jusqu’à 10^12.\nExemple fictif, validation métier et licence commerciale encore requises.\n")
+            if generic and generic_safety:
+                z.writestr("GUIDE-FR.txt",title+" — LEVIF FLUX\n\n"+detail+"\n\nInstallation : Python 3.12, aucun paquet externe. Double-cliquez START.bat, choisissez votre CSV puis un nouveau fichier résultat.\nColonnes d’entrée : "+header+"\nColonnes de sortie : "+columns+"\nLe lanceur vérifie une copie temporaire locale, les colonnes, 32 Mio, 100 000 lignes, 200 caractères par cellule et refuse les caractères de contrôle et les préfixes de formule de tableur dans les données. Le moteur peut imposer des limites métier plus strictes. Respectez le format des nombres et identifiants de votre contrat. Pour ces contrôles d’entrée, utilisez le lanceur ; app.py est le moteur sous-jacent.\nExemple fictif, validation métier et licence commerciale encore requises.\n")
+            else:z.writestr("GUIDE-FR.txt",title+" — LEVIF FLUX\n\n"+detail+"\n\nInstallation : Python 3.12, aucun paquet externe.\nLancement Windows : double-cliquez START.bat, choisissez votre CSV puis le fichier résultat. En ligne de commande : python app.py example.csv resultat.csv\nColonnes d’entrée : "+header+"\nColonnes de sortie : "+columns+"\nUtilisez une copie CSV et un nouveau fichier de résultat.\nMaximum 100 000 lignes et 32 Mio par traitement ; cellules jusqu’à 200 caractères, identifiants sans préfixes de formule de tableur, valeurs entières jusqu’à 10^12.\nExemple fictif, validation métier et licence commerciale encore requises.\n")
         if guide:
-            z.writestr("launcher.py",PROFESSION_LAUNCHER)
+            z.writestr("launcher.py",GENERIC_SAFE_LAUNCHER.replace("EXPECTED_COLUMNS",repr(header.split(","))) if generic and generic_safety else PROFESSION_LAUNCHER)
             z.writestr("START.bat",'@echo off\r\ncd /d "%~dp0"\r\npy -3.12 launcher.py\r\npause\r\n')
         else:
             z.writestr("START.bat",'@echo off\r\ncd /d "%~dp0"\r\npy -3.12 app.py example.csv result.csv\r\npause\r\n')
