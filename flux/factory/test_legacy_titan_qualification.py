@@ -27,6 +27,38 @@ class LegacyQualificationTests(unittest.TestCase):
       self.assertEqual(z.read('example.csv'),c.read('example.csv'));self.assertEqual(z.read('README.txt'),c.read('README.txt'));self.assertNotEqual(z.read('app.py'),c.read('app.py'))
      result=q.verify(candidate,name,factory.inspect_members,factory.privacy_gate,spec)
      self.assertEqual(result['input_rows'],p['input_rows']);self.assertEqual(result['expected_rows'],p['output_rows']);self.assertEqual(result['windows'],os.name=='nt');self.assertFalse(result['payment_enabled'])
+ def test_promotion_plan_bounded_integer_exactness(self):
+  import csv,random,subprocess,sys,tempfile,time
+  from pathlib import Path
+  name='ECOM-PROMOTION-MARGIN';p=q.PROFILES[name];h,c,f,e,b=q.contract_definition(name)
+  self.assertEqual(q.revision_scope(name,p,'legacy-safe2'),(5000,5000,12))
+  self.assertEqual(q.revision_scope(name,p,'legacy-pro3'),(5000,5000,17))
+  script=q.promotion_plan_source(q.modern_pack_source(q.utilities.source(h,c,b)))
+  rng=random.Random(137)
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d);app=root/'plan.py';app.write_text(script,encoding='utf8');src=root/'source.csv';out=root/'out.csv'
+   rows=[]
+   for i in range(100000):
+    g=rng.randrange(10**12+1);discount=rng.randrange(g+1);fees=rng.randrange(10**12+1);cost=rng.randrange(10**12+1);target=rng.choice([0,1,2500,9999,10000,rng.randrange(10001)])
+    if i%7==0:g,discount,fees,cost,target=100,100,0,0,10000
+    if i%11==0:g,discount,fees,cost,target=0,0,0,0,0
+    rate=rng.choice([0,300,9999,10000,rng.randrange(10001)])
+    rows.append([f'P{i:06}',g,discount,fees,cost,target,rate,'EUR'])
+   with src.open('w',encoding='utf8',newline='') as stream:csv.writer(stream).writerows([q.PLAN_INPUT.split(',')]+rows)
+   start=time.perf_counter();subprocess.run([sys.executable,'-I',str(app),str(src),str(out)],check=True,capture_output=True,timeout=60)
+   elapsed=time.perf_counter()-start
+   with out.open(encoding='utf8',newline='') as stream:
+    reader=csv.reader(stream);self.assertEqual(next(reader),q.PLAN_COLUMNS.split(','))
+    for (offer,g,d,fees,cost,t,rate,currency),result in zip(rows,reader,strict=True):
+     self.assertEqual(result[0],offer);self.assertEqual(result[3],str(d));self.assertEqual(result[6],str(t));self.assertEqual(result[7],str(rate));self.assertEqual(result[8],currency)
+     if result[-1]=='target_unreachable':
+      self.assertTrue(g==0 or (g-fees-cost)*10000<(t+rate)*g);self.assertEqual(result[2],'');continue
+     net,cap,extra,reduction=map(int,(result[1],result[2],result[4],result[5]));self.assertEqual(net,g-cap);self.assertGreater(net,0)
+     self.assertGreaterEqual((net-fees-cost)*10000,(t+rate)*net)
+     self.assertTrue(net==1 or (net-1-fees-cost)*10000<(t+rate)*(net-1))
+     self.assertEqual(extra,max(0,cap-d));self.assertEqual(reduction,max(0,d-cap));self.assertEqual(result[-1],'reduce_discount' if reduction else 'within_target')
+   print('promotion plan 100000 exact boundaries in %.3f s'%elapsed,flush=True)
+
  def test_carton_index_matches_original_with_small_and_large_categories(self):
   import csv,random,subprocess,sys,tempfile
   from pathlib import Path

@@ -288,6 +288,10 @@
     "input_rows": 5000,
     "output_rows": 5000,
     "modern_pack": "promotion",
-    "revision": "legacy-safe2"
+    "revision": "legacy-pro3",
+    "promotion_plan": true,
+    "previous_input_rows": 5000,
+    "previous_output_rows": 5000,
+    "previous_checks": 12
   }
 }
