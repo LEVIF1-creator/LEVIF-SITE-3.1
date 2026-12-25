@@ -373,10 +373,14 @@ class LegacyQualificationTests(unittest.TestCase):
     candidate[0][3].write_bytes(b'changed');self.assertEqual(q.private_encryption_candidates(state,private),[])
 
  def test_new_stress_proven_product_enters_existing_private_pack_lane(self):
+  self._assert_new_stress_proven_product_enters_private_pack('WOOD-LINEAR-CUT-PLAN-EXACT','cut_exact',85,111)
+ def test_lot_cost_stress_proven_product_enters_existing_private_pack_lane(self):
+  self._assert_new_stress_proven_product_enters_private_pack('LOGISTICS-EXACT-LOT-COST-PLAN','lot_cost_exact',3025,3025)
+ def _assert_new_stress_proven_product_enters_private_pack(self,name,short,input_rows,output_rows):
   import tempfile,sqlite3,json,titan_innovation,titan_design,titan_build,titan_discovery
   from pathlib import Path
   from contextlib import closing
-  name='WOOD-LINEAR-CUT-PLAN-EXACT';definition=next(x for x in q.pilot.PRODUCT_PROFILES if x[1]==name);sku='FLUX-PY-INNOV-'+definition[2];static=dict(q.PROFILES)
+  definition=next(x for x in q.pilot.PRODUCT_PROFILES if x[1]==name);sku='FLUX-PY-INNOV-'+definition[2];static=dict(q.PROFILES)
   cut=tuple(n for n in titan_discovery.RESEARCHED_NEEDS if n[-1]==name);self.assertEqual(len(cut),1)
   with tempfile.TemporaryDirectory() as d:
    root=Path(d).resolve();state=root/'data';state.mkdir();private=root/'private'/'commerce-staging';resources={'available_memory_bytes':4*q.control.GIB,'disk_free_bytes':10*q.control.GIB,'cpu_count':4,'load_per_cpu':0.1}
@@ -391,8 +395,8 @@ class LegacyQualificationTests(unittest.TestCase):
      # Linux fixture proofs are never accepted as Windows customer packs.
      self.assertNotIn(name,q.profiles_for_state(state))
      for path in (state/'product-qualification.json',state/'product-stress.json'):
-      doc=json.loads(path.read_bytes());doc['products']['cut_exact']['windows']=True;q.control.atomic_json(path,doc) # test-only Windows receipt simulation
-    profile=q.profiles_for_state(state)[name];self.assertEqual((profile['archive_sha256'],profile['input_rows'],profile['output_rows']),(digest,85,111));self.assertEqual(q.PROFILES,static)
+      doc=json.loads(path.read_bytes());doc['products'][short]['windows']=True;q.control.atomic_json(path,doc) # test-only Windows receipt simulation
+    profile=q.profiles_for_state(state)[name];self.assertEqual((profile['archive_sha256'],profile['input_rows'],profile['output_rows']),(digest,input_rows,output_rows));self.assertEqual(q.PROFILES,static)
     candidate=q.prepare(raw,name,factory.inspect_members,factory.privacy_gate,profile=profile);proof=q.verify(candidate,name,factory.inspect_members,factory.privacy_gate,profile=profile)
     self.assertEqual(proof['checks'],14);self.assertFalse(proof['payment_enabled'])
     with zipfile.ZipFile(io.BytesIO(candidate)) as z:self.assertTrue({'MODELE.csv','RESULTAT-EXEMPLE.csv','GUIDE-FR.txt'}<=set(z.namelist()))
@@ -404,7 +408,7 @@ class LegacyQualificationTests(unittest.TestCase):
       # Dynamic proof cannot relax the public admission gate.
       row={'sku':sku,'sha256':digest,'status':'fixture_tested','payment_enabled':False};self.assertEqual(q.attach_revisions([row],state),[row]);self.assertFalse(q.tick(state,root,q.control.defaults(),factory.inspect_members,factory.privacy_gate))
     self.assertEqual(source.read_bytes(),raw)
-    doc=json.loads((state/'product-stress.json').read_bytes());doc['products']['cut_exact']['sha256']='f'*64;q.control.atomic_json(state/'product-stress.json',doc)
+    doc=json.loads((state/'product-stress.json').read_bytes());doc['products'][short]['sha256']='f'*64;q.control.atomic_json(state/'product-stress.json',doc)
     self.assertNotIn(name,q.profiles_for_state(state))
     if os.name=='nt':self.assertEqual(q.private_encryption_candidates(state,private),[])
 

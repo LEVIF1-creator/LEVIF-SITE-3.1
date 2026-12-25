@@ -259,14 +259,19 @@ def produce_rule_editions(db,state,inspect,privacy_gate,limit=5):
         retry_after REAL NOT NULL DEFAULT 0,error TEXT)""")
     db.commit()
     built={r[0] for r in db.execute("SELECT artifact_sha256 FROM titan_tasks WHERE state='built'")}
+    import build_make_code
     results=[];revision_attempted=False
-    for base,contract in sorted(approved_rules(db).items()):
+    contracts={**approved_rules(db),**build_make_code.approved_contracts(db)}
+    for base,contract in sorted(contracts.items()):
         if len(results)>=max(1,min(10,limit)):break
         if not re.fullmatch(r"FLUX-PY-[A-Z0-9-]{1,140}",base):continue
         sku=base+"-MAKE-V1";dest=out/(sku+".zip")
+        curated=contract.get('kind')=='curated'
+        admitted_digest=build_make_code.base_proof(state,base,contract) if curated else None
+        if curated and admitted_digest is None:continue
         old=db.execute("SELECT digest,attempts,retry_after FROM make_editions WHERE sku=?",(sku,)).fetchone()
         if old and old[0] and dest.is_file() and not dest.is_symlink() and hashlib.sha256(dest.read_bytes()).hexdigest()==old[0]:
-            if not revision_attempted and os.name=='nt' and os.environ.get('GITHUB_ACTIONS')!='true':
+            if not curated and not revision_attempted and os.name=='nt' and os.environ.get('GITHUB_ACTIONS')!='true':
                 import build_apps
                 revision_attempted=build_apps.upgrade_ui_artifact(db,state,dest,old[0],lambda raw:prepare_make_revision(raw,base,contract,old[0],inspect,privacy_gate))
             continue
@@ -277,23 +282,28 @@ def produce_rule_editions(db,state,inspect,privacy_gate,limit=5):
         attempts=(old[1] if old else 0)+1
         try:
             inspect(source)
-            h,c,f,e,b=compile_rule(contract)
+            h,c,f,e,b=build_utilities.CURATED_WORKFLOWS[contract['workflow']] if curated else compile_rule(contract)
             with zipfile.ZipFile(source) as z:
                 privacy_gate(z)
                 if z.read("app.py")!=build_utilities.source(h,c,b).encode("utf8") or z.read("example.csv")!=(h+"\n"+f).encode("utf8"):raise ValueError("base archive mismatch")
             with tempfile.TemporaryDirectory(dir=out) as d:
                 staged=Path(d)/dest.name
+                members=build_make_code.code_edition_members(base,contract,admitted_digest) if curated else callable_rule_members(base,contract)
                 with zipfile.ZipFile(staged,"w",zipfile.ZIP_DEFLATED) as z:
-                    for name,content in callable_rule_members(base,contract).items():z.writestr(name,content)
+                    for name,content in members.items():z.writestr(name,content)
                 inspect(staged)
                 with zipfile.ZipFile(staged) as z:privacy_gate(z)
-                verify_rule_edition(staged,base,contract)
+                if curated:build_make_code.verify_code_edition(staged,base,contract,admitted_digest,stress=True)
+                else:verify_rule_edition(staged,base,contract)
                 if dest.is_symlink():raise ValueError("unsafe destination")
                 if not dest.exists():
                     try:os.link(staged,dest)
                     except FileExistsError:pass
                 if dest.is_symlink():raise ValueError("unsafe destination")
-                verify_rule_edition(dest,base,contract)
+                if curated:
+                    if build_make_code.base_proof(state,base,contract)!=admitted_digest:raise ValueError('base proof changed')
+                    build_make_code.verify_code_edition(dest,base,contract,admitted_digest)
+                else:verify_rule_edition(dest,base,contract)
                 digest=hashlib.sha256(dest.read_bytes()).hexdigest()
             with db:db.execute("INSERT OR REPLACE INTO make_editions VALUES(?,?,0,0,NULL)",(sku,digest))
             results.append({"sku":sku,"status":"offline_verified_make_review_required","new":not bool(old and old[0])})
