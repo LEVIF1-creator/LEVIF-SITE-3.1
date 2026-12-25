@@ -323,10 +323,106 @@ GUIDES.update({
  'PRINT-SHEET-RESERVE-ALLOCATION':('Prévision des besoins en feuilles et lots de support','Entrer les lots, dates de disponibilité, références matière et unités, ainsi que les dossiers, dates souhaitées, feuilles nécessaires et marge de calage en feuilles. Affectation virtuelle des lots disponibles par date et identifiant, partagée entre travaux. Les matériaux et unités ne sont jamais convertis. Aucun ordre ni stock modifié.')
 })
 
+RENTAL_GROUP = """import re
+from collections import defaultdict
+from datetime import datetime
+stock={};crew={};requests=[];seen=set()
+for r in rows:
+    kind,key,slot,model=(r[k] for k in ('kind','id','slot','model'))
+    if kind not in ('stock','crew','request') or (kind,key) in seen or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',key):raise ValueError('invalid identity')
+    seen.add((kind,key))
+    dt=datetime.strptime(slot,'%Y-%m-%dT%H:%MZ')
+    if dt.strftime('%Y-%m-%dT%H:%MZ')!=slot:raise ValueError('invalid slot')
+    qty=integer(r['units']);minutes=integer(r['handover_minutes']);priority=integer(r['priority'])
+    if kind=='crew':
+        if model or qty or priority or slot in crew:raise ValueError('invalid crew capacity')
+        crew[slot]=minutes
+    else:
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',model):raise ValueError('invalid model')
+        pair=(slot,model)
+        if kind=='stock':
+            if minutes or priority or pair in stock:raise ValueError('invalid stock capacity')
+            stock[pair]=qty
+        else:
+            if not qty or not minutes:raise ValueError('invalid group demand')
+            requests.append((slot,priority,key,model,qty,minutes))
+for slot,priority,key,model,qty,minutes in sorted(requests):
+    pair=(slot,model);available=stock.get(pair);staff=crew.get(slot)
+    if available is None or staff is None:status='missing_capacity'
+    elif qty>available and minutes>staff:status='both_short'
+    elif qty>available:status='equipment_short'
+    elif minutes>staff:status='crew_short'
+    else:
+        stock[pair]-=qty;crew[slot]-=minutes;status='proposed'
+    out.append([key,slot,model,qty,minutes,stock.get(pair,''),crew.get(slot,''),status])"""
+BUDGET_LOT = """import re
+from collections import defaultdict
+budgets={};costs=defaultdict(lambda:[0,0,0]);seen=set()
+for r in rows:
+    kind,key,lot,currency=(r[k] for k in ('kind','id','lot','currency'))
+    if kind not in ('budget','paid','committed','uncommitted') or key in seen or any(not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',x) for x in (key,lot)) or not re.fullmatch(r'[A-Z]{3}',currency):raise ValueError('invalid budget record')
+    seen.add(key);amount=integer(r['amount_cents']);pair=(lot,currency)
+    if kind=='budget':
+        if pair in budgets:raise ValueError('duplicate budget')
+        budgets[pair]=amount
+    else:costs[pair][('paid','committed','uncommitted').index(kind)]+=amount
+for lot,currency in sorted(set(budgets)|set(costs)):
+    pair=(lot,currency);paid,committed,uncommitted=costs[pair];projection=paid+committed+uncommitted;budget=budgets.get(pair)
+    out.append([lot,currency,'' if budget is None else budget,paid,committed,uncommitted,projection,'' if budget is None else budget-projection,'missing_budget' if budget is None else 'over_budget' if projection>budget else 'within_budget'])"""
+BID_COMPARISON = """import re
+from collections import defaultdict
+required=defaultdict(dict);bids=defaultdict(dict)
+for r in rows:
+    kind,package,supplier,line,unit,currency=(r[k] for k in ('kind','package','supplier','line','unit','currency'))
+    if kind not in ('required','bid') or any(not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',v) for v in (package,line,unit)) or not re.fullmatch(r'[A-Z]{3}',currency):raise ValueError('invalid bid identity')
+    qty=integer(r['quantity']);price=integer(r['unit_price_cents'])
+    if not qty:raise ValueError('quantity required')
+    if kind=='required':
+        if supplier or price or line in required[package]:raise ValueError('invalid required line')
+        required[package][line]=(unit,currency,qty)
+    else:
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',supplier) or line in bids[(package,supplier)]:raise ValueError('duplicate or invalid bid line')
+        bids[(package,supplier)][line]=(unit,currency,qty,price)
+currency_sets={package:{v[1] for v in lines.values()} for package,lines in required.items()}
+for package,supplier in sorted(bids):
+    expected=required.get(package,{});offered=bids[(package,supplier)]
+    # Visit only the offered lines: sparse bids must not rescan the whole lot.
+    covered=0;mismatch=0
+    for key,value in offered.items():
+        if key in expected:
+            covered+=1
+            if expected[key]!=value[:3]:mismatch+=1
+    missing=len(expected)-covered;extra=len(offered)-covered
+    currencies=currency_sets.get(package,set())
+    comparable=bool(expected) and not (missing or extra or mismatch) and len(currencies)==1
+    total=sum(v[2]*v[3] for v in offered.values()) if comparable else ''
+    out.append([package,supplier,len(expected),len(offered),missing,extra,mismatch,next(iter(currencies)) if len(currencies)==1 else '',total,'comparable' if comparable else 'review_scope'])
+for package in sorted(set(required)-{p for p,s in bids}):
+    out.append([package,'',len(required[package]),0,len(required[package]),0,0,'','','no_bid'])"""
+WORKFLOWS.update({
+ 'RENTAL-GROUP-DUAL-CAPACITY':('kind,id,slot,model,units,handover_minutes,priority','request_id,slot,model,requested_units,requested_minutes,remaining_units,remaining_minutes,status',
+ 'stock,S,2026-04-01T10:00Z,CAM,5,0,0\ncrew,C,2026-04-01T10:00Z,,0,20,0\nrequest,A,2026-04-01T10:00Z,CAM,3,10,1\nrequest,B,2026-04-01T10:00Z,CAM,3,2,2\nrequest,D,2026-04-01T10:00Z,CAM,1,11,3\n',
+ [['A','2026-04-01T10:00Z','CAM','3','10','2','10','proposed'],['B','2026-04-01T10:00Z','CAM','3','2','2','10','equipment_short'],['D','2026-04-01T10:00Z','CAM','1','11','2','10','crew_short']],RENTAL_GROUP),
+ 'CONSTRUCTION-LOT-COST-PROJECTION':('kind,id,lot,currency,amount_cents','lot,currency,budget_cents,paid_cents,committed_unpaid_cents,uncommitted_cents,projection_cents,remaining_cents,status',
+ 'budget,B,L,EUR,1000\npaid,P,L,EUR,400\ncommitted,C,L,EUR,500\nuncommitted,U,L,EUR,200\npaid,Q,M,EUR,50\n',
+ [['L','EUR','1000','400','500','200','1100','-100','over_budget'],['M','EUR','','50','0','0','50','','missing_budget']],BUDGET_LOT),
+ 'ARCHITECTURE-OFFER-SCOPE-COMPARABILITY':('kind,package,supplier,line,unit,currency,quantity,unit_price_cents','package,supplier,required_lines,offered_lines,missing_lines,extra_lines,mismatched_lines,currency,comparable_total_cents,status',
+ 'required,P,,A,M2,EUR,2,0\nrequired,P,,B,EA,EUR,1,0\nbid,P,S1,A,M2,EUR,2,100\nbid,P,S1,B,EA,EUR,1,30\nbid,P,S2,A,M2,USD,2,80\n',
+ [['P','S1','2','2','0','0','0','EUR','230','comparable'],['P','S2','2','1','1','0','1','EUR','','review_scope']],BID_COMPARISON)
+})
+GUIDES.update({
+ 'RENTAL-GROUP-DUAL-CAPACITY':('Allocation des locations de groupe selon matériel et équipe','Un export par créneaux UTC explicites non chevauchants. Saisir le matériel réellement disponible par modèle et créneau, ainsi que les minutes de remise disponibles toutes catégories confondues. Traite les demandes par créneau, priorité croissante et identifiant ; accepte virtuellement l’ensemble de la demande uniquement si les deux ressources suffisent. Ne réserve rien.'),
+ 'CONSTRUCTION-LOT-COST-PROJECTION':('Projection des coûts engagés et restant à engager par lot','Budget par lot et devise, montants en centimes et catégories exclusives : payé, engagé non payé, reste non engagé. Un identifiant de ligne unique dans tout le fichier, aucune dépense dans plusieurs catégories ; les données doivent être rapprochées avant import afin de ne pas compter deux fois une dépense. Signale la réserve ou le dépassement; les devises ne sont jamais additionnées. Aucune dépense ni transaction.'),
+ 'ARCHITECTURE-OFFER-SCOPE-COMPARABILITY':('Comparateur de périmètre des offres par lot','Lister les lignes attendues du lot, unités, devise et quantités. Saisir les lignes de chaque offre avec prix unitaires en centimes sur une même base fiscale. Comptabilise les manques, ajouts et incompatibilités exactes ; total seulement pour les offres de périmètre identique et monodevise. Pas de choix ni d’attribution automatique.')
+})
+
 # Customer-facing copy for exact approved profession contracts, not qualification evidence.
 import hashlib,json
 
 DESCRIPTIONS={
+ 'RENTAL-GROUP-DUAL-CAPACITY':'Propose des locations de groupe selon le matériel disponible et le temps de remise de l’équipe, partagés entre les demandes du même créneau. Aucun matériel réservé.',
+ 'CONSTRUCTION-LOT-COST-PROJECTION':'Additionne les coûts payés, engagés impayés et restant à engager par lot et devise, puis compare la projection au budget. Indique les dépassements et budgets manquants.',
+ 'ARCHITECTURE-OFFER-SCOPE-COMPARABILITY':'Compare le périmètre des offres sur les références, unités, quantités et devises attendues. Chiffre uniquement les offres entièrement comparables, sans choisir de fournisseur.',
  'ECOM-PAID-ORDER-PREPARATION':'Identifie les commandes payées dont la préparation reste incomplète après le délai prévu et classe les quantités à traiter. Fonctionne localement à partir d’un export CSV.',
  'ECOM-BASKET-LINE-RECONCILIATION':'Recalcule les totaux de panier à partir des articles, frais, taxes et remises, puis repère les écarts avec le montant enregistré. Aucun paiement modifié.',
  'ECOM-SELLABLE-STOCK-RECONCILIATION':'Rapproche le stock physique, les réservations et les allocations de plusieurs entrepôts avec les quantités affichées à la vente. Signale les incohérences sans changer le stock.',
