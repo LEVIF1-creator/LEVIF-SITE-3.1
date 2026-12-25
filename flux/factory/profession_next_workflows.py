@@ -248,6 +248,81 @@ GUIDES.update({
  'SALES-QUOTE-ORDER-RECONCILIATION':('Rapprochement détaillé du devis et de la commande','Une ligne par document et identifiant de ligne de rapprochement explicite, référence, devise, quantité et prix unitaire entier en centimes. Signale lignes manquantes, supplémentaires, références, devises, quantités et prix divergents. Variation totale de la ligne calculée seulement à référence et devise identiques. Aucun paiement, aucun changement de commande.')
 })
 
+# Independently model three distinct needs from the existing profession catalogue.
+SUPPORT_LEDGER = """import re
+from collections import defaultdict
+from datetime import date
+seen=set();starts={};moves=defaultdict(list)
+for r in rows:
+    kind,key,partner,support=(r[k] for k in ('kind','id','partner','support'))
+    if kind not in ('opening','received','issued') or key in seen or any(not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',x) for x in (key,partner,support)):raise ValueError('invalid or duplicate identity')
+    seen.add(key);raw=r['date'];day=date.fromisoformat(raw);qty=integer(r['quantity']);pair=(partner,support)
+    if day.isoformat()!=raw or kind!='opening' and not qty:raise ValueError('invalid date or quantity')
+    if kind=='opening':
+        if pair in starts:raise ValueError('duplicate opening balance')
+        starts[pair]=(day,qty)
+    else:moves[pair].append((day,key,kind,qty))
+for pair in sorted(starts.keys()|moves.keys()):
+    if pair not in starts:
+        out.append([*pair,'','','','','',len(moves[pair]),'missing_opening']);continue
+    day,opening=starts[pair];received=issued=old=0
+    for event,key,kind,qty in moves[pair]:
+        if event<=day:old+=1;continue
+        if kind=='received':received+=qty
+        else:issued+=qty
+    balance=opening+received-issued
+    out.append([*pair,day.isoformat(),opening,received,issued,balance,old,'negative_balance' if balance<0 else 'review_prior_events' if old else 'reconciled'])"""
+LANGUAGE_COVERAGE = """import re
+from collections import defaultdict
+expected=set();delivered=defaultdict(set);seen=set()
+for r in rows:
+    kind,key,segment,locale=(r[k] for k in ('kind','id','segment','locale'))
+    if kind not in ('expected','delivered') or key in seen or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',key) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',segment) or not re.fullmatch(r'[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}',locale):raise ValueError('invalid or duplicate identity')
+    seen.add(key);pair=(segment,locale.lower())
+    if kind=='expected':
+        if pair in expected:raise ValueError('duplicate expected pair')
+        expected.add(pair)
+    else:delivered[pair].add(key)
+for segment,locale in sorted(expected|delivered.keys()):
+    pair=(segment,locale);count=len(delivered[pair]);wanted=pair in expected
+    status=('missing' if not count else 'duplicate_delivery' if count>1 else 'covered') if wanted else ('unexpected_duplicate' if count>1 else 'unexpected')
+    out.append([segment,locale,'yes' if wanted else 'no',count,status])"""
+PRINT_RESERVE = """import heapq,re
+from collections import defaultdict
+from datetime import date
+seen=set();available=defaultdict(list);requests=[]
+for r in rows:
+    kind,key,stock,unit=(r[k] for k in ('kind','id','material','unit'))
+    if kind not in ('stock','job') or (kind,key) in seen or any(not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',x) for x in (key,stock,unit)):raise ValueError('invalid or duplicate identity')
+    seen.add((kind,key));raw=r['date'];day=date.fromisoformat(raw);qty=integer(r['sheets']);reserve=integer(r['setup_sheets'])
+    if day.isoformat()!=raw or not qty or kind=='stock' and reserve:raise ValueError('invalid quantity, date or stock setup')
+    pair=(stock,unit)
+    if kind=='stock':heapq.heappush(available[pair],(day,key,qty))
+    else:requests.append((day,key,pair,qty+reserve))
+for day,key,pair,requested in sorted(requests):
+    q=available[pair];remaining=requested
+    while remaining and q and q[0][0]<=day:
+        arrival,lot,qty=heapq.heappop(q);used=min(remaining,qty);remaining-=used
+        out.append([key,*pair,lot,requested,used,remaining,'allocated'])
+        if qty>used:heapq.heappush(q,(arrival,lot,qty-used))
+    if remaining:out.append([key,*pair,'',requested,0,remaining,'shortage'])"""
+WORKFLOWS.update({
+ 'LOGISTICS-RETURNABLE-SUPPORT-LEDGER':('kind,id,partner,support,date,quantity','partner,support,opening_date,opening,received,issued,balance,excluded_events,status',
+  'opening,A,P,PAL,2026-01-03,10\nreceived,X,P,PAL,2026-01-03,3\nreceived,Y,P,PAL,2026-01-04,5\nissued,Z,P,PAL,2026-01-05,4\nissued,W,Q,PAL,2026-01-05,2\n',
+  [['P','PAL','2026-01-03','10','5','4','11','1','review_prior_events'],['Q','PAL','','','','','','1','missing_opening']],SUPPORT_LEDGER),
+ 'TRANSLATION-LINGUISTIC-COVERAGE':('kind,id,segment,locale','segment,locale,expected,deliveries,status',
+  'expected,A,S1,en-US\nexpected,B,S2,de\ndelivered,C,S1,en-us\ndelivered,D,S1,EN-us\ndelivered,E,S3,fr\n',
+  [['S1','en-us','yes','2','duplicate_delivery'],['S2','de','yes','0','missing'],['S3','fr','no','1','unexpected']],LANGUAGE_COVERAGE),
+ 'PRINT-SHEET-RESERVE-ALLOCATION':('kind,id,material,unit,date,sheets,setup_sheets','job_id,material,unit,lot_id,required,allocated,remaining,status',
+  'stock,L1,P,SHEET,2026-01-01,10,0\nstock,L2,P,SHEET,2026-01-03,5,0\njob,J1,P,SHEET,2026-01-02,8,1\njob,J2,P,SHEET,2026-01-02,2,1\njob,J3,P,SHEET,2026-01-03,4,0\n',
+  [['J1','P','SHEET','L1','9','9','0','allocated'],['J2','P','SHEET','L1','3','1','2','allocated'],['J2','P','SHEET','','3','0','2','shortage'],['J3','P','SHEET','L2','4','4','0','allocated']],PRINT_RESERVE)
+})
+GUIDES.update({
+ 'LOGISTICS-RETURNABLE-SUPPORT-LEDGER':('Rapprochement des soldes de palettes et supports','Par partenaire et type de support, renseigner un solde non négatif à date de clôture et les mouvements uniques reçus ou émis. Seuls les mouvements strictement postérieurs à cette date sont appliqués. Signale les événements antérieurs, soldes négatifs et partenaires sans solde initial. Ne modifie pas le registre.'),
+ 'TRANSLATION-LINGUISTIC-COVERAGE':('Contrôle de couverture des livrables par langue','Importer les paires segment et locale attendues puis les occurrences livrées avec identifiants distincts. Ignore la casse de la locale uniquement ; distingue absence, doublon de livraison et cible non prévue. Ne traduit ni ne déplace de fichiers.'),
+ 'PRINT-SHEET-RESERVE-ALLOCATION':('Prévision des besoins en feuilles et lots de support','Entrer les lots, dates de disponibilité, références matière et unités, ainsi que les dossiers, dates souhaitées, feuilles nécessaires et marge de calage en feuilles. Affectation virtuelle des lots disponibles par date et identifiant, partagée entre travaux. Les matériaux et unités ne sont jamais convertis. Aucun ordre ni stock modifié.')
+})
+
 # Customer-facing copy for exact approved profession contracts, not qualification evidence.
 import hashlib,json
 
@@ -283,7 +358,10 @@ DESCRIPTIONS={
  'LOGISTICS-CYCLE-COUNT-ROUND':'Propose une ronde d’inventaire par priorité, fréquence ABC, historique de comptage et minutes disponibles. Reporte les tâches trop longues sans modifier le stock.',
  'LOGISTICS-FEFO-LOT-ALLOCATION':'Propose les prélèvements de lots libérés en privilégiant la date limite la plus proche après utilisation. Déduit virtuellement les quantités affectées et indique les manques.',
  'TRANSLATION-APPROVED-MEMORY':'Retrouve les segments déjà approuvés dans la paire de langues exacte et suggère une traduction uniquement lorsque les références concordent. Les divergences restent à vérifier.',
- 'SALES-QUOTE-ORDER-RECONCILIATION':'Rapproche lignes de devis et de commande : références, quantités, prix et devises. Signale les lignes absentes ou supplémentaires et chiffre les écarts comparables, sans modifier les dossiers.'
+ 'SALES-QUOTE-ORDER-RECONCILIATION':'Rapproche lignes de devis et de commande : références, quantités, prix et devises. Signale les lignes absentes ou supplémentaires et chiffre les écarts comparables, sans modifier les dossiers.',
+ 'LOGISTICS-RETURNABLE-SUPPORT-LEDGER':'Recalcule les soldes de palettes et supports par partenaire à partir du solde initial et des mouvements postérieurs. Repère les soldes négatifs et registres incomplets.',
+ 'TRANSLATION-LINGUISTIC-COVERAGE':'Compare les segments et locales prévus aux livraisons reçues. Signale les traductions manquantes, livrées en double ou hors périmètre, sans modifier les fichiers.',
+ 'PRINT-SHEET-RESERVE-ALLOCATION':'Simule la répartition des lots de papier ou autres supports entre dossiers d’impression, marge de calage comprise, selon les dates et quantités disponibles. Indique les manques sans commander.'
 }
 
 def exact_metadata():
