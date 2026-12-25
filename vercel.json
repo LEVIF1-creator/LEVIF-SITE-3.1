@@ -1,4 +1,9 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "flux-titan-internal-*": false
+    }
+  },
   "headers": [
     {
       "source": "/flux/titan-catalogue/:path*",

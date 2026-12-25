@@ -84,13 +84,14 @@ def records(state):
 def tick(state,stage,approved,prior,inspect,privacy):
     """Use at most one existing extended stock qualification turn."""
     rows=records(state);now=int(time.time())
+    diagnostic=failure.diagnostic_candidate(rows,CORE_IDS,now)
     def rank(ident):
         original=prior.get(ident,{})
-        return (ident in rows, original.get('error')!='PermissionError' and original.get('exception_kind')!='PermissionError',original.get('status')!='review_required',ident)
+        return (ident!=diagnostic,ident in rows, original.get('error')!='PermissionError' and original.get('exception_kind')!='PermissionError',original.get('status')!='review_required',ident)
     for ident in sorted(CORE_IDS,key=rank):
         source=keys.private_path(stage/'originals'/(ident+'.zip'));destination=keys.private_path(stage/'core-revisions'/(ident+'-'+REVISION+'.zip'));digest=approved.get(ident);previous=rows.get(ident,{})
         if not digest or not source.is_file():continue
-        if previous.get('status')=='review_required' and 0<=now-previous.get('updated_at',0)<86400:continue
+        if ident!=diagnostic and previous.get('status')=='review_required' and 0<=now-previous.get('updated_at',0)<86400:continue
         try:
             raw=keys.bounded(source,recovery.MAX)
             if recovery.sha(raw)!=digest:raise ValueError('original SHA mismatch')
@@ -104,6 +105,8 @@ def tick(state,stage,approved,prior,inspect,privacy):
             rows[ident]={'status':'revision_passed','updated_at':now,**proof}
         except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError) as e:
             rows[ident]={'status':'review_required','original_sha256':digest,'updated_at':now,'error':type(e).__name__,'reason':failure.reason(e),**failure.detail(e)}
+        diagnostic_time=now if ident==diagnostic else previous.get('diagnostic_rechecked_at')
+        if type(diagnostic_time) is int:rows[ident]['diagnostic_rechecked_at']=diagnostic_time
         control.atomic_json(Path(state)/'heritage-core-revision-status.json',{'revision':REVISION,'products':rows});return True
     return False
 

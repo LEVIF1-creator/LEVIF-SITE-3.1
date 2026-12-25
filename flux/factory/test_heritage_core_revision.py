@@ -56,4 +56,21 @@ class RevisionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'original SHA mismatch'):revised.build(raw,ident,'0'*64,factory.inspect_members,factory.privacy_gate)
         self.assertEqual(recovery.sha(raw),expected)
 
+    def test_revision_rechecks_once_without_weakening_original_gate(self):
+        import heritage_failure as failure
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);stage=root/'private';original=stage/'originals';original.mkdir(parents=True)
+            ident='CORE-TEST';raw=b'original bytes';source=original/(ident+'.zip');source.write_bytes(raw)
+            rows={ident:{'status':'review_required','reason':'original_tests_failed','updated_at':100}}
+            def save(path,data):rows.update(data['products'])
+            with patch.object(revised,'CORE_IDS',{ident}),patch.object(revised,'records',return_value=rows),patch.object(revised.keys,'private_path',side_effect=lambda p:p),patch.object(revised.keys,'bounded',side_effect=lambda p,size:p.read_bytes()),patch.object(revised.control,'atomic_json',side_effect=save),patch.object(revised.time,'time',return_value=1000),patch.object(revised,'qualify',side_effect=failure.QualificationFailure('original_tests_failed','WinError1314','test_safe')) as qualify:
+                self.assertTrue(revised.tick(root,stage,{ident:recovery.sha(raw)},{},None,None))
+                self.assertEqual(rows[ident]['status'],'review_required')
+                self.assertEqual(rows[ident]['diagnostic_revision'],2)
+                self.assertEqual(rows[ident]['diagnostic_rechecked_at'],1000)
+                self.assertEqual(rows[ident]['exception_kind'],'WinError1314')
+                self.assertFalse(revised.tick(root,stage,{ident:recovery.sha(raw)},{},None,None))
+                qualify.assert_called_once()
+            self.assertEqual(source.read_bytes(),raw)
+
 if __name__=='__main__':unittest.main()

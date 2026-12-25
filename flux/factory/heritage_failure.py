@@ -27,6 +27,11 @@ CODES=frozenset((*REASONS.values(),'timeout','archive_crc','io_error','invalid_s
 
 
 EXCEPTIONS=frozenset(('PermissionError','FileNotFoundError','UnicodeEncodeError','UnicodeDecodeError','ImportError','ModuleNotFoundError','AssertionError','OSError','TimeoutExpired','DeprecationWarning','RuntimeError','ValueError','TypeError','KeyError','AttributeError','NotImplementedError','IsADirectoryError','NotADirectoryError','FileExistsError','CalledProcessError','ConnectionError','TimeoutError'))
+# Fixed operating-system evidence, not the exception message or any path.
+WINDOWS_CODES={2:'WinError2',3:'WinError3',5:'WinError5',32:'WinError32',33:'WinError33',50:'WinError50',1314:'WinError1314'}
+EXCEPTIONS=EXCEPTIONS|frozenset(WINDOWS_CODES.values())
+DIAGNOSTIC_REVISION=2
+
 
 class QualificationFailure(ValueError):
     def __init__(self,code,exception=None,test=None):
@@ -36,26 +41,33 @@ class QualificationFailure(ValueError):
 def test_failure(code,message,test_root=None):
     """Known exception type and exact function names from the immutable test sources."""
     exception=None;test=None
-    for line in message.splitlines()[-200:]:
+    # Pair an exception with its own unittest failure block. Previously the
+    # first test name could be combined with the last exception in the suite.
+    blocks=list(re.finditer(r'(?m)^(?:FAIL|ERROR): (test_[A-Za-z0-9_]{1,60}) \(',message))
+    section=message
+    if blocks:
+        section=message[blocks[0].start():blocks[1].start() if len(blocks)>1 else len(message)]
+    for line in section.splitlines()[-200:]:
         found=re.fullmatch(r'([A-Za-z]+):.*',line)
-        if found and found.group(1) in EXCEPTIONS:exception=found.group(1)
-    if test_root is not None:
-        match=re.search(r'(?m)^(?:FAIL|ERROR): (test_[A-Za-z0-9_]{1,60}) \(',message)
-        if match:
-            name=match.group(1);root=Path(test_root)
-            # Do not export arbitrary output strings: require exact test definition.
-            for path in list(root.rglob('test*.py'))[:200]:
-                try:
-                    if path.is_symlink() or path.stat().st_size>500_000:continue
-                    tree=ast.parse(path.read_text(encoding='utf-8-sig'))
-                    if any(isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)) and n.name==name for n in ast.walk(tree)):
-                        test=name;break
-                except (OSError,ValueError,SyntaxError):continue
+        if found and found.group(1) in EXCEPTIONS:
+            exception=found.group(1)
+            os_code=re.match(r'(?:OSError|PermissionError|FileNotFoundError|FileExistsError): \[WinError ([0-9]{1,5})\](?: |:|$)',line)
+            if os_code:exception=WINDOWS_CODES.get(int(os_code.group(1)),exception)
+    if test_root is not None and blocks:
+        name=blocks[0].group(1);root=Path(test_root)
+        # Do not export arbitrary output strings: require exact test definition.
+        for path in list(root.rglob('test*.py'))[:200]:
+            try:
+                if path.is_symlink() or path.stat().st_size>500_000:continue
+                tree=ast.parse(path.read_text(encoding='utf-8-sig'))
+                if any(isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)) and n.name==name for n in ast.walk(tree)):
+                    test=name;break
+            except (OSError,ValueError,SyntaxError):continue
     return QualificationFailure(code,exception,test)
 
 def detail(exc):
     if not isinstance(exc,QualificationFailure):return {}
-    result={}
+    result={'diagnostic_revision':DIAGNOSTIC_REVISION}
     if exc.exception in EXCEPTIONS:result['exception_kind']=exc.exception
     if isinstance(exc.test,str) and re.fullmatch(r'test_[A-Za-z0-9_]{1,60}',exc.test):result['test_id']=exc.test
     return result
@@ -71,13 +83,15 @@ def reason(exc):
     return REASONS.get(str(exc),'other_validation')
 
 def diagnostic_candidate(records,identities,now):
-    """Retry one previously opaque failure per 15 min, not all failures at once."""
+    """Recheck at most one opaque/old test failure per 15 minutes."""
     known=set(identities)
     previous=max((r.get('diagnostic_rechecked_at',0) for r in records.values() if isinstance(r,dict) and type(r.get('diagnostic_rechecked_at',0)) is int),default=0)
     if 0<=now-previous<900:return None
     eligible=[]
     for ident,r in records.items():
-        if ident not in known or not isinstance(r,dict) or r.get('status')!='review_required' or r.get('reason') in CODES:continue
+        if ident not in known or not isinstance(r,dict) or r.get('status')!='review_required':continue
+        outdated=r.get('reason')=='original_tests_failed' and r.get('diagnostic_revision')!=DIAGNOSTIC_REVISION
+        if r.get('reason') in CODES and not outdated:continue
         timestamp=r.get('updated_at')
         if type(timestamp) is int and 900<=now-timestamp:eligible.append((timestamp,ident))
     return min(eligible)[1] if eligible else None
@@ -88,7 +102,7 @@ def snapshot(state,now):
     import metier_deep as metier
     import heritage_core_revision as revised
     revised_rows=revised.records(state)
-    historical={k:v for k,v in extended.read_status(state).items() if revised_rows.get(k,{}).get("status")!="revision_passed"}
+    historical={k:v for k,v in extended.read_status(state).items() if revised_rows.get(k,{}).get("status") not in ("revision_passed","review_required")}
     groups=(('baseline',baseline.read_status(state),set(baseline.PROFILES)),
             ('extended',historical,set(extended.core.PROFILES)|set(extended.independent.NAMES)),
             ('core_revision',revised_rows,revised.CORE_IDS),
