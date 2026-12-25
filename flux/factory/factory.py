@@ -845,24 +845,36 @@ def encrypted_staging_preflight(staging, limit=20):
             source=target/"objects"/(key+".zip")
             ident=hashlib.sha256(json.dumps([sku,"v1",key],separators=(",",":")).encode()).hexdigest()
             existing=(output/(ident+".json")).exists() and (output/(ident+".fluxenc")).exists()
-            eligible.append((ident,sku,key,source,existing))
-        for ident,sku,key,source,existing in sorted(eligible,key=lambda x:(x[4],x[0]<=(cursor if x[4] else new_cursor),x[0])):
+            eligible.append((ident,sku,"v1",key,source,existing,False))
+        # The existing transfer manifest still contains only its original
+        # exact SKU/hash. A qualified revision is encrypted privately under
+        # its explicit version, never added to release/transfer approvals.
+        try:
+            import legacy_titan_qualification
+            for sku,version,key,source in legacy_titan_qualification.private_encryption_candidates(STATE,target):
+                if not re.fullmatch(r"FLUX-[A-Z0-9-]{1,122}",sku) or not re.fullmatch(r"[a-f0-9]{64}",key) or version not in ("legacy-safe2","legacy-fast3"):continue
+                ident=hashlib.sha256(json.dumps([sku,version,key],separators=(",",":")).encode()).hexdigest()
+                existing=(output/(ident+".json")).exists() and (output/(ident+".fluxenc")).exists()
+                eligible.append((ident,sku,version,key,source,existing,True))
+        except (OSError,ValueError,TypeError,KeyError,ImportError):
+            counts["revision_deferred"]+=1
+        for ident,sku,version,key,source,existing,is_revision in sorted(eligible,key=lambda x:(x[5],x[0]<=(cursor if x[5] else new_cursor),x[0])):
             if existing and existing_attempts>=limit:
-                counts["queued_verification"]+=1;continue
+                counts["revision_queued_verification" if is_revision else "queued_verification"]+=1;continue
             if existing:
                 existing_attempts+=1;last=ident
             if not existing and attempts>=limit:
-                counts["queued"]+=1;continue
+                counts["revision_queued" if is_revision else "queued"]+=1;continue
             if not existing:attempts+=1;new_last=ident
             try:
                 if source.is_symlink() or source.resolve()!=source or not source.is_file():raise ValueError("unsafe source")
                 with source.open("rb") as stream:
                     if hashlib.file_digest(stream,"sha256").hexdigest()!=key:raise ValueError("source changed")
-                proc=subprocess.run([node,str(script),str(source),str(output),str(ROOT),sku,"v1","--resume-exact",key],env=child_env,capture_output=True,timeout=60,check=True)
+                proc=subprocess.run([node,str(script),str(source),str(output),str(ROOT),sku,version,"--resume-exact",key],env=child_env,capture_output=True,timeout=60,check=True)
                 receipt=json.loads(proc.stdout)
-                if receipt.get("sha256")!=key or receipt.get("sku")!=sku or receipt.get("version")!="v1" or receipt.get("file")!=ident+".fluxenc" or receipt.get("paymentEnabled") is not False:raise ValueError("invalid receipt")
-                counts["verified_existing" if existing else "encrypted"]+=1
-            except (OSError,ValueError,subprocess.SubprocessError):counts["deferred"]+=1
+                if receipt.get("sha256")!=key or receipt.get("sku")!=sku or receipt.get("version")!=version or receipt.get("file")!=ident+".fluxenc" or receipt.get("paymentEnabled") is not False:raise ValueError("invalid receipt")
+                counts[("revision_" if is_revision else "")+("verified_existing" if existing else "encrypted")]+=1
+            except (OSError,ValueError,subprocess.SubprocessError):counts["revision_deferred" if is_revision else "deferred"]+=1
         if existing_attempts or attempts:control_api.atomic_json(cursor_path,{"cursor":last,"new_cursor":new_last})
         result.update(status="local_preparation_complete",counts=dict(counts))
     except (OSError,ValueError,KeyError,TypeError):result.update(status="deferred",counts=dict(counts))

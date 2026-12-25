@@ -129,8 +129,12 @@
     "sku": "FLUX-PY-INNOV-B26CE5D1B0AFCAADD448E684418D01FBE52533DFCD7A7F0CFC0D33CFB228813D",
     "archive_sha256": "ba980a013608e5cb3e0ce264a37effcf36b6b0192030b6ecd502774229cb937d",
     "source_sha256": "df611ceab58ac4f2078aa7dbee4150150eec15d780da9a90a3f8ac6dfce9cfd5",
-    "input_rows": 5000,
-    "output_rows": 5000
+    "input_rows": 25000,
+    "output_rows": 25000,
+    "optimized": "shipping_segment_tree",
+    "revision": "legacy-fast3",
+    "previous_input_rows": 5000,
+    "previous_output_rows": 5000
   },
   "SERVICE-APPOINTMENT-CONFLICTS": {
     "sku": "FLUX-PY-INNOV-C14E4E8AB944C8D5402B72FC23156B9DD9BB32079758308D2B8E1EEF6A7780DD",
@@ -246,5 +250,13 @@
     "input_rows": 25500,
     "output_rows": 25000,
     "optimized": "carton_bitset"
+  },
+  "TRANSLATION-REVERSE-WORKDAY-SCHEDULE": {
+    "sku": "FLUX-PY-INNOV-EC77FDF3C8425185FE16FE5C86C65E2C47E0D14CF59434AB30E29DDE48500EB6",
+    "archive_sha256": "51bff5291ba89f76a9570f388137f346fc92f06cc43f8f7c6e78b0cf0e313fd5",
+    "source_sha256": "423ab52f2e635a964281800b8b59127fb8305405cb6a5b2d895a8608fd0c3a94",
+    "input_rows": 25000,
+    "output_rows": 15000,
+    "optimized": "schedule_rank"
   }
 }

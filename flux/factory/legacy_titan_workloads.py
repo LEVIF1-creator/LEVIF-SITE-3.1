@@ -105,8 +105,16 @@ def cases(name):
         for m in range(1,7):
             ids=[i for i in range(1000) if 1+i%6==m];repeats=sum(i%2==0 for i in ids);expected.append([f'2026-{m:02}',len(ids),repeats,303*repeats+100*(len(ids)-repeats)])
     elif name=='SHIPMENT-WEIGHT-BINNING':
+        # A dense destination of 20,000 parcels heavier than half capacity:
+        # each must occupy its own box; exact tie-breaking is parcel ID.
+        for i in range(20000):
+            parcel=f'P{i:05d}';rows.append(['DENSE',parcel,501+i%500,1000])
+        for number,(_,parcel,_,_) in enumerate(sorted(rows,key=lambda x:(-x[2],x[1])),1):
+            expected.append(['DENSE',parcel,number])
+        # Mixed allocations across 1,000 destinations. Same fixture as V2,
+        # including fill, tie, overflow to a new box, and unsorted input.
         for i in range(1000):
-            k=f'D{i:04}';rows.extend([[k,'E',2,10],[k,'B',6,10],[k,'A',7,10],[k,'D',3,10],[k,'C',4,10]]);expected.extend([[k,'A',1],[k,'B',2],[k,'C',2],[k,'D',1],[k,'E',3]])
+            k=f'Z{i:04}';rows.extend([[k,'E',2,10],[k,'B',6,10],[k,'A',7,10],[k,'D',3,10],[k,'C',4,10]]);expected.extend([[k,'A',1],[k,'B',2],[k,'C',2],[k,'D',1],[k,'E',3]])
     elif name=='SERVICE-APPOINTMENT-CONFLICTS':
         for i in range(1000):
             k=f'R{i:04}';o=i%19;intervals=[('A',o,o+10),('B',o+5,o+15),('C',o+9,o+12),('D',o+15,o+20),('E',o+19,o+22)];rows.extend([[k,n,a,b] for n,a,b in reversed(intervals)]);
@@ -121,6 +129,29 @@ def cases(name):
     elif name=='DECLARED-REFERENCE-CONFLICT':
         for i in range(1000):
             k=f'R{i:04}';r1,r2=[k+x for x in 'AB'];rows.extend([[r1,'scope','north'],[r1,'scope','south'],[r1,'scope','north'],[r2,'scope',''],[r2,'scope','east']]);expected.extend([[r1,'scope',2,'contradiction'],[r2,'scope',1,'missing_value']])
+    elif name=='TRANSLATION-REVERSE-WORKDAY-SCHEDULE':
+        # Independent calendar oracle: enumerate previous valid dates for
+        # ten calendars once, then use 5,000 distinct long projects.
+        templates=[]
+        for i in range(10):
+            due=date(2028,2,29)+timedelta(days=i*3)
+            closures={due-timedelta(days=1),due-timedelta(days=370+i)}
+            durations=(365-i,240+i,120+i)
+            eligible=[];day=due
+            while len(eligible)<sum(durations):
+                if day.weekday()<5 and day not in closures:eligible.append(day)
+                day-=timedelta(days=1)
+            dates=[];offset=0
+            for order in range(3,0,-1):
+                duration=durations[order-1]
+                period=eligible[offset:offset+duration]
+                dates.append((order,'phase'+str(order),period[-1].isoformat(),period[0].isoformat(),duration));offset+=duration
+            templates.append((due,sorted(closures),durations,list(reversed(dates))))
+        for i in range(5000):
+            project=f'P{i:05d}';due,closures,durations,dates=templates[i%10]
+            for order,duration in enumerate(durations,1):rows.append([project,'phase',order,'phase'+str(order),duration,due.isoformat(),''])
+            for day in closures:rows.append([project,'closed','','','',due.isoformat(),day.isoformat()])
+            expected.extend([[project,*row] for row in dates])
     elif name=='LOGISTICS-CARTON-DIMENSION-MATCH':
         # One dense category, 500 actual sizes; analytically known minima.
         # 497 small identical cartons, two equal-volume size/weight choices,
