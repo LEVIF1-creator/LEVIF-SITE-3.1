@@ -262,6 +262,19 @@
       "description": "Compare le plan de diffusion du mobilier aux exports par canal. Signale les références absentes, retirées mais encore présentes et les révisions divergentes."
     },
     {
+      "sku": "FLUX-METIER-I1303-RECEPTIONS-SITES-V1",
+      "title": "Contrôle des réceptions de transferts par site",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "a96c6be657192da7b20adf27f48e0dfa79ea037db070176d527638d7f721165a",
+      "occupation_codes": [
+        "I1303"
+      ],
+      "description": "Rapproche les bordereaux de transfert des réceptions déclarées. Signale la réception absente, le site divergent, les dates incohérentes et les réceptions non référencées."
+    },
+    {
       "sku": "FLUX-METIER-I1408-ACCESSOIRES-SAV-V1",
       "title": "Rapprochement des accessoires déposés et restitués",
       "brand": "LEVIF FLUX",
