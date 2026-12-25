@@ -1107,8 +1107,8 @@ def titan_plan(settings=None):
         if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,"discovery"):
             report['discovery']=titan_discovery.discover(db,ROOT)
             report["occupation_discovery"]=titan_discovery.discover_occupations(db,ROOT)
-            report["researched_discovery"]=titan_discovery.register_researched_needs(db)
             if not report['discovery'].get('source_missing') or not report["occupation_discovery"].get("source_missing"):
+                report["researched_discovery"]=titan_discovery.register_researched_needs(db)
                 report['discovery_triage']=titan_discovery.classify(db)
                 report['deterministic_routing']=titan_discovery.route_contracts(db)
                 report['design_backlog']=titan_discovery.design_backlog(db)
