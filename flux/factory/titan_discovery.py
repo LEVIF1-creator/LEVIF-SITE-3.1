@@ -103,12 +103,15 @@ SPECIFIC_NEEDS=(
     ('D1234', 'Capacité d’une location groupe', 'Matériel du même type et équipes de remise comparés à la demande saisie.', 'RENTAL-GROUP-DUAL-CAPACITY'),
     ('F1205', 'Projection budget lots', 'À revue des coûts, additionner payé, engagé impayé et reste non engagé, puis comparer au budget du lot.', 'CONSTRUCTION-LOT-COST-PROJECTION'),
     ('F1101', 'Offres à rendre comparables', 'Même périmètre confirmé et lignes chiffrées présentes pour chaque offre.', 'ARCHITECTURE-OFFER-SCOPE-COMPARABILITY'),
+    ('G1411','Écart de pickup sur une date d’arrivée','Le nombre de réservations nettes d’une même date doit évoluer au-delà de la cible saisie.','HOTEL-DAILY-PICKUP-MONITOR'),
+    ('E1109','Circuit de validation incomplet','En comité : compter les avis enregistrés qui manquent par rapport au circuit déclaré, sans approuver ni bloquer une diffusion.','COMMUNICATION-REVISION-REVIEW-CIRCUIT'),
+    ('D1502','Bilan demarque','En revue, calcule les parts identifiée et inconnue sur un périmètre fixé.','RETAIL-SHRINKAGE-ATTRIBUTION'),
 )
 SPECIFIC_ROUTES={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():workflow
                  for job,title,benefit,workflow in SPECIFIC_NEEDS}
 SPECIFIC_OCCUPATIONS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():job
                        for job,title,benefit,workflow in SPECIFIC_NEEDS}
-SPECIFIC_ROUTE_REVISION=13
+SPECIFIC_ROUTE_REVISION=14
 def route_title(title,benefit):
     import re,unicodedata
     norm=lambda text:unicodedata.normalize("NFKD",text).encode("ascii","ignore").decode().lower()
