@@ -6,9 +6,9 @@ from pathlib import Path
 import heritage_baseline as base
 import heritage_recovery as r
 
-NAMES=('CADRAN-REPARTI-V1','COUVERTURE-ARCHIVES-V1','ZONES-EXPEDITION-V1','ORDRE-RAYONNAGE-V1','CAPACITE-NETTE-V1','ACOMPTES-COMMANDES-V1','INVENTAIRE-DECALE-V1','REGLES-OPTIONS-V1')
+NAMES=('CADRAN-REPARTI-V1','COUVERTURE-ARCHIVES-V1','ZONES-EXPEDITION-V1','ORDRE-RAYONNAGE-V1','CAPACITE-NETTE-V1','ACOMPTES-COMMANDES-V1','INVENTAIRE-DECALE-V1','REGLES-OPTIONS-V1','SORTIES-FIFO-V1','KITS-COMPLETS-V1')
 
-EXPECTED_COUNTS={NAMES[0]:(10001,5000,0),NAMES[1]:(5000,1000,1000),NAMES[2]:(5000,3000,2000),NAMES[3]:(5000,5000,1000),NAMES[4]:(5000,1000,333),NAMES[5]:(5000,1000,500),NAMES[6]:(5000,2000,1500),NAMES[7]:(8,50,1)}
+EXPECTED_COUNTS={NAMES[0]:(10001,5000,0),NAMES[1]:(5000,1000,1000),NAMES[2]:(5000,3000,2000),NAMES[3]:(5000,5000,1000),NAMES[4]:(5000,1000,333),NAMES[5]:(5000,1000,500),NAMES[6]:(5000,2000,1500),NAMES[7]:(8,50,1),NAMES[8]:(5000,5000,500),NAMES[9]:(5000,1000,500)}
 
 def workload(ident):
     if ident==NAMES[0]:
@@ -100,6 +100,31 @@ def workload(ident):
                 if g=='C' and k==0:values['A']='V2'
                 rows.append(dict(groupe=g,option=option,statut='possible' if n else 'option_inaccessible',variantes_valides=n,anomalies=[f'{a}={values[a]}' for a in groups] if n else []))
         return source,dict(lignes=rows,a_revoir=1,combinaisons_valides=89000,combinaisons_testees=100000,exclusions_par_regle={'R1':9000,'R2':9000,'R3':1000}),8,50,1,3
+    if ident==NAMES[8]:
+        # Independent ledger: every SKU starts with 7 held units, then 5 free.
+        # Release 3 of the old lot; the new lot is incorrectly drawn in half the cases.
+        journal=[];rows=[];balances=[]
+        for i in range(1000):
+            sku=f'S{i:04d}';bad=i%2==0
+            definitions=[('reception_bloquee','ancien',7,{}),('reception','recent',5,{}),('sortie',None,2,{'recent':2}),('liberer','ancien',3,{}),('sortie',None,1,{'recent' if bad else 'ancien':1})]
+            for k,(action,lot,qty,declared) in enumerate(definitions,1):
+                event=f'E{i:04d}-{k}';seq=i*5+k
+                journal.append(dict(id=event,seq=seq,site='N',sku=sku,action=action,lot=lot,quantite=qty,preleves=[dict(lot=a,quantite=b) for a,b in declared.items()]))
+                mismatch=bad and k==5
+                rows.append(dict(evenement=event,ordre=seq,site='N',sku=sku,action=action,statut='ecart_fifo' if mismatch else 'conforme',motif='lot_plus_recent_ou_repartition_differente' if mismatch else None,attendu={'recent':2} if k==3 else {'ancien':1} if k==5 else {},declare=declared))
+            balances.extend([dict(site='N',sku=sku,lot='ancien',disponible=3 if bad else 2,bloque=4,fiable=True),dict(site='N',sku=sku,lot='recent',disponible=2 if bad else 3,bloque=0,fiable=True)])
+        return {'journal':list(reversed(journal))},{'journal':rows,'soldes_reconstitues':balances},5000,5000,500,3
+    if ident==NAMES[9]:
+        # Exactly one feasible assignment for each fully stocked kit. Independent
+        # oracle uses the forced assignments, not the package's max-flow algorithm.
+        stocks=[];kits=[];rows=[];rest={}
+        for i in range(500):
+            key=f'G{i:03d}';a,b,c,d=[key+x for x in 'ABCD'];k1=key+'-1';k2=key+'-2'
+            stocks.extend([dict(sku=s,disponible=1,bloque=int(s==d)) for s in (a,b,c,d)])
+            kits.extend([dict(id=k1,priorite=i*2,besoins=[dict(id='flex',quantite=1,autorises=[a,b]),dict(id='spec',quantite=1,autorises=[a]),dict(id='unique',quantite=1,autorises=[c])]),dict(id=k2,priorite=i*2+1,besoins=[dict(id='bloque',quantite=1,autorises=[d])])])
+            rows.extend([dict(kit=k1,priorite=i*2,statut='preparable',prelevements=[dict(ligne='flex',sku=b,quantite=1),dict(ligne='spec',sku=a,quantite=1),dict(ligne='unique',sku=c,quantite=1)],manques=[]),dict(kit=k2,priorite=i*2+1,statut='incomplet',prelevements=[],manques=[dict(ligne='bloque',manque=1,stocks_autorises={d:0})])])
+            rest.update({s:0 for s in (a,b,c,d)})
+        return {'stock':list(reversed(stocks)),'kits':list(reversed(kits))},{'kits':rows,'reste_simule':rest},5000,1000,500,3
     raise ValueError('unknown profile')
 
 def qualify(data,ident,inspect,privacy):
@@ -120,7 +145,10 @@ def qualify(data,ident,inspect,privacy):
         if proc.returncode!=code or not target.is_file():raise ValueError('workload launcher failed')
         with zipfile.ZipFile(target) as z:
             inspect(z)
-            if z.testzip() or json.loads(z.read(report))!={**expected,'schema':1,'source_sha256':before}:raise ValueError('independent business oracle mismatch')
+            # These two earlier authentic formats predate embedded source hashes.
+            # The input itself is still hashed before and after the invocation.
+            expected_report=expected if ident in ('SORTIES-FIFO-V1','KITS-COMPLETS-V1') else {**expected,'schema':1,'source_sha256':before}
+            if z.testzip() or json.loads(z.read(report))!=expected_report:raise ValueError('independent business oracle mismatch')
         if r.sha(source.read_bytes())!=before:raise ValueError('input modified')
         h=r.sha(target.read_bytes())
         proc=subprocess.run(args,input=str(source)+'\n'+str(target)+'\n',cwd=work,env=env,capture_output=True,encoding='utf8',timeout=15)

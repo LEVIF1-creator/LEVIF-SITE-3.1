@@ -28,12 +28,13 @@ class ExtendedTests(unittest.TestCase):
         totals=[]
         for ident in workloads.NAMES:
             source,expected,count,out,alerts,code=workloads.workload(ident)
-            self.assertEqual(len(expected['lignes']),out)
+            lines=expected['journal'] if ident=='SORTIES-FIFO-V1' else expected['kits'] if ident=='KITS-COMPLETS-V1' else expected['lignes']
+            self.assertEqual(len(lines),out)
             self.assertGreaterEqual(count,5000) if ident!='REGLES-OPTIONS-V1' else self.assertEqual(expected['combinaisons_testees'],100000)
-            self.assertEqual(sum(r.get('statut') in ('a_revoir','a_replacer','surcharge','a_verifier','bloque','ecart_a_expliquer','option_inaccessible') for r in expected['lignes']),alerts)
+            self.assertEqual(sum(r.get('statut') in ('a_revoir','a_replacer','surcharge','a_verifier','bloque','ecart_a_expliquer','option_inaccessible','ecart_fifo','incomplet') for r in lines),alerts)
             self.assertEqual((count,out,alerts),workloads.EXPECTED_COUNTS[ident])
             totals.append(count)
-        self.assertEqual(totals,[10001,5000,5000,5000,5000,5000,5000,8])
+        self.assertEqual(totals,[10001,5000,5000,5000,5000,5000,5000,8,5000,5000])
     def test_independent_receipts_bound_to_original_candidate_and_exact_counts(self):
         import zlib
         with tempfile.TemporaryDirectory() as td:
@@ -48,13 +49,13 @@ class ExtendedTests(unittest.TestCase):
             def save():ext.control.atomic_json(state/'heritage-extended-status.json',{'revision':1,'products':records})
             save()
             with patch.object(recovery,'registry',return_value=registered),patch.object(ext.baseline,'read_status',return_value=baseline_records),patch.object(ext.control,'private_staging_root',return_value=(root/'private'/'commerce-staging','test')),patch.object(ext.keys,'private_path',side_effect=lambda p:p),patch.object(ext.keys,'bounded',side_effect=lambda p,size:p.read_bytes()):
-                first=ext.snapshot(state,123);self.assertEqual(first['deep_ids'],sorted(workloads.NAMES));self.assertEqual(first['deep_passed'],8)
+                first=ext.snapshot(state,123);self.assertEqual(first['deep_ids'],sorted(workloads.NAMES));self.assertEqual(first['deep_passed'],10)
                 self.assertLessEqual(len(zlib.compress(json.dumps(first,separators=(',',':')).encode(),9)),446)
                 records[workloads.NAMES[4]]['output_rows']+=1;save()
                 (dest/(workloads.NAMES[5]+'-baseline1.zip')).write_bytes(b'tampered')
                 registered[workloads.NAMES[6]]='f'*64
                 baseline_records[workloads.NAMES[7]]['candidate_revision']=1
-                report=ext.snapshot(state,124);self.assertEqual(report['deep_ids'],sorted(workloads.NAMES[:4]));self.assertEqual(report['deep_passed'],4)
+                report=ext.snapshot(state,124);self.assertEqual(report['deep_ids'],sorted(workloads.NAMES[:4]+workloads.NAMES[8:]));self.assertEqual(report['deep_passed'],6)
     def test_fair_rotation_and_fallback(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
