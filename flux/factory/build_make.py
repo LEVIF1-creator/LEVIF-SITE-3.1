@@ -143,12 +143,99 @@ def rule_edition_members(base,contract):
     }
     return {k:v.encode("utf8") for k,v in files.items()}
 
+# A portable typed callable scenario design. The structure is the Make
+# scenario_create contract, NOT a native blueprint export or import proof.
+# No team ID, credentials, activation, or external action is embedded.
+def callable_rule_design(base,contract):
+    from titan_intelligence import compile_rule
+    compile_rule(contract)
+    key,actual,threshold=(contract[f] for f in ('identifier','actual','threshold'))
+    if len({key,actual,threshold})!=3:raise ValueError('duplicate interface name')
+    condition='if(1.'+actual+' '+RULE_SYMBOLS[contract['operator']]+' 1.'+threshold+'; matched; no_match)'
+    # Range checks remain in the Make mapping, rather than relying solely on
+    # the required integer input types. Invalid data never reports no_match.
+    for field in (threshold,actual):
+        condition='if(1.'+field+' < 0; invalid_input; if(1.'+field+' > 1000000000000; invalid_input; '+condition+'))'
+    condition='if(length(trim(1.'+key+')) = 0; invalid_input; '+condition+')'
+    status='{{'+condition+'}}'
+    return {'name':'LEVIF FLUX '+base+' — contrôle métier appelable','autoActivate':False,'scheduling':{'type':'on-demand'},
+        'interface':{'input':[{'name':key,'type':'text','label':'Identifiant métier','required':True},{'name':actual,'type':'integer','label':actual.replace('_',' '),'required':True},{'name':threshold,'type':'integer','label':threshold.replace('_',' '),'required':True}],
+                     'output':[{'name':'record_id','type':'text','label':'Identifiant'},{'name':'observed','type':'integer','label':'Mesure'},{'name':'threshold','type':'integer','label':'Seuil'},{'name':'status','type':'text','label':'matched / no_match / invalid_input'}]},
+        'modules':[{'id':1,'module':'scenario-service:StartSubscenario','version':2,'root':'main','config':{}},{'id':2,'module':'scenario-service:ReturnData','version':2,'follows':1,'config':{'mapper':{'record_id':'{{1.'+key+'}}','observed':'{{1.'+actual+'}}','threshold':'{{1.'+threshold+'}}','status':status}}}]}
+
+def simulate_callable_rule(design,inputs):
+    # Closed independent interpreter of the exact supported mapping. It does
+    # not execute Make or accept arbitrary expression code.
+    import operator,re
+    modules=design.get('modules');interface=design.get('interface',{})
+    if design.get('autoActivate') is not False or design.get('scheduling')!={'type':'on-demand'} or not isinstance(modules,list) or len(modules)!=2:raise ValueError('invalid callable design')
+    if modules[0]!={'id':1,'module':'scenario-service:StartSubscenario','version':2,'root':'main','config':{}}:raise ValueError('invalid start module')
+    mapper=modules[1].get('config',{}).get('mapper',{})
+    if modules[1]!={'id':2,'module':'scenario-service:ReturnData','version':2,'follows':1,'config':{'mapper':mapper}}:raise ValueError('invalid return module')
+    declared=interface.get('input',[]);outputs=interface.get('output',[])
+    if len(declared)!=3 or [x.get('type') for x in declared]!=['text','integer','integer'] or any(x.get('required') is not True for x in declared):raise ValueError('invalid input interface')
+    key,a,b=(x['name'] for x in declared)
+    if [x.get('name') for x in outputs]!=['record_id','observed','threshold','status'] or [x.get('type') for x in outputs]!=['text','integer','integer','text'] or set(mapper)!={x['name'] for x in outputs}:raise ValueError('invalid output interface')
+    if any(not isinstance(x,str) or not re.fullmatch(r'[a-z][a-z0-9_]{0,40}',x) for x in (key,a,b)) or len({key,a,b})!=3:raise ValueError('invalid field')
+    if mapper['record_id']!='{{1.'+key+'}}' or mapper['observed']!='{{1.'+a+'}}' or mapper['threshold']!='{{1.'+b+'}}':raise ValueError('dangling field mapping')
+    # Independently parse the closed decision expression; prove the field
+    # identities and numeric guard values, not just its number of modules.
+    expected_prefix='{{if(length(trim(1.'+key+')) = 0; invalid_input; if(1.'+a+' < 0; invalid_input; if(1.'+a+' > 1000000000000; invalid_input; if(1.'+b+' < 0; invalid_input; if(1.'+b+' > 1000000000000; invalid_input; if(1.'+a+' '
+    expected_suffix=' 1.'+b+'; matched; no_match))))))}}'
+    expr=mapper['status']
+    if not isinstance(expr,str) or not expr.startswith(expected_prefix) or not expr.endswith(expected_suffix):raise ValueError('invalid status formula')
+    op=expr[len(expected_prefix):-len(expected_suffix)];ops={'>':operator.gt,'<':operator.lt,'>=':operator.ge,'<=':operator.le,'=':operator.eq}
+    if op not in ops:raise ValueError('unknown operator')
+    if not isinstance(inputs,dict) or set(inputs)!={key,a,b} or not isinstance(inputs[key],str) or type(inputs[a]) is not int or type(inputs[b]) is not int:raise ValueError('input contract required')
+    x,y=inputs[a],inputs[b];status='invalid_input' if not inputs[key].strip() or not (0<=x<=10**12 and 0<=y<=10**12) else 'matched' if ops[op](x,y) else 'no_match'
+    return {'record_id':inputs[key],'observed':x,'threshold':y,'status':status}
+
+def callable_rule_members(base,contract):
+    from titan_intelligence import OPS
+    design=callable_rule_design(base,contract);key,a,b=(contract[f] for f in ('identifier','actual','threshold'))
+    cases=[]
+    for idx,(x,y) in enumerate([(0,0),(0,1),(1,0),(1,1),(10**12,10**12-1),(10**12,10**12),(-1,0),(0,-1),(10**12+1,0),(0,10**12+1)]):
+        payload={key:'T'+str(idx),a:x,b:y};want={'record_id':payload[key],'observed':x,'threshold':y,'status':'invalid_input' if not (0<=x<=10**12 and 0<=y<=10**12) else 'matched' if OPS[contract['operator']](x,y) else 'no_match'}
+        if simulate_callable_rule(design,payload)!=want:raise ValueError('callable acceptance mismatch')
+        cases.append({'input':payload,'expected':want})
+    payload={key:' ',a:1,b:0};want={'record_id':' ','observed':1,'threshold':0,'status':'invalid_input'}
+    if simulate_callable_rule(design,payload)!=want:raise ValueError('blank id accepted')
+    cases.append({'input':payload,'expected':want})
+    files=rule_edition_members(base,contract)
+    files['scenario-design.json']=json.dumps(design,ensure_ascii=False,indent=2).encode('utf8')
+    files['callable-test-cases.json']=json.dumps({'schema':1,'cases':cases,'make_import_verified':False,'make_execution_verified':False},ensure_ascii=False,indent=2).encode('utf8')
+    files['GUIDE-MAKE-FR.txt']=('LEVIF FLUX — fonction métier réutilisable en scénario à la demande. Le fichier blueprint.json demeure le candidat historique. scenario-design.json décrit une création via l’interface Make avec Start scenario et Return output, ce n’est PAS un blueprint importable via le menu. Définir les trois entrées requises et les quatre sorties selon interface, mapper Return output exactement, ne pas activer sans test. matched = condition vraie ; no_match = condition fausse ; invalid_input = identifiant vide ou entier hors 0 à 10^12. Les données manquantes ou mauvais types sont refusés par le contrat. Exécuter uniquement dans un environnement de recette autorisé. Aucun système source, destinataire, compte, action externe ni planification automatique configuré ; ajouter ces éléments dans le scénario appelant et gérer la déduplication et les erreurs avant toute action d’envoi. Les deux modules ne nécessitent pas de connexion externe mais les crédits dépendent du forfait/runtime. Simulation locale uniquement, import et exécution Make non vérifiés ; pas de vente ni d’activation avant recette. Voir https://help.make.com/scenario-inputs-and-outputs et https://help.make.com/credits.').encode('utf8')
+    return files
+
 def verify_rule_edition(path,base,contract):
     expected=rule_edition_members(base,contract)
     with zipfile.ZipFile(path) as z:
-        if sorted(z.namelist())!=sorted(expected) or any(z.read(k)!=v for k,v in expected.items()):raise ValueError("unrecognized Make edition")
+        def matches(members):return sorted(z.namelist())==sorted(members) and all(z.read(k)==v for k,v in members.items())
+        if not matches(expected):
+            expected=callable_rule_members(base,contract)
+            if not matches(expected):raise ValueError("unrecognized Make edition")
         simulate_rule_blueprint(json.loads(z.read("blueprint.json")))
     return ["exact_blueprint","closed_modules","six_offline_cases","no_connections"]
+
+def prepare_make_revision(raw,base,contract,digest,inspect,privacy_gate):
+    import io,tempfile
+    if hashlib.sha256(raw).hexdigest()!=digest:raise ValueError('old Make archive digest mismatch')
+    original=rule_edition_members(base,contract);revised=callable_rule_members(base,contract)
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        privacy_gate(z)
+        if sorted(z.namelist())==sorted(revised) and all(z.read(k)==v for k,v in revised.items()):return None
+        if sorted(z.namelist())!=sorted(original) or any(z.read(k)!=v for k,v in original.items()) or z.testzip():raise ValueError('unrecognized source Make edition')
+    out=io.BytesIO()
+    with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
+        for k,v in sorted(revised.items()):
+            info=zipfile.ZipInfo(k,(2020,1,1,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;z.writestr(info,v)
+    data=out.getvalue();design=json.loads(revised['scenario-design.json']);cases=json.loads(revised['callable-test-cases.json'])['cases']
+    if len(cases)!=11 or any(simulate_callable_rule(design,c['input'])!=c['expected'] for c in cases):raise ValueError('callable test failure')
+    with tempfile.TemporaryDirectory() as d:
+        path=Path(d)/'candidate.zip';path.write_bytes(data);inspect(path)
+        with zipfile.ZipFile(path) as z:privacy_gate(z)
+        checks=verify_rule_edition(path,base,contract)
+    return data,len(checks),len(cases)
 
 def approved_rules(db):
     import build_utilities,titan_innovation
@@ -172,13 +259,17 @@ def produce_rule_editions(db,state,inspect,privacy_gate,limit=5):
         retry_after REAL NOT NULL DEFAULT 0,error TEXT)""")
     db.commit()
     built={r[0] for r in db.execute("SELECT artifact_sha256 FROM titan_tasks WHERE state='built'")}
-    results=[]
+    results=[];revision_attempted=False
     for base,contract in sorted(approved_rules(db).items()):
         if len(results)>=max(1,min(10,limit)):break
         if not re.fullmatch(r"FLUX-PY-[A-Z0-9-]{1,140}",base):continue
         sku=base+"-MAKE-V1";dest=out/(sku+".zip")
         old=db.execute("SELECT digest,attempts,retry_after FROM make_editions WHERE sku=?",(sku,)).fetchone()
-        if old and old[0] and dest.is_file() and not dest.is_symlink() and hashlib.sha256(dest.read_bytes()).hexdigest()==old[0]:continue
+        if old and old[0] and dest.is_file() and not dest.is_symlink() and hashlib.sha256(dest.read_bytes()).hexdigest()==old[0]:
+            if not revision_attempted and os.name=='nt' and os.environ.get('GITHUB_ACTIONS')!='true':
+                import build_apps
+                revision_attempted=build_apps.upgrade_ui_artifact(db,state,dest,old[0],lambda raw:prepare_make_revision(raw,base,contract,old[0],inspect,privacy_gate))
+            continue
         if old and (old[1]>=5 or old[2]>time.time()):continue
         source=state/"output"/"utilities"/(base+".zip")
         if not source.is_file() or source.is_symlink():continue
@@ -193,7 +284,7 @@ def produce_rule_editions(db,state,inspect,privacy_gate,limit=5):
             with tempfile.TemporaryDirectory(dir=out) as d:
                 staged=Path(d)/dest.name
                 with zipfile.ZipFile(staged,"w",zipfile.ZIP_DEFLATED) as z:
-                    for name,content in rule_edition_members(base,contract).items():z.writestr(name,content)
+                    for name,content in callable_rule_members(base,contract).items():z.writestr(name,content)
                 inspect(staged)
                 with zipfile.ZipFile(staged) as z:privacy_gate(z)
                 verify_rule_edition(staged,base,contract)

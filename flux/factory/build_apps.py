@@ -186,6 +186,7 @@ def ui_revision_version(edition):
     import re
     if re.fullmatch(r'FLUX-PY-INNOV-[A-F0-9]{64}-WEBAPP-V1',edition):return 'websafe2'
     if re.fullmatch(r'FLUX-PY-[A-Z0-9-]{1,110}-SITE-V1',edition):return 'sitesafe2'
+    if re.fullmatch(r'FLUX-PY-[A-Z0-9-]{1,110}-MAKE-V1',edition):return 'makecall2'
     raise ValueError('invalid edition identity')
 
 def ui_revision_path(state,edition):
@@ -255,9 +256,9 @@ def ui_revision_receipts(state):
             try:
                 if any(not isinstance(d,str) or not re.fullmatch(r'[a-f0-9]{64}',d) for d in (old,new)) or old==new:continue
                 version=ui_revision_version(edition)
-                if (http,ui)!=((12,7) if version=='websafe2' else (9,7)):continue
+                if (http,ui)!={'websafe2':(12,7),'sitesafe2':(9,7),'makecall2':(4,11)}[version]:continue
                 candidate=ui_revision_path(state,edition);version=ui_revision_version(edition)
-                root=state/'output'/('local-webapps' if version=='websafe2' else 'static-sites');original=root/(edition+'.zip')
+                root=state/'output'/{'websafe2':'local-webapps','sitesafe2':'static-sites','makecall2':'make-editions'}[version];original=root/(edition+'.zip')
                 if root.resolve()!=root:continue
                 if original.resolve()!=original or not original.is_file() or not 0<original.stat().st_size<=8*1024**2:continue
                 if hashlib.sha256(original.read_bytes()).hexdigest()!=old or hashlib.sha256(keys.bounded(candidate,8*1024**2)).hexdigest()!=new:continue
