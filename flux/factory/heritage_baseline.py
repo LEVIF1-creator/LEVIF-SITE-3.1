@@ -254,23 +254,24 @@ def tick(state,checkout,settings,inspect,privacy):
     diagnostic=failure.diagnostic_candidate(records,PROFILES,int(time.time()))
     def correction_due(i):
         prior=records.get(i,{})
-        return i in FSYNC_REVISIONS and prior.get('status')!='baseline_passed' and prior.get('candidate_revision',1)!=2
+        return i in FSYNC_REVISIONS and prior.get('candidate_revision',1)!=2
     def dependency_due(i):
         prior=records.get(i,{})
-        return i in DEPENDENCY_PROFILES and prior.get('status')=='review_required' and prior.get('exception_kind')=='ModuleNotFoundError' and not prior.get('dependency_rechecked')
+        return i in DEPENDENCY_PROFILES and not prior.get('dependency_rechecked') and (prior.get('status')=='baseline_passed' or (prior.get('status')=='review_required' and prior.get('exception_kind')=='ModuleNotFoundError'))
     for ident in sorted(PROFILES,key=lambda i:(i!=diagnostic,not (correction_due(i) or dependency_due(i)),i in records, i not in priority, records.get(i,{}).get('updated_at',0),i)):
         src=keys.private_path(stage/'originals'/(ident+'.zip'));prior=records.get(ident,{})
+        pending_dependency=dependency_due(ident)
         old_revision=prior.get('candidate_revision',1)
-        revision=2 if ident in FSYNC_REVISIONS and (old_revision==2 or prior.get('status')!='baseline_passed') else 1
+        revision=2 if ident in FSYNC_REVISIONS else 1
         dst=keys.private_path(revision_path(stage,ident,revision))
         digest=approved.get(ident)
         if not digest or not src.is_file():continue
         now=int(time.time())
-        if old_revision==revision and ident!=diagnostic and prior.get('status')=='review_required' and 0<=now-prior.get('updated_at',0)<(900 if prior.get('dependency_pending') is True else 86400) and not dependency_due(ident):continue
+        if old_revision==revision and ident!=diagnostic and prior.get('status')=='review_required' and 0<=now-prior.get('updated_at',0)<(900 if prior.get('dependency_pending') is True else 86400) and not pending_dependency:continue
         try:
             raw=keys.bounded(src,recovery.MAX)
             if recovery.sha(raw)!=digest:raise ValueError('original SHA mismatch')
-            if prior.get('status')=='baseline_passed' and prior.get('original_sha256')==digest and dst.is_file() and recovery.sha(keys.bounded(dst,recovery.MAX))==prior.get('candidate_sha256'):continue
+            if prior.get('status')=='baseline_passed' and not pending_dependency and prior.get('original_sha256')==digest and dst.is_file() and recovery.sha(keys.bounded(dst,recovery.MAX))==prior.get('candidate_sha256'):continue
             candidate=build(raw,ident,digest,inspect,privacy,revision);proof=qualify(candidate,ident,inspect,privacy,stage/'dependency-wheel-cache')
             if not proof['windows']:raise ValueError('Windows baseline required')
             if dst.exists() and recovery.sha(keys.bounded(dst,recovery.MAX))!=proof['candidate_sha256']:raise ValueError('immutable version collision')
@@ -285,7 +286,7 @@ def tick(state,checkout,settings,inspect,privacy):
             records[ident]['dependency_rechecked']=True
             if records[ident].get('error')=='DependencyUnavailable':records[ident]['dependency_pending']=True
         if 'previous_baseline' in prior:records[ident]['previous_baseline']=prior['previous_baseline']
-        elif revision!=old_revision and prior:records[ident]['previous_baseline']=prior
+        elif (revision!=old_revision or pending_dependency) and prior:records[ident]['previous_baseline']=prior
         diagnostic_time=now if ident==diagnostic else prior.get('diagnostic_rechecked_at')
         if type(diagnostic_time) is int:records[ident]['diagnostic_rechecked_at']=diagnostic_time
         control.atomic_json(state/'heritage-baseline-status.json',{'revision':1,'products':records});return True
@@ -293,15 +294,21 @@ def tick(state,checkout,settings,inspect,privacy):
 def snapshot(state,now):
     import factory_control as control
     import archive_key_windows as keys
-    records=read_status(state);proofs=[]
+    records=read_status(state);proofs=[];fixed=set();dependencies=set()
     if not records:return None
     stage=keys.private_path(control.private_staging_root(state,Path(__file__).resolve().parents[2])[0].parent/'heritage-recovery')
+    approved=recovery.registry(Path(recovery.__file__).with_name('heritage-register.json'))
     for ident in PROFILES:
         r=records.get(ident,{})
-        if r.get('status')!='baseline_passed' or r.get('windows') is not True or r.get('checks')!=5 or r.get('tests_run')!=PROFILES[ident]['tests']:continue
+        if r.get('original_sha256')!=approved.get(ident) or r.get('payment_enabled') is not False or r.get('status')!='baseline_passed' or r.get('windows') is not True or r.get('checks')!=5 or r.get('tests_run')!=PROFILES[ident]['tests']:continue
         try:
             if recovery.sha(keys.bounded(stage/'originals'/(ident+'.zip'),recovery.MAX))!=r['original_sha256'] or recovery.sha(keys.bounded(revision_path(stage,ident,r.get('candidate_revision',1)),recovery.MAX))!=r['candidate_sha256']:continue
             if any(type(r.get(k)) is not int or not 0<=r[k]<=1000000 for k in ('tests_run','tests_ms','launcher_ms')):continue
             proofs.append([ident,r['original_sha256'],r['candidate_sha256'],r['tests_run'],r['tests_ms'],r['launcher_ms'],r['checks']])
+            if ident in FSYNC_REVISIONS and r.get('candidate_revision')==2:fixed.add(ident)
+            if ident in DEPENDENCY_PROFILES and r.get('dependency_rechecked') is True:dependencies.add(ident)
         except (OSError,ValueError,KeyError,TypeError):continue
-    return {'v':1,'kind':'heritage_baseline','t':int(now),'passed':len(proofs),'review':sum(x.get('status')=='review_required' for x in records.values() if isinstance(x,dict)),'expected':len(PROFILES),'receipt':proofs[int(now//900)%len(proofs)] if proofs else None}
+    # Encrypted summary of exact known repairs, derived from the same verified
+    # receipts, with no additional archive reads and no public product metadata.
+    mask=lambda registry,ids:sum(1<<index for index,ident in enumerate(sorted(registry)) if ident in ids)
+    return {'v':1,'kind':'heritage_baseline','t':int(now),'repairs':[mask(FSYNC_REVISIONS,fixed),mask(DEPENDENCY_PROFILES,dependencies)],'passed':len(proofs),'review':sum(x.get('status')=='review_required' for x in records.values() if isinstance(x,dict)),'expected':len(PROFILES),'receipt':proofs[int(now//900)%len(proofs)] if proofs else None}

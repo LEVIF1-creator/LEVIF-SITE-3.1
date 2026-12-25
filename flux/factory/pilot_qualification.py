@@ -184,6 +184,9 @@ PRODUCT_PROFILES=(
     ('rental_group', 'RENTAL-GROUP-DUAL-CAPACITY', 'C81F603E19578A986A1263E1D77AD0631F686B3C762EC89F668F0F604D3EF065', None),
     ('budget_lot', 'CONSTRUCTION-LOT-COST-PROJECTION', '948DD95D2DE41BC6979EF0D1885696AA2306DB850A0B11EE62C1CFC1487A19D6', None),
     ('bid_scope', 'ARCHITECTURE-OFFER-SCOPE-COMPARABILITY', '16A0E00D02351E82359A5B76A4FD7C0656528E3F1F0D1CB1B945989B0A25810A', None),
+    ('hotel_pickup','HOTEL-DAILY-PICKUP-MONITOR','DA1067AF6DFC56C04A606F479E0B5E38CD84102F64A94F3C49E45A6156760D5C',None),
+    ('review_circuit','COMMUNICATION-REVISION-REVIEW-CIRCUIT','EFFC7B44EFA904F8C090C0A6EEE51AAD7323B44131626252A6E770FAF6874ECA',None),
+    ('shrinkage','RETAIL-SHRINKAGE-ATTRIBUTION','A4580196C7531B5847D9055AFE3D6D040E575D76F602005A56559A34ADA7A160',None),
 )
 
 def independent_workload(profile):
@@ -194,6 +197,24 @@ def independent_workload(profile):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='hotel_pickup':
+        for i in range(1000):
+            g=f'G{i:04d}';prev=10+i%23;now=5+i%31;target=i%6;delta=now-prev
+            inputs.extend([['target','2026-04-04',g+'A','',0,target],['previous','2026-04-04',g+'A','2026-04-01',prev,0],['current','2026-04-04',g+'A','2026-04-03',now,0],['previous','2026-04-04',g+'B','2026-04-01',prev,0],['current','2026-04-04',g+'B','2026-04-03',now,0]])
+            outputs.extend([['2026-04-04',g+'A','2026-04-01','2026-04-03',prev,now,delta,target,delta-target,'below_target' if delta<target else 'meets_target'],['2026-04-04',g+'B','2026-04-01','2026-04-03',prev,now,delta,'','','missing_target']])
+        return list(reversed(inputs)),outputs
+    if profile=='review_circuit':
+        for i in range(1000):
+            g=f'G{i:04d}';inputs.extend([['expected',g,'R2','A',g+'1'],['expected',g,'R2','B',g+'2'],['recorded',g,'R1','A',g+'3'],['recorded',g,'R2','B',g+'4'],['recorded',g,'R2' if i%2 else 'R1','B',g+'5']])
+            outputs.extend([[g,'R2','A','yes',0,1,'stale_only'],[g,'R2','B','yes',2 if i%2 else 1,0 if i%2 else 1,'duplicate_current' if i%2 else 'recorded']])
+        return list(reversed(inputs)),outputs
+    if profile=='shrinkage':
+        for i in range(1000):
+            g=f'G{i:04d}';planned=20+i%7;count=15+i%13;a=i%9;b=i%4;identified=a+b;diff=planned-count;short=max(diff,0);unexplained=max(short-identified,0);over=max(identified-short,0);surplus=max(-diff,0)
+            inputs.extend([['expected',g,g+'E','ITEM','EA',planned],['count',g,g+'C','ITEM','EA',count],['identified',g,g+'I','ITEM','EA',a],['identified',g,g+'J','ITEM','EA',b],['identified',g,g+'K','OTHER','EA',4]])
+            status='declared_exceeds_loss' if over else 'surplus' if surplus else 'unexplained_loss' if unexplained else 'reconciled'
+            outputs.extend([[g,'ITEM','EA',planned,count,identified,short,unexplained,over,surplus,status],[g,'OTHER','EA','','',4,'','','','','incomplete_inventory']])
+        return list(reversed(inputs)),outputs
     if profile=='rental_group':
         from datetime import datetime
         for i in range(1000):
@@ -566,7 +587,7 @@ def qualify_one_product(state,settings):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)

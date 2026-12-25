@@ -630,5 +630,75 @@ class PilotQualificationTests(unittest.TestCase):
                 factory_control.atomic_json(state/'public-catalog.json',feed)
                 self.assertIsNone(p.resolve_profile(state,definitions[0]));self.assertEqual(len(p.product_quality_snapshot(state,124,11)['receipts']),2)
 
+    def test_v97_professional_edge_cases_and_invalid_inputs(self):
+        import csv,sys,subprocess,build_utilities
+        good={
+            'HOTEL-DAILY-PICKUP-MONITOR':([
+                ['target','2026-04-04','DBL','',0,0],['previous','2026-04-04','DBL','2026-04-01',6,0],['current','2026-04-04','DBL','2026-04-02',6,0],['target','2026-04-04','SGL','',0,1]],
+                [['2026-04-04','DBL','2026-04-01','2026-04-02',6,6,0,0,0,'meets_target'],['2026-04-04','SGL','','','','','',1,'','missing_snapshot']],
+                [[['previous','2026-04-04','DBL','2026-04-02',6,0],['current','2026-04-04','DBL','2026-04-01',6,0]], [['target','2026-04-04','DBL','',0,2],['target','2026-04-04','DBL','',0,3]], [['current','2026-04-04','DBL','2026-04-05',6,0]]]),
+            'COMMUNICATION-REVISION-REVIEW-CIRCUIT':([
+                ['expected','C','R2','A','E1'],['recorded','C','R2','A','D1'],['recorded','C','R1','A','D2'],['expected','C','R2','B','E2'],['recorded','X','R1','Z','D3']],
+                [['C','R2','A','yes',1,1,'recorded'],['C','R2','B','yes',0,0,'missing_review'],['X','','Z','no',0,1,'missing_circuit']],
+                [[['expected','C','R2','A','E1'],['expected','C','R1','B','E2']], [['recorded','C','R2','A','D'],['recorded','C','R2','B','D']], [['expected','C','R2','A','E1'],['expected','C','R2','A','E2']]]),
+            'RETAIL-SHRINKAGE-ATTRIBUTION':([
+                ['expected','R','E','A','EA',5],['count','R','C','A','EA',7],['identified','R','I','A','EA',2],['expected','R','F','A','BOX',5],['count','R','D','A','BOX',7]],
+                [['R','A','BOX',5,7,0,0,0,0,2,'surplus'],['R','A','EA',5,7,2,0,0,2,2,'declared_exceeds_loss']],
+                [[['expected','R','E','A','EA',5],['expected','R','F','A','EA',5]], [['count','R','C','A','EA',7],['identified','R','C','A','EA',1]], [['identified','R','I','A','EA',-1]]])}
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for name,(rows,expected,invalid) in good.items():
+                h,c,_,_,body=build_utilities.CURATED_WORKFLOWS[name]
+                app=root/(name+'.py');app.write_text(build_utilities.source(h,c,body),encoding='utf8')
+                def run(rows,suffix):
+                    src=root/(name+suffix+'.csv');dst=root/(name+suffix+'-out.csv')
+                    with src.open('w',encoding='utf8',newline='') as f:csv.writer(f).writerows([h.split(',')]+rows)
+                    q=subprocess.run([sys.executable,'-I',str(app),str(src),str(dst)],capture_output=True,timeout=20)
+                    return q,dst
+                q,dst=run(rows,'good');self.assertEqual(q.returncode,0,q.stderr)
+                with dst.open(encoding='utf8',newline='') as f:self.assertEqual(list(csv.reader(f)),[c.split(',')]+[[str(v) for v in x] for x in expected])
+                for i,bad in enumerate(invalid):
+                    q,dst=run(bad,str(i));self.assertNotEqual(q.returncode,0);self.assertFalse(dst.exists())
+
+    def test_v97_exact_professional_workflows_end_to_end(self):
+        import sqlite3,build_utilities,titan_innovation,titan_design,titan_build,factory,factory_control,zlib
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as d:
+            state=Path(d).resolve();definitions=p.PRODUCT_PROFILES[38:41];resources={'available_memory_bytes':4*factory_control.GIB,'disk_free_bytes':10*factory_control.GIB,'cpu_count':4,'load_per_cpu':0.1}
+            with closing(sqlite3.connect(state/'titan-queue.db')) as db,patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                from titan_discovery import discover,route_contracts,public_specific_occupations,SPECIFIC_NEEDS
+                jobs={}
+                for job,title,benefit,workflow in SPECIFIC_NEEDS[38:41]:jobs.setdefault(job,[]).append({'title':title,'benefit':benefit})
+                source=state/'flux/metiers/systems.json';source.parent.mkdir(parents=True);source.write_text(json.dumps(jobs,ensure_ascii=False),encoding='utf8')
+                self.assertEqual(discover(db,state)['new_candidates'],3)
+                self.assertEqual(route_contracts(db)['new_contracts'],3)
+                self.assertEqual(route_contracts(db)['processed'],0)
+                for name,workflow,key,digest in definitions:
+                    self.assertIsNone(digest)
+                    self.assertIsNotNone(db.execute('SELECT id FROM innovation_needs WHERE id=?',(key.lower(),)).fetchone())
+                self.assertEqual(titan_innovation.evaluate_pending(db,state)['fixture_passed'],3)
+                self.assertEqual(titan_innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],3)
+                self.assertEqual(sorted(x[0] for x in public_specific_occupations(db).values()),["D1502","E1109","G1411"])
+                titan_design.seed(db)
+                batch=titan_build.run(db,state,factory.inspect,factory.privacy_gate);self.assertEqual(len(batch),3);self.assertTrue(all(x['built'] for x in batch))
+                self.assertTrue(all(p.resolve_profile(state,profile) is None for profile in definitions))
+                with patch.object(factory,'STATE',state),patch.object(factory,'discover',return_value=[]),patch.object(p,'qualify_one_product'),patch.object(factory_control,'resource_snapshot',return_value=resources):
+                    factory.cycle(publish=False)
+                resolved=[p.resolve_profile(state,profile) for profile in definitions];self.assertTrue(all(v is not None for v in resolved))
+                # Preserve prior cohort results without re-executing unavailable archives.
+                first={name:{'profile':name,'sha256':digest,'sku':'FLUX-PY-INNOV-'+key,'status':'technical_passed'} for name,workflow,key,digest in p.PRODUCT_PROFILES[:38]}
+                factory_control.atomic_json(state/'product-qualification.json',{'revision':p.PRODUCT_QUALITY_REVISION,'products':first})
+                with patch.object(factory_control,'resource_snapshot',return_value=resources):
+                    for n in range(1,4):
+                        p.qualify_one_product(state,factory_control.defaults());proof=p.product_quality_snapshot(state,123,12);self.assertEqual(len(proof['receipts']),n)
+                self.assertEqual([(r[0],r[2],r[3],r[5]) for r in proof['receipts']],[('hotel_pickup',5000,2000,6),('review_circuit',5000,2000,6),('shrinkage',5000,2000,6)])
+                self.assertLessEqual(len(zlib.compress(json.dumps(proof,separators=(',',':')).encode(),9)),446)
+                # A nonmatching local metadata digest cannot authorize a different archive.
+                feed=json.loads((state/'public-catalog.json').read_text());sku='FLUX-PY-INNOV-'+definitions[0][2]
+                for row in feed['products']:
+                    if row['sku']==sku:row['sha256']='f'*64
+                factory_control.atomic_json(state/'public-catalog.json',feed)
+                self.assertIsNone(p.resolve_profile(state,definitions[0]));self.assertEqual(len(p.product_quality_snapshot(state,124,12)['receipts']),2)
+
 if __name__=="__main__":unittest.main()
 

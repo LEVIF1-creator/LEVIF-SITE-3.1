@@ -480,3 +480,84 @@ def enrich(row,metadata):
     if not previous or previous in (default,row['sku'].removeprefix('FLUX-PY-').replace('-',' ').title()):result['title']=title
     if not row.get('description'):result['description']=description
     return result
+
+# Three independently useful operational systems for hospitality, communication
+# and retail. Each consumes its own exact data contract and produces no side effects.
+HOTEL_PICKUP="""import re
+from datetime import date
+from collections import defaultdict
+groups=defaultdict(dict)
+for r in rows:
+    kind,arrival,category,stamp=(r[k] for k in ('kind','arrival_date','category','snapshot_date'))
+    if kind not in ('previous','current','target') or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',category):raise ValueError('invalid identity')
+    if date.fromisoformat(arrival).isoformat()!=arrival:raise ValueError('invalid arrival date')
+    bookings=integer(r['net_reservations']);target=integer(r['target_pickup']);pair=(arrival,category)
+    if kind in groups[pair]:raise ValueError('duplicate snapshot or target')
+    if kind=='target':
+        if stamp or bookings:raise ValueError('invalid target')
+        groups[pair][kind]=target
+    else:
+        if date.fromisoformat(stamp).isoformat()!=stamp or stamp>arrival or target:raise ValueError('invalid snapshot')
+        groups[pair][kind]=(stamp,bookings)
+for (arrival,category),g in sorted(groups.items()):
+    prior=g.get('previous');current=g.get('current');target=g.get('target')
+    if prior and current and prior[0]>=current[0]:raise ValueError('snapshots not chronological')
+    delta=current[1]-prior[1] if prior and current else ''
+    gap=delta-target if delta!='' and target is not None else ''
+    status='missing_snapshot' if delta=='' else 'missing_target' if target is None else 'below_target' if gap<0 else 'meets_target'
+    out.append([arrival,category,prior[0] if prior else '',current[0] if current else '',prior[1] if prior else '',current[1] if current else '',delta,'' if target is None else target,gap,status])"""
+REVIEW_CIRCUIT="""import re
+from collections import defaultdict
+expected=defaultdict(set);current={};recorded=defaultdict(list);seen=set()
+for r in rows:
+    kind,campaign,rev,role,trace=(r[k] for k in ('kind','campaign','revision','review_role','trace_id'))
+    if kind not in ('expected','recorded') or trace in seen or any(not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',v) for v in (campaign,rev,role,trace)):raise ValueError('invalid review record')
+    seen.add(trace)
+    if kind=='expected':
+        if role in expected[campaign] or (campaign in current and current[campaign]!=rev):raise ValueError('inconsistent expected circuit')
+        expected[campaign].add(role);current[campaign]=rev
+    else:recorded[(campaign,role)].append(rev)
+keys={(campaign,role) for campaign,roles in expected.items() for role in roles}|set(recorded)
+for campaign,role in sorted(keys):
+    revision=current.get(campaign);is_expected=role in expected.get(campaign,set());traces=recorded.get((campaign,role),[])
+    count=sum(v==revision for v in traces);other=len(traces)-count
+    status='missing_circuit' if revision is None else 'unexpected_role' if not is_expected else 'duplicate_current' if count>1 else 'recorded' if count==1 else 'stale_only' if other else 'missing_review'
+    out.append([campaign,revision or '',role,'yes' if is_expected else 'no',count,other,status])"""
+SHRINKAGE="""import re
+from collections import defaultdict
+vals=defaultdict(lambda:{'identified':0});seen=set()
+for r in rows:
+    kind,scope,key,sku,unit=(r[k] for k in ('kind','scope','record_id','sku','unit'))
+    if kind not in ('expected','count','identified') or key in seen or any(not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',v) for v in (scope,key,sku,unit)):raise ValueError('invalid loss record')
+    seen.add(key);qty=integer(r['quantity']);g=vals[(scope,sku,unit)]
+    if kind=='identified':g[kind]+=qty
+    elif kind in g:raise ValueError('duplicate inventory baseline')
+    else:g[kind]=qty
+for (scope,sku,unit),g in sorted(vals.items()):
+    planned=g.get('expected');count=g.get('count');identified=g['identified']
+    if planned is None or count is None:
+        out.append([scope,sku,unit,'' if planned is None else planned,'' if count is None else count,identified,'','','','','incomplete_inventory']);continue
+    shortage=max(planned-count,0);unexplained=max(shortage-identified,0);over=max(identified-shortage,0);surplus=max(count-planned,0)
+    status='declared_exceeds_loss' if over else 'surplus' if surplus else 'unexplained_loss' if unexplained else 'reconciled'
+    out.append([scope,sku,unit,planned,count,identified,shortage,unexplained,over,surplus,status])"""
+WORKFLOWS.update({
+ 'HOTEL-DAILY-PICKUP-MONITOR':('kind,arrival_date,category,snapshot_date,net_reservations,target_pickup','arrival_date,category,previous_date,current_date,previous_net,current_net,pickup,target_pickup,gap,status',
+ 'target,2026-04-03,DBL,,0,4\nprevious,2026-04-03,DBL,2026-04-01,10,0\ncurrent,2026-04-03,DBL,2026-04-02,8,0\ncurrent,2026-04-03,SGL,2026-04-02,5,0\n',
+ [['2026-04-03','DBL','2026-04-01','2026-04-02','10','8','-2','4','-6','below_target'],['2026-04-03','SGL','','2026-04-02','','5','','','','missing_snapshot']],HOTEL_PICKUP),
+ 'COMMUNICATION-REVISION-REVIEW-CIRCUIT':('kind,campaign,revision,review_role,trace_id','campaign,revision,review_role,expected,current_count,other_revision_count,status',
+ 'expected,C,R2,EDITOR,T1\nexpected,C,R2,DESIGN,T2\nrecorded,C,R1,EDITOR,T3\nrecorded,C,R2,DESIGN,T4\nrecorded,C,R2,DESIGN,T5\nrecorded,C,R2,OTHER,T6\n',
+ [['C','R2','DESIGN','yes','2','0','duplicate_current'],['C','R2','EDITOR','yes','0','1','stale_only'],['C','R2','OTHER','no','1','0','unexpected_role']],REVIEW_CIRCUIT),
+ 'RETAIL-SHRINKAGE-ATTRIBUTION':('kind,scope,record_id,sku,unit,quantity','scope,sku,unit,expected,count,identified,observed_shortage,unexplained,declared_excess,surplus,status',
+ 'expected,ROUND,E,ITEM,EA,20\ncount,ROUND,C,ITEM,EA,15\nidentified,ROUND,I,ITEM,EA,3\nidentified,ROUND,J,ITEM,EA,1\nidentified,ROUND,K,OTHER,EA,4\n',
+ [['ROUND','ITEM','EA','20','15','4','5','1','0','0','unexplained_loss'],['ROUND','OTHER','EA','','','4','','','','','incomplete_inventory']],SHRINKAGE)
+})
+GUIDES.update({
+ 'HOTEL-DAILY-PICKUP-MONITOR':('Suivi du pickup hôtelier par date d’arrivée','Saisir deux instantanés de réservations nettes pour la même date d’arrivée et catégorie de chambre, et une cible minimale de pickup sur le même intervalle. Les nombres doivent être comparables, annulations déjà déduites. Le pickup est signé (négatif en cas de recul), aucune extrapolation. Sépare les catégories et signale les instantanés ou cibles manquantes.'),
+ 'COMMUNICATION-REVISION-REVIEW-CIRCUIT':('Contrôle du circuit de revue des campagnes par révision','Déclarer les rôles de revue attendus pour une seule révision actuelle par campagne, puis les traces effectivement enregistrées pour chaque rôle et révision. Identifiant de trace unique. Distingue avis absents, anciens, doublons et rôles hors circuit. Une trace enregistrée ne constitue pas un accord ni une autorisation de diffusion.'),
+ 'RETAIL-SHRINKAGE-ATTRIBUTION':('Ventilation de la démarque constatée et expliquée','Pour chaque périmètre, référence et unité, déclarer la quantité théorique et le comptage validé à la même date, puis les pertes identifiées sans doublon. Calcule la différence non expliquée, les déclarations excédentaires et les surplus de comptage. Ne corrige aucun stock et ne déduit aucune cause de perte.')
+})
+DESCRIPTIONS.update({
+ 'HOTEL-DAILY-PICKUP-MONITOR':'Mesure l’évolution nette des réservations entre deux instantanés par date d’arrivée et catégorie. Compare au pickup cible, sans extrapolation ni modification des réservations.',
+ 'COMMUNICATION-REVISION-REVIEW-CIRCUIT':'Compare le circuit de revue attendu avec les traces enregistrées pour la révision actuelle. Distingue les avis absents, anciens ou doublés sans autoriser une diffusion.',
+ 'RETAIL-SHRINKAGE-ATTRIBUTION':'Rapproche le stock théorique, le comptage validé et les pertes identifiées. Sépare démarque expliquée, écarts inexpliqués et surplus, sans modifier le stock.'
+})

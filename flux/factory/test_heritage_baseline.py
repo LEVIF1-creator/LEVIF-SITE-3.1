@@ -138,6 +138,47 @@ class BaselineTests(unittest.TestCase):
             candidate=b.build(raw,ident,r.sha(raw),factory.inspect_members,factory.privacy_gate)
         with patch.object(b,'PROFILES',{ident:{**prof,'tests':2}}):
             with self.assertRaises(ValueError):b.qualify(candidate,ident,factory.inspect_members,factory.privacy_gate)
+    def test_exact_repair_summary_excludes_unregistered_or_changed_candidates(self):
+        import factory_control as control,archive_key_windows as keys,zlib
+        fsync='CHUTES-V1';dependency='CADRES-TIRAGE-V1';other='SYNTHETIC-V1'
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td).resolve();stage=root/'private'/'heritage-recovery';(stage/'originals').mkdir(parents=True);(stage/'baseline').mkdir()
+            rows={};registered={};profiles={}
+            for ident,rev in ((fsync,2),(dependency,1),(other,1)):
+                original=('original'+ident).encode();candidate=('candidate'+ident).encode()
+                (stage/'originals'/(ident+'.zip')).write_bytes(original);b.revision_path(stage,ident,rev).write_bytes(candidate)
+                profiles[ident]={'tests':2};registered[ident]=r.sha(original)
+                rows[ident]={'status':'baseline_passed','windows':True,'payment_enabled':False,'candidate_revision':rev,'dependency_rechecked':ident==dependency,'original_sha256':r.sha(original),'candidate_sha256':r.sha(candidate),'tests_run':2,'tests_ms':12,'launcher_ms':10,'checks':5}
+            with patch.object(b,'PROFILES',profiles),patch.object(b,'read_status',return_value=rows),patch.object(r,'registry',return_value=registered),patch.object(control,'private_staging_root',return_value=(root/'private'/'commerce-staging','test')),patch.object(keys,'private_path',side_effect=lambda p:p),patch.object(keys,'bounded',side_effect=lambda p,size:p.read_bytes()):
+                got=b.snapshot(root,1000);self.assertEqual(got['passed'],3)
+                self.assertEqual(got['repairs'],[1<<sorted(b.FSYNC_REVISIONS).index(fsync),1<<sorted(b.DEPENDENCY_PROFILES).index(dependency)])
+                self.assertLessEqual(len(zlib.compress(json.dumps(got,separators=(',',':')).encode(),9)),446)
+                registered[fsync]='0'*64
+                b.revision_path(stage,dependency,1).write_bytes(b'tampered')
+                got=b.snapshot(root,1000);self.assertEqual(got['passed'],1);self.assertEqual(got['repairs'],[0,0])
+
+    @unittest.skipUnless(os.name=='nt','Windows private verification')
+    def test_previous_success_is_preserved_when_exact_repair_is_requalified(self):
+        import factory_control as control
+        ident,raw,prof=fixture()
+        for repair in ('fsync','dependency'):
+            with self.subTest(repair=repair),tempfile.TemporaryDirectory() as td:
+                root=Path(td).resolve();state=root/'data';state.mkdir();stage=root/'private'/'heritage-recovery';orig=stage/'originals';orig.mkdir(parents=True);src=orig/(ident+'.zip');src.write_bytes(raw)
+                candidate=b'unchanged private candidate';dest=b.revision_path(stage,ident,1);dest.parent.mkdir();dest.write_bytes(candidate)
+                first={'status':'baseline_passed','windows':True,'payment_enabled':False,'candidate_revision':1,'original_sha256':r.sha(raw),'candidate_sha256':r.sha(candidate),'tests_run':1,'tests_ms':12,'launcher_ms':10,'checks':5,'updated_at':1}
+                control.atomic_json(state/'heritage-baseline-status.json',{'revision':1,'products':{ident:first}})
+                new=candidate if repair=='dependency' else b'corrected private candidate'
+                proof={**first,'candidate_sha256':r.sha(new),'candidate_revision':1 if repair=='dependency' else 2};proof.pop('status');proof.pop('updated_at')
+                with patch.object(b,'PROFILES',{ident:prof}),patch.object(b,'DEPENDENCY_PROFILES',{ident:None} if repair=='dependency' else {}),patch.object(b,'FSYNC_REVISIONS',{ident:None} if repair=='fsync' else {}),patch.object(r,'registry',return_value={ident:r.sha(raw)}),patch.object(control,'private_staging_root',return_value=(root/'private'/'commerce-staging','test')),patch.object(control,'resource_snapshot',return_value={'available_memory_bytes':4*control.GIB,'disk_free_bytes':4*control.GIB}),patch.dict(os.environ,{'GITHUB_ACTIONS':'false'}),patch.object(b,'build',return_value=new) as build,patch.object(b,'qualify',return_value=proof) as qualify:
+                    b.tick(state,root,control.defaults(),factory.inspect_members,factory.privacy_gate)
+                    result=b.read_status(state)[ident];self.assertEqual(result['status'],'baseline_passed');self.assertEqual(result['previous_baseline'],first)
+                    self.assertEqual(result['candidate_revision'],1 if repair=='dependency' else 2)
+                    self.assertEqual(dest.read_bytes(),candidate);self.assertEqual(src.read_bytes(),raw)
+                    if repair=='dependency':self.assertTrue(result['dependency_rechecked'])
+                    else:self.assertEqual(b.revision_path(stage,ident,2).read_bytes(),new)
+                    b.tick(state,root,control.defaults(),factory.inspect_members,factory.privacy_gate)
+                    build.assert_called_once();qualify.assert_called_once()
+
     @unittest.skipUnless(os.name=='nt','Windows private verification')
     def test_private_stage_no_clobber(self):
         import factory_control as control
