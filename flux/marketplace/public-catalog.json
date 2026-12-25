@@ -691,7 +691,8 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "cb3b0e7e37620da57e554667b721254976bc04f5525c3dd1215622b33f924859"
+      "sha256": "cb3b0e7e37620da57e554667b721254976bc04f5525c3dd1215622b33f924859",
+      "description": "Rapproche les quantités et prix unitaires commandés, réceptionnés et facturés par commande et ligne. Identifie les écarts à examiner sans modifier la comptabilité."
     },
     {
       "sku": "FLUX-PY-INNOV-0220E5592CCB1DCEADB263FA449C5AC759C92C98DEBCAA06067FB4F8FCCC9021-WEBAPP-V1",
@@ -748,7 +749,8 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "d8997aa5337d72d30fdc86a24f2cd18d1e00f1093a589ed38ebb2745cd1d420c"
+      "sha256": "d8997aa5337d72d30fdc86a24f2cd18d1e00f1093a589ed38ebb2745cd1d420c",
+      "description": "Valorise les sorties en consommant d’abord les lots entrés en premier. Signale les quantités non couvertes ; aucun mouvement de stock réel."
     },
     {
       "sku": "FLUX-PY-INNOV-08EABB59BB311E8E38EBA12C1FDE38CB28674523EAB547AF82DC07068DABB71C-WEBAPP-V1",
@@ -792,7 +794,8 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "2237c1087fc3c232725a0b7d5135cf60bf6b153debbcfbd564edeefdacc1dcf8"
+      "sha256": "2237c1087fc3c232725a0b7d5135cf60bf6b153debbcfbd564edeefdacc1dcf8",
+      "description": "Vérifie l’ordre des dates ISO et la concordance des références source et cible. Produit une liste des anomalies par identifiant, sans modifier le fichier."
     },
     {
       "sku": "FLUX-PY-INNOV-109B43845C0FC2B8AF6A317F5DBE921FEE8B59886ADFD973E7FC95AAB91F56A3-SITE-V1",
@@ -819,7 +822,8 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "129bd0c5f8b2867ad673df2527826ddf66e032bc7124ad3fb02c558c30758749"
+      "sha256": "129bd0c5f8b2867ad673df2527826ddf66e032bc7124ad3fb02c558c30758749",
+      "description": "Calcule les prochaines dates d’intervention à intervalle fixe, en jours, jusqu’à la date de fin déclarée. Ne crée aucun rendez-vous."
     },
     {
       "sku": "FLUX-PY-INNOV-15B5B8AC78D45C97E7B6C808BCD28C08D8B6A37196ACA4A7683D844DE7351413-WEBAPP-V1",
@@ -858,12 +862,13 @@
     },
     {
       "sku": "FLUX-PY-INNOV-1EE6F0AD7289660496C33D16A2EEDFF2A180193DB41F91F0AB34E9ADFB29F078",
-      "title": "Project dependency schedule",
+      "title": "Planification des tâches dépendantes",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "a837d04dcae9ad0009723b0f8565db6b1299fd2a52707e726a73c77a43c2a15f"
+      "sha256": "a837d04dcae9ad0009723b0f8565db6b1299fd2a52707e726a73c77a43c2a15f",
+      "description": "Calcule les dates relatives minimales de début et de fin de tâches reliées par des dépendances. Les durées sont en jours ; aucun calendrier de ressources ou de jours ouvrés."
     },
     {
       "sku": "FLUX-PY-INNOV-1EE6F0AD7289660496C33D16A2EEDFF2A180193DB41F91F0AB34E9ADFB29F078-WEBAPP-V1",
@@ -889,12 +894,13 @@
     },
     {
       "sku": "FLUX-PY-INNOV-248F195FCCB256A3B98FC814EB5F00D7EAB789FA756DE95E85354CE73AFA8DA0",
-      "title": "Invoice installment schedule",
+      "title": "Répartition des échéances de facture",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "db84ed667fa80ec199a41a60389bf78ef68cffe15a8fcb904c132c2d9387191b"
+      "sha256": "db84ed667fa80ec199a41a60389bf78ef68cffe15a8fcb904c132c2d9387191b",
+      "description": "Répartit un montant en centimes sur les échéances indiquées, avec distribution exacte des centimes restants. Ne crée ni facture ni prélèvement."
     },
     {
       "sku": "FLUX-PY-INNOV-248F195FCCB256A3B98FC814EB5F00D7EAB789FA756DE95E85354CE73AFA8DA0-WEBAPP-V1",
@@ -912,7 +918,8 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "71d22b265065a5ea4269745b5ed39f4a2b01d8acad9daf51656748d0f542e55f"
+      "sha256": "71d22b265065a5ea4269745b5ed39f4a2b01d8acad9daf51656748d0f542e55f",
+      "description": "Repère les enregistrements à l’état déclaré qui exige une référence justificative, lorsque cette référence manque. Ne valide aucun dossier à la place de l’utilisateur."
     },
     {
       "sku": "FLUX-PY-INNOV-24E05400C585F4BBE836A2CAFD259122619179650F97388F115AC9F6D4624BCF-WEBAPP-V1",
@@ -1021,7 +1028,8 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "9470b64a50e402b1e30f8861b25699bf77d3b11c04dd8f004f076c7e89b1ddf9"
+      "sha256": "9470b64a50e402b1e30f8861b25699bf77d3b11c04dd8f004f076c7e89b1ddf9",
+      "description": "Compare les dates limites des revues ouvertes à la date de référence saisie. Identifie les échéances dépassées sans envoyer de relance."
     },
     {
       "sku": "FLUX-PY-INNOV-421963C16E9E74318561E4470FC35F0097E7CDE0DF12D6500ADC92A0367F2EE8-WEBAPP-V1",
@@ -1078,7 +1086,8 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "e28a305e197ee35bd824af8519ad80c01edbb7ca5c39513d9bf75423b6c9c2df"
+      "sha256": "e28a305e197ee35bd824af8519ad80c01edbb7ca5c39513d9bf75423b6c9c2df",
+      "description": "Élimine les lignes identiques, refuse les doublons contradictoires, agrège les valeurs par groupe et indique les dépassements des seuils déclarés."
     },
     {
       "sku": "FLUX-PY-INNOV-4C96F841218BA33C3FB6E0B0A86E184C97EF41731879303D83D28947C68A2FB4-SITE-V1",
@@ -1100,12 +1109,13 @@
     },
     {
       "sku": "FLUX-PY-INNOV-5507F51DDB3B38A01274BA0D8737788DDC514BABCE949D4187B19E73C32B3384",
-      "title": "Machine downtime union",
+      "title": "Calcul des durées cumulées d’arrêt",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "39dc5a2698147bf45a5553f0cd3d512dacdec2aa25be0e1c39d625a1e979bbcc"
+      "sha256": "39dc5a2698147bf45a5553f0cd3d512dacdec2aa25be0e1c39d625a1e979bbcc",
+      "description": "Fusionne les plages d’arrêt qui se chevauchent ou se touchent. Mesure la durée totale en minutes sans compter deux fois une même période."
     },
     {
       "sku": "FLUX-PY-INNOV-5507F51DDB3B38A01274BA0D8737788DDC514BABCE949D4187B19E73C32B3384-WEBAPP-V1",
@@ -1144,12 +1154,13 @@
     },
     {
       "sku": "FLUX-PY-INNOV-61467AF93013852D403418BA89E8336B794AC027B0F50E73B329E4BC37BCC9E2",
-      "title": "Packing carton allocation",
+      "title": "Calcul des cartons par ligne de commande",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "f1a029c64f3520982cd1c39dfb977e7dc11e1d2df9585b49ca21d611f6272730"
+      "sha256": "f1a029c64f3520982cd1c39dfb977e7dc11e1d2df9585b49ca21d611f6272730",
+      "description": "Calcule les cartons complets, le reliquat et le total de cartons nécessaires à chaque ligne selon sa capacité déclarée. Ne combine pas les articles entre lignes."
     },
     {
       "sku": "FLUX-PY-INNOV-61467AF93013852D403418BA89E8336B794AC027B0F50E73B329E4BC37BCC9E2-WEBAPP-V1",
@@ -1167,7 +1178,8 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "d460271ba02935d617016e6eb71f19eb1ec27d6e358ad3d9b33575de9b878517"
+      "sha256": "d460271ba02935d617016e6eb71f19eb1ec27d6e358ad3d9b33575de9b878517",
+      "description": "Compare les références de deux registres, dénombre leurs occurrences et signale les références absentes de l’un des deux. Ne fusionne ni ne supprime les dossiers."
     },
     {
       "sku": "FLUX-PY-INNOV-63033CABC26C027ED9A64733A68C83B345354598B73FE22172B6A7588268D2A2-WEBAPP-V1",
@@ -1185,7 +1197,8 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "ea8c6819fd3448d392e128d032a328d9759f13ec02766af5d82f91f33930a691"
+      "sha256": "ea8c6819fd3448d392e128d032a328d9759f13ec02766af5d82f91f33930a691",
+      "description": "Compare des montants en centimes et indique les écarts dépassant la tolérance fixée pour chaque référence. Aucun paiement ni changement de facture."
     },
     {
       "sku": "FLUX-PY-INNOV-65D43CBED647A8AB559FB845DE44240AA2C5587F0858B07C290EC29E14484088-WEBAPP-V1",
@@ -1242,7 +1255,8 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "ccbcb2f48abbc99789786f2238c8b9bf1c1b743aca07323fd8ba50acbea80edb"
+      "sha256": "ccbcb2f48abbc99789786f2238c8b9bf1c1b743aca07323fd8ba50acbea80edb",
+      "description": "Signale les champs obligatoires vides et les références absentes ou divergentes. Produit un rapport par identifiant à partir du CSV fourni."
     },
     {
       "sku": "FLUX-PY-INNOV-7CE5B56C72671DD656A0A52698AA7BFB9C2BD77A1852E8932E682D236F232FC3",
@@ -1264,7 +1278,8 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "d2b30607880c11ef91275482ad9b071bf75aacc3364d984531a2a16a22c1e6a0"
+      "sha256": "d2b30607880c11ef91275482ad9b071bf75aacc3364d984531a2a16a22c1e6a0",
+      "description": "Repère les versions absentes ou divergentes associées à un identifiant. Les registres sources restent inchangés."
     },
     {
       "sku": "FLUX-PY-INNOV-7F6CA7D51ADB7D2ED77367BBC39489ADB968CECAAA4001278DBD6CFC3F4E7F9E-WEBAPP-V1",
@@ -1295,7 +1310,8 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "bdf8552b2d6023ccd62047fdf1f3a1b0c421a802d85b260fcd06b12dcad00657"
+      "sha256": "bdf8552b2d6023ccd62047fdf1f3a1b0c421a802d85b260fcd06b12dcad00657",
+      "description": "Repère les champs obligatoires vides, les références absentes ou divergentes et les identifiants répétés. Ne supprime aucune ligne."
     },
     {
       "sku": "FLUX-PY-INNOV-814A706002EEA49EB57557CA41B08323E7AFB203E78429CA9B5AF84899E75941-SITE-V1",
@@ -1361,7 +1377,8 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "57b2cc9274cd56fb8e129e53c2ac6d7032c3009c2c06a4c19898d7863b44af2a"
+      "sha256": "57b2cc9274cd56fb8e129e53c2ac6d7032c3009c2c06a4c19898d7863b44af2a",
+      "description": "Déduplique les lignes identiques, refuse les doublons contradictoires, agrège par groupe et classe les dépassements par total décroissant."
     },
     {
       "sku": "FLUX-PY-INNOV-8F5ED44C3628B90778786AD75F9592FA6A35CC54CE9960FBF1623B1603098ADD-SITE-V1",
@@ -1505,7 +1522,8 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "f92c453fcb1bcdcd45dd23af051c3cb29b5ea01edfc9519d0052108d80e94e06"
+      "sha256": "f92c453fcb1bcdcd45dd23af051c3cb29b5ea01edfc9519d0052108d80e94e06",
+      "description": "Regroupe les clients par mois de première commande et mesure les commandes répétées et le montant net déclaré pendant les 30 premiers jours."
     },
     {
       "sku": "FLUX-PY-INNOV-AC798BF010C7BFBA3B5C5A3C04577C234F664AE9A7C7717459D6F17034A13188-WEBAPP-V1",
@@ -1536,7 +1554,8 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "ba980a013608e5cb3e0ce264a37effcf36b6b0192030b6ecd502774229cb937d"
+      "sha256": "ba980a013608e5cb3e0ce264a37effcf36b6b0192030b6ecd502774229cb937d",
+      "description": "Répartit les colis d’une destination selon leur poids et la capacité déclarée. Les plus lourds sont traités en premier ; ne contrôle pas les dimensions ni ne garantit un minimum global."
     },
     {
       "sku": "FLUX-PY-INNOV-B26CE5D1B0AFCAADD448E684418D01FBE52533DFCD7A7F0CFC0D33CFB228813D-WEBAPP-V1",
@@ -1562,12 +1581,13 @@
     },
     {
       "sku": "FLUX-PY-INNOV-B70D329B16A119F2D0DADC5AD4768C48C127111E5E0FC300CD3134E364FA031E",
-      "title": "Lot traceability impact",
+      "title": "Analyse des lots descendants concernés",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "886b75696343630e899b0da9fc62e12a29930a529ae7ccf45ce95fdfc45efe7d"
+      "sha256": "886b75696343630e899b0da9fc62e12a29930a529ae7ccf45ce95fdfc45efe7d",
+      "description": "Suit les liens orientés de traçabilité depuis les lots désignés, identifie leurs descendants et indique le nombre de liens nécessaires. Ne déclenche aucun rappel."
     },
     {
       "sku": "FLUX-PY-INNOV-B70D329B16A119F2D0DADC5AD4768C48C127111E5E0FC300CD3134E364FA031E-WEBAPP-V1",
@@ -1619,12 +1639,13 @@
     },
     {
       "sku": "FLUX-PY-INNOV-C14E4E8AB944C8D5402B72FC23156B9DD9BB32079758308D2B8E1EEF6A7780DD",
-      "title": "Service appointment conflicts",
+      "title": "Détection des conflits de rendez-vous",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "00e3f71d734cc1fd2e09d6bed075f0f22b5821e4a4941f43454d116aab9978bf"
+      "sha256": "00e3f71d734cc1fd2e09d6bed075f0f22b5821e4a4941f43454d116aab9978bf",
+      "description": "Repère les chevauchements de rendez-vous d’une même ressource à partir des intervalles horaires saisis. Ne change pas le calendrier."
     },
     {
       "sku": "FLUX-PY-INNOV-C14E4E8AB944C8D5402B72FC23156B9DD9BB32079758308D2B8E1EEF6A7780DD-WEBAPP-V1",
@@ -1668,7 +1689,8 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "0c3ec0ede40151594069c8a0a3f54ebf68beffdcc42831557ed116af78464e22"
+      "sha256": "0c3ec0ede40151594069c8a0a3f54ebf68beffdcc42831557ed116af78464e22",
+      "description": "Décompose les nomenclatures pour calculer les quantités totales de composants terminaux selon les quantités planifiées. Les cycles sont refusés ; aucun ordre de fabrication lancé."
     },
     {
       "sku": "FLUX-PY-INNOV-C8FC17A2FF944D45DAEEAFB567029062F71D28D64A90F8D3A6814EE489C51BDF-WEBAPP-V1",
@@ -1694,12 +1716,13 @@
     },
     {
       "sku": "FLUX-PY-INNOV-D0B33DEDDD492C0E08ED70E18509291E98469AFB531E9F48C069F7F28504F832",
-      "title": "Stock movement ledger",
+      "title": "Contrôle des mouvements et soldes de stock",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "605a6e4acaa4351ba4f3f54a06758f004d9ec15004ae80e2d39c3c320fc1221b"
+      "sha256": "605a6e4acaa4351ba4f3f54a06758f004d9ec15004ae80e2d39c3c320fc1221b",
+      "description": "Reconstitue les soldes de stock par référence à partir des mouvements et de leur ordre. Signale les sorties non couvertes, sans écrire dans le stock réel."
     },
     {
       "sku": "FLUX-PY-INNOV-D0B33DEDDD492C0E08ED70E18509291E98469AFB531E9F48C069F7F28504F832-WEBAPP-V1",
@@ -1712,12 +1735,13 @@
     },
     {
       "sku": "FLUX-PY-INNOV-D12B4A86D49298ACD04A6B4A1121D3759AE1ADA0FC4926D20F886262D0DF1CB7",
-      "title": "Fefo lot picking",
+      "title": "Proposition de prélèvement par date de péremption",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "3ec5b47d6d042fd76f5787fae605966c8d0d60ef2b5a575d8af42c43ce86c66b"
+      "sha256": "3ec5b47d6d042fd76f5787fae605966c8d0d60ef2b5a575d8af42c43ce86c66b",
+      "description": "Répartit les demandes par référence en consommant d’abord les lots aux dates de péremption les plus proches. L’utilisateur doit exclure les lots non éligibles avant import."
     },
     {
       "sku": "FLUX-PY-INNOV-D12B4A86D49298ACD04A6B4A1121D3759AE1ADA0FC4926D20F886262D0DF1CB7-WEBAPP-V1",
@@ -1730,12 +1754,13 @@
     },
     {
       "sku": "FLUX-PY-INNOV-D7F528A87C67FEF1C1AC45B1C616F14429F3B53006C306DF6AB2B7D8F0D9CD8F",
-      "title": "Supplier bid landed cost",
+      "title": "Comparaison des offres fournisseurs par coût complet",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "dd0f053db8e7bdf137b6a69968ab0b2400b7b0db48f72c01b5939f9d5a51c000"
+      "sha256": "dd0f053db8e7bdf137b6a69968ab0b2400b7b0db48f72c01b5939f9d5a51c000",
+      "description": "Compare quantités, prix, transport, remise et délai entre offres d’une même demande. Écarte les délais incompatibles et classe par coût puis délai, sans passer de commande."
     },
     {
       "sku": "FLUX-PY-INNOV-D7F528A87C67FEF1C1AC45B1C616F14429F3B53006C306DF6AB2B7D8F0D9CD8F-WEBAPP-V1",
@@ -1774,12 +1799,13 @@
     },
     {
       "sku": "FLUX-PY-INNOV-DF08488A287C84E896FC6AD1F6EB507010EE0F1B81BD76D6DBF995051057C554",
-      "title": "Allocation de ressources — request id",
+      "title": "Répartition des ressources selon les priorités",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "f86f66d4cd7fe0457810445a9a312022417452af5af19dbbb46abb20be4f0afb"
+      "sha256": "f86f66d4cd7fe0457810445a9a312022417452af5af19dbbb46abb20be4f0afb",
+      "description": "Propose une répartition des ressources limitées entre demandes, par priorité numérique puis ordre de saisie. Affiche quantités attribuées, manquantes et restantes, sans réservation réelle."
     },
     {
       "sku": "FLUX-PY-INNOV-DF08488A287C84E896FC6AD1F6EB507010EE0F1B81BD76D6DBF995051057C554-WEBAPP-V1",
@@ -1792,12 +1818,13 @@
     },
     {
       "sku": "FLUX-PY-INNOV-E42C7D3CBA6A0D0DADF05EE16DF176266E25C4266805791B551553582372123E",
-      "title": "Payment reconciliation",
+      "title": "Rapprochement des paiements par facture",
       "brand": "LEVIF FLUX",
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "4eec1dcb6b7e347018279405afae77747a34e2153b81241b54a3cd11392ea31d"
+      "sha256": "4eec1dcb6b7e347018279405afae77747a34e2153b81241b54a3cd11392ea31d",
+      "description": "Additionne les paiements déclarés pour chaque facture et indique le solde restant ou le trop-perçu. Les lignes doivent être dédupliquées avant import ; aucun paiement exécuté."
     },
     {
       "sku": "FLUX-PY-INNOV-E42C7D3CBA6A0D0DADF05EE16DF176266E25C4266805791B551553582372123E-WEBAPP-V1",
@@ -1906,7 +1933,8 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "3c3f735fa1dc0f44975bc9924e79741b99b8c1aa693b9266d2cd8e0695c4700a"
+      "sha256": "3c3f735fa1dc0f44975bc9924e79741b99b8c1aa693b9266d2cd8e0695c4700a",
+      "description": "Repère les valeurs contradictoires ou manquantes lors du rapprochement des déclarations portant sur le même identifiant et attribut. Les sources restent inchangées."
     },
     {
       "sku": "FLUX-PY-INNOV-FBC73D350878F81B03EFB43EB79FFD0C9960F898C02466A2E206972BCDFA248F-WEBAPP-V1",
