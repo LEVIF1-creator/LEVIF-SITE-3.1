@@ -3208,5 +3208,215 @@
     ],
     "tests": 15,
     "inner_sha256": "6a6b8b7f10ff12a4e02904ec10eba5ba15fc5107cd2f2f4a2356d430e59af2c6"
+  },
+  "CRENEAUX-REPLANIFIER-V1": {
+    "app": "creneaux.py",
+    "fixture": "exemple",
+    "report_members": [
+      "Creneaux.csv",
+      "Creneaux.json"
+    ],
+    "tests": 12,
+    "inner_sha256": "e6eb3e1a97e0fc5dc15ad5502dfc2888c1809429af743696756932d7c7d69267",
+    "directory_args": [
+      [
+        "--debut",
+        "2026-12-15T08:00Z"
+      ],
+      [
+        "--fin",
+        "2026-12-15T16:00Z"
+      ]
+    ],
+    "command": [
+      "creneaux.py",
+      "--dossier",
+      "exemple",
+      "--debut",
+      "2026-12-15T08:00Z",
+      "--fin",
+      "2026-12-15T16:00Z",
+      "--sortie"
+    ]
+  },
+  "MESURES-ISOLER-V1": {
+    "app": "mesures.py",
+    "fixture": "exemple",
+    "report_members": [
+      "Lots.csv",
+      "Lots.json"
+    ],
+    "tests": 13,
+    "inner_sha256": "a8bd3929ce375fd5660633ea4b2deeccc9fb5872bdda3ad156fa32ac22fade5d",
+    "directory_args": [],
+    "command": [
+      "mesures.py",
+      "--dossier",
+      "exemple",
+      "--sortie"
+    ]
+  },
+  "D1431-RECEPTIONS-V1": {
+    "app": "rapproche.py",
+    "fixture": "exemple",
+    "report_members": [
+      "Receptions.csv",
+      "Receptions.json"
+    ],
+    "tests": 14,
+    "inner_sha256": "7269978cec477a90d83523dcbc35772bc8e42f83fecdc102a7ea0b9734100b83",
+    "directory_args": [],
+    "command": [
+      "rapproche.py",
+      "--dossier",
+      "exemple",
+      "--sortie"
+    ]
+  },
+  "TRACER-LOTS-V1": {
+    "app": "tracer.py",
+    "fixture": "exemple",
+    "report_members": [
+      "Lots.csv",
+      "Expeditions.csv",
+      "Trace.json"
+    ],
+    "tests": 14,
+    "inner_sha256": "0d0184d3e82f344963a83071a0b5c29f5c02f4a757848f80d6b10cf54046a2ae",
+    "directory_args": [
+      [
+        "--lot",
+        "MAT1"
+      ]
+    ],
+    "command": [
+      "tracer.py",
+      "--dossier",
+      "exemple",
+      "--lot",
+      "MAT1",
+      "--sortie"
+    ]
+  },
+  "SOUS-TRAITANCE-PERIMETRE-V1": {
+    "app": "perimetre.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Sous-traitance.csv",
+      "Sous-traitance.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "17fe494c013d9b5f8eb8d5e5dc20b1e8ace69896c744bd12366283dba0050875",
+    "shell_replay_sha256": "ac199ec5fe07919df6a66326df3f0c46fa71dcd74fa5a06faae61db7d66aa607"
+  },
+  "RETOUCHES-ATELIER-V1": {
+    "app": "retouches.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Remises.csv",
+      "Retouches.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "3cff0ff3edd0e5e73194f39e118f58084021c7588f9e3dda4ad425e71ac2111a",
+    "shell_replay_sha256": "56398db7469d1877686fc90dde1d65c4fbe443d9f642713aa991a6cde49fa628"
+  },
+  "GROUPAGE-LIVRAISONS-V1": {
+    "app": "groupage.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Livraisons.csv",
+      "Groupage.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "d0d5c8c65d7a9f464a9a563e964780d5c4a0f39f56d1e75bc7e6f614d5c71556",
+    "shell_replay_sha256": "2531a0135d46578b82bb1e8921d4a61877c11287cb2413cf788d923446eec9b8"
+  },
+  "PREUVES-LIVRAISON-V1": {
+    "app": "preuves.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Preuves.csv",
+      "Livraison.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "52588be2863ec7ec45b9f3d8d4943528b1a09f9b121e7413f6aa319bff29c0f4",
+    "shell_replay_sha256": "9955319dcbf8703fdd4b45af0a1c506da229e326c74c9f745ce8f359bf10d790"
+  },
+  "SAV-PERIODES-V1": {
+    "app": "periodes.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Demandes.csv",
+      "Periodes.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "8900b413bb76c8bf66efe8b6f170f08d975ad026ec69d3194f1714b31f4702db",
+    "shell_replay_sha256": "d4b5b7409ffa272225cff4ac3cef7ec8637ed56fafb9fc26454cbffa700f18bd"
+  },
+  "REASSORT-ATELIER-V1": {
+    "app": "reassort.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Reassort.csv",
+      "Reassort.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "0e3c81ef5a28820b6e8d402b4c7d3247ff49d7836d073b5d0ade6920e1f30003",
+    "shell_replay_sha256": "93e6079153906e302d040c9ee4412bb1979026434f6a12ab434c50b5bfa2e95c"
+  },
+  "RESTITUTION-LOCATION-V1": {
+    "app": "restitution.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Restitutions.csv",
+      "Restitutions.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "19a62e51ea302f6ed90727b368bcb30b9ff88f9da8494cce48970f3fb2a4695e",
+    "shell_replay_sha256": "bebf615a7556e4bc3876823f47c8db404d2b07c5d4581a2e4be6987748864f64"
+  },
+  "ARRETS-PREVENTIFS-V1": {
+    "app": "arrets.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Arrets.csv",
+      "Arrets.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "7b050b8b25a20220d3bf6d99148f7b4cd2ad777637f2b09bb550afa6b3a04daa",
+    "shell_replay_sha256": "23a76d334e0410e223bccef9f38355fb86a86aca96e2f32177c0ca93cedd320b"
+  },
+  "DOUBLE-FACTURATION-LOCATION-V1": {
+    "app": "jours.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Chevauchements.csv",
+      "Jours.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "484319393f6b4371dc68e6e4be387d418796718bcbe979c63e736b4b2c072c29",
+    "shell_replay_sha256": "d2b46e53dc3c6be1543543a3a80cf5fc7f1241412109ceb9464019ecfaf0dd19"
+  },
+  "POIDS-FACTURE-TRANSPORT-V1": {
+    "app": "poids.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Poids.csv",
+      "Poids.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "8fe476d14d0952b6255d407481ade1fa7831ecf9b4e837e0fc7c5ba0d97f96ac",
+    "shell_replay_sha256": "1f4220862a77a99b462f29ae61ae9be37e9944874d69c8a6e3b279f4f18df516"
+  },
+  "FRAIS-REPRESENTATION-V1": {
+    "app": "frais.py",
+    "fixture": "exemple.json",
+    "report_members": [
+      "Frais.csv",
+      "Tentatives.json"
+    ],
+    "tests": 15,
+    "inner_sha256": "fa959d7a57dc6946960c50131d9f7db36febce2b6fe31f0fefb3b4587cf9160c",
+    "shell_replay_sha256": "55734590a59a2feaf8ac8e5aa0c2839d65c2b0fd8bf0e8d1ac959d010d67bcfe"
   }
 }
