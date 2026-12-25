@@ -274,6 +274,19 @@
       ]
     },
     {
+      "sku": "FLUX-METIER-M1716-COMPTEURS-CAMPAGNE-V1",
+      "title": "Contrôle du périmètre et des compteurs de campagne",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "3b470d39a63f623ac8e4da63c75df6642db89f1b486206762f22967568a3fa75",
+      "occupation_codes": [
+        "M1716"
+      ],
+      "description": "Rapproche les fenêtres de mesure prévues et les compteurs relevés par campagne et canal. Identifie les mesures absentes, incohérentes et hors périmètre avant de présenter un taux comparable."
+    },
+    {
       "sku": "FLUX-METIER-M1881-COUVERTURE-RECETTE-V1",
       "title": "Couverture de recette fonctionnelle par exigence et révision",
       "brand": "LEVIF FLUX",
