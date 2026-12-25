@@ -9,7 +9,7 @@ import factory
 class TestQualification(unittest.TestCase):
     def test_exact_profiles_and_register(self):
         registered=recovery.registry(Path(recovery.__file__).with_name('heritage-register.json'))
-        self.assertEqual(len(md.PROFILES),18)
+        self.assertEqual(len(md.PROFILES),21)
         for key,p in md.PROFILES.items():
             self.assertEqual(registered[p['id']],p['sha'])
             with self.assertRaisesRegex(ValueError,'original SHA mismatch'):md.build(b'tampered',key,factory.inspect_members,factory.privacy_gate)
