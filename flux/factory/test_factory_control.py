@@ -388,6 +388,61 @@ class ControlTests(unittest.TestCase):
             self.assertEqual(c["cycles_without_growth"],0)
 
 
+    @unittest.skipUnless(__import__('os').name=='nt' and __import__('shutil').which('node'),'Windows and Node private archive runtime')
+    def test_websafe2_encrypted_without_transfer_approval(self):
+        self._assert_product_ui_revision_encryption('FLUX-PY-INNOV-'+'A'*64+'-WEBAPP-V1','websafe2')
+
+    @unittest.skipUnless(__import__('os').name=='nt' and __import__('shutil').which('node'),'Windows and Node private archive runtime')
+    def test_sitesafe2_encrypted_without_transfer_approval(self):
+        self._assert_product_ui_revision_encryption('FLUX-PY-BACKUP-AGE-001-SITE-V1','sitesafe2')
+
+    def _assert_product_ui_revision_encryption(self,sku,version):
+        import hashlib,zipfile,archive_key_windows as keys,build_apps
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve();stage=root/'commerce-staging';stage.mkdir();(stage/'objects').mkdir()
+            candidate=root/'ui-revised.zip'
+            with zipfile.ZipFile(candidate,'w') as archive:archive.writestr('README.txt','synthetic UI revision')
+            digest=hashlib.sha256(candidate.read_bytes()).hexdigest()
+            manifest=stage/'delivery-staging.json';manifest.write_text(json.dumps({'schema':1,'items':[],'commercial_release':False,'payment_activation':False}))
+            original=manifest.read_bytes();staging={'transfer_manifest_status':'ready','local_staging_root':str(stage),'items':[]}
+            with patch.object(factory,'STATE',root),patch.object(keys,'explicitly_enabled',return_value=True),patch.object(keys,'resolve_key',return_value=('ready','aa'*32)),patch.object(build_apps,'private_ui_candidates',return_value=[(sku,version,digest,candidate)]):
+                result=factory.encrypted_staging_preflight(staging)
+                self.assertEqual(result['counts'].get('revision_encrypted'),1);self.assertFalse(result['payment_enabled'])
+                ident=hashlib.sha256(json.dumps([sku,version,digest],separators=(',',':')).encode()).hexdigest()
+                proof=json.loads((stage/'encrypted'/(ident+'.json')).read_text());self.assertEqual((proof['sku'],proof['version'],proof['sha256'],proof['paymentEnabled']),(sku,version,digest,False))
+                self.assertEqual(manifest.read_bytes(),original)
+                result=factory.encrypted_staging_preflight(staging);self.assertEqual(result['counts'].get('revision_verified_existing'),1)
+                candidate.write_bytes(b'changed');self.assertEqual(factory.encrypted_staging_preflight(staging)['counts'].get('revision_deferred'),1);self.assertEqual(manifest.read_bytes(),original)
+
+    @unittest.skipUnless(__import__('shutil').which('node'),'Node needed for local UI state test')
+    def test_webapp_ui_revision_old_results_never_exported(self):
+        import sqlite3,zipfile,hashlib,build_apps,build_utilities,archive_key_windows as keys
+        from contextlib import closing
+        sku='FLUX-PY-INNOV-0220E5592CCB1DCEADB263FA449C5AC759C92C98DEBCAA06067FB4F8FCCC9021'
+        spec=build_utilities.CURATED_WORKFLOWS['PURCHASE-THREE-WAY-MATCH']
+        old=build_apps.webapp_members(sku,spec);safe=build_apps.safe_ui_members(sku,spec,old)
+        self.assertEqual(old['app.py'],safe['app.py']);self.assertEqual(old['example.csv'],safe['example.csv'])
+        self.assertIn('Rapprochement commandes'.encode(),safe['index.html'])
+        self.assertEqual(build_apps.verify_ui_state(safe),7)
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve();out=root/'output'/'local-webapps';out.mkdir(parents=True)
+            source=out/(sku+'-WEBAPP-V1.zip');dest=root/'private-ui.zip'
+            with zipfile.ZipFile(source,'w',zipfile.ZIP_DEFLATED) as z:
+                for name,data in old.items():z.writestr(name,data)
+            original=source.read_bytes();digest=hashlib.sha256(original).hexdigest()
+            # Unit-test-only private path substitute: native production still
+            # uses the checked external directory and refuses checkout paths.
+            with closing(sqlite3.connect(root/'titan-queue.db')) as db,patch.object(build_apps,'ui_revision_path',return_value=dest),patch.object(keys,'private_path',side_effect=lambda p:Path(p).resolve()):
+                self.assertTrue(build_apps.upgrade_existing_ui(db,root,source,sku,spec,digest,factory.inspect,factory.privacy_gate))
+                self.assertEqual(source.read_bytes(),original);self.assertTrue(dest.is_file())
+                receipt=build_apps.ui_revision_receipts(root);self.assertEqual(len(receipt),1);self.assertEqual(receipt[0][3:5],(12,7))
+                candidate=dest.read_bytes();proof=build_apps.ui_revision_snapshot(root,100);self.assertEqual(proof['passed'],1)
+                self.assertEqual(build_apps.private_ui_candidates(root)[0][1],'websafe2')
+                self.assertFalse(build_apps.upgrade_existing_ui(db,root,source,sku,spec,digest,factory.inspect,factory.privacy_gate))
+                self.assertEqual(dest.read_bytes(),candidate)
+                dest.write_bytes(b'changed');self.assertEqual(build_apps.ui_revision_receipts(root),[])
+                self.assertEqual(source.read_bytes(),original)
+
     def test_local_webapp_edition_real_http_and_idempotence(self):
         import sqlite3,zipfile,hashlib,build_apps,build_utilities,titan_innovation,titan_design,titan_build
         from contextlib import closing
@@ -416,7 +471,7 @@ class ControlTests(unittest.TestCase):
                     self.assertEqual(edition["status"],"webapp_candidate_browser_review_required")
                     self.assertIn("browser_ui_test",edition["pending_checks"])
                     self.assertFalse(edition["sale_enabled"])
-                    self.assertEqual(len(edition["evidence"][0]["runtime_checks"]),9)
+                    self.assertEqual(len(edition["evidence"][0]["runtime_checks"]),12)
                     self.assert_private_candidate(edition,archive)
                     self.assertEqual(json.loads((root/"metrics.json").read_text())["webapp_editions"],1)
                     self.assertTrue(any(x["sku"].endswith("-WEBAPP-V1") and x["family"]=="Application" and not x["payment_enabled"] for x in json.loads((root/"public-catalog.json").read_text())["products"]))
@@ -482,6 +537,26 @@ class ControlTests(unittest.TestCase):
                 self.assertEqual(json.loads((root/"metrics.json").read_text())["make_editions"],1)
                 self.assertTrue(any(x["sku"].endswith("-MAKE-V1") and x["family"]=="Make" and not x["payment_enabled"] for x in json.loads((root/"public-catalog.json").read_text())["products"]))
 
+
+    @unittest.skipUnless(__import__('shutil').which('node'),'Node needed for local static site safety tests')
+    def test_static_site_ui_revision_exact_original_and_csv_safety(self):
+        import sqlite3,zipfile,hashlib,build_web,build_apps,build_utilities,archive_key_windows as keys,shutil
+        from contextlib import closing
+        base='FLUX-PY-BACKUP-AGE-001';contract=dict(build_utilities.RULE_CONTRACTS[base],kind='rule');node=shutil.which('node')
+        old=build_web.site_members(base,contract);safe=build_web.safe_site_members(base,contract,old)
+        self.assertEqual(old['config.js'],safe['config.js']);self.assertEqual(old['example.csv'],safe['example.csv']);self.assertEqual(build_web.verify_site_safety(safe,node),7)
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve();out=root/'output'/'static-sites';out.mkdir(parents=True);source=out/(base+'-SITE-V1.zip');dest=root/'private-site.zip'
+            with zipfile.ZipFile(source,'w',zipfile.ZIP_DEFLATED) as z:
+                for name,data in old.items():z.writestr(name,data)
+            original=source.read_bytes();digest=hashlib.sha256(original).hexdigest()
+            with closing(sqlite3.connect(root/'titan-queue.db')) as db,patch.object(build_apps,'ui_revision_path',return_value=dest),patch.object(keys,'private_path',side_effect=lambda p:Path(p).resolve()):
+                prepare=lambda raw:build_web.prepare_site_ui_revision(raw,base,contract,digest,factory.inspect,factory.privacy_gate,node)
+                self.assertTrue(build_apps.upgrade_ui_artifact(db,root,source,digest,prepare));self.assertEqual(source.read_bytes(),original)
+                receipt=build_apps.ui_revision_receipts(root);self.assertEqual(len(receipt),1);self.assertEqual(receipt[0][3:5],(9,7))
+                self.assertEqual(build_apps.private_ui_candidates(root)[0][1],'sitesafe2')
+                self.assertFalse(build_apps.upgrade_ui_artifact(db,root,source,digest,prepare));self.assertEqual(source.read_bytes(),original)
+                dest.write_bytes(b'changed');self.assertEqual(build_apps.ui_revision_receipts(root),[])
 
     def test_static_site_editions_offline_fabrication_and_qualification(self):
         import sqlite3,build_web,build_utilities,titan_design,titan_build,hashlib,shutil

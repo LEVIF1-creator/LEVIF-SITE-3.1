@@ -858,6 +858,15 @@ def encrypted_staging_preflight(staging, limit=20):
                 eligible.append((ident,sku,version,key,source,existing,True))
         except (OSError,ValueError,TypeError,KeyError,ImportError):
             counts["revision_deferred"]+=1
+        try:
+            import build_apps
+            for sku,version,key,source in build_apps.private_ui_candidates(STATE):
+                if not re.fullmatch(r"[a-f0-9]{64}",key) or version!=build_apps.ui_revision_version(sku):continue
+                ident=hashlib.sha256(json.dumps([sku,version,key],separators=(",",":")).encode()).hexdigest()
+                existing=(output/(ident+".json")).exists() and (output/(ident+".fluxenc")).exists()
+                eligible.append((ident,sku,version,key,source,existing,True))
+        except (OSError,ValueError,TypeError,KeyError,ImportError):
+            counts["revision_deferred"]+=1
         for ident,sku,version,key,source,existing,is_revision in sorted(eligible,key=lambda x:(x[5],x[0]<=(cursor if x[5] else new_cursor),x[0])):
             if existing and existing_attempts>=limit:
                 counts["revision_queued_verification" if is_revision else "queued_verification"]+=1;continue
