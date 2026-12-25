@@ -1097,6 +1097,19 @@
       "description": "Contrôle la cohérence du remboursement envisagé avec le montant payé, les remboursements précédents et la confirmation du retour. Aucun remboursement effectué."
     },
     {
+      "sku": "FLUX-PY-INNOV-8DA2CCEFCF7BC82797F66CC20F90AD594C88537EBC16461CF1DB913FD4FE9582",
+      "title": "Simulation de chiffrage par options activées",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "a3184120bd1b3c59837b7c79fcefb8fb3594426655c0922a59d6fa18be771aa5",
+      "occupation_codes": [
+        "F1106"
+      ],
+      "description": "Compare un chiffrage de base à un scénario d’options activées, incluant ajouts, remplacements et suppressions. Signale les cibles absentes et les options incompatibles sans modifier le devis."
+    },
+    {
       "sku": "FLUX-PY-INNOV-8E84C98907CCCF6308FA07376BE3C97C0A34A9D884E4EB7AF6CC05ACE1E4E9F5",
       "title": "Planification des vagues de préparation",
       "brand": "LEVIF FLUX",
@@ -1148,6 +1161,19 @@
         "E1308"
       ],
       "description": "Vérifie l’emprise des poses sur feuille en tenant compte du format, de l’orientation, des fonds perdus, des marges et des espaces. Signale les dépassements géométriques ou de capacité."
+    },
+    {
+      "sku": "FLUX-PY-INNOV-9303CD4A6451ED0D7B6B0E47021E81CC7011EF6F3E5C903AC4C2B581806906BB",
+      "title": "Simulation de commande grossiste par minimum et colisage",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "8fe292e8c45b3101b5641f5c6ccc9942de2b7cfbc30039a8ba4d57bf896c3364",
+      "occupation_codes": [
+        "D1213"
+      ],
+      "description": "Vérifie le minimum d’une commande grossiste, le multiple de colisage et la capacité disponible. Propose une quantité compatible et signale les unités supplémentaires ou manquantes."
     },
     {
       "sku": "FLUX-PY-INNOV-948DD95D2DE41BC6979EF0D1885696AA2306DB850A0B11EE62C1CFC1487A19D6",
@@ -1588,6 +1614,19 @@
         "N1209"
       ],
       "description": "Rapproche les quantités annoncées et réceptionnées par ligne, référence, unité et lot. Sépare les écarts des scans inconnus sans modifier les mouvements de stock."
+    },
+    {
+      "sku": "FLUX-PY-INNOV-F7C9D32B94D68884041A03F5880D5C0A241A85C076F971FAB7E13329F4483CB7",
+      "title": "Analyse de concentration des volumes par prestataire",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "3b0ca846fd3783003ac872559058102a3b08e6eea44a455119ebd4d0e8a9483c",
+      "occupation_codes": [
+        "N1301"
+      ],
+      "description": "Mesure la concentration des volumes confiés aux prestataires par région et unité. Identifie le premier prestataire et vérifie que le périmètre déclaré est complet avant de calculer les parts."
     },
     {
       "sku": "FLUX-PY-INNOV-FB72225E732715D0E8C1D58799AEE8509BB37FDB529FBEC24E7ACEA1888CF380",
