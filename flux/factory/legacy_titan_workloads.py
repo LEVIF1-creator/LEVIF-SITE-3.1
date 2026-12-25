@@ -126,6 +126,13 @@ def cases(name):
     elif name=='MULTILEVEL-BOM-EXPLOSION':
         for i in range(1000):
             k=f'P{i:04}';n=1+i%5;a,b,c=[k+x for x in 'ABC'];rows.extend([[k,k,a,2,n],[k,k,b,1,n],[k,a,c,3,n],[k,a,b,2,n],[k,b,c,4,n]]);expected.append([k,c,n*(2*3+(1+2*2)*4)])
+        # Dense shared subassembly: every parent contributes 2*3 units
+        # and each leaf uses five. Independent closed-form oracle.
+        for i in range(5000):
+            rows.append(['Z','Z',f'N{i:05}',2,3])
+            rows.append(['Z',f'N{i:05}','S',3,3])
+        for i in range(5000):
+            leaf=f'L{i:05}';rows.append(['Z','S',leaf,5,3]);expected.append(['Z',leaf,5000*2*3*5*3])
     elif name=='DECLARED-REFERENCE-CONFLICT':
         for i in range(1000):
             k=f'R{i:04}';r1,r2=[k+x for x in 'AB'];rows.extend([[r1,'scope','north'],[r1,'scope','south'],[r1,'scope','north'],[r2,'scope',''],[r2,'scope','east']]);expected.extend([[r1,'scope',2,'contradiction'],[r2,'scope',1,'missing_value']])

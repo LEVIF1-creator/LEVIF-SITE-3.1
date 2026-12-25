@@ -148,6 +148,43 @@ class LegacyQualificationTests(unittest.TestCase):
     outputs.append(out.read_bytes())
    self.assertEqual(*outputs)
 
+
+ def test_bom_topological_parity_and_rejection(self):
+  import csv,random,subprocess,sys,tempfile
+  from pathlib import Path
+  name='MULTILEVEL-BOM-EXPLOSION';p=q.PROFILES[name];h,c,f,e,body=q.contract_definition(name)
+  source=q.hardened(q.utilities.source(h,c,body));optimized=q.optimized_bom_source(source)
+  self.assertEqual(q.revision_scope(name,p,'legacy-safe2'),(5000,1000,10))
+  self.assertEqual(q.revision_scope(name,p,'legacy-fast3'),(20000,6000,10))
+  rng=random.Random(222);rows=[]
+  for i in range(120):
+   k=f'P{i}';n=rng.randrange(2,30);leaves=rng.randrange(1,20)
+   rows.extend([[k,k,f'{k}N{j}',rng.randrange(1,10),3] for j in range(n)])
+   for j in range(n):
+    rows.append([k,f'{k}N{j}',f'{k}L{rng.randrange(leaves)}',rng.randrange(1,10),3])
+    if j+1<n:rows.append([k,f'{k}N{j}',f'{k}N{j+1}',rng.randrange(1,10),3])
+  rng.shuffle(rows)
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d);original=root/'original.py';candidate=root/'candidate.py'
+   original.write_text(source,encoding='utf8');candidate.write_text(optimized,encoding='utf8')
+   def run(script,values,label):
+    src=root/(label+'-input.csv');dst=root/(label+'-output.csv')
+    with src.open('w',encoding='utf8',newline='') as fp:csv.writer(fp).writerows([h.split(',')]+values)
+    r=subprocess.run([sys.executable,'-I',str(script),str(src),str(dst)],capture_output=True,timeout=60)
+    if r.returncode:
+     self.assertFalse(dst.exists());return None
+    return dst.read_bytes()
+   a=run(original,rows,'original');b=run(candidate,rows,'candidate')
+   self.assertIsNotNone(a);self.assertEqual(a,b)
+   for i,invalid in enumerate((
+    [['P','P','A',1,1],['P','A','P',1,1]],
+    [['P','P','A',1,1],['P','X','Y',1,1]],
+    [['P','P','A',1,1],['P','P','A',1,1]],
+    [['P','P','N0',1,1]]+[['P',f'N{j}',f'N{j+1}',1,1] for j in range(101)],
+   )):
+    self.assertIsNone(run(original,invalid,f'old-{i}'))
+    self.assertIsNone(run(candidate,invalid,f'new-{i}'))
+
  @unittest.skipUnless(os.name=='nt','Windows private physical path handling')
  def test_windows_shipping_preserves_prior_version_and_recovers(self):
   import tempfile,sqlite3,json,titan_innovation
