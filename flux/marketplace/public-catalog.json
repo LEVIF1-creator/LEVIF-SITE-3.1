@@ -1022,6 +1022,19 @@
       "description": "Compare les expéditions échues par transporteur suivant leur ponctualité et leur complétude, sur les quantités et dates déclarées. Présente les effectifs et les ratios du périmètre analysé."
     },
     {
+      "sku": "FLUX-PY-INNOV-3FCEF4951C8A07483D576B83D57780C02ED32257FA08C2D80E08BB0B1012C014",
+      "title": "Plan d’approvisionnement multi-périodes à coût minimal",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "297bfc781d63b1834973c36a6b51942f439337f2143f4f525a5470ac2854ffe2",
+      "occupation_codes": [
+        "N1303"
+      ],
+      "description": "Compare le coût fixe des commandes et le coût de stockage pour répartir les approvisionnements sur un horizon de demandes connues. Produit un calendrier de quantités, de stocks et de coûts, avec un minimum exact sous les hypothèses déclarées, sans passer de commande."
+    },
+    {
       "sku": "FLUX-PY-INNOV-421963C16E9E74318561E4470FC35F0097E7CDE0DF12D6500ADC92A0367F2EE8",
       "title": "Suivi des revues en retard",
       "brand": "LEVIF FLUX",
@@ -1052,6 +1065,19 @@
         "N4105"
       ],
       "description": "Planifie les petites tournées de livraison par créneaux horaires à partir de vos propres durées de trajet. Repère les visites impossibles dans les horaires déclarés, calcule le meilleur nombre de visites et l’heure de retour la plus précoce pour ce nombre. Le calcul s’effectue localement, sans abonnement cartographique."
+    },
+    {
+      "sku": "FLUX-PY-INNOV-43C65089664391192D98974DCE99CC7BFA5657CB766F74049DF0B211CCF2E798-MAKE-V1",
+      "title": "Delivery exact time window route — Make",
+      "brand": "LEVIF FLUX",
+      "family": "Make",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "54d59c9429ca6d14ee1e935dc32ba76bbab146b945235029a7cb5bc415e8c3e8",
+      "occupation_codes": [
+        "N4105"
+      ],
+      "description": "Édition Make du calcul métier FLUX. Le moteur et ses exemples sont vérifiés hors ligne ; import et exécution dans Make restent à valider. Aucun envoi ni connexion externe préconfigurés."
     },
     {
       "sku": "FLUX-PY-INNOV-442A13F9A60F00B6461C6A29B30B889206791E6EEAE54EB2DCA6D7614396A5DD",
@@ -1488,6 +1514,19 @@
         "H2206"
       ],
       "description": "Calcule la quantité minimale de barres identiques nécessaire à de petits lots de pièces, en réservant le trait de coupe et les marges aux extrémités. Présente les affectations, les longueurs restantes et les pièces trop longues, sans piloter les machines."
+    },
+    {
+      "sku": "FLUX-PY-INNOV-A688D0BCCE3F78BE525541B01F141720C3B616D84BFA088AAA01BC4AF0B52247-MAKE-V1",
+      "title": "Wood linear cut plan exact — Make",
+      "brand": "LEVIF FLUX",
+      "family": "Make",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "6f5ba208bd97f165bc286087394177c2ca2623ab060063c13dee446650cb1bf3",
+      "occupation_codes": [
+        "H2206"
+      ],
+      "description": "Édition Make du calcul métier FLUX. Le moteur et ses exemples sont vérifiés hors ligne ; import et exécution dans Make restent à valider. Aucun envoi ni connexion externe préconfigurés."
     },
     {
       "sku": "FLUX-PY-INNOV-A87D57B9F35FFDF05643E531C0FB5551B783648A94A0CD1699F8D611FEB84E89",
