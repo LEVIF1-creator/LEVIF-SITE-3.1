@@ -1033,6 +1033,19 @@
       "sha256": "d2770ab3371d5ba6edb658776d62be89920f98120e040f3030ee8604c768292a"
     },
     {
+      "sku": "FLUX-PY-INNOV-43C65089664391192D98974DCE99CC7BFA5657CB766F74049DF0B211CCF2E798",
+      "title": "Planification exacte des petites tournées à créneaux",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "f7e985c2d4f8523689555c012f15c8a767d8d705a8b7e1b5bd2163ddaa6d9aca",
+      "occupation_codes": [
+        "N4105"
+      ],
+      "description": "Planifie les petites tournées de livraison par créneaux horaires à partir de vos propres durées de trajet. Repère les visites impossibles dans les horaires déclarés, calcule le meilleur nombre de visites et l’heure de retour la plus précoce pour ce nombre. Le calcul s’effectue localement, sans abonnement cartographique."
+    },
+    {
       "sku": "FLUX-PY-INNOV-442A13F9A60F00B6461C6A29B30B889206791E6EEAE54EB2DCA6D7614396A5DD",
       "title": "Détection des promesses de livraison à risque",
       "brand": "LEVIF FLUX",
