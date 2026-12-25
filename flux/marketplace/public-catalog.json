@@ -112,6 +112,19 @@
       ]
     },
     {
+      "sku": "FLUX-METIER-E1109-VISAS-CRENEAUX-V1",
+      "title": "Contrôle des visas et créneaux de campagnes",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "a1028c5a5cd0e6faec7fcffd8131e7fd9ae48be249dcdd758e2598c857015663",
+      "occupation_codes": [
+        "E1109"
+      ],
+      "description": "Compare le planning de campagne aux versions et fenêtres de validation autorisées par support et canal. Identifie les visas absents, expirés, divergents et les conflits de créneaux sans publier."
+    },
+    {
       "sku": "FLUX-METIER-E1208-LIVRABLES-PHOTO-V1",
       "title": "Contrôle des dernières versions et quotas de livrables photo",
       "brand": "LEVIF FLUX",
