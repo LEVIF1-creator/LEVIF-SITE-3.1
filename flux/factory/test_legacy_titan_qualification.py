@@ -27,6 +27,40 @@ class LegacyQualificationTests(unittest.TestCase):
       self.assertEqual(z.read('example.csv'),c.read('example.csv'));self.assertEqual(z.read('README.txt'),c.read('README.txt'));self.assertNotEqual(z.read('app.py'),c.read('app.py'))
      result=q.verify(candidate,name,factory.inspect_members,factory.privacy_gate,spec)
      self.assertEqual(result['input_rows'],p['input_rows']);self.assertEqual(result['expected_rows'],p['output_rows']);self.assertEqual(result['windows'],os.name=='nt');self.assertFalse(result['payment_enabled'])
+ def test_critical_path_preserves_existing_product_and_tests_independent_graphs(self):
+  name='PROJECT-DEPENDENCY-SCHEDULE';p=q.PROFILES[name];raw=fixture(name)
+  self.assertEqual(q.revision_scope(name,p,'legacy-safe2'),(5000,4000,10))
+  self.assertEqual(q.revision_scope(name,p,'legacy-pro3'),(5000,4000,14))
+  h,c,f,e,b=q.contract_definition(name)
+  self.assertEqual(q.recovery.sha(q.utilities.source(h,c,b).encode()),p['source_sha256'])
+  with patch.dict(q.PROFILES,{name:{**p,'archive_sha256':q.recovery.sha(raw)}}):
+   upgraded=q.prepare(raw,name,factory.inspect_members,factory.privacy_gate)
+   receipt=q.verify(upgraded,name,factory.inspect_members,factory.privacy_gate)
+   self.assertEqual(receipt['checks'],14);self.assertEqual(receipt['critical_customer_rows'],20000);self.assertGreaterEqual(receipt['critical_customer_ms'],0)
+   print('critical path 20 000 tasks in %d ms'%receipt['critical_customer_ms'],flush=True)
+   with zipfile.ZipFile(io.BytesIO(upgraded)) as z:
+    self.assertEqual(z.read('app.py'),q.hardened(q.utilities.source(h,c,b)).encode())
+    self.assertIn('CHEMIN-CRITIQUE.bat',z.namelist());self.assertIn('CRITIQUE-MODELE.csv',z.namelist())
+ def test_critical_path_maximum_input_rows(self):
+  import csv,sys,subprocess,tempfile,time
+  from pathlib import Path
+  name='PROJECT-DEPENDENCY-SCHEDULE';h,c,f,e,b=q.contract_definition(name)
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d);app=root/'critical.py';src=root/'network.csv';dst=root/'result.csv'
+   app.write_text(q.critical_path_source(q.hardened(q.utilities.source(h,c,b))),encoding='utf8')
+   n=100000
+   with src.open('w',encoding='utf8',newline='') as stream:
+    w=csv.writer(stream);w.writerow(h.split(','));w.writerows((f'T{i:06}',f'T{i-1:06}' if i else '',i%2) for i in range(n))
+   start=time.perf_counter();subprocess.run([sys.executable,'-I',str(app),str(src),str(dst)],check=True,capture_output=True,timeout=60)
+   elapsed=time.perf_counter()-start
+   with dst.open(encoding='utf8',newline='') as stream:
+    reader=csv.reader(stream);self.assertEqual(next(reader),q.CRITICAL_COLUMNS.split(','))
+    for i,r in enumerate(reader):
+     base=i//2;self.assertEqual(r,[f'T{i:06}',str(base),str(base+i%2),str(base),str(base+i%2),'0','0',str(n//2),'yes'])
+    self.assertEqual(reader.line_num,n+1)
+   print('critical path 100000 tasks (incl. zero-day milestones) in %.3f s'%elapsed,flush=True)
+   with src.open('a',encoding='utf8',newline='') as stream:csv.writer(stream).writerow(['EXTRA','',1])
+   bad=root/'oversized.csv';self.assertNotEqual(subprocess.run([sys.executable,'-I',str(app),str(src),str(bad)],capture_output=True,timeout=60).returncode,0);self.assertFalse(bad.exists())
  def test_customer_pack_output_validation_preserves_calculated_negative_numbers(self):
   import csv,subprocess,sys,tempfile
   from pathlib import Path
