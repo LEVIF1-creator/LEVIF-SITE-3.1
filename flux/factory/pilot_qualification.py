@@ -178,6 +178,9 @@ PRODUCT_PROFILES=(
     ('fefo', 'LOGISTICS-FEFO-LOT-ALLOCATION', '34FDCAA5AA2A849E655DD2CA8501DF7F233DB8066AC7F506A28F4045FA2C81E9', None),
     ('memory', 'TRANSLATION-APPROVED-MEMORY', '5EAEA0D60A2962183A5EA1C97F70ECF39505A323F3D3161F571ADA5AE785EE75', None),
     ('order_match', 'SALES-QUOTE-ORDER-RECONCILIATION', '6B067D0892B06D97A3B8021C188063C44C869C054ABE2325BD193F5EAA65D2CA', None),
+    ('support_ledger', 'LOGISTICS-RETURNABLE-SUPPORT-LEDGER', 'BC0C0740307BFD1DD1BF763982DED0FAC347F32432006FCBFA271ECFCAC780E3', None),
+    ('coverage', 'TRANSLATION-LINGUISTIC-COVERAGE', 'D9523524394B1A2CE5485764D67951E0263974E8A2D260F824DF75AD79DC0796', None),
+    ('print_reserve', 'PRINT-SHEET-RESERVE-ALLOCATION', 'A87D57B9F35FFDF05643E531C0FB5551B783648A94A0CD1699F8D611FEB84E89', None),
 )
 
 def independent_workload(profile):
@@ -188,6 +191,25 @@ def independent_workload(profile):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='support_ledger':
+        for i in range(1000):
+            g=f'P{i:04d}';start=i%11;receipt=5;issued=i%21+1
+            inputs.extend([['issued',g+'Z',g,'PAL','2026-02-05',issued],['opening',g+'A',g,'PAL','2026-02-03',start],['received',g+'X',g,'PAL','2026-02-03',7],['received',g+'Y',g,'PAL','2026-02-04',receipt],['issued',g+'W',g+'Q','PAL','2026-02-05',2]])
+            balance=start+receipt-issued
+            outputs.extend([[g,'PAL','2026-02-03',start,receipt,issued,balance,1,'negative_balance' if balance<0 else 'review_prior_events'],[g+'Q','PAL','','','','','',1,'missing_opening']])
+        return inputs,outputs
+    if profile=='coverage':
+        for i in range(1000):
+            g=f'S{i:04d}'
+            inputs.extend([['expected',g+'A',g+'1','en-US'],['expected',g+'B',g+'2','de'],['delivered',g+'C',g+'1','EN-us'],['delivered',g+'D',g+'1','en-US'],['delivered',g+'E',g+'3','fr']])
+            outputs.extend([[g+'1','en-us','yes',2,'duplicate_delivery'],[g+'2','de','yes',0,'missing'],[g+'3','fr','no',1,'unexpected']])
+        return list(reversed(inputs)),outputs
+    if profile=='print_reserve':
+        for i in range(1000):
+            g=f'G{i:04d}';u=i%7;mat=g+'P'
+            inputs.extend([['stock',g+'L1',mat,'SHEET','2026-01-01',10+u,0],['stock',g+'L2',mat,'SHEET','2026-01-03',5,0],['job',g+'J1',mat,'SHEET','2026-01-02',8+u,1],['job',g+'J2',mat,'SHEET','2026-01-02',2,1],['job',g+'J3',mat,'SHEET','2026-01-03',4,0]])
+            outputs.extend([[g+'J1',mat,'SHEET',g+'L1',9+u,9+u,0,'allocated'],[g+'J2',mat,'SHEET',g+'L1',3,1,2,'allocated'],[g+'J2',mat,'SHEET','',3,0,2,'shortage'],[g+'J3',mat,'SHEET',g+'L2',4,4,0,'allocated']])
+        return list(reversed(inputs)),sorted(outputs,key=lambda r:(r[0][-2:]=='J3',r[0],not r[3]))
     if profile=='fefo':
         for i in range(1000):
             g=f'G{i:04d}';u=i%7+1;sku=g+'SKU';a=g+'L1';b=g+'L2';x=g+'R1';y=g+'R2'
@@ -521,7 +543,7 @@ def qualify_one_product(state,settings):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)
