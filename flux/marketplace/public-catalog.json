@@ -112,6 +112,19 @@
       ]
     },
     {
+      "sku": "FLUX-METIER-D1417-MOUVEMENTS-PORTEFEUILLE-V1",
+      "title": "Analyse des mouvements du portefeuille commercial",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "b51f3dd5a619a1d85a389fafcaa9be848f6ce6a4076adc2bc15159bd6ff6bf9e",
+      "occupation_codes": [
+        "D1417"
+      ],
+      "description": "Compare deux instantanés de portefeuille commercial, distingue les clôtures, réouvertures, changements d’étape et références absentes du second export sans les interpréter comme des ventes."
+    },
+    {
       "sku": "FLUX-METIER-E1109-VISAS-CRENEAUX-V1",
       "title": "Contrôle des visas et créneaux de campagnes",
       "brand": "LEVIF FLUX",
