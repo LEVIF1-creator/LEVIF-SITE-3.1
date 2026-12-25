@@ -460,6 +460,40 @@ DESCRIPTIONS={
  'PRINT-SHEET-RESERVE-ALLOCATION':'Simule la répartition des lots de papier ou autres supports entre dossiers d’impression, marge de calage comprise, selon les dates et quantités disponibles. Indique les manques sans commander.'
 }
 
+# Copy describes existing archive behaviour only. New optional capabilities
+# are not advertised until the physical revision has been independently proven.
+# Match the exact approved SKU and original archive hash in the legacy register.
+LEGACY_CUSTOMER_COPY={
+ 'PURCHASE-THREE-WAY-MATCH':('Rapprochement commandes, réceptions et factures','Rapproche les quantités et prix unitaires commandés, réceptionnés et facturés par commande et ligne. Identifie les écarts à examiner sans modifier la comptabilité.'),
+ 'FIFO-STOCK-ISSUE-COST':('Valorisation FIFO des sorties de stock','Valorise les sorties en consommant d’abord les lots entrés en premier. Signale les quantités non couvertes ; aucun mouvement de stock réel.'),
+ 'DYNAMIC-AUDIT-DATE-REFERENCE':('Contrôle des dates et références CSV','Vérifie l’ordre des dates ISO et la concordance des références source et cible. Produit une liste des anomalies par identifiant, sans modifier le fichier.'),
+ 'RECURRING-SERVICE-CALENDAR':('Calendrier des interventions récurrentes','Calcule les prochaines dates d’intervention à intervalle fixe, en jours, jusqu’à la date de fin déclarée. Ne crée aucun rendez-vous.'),
+ 'PROJECT-DEPENDENCY-SCHEDULE':('Planification des tâches dépendantes','Calcule les dates relatives minimales de début et de fin de tâches reliées par des dépendances. Les durées sont en jours ; aucun calendrier de ressources ou de jours ouvrés.'),
+ 'INVOICE-INSTALLMENT-SCHEDULE':('Répartition des échéances de facture','Répartit un montant en centimes sur les échéances indiquées, avec distribution exacte des centimes restants. Ne crée ni facture ni prélèvement.'),
+ 'CONDITIONAL-TRACE-CHECK':('Contrôle conditionnel des justificatifs','Repère les enregistrements à l’état déclaré qui exige une référence justificative, lorsque cette référence manque. Ne valide aucun dossier à la place de l’utilisateur.'),
+ 'OPEN-REVIEW-DEADLINE':('Suivi des revues en retard','Compare les dates limites des revues ouvertes à la date de référence saisie. Identifie les échéances dépassées sans envoyer de relance.'),
+ 'DYNAMIC-PIPELINE-DEDUP-ALERT':('Analyse des seuils par groupe CSV','Élimine les lignes identiques, refuse les doublons contradictoires, agrège les valeurs par groupe et indique les dépassements des seuils déclarés.'),
+ 'MACHINE-DOWNTIME-UNION':('Calcul des durées cumulées d’arrêt','Fusionne les plages d’arrêt qui se chevauchent ou se touchent. Mesure la durée totale en minutes sans compter deux fois une même période.'),
+ 'PACKING-CARTON-ALLOCATION':('Calcul des cartons par ligne de commande','Calcule les cartons complets, le reliquat et le total de cartons nécessaires à chaque ligne selon sa capacité déclarée. Ne combine pas les articles entre lignes.'),
+ 'REGISTER-MEMBERSHIP-RECONCILIATION':('Rapprochement des références de deux registres','Compare les références de deux registres, dénombre leurs occurrences et signale les références absentes de l’un des deux. Ne fusionne ni ne supprime les dossiers.'),
+ 'AMOUNT-TOLERANCE-RECONCILIATION':('Rapprochement de montants avec tolérance','Compare des montants en centimes et indique les écarts dépassant la tolérance fixée pour chaque référence. Aucun paiement ni changement de facture.'),
+ 'DYNAMIC-AUDIT-REQUIRED-REFERENCE':('Contrôle des champs et références CSV','Signale les champs obligatoires vides et les références absentes ou divergentes. Produit un rapport par identifiant à partir du CSV fourni.'),
+ 'REGISTER-VERSION-CHECK':('Contrôle des versions de registres','Repère les versions absentes ou divergentes associées à un identifiant. Les registres sources restent inchangés.'),
+ 'DYNAMIC-AUDIT-REQUIRED-REFERENCE-UNIQUE':('Contrôle des champs, références et identifiants CSV','Repère les champs obligatoires vides, les références absentes ou divergentes et les identifiants répétés. Ne supprime aucune ligne.'),
+ 'DYNAMIC-PIPELINE-DEDUP-RANK':('Classement des dépassements par groupe CSV','Déduplique les lignes identiques, refuse les doublons contradictoires, agrège par groupe et classe les dépassements par total décroissant.'),
+ 'CUSTOMER-REPEAT-ORDER-COHORT':('Analyse des commandes répétées par cohorte','Regroupe les clients par mois de première commande et mesure les commandes répétées et le montant net déclaré pendant les 30 premiers jours.'),
+ 'SHIPMENT-WEIGHT-BINNING':('Répartition des colis par poids','Répartit les colis d’une destination selon leur poids et la capacité déclarée. Les plus lourds sont traités en premier ; ne contrôle pas les dimensions ni ne garantit un minimum global.'),
+ 'LOT-TRACEABILITY-IMPACT':('Analyse des lots descendants concernés','Suit les liens orientés de traçabilité depuis les lots désignés, identifie leurs descendants et indique le nombre de liens nécessaires. Ne déclenche aucun rappel.'),
+ 'SERVICE-APPOINTMENT-CONFLICTS':('Détection des conflits de rendez-vous','Repère les chevauchements de rendez-vous d’une même ressource à partir des intervalles horaires saisis. Ne change pas le calendrier.'),
+ 'MULTILEVEL-BOM-EXPLOSION':('Calcul des besoins de nomenclature multiniveau','Décompose les nomenclatures pour calculer les quantités totales de composants terminaux selon les quantités planifiées. Les cycles sont refusés ; aucun ordre de fabrication lancé.'),
+ 'STOCK-MOVEMENT-LEDGER':('Contrôle des mouvements et soldes de stock','Reconstitue les soldes de stock par référence à partir des mouvements et de leur ordre. Signale les sorties non couvertes, sans écrire dans le stock réel.'),
+ 'FEFO-LOT-PICKING':('Proposition de prélèvement par date de péremption','Répartit les demandes par référence en consommant d’abord les lots aux dates de péremption les plus proches. L’utilisateur doit exclure les lots non éligibles avant import.'),
+ 'SUPPLIER-BID-LANDED-COST':('Comparaison des offres fournisseurs par coût complet','Compare quantités, prix, transport, remise et délai entre offres d’une même demande. Écarte les délais incompatibles et classe par coût puis délai, sans passer de commande.'),
+ 'DYNAMIC-ALLOCATION':('Répartition des ressources selon les priorités','Propose une répartition des ressources limitées entre demandes, par priorité numérique puis ordre de saisie. Affiche quantités attribuées, manquantes et restantes, sans réservation réelle.'),
+ 'PAYMENT-RECONCILIATION':('Rapprochement des paiements par facture','Additionne les paiements déclarés pour chaque facture et indique le solde restant ou le trop-perçu. Les lignes doivent être dédupliquées avant import ; aucun paiement exécuté.'),
+ 'DECLARED-REFERENCE-CONFLICT':('Détection des déclarations contradictoires','Repère les valeurs contradictoires ou manquantes lors du rapprochement des déclarations portant sur le même identifiant et attribut. Les sources restent inchangées.'),
+}
+
 def exact_metadata():
     from build_utilities import PROFESSION_WORKFLOW_GUIDES
     result={}
@@ -468,13 +502,21 @@ def exact_metadata():
         raw=json.dumps({'kind':'curated','workflow':workflow},sort_keys=True,separators=(',',':'))
         sku='FLUX-PY-INNOV-'+hashlib.sha256(raw.encode()).hexdigest().upper()
         result[sku]=(PROFESSION_WORKFLOW_GUIDES[workflow][0],desc,workflow.replace('-',' ').capitalize())
+    from pathlib import Path
+    profiles=json.loads(Path(__file__).with_name('legacy-titan-profiles.json').read_text(encoding='utf8'))
+    for workflow,(title,desc) in LEGACY_CUSTOMER_COPY.items():
+        profile=profiles[workflow]
+        # Preserve a previously reviewed description if the workflow is already present.
+        default='Allocation de ressources — request id' if workflow=='DYNAMIC-ALLOCATION' else workflow.replace('-',' ').capitalize()
+        result.setdefault(profile['sku'],(title,desc,default,profile['archive_sha256']))
     return result
 
 def enrich(row,metadata):
     """Only exact known, unpurchased Python candidates; keep operator-edited copy."""
     copy=metadata.get(row.get('sku'))
     if not copy or row.get('family')!='Python' or row.get('status')!='fixture_tested' or row.get('payment_enabled') is not False:return row
-    title,description,default=copy
+    title,description,default=copy[:3]
+    if len(copy)==4 and row.get('sha256')!=copy[3]:return row
     result=dict(row)
     previous=row.get('title')
     if not previous or previous in (default,row['sku'].removeprefix('FLUX-PY-').replace('-',' ').title()):result['title']=title

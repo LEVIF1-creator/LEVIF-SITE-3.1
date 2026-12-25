@@ -89,7 +89,8 @@ class PartitionTests(unittest.TestCase):
         upgraded=p(2,sku=profile["sku"],sha256=profile["archive_sha256"],qualified_revision=revision)
         remote=Remote([])
         cp.publish_partitioned(remote,export([historical,upgraded]),factory.merge_public_feed)
-        self.assertEqual({x["sku"]:x for x in remote.rows()},{x["sku"]:cp.public_product(x) for x in (historical,upgraded)})
+        from profession_next_workflows import exact_metadata,enrich
+        self.assertEqual({x["sku"]:x for x in remote.rows()},{x["sku"]:cp.public_product(enrich(x,exact_metadata())) for x in (historical,upgraded)})
         prior=remote.commits
         for bad in [{**historical,"technical_evidence":{**proof,"private_path":"secret"}},
                     {**historical,"technical_evidence":{**proof,"original_sha256":"a"*64}},
@@ -170,10 +171,10 @@ class PartitionTests(unittest.TestCase):
         self.assertEqual({x['sku']:x for x in remote.rows()},{x['sku']:x for x in [cp.public_product(old),p(2)]})
 
     def test_exact_profession_customer_copy_preserves_commercial_identity(self):
-        from profession_next_workflows import exact_metadata,enrich
+        from profession_next_workflows import exact_metadata,enrich,LEGACY_CUSTOMER_COPY
         metadata=exact_metadata()
         from build_utilities import PROFESSION_WORKFLOW_GUIDES
-        self.assertEqual(len(metadata),len(PROFESSION_WORKFLOW_GUIDES))
+        self.assertEqual(len(metadata),len(PROFESSION_WORKFLOW_GUIDES)+len(LEGACY_CUSTOMER_COPY))
         sku='FLUX-PY-INNOV-34FDCAA5AA2A849E655DD2CA8501DF7F233DB8066AC7F506A28F4045FA2C81E9'
         self.assertIn(sku,metadata)
         row={'sku':sku,'title':'Logistics fefo lot allocation','brand':'LEVIF FLUX','family':'Python','status':'fixture_tested','payment_enabled':False,'sha256':'a'*64,'price_cents':3900,'occupation_codes':['N1209'],'technical_evidence':{'runtime_ms':15}}
@@ -193,6 +194,27 @@ class PartitionTests(unittest.TestCase):
         remote=Remote([row]);cp.publish_partitioned(remote,export([incoming]),factory.merge_public_feed)
         self.assertEqual(remote.rows()[0]['description'],desc)
         with self.assertRaises(cp.PartitionError):cp.publish_partitioned(remote,export([{**incoming,'description':'Texte non approuvé.'}]),factory.merge_public_feed)
+
+    def test_legacy_descriptions_require_original_archive_digest_and_preserve_identity(self):
+        from profession_next_workflows import exact_metadata,enrich,LEGACY_CUSTOMER_COPY
+        import legacy_titan_qualification as legacy
+        metadata=exact_metadata();self.assertEqual(len(metadata),82)
+        for name in LEGACY_CUSTOMER_COPY:
+            profile=legacy.PROFILES[name];sku=profile['sku'];title,desc,default,digest=metadata[sku]
+            self.assertEqual(digest,profile['archive_sha256'])
+            row={'sku':sku,'title':default,'brand':'LEVIF FLUX','family':'Python','status':'fixture_tested','payment_enabled':False,'sha256':digest,'price_cents':3900}
+            enriched=enrich(row,metadata);self.assertEqual(enriched,{**row,'title':title,'description':desc})
+            self.assertEqual(enrich({**row,'sha256':'b'*64},metadata),{**row,'sha256':'b'*64})
+            self.assertEqual(enrich({**row,'payment_enabled':True},metadata),{**row,'payment_enabled':True})
+            self.assertEqual(enrich({**row,'family':'Application'},metadata),{**row,'family':'Application'})
+            manual={**row,'title':'Titre manuel','description':'Description validée.'};self.assertEqual(enrich(manual,metadata),manual)
+            result,_=factory.merge_public_feed(export([row]),export([row]));self.assertEqual(result['products'],[enriched])
+            self.assertEqual(factory.merge_public_feed(result,export([row]))[0],result)
+        profile=legacy.PROFILES['PROJECT-DEPENDENCY-SCHEDULE'];sku=profile['sku'];title,desc,default,digest=metadata[sku]
+        row={'sku':sku,'title':default,'brand':'LEVIF FLUX','family':'Python','status':'fixture_tested','payment_enabled':False,'sha256':digest}
+        enriched=enrich(row,metadata);remote=Remote([row]);cp.publish_partitioned(remote,export([enriched]),factory.merge_public_feed)
+        self.assertEqual(remote.rows()[0]['description'],desc)
+        with self.assertRaises(cp.PartitionError):cp.publish_partitioned(remote,export([{**enriched,'sha256':'b'*64}]),factory.merge_public_feed)
 
     def test_git_ref_update_is_fast_forward_only(self):
         gh=cp.Github("synthetic");head="a"*40;commit="b"*40
