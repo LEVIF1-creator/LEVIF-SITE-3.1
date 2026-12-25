@@ -700,5 +700,81 @@ class PilotQualificationTests(unittest.TestCase):
                 factory_control.atomic_json(state/'public-catalog.json',feed)
                 self.assertIsNone(p.resolve_profile(state,definitions[0]));self.assertEqual(len(p.product_quality_snapshot(state,124,12)['receipts']),2)
 
+    def test_v99_profession_boundaries(self):
+        import build_utilities,csv,subprocess,sys
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            def run(name,rows,expected=None):
+                index=len(list(root.glob('input-*.csv')));h,c,_,_,body=build_utilities.CURATED_WORKFLOWS[name]
+                app=root/'app.py';app.write_text(build_utilities.source(h,c,body),encoding='utf8')
+                src=root/f'input-{index}.csv';dst=root/f'out-{index}.csv'
+                with src.open('w',encoding='utf8',newline='') as f:csv.writer(f).writerows([h.split(',')]+rows)
+                proc=subprocess.run([sys.executable,'-I',str(app),str(src),str(dst)],capture_output=True,timeout=20)
+                if expected is None:
+                    self.assertNotEqual(proc.returncode,0);self.assertFalse(dst.exists());return
+                self.assertEqual(proc.returncode,0,proc.stderr)
+                with dst.open(encoding='utf8',newline='') as f:self.assertEqual(list(csv.reader(f)),[c.split(',')]+[[str(v) for v in x] for x in expected])
+            name='MANUFACTURING-OPERATION-DEPENDENCY-AUDIT'
+            run(name,[['operation','O','A','','done'],['operation','O','B','','pending'],['operation','O','C','','pending'],['dependency','O','A','B',''],['dependency','O','B','A',''],['dependency','O','C','B',''],['operation','P','A','','pending'],['dependency','P','A','Z','']],
+                [['O','A','done',1,0,1,0,'cycle_or_downstream'],['O','B','pending',1,0,0,0,'cycle_or_downstream'],['O','C','pending',1,0,1,0,'cycle_or_downstream'],['P','A','pending',1,1,0,0,'missing_predecessor'],['P','Z','',0,0,0,0,'missing_operation']])
+            run(name,[['operation','O','A','','done'],['operation','O','A','','pending']]);run(name,[['dependency','O','A','B',''],['dependency','O','A','B','']]);run(name,[['operation','O','A','','launch']])
+            run(name,[['operation','O','A','','done'],['dependency','O','A','A','']],[['O','A','done',1,0,0,0,'cycle_or_downstream']])
+            # Long chain must remain iterative and propagate a contradictory completed predecessor.
+            chain=[['operation','CHAIN',f'V{k:04d}','','pending' if k==0 else 'done'] for k in range(4000)]
+            chain.extend([['dependency','CHAIN',f'V{k:04d}',f'V{k-1:04d}',''] for k in range(1,4000)])
+            expected=[['CHAIN','V0000','pending',0,0,0,0,'ready'],['CHAIN','V0001','done',1,0,1,0,'state_conflict']]
+            expected.extend([['CHAIN',f'V{k:04d}','done',1,0,0,1,'state_conflict'] for k in range(2,4000)])
+            run(name,list(reversed(chain)),expected)
+            name='LOGISTICS-TRANSIT-DELAY-DISPERSION'
+            rows=[['policy','S','R','A','P','',10,9]]+[['observation','S','R','A',f'V{k}',k,'',''] for k in range(1,11)]
+            rows.extend([['observation','S','R','B','OLD',999,'',''],['policy','T','R','A','EMPTY','',1,0]])
+            run(name,list(reversed(rows)),[['S','R','A',10,0,1,5,9,10,9,0,'meets_target'],['S','R','B',1,0,'','','','','','','missing_policy'],['T','R','A',0,0,'','','','',0,'','insufficient_sample']])
+            run(name,[['policy','S','R','A','P','',0,9]]);run(name,[['observation','S','R','A','V',-1,'','']]);run(name,[['observation','S','R','A','V',0,'',''],['observation','T','R','A','V',1,'','']])
+            name='LOGISTICS-SCENARIO-COST-CROSSOVER'
+            run(name,[['a','S','EA','EUR',0,2,0],['b','S','EA','EUR',0,9,0],['a','S','EA','USD',10,1,5],['b','T','EA','EUR',10,3,5]],
+                [['S','EA','EUR',0,0,0,0,0,1,'integer_crossing'],['S','EA','USD','','','','','','','missing_scenario'],['T','EA','EUR','','','','','','','missing_scenario']])
+            run(name,[['a','S','EA','EUR',1,2,3],['b','S','EA','EUR',1,2,4]]);run(name,[['a','S','EA','EUR',1,2,3],['a','S','EA','EUR',1,2,3]]);run(name,[['a','S','EA','EUR',-1,2,3]])
+
+    def test_v99_exact_professional_workflows_end_to_end(self):
+        import sqlite3,build_utilities,titan_innovation,titan_design,titan_build,factory,factory_control,zlib
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as d:
+            state=Path(d).resolve();definitions=p.PRODUCT_PROFILES[41:44];resources={'available_memory_bytes':4*factory_control.GIB,'disk_free_bytes':10*factory_control.GIB,'cpu_count':4,'load_per_cpu':0.1}
+            with closing(sqlite3.connect(state/'titan-queue.db')) as db,patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                from titan_discovery import discover,route_contracts,public_specific_occupations,SPECIFIC_NEEDS
+                jobs={}
+                for job,title,benefit,workflow in SPECIFIC_NEEDS[41:44]:jobs.setdefault(job,[]).append({'title':title,'benefit':benefit})
+                source=state/'flux/metiers/systems.json';source.parent.mkdir(parents=True);source.write_text(json.dumps(jobs,ensure_ascii=False),encoding='utf8')
+                self.assertEqual(discover(db,state)['new_candidates'],3)
+                self.assertEqual(route_contracts(db)['new_contracts'],3)
+                self.assertEqual(route_contracts(db)['processed'],0)
+                for name,workflow,key,digest in definitions:
+                    self.assertIsNone(digest)
+                    self.assertIsNotNone(db.execute('SELECT id FROM innovation_needs WHERE id=?',(key.lower(),)).fetchone())
+                self.assertEqual(titan_innovation.evaluate_pending(db,state)['fixture_passed'],3)
+                self.assertEqual(titan_innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],3)
+                self.assertEqual(sorted(x[0] for x in public_specific_occupations(db).values()),["H1403","N1301","N1301"])
+                titan_design.seed(db)
+                batch=titan_build.run(db,state,factory.inspect,factory.privacy_gate);self.assertEqual(len(batch),3);self.assertTrue(all(x['built'] for x in batch))
+                self.assertTrue(all(p.resolve_profile(state,profile) is None for profile in definitions))
+                with patch.object(factory,'STATE',state),patch.object(factory,'discover',return_value=[]),patch.object(p,'qualify_one_product'),patch.object(factory_control,'resource_snapshot',return_value=resources):
+                    factory.cycle(publish=False)
+                resolved=[p.resolve_profile(state,profile) for profile in definitions];self.assertTrue(all(v is not None for v in resolved))
+                # Preserve prior cohort results without re-executing unavailable archives.
+                first={name:{'profile':name,'sha256':digest,'sku':'FLUX-PY-INNOV-'+key,'status':'technical_passed'} for name,workflow,key,digest in p.PRODUCT_PROFILES[:41]}
+                factory_control.atomic_json(state/'product-qualification.json',{'revision':p.PRODUCT_QUALITY_REVISION,'products':first})
+                with patch.object(factory_control,'resource_snapshot',return_value=resources):
+                    for n in range(1,4):
+                        p.qualify_one_product(state,factory_control.defaults());proof=p.product_quality_snapshot(state,123,13);self.assertEqual(len(proof['receipts']),n)
+                self.assertEqual([(r[0],r[2],r[3],r[5]) for r in proof['receipts']],[('operation_dependencies',5000,3000,6),('delay_dispersion',5000,1000,6),('scenario_crossover',5000,2500,6)])
+                self.assertLessEqual(len(zlib.compress(json.dumps(proof,separators=(',',':')).encode(),9)),446)
+                # A nonmatching local metadata digest cannot authorize a different archive.
+                feed=json.loads((state/'public-catalog.json').read_text());sku='FLUX-PY-INNOV-'+definitions[0][2]
+                for row in feed['products']:
+                    if row['sku']==sku:row['sha256']='f'*64
+                factory_control.atomic_json(state/'public-catalog.json',feed)
+                self.assertIsNone(p.resolve_profile(state,definitions[0]));self.assertEqual(len(p.product_quality_snapshot(state,124,13)['receipts']),2)
+
 if __name__=="__main__":unittest.main()
 
