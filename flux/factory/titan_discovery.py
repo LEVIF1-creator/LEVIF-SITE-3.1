@@ -106,12 +106,15 @@ SPECIFIC_NEEDS=(
     ('G1411','Écart de pickup sur une date d’arrivée','Le nombre de réservations nettes d’une même date doit évoluer au-delà de la cible saisie.','HOTEL-DAILY-PICKUP-MONITOR'),
     ('E1109','Circuit de validation incomplet','En comité : compter les avis enregistrés qui manquent par rapport au circuit déclaré, sans approuver ni bloquer une diffusion.','COMMUNICATION-REVISION-REVIEW-CIRCUIT'),
     ('D1502','Bilan demarque','En revue, calcule les parts identifiée et inconnue sur un périmètre fixé.','RETAIL-SHRINKAGE-ATTRIBUTION'),
+    ('H1403','Dépendance amont non clôturée','Ordre aval déclaré au calendrier et opération amont non signalée terminée.','MANUFACTURING-OPERATION-DEPENDENCY-AUDIT'),
+    ('N1301','Dispersion delais','Affiche minimum et p90 de délais déclarés si taille minimale.','LOGISTICS-TRANSIT-DELAY-DISPERSION'),
+    ('N1301','Seuil egalite scenarios','Compare les coûts fixes et unitaires à un volume donné, et résout l’égalité exacte.','LOGISTICS-SCENARIO-COST-CROSSOVER'),
 )
 SPECIFIC_ROUTES={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():workflow
                  for job,title,benefit,workflow in SPECIFIC_NEEDS}
 SPECIFIC_OCCUPATIONS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():job
                        for job,title,benefit,workflow in SPECIFIC_NEEDS}
-SPECIFIC_ROUTE_REVISION=14
+SPECIFIC_ROUTE_REVISION=15
 def route_title(title,benefit):
     import re,unicodedata
     norm=lambda text:unicodedata.normalize("NFKD",text).encode("ascii","ignore").decode().lower()

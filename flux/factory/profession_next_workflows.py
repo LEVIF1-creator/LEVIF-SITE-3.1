@@ -561,3 +561,107 @@ DESCRIPTIONS.update({
  'COMMUNICATION-REVISION-REVIEW-CIRCUIT':'Compare le circuit de revue attendu avec les traces enregistrées pour la révision actuelle. Distingue les avis absents, anciens ou doublés sans autoriser une diffusion.',
  'RETAIL-SHRINKAGE-ATTRIBUTION':'Rapproche le stock théorique, le comptage validé et les pertes identifiées. Sépare démarque expliquée, écarts inexpliqués et surplus, sans modifier le stock.'
 })
+
+# New profession-specific engines; do not alter any earlier compiled contract.
+MANUFACTURING_DEPENDENCIES="""import re
+from collections import defaultdict,deque
+nodes=defaultdict(dict);edges=defaultdict(set)
+for r in rows:
+    kind,order,operation,parent,state=(r[k] for k in ('kind','order_id','operation_id','predecessor_id','state'))
+    if kind not in ('operation','dependency') or any(not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',v) for v in (order,operation)):raise ValueError('invalid operation')
+    if kind=='operation':
+        if parent or state not in ('pending','active','done') or operation in nodes[order]:raise ValueError('invalid or duplicate operation')
+        nodes[order][operation]=state
+    else:
+        if state or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',parent) or (operation,parent) in edges[order]:raise ValueError('invalid or duplicate dependency')
+        edges[order].add((operation,parent))
+for order in sorted(set(nodes)|set(edges)):
+    declared=nodes[order];relations=edges[order];parents=defaultdict(set);children=defaultdict(set)
+    all_ops=set(declared)
+    for child,parent in relations:
+        all_ops.update((child,parent));parents[child].add(parent);children[parent].add(child)
+    degrees={k:len(parents[k]) for k in all_ops};queue=deque(k for k in all_ops if not degrees[k]);visited=set();unresolved=set()
+    while queue:
+        k=queue.popleft();visited.add(k)
+        if k not in declared or any(p in unresolved or declared.get(p)!='done' for p in parents[k]):unresolved.add(k)
+        for child in children[k]:
+            degrees[child]-=1
+            if degrees[child]==0:queue.append(child)
+    for k in sorted(all_ops):
+        state=declared.get(k,'');missing=sum(p not in declared for p in parents[k]);pending=sum(p in declared and declared[p]!='done' for p in parents[k]);indirect=sum(p in unresolved and declared.get(p)=='done' for p in parents[k]);status=''
+        if k not in visited:status='cycle_or_downstream'
+        elif k not in declared:status='missing_operation'
+        elif missing:status='missing_predecessor'
+        elif pending or indirect:status='state_conflict' if state in ('done','active') else 'blocked'
+        else:status='ready' if state=='pending' else state
+        out.append([order,k,state,len(parents[k]),missing,pending,indirect,status])"""
+DELAY_DISPERSION="""import re
+from collections import defaultdict
+policies={};groups=defaultdict(list);missing=defaultdict(int);seen=set()
+for r in rows:
+    kind,scope,route,service,key,elapsed,minimum,target=(r[k] for k in ('kind','scope','route','service','record_id','elapsed_minutes','minimum_sample','target_p90_minutes'))
+    if kind not in ('policy','observation') or key in seen or any(not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',x) for x in (scope,route,service,key)):raise ValueError('invalid record')
+    seen.add(key);g=(scope,route,service)
+    if kind=='policy':
+        if g in policies or elapsed:raise ValueError('duplicate or invalid policy')
+        n=integer(minimum);limit=integer(target)
+        if not 1<=n<=100000:raise ValueError('invalid sample minimum')
+        policies[g]=(n,limit)
+    else:
+        if minimum or target:raise ValueError('policy on observation')
+        if elapsed=='':missing[g]+=1
+        else:groups[g].append(integer(elapsed))
+for g in sorted(set(policies)|set(groups)|set(missing)):
+    values=sorted(groups[g]);count=len(values);absent=missing[g];policy=policies.get(g)
+    p50=p90=low=high='';target='';gap=''
+    if policy is None:status='missing_policy'
+    else:
+        threshold,target=policy
+        if count<threshold:status='insufficient_sample'
+        else:
+            low=values[0];high=values[-1];p50=values[(50*count+99)//100-1];p90=values[(90*count+99)//100-1];gap=p90-target
+            status='above_target' if gap>0 else 'meets_target'
+    out.append([*g,count,absent,low,p50,p90,high,target,gap,status])"""
+SCENARIO_CROSSOVER="""import re
+from collections import defaultdict
+from fractions import Fraction
+groups=defaultdict(dict)
+for r in rows:
+    kind,scope,unit,currency=(r[k] for k in ('side','scope','unit','currency'))
+    if kind not in ('a','b') or not re.fullmatch(r'[A-Z]{3}',currency) or any(not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',v) for v in (scope,unit)):raise ValueError('invalid scenario')
+    g=(scope,unit,currency);fixed,variable,volume=(integer(r[k]) for k in ('fixed_cents','per_unit_cents','volume'))
+    if kind in groups[g]:raise ValueError('duplicate scenario')
+    groups[g][kind]=(fixed,variable,volume)
+for g,sides in sorted(groups.items()):
+    a=sides.get('a');b=sides.get('b')
+    if a is None or b is None:
+        out.append([*g,'','','','','','','missing_scenario']);continue
+    if a[2]!=b[2]:raise ValueError('different comparison volume')
+    volume=a[2];total_a=a[0]+a[1]*volume;total_b=b[0]+b[1]*volume;delta=total_a-total_b;diff=b[1]-a[1];num=den=''
+    if diff==0:status='identical_costs' if a[0]==b[0] else 'parallel_no_crossing'
+    else:
+        cross=Fraction(a[0]-b[0],diff)
+        if cross<0:status='no_nonnegative_crossing'
+        else:num=cross.numerator;den=cross.denominator;status='integer_crossing' if den==1 else 'between_integer_volumes'
+    out.append([*g,volume,total_a,total_b,delta,num,den,status])"""
+WORKFLOWS.update({
+ 'MANUFACTURING-OPERATION-DEPENDENCY-AUDIT':('kind,order_id,operation_id,predecessor_id,state','order_id,operation_id,state,predecessors,missing_predecessors,unfinished_predecessors,indirect_blockers,status',
+ 'operation,ORDER,A,,pending\noperation,ORDER,B,,done\noperation,ORDER,C,,pending\ndependency,ORDER,B,A,\ndependency,ORDER,C,B,\n',
+ [['ORDER','A','pending','0','0','0','0','ready'],['ORDER','B','done','1','0','1','0','state_conflict'],['ORDER','C','pending','1','0','0','1','blocked']],MANUFACTURING_DEPENDENCIES),
+ 'LOGISTICS-TRANSIT-DELAY-DISPERSION':('kind,scope,route,service,record_id,elapsed_minutes,minimum_sample,target_p90_minutes','scope,route,service,measured,missing,minimum_minutes,p50_minutes,p90_minutes,maximum_minutes,target_p90_minutes,gap_minutes,status',
+ 'policy,APR,AB,ROAD,P,,3,25\nobservation,APR,AB,ROAD,A,10,,\nobservation,APR,AB,ROAD,B,20,,\nobservation,APR,AB,ROAD,C,40,,\nobservation,APR,AB,ROAD,D,,,\n',
+ [['APR','AB','ROAD','3','1','10','20','40','40','25','15','above_target']],DELAY_DISPERSION),
+ 'LOGISTICS-SCENARIO-COST-CROSSOVER':('side,scope,unit,currency,fixed_cents,per_unit_cents,volume','scope,unit,currency,volume,total_a_cents,total_b_cents,delta_a_minus_b_cents,crossing_numerator,crossing_denominator,status',
+ 'a,ZONE,ORDER,EUR,100,2,20\nb,ZONE,ORDER,EUR,0,8,20\n',
+ [['ZONE','ORDER','EUR','20','140','160','-20','50','3','between_integer_volumes']],SCENARIO_CROSSOVER)
+})
+GUIDES.update({
+ 'MANUFACTURING-OPERATION-DEPENDENCY-AUDIT':('Contrôle des dépendances des opérations de fabrication','Déclarer les opérations et états dans chaque ordre, puis les arcs aval → prédécesseur. Les dépendances sont propres à un ordre; complète les références manquantes, repère les états actifs/terminés incohérents et propage les blocages à travers les prédécesseurs déclarés terminés. Les cycles et leurs avals sont signalés sans les confondre avec des opérations disponibles. Ce contrôle administratif ne commande aucune machine ni autorisation de démarrage.'),
+ 'LOGISTICS-TRANSIT-DELAY-DISPERSION':('Analyse de dispersion des délais de transit','Un périmètre d’observation homogène par période, corridor et service. Indiquer un identifiant unique pour chaque observation, la durée mesurée en minutes ou une cellule vide si inconnue, et une ligne de politique par groupe avec taille minimale et cible P90. P50 et P90 utilisent le rang supérieur (sans interpolation). Aucun percentile publié sous le seuil d’échantillon; le nombre de mesures absentes reste visible.'),
+ 'LOGISTICS-SCENARIO-COST-CROSSOVER':('Comparateur de coûts et seuil d’égalité des scénarios','Deux scénarios A/B par périmètre, unité et devise, avec coût fixe, coût supplémentaire constant par unité et volume identique, montants en centimes sur une même base fiscale. Calcule les totaux et leur écart, et résout exactement le volume non négatif d’égalité sous forme de fraction réduite. Distingue égalité à un volume entier, entre deux entiers, coûts identiques ou absence d’intersection. Modèle linéaire uniquement, sans choix ni engagement fournisseur.')
+})
+DESCRIPTIONS.update({
+ 'MANUFACTURING-OPERATION-DEPENDENCY-AUDIT':'Cartographie les dépendances d’un ordre et repère les opérations non déclarées, les états contradictoires, les blocages en chaîne et les cycles. Aucune commande de machine.',
+ 'LOGISTICS-TRANSIT-DELAY-DISPERSION':'Compare les délais mesurés par corridor et service avec la cible P90. Calcule les quantiles exacts par rang et signale les échantillons trop petits ou incomplets.',
+ 'LOGISTICS-SCENARIO-COST-CROSSOVER':'Compare les coûts fixes et unitaires de deux scénarios à volume identique. Calcule l’écart exact et le seuil d’égalité, y compris lorsqu’il se situe entre deux volumes entiers.'
+})

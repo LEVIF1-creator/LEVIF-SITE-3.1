@@ -187,6 +187,9 @@ PRODUCT_PROFILES=(
     ('hotel_pickup','HOTEL-DAILY-PICKUP-MONITOR','DA1067AF6DFC56C04A606F479E0B5E38CD84102F64A94F3C49E45A6156760D5C',None),
     ('review_circuit','COMMUNICATION-REVISION-REVIEW-CIRCUIT','EFFC7B44EFA904F8C090C0A6EEE51AAD7323B44131626252A6E770FAF6874ECA',None),
     ('shrinkage','RETAIL-SHRINKAGE-ATTRIBUTION','A4580196C7531B5847D9055AFE3D6D040E575D76F602005A56559A34ADA7A160',None),
+    ('operation_dependencies','MANUFACTURING-OPERATION-DEPENDENCY-AUDIT','AC50AFA21CC008C4291B28CC5D02595D8A345CDFEE06B2BDB14176D90B275A99',None),
+    ('delay_dispersion','LOGISTICS-TRANSIT-DELAY-DISPERSION','2C4D05AC2F340A980A2E2247CDB4AB512E3727F9DD345CBE72A111F39782C43E',None),
+    ('scenario_crossover','LOGISTICS-SCENARIO-COST-CROSSOVER','2A7408B73CB22DE32D137E6E3C4FF48F5EF033221907A5E7AE1AE12D7DD30772',None),
 )
 
 def independent_workload(profile):
@@ -197,6 +200,29 @@ def independent_workload(profile):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='operation_dependencies':
+        for i in range(1000):
+            g=f'G{i:04d}';mode=i%3
+            a='done' if mode==0 else 'pending';b='done';c='pending'
+            inputs.extend([['operation',g,'A','',a],['operation',g,'B','',b],['operation',g,'C','',c],['dependency',g,'B','A',''],['dependency',g,'C' if mode!=2 else 'A','B','']])
+            if mode==0:outputs.extend([[g,'A','done',0,0,0,0,'done'],[g,'B','done',1,0,0,0,'done'],[g,'C','pending',1,0,0,0,'ready']])
+            elif mode==1:outputs.extend([[g,'A','pending',0,0,0,0,'ready'],[g,'B','done',1,0,1,0,'state_conflict'],[g,'C','pending',1,0,0,1,'blocked']])
+            else:outputs.extend([[g,'A','pending',1,0,0,0,'cycle_or_downstream'],[g,'B','done',1,0,1,0,'cycle_or_downstream'],[g,'C','pending',0,0,0,0,'ready']])
+        return list(reversed(inputs)),outputs
+    if profile=='delay_dispersion':
+        for i in range(1000):
+            g=f'G{i:04d}';x=i%31;minimum=4 if i%3==0 else 3;target=30+i%17
+            inputs.extend([['policy',g,'AB','ROAD',g+'P','',minimum,target],['observation',g,'AB','ROAD',g+'1',10+x,'',''],['observation',g,'AB','ROAD',g+'2',20+x,'',''],['observation',g,'AB','ROAD',g+'3',30+x,'',''],['observation',g,'AB','ROAD',g+'4','','','']])
+            if minimum==4:outputs.append([g,'AB','ROAD',3,1,'','','','',target,'','insufficient_sample'])
+            else:outputs.append([g,'AB','ROAD',3,1,10+x,20+x,30+x,30+x,target,30+x-target,'above_target' if 30+x>target else 'meets_target'])
+        return list(reversed(inputs)),outputs
+    if profile=='scenario_crossover':
+        cases=[(100,2,0,8,50,3,'between_integer_volumes'),(100,2,0,7,20,1,'integer_crossing'),(100,2,100,2,'','','identical_costs'),(100,2,0,2,'','','parallel_no_crossing'),(0,2,100,8,'','','no_nonnegative_crossing')]
+        for i in range(2500):
+            g=f'G{i:04d}';af,av,bf,bv,num,den,status=cases[i%5];volume=i%31;currency='EUR' if i%2 else 'USD';a=af+av*volume;b=bf+bv*volume
+            inputs.extend([['a',g,'ORDER',currency,af,av,volume],['b',g,'ORDER',currency,bf,bv,volume]])
+            outputs.append([g,'ORDER',currency,volume,a,b,a-b,num,den,status])
+        return list(reversed(inputs)),outputs
     if profile=='hotel_pickup':
         for i in range(1000):
             g=f'G{i:04d}';prev=10+i%23;now=5+i%31;target=i%6;delta=now-prev
@@ -587,7 +613,7 @@ def qualify_one_product(state,settings):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)
