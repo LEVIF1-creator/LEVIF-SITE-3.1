@@ -198,7 +198,13 @@ class PartitionTests(unittest.TestCase):
     def test_legacy_descriptions_require_original_archive_digest_and_preserve_identity(self):
         from profession_next_workflows import exact_metadata,enrich,LEGACY_CUSTOMER_COPY
         import legacy_titan_qualification as legacy
-        metadata=exact_metadata();self.assertEqual(len(metadata),82)
+        from build_utilities import PROFESSION_WORKFLOW_GUIDES
+        import hashlib,json
+        metadata=exact_metadata()
+        curated={'FLUX-PY-INNOV-'+hashlib.sha256(json.dumps({'kind':'curated','workflow':name},sort_keys=True,separators=(',',':')).encode()).hexdigest().upper() for name in PROFESSION_WORKFLOW_GUIDES}
+        historical={legacy.PROFILES[name]['sku'] for name in LEGACY_CUSTOMER_COPY}
+        self.assertEqual(set(metadata),curated|historical)
+        self.assertEqual(len(historical),28)
         for name in LEGACY_CUSTOMER_COPY:
             profile=legacy.PROFILES[name];sku=profile['sku'];title,desc,default,digest=metadata[sku]
             self.assertEqual(digest,profile['archive_sha256'])
