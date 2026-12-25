@@ -30,7 +30,7 @@ def tick(state,checkout,settings,inspect,privacy):
     if revised.tick(state,stage,approved,records,inspect,privacy):return True
     revised_records=revised.records(state)
     base_records=baseline.read_status(state)
-    candidates=[*independent.NAMES,*core.PROFILES]
+    candidates=[*independent.NAMES,*(i for i in core.PROFILES if revised_records.get(i,{}).get("status") not in ("revision_passed","review_required"))]
     diagnostic=failure.diagnostic_candidate(records,candidates,int(time.time()))
     for ident in sorted(candidates,key=lambda i:(i!=diagnostic,i in records, records.get(i,{}).get('updated_at',0),candidates.index(i))):
         source=keys.private_path(stage/'originals'/(ident+'.zip'));prior=records.get(ident,{})
