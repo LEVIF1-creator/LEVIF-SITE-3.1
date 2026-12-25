@@ -731,6 +731,32 @@
       "description": "Repère les différences de chaînes numériques ASCII et leur multiplicité entre source et traduction, notamment les zéros initiaux. N’interprète pas les valeurs ni les unités."
     },
     {
+      "sku": "FLUX-PY-INNOV-2A7408B73CB22DE32D137E6E3C4FF48F5EF033221907A5E7AE1AE12D7DD30772",
+      "title": "Comparateur de coûts et seuil d’égalité des scénarios",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "fcd12e7999d3aeec530dea25f0dd22176da925fc231a3009b13c98c8c5ac24b8",
+      "occupation_codes": [
+        "N1301"
+      ],
+      "description": "Compare les coûts fixes et unitaires de deux scénarios à volume identique. Calcule l’écart exact et le seuil d’égalité, y compris lorsqu’il se situe entre deux volumes entiers."
+    },
+    {
+      "sku": "FLUX-PY-INNOV-2C4D05AC2F340A980A2E2247CDB4AB512E3727F9DD345CBE72A111F39782C43E",
+      "title": "Analyse de dispersion des délais de transit",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "16064811a71b198d69ba79ad20eca32a89bbb6d87b1f9cf14b140659aa595ec9",
+      "occupation_codes": [
+        "N1301"
+      ],
+      "description": "Compare les délais mesurés par corridor et service avec la cible P90. Calcule les quantiles exacts par rang et signale les échantillons trop petits ou incomplets."
+    },
+    {
       "sku": "FLUX-PY-INNOV-34FDCAA5AA2A849E655DD2CA8501DF7F233DB8066AC7F506A28F4045FA2C81E9",
       "title": "Proposition de prélèvement par échéance de lot",
       "brand": "LEVIF FLUX",
@@ -1148,6 +1174,19 @@
         "E1120"
       ],
       "description": "Compare l’ordre et l’imbrication des balises simples dans les segments source et cible, sans modifier le texte. Les syntaxes avec attributs non prises en charge sont signalées."
+    },
+    {
+      "sku": "FLUX-PY-INNOV-AC50AFA21CC008C4291B28CC5D02595D8A345CDFEE06B2BDB14176D90B275A99",
+      "title": "Contrôle des dépendances des opérations de fabrication",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "0849cfe0c8ef9addf2f6ab4797c33c5cb47e6391545b257a569ff731a8477048",
+      "occupation_codes": [
+        "H1403"
+      ],
+      "description": "Cartographie les dépendances d’un ordre et repère les opérations non déclarées, les états contradictoires, les blocages en chaîne et les cycles. Aucune commande de machine."
     },
     {
       "sku": "FLUX-PY-INNOV-AC798BF010C7BFBA3B5C5A3C04577C234F664AE9A7C7717459D6F17034A13188",
