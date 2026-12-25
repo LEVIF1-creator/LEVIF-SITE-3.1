@@ -833,6 +833,19 @@
       "description": "Décompose un calendrier saisonnier en périodes couvertes, sans saison ou en chevauchement, indépendamment par produit et marché. Présente les durées, les effectifs et les références témoins."
     },
     {
+      "sku": "FLUX-PY-INNOV-2802B08EC42A4AB946C1C2B95F4F630C037AA665B5C7F655185BD540E0ECBAC7",
+      "title": "Plan de transferts entre sites selon surplus et dates",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "3f3adc4da62c27ccd1aa1a3acf354bbffc907dd4fd8a9f89a8276c97fec5ca34",
+      "occupation_codes": [
+        "N1209"
+      ],
+      "description": "Répartit les surplus disponibles entre sites déclarés éligibles selon les dates de besoin. Évite de proposer deux fois les mêmes unités et détaille les demandes restant à couvrir."
+    },
+    {
       "sku": "FLUX-PY-INNOV-2A7408B73CB22DE32D137E6E3C4FF48F5EF033221907A5E7AE1AE12D7DD30772",
       "title": "Comparateur de coûts et seuil d’égalité des scénarios",
       "brand": "LEVIF FLUX",
@@ -1278,6 +1291,19 @@
       "description": "Additionne les coûts payés, engagés impayés et restant à engager par lot et devise, puis compare la projection au budget. Indique les dépassements et budgets manquants."
     },
     {
+      "sku": "FLUX-PY-INNOV-96459B20F1B2045DF76B46E620FDFEF57E6AB1549238BD5D21F2ABA3DE0A1362",
+      "title": "Charge d’accueil hôtelier par créneau et guichet",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "b865efaf893a0adf513240af38b09f30d0956edb5f22bd4ec61d60353de661c7",
+      "occupation_codes": [
+        "G1411"
+      ],
+      "description": "Compare les durées de prise en charge prévues à la capacité d’accueil déclarée pour chaque guichet et créneau. Identifie les surcharges et les capacités encore inconnues."
+    },
+    {
       "sku": "FLUX-PY-INNOV-9A9096052E4FECFD85A45536629E630AD203EDF648A81B0A220D1CD7C29C18D3",
       "title": "Détection du recul de conversion par canal",
       "brand": "LEVIF FLUX",
@@ -1359,6 +1385,19 @@
       "status": "technical_candidate",
       "payment_enabled": false,
       "sha256": "d9d7dec8fbd315adc1007d6c5cba1f232f6c90aef4008c6f1004d00bdbeb8b3f"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-AE1F8A67D1885605FFEDD8559CD6CE51E15BED0298EA59723D543B6EFF6E2E13",
+      "title": "Biais et erreur absolue des prévisions logistiques",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "5ec8b39d9a7e75e53557570061b1de216ca5e89ac88e9da1ad0d25e154477432",
+      "occupation_codes": [
+        "N1301"
+      ],
+      "description": "Compare les volumes réels aux prévisions par famille et unité. Mesure la direction du biais, l’erreur absolue cumulée et leur ampleur relative sans mélanger les unités."
     },
     {
       "sku": "FLUX-PY-INNOV-B26CE5D1B0AFCAADD448E684418D01FBE52533DFCD7A7F0CFC0D33CFB228813D",
