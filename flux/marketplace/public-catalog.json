@@ -625,6 +625,19 @@
       "sha256": "18cc6c824a8ab255a1b87c8cb40dba87a8c87aedf03c76f986a299ffcbce7e68"
     },
     {
+      "sku": "FLUX-PY-INNOV-16A0E00D02351E82359A5B76A4FD7C0656528E3F1F0D1CB1B945989B0A25810A",
+      "title": "Comparateur de périmètre des offres par lot",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "60c71c574f4bddc83c465e2451887c7dcdbece01c8d11729658e7d4ea1a913b9",
+      "occupation_codes": [
+        "F1101"
+      ],
+      "description": "Compare le périmètre des offres sur les références, unités, quantités et devises attendues. Chiffre uniquement les offres entièrement comparables, sans choisir de fournisseur."
+    },
+    {
       "sku": "FLUX-PY-INNOV-1B8895B0A4E999F326B89B398D370A5A22DBC38DC73886D8A1F5AC3B57A90E06",
       "title": "E-commerce — Contrôle des totaux de panier et des remises",
       "brand": "LEVIF FLUX",
@@ -1072,6 +1085,19 @@
       "sha256": "e4518a0550b482d489734f4a5fe16c6453f55517a4106c97a661a5dba2f50040"
     },
     {
+      "sku": "FLUX-PY-INNOV-948DD95D2DE41BC6979EF0D1885696AA2306DB850A0B11EE62C1CFC1487A19D6",
+      "title": "Projection des coûts engagés et restant à engager par lot",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "b4c4da7fdec7ce0c1085b7f8699aba88f4297703148036016bd68b9546a43ba3",
+      "occupation_codes": [
+        "F1205"
+      ],
+      "description": "Additionne les coûts payés, engagés impayés et restant à engager par lot et devise, puis compare la projection au budget. Indique les dépassements et budgets manquants."
+    },
+    {
       "sku": "FLUX-PY-INNOV-9A9096052E4FECFD85A45536629E630AD203EDF648A81B0A220D1CD7C29C18D3",
       "title": "Détection du recul de conversion par canal",
       "brand": "LEVIF FLUX",
@@ -1246,6 +1272,19 @@
         "N1209"
       ],
       "description": "Liste les positions de stock positives sans mouvement récent ou sans date fiable selon le seuil d’inactivité choisi. Le stock reste inchangé."
+    },
+    {
+      "sku": "FLUX-PY-INNOV-C81F603E19578A986A1263E1D77AD0631F686B3C762EC89F668F0F604D3EF065",
+      "title": "Allocation des locations de groupe selon matériel et équipe",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "75cf4f24645044a8a502efa97eb2ed7540b648b9d4dc9fefeaba125d4b93f580",
+      "occupation_codes": [
+        "D1234"
+      ],
+      "description": "Propose des locations de groupe selon le matériel disponible et le temps de remise de l’équipe, partagés entre les demandes du même créneau. Aucun matériel réservé."
     },
     {
       "sku": "FLUX-PY-INNOV-C8FC17A2FF944D45DAEEAFB567029062F71D28D64A90F8D3A6814EE489C51BDF",
