@@ -731,6 +731,19 @@
       "description": "Repère les différences de chaînes numériques ASCII et leur multiplicité entre source et traduction, notamment les zéros initiaux. N’interprète pas les valeurs ni les unités."
     },
     {
+      "sku": "FLUX-PY-INNOV-267C71FD113C6CB10B7325092E029A03E2BD7246A3148966005FDB4D23759F86",
+      "title": "Cartographie des saisons et périodes de chevauchement",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "ef0b53c0168e7ece5a0f8fd8048d6a994864411e97d1d0642168a7dc7fe6ea81",
+      "occupation_codes": [
+        "G1305"
+      ],
+      "description": "Décompose un calendrier saisonnier en périodes couvertes, sans saison ou en chevauchement, indépendamment par produit et marché. Présente les durées, les effectifs et les références témoins."
+    },
+    {
       "sku": "FLUX-PY-INNOV-2A7408B73CB22DE32D137E6E3C4FF48F5EF033221907A5E7AE1AE12D7DD30772",
       "title": "Comparateur de coûts et seuil d’égalité des scénarios",
       "brand": "LEVIF FLUX",
@@ -978,6 +991,19 @@
       "description": "Détecte les traductions divergentes de segments source identiques au sein d’une même langue et d’un même domaine. Aucune correction ni transmission automatique."
     },
     {
+      "sku": "FLUX-PY-INNOV-7AA0147652F3ADC9784350421B78E7901B47B68CB55CFE7F60FE494810889F2F",
+      "title": "Planification du besoin de linge hôtelier",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "8d1b534de6e062f7483c885d770247b567dab32a7343a12437751f6c0a5abf13",
+      "occupation_codes": [
+        "G1411"
+      ],
+      "description": "Calcule les besoins de linge par jour et article selon les départs et recouches et les coefficients de chaque catégorie. Identifie les quantités manquantes et les données incomplètes, sans commander."
+    },
+    {
       "sku": "FLUX-PY-INNOV-7C3CEB878D90BD3D75E2E23214FC0300738F9755895E968B4C2BDF56E8501BC5",
       "title": "Audit CSV — champ obligatoire, concordance des références",
       "brand": "LEVIF FLUX",
@@ -1109,6 +1135,19 @@
       "status": "technical_candidate",
       "payment_enabled": false,
       "sha256": "e4518a0550b482d489734f4a5fe16c6453f55517a4106c97a661a5dba2f50040"
+    },
+    {
+      "sku": "FLUX-PY-INNOV-929BE72A7812BC31E3E140345DE02B0EDB4CC6B1DDA08AC8F5F088EFA889CDBF",
+      "title": "Contrôle géométrique des poses sur feuille",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "507a193aaba54779124c04a52e17ba64895ef91122b4908a0d6a12b9eee6112d",
+      "occupation_codes": [
+        "E1308"
+      ],
+      "description": "Vérifie l’emprise des poses sur feuille en tenant compte du format, de l’orientation, des fonds perdus, des marges et des espaces. Signale les dépassements géométriques ou de capacité."
     },
     {
       "sku": "FLUX-PY-INNOV-948DD95D2DE41BC6979EF0D1885696AA2306DB850A0B11EE62C1CFC1487A19D6",
