@@ -241,3 +241,66 @@ def projection(root):
     return a,b,bad,args,validate,len(plan)+len(cat),len(expected)
 
 WORKLOADS.update({'architecte':architecte,'service':service,'projection':projection})
+
+# These three historical modules accept comma-separated registries and produce
+# structured JSON. The independent oracles below construct the expected result
+# directly from explicit, deliberately distinct case classes.
+def comma_pair(root, h1,h2, first,second,expected):
+    import json
+    a=root/'registre.csv';b=root/'constats.csv';bad=root/'doublon.csv'
+    def save(path,header,rows):
+        with path.open('w',encoding='utf-8-sig',newline='') as f:
+            csv.writer(f).writerows([header,*rows])
+    save(a,h1,first);save(b,h2,second);save(bad,h2,[second[0],second[0]])
+    def validate(out):
+        actual=json.loads(out.read_bytes())
+        if actual!=expected:raise ValueError('independent JSON oracle mismatch')
+    return a,b,bad,lambda bb,out:[str(a),str(bb),'--sortie',str(out)],validate,len(first)+len(second),len(expected['ecarts'])
+
+def sav_accessoires(root):
+    d=[];r=[];errors=[]
+    for g in range(600):
+        k=f'T{g:04}';shared=f'R{k}'
+        for suffix,quantity,actual,receipt,flags in (
+            ('A',3,3,shared,['RECU_PARTAGE_ENTRE_TICKETS']),
+            ('B',3,1,f'R{k}B',['MANQUANT']),
+            ('C',3,4,shared,['EN_TROP','RECU_PARTAGE_ENTRE_TICKETS']),
+            ('D',3,3,'',['RECU_ABSENT']),
+            ('E',0,1,f'R{k}E',['TICKET_NON_REFERENCE','EN_TROP'])):
+            ticket=k+suffix
+            if quantity:d.append((ticket,'KIT',quantity))
+            r.append((ticket,'KIT',actual,receipt))
+            errors.append(dict(ticket=ticket,code='KIT',depose=quantity,restitue=actual,ecarts=flags))
+    expected=dict(tickets_depot=2400,lignes_comparees=3000,ecarts=errors)
+    return comma_pair(root,['ticket','code','quantite'],['ticket','code','quantite','recu'],d,r,expected)
+
+def transmissions(root):
+    a=[];b=[];errors=[]
+    for g in range(600):
+        k=f'D{g:04}'
+        for suffix in 'ABCD':a.append((k,suffix,'BUREAU','R2'))
+        b.extend([(k,'A','BUREAU','R2',2,'ACCUSE'),(k,'A','BUREAU','R1',1,'ACCUSE'),
+                  (k,'C','BUREAU','R2',2,'RETIRE'),(k,'C','BUREAU','R2',1,'ACCUSE'),
+                  (k,'D','BUREAU','R1',1,'ACCUSE'),(k,'E','ARCHIVES','R1',1,'ACCUSE')])
+        for doc,service,wanted,actual,state in (
+            ('B','BUREAU','R2',None,'SANS_ACCUSE'),('C','BUREAU','R2','R2','ACCUSE_RETIRE'),
+            ('D','BUREAU','R2','R1','REVISION_DIFFERENTE'),('E','ARCHIVES',None,'R1','NON_ATTENDU')):
+            errors.append(dict(dossier=k,document=doc,service=service,revision_attendue=wanted,revision_journal=actual,etat=state))
+    expected=dict(remises_attendues=2400,journal_evenements=3600,conformes=600,ecarts=errors)
+    return comma_pair(root,['dossier','document','service','revision'],['dossier','document','service','revision','sequence','statut'],a,b,expected)
+
+def catalogue_canaux(root):
+    a=[];b=[];errors=[]
+    for g in range(600):
+        k=f'C{g:04}'
+        a.extend([(k,'A','WEB','ACTIF','R2'),(k,'B','MAGASIN','ACTIF','R2'),
+                  (k,'C','WEB','RETIRE','R2'),(k,'D','WEB','ACTIF','R2'),(k,'E','MAGASIN','RETIRE','R2')])
+        b.extend([(k,'A','WEB','R2'),(k,'C','WEB','R2'),(k,'D','WEB','R1'),(k,'F','MAGASIN','R1')])
+        for variant,channel,target,current,reason in (
+            ('B','MAGASIN','R2',None,'VARIANTE_NON_DIFFUSEE'),('C','WEB','R2','R2','RETRAIT_MANQUANT'),
+            ('D','WEB','R2','R1','REVISION_DIFFERENTE'),('F','MAGASIN',None,'R1','VARIANTE_HORS_PLAN')):
+            errors.append(dict(collection=k,variante=variant,canal=channel,revision_plan=target,revision_export=current,motif=reason))
+    expected=dict(plan=3000,export=2400,canaux={'WEB':{'verifiees':1800,'a_corriger':1200},'MAGASIN':{'verifiees':1800,'a_corriger':1200}},ecarts=errors)
+    return comma_pair(root,['collection','variante','canal','etat','revision'],['collection','variante','canal','revision'],a,b,expected)
+
+WORKLOADS.update({'sav_accessoires':sav_accessoires,'transmissions':transmissions,'catalogue_canaux':catalogue_canaux})

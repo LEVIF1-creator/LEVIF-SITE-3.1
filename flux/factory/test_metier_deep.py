@@ -9,7 +9,7 @@ import factory
 class TestQualification(unittest.TestCase):
     def test_exact_profiles_and_register(self):
         registered=recovery.registry(Path(recovery.__file__).with_name('heritage-register.json'))
-        self.assertEqual(len(md.PROFILES),9)
+        self.assertEqual(len(md.PROFILES),12)
         for key,p in md.PROFILES.items():
             self.assertEqual(registered[p['id']],p['sha'])
             with self.assertRaisesRegex(ValueError,'original SHA mismatch'):md.build(b'tampered',key,factory.inspect_members,factory.privacy_gate)
@@ -107,5 +107,22 @@ class TestQualification(unittest.TestCase):
                 self.assertEqual(b.is_dir(),name=='bat')
         self.assertIn('Path(values[1]).is_dir()',md.DIRECTORY_LAUNCHER)
         self.assertIn('Path(values[1]).is_file()',md.LAUNCHER)
+
+    def test_json_registry_profiles_and_bounded_launcher(self):
+        for name in md.JSON_REPORTS:
+            with tempfile.TemporaryDirectory() as d:
+                root=Path(d);a,b,bad,_,_,n,m=md.workloads.WORKLOADS[name](root)
+                self.assertEqual((n,m),md.SPECS[name])
+                source=root/'launcher.py'
+                source.write_text(md.JSON_LAUNCHER.format(labels=['a','b','result'],args=['{0}','{1}','{2}'],entry='fixture.py'),encoding='utf8')
+                (root/'fixture.py').write_text('from pathlib import Path; import sys; Path(sys.argv[3]).write_text("ok")',encoding='utf8')
+                import subprocess,sys
+                dst=root/'new.json'
+                def run():return subprocess.run([sys.executable,'-X','utf8',str(source)],input=f'{a}\n{b}\n{dst}\n',text=True,capture_output=True,timeout=10)
+                self.assertEqual(run().returncode,0);self.assertEqual(dst.read_text(),'ok')
+                self.assertEqual(run().returncode,2);self.assertEqual(dst.read_text(),'ok')
+                dst.unlink()
+                with a.open('wb') as f:f.truncate(8*1024*1024+1)
+                self.assertEqual(run().returncode,2);self.assertFalse(dst.exists())
 
 if __name__=='__main__':unittest.main()
