@@ -6,7 +6,9 @@ from pathlib import Path
 import heritage_baseline as base
 import heritage_recovery as r
 
-NAMES=('CADRAN-REPARTI-V1','COUVERTURE-ARCHIVES-V1','ZONES-EXPEDITION-V1','ORDRE-RAYONNAGE-V1')
+NAMES=('CADRAN-REPARTI-V1','COUVERTURE-ARCHIVES-V1','ZONES-EXPEDITION-V1','ORDRE-RAYONNAGE-V1','CAPACITE-NETTE-V1','ACOMPTES-COMMANDES-V1','INVENTAIRE-DECALE-V1')
+
+EXPECTED_COUNTS={NAMES[0]:(10001,5000,0),NAMES[1]:(5000,1000,1000),NAMES[2]:(5000,3000,2000),NAMES[3]:(5000,5000,1000),NAMES[4]:(5000,1000,333),NAMES[5]:(5000,1000,500),NAMES[6]:(5000,2000,1500)}
 
 def workload(ident):
     if ident==NAMES[0]:
@@ -55,6 +57,35 @@ def workload(ident):
                 rows.append({'segment':segment,'exemplaire':ref,'position_relevee':j,'statut':'a_replacer' if j==2 else 'a_garder','anomalies':['hors_sous_sequence_ordonnee'] if j==2 else []})
             segments.append({'id':segment,'exemplaires':books})
         return {'segments':segments},{'lignes':rows,'segments':1000,'connus':5000,'a_replacer':1000,'illisibles':0},5000,5000,1000,3
+    if ident==NAMES[4]:
+        machines=[];rows=[];alerts=0
+        stamp=lambda hour:f'2026-12-24T{hour:02d}:00:00Z'
+        # Independent minute-set coverage (fixed minute-aligned source intervals).
+        opened=set(range(8*60,12*60))|set(range(11*60,17*60));maintenance=set(range(10*60,12*60));absence=set(range(11*60,13*60))
+        gross=60*len(opened);lost=60*len(opened&(maintenance|absence));net=gross-lost
+        for i in range(1000):
+            m=f'M{i:04d}';demand=18000+i%3*3600;bad=demand>net;alerts+=bad
+            machines.append({'machine':m,'charge':demand,'ouvertures':[{'debut':stamp(7),'fin':stamp(12)},{'debut':stamp(11),'fin':stamp(17)}],'arrets':[{'debut':stamp(10),'fin':stamp(12),'motif':'Entretien'},{'debut':stamp(11),'fin':stamp(13),'motif':'Absence'}]})
+            rows.append({'machine':m,'ouvert':gross,'secondes_arret':lost,'net':net,'charge':demand,'marge':net-demand,'secondes_par_motif':{'Absence':60*len(opened&absence),'Entretien':60*len(opened&maintenance)},'statut':'surcharge' if bad else 'suffisant','anomalies':['charge_superieure_capacite'] if bad else []})
+        return {'debut':stamp(8),'fin':stamp(18),'machines':list(reversed(machines))},{'lignes':rows,'unite':'secondes'},5000,1000,alerts,3
+    if ident==NAMES[5]:
+        advances=[];orders=[];moves=[];rows=[];stamp=lambda hour:f'2026-12-24T{hour:02d}:00:00Z'
+        for i in range(1000):
+            a=f'A{i:04d}';client=f'CL{i:04d}';c1=f'C{i:04d}-1';c2=f'C{i:04d}-2';m1=f'M{i:04d}-1';m2=f'M{i:04d}-2';bad=i%2==0
+            advances.append({'acompte':a,'client':client,'montant':10000,'recu':stamp(8)})
+            orders.extend([{'commande':c1,'client':client,'annule':stamp(10) if bad else None},{'commande':c2,'client':client,'annule':None}])
+            moves.extend([{'id':m1,'acompte':a,'commande':c1,'date':stamp(9),'sequence':1,'montant':7000,'type':'affecter'},{'id':m2,'acompte':a,'commande':c2 if bad else c1,'date':stamp(12),'sequence':1,'montant':4000 if bad else 3000,'type':'affecter' if bad else 'liberer'}])
+            rows.append({'acompte':a,'client':client,'montant':10000,'retenu':7000 if bad else 4000,'disponible':None if bad else 6000,'annule_non_libere':7000 if bad else 0,'statut':'a_verifier' if bad else 'courant','anomalies':[m2+':acompte_deja_affecte','annulation_non_liberee'] if bad else [],'affectations':{c1:7000 if bad else 4000}})
+        return {'au':stamp(18),'acomptes':list(reversed(advances)),'commandes':list(reversed(orders)),'mouvements':list(reversed(moves))},{'lignes':rows,'au':stamp(18),'unite':'centimes'},5000,1000,500,3
+    if ident==NAMES[6]:
+        counts=[];moves=[];rows=[]
+        stamp=lambda hour,minute=0:f'2026-12-24T{hour:02d}:{minute:02d}:00Z'
+        for i in range(1000):
+            a=f'P{i:04d}';m1=a+'-1';m2=a+'-2';m3=a+'-3';bad=i%2==0;proof=None if bad else 'BON2'
+            counts.extend([{'article':a,'emplacement':'A','date':stamp(9),'sequence':1,'quantite':10,'theorique':5},{'article':a,'emplacement':'B','date':stamp(11),'sequence':1,'quantite':7,'theorique':7}])
+            moves.extend([{'id':m1,'article':a,'date':stamp(10),'sequence':1,'origine':'A','destination':'B','quantite':3,'preuve':'BON1'},{'id':m2,'article':a,'date':stamp(11,30),'sequence':1,'origine':'A','destination':None,'quantite':2,'preuve':proof},{'id':m3,'article':a,'date':stamp(11,45),'sequence':1,'origine':None,'destination':'B','quantite':1,'preuve':'BON3'}])
+            rows.extend([{'article':a,'emplacement':'A','comptage':10,'quantite_arretee':None if bad else 5,'theorique':5,'ecart':None if bad else 0,'statut':'bloque' if bad else 'rapproche','anomalies':['mouvement_sans_preuve'] if bad else [],'mouvements':[{'id':m1,'preuve':'BON1','delta':-3},{'id':m2,'preuve':proof,'delta':-2}]},{'article':a,'emplacement':'B','comptage':7,'quantite_arretee':8,'theorique':7,'ecart':1,'statut':'ecart_a_expliquer','anomalies':[],'mouvements':[{'id':m3,'preuve':'BON3','delta':1}]}])
+        return {'arrete':stamp(12),'journal_depuis':stamp(8),'journal_complet':True,'comptages':list(reversed(counts)),'mouvements':list(reversed(moves))},{'arrete':stamp(12),'lignes':rows},5000,2000,1500,3
     raise ValueError('unknown profile')
 
 def qualify(data,ident,inspect,privacy):
