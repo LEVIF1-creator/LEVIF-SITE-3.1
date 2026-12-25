@@ -99,12 +99,47 @@ def modern_pack_source(code):
         code=code.replace(old,new,1)
     return code
 
+PLAN_INPUT='offer_id,gross_cents,discount_cents,fees_cents,direct_cost_cents,min_margin_bps,variable_fee_bps,currency'
+PLAN_COLUMNS='offer_id,minimum_net_cents,maximum_discount_cents,current_discount_cents,extra_discount_capacity_cents,discount_reduction_required_cents,minimum_margin_bps,variable_fee_bps,currency,status'
+PLAN_START=b'@echo off\r\ncd /d "%~dp0"\r\npy -3.12 launcher-plan.py\r\npause\r\n'
+
+def promotion_plan_source(code):
+    # The original audit input/output remains unchanged. This optional tool
+    # supports explicitly declared proportional fees and one currency per file.
+    old='        net=gross-discount\n        contribution=net-fees-cost\n        if not net:out.append([offer,net,contribution,"","no_net_revenue"]);continue\n        numerator=contribution*10000\n        out.append([offer,net,contribution,numerator//net,"below_threshold" if numerator<threshold*net else "within_threshold"])\n'
+    new='        rate=integer(r["variable_fee_bps"]) if extended else 0\n        currency=r["currency"] if extended else "UNSPECIFIED"\n        if rate>10000 or (extended and (len(currency)!=3 or not currency.isascii() or not currency.isalpha() or not currency.isupper())):raise ValueError("invalid fee or currency")\n        currencies.add(currency)\n        if len(currencies)>1:raise ValueError("mixed currencies")\n        fixed=fees+cost\n        divisor=10000-threshold-rate\n        if divisor<=0:\n            minimum=1 if divisor==0 and fixed==0 else None\n        else:\n            minimum=max(1,(fixed*10000+divisor-1)//divisor)\n        if minimum is None or minimum>gross:\n            out.append([offer,minimum if minimum is not None else "","",discount,"","",threshold,rate,currency,"target_unreachable"])\n            continue\n        ceiling=gross-minimum\n        extra=max(0,ceiling-discount);reduction=max(0,discount-ceiling)\n        out.append([offer,minimum,ceiling,discount,extra,reduction,threshold,rate,currency,"reduce_discount" if reduction else "within_target"])\n'
+    old_header="['offer_id', 'net_revenue_cents', 'contribution_cents', 'margin_bps_floor', 'status']"
+    input_check="        if reader.fieldnames!=['offer_id', 'gross_cents', 'discount_cents', 'fees_cents', 'direct_cost_cents', 'min_margin_bps']: raise ValueError(\"invalid CSV columns\")"
+    new_input="        extended=reader.fieldnames=="+repr(PLAN_INPUT.split(','))+"\n        if not extended and reader.fieldnames!="+repr(PLAN_INPUT.split(',')[:-2])+":raise ValueError(\"invalid CSV columns\")"
+    for a,b in [(old,new),(old_header,repr(PLAN_COLUMNS.split(','))),(input_check,new_input),('    seen=set()','    seen=set()\n    currencies=set()')]:
+        if code.count(a)!=1:raise ValueError('promotion compiler template mismatch')
+        code=code.replace(a,b,1)
+    return code
+
+def promotion_plan_oracle(rows):
+    # Independent exhaustive enumeration for deliberately small test prices.
+    from fractions import Fraction
+    import math
+    result=[]
+    for row in rows:
+        offer,gross,discount,fees,cost,threshold=row[:6]
+        gross,discount,fees,cost,threshold=map(int,(gross,discount,fees,cost,threshold))
+        rate,currency=(int(row[6]),row[7]) if len(row)==8 else (0,'UNSPECIFIED')
+        feasible=[d for d in range(gross) if Fraction(gross-d-fees-cost,gross-d)-Fraction(rate,10000)>=Fraction(threshold,10000)]
+        if not feasible:
+            combined=threshold+rate
+            minimum=max(1,math.ceil(Fraction((fees+cost)*10000,10000-combined))) if combined<10000 else 1 if combined==10000 and fees+cost==0 else ''
+            result.append([offer,minimum,'',discount,'','',threshold,rate,currency,'target_unreachable'])
+        else:
+            cap=max(feasible);result.append([offer,gross-cap,cap,discount,max(0,cap-discount),max(0,discount-cap),threshold,rate,currency,'reduce_discount' if discount>cap else 'within_target'])
+    return [[str(v) for v in x] for x in result]
+
 def example_csv(header,rows):
     stream=io.StringIO(newline='');csv.writer(stream,lineterminator='\r\n').writerows([header.split(',')]+rows)
     return stream.getvalue().encode('utf-8-sig')
 
 def check_count(name,p):
-    return 10+(name=='INVOICE-INSTALLMENT-SCHEDULE' or 'kind' in p)+2*bool(p.get('modern_pack'))
+    return 10+(name=='INVOICE-INSTALLMENT-SCHEDULE' or 'kind' in p)+2*bool(p.get('modern_pack'))+5*bool(p.get('promotion_plan'))
 
 def revision_for(p):
     return p.get('revision','legacy-safe2')
@@ -112,7 +147,7 @@ def revision_for(p):
 def revision_scope(name,p,revision):
     checks=check_count(name,p)
     if revision==revision_for(p):return p['input_rows'],p['output_rows'],checks
-    if revision=='legacy-safe2' and p.get('revision')=='legacy-fast3':return p['previous_input_rows'],p['previous_output_rows'],checks
+    if revision=='legacy-safe2' and p.get('revision') in ('legacy-fast3','legacy-pro3'):return p['previous_input_rows'],p['previous_output_rows'],p.get('previous_checks',checks)
     return None
 
 def prepare(raw,name,inspect,privacy,spec=None):
@@ -135,6 +170,16 @@ def prepare(raw,name,inspect,privacy,spec=None):
   members['MODELE.csv']=example_csv(h,[])
   members['RESULTAT-EXEMPLE.csv']=example_csv(c,e)
   members['GUIDE-FR.txt']+=('\nPrise en main : décompressez l’archive dans un dossier de votre choix. Si Python 3.12 n’est pas installé, installez cette version depuis python.org puis relancez START.bat. Dans START.bat, appuyez sur Entrée pour utiliser example.csv, puis choisissez un nouveau fichier résultat dans un dossier accessible. Comparez les valeurs avec RESULTAT-EXEMPLE.csv (les valeurs négatives calculées sont normales). Pour vos propres données, copiez MODELE.csv, conservez exactement l’en-tête et exportez en CSV UTF-8 séparé par virgules. Les montants ne sont pas en euros mais en centimes lorsque les colonnes indiquent cents. Les préfixes de formule dans les données sources et les CSV mal formés sont refusés. Aucun accès réseau requis.\n').encode('utf8')
+ if p.get('promotion_plan'):
+  members['promotion-plan.py']=promotion_plan_source(new.decode('utf8')).encode('utf8')
+  members['launcher-plan.py']=utilities.PROFESSION_LAUNCHER.replace('app.py','promotion-plan.py').encode('utf8')
+  members['PLAN-PROMOTION.bat']=PLAN_START
+  # The example is verified against the actual code during qualification.
+  members['PLAN-EXEMPLE.csv']=example_csv(PLAN_COLUMNS,[['A',8572,1428,1000,428,0,3000,0,'UNSPECIFIED','within_target'],['B',10000,0,1000,0,1000,3000,0,'UNSPECIFIED','reduce_discount'],['C',250,750,1000,0,250,2000,0,'UNSPECIFIED','reduce_discount']])
+  members['PLAN-MODELE.csv']=example_csv(PLAN_INPUT,[])
+  members['PLAN-FRAIS-EXEMPLE.csv']=example_csv(PLAN_INPUT,[['A',10000,3055,0,5000,2500,300,'EUR'],['B',10000,0,0,7500,2500,300,'EUR']])
+  members['PLAN-FRAIS-RESULTAT.csv']=example_csv(PLAN_COLUMNS,[['A',6945,3055,3055,0,0,2500,300,'EUR','within_target'],['B',10417,'',0,'','',2500,300,'EUR','target_unreachable']])
+  members['GUIDE-FR.txt']+=('\nPLAN-PROMOTION.bat : simule le plafond de remise compatible avec votre objectif de marge, calcule la remise supplémentaire possible ou la réduction de remise nécessaire. Comparez au PLAN-EXEMPLE.csv. Dans PLAN-MODELE.csv, renseignez fees_cents (frais fixes), direct_cost_cents (coût direct), variable_fee_bps (commission sur le prix réellement payé, 300 = 3 %), et currency (un seul code devise de trois lettres majuscules par fichier). Un coût absent n’est jamais interprété comme zéro. Le format historique à six colonnes utilise une commission proportionnelle nulle et suppose une devise unique. Les frais proportionnels sont calculés sans arrondi intermédiaire ; si votre prestataire arrondit chaque commission, vérifiez sa règle séparément. N’utilisez que des montants hors taxe homogènes, sans double comptage. Le fichier PLAN-FRAIS-EXEMPLE.csv et son résultat montrent ces règles. Une recette strictement positive est exigée. Le moteur ne modifie aucun prix ni aucune boutique ; tout résultat est une aide à la décision locale.\n').encode('utf8')
  data=zip_members(members)
  with zipfile.ZipFile(io.BytesIO(data)) as z:inspect(z);privacy(z);assert z.testzip() is None
  return data
@@ -149,6 +194,7 @@ def verify(data,name,inspect,privacy,spec=None):
    inspect(z);privacy(z)
    expected_members={'app.py','example.csv','README.txt','START.bat','launcher.py','GUIDE-FR.txt','FLUX-FILIATION.json'}
    if p.get('modern_pack'):expected_members|={'MODELE.csv','RESULTAT-EXEMPLE.csv'}
+   if p.get('promotion_plan'):expected_members|={'promotion-plan.py','launcher-plan.py','PLAN-PROMOTION.bat','PLAN-EXEMPLE.csv','PLAN-MODELE.csv','PLAN-FRAIS-EXEMPLE.csv','PLAN-FRAIS-RESULTAT.csv'}
    if set(z.namelist())!=expected_members:raise ValueError('candidate layout')
    for n in z.namelist():(work/n).write_bytes(z.read(n))
   def write(path,values):
@@ -175,6 +221,43 @@ def verify(data,name,inspect,privacy,spec=None):
    truncated=root/'truncated.csv';truncated.write_text(h+'\n'+','.join(first)+',"'+last,encoding='utf8')
    invalid=root/'truncated-out.csv'
    if run(truncated,invalid).returncode==0 or invalid.exists():raise ValueError('malformed quoted CSV accepted')
+  if p.get('promotion_plan'):
+   # Use the same input as customers and independently enumerate all feasible discounts.
+   def run_plan(src,dst):return subprocess.run([sys.executable,'-X','utf8','-I',str(work/'launcher-plan.py')],input=str(src)+'\n'+str(dst)+'\n',text=True,encoding='utf8',errors='replace',cwd=work,env=env,capture_output=True,timeout=60)
+   plan_rows=[]
+   for i in range(5000):
+    gross=i%173;discount=i%(gross+1);fees=i%43;cost=i%107;threshold=(0,2500,5000,9000,9999,10000)[i%6]
+    plan_rows.append([f'P{i:05}',gross,discount,fees,cost,threshold])
+   plan_input=root/'plan.csv';plan_output=root/'plan-result.csv';write(plan_input,plan_rows)
+   plan_digest=recovery.sha(plan_input.read_bytes())
+   if run_plan(plan_input,plan_output).returncode or not plan_output.is_file():raise ValueError('promotion plan failed')
+   with plan_output.open(encoding='utf8',newline='') as stream:
+    if list(csv.reader(stream))!=[PLAN_COLUMNS.split(',')]+promotion_plan_oracle(plan_rows):raise ValueError('promotion plan oracle mismatch')
+   if recovery.sha(plan_input.read_bytes())!=plan_digest:raise ValueError('plan input modified')
+   sample_plan=root/'exemple plan.csv'
+   if run_plan(work/'example.csv',sample_plan).returncode:raise ValueError('plan example launch failed')
+   with sample_plan.open(encoding='utf-8-sig',newline='') as a,(work/'PLAN-EXEMPLE.csv').open(encoding='utf-8-sig',newline='') as b:
+    if list(csv.reader(a))!=list(csv.reader(b)):raise ValueError('plan documented example mismatch')
+   # 100 SKU complete customer path, explicit rate and currency, including
+   # independently checked example of 69.45 versus 69.44 euros.
+   extended_rows=[[f'E{i:03}',100+i%37,i%19,5+i%13,20+i%41,2500,(0,300,1200,7500,9000)[i%5],'EUR'] for i in range(100)]
+   ext=root/'catalogue client.csv';ext_out=root/'décision client.csv';ext.write_bytes(example_csv(PLAN_INPUT,extended_rows))
+   started=time.perf_counter()
+   if run_plan(ext,ext_out).returncode:raise ValueError('extended plan failed')
+   plan_customer_ms=round((time.perf_counter()-started)*1000)
+   with ext_out.open(encoding='utf8',newline='') as stream:
+    if list(csv.reader(stream))!=[PLAN_COLUMNS.split(',')]+promotion_plan_oracle(extended_rows):raise ValueError('extended plan mismatch')
+   known=root/'résultat frais.csv'
+   if run_plan(work/'PLAN-FRAIS-EXEMPLE.csv',known).returncode:raise ValueError('fee example failed')
+   with known.open(encoding='utf-8-sig',newline='') as a,(work/'PLAN-FRAIS-RESULTAT.csv').open(encoding='utf-8-sig',newline='') as b:
+    if list(csv.reader(a))!=list(csv.reader(b)):raise ValueError('fee example mismatch')
+   if (work/'PLAN-MODELE.csv').read_bytes()!=example_csv(PLAN_INPUT,[]):raise ValueError('fee template mismatch')
+   invalid=root/'plan-incomplet.csv';invalid_out=root/'plan-incomplet-result.csv'
+   for invalid_rows in ([['A',10000,0,0,'',2500,300,'EUR']], [['A',10000,0,0,0,2500,300,'EUR'],['B',10000,0,0,0,2500,300,'USD']],[['A',10000,0,0,0,2500,'','EUR']]):
+    invalid.write_bytes(example_csv(PLAN_INPUT,invalid_rows))
+    if run_plan(invalid,invalid_out).returncode==0 or invalid_out.exists():raise ValueError('missing or mixed cost accepted')
+   plan_hash=recovery.sha(plan_output.read_bytes())
+   if run_plan(plan_input,plan_output).returncode==0 or recovery.sha(plan_output.read_bytes())!=plan_hash:raise ValueError('plan overwrite guard')
   bad=root/'bad.csv';badout=root/'badout.csv'
   for variant in variants:
    write(bad,[variant]);r=run(bad,badout)
@@ -192,7 +275,7 @@ def verify(data,name,inspect,privacy,spec=None):
   if name=='INVOICE-INSTALLMENT-SCHEDULE':
    write(bad,[[f'B{i:04}',120,120,'2026-01-01',1] for i in range(1667)]);r=run(bad,badout)
    if r.returncode==0 or badout.exists():raise ValueError('output cap')
-  return {'input_rows':len(rows),'expected_rows':len(oracle),'runtime_ms':ms,'checks':check_count(name,p),'candidate_sha256':recovery.sha(data),'windows':os.name=='nt','payment_enabled':False}
+  return {'input_rows':len(rows),'expected_rows':len(oracle),'runtime_ms':ms,'checks':check_count(name,p),'candidate_sha256':recovery.sha(data),'windows':os.name=='nt','payment_enabled':False,**({'plan_customer_rows':100,'plan_customer_ms':plan_customer_ms} if p.get('promotion_plan') else {})}
 
 def records(state):
  d=pilot.read(Path(state)/'legacy-titan-qualification.json',65536)
@@ -283,7 +366,7 @@ def snapshot(state,now):
  data=records(state)
  if not data:return None
  receipts=verified_receipts(state)
- recent=next((r for r in receipts if PROFILES[r[0]].get('revision')=='legacy-fast3' and r[4]==PROFILES[r[0]]['input_rows'] and 0<=now-data[r[0]].get('updated_at',0)<1800),None)
+ recent=next((r for r in receipts if PROFILES[r[0]].get('revision') in ('legacy-fast3','legacy-pro3') and r[4]==PROFILES[r[0]]['input_rows'] and 0<=now-data[r[0]].get('updated_at',0)<1800),None)
  report={'v':1,'kind':'legacy_titan_qualification','t':int(now),'passed':len(receipts),'expected':len(PROFILES),'review':sum(isinstance(x,dict) and x.get('status')=='review_required' for x in data.values()),'receipt':recent or (receipts[int(now//900)%len(receipts)] if receipts else None)}
  if any(isinstance(x,dict) and isinstance(x.get('upgrade_attempt'),dict) for x in data.values()):report['upgrade_pending']=True
  return report

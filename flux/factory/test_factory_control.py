@@ -254,28 +254,35 @@ class ControlTests(unittest.TestCase):
 
     @unittest.skipUnless(__import__('os').name=='nt' and __import__('shutil').which('node'),'Windows and Node private archive runtime')
     def test_encrypted_revision_stays_out_of_transfer_manifest(self):
+        self._assert_encrypted_revision('SHIPMENT-WEIGHT-BINNING','legacy-fast3',25000,25000,10)
+
+    @unittest.skipUnless(__import__('os').name=='nt' and __import__('shutil').which('node'),'Windows and Node private archive runtime')
+    def test_promotional_revision_stays_out_of_transfer_manifest(self):
+        self._assert_encrypted_revision('ECOM-PROMOTION-MARGIN','legacy-pro3',5000,5000,17)
+
+    def _assert_encrypted_revision(self,name,tag,input_rows,output_rows,checks):
         import hashlib,zipfile,archive_key_windows as keys,legacy_titan_qualification as legacy
-        name='SHIPMENT-WEIGHT-BINNING';p=legacy.PROFILES[name];sku=p['sku']
+        p=legacy.PROFILES[name];sku=p['sku']
         with tempfile.TemporaryDirectory() as d:
             root=Path(d).resolve();stage=root/'commerce-staging';objects=stage/'objects';objects.mkdir(parents=True)
             revision_root=root/'legacy-titan-revisions';revision_root.mkdir()
             v1=objects/'original.zip'
             with zipfile.ZipFile(v1,'w') as z:z.writestr('README.txt','original fixture')
             digest=hashlib.sha256(v1.read_bytes()).hexdigest();obj=objects/(digest+'.zip');v1.rename(obj)
-            revision=revision_root/(sku+'-legacy-fast3.zip')
+            revision=revision_root/(sku+'-'+tag+'.zip')
             with zipfile.ZipFile(revision,'w') as z:z.writestr('README.txt','optimized fixture')
             new_hash=hashlib.sha256(revision.read_bytes()).hexdigest()
             item={'sku':sku,'sha256':digest,'status':'staged_exact_zip','object_key':'objects/'+digest+'.zip','sale_enabled':False,'commercial_review_required':True}
             manifest=stage/'delivery-staging.json';manifest.write_text(json.dumps({'schema':1,'items':[item],'commercial_release':False,'payment_activation':False}))
             old=manifest.read_bytes()
             staging={'transfer_manifest_status':'ready','local_staging_root':str(stage),'items':[item]}
-            receipt=[name,sku,digest,new_hash,25000,25000,100,10]
+            receipt=[name,sku,digest,new_hash,input_rows,output_rows,100,checks]
             with patch.object(factory,'STATE',root),patch.object(keys,'explicitly_enabled',return_value=True),patch.object(keys,'resolve_key',return_value=('ready','aa'*32)),patch.object(legacy,'verified_receipts',return_value=[receipt]):
                 result=factory.encrypted_staging_preflight(staging)
                 self.assertEqual(result['counts'].get('encrypted'),1)
                 self.assertEqual(result['counts'].get('revision_encrypted'),1)
                 self.assertFalse(result['payment_enabled'])
-                for version,key in [('v1',digest),('legacy-fast3',new_hash)]:
+                for version,key in [('v1',digest),(tag,new_hash)]:
                     ident=hashlib.sha256(json.dumps([sku,version,key],separators=(',',':')).encode()).hexdigest()
                     encrypted=stage/'encrypted'/(ident+'.fluxenc')
                     proof=json.loads((stage/'encrypted'/(ident+'.json')).read_text())

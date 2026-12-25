@@ -852,7 +852,7 @@ def encrypted_staging_preflight(staging, limit=20):
         try:
             import legacy_titan_qualification
             for sku,version,key,source in legacy_titan_qualification.private_encryption_candidates(STATE,target):
-                if not re.fullmatch(r"FLUX-[A-Z0-9-]{1,122}",sku) or not re.fullmatch(r"[a-f0-9]{64}",key) or version not in ("legacy-safe2","legacy-fast3"):continue
+                if not re.fullmatch(r"FLUX-[A-Z0-9-]{1,122}",sku) or not re.fullmatch(r"[a-f0-9]{64}",key) or version not in ("legacy-safe2","legacy-fast3","legacy-pro3"):continue
                 ident=hashlib.sha256(json.dumps([sku,version,key],separators=(",",":")).encode()).hexdigest()
                 existing=(output/(ident+".json")).exists() and (output/(ident+".fluxenc")).exists()
                 eligible.append((ident,sku,version,key,source,existing,True))
