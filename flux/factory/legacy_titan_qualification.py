@@ -99,6 +99,14 @@ def modern_pack_source(code):
         code=code.replace(old,new,1)
     return code
 
+def customer_pack_source(code):
+    """Use exact maintained engine, strengthen its customer CSV boundary."""
+    code=modern_pack_source(code)
+    old='    with dst.open("x",encoding="utf-8",newline="") as f:'
+    new='    if len(out)>200000:raise ValueError("maximum 200000 output rows")\n    import re\n    for record in out:\n        for value in record:\n            text=str(value)\n            if any(ord(c)<32 or ord(c)==127 for c in text):raise ValueError("unsafe output cell")\n            value_text=text.lstrip()\n            if value_text.startswith(("=","+","-","@")) and not re.fullmatch(r"-?[0-9]+(?:\\.[0-9]+)?",value_text):raise ValueError("unsafe output formula")\n    with dst.open("x",encoding="utf-8",newline="") as f:'
+    if code.count(old)!=1:raise ValueError('customer output template mismatch')
+    return code.replace(old,new,1)
+
 PLAN_INPUT='offer_id,gross_cents,discount_cents,fees_cents,direct_cost_cents,min_margin_bps,variable_fee_bps,currency'
 PLAN_COLUMNS='offer_id,minimum_net_cents,maximum_discount_cents,current_discount_cents,extra_discount_capacity_cents,discount_reduction_required_cents,minimum_margin_bps,variable_fee_bps,currency,status'
 PLAN_START=b'@echo off\r\ncd /d "%~dp0"\r\npy -3.12 launcher-plan.py\r\npause\r\n'
@@ -139,7 +147,7 @@ def example_csv(header,rows):
     return stream.getvalue().encode('utf-8-sig')
 
 def check_count(name,p):
-    return 10+(name=='INVOICE-INSTALLMENT-SCHEDULE' or 'kind' in p)+2*bool(p.get('modern_pack'))+5*bool(p.get('promotion_plan'))
+    return 10+(name=='INVOICE-INSTALLMENT-SCHEDULE' or 'kind' in p)+2*bool(p.get('modern_pack'))+5*bool(p.get('promotion_plan'))+2*bool(p.get('customer_pack'))
 
 def revision_for(p):
     return p.get('revision','legacy-safe2')
@@ -161,7 +169,7 @@ def prepare(raw,name,inspect,privacy,spec=None):
   old={n:z.read(n) for n in expected}
  code=utilities.source(h,c,b).encode('utf8')
  if old['app.py']!=code or recovery.sha(code)!=p.get('source_sha256',recovery.sha(code)) or old['example.csv']!=(h+'\n'+f).encode('utf8'):raise ValueError('old source or fixture mismatch')
- new=(optimized_carton_source(code.decode('utf8')) if p.get('optimized')=='carton_bitset' else optimized_schedule_source(code.decode('utf8')) if p.get('optimized')=='schedule_rank' else modern_pack_source(code.decode('utf8')) if p.get('modern_pack') else hardened(code.decode('utf8'))).encode('utf8')
+ new=(optimized_carton_source(code.decode('utf8')) if p.get('optimized')=='carton_bitset' else optimized_schedule_source(code.decode('utf8')) if p.get('optimized')=='schedule_rank' else customer_pack_source(code.decode('utf8')) if p.get('customer_pack') else modern_pack_source(code.decode('utf8')) if p.get('modern_pack') else hardened(code.decode('utf8'))).encode('utf8')
  if p.get('optimized')=='shipping_segment_tree':new=optimized_shipping_source(new.decode('utf8')).encode('utf8')
  if p.get('optimized')=='bom_topological':new=optimized_bom_source(new.decode('utf8')).encode('utf8')
  guide=((utilities.PROFESSION_WORKFLOW_GUIDES[name][1] if p.get('modern_pack') else GUIDES[name])+f'\n\nLEVIF FLUX : {p["sku"]}\nInstallation : Python 3.12, aucun paquet externe. Décompresser puis double-cliquer sur START.bat. Choisir le CSV et un nouveau fichier résultat.\nColonnes entrée : {h}\nColonnes sortie : {c}\nLimites : 32 Mio, 100 000 lignes en entrée, 200 000 en sortie, cellules de 200 caractères, entiers 0 à 10^12. Les résultats restent locaux. Aucun paiement, ni transmission ni écrasement. Licence et qualification commerciale non validées.\n').encode('utf8')
@@ -170,6 +178,8 @@ def prepare(raw,name,inspect,privacy,spec=None):
   members['MODELE.csv']=example_csv(h,[])
   members['RESULTAT-EXEMPLE.csv']=example_csv(c,e)
   members['GUIDE-FR.txt']+=('\nPrise en main : décompressez l’archive dans un dossier de votre choix. Si Python 3.12 n’est pas installé, installez cette version depuis python.org puis relancez START.bat. Dans START.bat, appuyez sur Entrée pour utiliser example.csv, puis choisissez un nouveau fichier résultat dans un dossier accessible. Comparez les valeurs avec RESULTAT-EXEMPLE.csv (les valeurs négatives calculées sont normales). Pour vos propres données, copiez MODELE.csv, conservez exactement l’en-tête et exportez en CSV UTF-8 séparé par virgules. Les montants ne sont pas en euros mais en centimes lorsque les colonnes indiquent cents. Les préfixes de formule dans les données sources et les CSV mal formés sont refusés. Aucun accès réseau requis.\n').encode('utf8')
+ if p.get('customer_pack'):
+  members['GUIDE-FR.txt']+=('\nLe CSV de résultat est limité à 200 000 lignes. Les caractères de contrôle et formules textuelles dans les résultats sont refusés avant toute création du fichier ; les nombres négatifs calculés restent des valeurs numériques. Le programme ne modifie pas vos données sources.\n').encode('utf8')
  if p.get('promotion_plan'):
   members['promotion-plan.py']=promotion_plan_source(new.decode('utf8')).encode('utf8')
   members['launcher-plan.py']=utilities.PROFESSION_LAUNCHER.replace('app.py','promotion-plan.py').encode('utf8')
@@ -208,7 +218,7 @@ def verify(data,name,inspect,privacy,spec=None):
   prev=recovery.sha(dst.read_bytes());r=run(src,dst)
   if r.returncode==0 or recovery.sha(dst.read_bytes())!=prev:raise ValueError('overwrite guard')
   base=rows[-1] if name=='PROJECT-DEPENDENCY-SCHEDULE' else rows[0]
-  variants=[base+['extra'],base[:-1],['=1+1',*base[1:]],['X'*201,*base[1:]],['\t=1+1',*base[1:]]];large=base.copy();pos=2 if p.get("kind") in ("pipeline","allocation") else POSITIONS.get(name,0);large[pos]=10**12+1 if name in POSITIONS or p.get("kind") in ("pipeline","allocation") else "";variants.append(large)
+  variants=[base+['extra'],base[:-1],['=1+1',*base[1:]],['X'*201,*base[1:]],['\t=1+1',*base[1:]]];large=base.copy();pos=2 if p.get("kind") in ("pipeline","allocation") else POSITIONS.get(name,0);large[pos]=10**12+1 if name in POSITIONS or p.get("kind") in ("pipeline","allocation") else "";variants.append(large if not p.get('customer_pack') else [*base[:-1],'invalid\x7fcell'])
   if p.get('modern_pack'):
    # Prove the exact customer's blank template and worked example in a fresh directory.
    sample=root/'résultat exemple.csv'
@@ -221,6 +231,18 @@ def verify(data,name,inspect,privacy,spec=None):
    truncated=root/'truncated.csv';truncated.write_text(h+'\n'+','.join(first)+',"'+last,encoding='utf8')
    invalid=root/'truncated-out.csv'
    if run(truncated,invalid).returncode==0 or invalid.exists():raise ValueError('malformed quoted CSV accepted')
+  if p.get('customer_pack'):
+   # Rehearse a first launch from the extracted archive without copying any data.
+   first_out=root/'premier démarrage.csv'
+   first_run=subprocess.run([sys.executable,'-X','utf8','-I',str(work/'launcher.py')],input='\n'+str(first_out)+'\n',text=True,encoding='utf8',errors='replace',cwd=root,env=env,capture_output=True,timeout=60)
+   if first_run.returncode or not first_out.is_file():raise ValueError('default sample failed')
+   with first_out.open(encoding='utf-8-sig',newline='') as a,(work/'RESULTAT-EXEMPLE.csv').open(encoding='utf-8-sig',newline='') as b:
+    if list(csv.reader(a))!=list(csv.reader(b)):raise ValueError('default sample mismatch')
+   # Reject a formula in a non-primary field, including hidden whitespace,
+   # without creating a partial result. Existing check already probes field 0.
+   bad_row=next(csv.reader(io.StringIO(fixture_text)));bad_row[-1]='  =1+1'
+   unsafe=root/'unsafe.csv';unsafe_out=root/'unsafe-out.csv';write(unsafe,[bad_row])
+   if run(unsafe,unsafe_out).returncode==0 or unsafe_out.exists():raise ValueError('non-primary formula accepted')
   if p.get('promotion_plan'):
    # Use the same input as customers and independently enumerate all feasible discounts.
    def run_plan(src,dst):return subprocess.run([sys.executable,'-X','utf8','-I',str(work/'launcher-plan.py')],input=str(src)+'\n'+str(dst)+'\n',text=True,encoding='utf8',errors='replace',cwd=work,env=env,capture_output=True,timeout=60)

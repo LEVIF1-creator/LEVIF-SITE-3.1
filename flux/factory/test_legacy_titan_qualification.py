@@ -27,6 +27,27 @@ class LegacyQualificationTests(unittest.TestCase):
       self.assertEqual(z.read('example.csv'),c.read('example.csv'));self.assertEqual(z.read('README.txt'),c.read('README.txt'));self.assertNotEqual(z.read('app.py'),c.read('app.py'))
      result=q.verify(candidate,name,factory.inspect_members,factory.privacy_gate,spec)
      self.assertEqual(result['input_rows'],p['input_rows']);self.assertEqual(result['expected_rows'],p['output_rows']);self.assertEqual(result['windows'],os.name=='nt');self.assertFalse(result['payment_enabled'])
+ def test_customer_pack_output_validation_preserves_calculated_negative_numbers(self):
+  import csv,subprocess,sys,tempfile
+  from pathlib import Path
+  # Exercise the new safety boundary using an intentionally synthetic engine
+  # containing a generated output cell, not a customer's existing archive.
+  name='LOGISTICS-DORMANT-STOCK';h,c,f,e,b=q.contract_definition(name)
+  source=q.customer_pack_source(q.utilities.source(h,c,b))
+  marker='    if len(out)>200000:'
+  self.assertEqual(source.count(marker),1)
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d);app=root/'app.py';src=root/'sample.csv';src.write_text(h+'\n'+f,encoding='utf8')
+   for idx,(value,ok) in enumerate(((-7,True),('-7.25',True),('=1+1',False),('  @SUM(1)',False),('a\x7fb',False))):
+    body='    out=[[ '+repr(value)+' ]]\n'+marker
+    app.write_text(source.replace(marker,body),encoding='utf8');dest=root/f'out{idx}.csv'
+    result=subprocess.run([sys.executable,'-I',str(app),str(src),str(dest)],capture_output=True,timeout=20)
+    self.assertEqual(result.returncode==0,ok);self.assertEqual(dest.exists(),ok)
+    if ok:
+     with dest.open(encoding='utf8',newline='') as stream:self.assertEqual(list(csv.reader(stream))[-1],[str(value)])
+   app.write_text(source.replace(marker,'    out=[[1]]*200001\n'+marker),encoding='utf8');dest=root/'too-many.csv'
+   self.assertNotEqual(subprocess.run([sys.executable,'-I',str(app),str(src),str(dest)],capture_output=True,timeout=20).returncode,0);self.assertFalse(dest.exists())
+
  def test_promotion_plan_bounded_integer_exactness(self):
   import csv,random,subprocess,sys,tempfile,time
   from pathlib import Path
@@ -257,4 +278,23 @@ class LegacyQualificationTests(unittest.TestCase):
     self.assertTrue(q.tick(state,root,q.control.defaults(),factory.inspect_members,factory.privacy_gate));r=q.records(state)[name];self.assertEqual(r['status'],'technical_passed');self.assertTrue(r['windows']);out=root/'private'/'legacy-titan-revisions'/(p['sku']+'-legacy-safe2.zip');self.assertEqual(q.recovery.sha(out.read_bytes()),r['candidate_sha256']);self.assertEqual(source.read_bytes(),raw)
     self.assertEqual(q.snapshot(state,r['updated_at'])['passed'],1);self.assertFalse(q.tick(state,root,q.control.defaults(),factory.inspect_members,factory.privacy_gate))
     out.write_bytes(b'changed');self.assertEqual(q.snapshot(state,r['updated_at'])['passed'],0);self.assertTrue(q.tick(state,root,q.control.defaults(),factory.inspect_members,factory.privacy_gate));self.assertEqual(out.read_bytes(),b'changed');self.assertEqual(q.records(state)[name]['status'],'review_required')
+ @unittest.skipUnless(os.name=='nt','Windows private physical path handling')
+ def test_windows_customer_pack_enqueues_exact_private_revision(self):
+  import tempfile,sqlite3,json,titan_innovation
+  from pathlib import Path
+  name='LOGISTICS-DORMANT-STOCK';p=q.PROFILES[name];raw=fixture(name);profile={**p,'archive_sha256':q.recovery.sha(raw)}
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d).resolve();state=root/'data';utilities=state/'output'/'utilities';utilities.mkdir(parents=True);source=utilities/(p['sku']+'.zip');source.write_bytes(raw)
+   db=sqlite3.connect(state/'titan-queue.db');titan_innovation.init(db)
+   db.execute("INSERT INTO innovation_needs(id,contract,evidence,status) VALUES(?,?,?,'design_approved')",(p['sku'].removeprefix('FLUX-PY-INNOV-').lower(),json.dumps({'kind':'curated','workflow':name}),'synthetic existing test'));db.commit();db.close()
+   private=root/'private'/'commerce-staging'
+   with patch.object(q,'PROFILES',{name:profile}),patch.object(q.control,'private_staging_root',return_value=(private,'test')),patch.object(q.control,'resource_snapshot',return_value={'available_memory_bytes':4*q.control.GIB,'disk_free_bytes':4*q.control.GIB}),patch.dict(os.environ,{'GITHUB_ACTIONS':'false'}):
+    self.assertTrue(q.tick(state,root,q.control.defaults(),factory.inspect_members,factory.privacy_gate))
+    result=q.records(state)[name];self.assertEqual(result['checks'],14);self.assertFalse(result['payment_enabled'])
+    candidate=q.private_encryption_candidates(state,private)
+    self.assertEqual(len(candidate),1);self.assertEqual(candidate[0][:3],(p['sku'],'legacy-safe2',result['candidate_sha256']))
+    with zipfile.ZipFile(candidate[0][3]) as z:self.assertTrue({'MODELE.csv','RESULTAT-EXEMPLE.csv','GUIDE-FR.txt'}<=set(z.namelist()))
+    self.assertEqual(source.read_bytes(),raw);self.assertFalse(q.tick(state,root,q.control.defaults(),factory.inspect_members,factory.privacy_gate))
+    candidate[0][3].write_bytes(b'changed');self.assertEqual(q.private_encryption_candidates(state,private),[])
+
 if __name__=='__main__':unittest.main()
