@@ -293,6 +293,11 @@ def tick(state, token):
             if baseline is not None:envelope["heritage_baseline"]=encrypt(baseline)
         except Exception:pass
         try:
+            import heritage_baseline
+            prototypes=heritage_baseline.prototype_snapshot(state,now)
+            if prototypes is not None:envelope["heritage_json_prototypes"]=encrypt(prototypes)
+        except Exception:pass
+        try:
             import heritage_extended
             extended=heritage_extended.snapshot(state,now)
             if extended is not None:envelope["heritage_extended"]=encrypt(extended)

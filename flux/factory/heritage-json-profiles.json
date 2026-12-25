@@ -1,0 +1,2006 @@
+{
+  "FLUX-LOT10001-APICULTURE-ATELIER-RESTE-A-FACTURER": {
+    "archive_sha256": "f12d4e89a5e9e67cfaaf92594638c2883029f26df71b831d4c4eaad3f07b99db",
+    "family": "formula",
+    "guard_required": false,
+    "mode": "reste-a-facturer",
+    "oracle_input": {
+      "a": 12,
+      "b": 5,
+      "c": 3,
+      "d": 20
+    },
+    "oracle_output": {
+      "resultat": 7
+    },
+    "sku": null,
+    "source_sha256": "73d069b448e42b3bc63ba234018b20e9fa1dc661abad0aef3ebb5c71d67ea952"
+  },
+  "FLUX-LOT10002-APICULTURE-ATELIER-TAUX-AVANCEMENT": {
+    "archive_sha256": "35dca002ecf684ed731205a7375dbe3ee4a458d02d06ae71f22e5a33df46d27c",
+    "family": "formula",
+    "guard_required": false,
+    "mode": "taux-avancement",
+    "oracle_input": {
+      "a": 12,
+      "b": 5,
+      "c": 3,
+      "d": 20
+    },
+    "oracle_output": {
+      "resultat": 41.666666666666664
+    },
+    "sku": null,
+    "source_sha256": "72b29a2ef1e5ae16e9768d3d926a5798bf605cf3711f3f14ae8d9f2edc52d2df"
+  },
+  "FLUX-LOT10003-APICULTURE-ATELIER-COUT-PREVISIONNEL": {
+    "archive_sha256": "1061523753671fdea77d1f5795c90327cc415408a7b0959ffd6a391dd4970c9b",
+    "family": "formula",
+    "guard_required": false,
+    "mode": "cout-previsionnel",
+    "oracle_input": {
+      "a": 12,
+      "b": 5,
+      "c": 3,
+      "d": 20
+    },
+    "oracle_output": {
+      "resultat": 36
+    },
+    "sku": null,
+    "source_sha256": "1ca8e91c41b805384b59a473654cafae2b3236c2b5b87ac509f099eb570e9065"
+  },
+  "FLUX-LOT10004-APICULTURE-ATELIER-COUT-ENGAGE": {
+    "archive_sha256": "15eb4787fa1d0e46e29d14788e5c2e3ff266f54e17ce07cf5bdc0d044fe0821b",
+    "family": "formula",
+    "guard_required": false,
+    "mode": "cout-engage",
+    "oracle_input": {
+      "a": 12,
+      "b": 5,
+      "c": 3,
+      "d": 20
+    },
+    "oracle_output": {
+      "resultat": 15
+    },
+    "sku": null,
+    "source_sha256": "37547781db0a0110bbe5135d82f35b127ec769890797a2703cf0707d06d46fc7"
+  },
+  "FLUX-LOT10005-APICULTURE-ATELIER-ECART-BUDGET": {
+    "archive_sha256": "0c0a1975249b0b0b405ea829f276f0be214cfae62d0934f0f9b1d4c6de42cec4",
+    "family": "formula",
+    "guard_required": false,
+    "mode": "ecart-budget",
+    "oracle_input": {
+      "a": 12,
+      "b": 5,
+      "c": 3,
+      "d": 20
+    },
+    "oracle_output": {
+      "resultat": 5
+    },
+    "sku": null,
+    "source_sha256": "5483fd146fcaf39f2bc16d0f2417d7ebce14e6d6b2868e10128cda282e198402"
+  },
+  "FLUX-LOT10006-APICULTURE-ATELIER-BESOIN-FINANCEMENT": {
+    "archive_sha256": "ca29352f0b87c15dfb1a11398e39a3f9542ccf4d9f03325643d38cbcf408e0aa",
+    "family": "formula",
+    "guard_required": false,
+    "mode": "besoin-financement",
+    "oracle_input": {
+      "a": 12,
+      "b": 5,
+      "c": 3,
+      "d": 20
+    },
+    "oracle_output": {
+      "resultat": 16
+    },
+    "sku": null,
+    "source_sha256": "93493e9180de0cceaff9a107c240bd065978c61564b67d5a7723178a8851239a"
+  },
+  "FLUX-LOT10007-APICULTURE-ATELIER-PRODUCTIVITE": {
+    "archive_sha256": "35242f82896e4839ab5f63ea01f22d3ae151f14e542e2042f7d9f92380bc8080",
+    "family": "formula",
+    "guard_required": false,
+    "mode": "productivite",
+    "oracle_input": {
+      "a": 12,
+      "b": 5,
+      "c": 3,
+      "d": 20
+    },
+    "oracle_output": {
+      "resultat": 1.6666666666666667
+    },
+    "sku": null,
+    "source_sha256": "33affa1b134759e6a821d44c47771477a81348ea5f05e854b154c48d7ba325bf"
+  },
+  "FLUX-LOT10008-APICULTURE-ATELIER-DELAI-RESTANT": {
+    "archive_sha256": "81f4080005d56152033838f631a9bb8f42677962f4ec5793b73e563552f90fb5",
+    "family": "formula",
+    "guard_required": false,
+    "mode": "delai-restant",
+    "oracle_input": {
+      "a": 12,
+      "b": 5,
+      "c": 3,
+      "d": 20
+    },
+    "oracle_output": {
+      "resultat": 3
+    },
+    "sku": null,
+    "source_sha256": "685ed806996297bf71d7d615ff47995eb96e9c9e05944fe2163fcfcbffce74b1"
+  },
+  "FLUX-LOT10009-APICULTURE-ATELIER-TAUX-UTILISATION": {
+    "archive_sha256": "5f2a070942fd504e8b5f32c7131c69c2d260639119301f0f9d4e034044127b11",
+    "family": "formula",
+    "guard_required": false,
+    "mode": "taux-utilisation",
+    "oracle_input": {
+      "a": 12,
+      "b": 5,
+      "c": 3,
+      "d": 20
+    },
+    "oracle_output": {
+      "resultat": 25
+    },
+    "sku": null,
+    "source_sha256": "554f0cae074fac1e95aad478911b62ace97b4ac3b7f0210704cdd5dc288a347a"
+  },
+  "FLUX-LOT10010-APICULTURE-ATELIER-SURCAPACITE": {
+    "archive_sha256": "bfbbfc40384245eb5048642409f8d24ef03e9a1d86f8ae141d36744655780c29",
+    "family": "formula",
+    "guard_required": false,
+    "mode": "surcapacite",
+    "oracle_input": {
+      "a": 12,
+      "b": 5,
+      "c": 3,
+      "d": 20
+    },
+    "oracle_output": {
+      "resultat": 8
+    },
+    "sku": null,
+    "source_sha256": "b9e6c3f06461d10c4ee752e85fa54277dac1c475f7364486286fb9ea1d6ad6f3"
+  },
+  "FLUX-LOT10011-APICULTURE-ATELIER-COUT-RESTANT": {
+    "archive_sha256": "ea6e457e57e84de6b62649e282ce715ca513059e67fb5149d5402c00ff00d9db",
+    "family": "formula",
+    "guard_required": false,
+    "mode": "cout-restant",
+    "oracle_input": {
+      "a": 12,
+      "b": 5,
+      "c": 3,
+      "d": 20
+    },
+    "oracle_output": {
+      "resultat": 21
+    },
+    "sku": null,
+    "source_sha256": "6fe3694cefadb45a203e49f17a456dc4de282ba0b1879d8cc7e0d4fd4e2e4cda"
+  },
+  "FLUX-LOT10012-APICULTURE-ATELIER-SEUIL-RENTABILITE": {
+    "archive_sha256": "b99f76d70e0e43095f8c7380ba158bb05844dbe9b3b9f7a45710f810af60edba",
+    "family": "formula",
+    "guard_required": false,
+    "mode": "seuil-rentabilite",
+    "oracle_input": {
+      "a": 12,
+      "b": 5,
+      "c": 3,
+      "d": 20
+    },
+    "oracle_output": {
+      "resultat": 3
+    },
+    "sku": null,
+    "source_sha256": "f4d09d24d569741e0af70a5831a97f1c1da90c91eca440ea60981f7478ba626a"
+  },
+  "FLUX-LOT10013-APICULTURE-ATELIER-MARGE-UNITAIRE": {
+    "archive_sha256": "4f9f20eca7701af64ca66be468599ac0076b1eb1bf323224acc37b5762bd148a",
+    "family": "formula",
+    "guard_required": false,
+    "mode": "marge-unitaire",
+    "oracle_input": {
+      "a": 12,
+      "b": 5,
+      "c": 3,
+      "d": 20
+    },
+    "oracle_output": {
+      "resultat": 9
+    },
+    "sku": null,
+    "source_sha256": "a1a2e171168a5faa740da13b0acb8bbaaba1877004f0f824d3eacf3a3bc06b13"
+  },
+  "FLUX-LOT10014-APICULTURE-ATELIER-RECETTE-REALISEE": {
+    "archive_sha256": "acc478cd5e93436e3fb2b54cadb85b2fc2e8711e02c50e3e2cef8e2988949cd9",
+    "family": "formula",
+    "guard_required": false,
+    "mode": "recette-realisee",
+    "oracle_input": {
+      "a": 12,
+      "b": 5,
+      "c": 3,
+      "d": 20
+    },
+    "oracle_output": {
+      "resultat": 60
+    },
+    "sku": null,
+    "source_sha256": "7fbf1db242d7e6e79679519dd588294c8c287c1ced97470e1d0db8569b576e17"
+  },
+  "FLUX-LOT10015-APICULTURE-ATELIER-RESULTAT-OPERATIONNEL": {
+    "archive_sha256": "a5df8338fabed12238e8ec820e8fc7d03b02a03674baf0ed85d8a88e5efe1f78",
+    "family": "formula",
+    "guard_required": false,
+    "mode": "resultat-operationnel",
+    "oracle_input": {
+      "a": 12,
+      "b": 5,
+      "c": 3,
+      "d": 20
+    },
+    "oracle_output": {
+      "resultat": 25
+    },
+    "sku": null,
+    "source_sha256": "debadb046236f1f913a69bb9dc0d4598466ef4578f653433a022b6dd0ee1a201"
+  },
+  "FLUX-LOT10016-APICULTURE-ATELIER-TAUX-MARGE": {
+    "archive_sha256": "98ae3df9fddc7d9e37237ec9f6cf1edd08cb1f6dc3fec8e519d9c7dd96fad2d3",
+    "family": "formula",
+    "guard_required": false,
+    "mode": "taux-marge",
+    "oracle_input": {
+      "a": 12,
+      "b": 5,
+      "c": 3,
+      "d": 20
+    },
+    "oracle_output": {
+      "resultat": 75
+    },
+    "sku": null,
+    "source_sha256": "f6a85305796d732f658921bc5087ed236f0b495bc24793370bb90dfbf271d42d"
+  },
+  "FLUX-LOT10017-APICULTURE-ATELIER-ROTATION": {
+    "archive_sha256": "ec66bfc9e4c2f4779362cd1a13e4f1876ca6f5d3fd8d1b06bf7983a9a250b70d",
+    "family": "formula",
+    "guard_required": false,
+    "mode": "rotation",
+    "oracle_input": {
+      "a": 12,
+      "b": 5,
+      "c": 3,
+      "d": 20
+    },
+    "oracle_output": {
+      "resultat": 2.4
+    },
+    "sku": null,
+    "source_sha256": "7e9bead67872757bea1442e414b14c505678d3ee99b04fd2c314076eeea17165"
+  },
+  "FLUX-LOT10018-APICULTURE-ATELIER-COUVERTURE-JOURS": {
+    "archive_sha256": "fdd29ef2c05057c764cae41c846a275d5d891032c0528c0f9c37523a011f9a59",
+    "family": "formula",
+    "guard_required": false,
+    "mode": "couverture-jours",
+    "oracle_input": {
+      "a": 12,
+      "b": 5,
+      "c": 3,
+      "d": 20
+    },
+    "oracle_output": {
+      "resultat": 1.25
+    },
+    "sku": null,
+    "source_sha256": "ee782172cfc7897515f65ce5541d87ceb8a255bba4a12b52952237cce4a5f507"
+  },
+  "FLUX-LOT10019-APICULTURE-ATELIER-BESOIN-CAPACITE": {
+    "archive_sha256": "74673c207b0c542d3f92c977084e8e0d38d7c606449db3228aead0076df0602c",
+    "family": "formula",
+    "guard_required": false,
+    "mode": "besoin-capacite",
+    "oracle_input": {
+      "a": 12,
+      "b": 5,
+      "c": 3,
+      "d": 20
+    },
+    "oracle_output": {
+      "resultat": 4
+    },
+    "sku": null,
+    "source_sha256": "9d8f6c9cba4c026db1bf1fc2eb011af6068511d026c66fa69f32ebabb4f3a72f"
+  },
+  "FLUX-LOT10020-APICULTURE-ATELIER-RESERVE-BUDGET": {
+    "archive_sha256": "fb0ddac7341a45a2d3b31348bd737a4494854ce14354e9a15597ccc735596314",
+    "family": "formula",
+    "guard_required": false,
+    "mode": "reserve-budget",
+    "oracle_input": {
+      "a": 12,
+      "b": 5,
+      "c": 3,
+      "d": 20
+    },
+    "oracle_output": {
+      "resultat": 0
+    },
+    "sku": null,
+    "source_sha256": "24fee83dcd537eb20a9a36ce7aca3f8f646e6a2d3829f1ba9eeba480600f92a5"
+  },
+  "FLUX-LOT20001-APICULTURE-ATELIER-IMPAYES": {
+    "archive_sha256": "11f7e83ac86a2892ec1e9b6e52155b9d819df3bc4b2b47bf012d2ed181496c59",
+    "family": "invoice",
+    "guard_required": true,
+    "mode": "impayes",
+    "oracle_input": [
+      {
+        "facture": 100,
+        "id": "A",
+        "jours": 45,
+        "paye": 20
+      },
+      {
+        "facture": 200,
+        "id": "B",
+        "jours": 0,
+        "paye": 200
+      },
+      {
+        "facture": 50,
+        "id": "C",
+        "jours": 1,
+        "paye": 70
+      },
+      {
+        "facture": 30,
+        "id": "D",
+        "jours": 10,
+        "paye": 0
+      }
+    ],
+    "oracle_output": {
+      "resultat": 110
+    },
+    "sku": null,
+    "source_sha256": "e1cfc45a7dadb710a385373aaa3e4eaf04ca7c101fe2e7eb64a8c5fecc5eb5b9"
+  },
+  "FLUX-LOT20002-APICULTURE-ATELIER-SURPAIEMENTS": {
+    "archive_sha256": "f6de22310f3ee1140005297ddeb0420190212a43e03194865e94a81eb01b052d",
+    "family": "invoice",
+    "guard_required": true,
+    "mode": "surpaiements",
+    "oracle_input": [
+      {
+        "facture": 100,
+        "id": "A",
+        "jours": 45,
+        "paye": 20
+      },
+      {
+        "facture": 200,
+        "id": "B",
+        "jours": 0,
+        "paye": 200
+      },
+      {
+        "facture": 50,
+        "id": "C",
+        "jours": 1,
+        "paye": 70
+      },
+      {
+        "facture": 30,
+        "id": "D",
+        "jours": 10,
+        "paye": 0
+      }
+    ],
+    "oracle_output": {
+      "resultat": 20
+    },
+    "sku": null,
+    "source_sha256": "11a19edbbb8d711b21ad053e78eac6504b64e850f681cc434c09c58093ebfd8e"
+  },
+  "FLUX-LOT20003-APICULTURE-ATELIER-FACTURES-OUVERTES": {
+    "archive_sha256": "8924e9f87ed26afdc7cab634e85349d5ea66388bc9ec103f20d372748a77098d",
+    "family": "invoice",
+    "guard_required": true,
+    "mode": "factures-ouvertes",
+    "oracle_input": [
+      {
+        "facture": 100,
+        "id": "A",
+        "jours": 45,
+        "paye": 20
+      },
+      {
+        "facture": 200,
+        "id": "B",
+        "jours": 0,
+        "paye": 200
+      },
+      {
+        "facture": 50,
+        "id": "C",
+        "jours": 1,
+        "paye": 70
+      },
+      {
+        "facture": 30,
+        "id": "D",
+        "jours": 10,
+        "paye": 0
+      }
+    ],
+    "oracle_output": {
+      "resultat": [
+        "A",
+        "D"
+      ]
+    },
+    "sku": null,
+    "source_sha256": "e225399bff22d9485d3f37a5b6e5b318ee27c910e8530928e3474db896294c1c"
+  },
+  "FLUX-LOT20004-APICULTURE-ATELIER-FACTURES-SOLDEES": {
+    "archive_sha256": "a6d817723cdca150ebd1e80579f578027c85667bda8067c04d32279e3cec4128",
+    "family": "invoice",
+    "guard_required": true,
+    "mode": "factures-soldees",
+    "oracle_input": [
+      {
+        "facture": 100,
+        "id": "A",
+        "jours": 45,
+        "paye": 20
+      },
+      {
+        "facture": 200,
+        "id": "B",
+        "jours": 0,
+        "paye": 200
+      },
+      {
+        "facture": 50,
+        "id": "C",
+        "jours": 1,
+        "paye": 70
+      },
+      {
+        "facture": 30,
+        "id": "D",
+        "jours": 10,
+        "paye": 0
+      }
+    ],
+    "oracle_output": {
+      "resultat": [
+        "B",
+        "C"
+      ]
+    },
+    "sku": null,
+    "source_sha256": "b124b354f82fbfacbb1ea21659e0e6d75206b14a63686522144c3a92cbfc4b01"
+  },
+  "FLUX-LOT20005-APICULTURE-ATELIER-RETARDS-PAIEMENT": {
+    "archive_sha256": "fcf47b649d43e2c3a3e2d597652ccf8ef35131cf2280d6145a92582a4552eb21",
+    "family": "invoice",
+    "guard_required": true,
+    "mode": "retards-paiement",
+    "oracle_input": [
+      {
+        "facture": 100,
+        "id": "A",
+        "jours": 45,
+        "paye": 20
+      },
+      {
+        "facture": 200,
+        "id": "B",
+        "jours": 0,
+        "paye": 200
+      },
+      {
+        "facture": 50,
+        "id": "C",
+        "jours": 1,
+        "paye": 70
+      },
+      {
+        "facture": 30,
+        "id": "D",
+        "jours": 10,
+        "paye": 0
+      }
+    ],
+    "oracle_output": {
+      "resultat": [
+        "A",
+        "D"
+      ]
+    },
+    "sku": null,
+    "source_sha256": "76d2450724ba419f8e40c6f50b18137a4508763dd39ce22cfbb76df91fa2f336"
+  },
+  "FLUX-LOT20006-APICULTURE-ATELIER-BALANCE-AGEE": {
+    "archive_sha256": "d8db0de7a0a3b699fb7bf86a3e906409e9a0e2d8eb3e8644e5782a15f2aab261",
+    "family": "invoice",
+    "guard_required": true,
+    "mode": "balance-agee",
+    "oracle_input": [
+      {
+        "facture": 100,
+        "id": "A",
+        "jours": 45,
+        "paye": 20
+      },
+      {
+        "facture": 200,
+        "id": "B",
+        "jours": 0,
+        "paye": 200
+      },
+      {
+        "facture": 50,
+        "id": "C",
+        "jours": 1,
+        "paye": 70
+      },
+      {
+        "facture": 30,
+        "id": "D",
+        "jours": 10,
+        "paye": 0
+      }
+    ],
+    "oracle_output": {
+      "resultat": 80
+    },
+    "sku": null,
+    "source_sha256": "dbf632a165f41e43ff9dbf31191dc3fec3a772c975f562ba25d101684dd06107"
+  },
+  "FLUX-LOT20007-APICULTURE-ATELIER-ENCAISSEMENTS": {
+    "archive_sha256": "8e390e82c1d76a831ce29214b0a57e6a2b0c53e4e77ed50840f526825aade334",
+    "family": "invoice",
+    "guard_required": true,
+    "mode": "encaissements",
+    "oracle_input": [
+      {
+        "facture": 100,
+        "id": "A",
+        "jours": 45,
+        "paye": 20
+      },
+      {
+        "facture": 200,
+        "id": "B",
+        "jours": 0,
+        "paye": 200
+      },
+      {
+        "facture": 50,
+        "id": "C",
+        "jours": 1,
+        "paye": 70
+      },
+      {
+        "facture": 30,
+        "id": "D",
+        "jours": 10,
+        "paye": 0
+      }
+    ],
+    "oracle_output": {
+      "resultat": 290
+    },
+    "sku": null,
+    "source_sha256": "bd18e027e851db91def6fa1305c62e252b5a93131fe17a8efaabd1dab415ac88"
+  },
+  "FLUX-LOT20008-APICULTURE-ATELIER-FACTURATION": {
+    "archive_sha256": "53635795be067f5b42490170f0482911c3f56c8f7b7ba7c3f7d37e4de878b981",
+    "family": "invoice",
+    "guard_required": true,
+    "mode": "facturation",
+    "oracle_input": [
+      {
+        "facture": 100,
+        "id": "A",
+        "jours": 45,
+        "paye": 20
+      },
+      {
+        "facture": 200,
+        "id": "B",
+        "jours": 0,
+        "paye": 200
+      },
+      {
+        "facture": 50,
+        "id": "C",
+        "jours": 1,
+        "paye": 70
+      },
+      {
+        "facture": 30,
+        "id": "D",
+        "jours": 10,
+        "paye": 0
+      }
+    ],
+    "oracle_output": {
+      "resultat": 380
+    },
+    "sku": null,
+    "source_sha256": "cb9beb86f8ee4bed1de127b0954868074ad3e2dfa6e8105564d280476730ca9b"
+  },
+  "FLUX-LOT20009-APICULTURE-ATELIER-TAUX-RECOUVREMENT": {
+    "archive_sha256": "e9529062e54dfc229c9eaac99405908fdb5442944d507f3e5e3cfa17ad9df624",
+    "family": "invoice",
+    "guard_required": true,
+    "mode": "taux-recouvrement",
+    "oracle_input": [
+      {
+        "facture": 100,
+        "id": "A",
+        "jours": 45,
+        "paye": 20
+      },
+      {
+        "facture": 200,
+        "id": "B",
+        "jours": 0,
+        "paye": 200
+      },
+      {
+        "facture": 50,
+        "id": "C",
+        "jours": 1,
+        "paye": 70
+      },
+      {
+        "facture": 30,
+        "id": "D",
+        "jours": 10,
+        "paye": 0
+      }
+    ],
+    "oracle_output": {
+      "resultat": 0.7105263157894737
+    },
+    "sku": null,
+    "source_sha256": "0948ec7aadb5e788ce45ed74379a904d9c27077166ab2c235d75f6ebc2783704"
+  },
+  "FLUX-LOT2001-APICULTURE-PRODUCTION-ECARTS": {
+    "archive_sha256": "8cd67b82e5049f52a02b3ab9b29432280f7998a35079c1e33b8b886595d3eaec",
+    "family": "group",
+    "guard_required": true,
+    "mode": "ecarts",
+    "oracle_input": [
+      {
+        "groupe": "A",
+        "id": "a",
+        "prevu": 5,
+        "reel": 3
+      },
+      {
+        "groupe": "A",
+        "id": "b",
+        "prevu": 5,
+        "reel": 6
+      },
+      {
+        "groupe": "B",
+        "id": "c",
+        "prevu": 0,
+        "reel": 1
+      }
+    ],
+    "oracle_output": [
+      {
+        "groupe": "A",
+        "resultat": -1
+      },
+      {
+        "groupe": "B",
+        "resultat": 1
+      }
+    ],
+    "sku": null,
+    "source_sha256": "aac7a56942efb7fe9b297f52c0f709d148befc078d19ace753252acdf5dd0c9c"
+  },
+  "FLUX-LOT20010-APICULTURE-ATELIER-PRIORITE-RECOUVREMENT": {
+    "archive_sha256": "499b8d6cb29e81f7ec6073c5426d00041b72c6befb4a1d90f4847ed570073040",
+    "family": "invoice",
+    "guard_required": true,
+    "mode": "priorite-recouvrement",
+    "oracle_input": [
+      {
+        "facture": 100,
+        "id": "A",
+        "jours": 45,
+        "paye": 20
+      },
+      {
+        "facture": 200,
+        "id": "B",
+        "jours": 0,
+        "paye": 200
+      },
+      {
+        "facture": 50,
+        "id": "C",
+        "jours": 1,
+        "paye": 70
+      },
+      {
+        "facture": 30,
+        "id": "D",
+        "jours": 10,
+        "paye": 0
+      }
+    ],
+    "oracle_output": {
+      "resultat": [
+        "A",
+        "D"
+      ]
+    },
+    "sku": null,
+    "source_sha256": "7a4cacf738b6d81c1cb7d0354c5a4857a4923ed000ed7323423157806ab99e54"
+  },
+  "FLUX-LOT20011-APICULTURE-ATELIER-ANCIENNETE-MAX": {
+    "archive_sha256": "4d7511bf99fc56d120ed3b5e2ce6f782f394f37fb27c9763b57a96998f1bf63a",
+    "family": "invoice",
+    "guard_required": true,
+    "mode": "anciennete-max",
+    "oracle_input": [
+      {
+        "facture": 100,
+        "id": "A",
+        "jours": 45,
+        "paye": 20
+      },
+      {
+        "facture": 200,
+        "id": "B",
+        "jours": 0,
+        "paye": 200
+      },
+      {
+        "facture": 50,
+        "id": "C",
+        "jours": 1,
+        "paye": 70
+      },
+      {
+        "facture": 30,
+        "id": "D",
+        "jours": 10,
+        "paye": 0
+      }
+    ],
+    "oracle_output": {
+      "resultat": 45
+    },
+    "sku": null,
+    "source_sha256": "e9e933a74a59ecb3f68245aa09fdf99c9f185dc6ac80d4f221fbe3ca20696d99"
+  },
+  "FLUX-LOT20012-APICULTURE-ATELIER-ANCIENNETE-PONDEREE": {
+    "archive_sha256": "278d0c3a5d506dabc040daf0f4339b9cc9298d00a68928146806b2583ff78169",
+    "family": "invoice",
+    "guard_required": true,
+    "mode": "anciennete-ponderee",
+    "oracle_input": [
+      {
+        "facture": 100,
+        "id": "A",
+        "jours": 45,
+        "paye": 20
+      },
+      {
+        "facture": 200,
+        "id": "B",
+        "jours": 0,
+        "paye": 200
+      },
+      {
+        "facture": 50,
+        "id": "C",
+        "jours": 1,
+        "paye": 70
+      },
+      {
+        "facture": 30,
+        "id": "D",
+        "jours": 10,
+        "paye": 0
+      }
+    ],
+    "oracle_output": {
+      "resultat": 35.45454545454545
+    },
+    "sku": null,
+    "source_sha256": "821f11e6ecbf7d404ba808385a49c9588cfc6bd4613c75774de767d1cfa70292"
+  },
+  "FLUX-LOT20013-APICULTURE-ATELIER-SOLDE-NET": {
+    "archive_sha256": "118c37ccb1767147227382e3377af5a2fd38d79cee5f804ef0abcddad12e7ede",
+    "family": "invoice",
+    "guard_required": true,
+    "mode": "solde-net",
+    "oracle_input": [
+      {
+        "facture": 100,
+        "id": "A",
+        "jours": 45,
+        "paye": 20
+      },
+      {
+        "facture": 200,
+        "id": "B",
+        "jours": 0,
+        "paye": 200
+      },
+      {
+        "facture": 50,
+        "id": "C",
+        "jours": 1,
+        "paye": 70
+      },
+      {
+        "facture": 30,
+        "id": "D",
+        "jours": 10,
+        "paye": 0
+      }
+    ],
+    "oracle_output": {
+      "resultat": 90
+    },
+    "sku": null,
+    "source_sha256": "6ffe195e3da9c691aed9651290ddc40c103a3e5515cc7b2bab971d18bd2139d3"
+  },
+  "FLUX-LOT20014-APICULTURE-ATELIER-NOMBRE-RETARDS": {
+    "archive_sha256": "757537fd9a9718f0444fdf77c0faa3b6534b41bbcb221394b107042722ea467d",
+    "family": "invoice",
+    "guard_required": true,
+    "mode": "nombre-retards",
+    "oracle_input": [
+      {
+        "facture": 100,
+        "id": "A",
+        "jours": 45,
+        "paye": 20
+      },
+      {
+        "facture": 200,
+        "id": "B",
+        "jours": 0,
+        "paye": 200
+      },
+      {
+        "facture": 50,
+        "id": "C",
+        "jours": 1,
+        "paye": 70
+      },
+      {
+        "facture": 30,
+        "id": "D",
+        "jours": 10,
+        "paye": 0
+      }
+    ],
+    "oracle_output": {
+      "resultat": 2
+    },
+    "sku": null,
+    "source_sha256": "8870e8729fa6f97ddd34706c696f50b77b85cb83eaf619201bc584e8842123f2"
+  },
+  "FLUX-LOT20015-APICULTURE-ATELIER-RESTE-PAR-FACTURE": {
+    "archive_sha256": "9fa2905b93d8217a4e93668b4ba0bd739d35f03b006b8b538c42630907c69e5b",
+    "family": "invoice",
+    "guard_required": true,
+    "mode": "reste-par-facture",
+    "oracle_input": [
+      {
+        "facture": 100,
+        "id": "A",
+        "jours": 45,
+        "paye": 20
+      },
+      {
+        "facture": 200,
+        "id": "B",
+        "jours": 0,
+        "paye": 200
+      },
+      {
+        "facture": 50,
+        "id": "C",
+        "jours": 1,
+        "paye": 70
+      },
+      {
+        "facture": 30,
+        "id": "D",
+        "jours": 10,
+        "paye": 0
+      }
+    ],
+    "oracle_output": {
+      "resultat": {
+        "A": 80,
+        "B": 0,
+        "C": 0,
+        "D": 30
+      }
+    },
+    "sku": null,
+    "source_sha256": "1f646e4e4da6b338072435cc53f928ca67dc737f02f883be63db10d879401e2b"
+  },
+  "FLUX-LOT20016-APICULTURE-ATELIER-CREDIT-PAR-FACTURE": {
+    "archive_sha256": "25e9c23fb9e98262b373138a5b4ccb87a345f51dc41d1a39ff6d9bb0437f7216",
+    "family": "invoice",
+    "guard_required": true,
+    "mode": "credit-par-facture",
+    "oracle_input": [
+      {
+        "facture": 100,
+        "id": "A",
+        "jours": 45,
+        "paye": 20
+      },
+      {
+        "facture": 200,
+        "id": "B",
+        "jours": 0,
+        "paye": 200
+      },
+      {
+        "facture": 50,
+        "id": "C",
+        "jours": 1,
+        "paye": 70
+      },
+      {
+        "facture": 30,
+        "id": "D",
+        "jours": 10,
+        "paye": 0
+      }
+    ],
+    "oracle_output": {
+      "resultat": {
+        "A": 0,
+        "B": 0,
+        "C": 20,
+        "D": 0
+      }
+    },
+    "sku": null,
+    "source_sha256": "01398ad8ee5423a37337be0594b4261a1cd65bc577efb941fa17507bb3900c59"
+  },
+  "FLUX-LOT20017-APICULTURE-ATELIER-TAUX-FACTURES-SOLDEES": {
+    "archive_sha256": "175257eb9a480912d11d82677cd801dea2db8b60ec2559131416a2c21dcf0158",
+    "family": "invoice",
+    "guard_required": true,
+    "mode": "taux-factures-soldees",
+    "oracle_input": [
+      {
+        "facture": 100,
+        "id": "A",
+        "jours": 45,
+        "paye": 20
+      },
+      {
+        "facture": 200,
+        "id": "B",
+        "jours": 0,
+        "paye": 200
+      },
+      {
+        "facture": 50,
+        "id": "C",
+        "jours": 1,
+        "paye": 70
+      },
+      {
+        "facture": 30,
+        "id": "D",
+        "jours": 10,
+        "paye": 0
+      }
+    ],
+    "oracle_output": {
+      "resultat": 0.5
+    },
+    "sku": null,
+    "source_sha256": "9a542f7ea4b1099387686fb24dc6d6466be1ba36a7d3b498f00c77a1ff693b7c"
+  },
+  "FLUX-LOT20018-APICULTURE-ATELIER-PLUS-GROS-IMPAYE": {
+    "archive_sha256": "1136547baa97d2fbfe0cb5c7a284b606aa0e25e01c5e81f8eaa35ab54e470c82",
+    "family": "invoice",
+    "guard_required": true,
+    "mode": "plus-gros-impaye",
+    "oracle_input": [
+      {
+        "facture": 100,
+        "id": "A",
+        "jours": 45,
+        "paye": 20
+      },
+      {
+        "facture": 200,
+        "id": "B",
+        "jours": 0,
+        "paye": 200
+      },
+      {
+        "facture": 50,
+        "id": "C",
+        "jours": 1,
+        "paye": 70
+      },
+      {
+        "facture": 30,
+        "id": "D",
+        "jours": 10,
+        "paye": 0
+      }
+    ],
+    "oracle_output": {
+      "resultat": 80
+    },
+    "sku": null,
+    "source_sha256": "cc28a988da65fd1bb4e94dc46298a7fec2dd7bdad990f6b18d4873d4e4610bd1"
+  },
+  "FLUX-LOT20019-APICULTURE-ATELIER-PAIEMENTS-PARTIELS": {
+    "archive_sha256": "5aae531f24434f672f2ee28a7a6c93e32f3571ebd49462e6e0fdf36313bab9b4",
+    "family": "invoice",
+    "guard_required": true,
+    "mode": "paiements-partiels",
+    "oracle_input": [
+      {
+        "facture": 100,
+        "id": "A",
+        "jours": 45,
+        "paye": 20
+      },
+      {
+        "facture": 200,
+        "id": "B",
+        "jours": 0,
+        "paye": 200
+      },
+      {
+        "facture": 50,
+        "id": "C",
+        "jours": 1,
+        "paye": 70
+      },
+      {
+        "facture": 30,
+        "id": "D",
+        "jours": 10,
+        "paye": 0
+      }
+    ],
+    "oracle_output": {
+      "resultat": [
+        "A"
+      ]
+    },
+    "sku": null,
+    "source_sha256": "9cb9c27a8a88390298aba8fd9c2478e7a54e58c586f3e9a7b027f6bd8d4f52f5"
+  },
+  "FLUX-LOT2002-APICULTURE-PRODUCTION-MANQUANTS": {
+    "archive_sha256": "c1407143189fa68d80e0f70253179f60383a6a7e8dde8ba71d2defa8a98cc23b",
+    "family": "group",
+    "guard_required": true,
+    "mode": "manquants",
+    "oracle_input": [
+      {
+        "groupe": "A",
+        "id": "a",
+        "prevu": 5,
+        "reel": 3
+      },
+      {
+        "groupe": "A",
+        "id": "b",
+        "prevu": 5,
+        "reel": 6
+      },
+      {
+        "groupe": "B",
+        "id": "c",
+        "prevu": 0,
+        "reel": 1
+      }
+    ],
+    "oracle_output": [
+      {
+        "groupe": "A",
+        "resultat": 2
+      },
+      {
+        "groupe": "B",
+        "resultat": 0
+      }
+    ],
+    "sku": null,
+    "source_sha256": "1f1a11d4bfacb3bd83841852656069dbf0181a656fface0b007ae6699fde4d3b"
+  },
+  "FLUX-LOT20020-APICULTURE-ATELIER-FACTURES-SANS-PAIEMENT": {
+    "archive_sha256": "22b86f30ca0fb5db270b104e9389cd29e837c01b859d4993b8cd333624df7336",
+    "family": "invoice",
+    "guard_required": true,
+    "mode": "factures-sans-paiement",
+    "oracle_input": [
+      {
+        "facture": 100,
+        "id": "A",
+        "jours": 45,
+        "paye": 20
+      },
+      {
+        "facture": 200,
+        "id": "B",
+        "jours": 0,
+        "paye": 200
+      },
+      {
+        "facture": 50,
+        "id": "C",
+        "jours": 1,
+        "paye": 70
+      },
+      {
+        "facture": 30,
+        "id": "D",
+        "jours": 10,
+        "paye": 0
+      }
+    ],
+    "oracle_output": {
+      "resultat": [
+        "D"
+      ]
+    },
+    "sku": null,
+    "source_sha256": "8d90de19ae23df9dc5f35bd3a67a40b76c9c965bef11c205cde54d38e9d99fdb"
+  },
+  "FLUX-LOT2003-APICULTURE-PRODUCTION-EXCEDENTS": {
+    "archive_sha256": "394d8493a67cd03335678327a12449033f492c0d8e501c16c89a2b28d78005c3",
+    "family": "group",
+    "guard_required": true,
+    "mode": "excedents",
+    "oracle_input": [
+      {
+        "groupe": "A",
+        "id": "a",
+        "prevu": 5,
+        "reel": 3
+      },
+      {
+        "groupe": "A",
+        "id": "b",
+        "prevu": 5,
+        "reel": 6
+      },
+      {
+        "groupe": "B",
+        "id": "c",
+        "prevu": 0,
+        "reel": 1
+      }
+    ],
+    "oracle_output": [
+      {
+        "groupe": "A",
+        "resultat": 1
+      },
+      {
+        "groupe": "B",
+        "resultat": 1
+      }
+    ],
+    "sku": null,
+    "source_sha256": "57e6cb58b223ad8a793979ee259d03201de6658b30e64823906d0183ee0e3d42"
+  },
+  "FLUX-LOT2004-APICULTURE-PRODUCTION-CONFORMITE": {
+    "archive_sha256": "13761ef08b6cbbe7b95aac843c48092e2181842ca6f0244c096ee2896dca61fa",
+    "family": "group",
+    "guard_required": true,
+    "mode": "conformite",
+    "oracle_input": [
+      {
+        "groupe": "A",
+        "id": "a",
+        "prevu": 5,
+        "reel": 3
+      },
+      {
+        "groupe": "A",
+        "id": "b",
+        "prevu": 5,
+        "reel": 6
+      },
+      {
+        "groupe": "B",
+        "id": "c",
+        "prevu": 0,
+        "reel": 1
+      }
+    ],
+    "oracle_output": [
+      {
+        "groupe": "A",
+        "resultat": 0
+      },
+      {
+        "groupe": "B",
+        "resultat": 0
+      }
+    ],
+    "sku": null,
+    "source_sha256": "b4ac50f99251253d725a9a545f5fa49b38418cd40650e6e559bc145ae18a22b1"
+  },
+  "FLUX-LOT2005-APICULTURE-PRODUCTION-TAUX": {
+    "archive_sha256": "5d64a7e803ea1702ee741d90f21689258c540d1ac08b3164805bbc552e1129ed",
+    "family": "group",
+    "guard_required": true,
+    "mode": "taux",
+    "oracle_input": [
+      {
+        "groupe": "A",
+        "id": "a",
+        "prevu": 5,
+        "reel": 3
+      },
+      {
+        "groupe": "A",
+        "id": "b",
+        "prevu": 5,
+        "reel": 6
+      },
+      {
+        "groupe": "B",
+        "id": "c",
+        "prevu": 0,
+        "reel": 1
+      }
+    ],
+    "oracle_output": [
+      {
+        "groupe": "A",
+        "resultat": 0.9
+      },
+      {
+        "groupe": "B",
+        "resultat": null
+      }
+    ],
+    "sku": null,
+    "source_sha256": "0f621cb9c660c50f02dba8a88355e0762f134575cb39492fd99ad57f88979d6e"
+  },
+  "FLUX-LOT2006-APICULTURE-PRODUCTION-PRIORITES": {
+    "archive_sha256": "211cd8aa0fd41d0d45f02c3e2d192277ecf3f66fe2fd4e41886d3923129932ea",
+    "family": "group",
+    "guard_required": true,
+    "mode": "priorites",
+    "oracle_input": [
+      {
+        "groupe": "A",
+        "id": "a",
+        "prevu": 5,
+        "reel": 3
+      },
+      {
+        "groupe": "A",
+        "id": "b",
+        "prevu": 5,
+        "reel": 6
+      },
+      {
+        "groupe": "B",
+        "id": "c",
+        "prevu": 0,
+        "reel": 1
+      }
+    ],
+    "oracle_output": [
+      {
+        "groupe": "A",
+        "resultat": [
+          "a"
+        ]
+      },
+      {
+        "groupe": "B",
+        "resultat": []
+      }
+    ],
+    "sku": null,
+    "source_sha256": "9fbb9a5d59597a79e59bf3bdc3754824cb2bc82d7da69df927a370754981fa20"
+  },
+  "FLUX-LOT2007-APICULTURE-PRODUCTION-TOTAL": {
+    "archive_sha256": "b0f6bfb77ce56d026e892b1a85b8bd3f683800cd3b3f55640f8ce8f52dd4b8ca",
+    "family": "group",
+    "guard_required": true,
+    "mode": "total",
+    "oracle_input": [
+      {
+        "groupe": "A",
+        "id": "a",
+        "prevu": 5,
+        "reel": 3
+      },
+      {
+        "groupe": "A",
+        "id": "b",
+        "prevu": 5,
+        "reel": 6
+      },
+      {
+        "groupe": "B",
+        "id": "c",
+        "prevu": 0,
+        "reel": 1
+      }
+    ],
+    "oracle_output": [
+      {
+        "groupe": "A",
+        "resultat": 9
+      },
+      {
+        "groupe": "B",
+        "resultat": 1
+      }
+    ],
+    "sku": null,
+    "source_sha256": "3fc23ab18a28c22fb16d837f972d996ff5b30ac2e104bbeff8c460b534f0ad8e"
+  },
+  "FLUX-LOT2008-APICULTURE-PRODUCTION-MOYENNE": {
+    "archive_sha256": "01a63f637b673080cd1c784840e6356c9e56b235abbb85f392594a8ec0767436",
+    "family": "group",
+    "guard_required": true,
+    "mode": "moyenne",
+    "oracle_input": [
+      {
+        "groupe": "A",
+        "id": "a",
+        "prevu": 5,
+        "reel": 3
+      },
+      {
+        "groupe": "A",
+        "id": "b",
+        "prevu": 5,
+        "reel": 6
+      },
+      {
+        "groupe": "B",
+        "id": "c",
+        "prevu": 0,
+        "reel": 1
+      }
+    ],
+    "oracle_output": [
+      {
+        "groupe": "A",
+        "resultat": 4.5
+      },
+      {
+        "groupe": "B",
+        "resultat": 1
+      }
+    ],
+    "sku": null,
+    "source_sha256": "5b16a9f138fc6ea66abc407e76bf5f8ec65c9985592271d264e178aa8ca2607f"
+  },
+  "FLUX-LOT2009-APICULTURE-PRODUCTION-MAXIMUM": {
+    "archive_sha256": "979c5ceba61dda1ae0556e333b8fa028dfd118efebe19a51ab0af35ced21d939",
+    "family": "group",
+    "guard_required": true,
+    "mode": "maximum",
+    "oracle_input": [
+      {
+        "groupe": "A",
+        "id": "a",
+        "prevu": 5,
+        "reel": 3
+      },
+      {
+        "groupe": "A",
+        "id": "b",
+        "prevu": 5,
+        "reel": 6
+      },
+      {
+        "groupe": "B",
+        "id": "c",
+        "prevu": 0,
+        "reel": 1
+      }
+    ],
+    "oracle_output": [
+      {
+        "groupe": "A",
+        "resultat": 6
+      },
+      {
+        "groupe": "B",
+        "resultat": 1
+      }
+    ],
+    "sku": null,
+    "source_sha256": "17d5da5a577e499770179ed2685c221ad8432bec4fc5ab9d9eb877603560f79a"
+  },
+  "FLUX-LOT2010-APICULTURE-PRODUCTION-DISPERSION": {
+    "archive_sha256": "7b16a9a83b1a591ef4e2222b7696fe2ef4b5662be548b18ea9e8fffd3788a8da",
+    "family": "group",
+    "guard_required": true,
+    "mode": "dispersion",
+    "oracle_input": [
+      {
+        "groupe": "A",
+        "id": "a",
+        "prevu": 5,
+        "reel": 3
+      },
+      {
+        "groupe": "A",
+        "id": "b",
+        "prevu": 5,
+        "reel": 6
+      },
+      {
+        "groupe": "B",
+        "id": "c",
+        "prevu": 0,
+        "reel": 1
+      }
+    ],
+    "oracle_output": [
+      {
+        "groupe": "A",
+        "resultat": 3
+      },
+      {
+        "groupe": "B",
+        "resultat": 0
+      }
+    ],
+    "sku": null,
+    "source_sha256": "a266643f48158ffd528d6453f6adcfb599adb8a242075e1858327d7372022c8c"
+  },
+  "FLUX-LOT3001-APICULTURE-ACHATS-COUT-TOTAL": {
+    "archive_sha256": "e7aba9d3ab426051ec2a66e79559bca8d7d8ef3544a8a650e3afda7e954e699d",
+    "family": "series",
+    "guard_required": true,
+    "mode": "cout-total",
+    "oracle_input": [
+      1,
+      2,
+      6,
+      7
+    ],
+    "oracle_output": {
+      "resultat": 16,
+      "sku": "FLUX-LOT3001-apiculture-achats-cout-total"
+    },
+    "sku": "FLUX-LOT3001-apiculture-achats-cout-total",
+    "source_sha256": "a6897189967e609f970984a44f867e21a9fde8c56f35c159ddfdb42977f0fae9"
+  },
+  "FLUX-LOT3002-APICULTURE-ACHATS-COUT-MOYEN": {
+    "archive_sha256": "cbdcfddba0aae624087ae521596cde4c3aebde8409ef7390452c9e41d36cb0e1",
+    "family": "series",
+    "guard_required": true,
+    "mode": "cout-moyen",
+    "oracle_input": [
+      1,
+      2,
+      6,
+      7
+    ],
+    "oracle_output": {
+      "resultat": 4,
+      "sku": "FLUX-LOT3002-apiculture-achats-cout-moyen"
+    },
+    "sku": "FLUX-LOT3002-apiculture-achats-cout-moyen",
+    "source_sha256": "62ca2ffaf7a4dfd47ce495a230f8cb9413d36dd4fbc36d07c9bdefd9a7f5da02"
+  },
+  "FLUX-LOT3003-APICULTURE-ACHATS-PIC-CHARGE": {
+    "archive_sha256": "c97cb4f8a6a55635287156f6892e5dcead74dde7ba010d1a0673cb6034d63ff2",
+    "family": "series",
+    "guard_required": true,
+    "mode": "pic-charge",
+    "oracle_input": [
+      1,
+      2,
+      6,
+      7
+    ],
+    "oracle_output": {
+      "resultat": 7,
+      "sku": "FLUX-LOT3003-apiculture-achats-pic-charge"
+    },
+    "sku": "FLUX-LOT3003-apiculture-achats-pic-charge",
+    "source_sha256": "5b6397135fb78aa502acc8798214f0333a096cce918b6ec066a592517cb14eac"
+  },
+  "FLUX-LOT3004-APICULTURE-ACHATS-MINIMUM": {
+    "archive_sha256": "b909a57afec9dd5a298e93dc06e8a95696444abc32340640e843aaed4f2b90f0",
+    "family": "series",
+    "guard_required": true,
+    "mode": "minimum",
+    "oracle_input": [
+      1,
+      2,
+      6,
+      7
+    ],
+    "oracle_output": {
+      "resultat": 1,
+      "sku": "FLUX-LOT3004-apiculture-achats-minimum"
+    },
+    "sku": "FLUX-LOT3004-apiculture-achats-minimum",
+    "source_sha256": "6502aeda1f95df2fd1aaf808d8c74e51e33ab30d12bbd51452b5b0d8bfa684fa"
+  },
+  "FLUX-LOT3005-APICULTURE-ACHATS-AMPLITUDE": {
+    "archive_sha256": "d7f2f3703b36b9326e47eb8762d53107bca59026cdc3b419c873d02b3370269c",
+    "family": "series",
+    "guard_required": true,
+    "mode": "amplitude",
+    "oracle_input": [
+      1,
+      2,
+      6,
+      7
+    ],
+    "oracle_output": {
+      "resultat": 6,
+      "sku": "FLUX-LOT3005-apiculture-achats-amplitude"
+    },
+    "sku": "FLUX-LOT3005-apiculture-achats-amplitude",
+    "source_sha256": "478fe915f6be8195ce7a5b19d51a21f04f882a14713bed67a47f5084e3657476"
+  },
+  "FLUX-LOT3006-APICULTURE-ACHATS-MEDIANE": {
+    "archive_sha256": "b8c005f3c35ee7977b532bfe392c64a701953558485884cfebe9d8342e49fd7d",
+    "family": "series",
+    "guard_required": true,
+    "mode": "mediane",
+    "oracle_input": [
+      1,
+      2,
+      6,
+      7
+    ],
+    "oracle_output": {
+      "resultat": 4,
+      "sku": "FLUX-LOT3006-apiculture-achats-mediane"
+    },
+    "sku": "FLUX-LOT3006-apiculture-achats-mediane",
+    "source_sha256": "e823a9500047f0c45a7cf91d4ac9af44d698e7f63faccb12c6d98e2c970ccb1f"
+  },
+  "FLUX-LOT3007-APICULTURE-ACHATS-VARIANCE": {
+    "archive_sha256": "e7b4a5215c046d5801abb5bd671f0e3f7ac2ca6be490d9b204d307e74d61d264",
+    "family": "series",
+    "guard_required": true,
+    "mode": "variance",
+    "oracle_input": [
+      1,
+      2,
+      6,
+      7
+    ],
+    "oracle_output": {
+      "resultat": 6.5,
+      "sku": "FLUX-LOT3007-apiculture-achats-variance"
+    },
+    "sku": "FLUX-LOT3007-apiculture-achats-variance",
+    "source_sha256": "41d427c437b386b5bdcf3fbd903348a0f19c9a79889deee840b02c449cebb279"
+  },
+  "FLUX-LOT3008-APICULTURE-ACHATS-ECART-TYPE": {
+    "archive_sha256": "5cd68093c2e0ee6f1f41c93b4ae8ab1411c01d4118aecd5779a65a4fa11d4322",
+    "family": "series",
+    "guard_required": true,
+    "mode": "ecart-type",
+    "oracle_input": [
+      1,
+      2,
+      6,
+      7
+    ],
+    "oracle_output": {
+      "resultat": 2.5495097567963922,
+      "sku": "FLUX-LOT3008-apiculture-achats-ecart-type"
+    },
+    "sku": "FLUX-LOT3008-apiculture-achats-ecart-type",
+    "source_sha256": "da42c9ac75287ab851126b4a8f43b841b6f77cf33acef78e8cb77c27d76b8705"
+  },
+  "FLUX-LOT3009-APICULTURE-ACHATS-CUMUL": {
+    "archive_sha256": "711a9092e7cdb49a3b12ee13dfb4dc1ff041d1f6407257c785e2f25e30598eb9",
+    "family": "series",
+    "guard_required": true,
+    "mode": "cumul",
+    "oracle_input": [
+      1,
+      2,
+      6,
+      7
+    ],
+    "oracle_output": {
+      "resultat": [
+        1,
+        3,
+        9,
+        16
+      ],
+      "sku": "FLUX-LOT3009-apiculture-achats-cumul"
+    },
+    "sku": "FLUX-LOT3009-apiculture-achats-cumul",
+    "source_sha256": "1cd4b81afe79cc2b89b65786025618da8dd66682353e03919244223ac1cdc891"
+  },
+  "FLUX-LOT3010-APICULTURE-ACHATS-CLASSEMENT": {
+    "archive_sha256": "9445b124ea91d6e8d41812b4d858ffbbc3946ad858e6439bf9803d9d0347f36d",
+    "family": "series",
+    "guard_required": true,
+    "mode": "classement",
+    "oracle_input": [
+      1,
+      2,
+      6,
+      7
+    ],
+    "oracle_output": {
+      "resultat": [
+        7,
+        6,
+        2,
+        1
+      ],
+      "sku": "FLUX-LOT3010-apiculture-achats-classement"
+    },
+    "sku": "FLUX-LOT3010-apiculture-achats-classement",
+    "source_sha256": "f0f4952ffe9fdcd308e77aea23163eeaaa0a8bdcfd3841db7b740bd2861603d7"
+  },
+  "FLUX-LOT5001-APICULTURE-ATELIER-FIFO": {
+    "archive_sha256": "38c67983e819bf6d1fc0b0e8d82e75e5e937390c1e355663fc17b7073e9aa28f",
+    "family": "inventory",
+    "guard_required": true,
+    "mode": "fifo",
+    "oracle_input": [
+      {
+        "cost": 5,
+        "date": 2,
+        "id": "a",
+        "qty": 2
+      },
+      {
+        "cost": 4,
+        "date": 1,
+        "id": "b",
+        "qty": 3
+      },
+      {
+        "cost": 9,
+        "date": 3,
+        "id": "c",
+        "qty": 1
+      }
+    ],
+    "oracle_output": [
+      {
+        "cost": 4,
+        "date": 1,
+        "id": "b",
+        "qty": 3
+      },
+      {
+        "cost": 5,
+        "date": 2,
+        "id": "a",
+        "qty": 2
+      },
+      {
+        "cost": 9,
+        "date": 3,
+        "id": "c",
+        "qty": 1
+      }
+    ],
+    "sku": null,
+    "source_sha256": "a2d9f37ae0d81ef61e33d170287611b1f611f51c2b400d1d6158323dcef1baf4"
+  },
+  "FLUX-LOT5002-APICULTURE-ATELIER-VALORISATION": {
+    "archive_sha256": "0a03249c25b0184ad5836958c40e628ef465c179b3908c330b3dde632010ffb6",
+    "family": "inventory",
+    "guard_required": true,
+    "mode": "valorisation",
+    "oracle_input": [
+      {
+        "cost": 5,
+        "date": 2,
+        "id": "a",
+        "qty": 2
+      },
+      {
+        "cost": 4,
+        "date": 1,
+        "id": "b",
+        "qty": 3
+      },
+      {
+        "cost": 9,
+        "date": 3,
+        "id": "c",
+        "qty": 1
+      }
+    ],
+    "oracle_output": 31,
+    "sku": null,
+    "source_sha256": "569a205334cad7bfbf1dff84a975a13881cc6fb022ee962b7cee4568939b18b8"
+  },
+  "FLUX-LOT5003-APICULTURE-ATELIER-COUT-UNITAIRE": {
+    "archive_sha256": "c2f2627d00c1db92dd3458e933abec719e89d1bec82bf0bead4d16df1c352d50",
+    "family": "inventory",
+    "guard_required": true,
+    "mode": "cout-unitaire",
+    "oracle_input": [
+      {
+        "cost": 5,
+        "date": 2,
+        "id": "a",
+        "qty": 2
+      },
+      {
+        "cost": 4,
+        "date": 1,
+        "id": "b",
+        "qty": 3
+      },
+      {
+        "cost": 9,
+        "date": 3,
+        "id": "c",
+        "qty": 1
+      }
+    ],
+    "oracle_output": 5.166666666666667,
+    "sku": null,
+    "source_sha256": "09bf6aca6b3084c88ee86e4a6b2201c5b8d4c796aef009c05ac8b09f300a15f7"
+  },
+  "FLUX-LOT5004-APICULTURE-ATELIER-ALERTES-STOCK": {
+    "archive_sha256": "a0ae90cf4793e6117c2b668fd6fb33a6795d950c7a1e468a5839117ca50ad660",
+    "family": "inventory",
+    "guard_required": true,
+    "mode": "alertes-stock",
+    "oracle_input": [
+      {
+        "cost": 5,
+        "date": 2,
+        "id": "a",
+        "qty": 2
+      },
+      {
+        "cost": 4,
+        "date": 1,
+        "id": "b",
+        "qty": 3
+      },
+      {
+        "cost": 9,
+        "date": 3,
+        "id": "c",
+        "qty": 1
+      }
+    ],
+    "oracle_output": [
+      "a",
+      "c"
+    ],
+    "sku": null,
+    "source_sha256": "0ced8120a8b38909b180855da7137eea444b66cfc8de5ccce54a5d500acc7312"
+  },
+  "FLUX-LOT5005-APICULTURE-ATELIER-BUDGET": {
+    "archive_sha256": "783c24b2e8e0ee8572da3c32a6abd795a8c800c357a86a79afabda05bddb578f",
+    "family": "inventory",
+    "guard_required": true,
+    "mode": "budget",
+    "oracle_input": [
+      {
+        "cost": 5,
+        "date": 2,
+        "id": "a",
+        "qty": 2
+      },
+      {
+        "cost": 4,
+        "date": 1,
+        "id": "b",
+        "qty": 3
+      },
+      {
+        "cost": 9,
+        "date": 3,
+        "id": "c",
+        "qty": 1
+      }
+    ],
+    "oracle_output": 69,
+    "sku": null,
+    "source_sha256": "94ec4428da6d169a7e98b7936e12d8045c6a0a1958f7f7cd1e04716ceed8c370"
+  },
+  "FLUX-LOT5006-APICULTURE-ATELIER-CONCENTRATION": {
+    "archive_sha256": "63b307fcc65a344058e02db46122f6d0828cf5e42cca248c7d4b24899f3e8129",
+    "family": "inventory",
+    "guard_required": true,
+    "mode": "concentration",
+    "oracle_input": [
+      {
+        "cost": 5,
+        "date": 2,
+        "id": "a",
+        "qty": 2
+      },
+      {
+        "cost": 4,
+        "date": 1,
+        "id": "b",
+        "qty": 3
+      },
+      {
+        "cost": 9,
+        "date": 3,
+        "id": "c",
+        "qty": 1
+      }
+    ],
+    "oracle_output": 0.5,
+    "sku": null,
+    "source_sha256": "de94120c9cfe193446f153ea7daa55d79ebfe07bafbceba181a5efcf4b32b984"
+  },
+  "FLUX-LOT5007-APICULTURE-ATELIER-PRIORITE-COUT": {
+    "archive_sha256": "63b7457011a215e4158530b3e5dc9085c0908fd0f735f18a23039a5fa60fe452",
+    "family": "inventory",
+    "guard_required": true,
+    "mode": "priorite-cout",
+    "oracle_input": [
+      {
+        "cost": 5,
+        "date": 2,
+        "id": "a",
+        "qty": 2
+      },
+      {
+        "cost": 4,
+        "date": 1,
+        "id": "b",
+        "qty": 3
+      },
+      {
+        "cost": 9,
+        "date": 3,
+        "id": "c",
+        "qty": 1
+      }
+    ],
+    "oracle_output": [
+      "b",
+      "a",
+      "c"
+    ],
+    "sku": null,
+    "source_sha256": "d0ba0eac0440f40fec4e5c44de6642365b3bfc3b86957293de9acf4efc468ba1"
+  },
+  "FLUX-LOT5008-APICULTURE-ATELIER-ECHEANCES": {
+    "archive_sha256": "f353c8e22519b60d7b91c4102f900851a1aadef9019de3d009ec89faffa5c22a",
+    "family": "inventory",
+    "guard_required": true,
+    "mode": "echeances",
+    "oracle_input": [
+      {
+        "cost": 5,
+        "date": 2,
+        "id": "a",
+        "qty": 2
+      },
+      {
+        "cost": 4,
+        "date": 1,
+        "id": "b",
+        "qty": 3
+      },
+      {
+        "cost": 9,
+        "date": 3,
+        "id": "c",
+        "qty": 1
+      }
+    ],
+    "oracle_output": [
+      "b"
+    ],
+    "sku": null,
+    "source_sha256": "66e34b4cc85cca68f1cfe1ea141f316d5d8f2a44b67dc2956b02d6544a3139a3"
+  },
+  "FLUX-LOT5009-APICULTURE-ATELIER-INVENTAIRE": {
+    "archive_sha256": "84eebbb352bc127b3a6085878b5ba99b88caa7442de96079e76eff976965694e",
+    "family": "inventory",
+    "guard_required": true,
+    "mode": "inventaire",
+    "oracle_input": [
+      {
+        "cost": 5,
+        "date": 2,
+        "id": "a",
+        "qty": 2
+      },
+      {
+        "cost": 4,
+        "date": 1,
+        "id": "b",
+        "qty": 3
+      },
+      {
+        "cost": 9,
+        "date": 3,
+        "id": "c",
+        "qty": 1
+      }
+    ],
+    "oracle_output": {
+      "a": 2,
+      "b": 3,
+      "c": 1
+    },
+    "sku": null,
+    "source_sha256": "c95eb0155c3fc332f0f3016935f36f65b0c689e6fe0f511ed937ab4c72f41326"
+  },
+  "FLUX-LOT5010-APICULTURE-ATELIER-REAPPROVISIONNEMENT": {
+    "archive_sha256": "7d8466638b5848ce06f23f10d3f09877e2b3aeb4b8baa2b9a112eb91cc9b6a73",
+    "family": "inventory",
+    "guard_required": true,
+    "mode": "reapprovisionnement",
+    "oracle_input": [
+      {
+        "cost": 5,
+        "date": 2,
+        "id": "a",
+        "qty": 2
+      },
+      {
+        "cost": 4,
+        "date": 1,
+        "id": "b",
+        "qty": 3
+      },
+      {
+        "cost": 9,
+        "date": 3,
+        "id": "c",
+        "qty": 1
+      }
+    ],
+    "oracle_output": {
+      "a": 3,
+      "b": 2,
+      "c": 4
+    },
+    "sku": null,
+    "source_sha256": "ff0a233575eef5489421ed469ee674dfedc62456c7171cc1d68d29e5b8b03947"
+  }
+}
