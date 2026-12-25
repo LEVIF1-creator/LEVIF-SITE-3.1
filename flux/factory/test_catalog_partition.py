@@ -138,7 +138,7 @@ class PartitionTests(unittest.TestCase):
         with patch.object(md,'verified',return_value=proofs):
             rows=md.public_metadata(Path('.'),Path('.'))
         remote=Remote([]);cp.publish_partitioned(remote,export(rows),factory.merge_public_feed)
-        self.assertEqual(len(remote.rows()),9)
+        self.assertEqual(len(remote.rows()),12)
         self.assertTrue(all('technical_evidence' not in row and 'description' in row for row in remote.rows()))
         prior=remote.commits
         for row in rows:

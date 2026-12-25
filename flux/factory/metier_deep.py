@@ -184,7 +184,54 @@ PROFILES.update({'campaign_metrics': {'id': 'METIER-FLUX-METIERS-LOT-30-M1716',
                                '--rapport',
                                '{2}']}})
 COMMA_REPORTS=('sav_accessoires','transmissions','catalogue_canaux')
-SEMICOLON_REPORTS=('correction_history','campaign_visas','campaign_metrics','acceptance_coverage','timing_sequences')
+PROFILES.update({'document_reviews': {'id': 'METIER-FLUX-METIERS-LOT-32-H1227',
+                      'sha': '3a6a9b9a48924f40b000ce8db4b5d1b06d5c5464e336191cf7acaa6f917467fd',
+                      'metier': 'H1227',
+                      'name': 'Suivi des avis de lecteurs par version '
+                              'documentaire',
+                      'members': {'revues.py': 'eb8036eef18b47df7014ed2da8219139f7d3c7ed68e9abc9e19b44b1e2d1a358',
+                                  'importer.py': '9188634d40e57158e7ce48d9d33d5a2202ced7442f6e72e9c770ba0f6d4ab798'},
+                      'labels': ['Plan des lecteurs CSV',
+                                 'Registre des avis CSV',
+                                 'Rapport JSON (nouveau)'],
+                      'args': ['--plan',
+                               '{0}',
+                               '--releve',
+                               '{1}',
+                               '--rapport',
+                               '{2}']},
+ 'transfer_receipts': {'id': 'METIER-FLUX-METIERS-LOT-32-I1303',
+                       'sha': 'b973a81541f3431e8075203f1172ee419aa7596979cebe3d601cc5593d27770a',
+                       'metier': 'I1303',
+                       'name': 'Contrôle des réceptions de transferts par site',
+                       'members': {'transferts.py': '3e9d5145733c97fffd48cdfe0d4b4e98d54f5c8a7394ba82ae94433c2248c7d8',
+                                   'importer.py': '9188634d40e57158e7ce48d9d33d5a2202ced7442f6e72e9c770ba0f6d4ab798'},
+                       'labels': ['Bordereaux de départ CSV',
+                                  'Réceptions déclarées CSV',
+                                  'Rapport JSON (nouveau)'],
+                       'args': ['--plan',
+                                '{0}',
+                                '--releve',
+                                '{1}',
+                                '--rapport',
+                                '{2}']},
+ 'return_appointments': {'id': 'METIER-FLUX-METIERS-LOT-32-I1637',
+                         'sha': '1ad5335a1f6e6f54470d4e84e4ad82826e76e55614a79d43d45fc10289256c71',
+                         'metier': 'I1637',
+                         'name': 'Contrôle des dates de restitution annoncées '
+                                 'et confirmées',
+                         'members': {'rendezvous.py': 'dba9315ff32b719ed5322df2d07e5e65c719dccd9fd2344c3a213408815152c5',
+                                     'importer.py': '9188634d40e57158e7ce48d9d33d5a2202ced7442f6e72e9c770ba0f6d4ab798'},
+                         'labels': ['Engagements de restitution CSV',
+                                    'Confirmations CSV',
+                                    'Rapport JSON (nouveau)'],
+                         'args': ['--plan',
+                                  '{0}',
+                                  '--releve',
+                                  '{1}',
+                                  '--rapport',
+                                  '{2}']}})
+SEMICOLON_REPORTS=('correction_history','campaign_visas','campaign_metrics','acceptance_coverage','timing_sequences','document_reviews','transfer_receipts','return_appointments')
 JSON_REPORTS=COMMA_REPORTS+('portfolio_motion',)+SEMICOLON_REPORTS
 REV='metier-deep1'
 # These exact helpers wrote csv.writer CRLF through text-mode default newline
@@ -227,6 +274,8 @@ SKUS.update({'portfolio_motion': 'FLUX-METIER-D1417-MOUVEMENTS-PORTEFEUILLE-V1',
 DESCRIPTIONS.update({'portfolio_motion': 'Compare deux instantanés de portefeuille commercial, distingue les clôtures, réouvertures, changements d’étape et références absentes du second export sans les interpréter comme des ventes.', 'correction_history': 'Reconstitue l’état des corrections documentaires à une date choisie, repère celles rouvertes ou en retard, les clôtures hors délai et les événements sans dossier.', 'campaign_visas': 'Compare le planning de campagne aux versions et fenêtres de validation autorisées par support et canal. Identifie les visas absents, expirés, divergents et les conflits de créneaux sans publier.'})
 SKUS.update({'campaign_metrics': 'FLUX-METIER-M1716-COMPTEURS-CAMPAGNE-V1', 'acceptance_coverage': 'FLUX-METIER-M1881-COUVERTURE-RECETTE-V1', 'timing_sequences': 'FLUX-METIER-L1304-MINUTAGE-SEQUENCES-V1'})
 DESCRIPTIONS.update({'campaign_metrics': 'Rapproche les fenêtres de mesure prévues et les compteurs relevés par campagne et canal. Identifie les mesures absentes, incohérentes et hors périmètre avant de présenter un taux comparable.', 'acceptance_coverage': 'Rapproche les cas de recette prévus et leurs résultats déclarés : cas non exécutés, versions obsolètes, échecs et cas hors périmètre sont distingués avant toute validation.', 'timing_sequences': 'Compare les intervalles prévus aux minutages effectivement relevés par séquence. Repère les débuts trop précoces, fins tardives et séquences absentes ou hors feuille.'})
+SKUS.update({'document_reviews': 'FLUX-METIER-H1227-AVIS-LECTEURS-V1', 'transfer_receipts': 'FLUX-METIER-I1303-RECEPTIONS-SITES-V1', 'return_appointments': 'FLUX-METIER-I1637-CONFIRMATIONS-RESTITUTION-V1'})
+DESCRIPTIONS.update({'document_reviews': 'Compare les lecteurs attendus, la révision du document et les avis déclarés. Distingue les retours manquants, les réserves, les demandes de relecture et les avis sur une version obsolète.', 'transfer_receipts': 'Rapproche les bordereaux de transfert des réceptions déclarées. Signale la réception absente, le site divergent, les dates incohérentes et les réceptions non référencées.', 'return_appointments': 'Compare les engagements de restitution et les confirmations déclarées. Distingue les dates avancées ou repoussées, les propositions, les annulations et les révisions obsolètes.'})
 LAUNCHER='''import subprocess,sys
 from pathlib import Path
 LABELS={labels!r}
@@ -316,6 +365,22 @@ GUIDES.update({'campaign_metrics': ('campagne;canal;date_debut;date_fin',
                       'Bornes en secondes entières de même origine temporelle. '
                       'Un identifiant de séquence unique, début strictement '
                       'inférieur à fin. Ne lit ni ne modifie les médias.')})
+GUIDES.update({'document_reviews': ('document;lecteur;revision',
+                      'document;lecteur;revision;avis',
+                      'Un couple document/lecteur unique. Avis '
+                      'lu/reserve/relecture, version attendue exacte. Le '
+                      'rapport récapitule la couverture sans envoyer ni '
+                      'valider de documents.'),
+ 'transfer_receipts': ('transfert;source;site_attendu;date_depart',
+                       'transfert;site_recepteur;date_recue',
+                       'Un identifiant de transfert unique, sites distincts et '
+                       'dates AAAA-MM-JJ. Écarts déclarés, sans transfert de '
+                       'matériel ni modification de stock.'),
+ 'return_appointments': ('dossier;date_annoncee;revision_engagement',
+                         'dossier;date_confirmee;revision_engagement;confirmation',
+                         'Dates AAAA-MM-JJ, dossier unique, confirmation '
+                         'confirmee/proposee/annulee. Aucun rendez-vous n’est '
+                         'créé, modifié ou envoyé.')})
 def build(raw,name,inspect,privacy):
     p=PROFILES[name]
     if recovery.sha(raw)!=p['sha']:raise ValueError('original SHA mismatch')
@@ -404,8 +469,9 @@ SPECS.update({'architecte':(3280,2080),'service':(3330,2580),'projection':(3300,
 SPECS.update({'sav_accessoires':(5400,3000),'transmissions':(6000,2400),'catalogue_canaux':(5400,2400)})
 SPECS.update({'portfolio_motion':(7000,3500),'correction_history':(6000,3000),'campaign_visas':(5000,3000)})
 SPECS.update({'campaign_metrics':(5000,3000),'acceptance_coverage':(5000,3000),'timing_sequences':(4000,2500)})
+SPECS.update({'document_reviews':(5000,3000),'transfer_receipts':(5000,3000),'return_appointments':(5600,3200)})
 ALERT_COUNTS={name:spec[1] for name,spec in SPECS.items()}
-ALERT_COUNTS.update({'photo':1080,'bat':1092,'service':2130,'projection':2100,'correction_history':2500,'campaign_visas':2000,'campaign_metrics':2500,'acceptance_coverage':2500,'timing_sequences':2000})
+ALERT_COUNTS.update({'photo':1080,'bat':1092,'service':2130,'projection':2100,'correction_history':2500,'campaign_visas':2000,'campaign_metrics':2500,'acceptance_coverage':2500,'timing_sequences':2000,'document_reviews':2500,'transfer_receipts':2500,'return_appointments':2800})
 
 def records(state):
     p=Path(state)/'metier-deep-status.json'

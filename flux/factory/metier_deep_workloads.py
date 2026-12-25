@@ -423,3 +423,36 @@ def timing_sequences(root):
     return metier_plan_report(root,['sequence','debut_min_s','fin_max_s'],['sequence','debut_releve_s','fin_releve_s'],p,a,dict(revue=rows),len(rows))
 
 WORKLOADS.update({'campaign_metrics':campaign_metrics,'acceptance_coverage':acceptance_coverage,'timing_sequences':timing_sequences})
+
+def document_reviews(root):
+    p=[];a=[];rows=[];coverage={}
+    for g in range(500):
+        k=f'D{g:04}'
+        p.extend((k,s,'V2') for s in 'ABCDE')
+        a.extend([(k,'A','V2','lu'),(k,'B','V2','reserve'),(k,'C','V2','relecture'),(k,'D','V1','lu'),(k,'F','V2','lu')])
+        for reader,wanted,got,status in [('A','V2','V2','lu'),('B','V2','V2','reserve'),('C','V2','V2','relecture'),('D','V2','V1','avis_version_obsolete'),('E','V2',None,'avis_manquant'),('F',None,'V2','lecteur_non_prevu')]:
+            rows.append(dict(document=k,lecteur=reader,revision_voulue=wanted,revision_lue=got,statut=status))
+        coverage[k]={'attendus':5,'lus':1}
+    return metier_plan_report(root,['document','lecteur','revision'],['document','lecteur','revision','avis'],p,a,dict(revue=rows,couverture=coverage),len(rows))
+
+def transfer_receipts(root):
+    p=[];a=[];rows=[]
+    for g in range(500):
+        k=f'T{g:04}';depart='2026-12-10';recu='2026-12-11';early='2026-12-09'
+        p.extend((k+s,'SOURCE','DEST',depart) for s in 'ABCDE')
+        a.extend([(k+'A','DEST',recu),(k+'B','DEST',early),(k+'C','OTHER',recu),(k+'D','OTHER',early),(k+'F','DEST',recu)])
+        for suffix,wanted,got,flags in [('A','DEST','DEST',[]),('B','DEST','DEST',['reception_avant_depart']),('C','DEST','OTHER',['site_divergent']),('D','DEST','OTHER',['reception_avant_depart','site_divergent']),('E','DEST',None,['reception_non_renseignee']),('F',None,'DEST',['transfert_non_reference'])]:
+            rows.append(dict(transfert=k+suffix,site_attendu=wanted,site_recepteur=got,statut=flags[0] if flags else 'concordant',ecarts=flags))
+    return metier_plan_report(root,['transfert','source','site_attendu','date_depart'],['transfert','site_recepteur','date_recue'],p,a,dict(revue=rows),len(rows))
+
+def return_appointments(root):
+    p=[];a=[];rows=[]
+    for g in range(400):
+        k=f'R{g:04}';d='2026-12-20';early='2026-12-19';late='2026-12-21'
+        p.extend((k+s,d,'V2') for s in 'ABCDEFG')
+        a.extend([(k+'A',d,'V2','confirmee'),(k+'B',early,'V2','confirmee'),(k+'C',late,'V2','confirmee'),(k+'D',d,'V1','confirmee'),(k+'E',d,'V2','annulee'),(k+'F',d,'V2','proposee'),(k+'H',d,'V2','confirmee')])
+        for suf,wanted,got,status in [('A',d,d,'date_confirmee'),('B',d,early,'date_avancee'),('C',d,late,'date_repoussee'),('D',d,d,'revision_obsolete'),('E',d,d,'annulation_a_verifier'),('F',d,d,'proposition_non_confirmee'),('G',d,None,'sans_confirmation'),('H',None,d,'hors_dossier')]:
+            rows.append(dict(dossier=k+suf,date_annoncee=wanted,date_relevee=got,statut=status))
+    return metier_plan_report(root,['dossier','date_annoncee','revision_engagement'],['dossier','date_confirmee','revision_engagement','confirmation'],p,a,dict(revue=rows),len(rows))
+
+WORKLOADS.update({'document_reviews':document_reviews,'transfer_receipts':transfer_receipts,'return_appointments':return_appointments})
