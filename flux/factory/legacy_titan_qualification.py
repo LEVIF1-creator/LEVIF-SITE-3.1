@@ -87,11 +87,30 @@ def optimized_bom_source(code):
     if code.count(old)!=1:raise ValueError("BOM source fragment mismatch")
     return code.replace(old,new,1)
 
+def modern_pack_source(code):
+    pairs=(
+        ('reader=csv.DictReader(f)', 'reader=csv.DictReader(f,strict=True)'),
+        ('any(ord(c)<32 for c in v)', 'any(ord(c)<32 or ord(c)==127 for c in v)'),
+        ('            for k in ("order_id","line_id","sku","warehouse"):\n                if k in row and row[k].lstrip().startswith(("=","+","-","@")):raise ValueError("unsafe CSV identifier")',
+         '            if any(v.lstrip().startswith(("=","+","-","@")) for v in row.values()):raise ValueError("unsafe CSV input")'),
+    )
+    for old,new in pairs:
+        if code.count(old)!=1:raise ValueError('modern compiler template mismatch')
+        code=code.replace(old,new,1)
+    return code
+
+def example_csv(header,rows):
+    stream=io.StringIO(newline='');csv.writer(stream,lineterminator='\r\n').writerows([header.split(',')]+rows)
+    return stream.getvalue().encode('utf-8-sig')
+
+def check_count(name,p):
+    return 10+(name=='INVOICE-INSTALLMENT-SCHEDULE' or 'kind' in p)+2*bool(p.get('modern_pack'))
+
 def revision_for(p):
     return p.get('revision','legacy-safe2')
 
 def revision_scope(name,p,revision):
-    checks=10+(name=='INVOICE-INSTALLMENT-SCHEDULE' or 'kind' in p)
+    checks=check_count(name,p)
     if revision==revision_for(p):return p['input_rows'],p['output_rows'],checks
     if revision=='legacy-safe2' and p.get('revision')=='legacy-fast3':return p['previous_input_rows'],p['previous_output_rows'],checks
     return None
@@ -101,29 +120,36 @@ def prepare(raw,name,inspect,privacy,spec=None):
  if recovery.sha(raw)!=p['archive_sha256']:raise ValueError('original archive SHA mismatch')
  with zipfile.ZipFile(io.BytesIO(raw)) as z:
   inspect(z);privacy(z);expected={'app.py','example.csv','README.txt','START.bat'}
-  if ('kind' in p or p.get('optimized') in ('carton_bitset','schedule_rank')) and set(z.namelist())==expected|{'launcher.py','GUIDE-FR.txt'}:
+  if ('kind' in p or p.get('modern_pack') or p.get('optimized') in ('carton_bitset','schedule_rank')) and set(z.namelist())==expected|{'launcher.py','GUIDE-FR.txt'}:
    expected|={'launcher.py','GUIDE-FR.txt'}
   if set(z.namelist())!=expected or len(z.namelist())!=len(expected) or z.testzip():raise ValueError('old archive layout mismatch')
   old={n:z.read(n) for n in expected}
  code=utilities.source(h,c,b).encode('utf8')
  if old['app.py']!=code or recovery.sha(code)!=p.get('source_sha256',recovery.sha(code)) or old['example.csv']!=(h+'\n'+f).encode('utf8'):raise ValueError('old source or fixture mismatch')
- new=(optimized_carton_source(code.decode('utf8')) if p.get('optimized')=='carton_bitset' else optimized_schedule_source(code.decode('utf8')) if p.get('optimized')=='schedule_rank' else hardened(code.decode('utf8'))).encode('utf8')
+ new=(optimized_carton_source(code.decode('utf8')) if p.get('optimized')=='carton_bitset' else optimized_schedule_source(code.decode('utf8')) if p.get('optimized')=='schedule_rank' else modern_pack_source(code.decode('utf8')) if p.get('modern_pack') else hardened(code.decode('utf8'))).encode('utf8')
  if p.get('optimized')=='shipping_segment_tree':new=optimized_shipping_source(new.decode('utf8')).encode('utf8')
  if p.get('optimized')=='bom_topological':new=optimized_bom_source(new.decode('utf8')).encode('utf8')
- guide=(GUIDES[name]+f'\n\nLEVIF FLUX : {p["sku"]}\nInstallation : Python 3.12, aucun paquet externe. Décompresser puis double-cliquer sur START.bat. Choisir le CSV et un nouveau fichier résultat.\nColonnes entrée : {h}\nColonnes sortie : {c}\nLimites : 32 Mio, 100 000 lignes en entrée, 200 000 en sortie, cellules de 200 caractères, entiers 0 à 10^12. Les résultats restent locaux. Aucun paiement, ni transmission ni écrasement. Licence et qualification commerciale non validées.\n').encode('utf8')
+ guide=((utilities.PROFESSION_WORKFLOW_GUIDES[name][1] if p.get('modern_pack') else GUIDES[name])+f'\n\nLEVIF FLUX : {p["sku"]}\nInstallation : Python 3.12, aucun paquet externe. Décompresser puis double-cliquer sur START.bat. Choisir le CSV et un nouveau fichier résultat.\nColonnes entrée : {h}\nColonnes sortie : {c}\nLimites : 32 Mio, 100 000 lignes en entrée, 200 000 en sortie, cellules de 200 caractères, entiers 0 à 10^12. Les résultats restent locaux. Aucun paiement, ni transmission ni écrasement. Licence et qualification commerciale non validées.\n').encode('utf8')
  members={**old,'app.py':new,'START.bat':START,'launcher.py':utilities.PROFESSION_LAUNCHER.encode(),'GUIDE-FR.txt':guide,'FLUX-FILIATION.json':recovery.canonical({'sku':p['sku'],'revision':revision_for(p),'original_sha256':p['archive_sha256'],'original_source_sha256':recovery.sha(code),'candidate_source_sha256':recovery.sha(new),'payment_enabled':False})}
+ if p.get('modern_pack'):
+  members['MODELE.csv']=example_csv(h,[])
+  members['RESULTAT-EXEMPLE.csv']=example_csv(c,e)
+  members['GUIDE-FR.txt']+=('\nPrise en main : décompressez l’archive dans un dossier de votre choix. Si Python 3.12 n’est pas installé, installez cette version depuis python.org puis relancez START.bat. Dans START.bat, appuyez sur Entrée pour utiliser example.csv, puis choisissez un nouveau fichier résultat dans un dossier accessible. Comparez les valeurs avec RESULTAT-EXEMPLE.csv (les valeurs négatives calculées sont normales). Pour vos propres données, copiez MODELE.csv, conservez exactement l’en-tête et exportez en CSV UTF-8 séparé par virgules. Les montants ne sont pas en euros mais en centimes lorsque les colonnes indiquent cents. Les préfixes de formule dans les données sources et les CSV mal formés sont refusés. Aucun accès réseau requis.\n').encode('utf8')
  data=zip_members(members)
  with zipfile.ZipFile(io.BytesIO(data)) as z:inspect(z);privacy(z);assert z.testzip() is None
  return data
 
 def verify(data,name,inspect,privacy,spec=None):
- p=PROFILES[name];h,c,*_=contract_definition(name,spec);rows,oracle=dynamic.cases(spec) if 'kind' in p else cases(name)
+ p=PROFILES[name];h,c,fixture_text,e,b=contract_definition(name,spec);rows,oracle=pilot.independent_workload(p['modern_pack']) if p.get('modern_pack') else dynamic.cases(spec) if 'kind' in p else cases(name)
+ if p.get('modern_pack'):oracle=[[str(v) for v in row] for row in oracle]
  if (len(rows),len(oracle))!=(p['input_rows'],p['output_rows']):raise ValueError('oracle scope mismatch')
  with tempfile.TemporaryDirectory() as d:
   root=Path(d).resolve();work=root/'product';work.mkdir();env=heritage.child_env(root)
   with zipfile.ZipFile(io.BytesIO(data)) as z:
    inspect(z);privacy(z)
-   if set(z.namelist())!={'app.py','example.csv','README.txt','START.bat','launcher.py','GUIDE-FR.txt','FLUX-FILIATION.json'}:raise ValueError('candidate layout')
+   expected_members={'app.py','example.csv','README.txt','START.bat','launcher.py','GUIDE-FR.txt','FLUX-FILIATION.json'}
+   if p.get('modern_pack'):expected_members|={'MODELE.csv','RESULTAT-EXEMPLE.csv'}
+   if set(z.namelist())!=expected_members:raise ValueError('candidate layout')
    for n in z.namelist():(work/n).write_bytes(z.read(n))
   def write(path,values):
    with path.open('w',encoding='utf-8-sig',newline='') as f:csv.writer(f).writerows([h.split(',')]+values)
@@ -137,6 +163,18 @@ def verify(data,name,inspect,privacy,spec=None):
   if r.returncode==0 or recovery.sha(dst.read_bytes())!=prev:raise ValueError('overwrite guard')
   base=rows[-1] if name=='PROJECT-DEPENDENCY-SCHEDULE' else rows[0]
   variants=[base+['extra'],base[:-1],['=1+1',*base[1:]],['X'*201,*base[1:]],['\t=1+1',*base[1:]]];large=base.copy();pos=2 if p.get("kind") in ("pipeline","allocation") else POSITIONS.get(name,0);large[pos]=10**12+1 if name in POSITIONS or p.get("kind") in ("pipeline","allocation") else "";variants.append(large)
+  if p.get('modern_pack'):
+   # Prove the exact customer's blank template and worked example in a fresh directory.
+   sample=root/'résultat exemple.csv'
+   if run(work/'example.csv',sample).returncode or not sample.is_file():raise ValueError('example launch failed')
+   with sample.open(encoding='utf-8-sig',newline='') as a,(work/'RESULTAT-EXEMPLE.csv').open(encoding='utf-8-sig',newline='') as b:
+    if list(csv.reader(a))!=list(csv.reader(b)):raise ValueError('documented example mismatch')
+   if (work/'MODELE.csv').read_bytes()!=example_csv(h,[]):raise ValueError('customer template mismatch')
+   # A truncated quoted last field was silently accepted by the former compiler.
+   first=next(csv.reader(io.StringIO(fixture_text)));last=first.pop()
+   truncated=root/'truncated.csv';truncated.write_text(h+'\n'+','.join(first)+',"'+last,encoding='utf8')
+   invalid=root/'truncated-out.csv'
+   if run(truncated,invalid).returncode==0 or invalid.exists():raise ValueError('malformed quoted CSV accepted')
   bad=root/'bad.csv';badout=root/'badout.csv'
   for variant in variants:
    write(bad,[variant]);r=run(bad,badout)
@@ -154,7 +192,7 @@ def verify(data,name,inspect,privacy,spec=None):
   if name=='INVOICE-INSTALLMENT-SCHEDULE':
    write(bad,[[f'B{i:04}',120,120,'2026-01-01',1] for i in range(1667)]);r=run(bad,badout)
    if r.returncode==0 or badout.exists():raise ValueError('output cap')
-  return {'input_rows':len(rows),'expected_rows':len(oracle),'runtime_ms':ms,'checks':10+(name=='INVOICE-INSTALLMENT-SCHEDULE' or 'kind' in p),'candidate_sha256':recovery.sha(data),'windows':os.name=='nt','payment_enabled':False}
+  return {'input_rows':len(rows),'expected_rows':len(oracle),'runtime_ms':ms,'checks':check_count(name,p),'candidate_sha256':recovery.sha(data),'windows':os.name=='nt','payment_enabled':False}
 
 def records(state):
  d=pilot.read(Path(state)/'legacy-titan-qualification.json',65536)
