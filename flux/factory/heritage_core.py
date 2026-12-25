@@ -25,6 +25,18 @@ def qualify(raw,ident,expected,inspect,privacy):
                 if n.endswith('/'):continue
                 dst=work/n;dst.parent.mkdir(parents=True,exist_ok=True);data=z.read(n);dst.write_bytes(data);originals[n]=recovery.sha(data)
         suite=work/p['suite']
+        # Prove the fallback in the actual F15 candidate, including on Linux.
+        # No global pip packages or host IANA data may satisfy this check.
+        if ident=='CORE-F15' and (suite/'src'/'tzdata'/'__init__.py').is_file():
+            env['PYTHONTZPATH']='';env['PYTHONNOUSERSITE']='1'
+            probe=('import sys,pathlib,importlib.metadata as m; from datetime import datetime; '
+                   'from zoneinfo import ZoneInfo; root=pathlib.Path(sys.argv[1]).resolve(); sys.path.insert(0,str(root)); '
+                   'import tzdata; assert pathlib.Path(tzdata.__file__).resolve().is_relative_to(root); '
+                   'd=m.distribution("tzdata"); assert d.version=="2026.6" and pathlib.Path(d.locate_file("")).resolve()==root; '
+                   'z=ZoneInfo("Europe/Paris"); assert datetime(2026,1,1,tzinfo=z).utcoffset().total_seconds()==3600; '
+                   'assert datetime(2026,7,1,tzinfo=z).utcoffset().total_seconds()==7200')
+            check=subprocess.run([sys.executable,'-X','utf8','-B','-c',probe,str(suite/'src')],cwd=suite,env=env,capture_output=True,timeout=20)
+            if check.returncode:raise ValueError('verified timezone fallback failed')
         start=time.perf_counter()
         q=subprocess.run([sys.executable,'-X','utf8','-W','error::DeprecationWarning','-B','-m','unittest','discover','-s','tests'],cwd=suite,env=env,capture_output=True,encoding='utf8',errors='replace',timeout=90)
         msg=q.stdout+'\n'+q.stderr;m=re.search(r'Ran (\d+) tests? in',msg)
