@@ -199,6 +199,7 @@ PRODUCT_PROFILES=(
     ('stock_transfers','LOGISTICS-ELIGIBLE-STOCK-TRANSFER-PLAN','2802B08EC42A4AB946C1C2B95F4F630C037AA665B5C7F655185BD540E0ECBAC7',None),
     ('forecast_bias','LOGISTICS-FORECAST-BIAS-ABSOLUTE-ERROR','AE1F8A67D1885605FFEDD8559CD6CE51E15BED0298EA59723D543B6EFF6E2E13',None),
     ('hotel_arrivals','HOTEL-ARRIVAL-WINDOW-WORKLOAD','96459B20F1B2045DF76B46E620FDFEF57E6AB1549238BD5D21F2ABA3DE0A1362',None),
+    ('delivery_exact','DELIVERY-EXACT-TIME-WINDOW-ROUTE','43C65089664391192D98974DCE99CC7BFA5657CB766F74049DF0B211CCF2E798',None),
 )
 
 def independent_workload(profile,scale=1):
@@ -210,6 +211,32 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='delivery_exact':
+        # Independently constructed unique optimum: the only path with minimal
+        # directed travel follows the cheap chain; any deviation adds >=29
+        # minutes, while forced waiting is at most three. On odd routes J11
+        # cannot fit the shift; returning from J10 then has exactly one costly leg.
+        for i in range(10*scale):
+            route=f'R{i:02d}';jobs=[f'J{j:02d}' for j in range(12)];nodes=['D']+jobs
+            start=480;end=720;partial=i%2==1;chain=set(zip(nodes,nodes[1:]+['D']))
+            inputs.append([route,'shift','D','',start,end,''])
+            windows={}
+            for j,job in enumerate(jobs):
+                opening=800 if partial and j==11 else start+1+i%4 if j==0 else start
+                closing=820 if partial and j==11 else end
+                duration=1+(i+j)%3;windows[job]=(opening,closing,duration)
+                inputs.append([route,'stop',job,'',opening,closing,duration])
+            for a in nodes:
+                for b in nodes:
+                    if a!=b:inputs.append([route,'leg',a,b,'','',1 if (a,b) in chain else 30])
+            clock=start
+            for seq,job in enumerate(jobs[:11] if partial else jobs,1):
+                opening,closing,duration=windows[job];arrival=clock+1;begin=max(arrival,opening);clock=begin+duration
+                outputs.append([route,seq,job,1,arrival,begin,clock,begin-arrival,'scheduled'])
+            back=30 if partial else 1;returned=clock+back
+            outputs.append([route,12 if partial else 13,'D',back,returned,returned,returned,0,'partial_return' if partial else 'complete_return'])
+            if partial:outputs.append([route,'','J11','','','','','','not_scheduled'])
+        return list(reversed(inputs)),outputs
     if profile=='stock_transfers':
         # The oracle allocates individual units for compact fixture quantities.
         for i in range(1000*scale):
@@ -770,7 +797,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)

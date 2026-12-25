@@ -1002,5 +1002,42 @@ class PilotQualificationTests(unittest.TestCase):
                 factory_control.atomic_json(state/'public-catalog.json',feed)
                 self.assertIsNone(p.resolve_profile(state,definitions[0]));self.assertEqual(len(p.product_quality_snapshot(state,124,16)['receipts']),2)
 
+    def test_delivery_route_exact_archive_qualification_and_stress(self):
+        import sqlite3,build_utilities,titan_innovation,titan_design,titan_build,factory,factory_control,titan_discovery,zlib
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as d:
+            state=Path(d).resolve();definition=p.PRODUCT_PROFILES[-1]
+            self.assertEqual(definition[0],'delivery_exact')
+            resources={'available_memory_bytes':4*factory_control.GIB,'disk_free_bytes':10*factory_control.GIB,'cpu_count':4,'load_per_cpu':0.1}
+            with closing(sqlite3.connect(state/'titan-queue.db')) as db,patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                self.assertEqual(titan_discovery.register_researched_needs(db)['new_candidates'],1)
+                self.assertEqual(titan_discovery.route_contracts(db)['new_contracts'],1)
+                self.assertEqual(titan_innovation.evaluate_pending(db,state)['fixture_passed'],1)
+                self.assertEqual(titan_innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],1)
+                titan_design.seed(db)
+                batch=titan_build.run(db,state,factory.inspect,factory.privacy_gate);self.assertEqual(len(batch),1);self.assertTrue(batch[0]['built'])
+                self.assertIsNone(p.resolve_profile(state,definition))
+                with patch.object(factory,'STATE',state),patch.object(factory,'discover',return_value=[]),patch.object(p,'qualify_one_product'),patch.object(factory_control,'resource_snapshot',return_value=resources):
+                    factory.cycle(publish=False)
+                resolved=p.resolve_profile(state,definition);self.assertIsNotNone(resolved)
+                with patch.object(factory_control,'resource_snapshot',return_value=resources):
+                    p.qualify_one_product(state,factory_control.defaults())
+                    proof=p.product_quality_snapshot(state,123,17)
+                    self.assertIsNotNone(proof)
+                    receipt=proof['receipts'][0];self.assertEqual(receipt[:4],['delivery_exact',resolved[3],1690,130])
+                    self.assertEqual(receipt[5],6)
+                    p.qualify_one_product(state,factory_control.defaults())
+                    stress=p.product_stress_snapshot(state,124)
+                    self.assertEqual((stress['expected'],stress['passed'],stress['rows'],stress['results']),(54,1,6760,520))
+                    self.assertEqual(stress['last'][:4],['delivery_exact',resolved[3],6760,520])
+                    self.assertLessEqual(len(zlib.compress(json.dumps(proof,separators=(',',':')).encode(),9)),446)
+                    self.assertLessEqual(len(zlib.compress(json.dumps(stress,separators=(',',':')).encode(),9)),446)
+                # Replaced archive must invalidate both receipts. No public sale.
+                feed=json.loads((state/'public-catalog.json').read_text());self.assertEqual(len(feed['products']),1)
+                self.assertFalse(feed['products'][0]['payment_enabled'])
+                archive=state/'output'/'utilities'/('FLUX-PY-INNOV-'+definition[2]+'.zip');archive.write_bytes(b'changed test archive')
+                self.assertIsNone(p.product_quality_snapshot(state,125,17))
+                self.assertIsNone(p.product_stress_snapshot(state,125))
+
 if __name__=="__main__":unittest.main()
 
