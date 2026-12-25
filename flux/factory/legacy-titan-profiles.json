@@ -46,7 +46,12 @@
     "archive_sha256": "886b75696343630e899b0da9fc62e12a29930a529ae7ccf45ce95fdfc45efe7d",
     "source_sha256": "65f1fd0f8b09d3362ee814eb36419cda0b5152c462764be24d77617343b45537",
     "input_rows": 5000,
-    "output_rows": 5000
+    "output_rows": 5000,
+    "bidirectional_trace": true,
+    "revision": "legacy-pro3",
+    "previous_input_rows": 5000,
+    "previous_output_rows": 5000,
+    "previous_checks": 10
   },
   "PROJECT-DEPENDENCY-SCHEDULE": {
     "sku": "FLUX-PY-INNOV-1EE6F0AD7289660496C33D16A2EEDFF2A180193DB41F91F0AB34E9ADFB29F078",
