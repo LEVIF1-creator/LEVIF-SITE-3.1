@@ -171,7 +171,7 @@ def snapshot(state,now):
     rows=records(state)
     if not rows:return None
     stage=keys.private_path(control.private_staging_root(state,Path(__file__).resolve().parents[2])[0].parent/'heritage-recovery')
-    approved=recovery.registry(Path(recovery.__file__).with_name('heritage-register.json'));proofs=[]
+    approved=recovery.registry(Path(recovery.__file__).with_name('heritage-register.json'));proofs=[];tz_fixed=False
     for ident,r in sorted(rows.items()):
         if ident not in CORE_IDS or r.get('status')!='revision_passed' or r.get('revision')!=revision_for(ident) or r.get('windows') is not True or r.get('payment_enabled') is not False:continue
         p=core.PROFILES[ident]
@@ -181,5 +181,6 @@ def snapshot(state,now):
             if recovery.sha(raw)!=r['original_sha256'] or recovery.sha(candidate)!=r['candidate_sha256']:continue
             if not all(type(r[k]) is int and 0<=r[k]<=1_000_000 for k in ('tests_ms','demo_ms')):continue
             proofs.append([ident,r['original_sha256'],r['candidate_sha256'],r['tests_run'],r['commands_run'],r['tests_ms'],r['demo_ms'],r['checks'],r['prototype']])
+            if ident==TZ_ID:tz_fixed=True
         except (OSError,ValueError,KeyError,TypeError):continue
-    return {'v':1,'kind':'heritage_core_revision','t':int(now),'passed':len(proofs),'expected':len(CORE_IDS),'review':sum(x.get('status')=='review_required' for x in rows.values()),'receipt':proofs[int(now//900)%len(proofs)] if proofs else None}
+    return {'v':1,'kind':'heritage_core_revision','t':int(now),'passed':len(proofs),'tz':tz_fixed,'expected':len(CORE_IDS),'review':sum(x.get('status')=='review_required' for x in rows.values()),'receipt':proofs[int(now//900)%len(proofs)] if proofs else None}

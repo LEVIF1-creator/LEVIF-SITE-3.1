@@ -120,6 +120,39 @@ class BaselineTests(unittest.TestCase):
                 self.assertEqual(json.loads(z2.read('FLUX-FILIATION.json'))['revision'],'baseline-2')
             self.assertEqual(b.qualify(v2,ident,factory.inspect_members,factory.privacy_gate)['checks'],5)
             with self.assertRaises(ValueError):b.patch_fsync(ident,original+b'x')
+    def test_timezone_revision_portable_no_host_iana(self):
+        import struct,calendar
+        # Synthetic TZif fixture with independent seasonal UTC offsets. No network.
+        transitions=[calendar.timegm((2026,3,29,1,0,0)),calendar.timegm((2026,10,25,1,0,0))]
+        tzif=b"TZif"+b"\0"*16+struct.pack(">6l",0,0,0,2,2,9)+struct.pack(">2l",*transitions)+b"\x01\x00"+struct.pack(">lBB",3600,0,0)+struct.pack(">lBB",7200,1,4)+b"CET\0CEST\0"
+        dist='tzdata-2026.6.dist-info/'
+        wheel_members={'tzdata/__init__.py':b'__version__="2026.6"','tzdata/zoneinfo/__init__.py':b'','tzdata/zoneinfo/Europe/__init__.py':b'','tzdata/zoneinfo/Europe/Paris':tzif,dist+'licenses/LICENSE':b'fixture licence',dist+'licenses/licenses/LICENSE_APACHE':b'fixture licence',dist+'METADATA':b'Name: tzdata\nVersion: 2026.6\n'}
+        wheel=pack(wheel_members);ident,_,prof=fixture()
+        original=APP;test=TEST+b'\n    def test_iana(self):\n        from datetime import datetime\n        from zoneinfo import ZoneInfo\n        self.assertEqual(datetime(2026,7,1,tzinfo=ZoneInfo("Europe/Paris")).utcoffset().total_seconds(),7200)\n'
+        inner=pack({'TEST/app.py':original,'TEST/test_app.py':test,'TEST/exemple.json':b'{"correct":true}'})
+        prof.update(inner_sha256=r.sha(inner),tests=2)
+        receipt={'produit':ident,'archive_sha256':r.sha(inner),'commande':['app.py','exemple.json','--sortie'],'sorties':['Proof.json'],'tests':2,'refuses_ecrasement':True}
+        raw=pack({'fixture.zip':inner,'RECETTE-LINUX.json':json.dumps(receipt)});expected=r.sha(raw)
+        with tempfile.TemporaryDirectory() as td,patch.object(b,'PROFILES',{ident:prof}),patch.multiple(b,TZ_BASELINE_ID=ident,TZ_BASELINE_ORIGINAL=expected),patch.dict(b.WHEEL_LOCK,{b.TZ_BASELINE_WHEEL:('https://files.pythonhosted.org/fixture',len(wheel),r.sha(wheel))}),patch.object(b,'verified_wheel',return_value=wheel):
+            v1=b.build(raw,ident,expected,factory.inspect_members,factory.privacy_gate,1)
+            v3=b.build(raw,ident,expected,factory.inspect_members,factory.privacy_gate,3,Path(td))
+            self.assertEqual(v3,b.build(raw,ident,expected,factory.inspect_members,factory.privacy_gate,3,Path(td)))
+            self.assertEqual(b.expected_revision(ident),3)
+            with zipfile.ZipFile(io.BytesIO(v1)) as a,zipfile.ZipFile(io.BytesIO(v3)) as c:
+                for name in a.namelist():
+                    if name!='FLUX-FILIATION.json':self.assertEqual(a.read(name),c.read(name))
+                for name,value in wheel_members.items():self.assertEqual(c.read(name),value)
+                self.assertEqual(json.loads(c.read('FLUX-REVISION.json'))['wheel_sha256'],r.sha(wheel))
+            proof=b.qualify(v3,ident,factory.inspect_members,factory.privacy_gate)
+            self.assertEqual(proof['tests_run'],2);self.assertEqual(proof['checks'],5);self.assertFalse(proof['payment_enabled'])
+            with self.assertRaisesRegex(ValueError,'identity'):
+                b.timezone_baseline_members(ident,'0'*64,{},Path(td),factory.inspect_members,factory.privacy_gate)
+            with self.assertRaisesRegex(ValueError,'collision'):
+                b.timezone_baseline_members(ident,expected,{'tzdata/__init__.py':b'existing'},Path(td),factory.inspect_members,factory.privacy_gate)
+            with patch.object(b,'verified_wheel',return_value=wheel+b'bad'),self.assertRaisesRegex(ValueError,'checksum'):
+                b.timezone_baseline_members(ident,expected,{},Path(td),factory.inspect_members,factory.privacy_gate)
+        self.assertEqual(r.sha(raw),expected)
+
     @unittest.skipUnless(os.name=='nt','Windows file handle semantics')
     def test_windows_fsync_requires_writable_handle(self):
         with tempfile.TemporaryDirectory() as td:
@@ -150,7 +183,12 @@ class BaselineTests(unittest.TestCase):
                 profiles[ident]={'tests':2};registered[ident]=r.sha(original)
                 rows[ident]={'status':'baseline_passed','windows':True,'payment_enabled':False,'candidate_revision':rev,'dependency_rechecked':ident==dependency,'original_sha256':r.sha(original),'candidate_sha256':r.sha(candidate),'tests_run':2,'tests_ms':12,'launcher_ms':10,'checks':5}
             with patch.object(b,'PROFILES',profiles),patch.object(b,'read_status',return_value=rows),patch.object(r,'registry',return_value=registered),patch.object(control,'private_staging_root',return_value=(root/'private'/'commerce-staging','test')),patch.object(keys,'private_path',side_effect=lambda p:p),patch.object(keys,'bounded',side_effect=lambda p,size:p.read_bytes()):
-                got=b.snapshot(root,1000);self.assertEqual(got['passed'],3)
+                got=b.snapshot(root,1000);self.assertEqual(got['passed'],3);self.assertFalse(got['tz'])
+                with patch.object(b,'TZ_BASELINE_ID',other):
+                    rows[other]['candidate_revision']=3
+                    b.revision_path(stage,other,3).write_bytes(('candidate'+other).encode())
+                    self.assertTrue(b.snapshot(root,1000)['tz'])
+                    rows[other]['candidate_revision']=1
                 self.assertEqual(got['repairs'],[1<<sorted(b.FSYNC_REVISIONS).index(fsync),1<<sorted(b.DEPENDENCY_PROFILES).index(dependency)])
                 self.assertLessEqual(len(zlib.compress(json.dumps(got,separators=(',',':')).encode(),9)),446)
                 registered[fsync]='0'*64
@@ -161,21 +199,21 @@ class BaselineTests(unittest.TestCase):
     def test_previous_success_is_preserved_when_exact_repair_is_requalified(self):
         import factory_control as control
         ident,raw,prof=fixture()
-        for repair in ('fsync','dependency'):
+        for repair in ('fsync','dependency','timezone'):
             with self.subTest(repair=repair),tempfile.TemporaryDirectory() as td:
                 root=Path(td).resolve();state=root/'data';state.mkdir();stage=root/'private'/'heritage-recovery';orig=stage/'originals';orig.mkdir(parents=True);src=orig/(ident+'.zip');src.write_bytes(raw)
                 candidate=b'unchanged private candidate';dest=b.revision_path(stage,ident,1);dest.parent.mkdir();dest.write_bytes(candidate)
                 first={'status':'baseline_passed','windows':True,'payment_enabled':False,'candidate_revision':1,'original_sha256':r.sha(raw),'candidate_sha256':r.sha(candidate),'tests_run':1,'tests_ms':12,'launcher_ms':10,'checks':5,'updated_at':1}
                 control.atomic_json(state/'heritage-baseline-status.json',{'revision':1,'products':{ident:first}})
                 new=candidate if repair=='dependency' else b'corrected private candidate'
-                proof={**first,'candidate_sha256':r.sha(new),'candidate_revision':1 if repair=='dependency' else 2};proof.pop('status');proof.pop('updated_at')
-                with patch.object(b,'PROFILES',{ident:prof}),patch.object(b,'DEPENDENCY_PROFILES',{ident:None} if repair=='dependency' else {}),patch.object(b,'FSYNC_REVISIONS',{ident:None} if repair=='fsync' else {}),patch.object(r,'registry',return_value={ident:r.sha(raw)}),patch.object(control,'private_staging_root',return_value=(root/'private'/'commerce-staging','test')),patch.object(control,'resource_snapshot',return_value={'available_memory_bytes':4*control.GIB,'disk_free_bytes':4*control.GIB}),patch.dict(os.environ,{'GITHUB_ACTIONS':'false'}),patch.object(b,'build',return_value=new) as build,patch.object(b,'qualify',return_value=proof) as qualify:
+                proof={**first,'candidate_sha256':r.sha(new),'candidate_revision':1 if repair=='dependency' else 3 if repair=='timezone' else 2};proof.pop('status');proof.pop('updated_at')
+                with patch.object(b,'PROFILES',{ident:prof}),patch.object(b,'DEPENDENCY_PROFILES',{ident:None} if repair=='dependency' else {}),patch.object(b,'FSYNC_REVISIONS',{ident:None} if repair=='fsync' else {}),patch.object(b,'TZ_BASELINE_ID',ident if repair=='timezone' else b.TZ_BASELINE_ID),patch.object(r,'registry',return_value={ident:r.sha(raw)}),patch.object(control,'private_staging_root',return_value=(root/'private'/'commerce-staging','test')),patch.object(control,'resource_snapshot',return_value={'available_memory_bytes':4*control.GIB,'disk_free_bytes':4*control.GIB}),patch.dict(os.environ,{'GITHUB_ACTIONS':'false'}),patch.object(b,'build',return_value=new) as build,patch.object(b,'qualify',return_value=proof) as qualify:
                     b.tick(state,root,control.defaults(),factory.inspect_members,factory.privacy_gate)
                     result=b.read_status(state)[ident];self.assertEqual(result['status'],'baseline_passed');self.assertEqual(result['previous_baseline'],first)
-                    self.assertEqual(result['candidate_revision'],1 if repair=='dependency' else 2)
+                    self.assertEqual(result['candidate_revision'],1 if repair=='dependency' else 3 if repair=='timezone' else 2)
                     self.assertEqual(dest.read_bytes(),candidate);self.assertEqual(src.read_bytes(),raw)
                     if repair=='dependency':self.assertTrue(result['dependency_rechecked'])
-                    else:self.assertEqual(b.revision_path(stage,ident,2).read_bytes(),new)
+                    else:self.assertEqual(b.revision_path(stage,ident,3 if repair=='timezone' else 2).read_bytes(),new)
                     b.tick(state,root,control.defaults(),factory.inspect_members,factory.privacy_gate)
                     build.assert_called_once();qualify.assert_called_once()
 

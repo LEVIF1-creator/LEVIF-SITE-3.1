@@ -121,10 +121,17 @@ def prepare_dependencies(ident,work,root,guard,env,cache):
 
 # Exact original source -> corrected source. Never modify the recovered original.
 FSYNC_REVISIONS={'D1234-PRETS-V1': ('6c6767dcc72b9d71614630bc88371d64c50662447f4e958829edbce3f39e7206', '1c26ea436f030b1d166598677103a06efb41d50b2376c20104b2fbc10bd2e9d1'), 'F1201-AVENANTS-V1': ('c6e8f8ea04e1129159c5f22668243195194926fb63ccb8c92be8f573c8b2e264', 'd778fc04a9b427f8d6444926747ef8b5a89c9c667e3381d6c47c436aaa6bcd28'), 'F25-PLACES-V1': ('990a5fcb2537ef065d27b66b060182e2fbd237b1091f0ade85e8d80c6a2f2b24', '2be7d21d7c70dfff8135d32e7e5bc21643c128ad8e0a46df95587f0e0d311806'), 'CHUTES-V1': ('b78a5d83109943d3c992e1b18dce22f649327eb16972171cbb7444c896059c70', '6dfb5bd9e55c99b8572a352670fd4a7c35663cb85a7bcc56e1bd7c245a57bbef'), 'CONSIGNES-V1': ('168a94917b0e1b47e5a651f14b415f018e1a5e369e546440c1e05e9de879334a', 'e8217ba948db875f2fc30716601bdc5b9426344004a3db675f2af7a46f2b4662'), 'E1310-EPREUVES-V1': ('eef9d02687b848f85f1d079a27ffd23a12fe5e14897bcbd113d1c9e8e3117512', '8568b3f33fcdee7e61ecfe044165741b95343ba7b040b240119d10cba3b2ca88'), 'RESERVE-STOCK-V1': ('2a5c0ed54ccc2f5965ecb95089c2e6114a9368dc28fba0d498711570d10704a1', '14957c9fe20e75f09363210fe0045b2f073b8dff0e0b26e4ff1d579e9ce04016')}
+TZ_BASELINE_ID='HORAIRES-SALON-V1'
+TZ_BASELINE_ORIGINAL='9bbd2519c37fa2ea2e08165cf94e6f808b2b723c7a863ff0c5a23016fddc3cda'
+TZ_BASELINE_WHEEL='tzdata-2026.6-py2.py3-none-any.whl'
+
+def expected_revision(ident):
+    return 3 if ident==TZ_BASELINE_ID else 2 if ident in FSYNC_REVISIONS else 1
+
 FSYNC_OLD=b"with q.open('rb') as f:os.fsync(f.fileno())"
 FSYNC_NEW=b"with q.open('r+b') as f:os.fsync(f.fileno())"
 def revision_path(stage,ident,revision):
-    if type(revision) is not int or revision not in (1,2):raise ValueError("unsupported baseline revision")
+    if type(revision) is not int or revision not in (1,2,3):raise ValueError("unsupported baseline revision")
     return stage/"baseline"/(ident+"-baseline"+str(revision)+".zip")
 
 def patch_fsync(ident,source):
@@ -156,7 +163,27 @@ def addr(host,*args,**kw):
 socket.socket.connect=connect;socket.socket.connect_ex=connect_ex;socket.socket.sendto=sendto;socket.getaddrinfo=addr
 '''
 
-def build(raw,ident,expected_outer,inspect,privacy,revision=1):
+def timezone_baseline_members(ident,expected,original,cache,inspect,privacy):
+    if ident!=TZ_BASELINE_ID or expected!=TZ_BASELINE_ORIGINAL:raise ValueError('timezone original identity')
+    if cache is None:raise ValueError('private dependency cache required')
+    raw=verified_wheel(TZ_BASELINE_WHEEL,cache)
+    _,size,digest=WHEEL_LOCK[TZ_BASELINE_WHEEL]
+    if len(raw)!=size or recovery.sha(raw)!=digest:raise ValueError('dependency wheel checksum mismatch')
+    package={};dist='tzdata-2026.6.dist-info/'
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        inspect(z);privacy(z)
+        if z.testzip() or len(z.infolist())>1000:raise ValueError('dependency wheel integrity')
+        required={'tzdata/__init__.py','tzdata/zoneinfo/Europe/Paris',dist+'licenses/LICENSE',dist+'licenses/licenses/LICENSE_APACHE',dist+'METADATA'}
+        if not required<=set(z.namelist()):raise ValueError('dependency wheel incomplete')
+        for entry in z.infolist():
+            n=entry.filename
+            if entry.orig_filename!=n or not (n.startswith('tzdata/') or n.startswith(dist)) or n.lower().endswith('.pth'):raise ValueError('unexpected dependency member')
+            if not entry.is_dir():package[n]=z.read(entry)
+    if set(package)&set(original):raise ValueError('dependency member collision')
+    package['FLUX-FUSEAUX-FR.txt']=('LEVIF FLUX – Horaires de salon\nLe paquet officiel tzdata 2026.6 est fourni intact avec ses licences. Python utilise les données IANA du système si présentes, sinon la base locale. Aucune installation globale ni connexion ne sont nécessaires. Pour les évolutions futures des règles horaires, utiliser une nouvelle version qualifiée.\n').encode('utf8')
+    return package,digest
+
+def build(raw,ident,expected_outer,inspect,privacy,revision=1,dependency_cache=None):
     if recovery.sha(raw)!=expected_outer:raise ValueError('original SHA mismatch')
     p=PROFILES[ident]
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
@@ -175,12 +202,18 @@ def build(raw,ident,expected_outer,inspect,privacy,revision=1):
     content=dict(original)
     if revision==2:
         content[p['app']]=patch_fsync(ident,original[p['app']])
-    elif revision!=1:raise ValueError("unsupported baseline revision")
+    elif revision not in (1,3):raise ValueError("unsupported baseline revision")
+    if revision==3 and ident!=TZ_BASELINE_ID:raise ValueError("timezone revision identity")
     new={'FLUX-START-WINDOWS.bat':START,'FLUX-LANCER.py':deep.launcher(p['app'],('entree',)),
       'FLUX-GUIDE-FR.txt':('LEVIF FLUX – '+ident+'\nDécompresser complètement. Ouvrir FLUX-START-WINDOWS.bat avec Python 3.12. Renseigner un fichier de données et un nouveau rapport ZIP. Consulter la notice originale et le fichier exemple. Aucun paiement, aucun envoi automatique. Qualification de base distincte de validation métier et licence commerciale.\n').encode('utf8'),
       'FLUX-FILIATION.json':recovery.canonical({'id':ident,'revision':'baseline-'+str(revision),'original_sha256':expected_outer,'inner_sha256':p['inner_sha256'],'original_members':{n:recovery.sha(b) for n,b in original.items()},'payment_enabled':False})}
     if revision==2:
         new['FLUX-REVISION.json']=recovery.canonical({'reason':'Windows writable handle for file sync; no overwrite guard changes','source':p['app'],'original_sha256':recovery.sha(original[p['app']]),'revised_sha256':recovery.sha(content[p['app']])})
+    if revision==3:
+        package,digest=timezone_baseline_members(ident,expected_outer,original,dependency_cache,inspect,privacy)
+        if set(package)&set(new):raise ValueError('dependency member collision')
+        new.update(package)
+        new['FLUX-REVISION.json']=recovery.canonical({'reason':'Windows IANA timezone data unavailable','wheel':TZ_BASELINE_WHEEL,'wheel_sha256':digest})
     if set(new)&set(original):raise ValueError('immutable version collision')
     out=io.BytesIO()
     with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
@@ -203,6 +236,13 @@ def qualify(data,ident,inspect,privacy,dependency_cache=None):
                 if n.endswith('/'):continue
                 dst=work/n;dst.parent.mkdir(parents=True,exist_ok=True);dst.write_bytes(z.read(n))
         prepare_dependencies(ident,work,root,guard,env,dependency_cache)
+        if ident==TZ_BASELINE_ID and (work/'FLUX-REVISION.json').exists():
+            meta=json.loads((work/'FLUX-REVISION.json').read_bytes())
+            if meta.get('wheel_sha256')!=WHEEL_LOCK[TZ_BASELINE_WHEEL][2]:raise ValueError('timezone revision integrity')
+            env['PYTHONTZPATH']=''
+            probe='import pathlib,sys,tzdata; from datetime import datetime; from zoneinfo import ZoneInfo; assert tzdata.__version__=="2026.6"; assert pathlib.Path(tzdata.__file__).resolve().is_relative_to(pathlib.Path.cwd()); z=ZoneInfo("Europe/Paris"); assert datetime(2026,1,1,tzinfo=z).utcoffset().total_seconds()==3600; assert datetime(2026,7,1,tzinfo=z).utcoffset().total_seconds()==7200'
+            p0=subprocess.run([sys.executable,'-X','utf8','-B','-c',probe],cwd=work,env=env,capture_output=True,timeout=20)
+            if p0.returncode:raise ValueError('timezone fallback probe failed')
         # Run separately so test-created files cannot affect launcher checks.
         fixture=work/p['fixture'];before=recovery.sha(fixture.read_bytes())
         begin=time.perf_counter()
@@ -254,7 +294,7 @@ def tick(state,checkout,settings,inspect,privacy):
     diagnostic=failure.diagnostic_candidate(records,PROFILES,int(time.time()))
     def correction_due(i):
         prior=records.get(i,{})
-        return i in FSYNC_REVISIONS and prior.get('candidate_revision',1)!=2
+        return expected_revision(i)!=1 and prior.get('candidate_revision',1)!=expected_revision(i)
     def dependency_due(i):
         prior=records.get(i,{})
         return i in DEPENDENCY_PROFILES and not prior.get('dependency_rechecked') and (prior.get('status')=='baseline_passed' or (prior.get('status')=='review_required' and prior.get('exception_kind')=='ModuleNotFoundError'))
@@ -262,7 +302,7 @@ def tick(state,checkout,settings,inspect,privacy):
         src=keys.private_path(stage/'originals'/(ident+'.zip'));prior=records.get(ident,{})
         pending_dependency=dependency_due(ident)
         old_revision=prior.get('candidate_revision',1)
-        revision=2 if ident in FSYNC_REVISIONS else 1
+        revision=expected_revision(ident)
         dst=keys.private_path(revision_path(stage,ident,revision))
         digest=approved.get(ident)
         if not digest or not src.is_file():continue
@@ -272,7 +312,7 @@ def tick(state,checkout,settings,inspect,privacy):
             raw=keys.bounded(src,recovery.MAX)
             if recovery.sha(raw)!=digest:raise ValueError('original SHA mismatch')
             if prior.get('status')=='baseline_passed' and not pending_dependency and prior.get('original_sha256')==digest and dst.is_file() and recovery.sha(keys.bounded(dst,recovery.MAX))==prior.get('candidate_sha256'):continue
-            candidate=build(raw,ident,digest,inspect,privacy,revision);proof=qualify(candidate,ident,inspect,privacy,stage/'dependency-wheel-cache')
+            candidate=build(raw,ident,digest,inspect,privacy,revision,dependency_cache=stage/'dependency-wheel-cache');proof=qualify(candidate,ident,inspect,privacy,stage/'dependency-wheel-cache')
             if not proof['windows']:raise ValueError('Windows baseline required')
             if dst.exists() and recovery.sha(keys.bounded(dst,recovery.MAX))!=proof['candidate_sha256']:raise ValueError('immutable version collision')
             if not dst.exists():
@@ -284,6 +324,7 @@ def tick(state,checkout,settings,inspect,privacy):
             records[ident]={'status':'review_required','original_sha256':digest,'updated_at':now,'candidate_revision':revision,'error':type(e).__name__,'reason':failure.reason(e),**failure.detail(e)}
         if ident in DEPENDENCY_PROFILES:
             records[ident]['dependency_rechecked']=True
+        if ident in DEPENDENCY_PROFILES or ident==TZ_BASELINE_ID:
             if records[ident].get('error')=='DependencyUnavailable':records[ident]['dependency_pending']=True
         if 'previous_baseline' in prior:records[ident]['previous_baseline']=prior['previous_baseline']
         elif (revision!=old_revision or pending_dependency) and prior:records[ident]['previous_baseline']=prior
@@ -294,7 +335,7 @@ def tick(state,checkout,settings,inspect,privacy):
 def snapshot(state,now):
     import factory_control as control
     import archive_key_windows as keys
-    records=read_status(state);proofs=[];fixed=set();dependencies=set()
+    records=read_status(state);proofs=[];fixed=set();dependencies=set();tz_fixed=False
     if not records:return None
     stage=keys.private_path(control.private_staging_root(state,Path(__file__).resolve().parents[2])[0].parent/'heritage-recovery')
     approved=recovery.registry(Path(recovery.__file__).with_name('heritage-register.json'))
@@ -305,10 +346,11 @@ def snapshot(state,now):
             if recovery.sha(keys.bounded(stage/'originals'/(ident+'.zip'),recovery.MAX))!=r['original_sha256'] or recovery.sha(keys.bounded(revision_path(stage,ident,r.get('candidate_revision',1)),recovery.MAX))!=r['candidate_sha256']:continue
             if any(type(r.get(k)) is not int or not 0<=r[k]<=1000000 for k in ('tests_run','tests_ms','launcher_ms')):continue
             proofs.append([ident,r['original_sha256'],r['candidate_sha256'],r['tests_run'],r['tests_ms'],r['launcher_ms'],r['checks']])
+            if ident==TZ_BASELINE_ID and r.get('candidate_revision')==3:tz_fixed=True
             if ident in FSYNC_REVISIONS and r.get('candidate_revision')==2:fixed.add(ident)
             if ident in DEPENDENCY_PROFILES and r.get('dependency_rechecked') is True:dependencies.add(ident)
         except (OSError,ValueError,KeyError,TypeError):continue
     # Encrypted summary of exact known repairs, derived from the same verified
     # receipts, with no additional archive reads and no public product metadata.
     mask=lambda registry,ids:sum(1<<index for index,ident in enumerate(sorted(registry)) if ident in ids)
-    return {'v':1,'kind':'heritage_baseline','t':int(now),'repairs':[mask(FSYNC_REVISIONS,fixed),mask(DEPENDENCY_PROFILES,dependencies)],'passed':len(proofs),'review':sum(x.get('status')=='review_required' for x in records.values() if isinstance(x,dict)),'expected':len(PROFILES),'receipt':proofs[int(now//900)%len(proofs)] if proofs else None}
+    return {'v':1,'kind':'heritage_baseline','t':int(now),'repairs':[mask(FSYNC_REVISIONS,fixed),mask(DEPENDENCY_PROFILES,dependencies)],'tz':tz_fixed,'passed':len(proofs),'review':sum(x.get('status')=='review_required' for x in records.values() if isinstance(x,dict)),'expected':len(PROFILES),'receipt':proofs[int(now//900)%len(proofs)] if proofs else None}
