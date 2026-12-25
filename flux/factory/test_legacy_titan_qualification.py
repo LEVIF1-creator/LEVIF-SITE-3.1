@@ -5,7 +5,9 @@ import legacy_titan_qualification as q
 
 def fixture(name,spec=None):
  h,c,f,e,b=q.contract_definition(name,spec)
- return q.zip_members({'app.py':q.utilities.source(h,c,b).encode(),'example.csv':(h+'\n'+f).encode(),'README.txt':b'Existing synthetic test fixture.', 'START.bat':b'@echo off\r\npy -3.12 app.py example.csv result.csv\r\n'})
+ members={'app.py':q.utilities.source(h,c,b).encode(),'example.csv':(h+'\n'+f).encode(),'README.txt':b'Existing synthetic test fixture.', 'START.bat':b'@echo off\r\npy -3.12 app.py example.csv result.csv\r\n'}
+ if name=='LOGISTICS-CARTON-DIMENSION-MATCH':members.update({'launcher.py':q.utilities.PROFESSION_LAUNCHER.encode(),'GUIDE-FR.txt':b'Existing guide','START.bat':q.START})
+ return q.zip_members(members)
 
 class LegacyQualificationTests(unittest.TestCase):
  def test_exact_revisions_preserve_original_and_reject_wrong_digest(self):
@@ -24,7 +26,32 @@ class LegacyQualificationTests(unittest.TestCase):
      with zipfile.ZipFile(io.BytesIO(raw)) as z,zipfile.ZipFile(io.BytesIO(candidate)) as c:
       self.assertEqual(z.read('example.csv'),c.read('example.csv'));self.assertEqual(z.read('README.txt'),c.read('README.txt'));self.assertNotEqual(z.read('app.py'),c.read('app.py'))
      result=q.verify(candidate,name,factory.inspect_members,factory.privacy_gate,spec)
-     self.assertEqual(result['input_rows'],5000);self.assertEqual(result['expected_rows'],p['output_rows']);self.assertEqual(result['windows'],os.name=='nt');self.assertFalse(result['payment_enabled'])
+     self.assertEqual(result['input_rows'],p['input_rows']);self.assertEqual(result['expected_rows'],p['output_rows']);self.assertEqual(result['windows'],os.name=='nt');self.assertFalse(result['payment_enabled'])
+ def test_carton_index_matches_original_with_small_and_large_categories(self):
+  import csv,random,subprocess,sys,tempfile
+  from pathlib import Path
+  name='LOGISTICS-CARTON-DIMENSION-MATCH';h,c,f,e,body=q.contract_definition(name)
+  source=q.utilities.source(h,c,body);optimized=q.optimized_carton_source(source)
+  rng=random.Random(437)
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d);original=root/'original.py';candidate=root/'candidate.py'
+   original.write_text(source,encoding='utf8');candidate.write_text(optimized,encoding='utf8')
+   rows=[]
+   for category,n in [('A',1),('B',15),('C',16),('D',500)]:
+    for i in range(n):rows.append(['carton',category+f'{i:04d}',category,*[rng.randint(2,30) for _ in range(3)],rng.randint(10,100)])
+   for i in range(4000):rows.append(['item',f'I{i:05d}',rng.choice(['A','B','C','D','missing']),*[rng.randint(1,35) for _ in range(3)],rng.randint(1,110)])
+   def write(path,values):
+    with path.open('w',encoding='utf8',newline='') as fp:csv.writer(fp).writerows([h.split(',')]+values)
+   src=root/'input.csv';write(src,rows);outputs=[]
+   for script in (original,candidate):
+    out=root/(script.stem+'.csv');subprocess.run([sys.executable,'-I',str(script),str(src),str(out)],check=True,capture_output=True,timeout=60)
+    outputs.append(out.read_bytes())
+   self.assertEqual(*outputs)
+   for i,invalid in enumerate(([rows[0],rows[0]],[['carton',f'B{i:04d}','X',10,10,10,100] for i in range(501)])):
+    bad=root/f'bad{i}.csv';out=root/f'bad{i}-out.csv';write(bad,invalid)
+    self.assertNotEqual(subprocess.run([sys.executable,'-I',str(candidate),str(bad),str(out)],capture_output=True,timeout=30).returncode,0)
+    self.assertFalse(out.exists())
+
  def test_dynamic_contract_identity_requires_exact_approved_database_row(self):
   import tempfile,sqlite3,json,titan_innovation
   from pathlib import Path

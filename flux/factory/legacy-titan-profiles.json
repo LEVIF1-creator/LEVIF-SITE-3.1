@@ -238,5 +238,13 @@
     "kind": "allocation",
     "input_rows": 5000,
     "output_rows": 5000
+  },
+  "LOGISTICS-CARTON-DIMENSION-MATCH": {
+    "sku": "FLUX-PY-INNOV-5F1214F11CBFADA301004696DE2D98369BE01E8D21E8031C0D4F1FD1321440F9",
+    "archive_sha256": "42effe669364c4836b99244ea4e8cc6c44f5b1f7c439a7ce8516f60c1820e2fa",
+    "source_sha256": "c4cf236afdb09bbabca10a5c0546e84d29452dbf20078303285354ea79a19961",
+    "input_rows": 25500,
+    "output_rows": 25000,
+    "optimized": "carton_bitset"
   }
 }

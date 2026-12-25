@@ -121,6 +121,24 @@ def cases(name):
     elif name=='DECLARED-REFERENCE-CONFLICT':
         for i in range(1000):
             k=f'R{i:04}';r1,r2=[k+x for x in 'AB'];rows.extend([[r1,'scope','north'],[r1,'scope','south'],[r1,'scope','north'],[r2,'scope',''],[r2,'scope','east']]);expected.extend([[r1,'scope',2,'contradiction'],[r2,'scope',1,'missing_value']])
+    elif name=='LOGISTICS-CARTON-DIMENSION-MATCH':
+        # One dense category, 500 actual sizes; analytically known minima.
+        # 497 small identical cartons, two equal-volume size/weight choices,
+        # one larger, plus unknown category and no-fit cases.
+        for i in range(497):rows.append(['carton',f'C{i:04d}','A',100,100,100,1000])
+        rows.extend([['carton','C0497','A',200,300,400,500],['carton','C0498','A',400,200,300,1200],['carton','C0499','A',250,350,450,2000]])
+        scenarios=(
+          ('A',(50,50,50),500,'C0000',1000000,'fits'),
+          ('A',(300,200,400),400,'C0497',24000000,'fits'),
+          ('A',(200,300,400),1000,'C0498',24000000,'fits'),
+          ('A',(250,350,450),1500,'C0499',39375000,'fits'),
+          ('A',(500,250,450),1000,'',0,'no_fit'),
+          ('missing',(50,50,50),500,'',0,'unknown_category'),
+          ('A',(50,50,50),2100,'',0,'no_fit'))
+        for i in range(25000):
+            category,dims,mass,chosen,volume,kind=scenarios[i%len(scenarios)]
+            ident=f'I{i:05d}';rows.append(['item',ident,category,*dims,mass])
+            expected.append([ident,chosen,volume if chosen else '',volume-dims[0]*dims[1]*dims[2] if chosen else '',kind])
     else:raise ValueError(name)
     return rows,[[str(v) for v in row] for row in expected]
 

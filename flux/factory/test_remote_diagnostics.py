@@ -112,6 +112,19 @@ class DiagnosticsTests(unittest.TestCase):
             with patch.object(d,"encrypt") as enc,patch.object(d.time,"time",return_value=2100):
                 self.assertFalse(d.tick(state,"token"))
                 enc.assert_not_called()
+    def test_optional_stress_receipt_encrypted_and_never_public_plaintext(self):
+        with tempfile.TemporaryDirectory() as root:
+            state=Path(root)
+            stress={"v":1,"kind":"product_stress","t":1000,"revision":1,"passed":1,"windows":1,"failed":0,"expected":53,"rows":40000,"results":20000,"max_ms":752,"last":["basket","a"*64,40000,20000,752,6,True]}
+            self.assertLessEqual(len(zlib.compress(json.dumps(stress,separators=(',',':')).encode(),9)),446)
+            with patch("pilot_qualification.product_stress_snapshot",return_value=stress),patch.object(d,"encrypt",side_effect=[{"schema":1,"ciphertext":"health"},{"schema":1,"ciphertext":"stress"}]) as enc,patch.object(d,"publish") as pub,patch.object(d.time,"time",return_value=1000):
+                self.assertTrue(d.tick(state,"token"))
+                envelope=pub.call_args.args[0]
+                self.assertEqual(envelope["product_stress"]["ciphertext"],"stress")
+                self.assertEqual(enc.call_args_list[-1].args[0],stress)
+                self.assertNotIn("basket",json.dumps(envelope))
+                self.assertNotIn("40000",json.dumps(envelope))
+
     def test_optional_isolation_proof_never_serializes_raw_path(self):
         with tempfile.TemporaryDirectory() as root:
             state=Path(root)

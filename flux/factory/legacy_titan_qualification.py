@@ -14,6 +14,7 @@ import titan_innovation
 PROFILES=json.loads(Path(__file__).with_name('legacy-titan-profiles.json').read_bytes())
 START=b'@echo off\r\ncd /d "%~dp0"\r\npy -3.12 launcher.py\r\npause\r\n'
 GUIDES={
+ 'LOGISTICS-CARTON-DIMENSION-MATCH':'Sélectionne le carton compatible de plus petit volume, puis identifiant à égalité, en autorisant la rotation orthogonale. Indexe les dimensions et la masse pour éviter de rescanner tous les cartons à chaque article. Aucun achat ni changement de stock. 500 formats maximum par catégorie.',
  'STOCK-MOVEMENT-LEDGER':'Retrouve le solde de stock par référence et séquence, et signale les quantités non couvertes. Un événement sortant ne crée pas de stock négatif. N’écrit pas dans le stock réel.',
  'MACHINE-DOWNTIME-UNION':'Réunit les plages horaires d’arrêt qui se chevauchent ou se touchent. Mesure la durée totale, sans compter deux fois les mêmes minutes.',
  'INVOICE-INSTALLMENT-SCHEDULE':'Répartit un montant entier en centimes sur les échéances indiquées. Les centimes restants sont attribués aux premières échéances. Ne crée ni facture ni prélèvement.',
@@ -45,7 +46,7 @@ GUIDES.update({
  'DYNAMIC-PIPELINE-DEDUP-RANK':'Déduplique les enregistrements, agrège par groupe, signale les dépassements et classe par total décroissant avec départage stable.',
  'DYNAMIC-ALLOCATION':'Alloue les ressources limitées aux demandes par priorité numérique croissante, à égalité dans l’ordre d’entrée. Ne réserve ni ne modifie les ressources réelles.',
 })
-POSITIONS={'STOCK-MOVEMENT-LEDGER':3,'MACHINE-DOWNTIME-UNION':2,'INVOICE-INSTALLMENT-SCHEDULE':1,'SUPPLIER-BID-LANDED-COST':2,'PURCHASE-THREE-WAY-MATCH':2,'PACKING-CARTON-ALLOCATION':2,'PROJECT-DEPENDENCY-SCHEDULE':2,'FEFO-LOT-PICKING':3,'PAYMENT-RECONCILIATION':1,'LOT-TRACEABILITY-IMPACT':2,'FIFO-STOCK-ISSUE-COST':3,'RECURRING-SERVICE-CALENDAR':2,'OPEN-REVIEW-DEADLINE':1,'AMOUNT-TOLERANCE-RECONCILIATION':1,'CUSTOMER-REPEAT-ORDER-COHORT':3,'SHIPMENT-WEIGHT-BINNING':2,'SERVICE-APPOINTMENT-CONFLICTS':3,'MULTILEVEL-BOM-EXPLOSION':3}
+POSITIONS={'LOGISTICS-CARTON-DIMENSION-MATCH':3,'STOCK-MOVEMENT-LEDGER':3,'MACHINE-DOWNTIME-UNION':2,'INVOICE-INSTALLMENT-SCHEDULE':1,'SUPPLIER-BID-LANDED-COST':2,'PURCHASE-THREE-WAY-MATCH':2,'PACKING-CARTON-ALLOCATION':2,'PROJECT-DEPENDENCY-SCHEDULE':2,'FEFO-LOT-PICKING':3,'PAYMENT-RECONCILIATION':1,'LOT-TRACEABILITY-IMPACT':2,'FIFO-STOCK-ISSUE-COST':3,'RECURRING-SERVICE-CALENDAR':2,'OPEN-REVIEW-DEADLINE':1,'AMOUNT-TOLERANCE-RECONCILIATION':1,'CUSTOMER-REPEAT-ORDER-COHORT':3,'SHIPMENT-WEIGHT-BINNING':2,'SERVICE-APPOINTMENT-CONFLICTS':3,'MULTILEVEL-BOM-EXPLOSION':3}
 
 def zip_members(members):
  out=io.BytesIO()
@@ -61,18 +62,24 @@ def contract_definition(name,spec=None):
  if 'contract' in p and spec!=p['contract']:raise ValueError('contract mismatch')
  return titan_innovation.COMPILERS[spec['kind']](spec)
 
+def optimized_carton_source(code):
+    old='    for candidates in boxes.values():candidates.sort(key=lambda c:(c[0],c[1]))\n    for key,category,dims,mass in sorted(items):\n        chosen=next((c for c in boxes[category] if mass<=c[3] and all(x<=y for x,y in zip(dims,c[2]))),None)\n'
+    new='    from bisect import bisect_left\n    indexes={}\n    for category,candidates in boxes.items():\n        candidates.sort(key=lambda c:(c[0],c[1]))\n        if len(candidates)<16:continue\n        attributes=[]\n        for field in range(4):\n            pairs=sorted((c[2][field] if field<3 else c[3],pos) for pos,c in enumerate(candidates))\n            values=[p[0] for p in pairs]\n            suffix=[0]*(len(pairs)+1)\n            for i in range(len(pairs)-1,-1,-1):suffix[i]=suffix[i+1]|(1<<pairs[i][1])\n            attributes.append((values,suffix))\n        indexes[category]=attributes\n    for key,category,dims,mass in sorted(items):\n        chosen=None\n        if category in indexes:\n            mask=(1<<len(boxes[category]))-1\n            for threshold,(values,suffix) in zip((*dims,mass),indexes[category]):\n                mask &= suffix[bisect_left(values,threshold)]\n                if not mask:break\n            if mask:chosen=boxes[category][(mask&-mask).bit_length()-1]\n        else:\n            chosen=next((c for c in boxes[category] if mass<=c[3] and all(x<=y for x,y in zip(dims,c[2]))),None)\n'
+    if code.count(old)!=1:raise ValueError('carton source fragment mismatch')
+    return code.replace(old,new,1)
+
 def prepare(raw,name,inspect,privacy,spec=None):
  p=PROFILES[name];h,c,f,e,b=contract_definition(name,spec)
  if recovery.sha(raw)!=p['archive_sha256']:raise ValueError('original archive SHA mismatch')
  with zipfile.ZipFile(io.BytesIO(raw)) as z:
   inspect(z);privacy(z);expected={'app.py','example.csv','README.txt','START.bat'}
-  if 'kind' in p and set(z.namelist())==expected|{'launcher.py','GUIDE-FR.txt'}:
+  if ('kind' in p or p.get('optimized')=='carton_bitset') and set(z.namelist())==expected|{'launcher.py','GUIDE-FR.txt'}:
    expected|={'launcher.py','GUIDE-FR.txt'}
   if set(z.namelist())!=expected or len(z.namelist())!=len(expected) or z.testzip():raise ValueError('old archive layout mismatch')
   old={n:z.read(n) for n in expected}
  code=utilities.source(h,c,b).encode('utf8')
  if old['app.py']!=code or recovery.sha(code)!=p.get('source_sha256',recovery.sha(code)) or old['example.csv']!=(h+'\n'+f).encode('utf8'):raise ValueError('old source or fixture mismatch')
- new=hardened(code.decode('utf8')).encode('utf8')
+ new=(optimized_carton_source(code.decode('utf8')) if p.get('optimized')=='carton_bitset' else hardened(code.decode('utf8'))).encode('utf8')
  guide=(GUIDES[name]+f'\n\nLEVIF FLUX : {p["sku"]}\nInstallation : Python 3.12, aucun paquet externe. Décompresser puis double-cliquer sur START.bat. Choisir le CSV et un nouveau fichier résultat.\nColonnes entrée : {h}\nColonnes sortie : {c}\nLimites : 32 Mio, 100 000 lignes en entrée, 200 000 en sortie, cellules de 200 caractères, entiers 0 à 10^12. Les résultats restent locaux. Aucun paiement, ni transmission ni écrasement. Licence et qualification commerciale non validées.\n').encode('utf8')
  members={**old,'app.py':new,'START.bat':START,'launcher.py':utilities.PROFESSION_LAUNCHER.encode(),'GUIDE-FR.txt':guide,'FLUX-FILIATION.json':recovery.canonical({'sku':p['sku'],'revision':'legacy-safe2','original_sha256':p['archive_sha256'],'original_source_sha256':recovery.sha(code),'candidate_source_sha256':recovery.sha(new),'payment_enabled':False})}
  data=zip_members(members)
