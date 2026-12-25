@@ -33,6 +33,60 @@ def fixture():
     return ident,outer,prof
 
 class BaselineTests(unittest.TestCase):
+    def test_dependency_wheels_fail_closed_and_never_execute_setup(self):
+        import stat
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td).resolve();dest=root/'deps';dest.mkdir()
+            raw=pack({'pkg/__init__.py':b'READY=1','pkg-1.dist-info/METADATA':b'Name: pkg\nVersion: 1\n'})
+            spec={'pkg.whl':('https://files.pythonhosted.org/packages/pkg.whl',len(raw),r.sha(raw))}
+            with patch.object(b,'WHEEL_LOCK',spec):
+                b.unpack_dependency('pkg.whl',raw,dest)
+                self.assertEqual((dest/'pkg/__init__.py').read_bytes(),b'READY=1')
+                with self.assertRaises((ValueError,FileExistsError)):b.unpack_dependency('pkg.whl',raw,dest)
+                with self.assertRaises(ValueError):b.unpack_dependency('pkg.whl',raw[:-1]+b'x',dest)
+            for i,bad in enumerate(('../escape.py','/absolute.py','other.pth','bad/CON.txt','bad/back\\slash.py')):
+                # zipfile normalizes backslashes in ZipInfo on Windows.
+                # Preserve the actual malformed member in both ZIP headers.
+                if '\\' in bad:
+                    safe=bad.replace('\\','/')
+                    current=pack({safe:b'forbidden'}).replace(safe.encode(),bad.encode())
+                else:current=pack({bad:b'forbidden'})
+                invalid={'pkg.whl':('https://files.pythonhosted.org/packages/pkg.whl',len(current),r.sha(current))}
+                with patch.object(b,'WHEEL_LOCK',invalid),self.assertRaises(ValueError):b.unpack_dependency('pkg.whl',current,dest)
+            self.assertFalse((root/'escape.py').exists())
+    def test_dependency_profiles_exact_requirements_no_arbitrary_install(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td).resolve();work=root/'product';guard=root/'offline';work.mkdir();guard.mkdir();req=work/'requirements.txt';req.write_text('unknown==1',encoding='utf8')
+            with patch.object(b,'verified_wheel') as fetch:
+                with self.assertRaises(ValueError):b.prepare_dependencies('CADRES-TIRAGE-V1',work,root,guard,{},root/'cache')
+                with self.assertRaises(ValueError):b.prepare_dependencies('OTHER-V1',work,root,guard,{},root/'cache')
+                fetch.assert_not_called()
+    @unittest.skipUnless(os.environ.get('GITHUB_ACTIONS')=='true','CI exact official wheel replay')
+    def test_pypdf_exact_official_wheel_private_import(self):
+        # Independent native runner receives one 410 kB pinned wheel. Never installs globally.
+        from heritage_qualification import child_env
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td).resolve();work=root/'product';work.mkdir();guard=root/'offline';guard.mkdir();(guard/'sitecustomize.py').write_bytes(b.GUARD)
+            (work/'requirements.txt').write_text('pypdf==6.21.4',encoding='utf8');env=child_env(root);env['PYTHONPATH']=str(guard)
+            b.prepare_dependencies('CADRES-TIRAGE-V1',work,root,guard,env,root/'wheel-cache')
+            cache=root/'wheel-cache'/'pypdf-6.21.4-py3-none-any.whl';self.assertEqual(r.sha(cache.read_bytes()),b.WHEEL_LOCK[cache.name][2]);self.assertTrue((root/'verified-deps'/'pypdf').is_dir());self.assertNotIn(str(root/'verified-deps'),str(os.environ.get('PYTHONPATH','')))
+            raw=cache.read_bytes();self.assertEqual(b.verified_wheel(cache.name,cache.parent),raw)
+            cache.write_bytes(b'changed')
+            with self.assertRaises(ValueError):b.verified_wheel(cache.name,cache.parent)
+            self.assertEqual(cache.read_bytes(),b'changed')
+    @unittest.skipUnless(os.environ.get('GITHUB_ACTIONS')=='true','CI exact official wheels')
+    def test_native_and_transitive_dependencies_are_isolated(self):
+        from heritage_qualification import child_env
+        if os.name!='nt' or __import__('sys').version_info[:2]!=(3,12):self.skipTest('Windows CPython 3.12 factory runtime')
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td).resolve();cache=root/'wheel-cache'
+            for i,ident in enumerate(('FORMULES-PROTEGEES-V1','COUVERTURE-POLICES-V1','DIFF-VISUEL-V1')):
+                case=root/str(i);work=case/'product';guard=case/'offline';work.mkdir(parents=True);guard.mkdir();(guard/'sitecustomize.py').write_bytes(b.GUARD)
+                (work/'requirements.txt').write_text(b.DEPENDENCY_PROFILES[ident][0],encoding='utf8');env=child_env(case);env['PYTHONPATH']=str(guard)
+                b.prepare_dependencies(ident,work,case,guard,env,cache)
+                self.assertTrue((case/'verified-deps').is_dir())
+            self.assertEqual(len(list(cache.glob('*.whl'))),4)
     def test_exact_origin_and_replay(self):
         ident,raw,prof=fixture()
         with patch.object(b,'PROFILES',{ident:prof}):

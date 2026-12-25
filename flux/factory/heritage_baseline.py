@@ -11,6 +11,113 @@ import heritage_qualification as deep
 
 PROFILES=json.loads(Path(__file__).with_name('heritage-baseline-profiles.json').read_text(encoding='utf8'))
 START=deep.START
+# Pinned, non-yanked distribution files from official versioned PyPI metadata.
+# Only the six exact original requirements below may provision these packages.
+WHEEL_LOCK = {
+    'pypdf-6.21.4-py3-none-any.whl': ('https://files.pythonhosted.org/packages/3f/4b/77e8ad4ac42c9d93600f40541a50e9feb3a61d2bbee2d76f659346072051/pypdf-6.21.4-py3-none-any.whl', 410430, '33e4fb41ca352810eb4e9838aa0d82d6888a5f8bf682f43e99cce5faa666255c'),
+    'openpyxl-3.1.5-py2.py3-none-any.whl': ('https://files.pythonhosted.org/packages/c0/da/977ded879c29cbd04de313843e76868e6e13408a94ed6b987245dc7c8506/openpyxl-3.1.5-py2.py3-none-any.whl', 250910, '5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2'),
+    'et_xmlfile-2.0.0-py3-none-any.whl': ('https://files.pythonhosted.org/packages/c1/8b/5fe2cc11fee489817272089c4203e679c63b570a5aaeb18d852ae3cbba6a/et_xmlfile-2.0.0-py3-none-any.whl', 18059, '7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa'),
+    'fonttools-4.61.1-py3-none-any.whl': ('https://files.pythonhosted.org/packages/c7/4e/ce75a57ff3aebf6fc1f4e9d508b8e5810618a33d900ad6c19eb30b290b97/fonttools-4.61.1-py3-none-any.whl', 1148996, '17d2bf5d541add43822bcf0c43d7d847b160c9bb01d15d5007d84e2217aaa371'),
+    'pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl': ('https://files.pythonhosted.org/packages/e6/99/fdf65cc539e266ab93546c261bdf98411fe165c6e4e13f9dbf597097192b/pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl', 7144542, '42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca'),
+    'pillow-13.0.0-cp312-cp312-win32.whl': ('https://files.pythonhosted.org/packages/01/bc/9c2a969cb1b70201d04fa17fd5aedf02a732870b8da86bceaaa30b0ca385/pillow-13.0.0-cp312-cp312-win32.whl', 6515423, '02464da86f561f410e13b061ec37c3068a9cb557a095494157742d07b3c24a27'),
+    'pillow-13.0.0-cp312-cp312-win_amd64.whl': ('https://files.pythonhosted.org/packages/ff/cd/73a79ecdc822076002eb24b5e1e4a530b0bb5310fcb6d239abbec877110b/pillow-13.0.0-cp312-cp312-win_amd64.whl', 7272166, 'ff3fe9eb621fbb9db4c4be33ab946f6bac5f98ab50ca8d3260503653656c961b'),
+    'pillow-13.0.0-cp312-cp312-win_arm64.whl': ('https://files.pythonhosted.org/packages/4a/a3/be5a1236efd085b3984e4305da8f179ae9dab80c991d2ad78f2bd5c4c843/pillow-13.0.0-cp312-cp312-win_arm64.whl', 2698943, 'c3bc8ee0271387e0b1e3ad0ff893645990a656e79bf9c42f4f734a3642b11d51'),
+}
+DEPENDENCY_PROFILES={
+ 'CADRES-TIRAGE-V1':('pypdf==6.21.4',('pypdf-6.21.4-py3-none-any.whl',),'pypdf','pypdf','6.21.4'),
+ 'FORMULES-PROTEGEES-V1':('openpyxl==3.1.5',('openpyxl-3.1.5-py2.py3-none-any.whl','et_xmlfile-2.0.0-py3-none-any.whl'),'openpyxl','openpyxl','3.1.5'),
+ 'FUSIONS-TABLEUR-V1':('openpyxl==3.1.5',('openpyxl-3.1.5-py2.py3-none-any.whl','et_xmlfile-2.0.0-py3-none-any.whl'),'openpyxl','openpyxl','3.1.5'),
+ 'COUVERTURE-POLICES-V1':('fonttools==4.61.1',('fonttools-4.61.1-py3-none-any.whl',),'fonttools','fontTools','4.61.1'),
+ 'DIFF-VISUEL-V1':('Pillow==13.0.0',None,'pillow','PIL','13.0.0'),
+ 'MARGES-ALPHA-V1':('Pillow==13.0.0',None,'pillow','PIL','13.0.0'),
+}
+class DependencyUnavailable(OSError):pass
+
+def pillow_wheel():
+    import platform
+    if sys.version_info[:2]!=(3,12):raise ValueError('unsupported Pillow runtime')
+    machine=platform.machine().lower()
+    if os.name=='nt':
+        tag={'amd64':'win_amd64','x86_64':'win_amd64','arm64':'win_arm64','aarch64':'win_arm64','x86':'win32','i386':'win32','i686':'win32'}.get(machine)
+    elif sys.platform=='linux' and machine in ('x86_64','amd64'):
+        tag='manylinux_2_27_x86_64.manylinux_2_28_x86_64'
+    else:tag=None
+    if not tag:raise ValueError('unsupported Pillow platform')
+    return 'pillow-13.0.0-cp312-cp312-'+tag+'.whl'
+
+def verified_wheel(name,cache):
+    import urllib.request
+    from urllib.parse import urlparse
+    from archive_key_windows import private_path,bounded,secure_create
+    url,size,digest=WHEEL_LOCK[name]
+    path=private_path(Path(cache)/name)
+    def checked(data):
+        if len(data)!=size or recovery.sha(data)!=digest:raise ValueError('dependency wheel checksum mismatch')
+        return data
+    if path.exists():return checked(bounded(path,size))
+    # Never follow a redirect outside this verified immutable URL. No credentials.
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self,*args,**kw):raise DependencyUnavailable('dependency redirect refused')
+    u=urlparse(url)
+    if u.scheme!='https' or u.hostname!='files.pythonhosted.org' or u.username or u.password or u.port or not u.path.endswith('/'+name):raise ValueError('dependency URL mismatch')
+    try:
+        opener=urllib.request.build_opener(NoRedirect())
+        start=time.monotonic();parts=[];count=0
+        with opener.open(urllib.request.Request(url,headers={'User-Agent':'LEVIF-FLUX-TITAN-heritage'}),timeout=10) as response:
+            while True:
+                if time.monotonic()-start>35:raise DependencyUnavailable('dependency download deadline')
+                chunk=response.read(min(262144,size+1-count))
+                if not chunk:break
+                parts.append(chunk);count+=len(chunk)
+                if count>size:raise ValueError('dependency wheel exceeded size')
+    except (OSError,TimeoutError) as e:raise DependencyUnavailable('dependency unavailable') from e
+    content=checked(b''.join(parts))
+    try:secure_create(path,content)
+    except FileExistsError:pass
+    return checked(bounded(path,size))
+
+def unpack_dependency(name,raw,dest):
+    import stat
+    # No wheel install scripts, .pth, unsafe paths, symlinks or overwrites.
+    _,size,digest=WHEEL_LOCK[name]
+    if len(raw)!=size or recovery.sha(raw)!=digest:raise ValueError('dependency wheel checksum mismatch')
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        if len(z.infolist())>5000 or sum(x.file_size for x in z.infolist())>64*1024**2:raise ValueError('dependency wheel bounds')
+        seen=set()
+        for item in z.infolist():
+            # Reject paths normalized by ZipInfo on Windows (or truncated NULs).
+            name=item.orig_filename
+            if name!=item.filename:raise ValueError('normalized dependency member')
+            path=PurePosixPath(name)
+            if not name or name.startswith('/') or '\\' in name or ':' in name or any(x in ('.','..') or x.endswith((' ','.')) or any(ord(c)<32 or c in '<>"|?*' for c in x) or re.fullmatch(r'(?i)(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?',x) for x in path.parts) or stat.S_ISLNK(item.external_attr>>16) or name.lower().endswith('.pth'):raise ValueError('unsafe dependency member')
+            canon=path.as_posix().casefold()
+            if canon in seen:raise ValueError('duplicate dependency member')
+            seen.add(canon);target=Path(dest).joinpath(*path.parts)
+            if item.is_dir():target.mkdir(parents=True,exist_ok=True);continue
+            target.parent.mkdir(parents=True,exist_ok=True)
+            with target.open('xb') as f:f.write(z.read(item))
+
+def prepare_dependencies(ident,work,root,guard,env,cache):
+    profile=DEPENDENCY_PROFILES.get(ident)
+    if profile is None:
+        if (work/'requirements.txt').exists():raise ValueError('unapproved historical dependency')
+        return
+    requirement,wheels,distribution,module,version=profile
+    if (work/'requirements.txt').read_text(encoding='utf8').strip()!=requirement:raise ValueError('historical requirements mismatch')
+    if cache is None:raise ValueError('private dependency cache required')
+    if wheels is None:wheels=(pillow_wheel(),)
+    deps=root/'verified-deps';deps.mkdir()
+    for name in wheels:unpack_dependency(name,verified_wheel(name,cache),deps)
+    env['PYTHONPATH']=os.pathsep.join((str(guard),str(deps)));env['PYTHONNOUSERSITE']='1'
+    # Assert imported module and exact version came from the verified wheel,
+    # not a system interpreter, another project or globally installed package.
+    probe=('import importlib,importlib.metadata as m,sys,pathlib; '
+           'root=pathlib.Path(sys.argv[1]).resolve(); d=m.distribution(sys.argv[2]); '
+           'assert d.version==sys.argv[4] and pathlib.Path(d.locate_file("")).resolve()==root; '
+           'mod=importlib.import_module(sys.argv[3]); assert pathlib.Path(mod.__file__).resolve().is_relative_to(root)')
+    r=subprocess.run([sys.executable,'-X','utf8','-B','-c',probe,str(deps),distribution,module,version],cwd=work,env=env,capture_output=True,timeout=20)
+    if r.returncode:raise ValueError('verified dependency import failed')
+
 # Exact original source -> corrected source. Never modify the recovered original.
 FSYNC_REVISIONS={'D1234-PRETS-V1': ('6c6767dcc72b9d71614630bc88371d64c50662447f4e958829edbce3f39e7206', '1c26ea436f030b1d166598677103a06efb41d50b2376c20104b2fbc10bd2e9d1'), 'F1201-AVENANTS-V1': ('c6e8f8ea04e1129159c5f22668243195194926fb63ccb8c92be8f573c8b2e264', 'd778fc04a9b427f8d6444926747ef8b5a89c9c667e3381d6c47c436aaa6bcd28'), 'F25-PLACES-V1': ('990a5fcb2537ef065d27b66b060182e2fbd237b1091f0ade85e8d80c6a2f2b24', '2be7d21d7c70dfff8135d32e7e5bc21643c128ad8e0a46df95587f0e0d311806'), 'CHUTES-V1': ('b78a5d83109943d3c992e1b18dce22f649327eb16972171cbb7444c896059c70', '6dfb5bd9e55c99b8572a352670fd4a7c35663cb85a7bcc56e1bd7c245a57bbef'), 'CONSIGNES-V1': ('168a94917b0e1b47e5a651f14b415f018e1a5e369e546440c1e05e9de879334a', 'e8217ba948db875f2fc30716601bdc5b9426344004a3db675f2af7a46f2b4662'), 'E1310-EPREUVES-V1': ('eef9d02687b848f85f1d079a27ffd23a12fe5e14897bcbd113d1c9e8e3117512', '8568b3f33fcdee7e61ecfe044165741b95343ba7b040b240119d10cba3b2ca88'), 'RESERVE-STOCK-V1': ('2a5c0ed54ccc2f5965ecb95089c2e6114a9368dc28fba0d498711570d10704a1', '14957c9fe20e75f09363210fe0045b2f073b8dff0e0b26e4ff1d579e9ce04016')}
 FSYNC_OLD=b"with q.open('rb') as f:os.fsync(f.fileno())"
@@ -84,7 +191,7 @@ def build(raw,ident,expected_outer,inspect,privacy,revision=1):
         if z.testzip() or any(z.read(n)!=b for n,b in content.items()):raise ValueError('candidate changed')
     return data
 
-def qualify(data,ident,inspect,privacy):
+def qualify(data,ident,inspect,privacy,dependency_cache=None):
     p=PROFILES[ident]
     with tempfile.TemporaryDirectory() as d:
         root=Path(d).resolve();work=root/'product';guard=root/'offline';work.mkdir();guard.mkdir();(guard/'sitecustomize.py').write_bytes(GUARD)
@@ -94,6 +201,7 @@ def qualify(data,ident,inspect,privacy):
             for n in z.namelist():
                 if n.endswith('/'):continue
                 dst=work/n;dst.parent.mkdir(parents=True,exist_ok=True);dst.write_bytes(z.read(n))
+        prepare_dependencies(ident,work,root,guard,env,dependency_cache)
         # Run separately so test-created files cannot affect launcher checks.
         fixture=work/p['fixture'];before=recovery.sha(fixture.read_bytes())
         begin=time.perf_counter()
@@ -146,7 +254,10 @@ def tick(state,checkout,settings,inspect,privacy):
     def correction_due(i):
         prior=records.get(i,{})
         return i in FSYNC_REVISIONS and prior.get('status')!='baseline_passed' and prior.get('candidate_revision',1)!=2
-    for ident in sorted(PROFILES,key=lambda i:(i!=diagnostic,not correction_due(i),i in records, i not in priority, records.get(i,{}).get('updated_at',0),i)):
+    def dependency_due(i):
+        prior=records.get(i,{})
+        return i in DEPENDENCY_PROFILES and prior.get('status')=='review_required' and prior.get('exception_kind')=='ModuleNotFoundError' and not prior.get('dependency_rechecked')
+    for ident in sorted(PROFILES,key=lambda i:(i!=diagnostic,not (correction_due(i) or dependency_due(i)),i in records, i not in priority, records.get(i,{}).get('updated_at',0),i)):
         src=keys.private_path(stage/'originals'/(ident+'.zip'));prior=records.get(ident,{})
         old_revision=prior.get('candidate_revision',1)
         revision=2 if ident in FSYNC_REVISIONS and (old_revision==2 or prior.get('status')!='baseline_passed') else 1
@@ -154,12 +265,12 @@ def tick(state,checkout,settings,inspect,privacy):
         digest=approved.get(ident)
         if not digest or not src.is_file():continue
         now=int(time.time())
-        if old_revision==revision and ident!=diagnostic and prior.get('status')=='review_required' and 0<=now-prior.get('updated_at',0)<86400:continue
+        if old_revision==revision and ident!=diagnostic and prior.get('status')=='review_required' and 0<=now-prior.get('updated_at',0)<(900 if prior.get('dependency_pending') is True else 86400) and not dependency_due(ident):continue
         try:
             raw=keys.bounded(src,recovery.MAX)
             if recovery.sha(raw)!=digest:raise ValueError('original SHA mismatch')
             if prior.get('status')=='baseline_passed' and prior.get('original_sha256')==digest and dst.is_file() and recovery.sha(keys.bounded(dst,recovery.MAX))==prior.get('candidate_sha256'):continue
-            candidate=build(raw,ident,digest,inspect,privacy,revision);proof=qualify(candidate,ident,inspect,privacy)
+            candidate=build(raw,ident,digest,inspect,privacy,revision);proof=qualify(candidate,ident,inspect,privacy,stage/'dependency-wheel-cache')
             if not proof['windows']:raise ValueError('Windows baseline required')
             if dst.exists() and recovery.sha(keys.bounded(dst,recovery.MAX))!=proof['candidate_sha256']:raise ValueError('immutable version collision')
             if not dst.exists():
@@ -169,6 +280,9 @@ def tick(state,checkout,settings,inspect,privacy):
             records[ident]={'status':'baseline_passed','original_sha256':digest,'updated_at':now,'candidate_revision':revision,**proof}
         except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError) as e:
             records[ident]={'status':'review_required','original_sha256':digest,'updated_at':now,'candidate_revision':revision,'error':type(e).__name__,'reason':failure.reason(e),**failure.detail(e)}
+        if ident in DEPENDENCY_PROFILES:
+            records[ident]['dependency_rechecked']=True
+            if records[ident].get('error')=='DependencyUnavailable':records[ident]['dependency_pending']=True
         if 'previous_baseline' in prior:records[ident]['previous_baseline']=prior['previous_baseline']
         elif revision!=old_revision and prior:records[ident]['previous_baseline']=prior
         diagnostic_time=now if ident==diagnostic else prior.get('diagnostic_rechecked_at')

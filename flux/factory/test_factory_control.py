@@ -564,6 +564,25 @@ class ControlTests(unittest.TestCase):
 
 
 
+    def test_fixture_http_retry_only_for_transient_windows_disconnect(self):
+        import build_apps,urllib.error,io
+        from unittest.mock import Mock,MagicMock
+        error=OSError("synthetic loopback connection aborted");error.winerror=10053
+        response=MagicMock();response.__enter__.return_value.status=200;response.__enter__.return_value.read.return_value=b"actual result"
+        opener=Mock();opener.open.side_effect=[urllib.error.URLError(error),response]
+        args=("http://127.0.0.1:12345/run",b"fixture",{})
+        self.assertEqual(build_apps.fixture_http_request(opener,*args),(200,b"actual result"))
+        self.assertEqual(opener.open.call_count,2)
+        opener.reset_mock();opener.open.side_effect=error
+        with self.assertRaises(OSError):build_apps.fixture_http_request(opener,*args)
+        self.assertEqual(opener.open.call_count,2)
+        opener.reset_mock();opener.open.side_effect=urllib.error.HTTPError(args[0],403,"denied",{},io.BytesIO(b"denied"))
+        self.assertEqual(build_apps.fixture_http_request(opener,*args),(403,b"denied"))
+        self.assertEqual(opener.open.call_count,1)
+        opener.reset_mock();opener.open.side_effect=OSError("unexpected")
+        with self.assertRaises(OSError):build_apps.fixture_http_request(opener,*args)
+        self.assertEqual(opener.open.call_count,1)
+
     def test_analysis_application_two_views_and_stale_certificate(self):
         import sqlite3,zipfile,hashlib,build_apps,build_utilities,titan_innovation,titan_design,titan_build
         from contextlib import closing
