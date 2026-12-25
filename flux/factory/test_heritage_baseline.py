@@ -100,6 +100,52 @@ class BaselineTests(unittest.TestCase):
                 self.assertEqual(z.read('app.py'),APP)
                 self.assertEqual(json.loads(z.read('FLUX-FILIATION.json'))['original_sha256'],r.sha(raw))
             with self.assertRaises(ValueError):b.build(raw,ident,'0'*64,factory.inspect_members,factory.privacy_gate)
+    def test_directory_archive_exact_replay_and_new_output_guard(self):
+        import subprocess,sys
+        app=b'''import argparse,json,sys,zipfile
+from pathlib import Path
+p=argparse.ArgumentParser();p.add_argument('--dossier',type=Path,required=True);p.add_argument('--lot',action='append',required=True);p.add_argument('--sortie',type=Path,required=True);a=p.parse_args()
+try:
+    data=json.loads((a.dossier/'records.json').read_bytes())
+    if data!={'correct':True} or not a.lot or a.sortie.exists():raise ValueError()
+    with a.sortie.open('xb') as f:
+        with zipfile.ZipFile(f,'w') as z:z.writestr('Proof.json',json.dumps({'lots':a.lot}))
+except (OSError,ValueError,TypeError):sys.exit(2)
+sys.exit(3)
+'''
+        test=TEST.replace(b"exemple.json",b"exemple/records.json")
+        ident='SYNTHETIC-DIR';inner=pack({'fixture/app.py':app,'fixture/test_app.py':test,'fixture/exemple/records.json':b'{"correct":true}'})
+        command=['app.py','--dossier','exemple','--lot','L1','--sortie'];prof={'app':'app.py','fixture':'exemple','report_members':['Proof.json'],'tests':1,'inner_sha256':r.sha(inner),'directory_args':[['--lot','L1']],'command':command};receipt={'produit':ident,'archive_sha256':r.sha(inner),'commande':command,'sorties':['Proof.json'],'tests':1,'refuses_ecrasement':True};raw=pack({'synthetic.zip':inner,'RECETTE-LINUX.json':json.dumps(receipt)})
+        with patch.object(b,'PROFILES',{ident:prof}):
+            candidate=b.build(raw,ident,r.sha(raw),factory.inspect_members,factory.privacy_gate);proof=b.qualify(candidate,ident,factory.inspect_members,factory.privacy_gate);self.assertEqual((proof['tests_run'],proof['checks']),(1,5));self.assertFalse(proof['payment_enabled'])
+            with tempfile.TemporaryDirectory() as d:
+                root=Path(d).resolve()
+                with zipfile.ZipFile(io.BytesIO(candidate)) as z:z.extractall(root)
+                fixture=root/'exemple';before=b.fixture_digest(fixture,prof);out=root/'new.zip';launcher=[sys.executable,str(root/'FLUX-LANCER.py')]
+                proc=subprocess.run(launcher,input=str(fixture)+'\nL2,L3\n'+str(out)+'\n',text=True,capture_output=True,timeout=10);self.assertEqual(proc.returncode,3)
+                with zipfile.ZipFile(out) as z:self.assertEqual(json.loads(z.read('Proof.json')),{'lots':['L2','L3']})
+                inside=fixture/'forbidden.zip';proc=subprocess.run(launcher,input=str(fixture)+'\nL1\n'+str(inside)+'\n',text=True,capture_output=True,timeout=10);self.assertEqual(proc.returncode,2);self.assertFalse(inside.exists());self.assertEqual(b.fixture_digest(fixture,prof),before)
+    def test_original_shell_replay_keeps_exact_script_and_native_launcher(self):
+        shell=b'#!/bin/sh\nset -eu\nexec python3 -B "$(dirname "$0")/app.py" "$@"\n'
+        test=b'''import subprocess,unittest,tempfile
+from pathlib import Path
+class Original(unittest.TestCase):
+    def test_original_launcher(self):
+        with tempfile.TemporaryDirectory() as d:
+            out=Path(d)/'rapport avec espaces.zip';cmd=['sh','demarrer.sh','exemple.json','--sortie',str(out)]
+            self.assertEqual(subprocess.run(cmd,capture_output=True).returncode,3);self.assertTrue(out.is_file())
+            self.assertEqual(subprocess.run(cmd,capture_output=True).returncode,2)
+'''
+        ident='SYNTHETIC-SHELL';inner=pack({'fixture/app.py':APP,'fixture/test_app.py':test,'fixture/exemple.json':b'{"correct":true}','fixture/demarrer.sh':shell})
+        command=['app.py','exemple.json','--sortie'];prof={'app':'app.py','fixture':'exemple.json','report_members':['Proof.json'],'tests':1,'inner_sha256':r.sha(inner),'shell_replay_sha256':r.sha(shell)};receipt={'produit':ident,'archive_sha256':r.sha(inner),'commande':command,'sorties':['Proof.json'],'tests':1,'refuses_ecrasement':True};raw=pack({'synthetic.zip':inner,'RECETTE-LINUX.json':json.dumps(receipt)})
+        path_before=os.environ.get('PATH');before=dict(os.environ)
+        with patch.object(b,'PROFILES',{ident:prof}):
+            candidate=b.build(raw,ident,r.sha(raw),factory.inspect_members,factory.privacy_gate);proof=b.qualify(candidate,ident,factory.inspect_members,factory.privacy_gate);self.assertEqual((proof['tests_run'],proof['checks']),(1,5));self.assertFalse(proof['payment_enabled'])
+            with zipfile.ZipFile(io.BytesIO(candidate)) as z:self.assertEqual(z.read('demarrer.sh'),shell);self.assertEqual(z.read('test_app.py'),test)
+            with tempfile.TemporaryDirectory() as d:
+                root=Path(d);(root/'demarrer.sh').write_bytes(b'tamper')
+                with self.assertRaises(ValueError):b.shell_replay_environment(prof,root,root,{})
+        self.assertEqual(os.environ.get('PATH'),path_before);self.assertEqual(dict(os.environ),before)
     def test_exact_fsync_fix_keeps_original_and_version(self):
         ident,raw,prof=fixture()
         original=APP+b"\n# "+b.FSYNC_OLD+b"\n"
