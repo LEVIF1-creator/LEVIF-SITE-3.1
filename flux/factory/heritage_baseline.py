@@ -125,13 +125,25 @@ TZ_BASELINE_ID='HORAIRES-SALON-V1'
 TZ_BASELINE_ORIGINAL='9bbd2519c37fa2ea2e08165cf94e6f808b2b723c7a863ff0c5a23016fddc3cda'
 TZ_BASELINE_WHEEL='tzdata-2026.6-py2.py3-none-any.whl'
 
+ORDER_BASELINE_ID='REGLES-OPTIONS-V1'
+ORDER_ORIGINAL_SHA='c33350edccad9c92d5e31beb5289d3a93d79893e385910e2524eb7443901de43'
+ORDER_CORRECTED_SHA='ae488bfdb34ed39d82e3542f795a3f2f3755b1029e530c5690c071c260e4c535'
+ORDER_OLD=b'exclusions={i:0 for i in ids}'
+ORDER_NEW=b'exclusions={i:0 for i in sorted(ids)}'
+
+def patch_order(ident,source):
+    if ident!=ORDER_BASELINE_ID or recovery.sha(source)!=ORDER_ORIGINAL_SHA or source.count(ORDER_OLD)!=1:raise ValueError('deterministic source changed')
+    result=source.replace(ORDER_OLD,ORDER_NEW,1)
+    if recovery.sha(result)!=ORDER_CORRECTED_SHA:raise ValueError('deterministic revision mismatch')
+    return result
+
 def expected_revision(ident):
-    return 3 if ident==TZ_BASELINE_ID else 2 if ident in FSYNC_REVISIONS else 1
+    return 4 if ident==ORDER_BASELINE_ID else 3 if ident==TZ_BASELINE_ID else 2 if ident in FSYNC_REVISIONS else 1
 
 FSYNC_OLD=b"with q.open('rb') as f:os.fsync(f.fileno())"
 FSYNC_NEW=b"with q.open('r+b') as f:os.fsync(f.fileno())"
 def revision_path(stage,ident,revision):
-    if type(revision) is not int or revision not in (1,2,3):raise ValueError("unsupported baseline revision")
+    if type(revision) is not int or revision not in (1,2,3,4):raise ValueError("unsupported baseline revision")
     return stage/"baseline"/(ident+"-baseline"+str(revision)+".zip")
 
 def patch_fsync(ident,source):
@@ -202,6 +214,8 @@ def build(raw,ident,expected_outer,inspect,privacy,revision=1,dependency_cache=N
     content=dict(original)
     if revision==2:
         content[p['app']]=patch_fsync(ident,original[p['app']])
+    elif revision==4:
+        content[p['app']]=patch_order(ident,original[p['app']])
     elif revision not in (1,3):raise ValueError("unsupported baseline revision")
     if revision==3 and ident!=TZ_BASELINE_ID:raise ValueError("timezone revision identity")
     new={'FLUX-START-WINDOWS.bat':START,'FLUX-LANCER.py':deep.launcher(p['app'],('entree',)),
@@ -209,6 +223,8 @@ def build(raw,ident,expected_outer,inspect,privacy,revision=1,dependency_cache=N
       'FLUX-FILIATION.json':recovery.canonical({'id':ident,'revision':'baseline-'+str(revision),'original_sha256':expected_outer,'inner_sha256':p['inner_sha256'],'original_members':{n:recovery.sha(b) for n,b in original.items()},'payment_enabled':False})}
     if revision==2:
         new['FLUX-REVISION.json']=recovery.canonical({'reason':'Windows writable handle for file sync; no overwrite guard changes','source':p['app'],'original_sha256':recovery.sha(original[p['app']]),'revised_sha256':recovery.sha(content[p['app']])})
+    if revision==4:
+        new['FLUX-REVISION.json']=recovery.canonical({'reason':'stable rule-key order across Python hash seeds; exact report values unchanged','source':p['app'],'original_sha256':recovery.sha(original[p['app']]),'revised_sha256':recovery.sha(content[p['app']])})
     if revision==3:
         package,digest=timezone_baseline_members(ident,expected_outer,original,dependency_cache,inspect,privacy)
         if set(package)&set(new):raise ValueError('dependency member collision')
@@ -335,7 +351,7 @@ def tick(state,checkout,settings,inspect,privacy):
 def snapshot(state,now):
     import factory_control as control
     import archive_key_windows as keys
-    records=read_status(state);proofs=[];fixed=set();dependencies=set();tz_fixed=False
+    records=read_status(state);proofs=[];fixed=set();dependencies=set();tz_fixed=False;order_fixed=False
     if not records:return None
     stage=keys.private_path(control.private_staging_root(state,Path(__file__).resolve().parents[2])[0].parent/'heritage-recovery')
     approved=recovery.registry(Path(recovery.__file__).with_name('heritage-register.json'))
@@ -347,10 +363,11 @@ def snapshot(state,now):
             if any(type(r.get(k)) is not int or not 0<=r[k]<=1000000 for k in ('tests_run','tests_ms','launcher_ms')):continue
             proofs.append([ident,r['original_sha256'],r['candidate_sha256'],r['tests_run'],r['tests_ms'],r['launcher_ms'],r['checks']])
             if ident==TZ_BASELINE_ID and r.get('candidate_revision')==3:tz_fixed=True
+            if ident==ORDER_BASELINE_ID and r.get('candidate_revision')==4:order_fixed=True
             if ident in FSYNC_REVISIONS and r.get('candidate_revision')==2:fixed.add(ident)
             if ident in DEPENDENCY_PROFILES and r.get('dependency_rechecked') is True:dependencies.add(ident)
         except (OSError,ValueError,KeyError,TypeError):continue
     # Encrypted summary of exact known repairs, derived from the same verified
     # receipts, with no additional archive reads and no public product metadata.
     mask=lambda registry,ids:sum(1<<index for index,ident in enumerate(sorted(registry)) if ident in ids)
-    return {'v':1,'kind':'heritage_baseline','t':int(now),'repairs':[mask(FSYNC_REVISIONS,fixed),mask(DEPENDENCY_PROFILES,dependencies)],'tz':tz_fixed,'passed':len(proofs),'review':sum(x.get('status')=='review_required' for x in records.values() if isinstance(x,dict)),'expected':len(PROFILES),'receipt':proofs[int(now//900)%len(proofs)] if proofs else None}
+    return {'v':1,'kind':'heritage_baseline','t':int(now),'repairs':[mask(FSYNC_REVISIONS,fixed),mask(DEPENDENCY_PROFILES,dependencies)],'tz':tz_fixed,'order':order_fixed,'passed':len(proofs),'review':sum(x.get('status')=='review_required' for x in records.values() if isinstance(x,dict)),'expected':len(PROFILES),'receipt':proofs[int(now//900)%len(proofs)] if proofs else None}

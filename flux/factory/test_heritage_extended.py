@@ -30,9 +30,29 @@ class ExtendedTests(unittest.TestCase):
             source,expected,count,out,alerts,code=workloads.workload(ident)
             self.assertEqual(len(expected['lignes']),out)
             self.assertGreaterEqual(count,5000)
-            self.assertEqual(sum(r.get('statut') in ('a_revoir','a_replacer') for r in expected['lignes']),alerts)
+            self.assertEqual(sum(r.get('statut') in ('a_revoir','a_replacer','surcharge','a_verifier','bloque','ecart_a_expliquer') for r in expected['lignes']),alerts)
+            self.assertEqual((count,out,alerts),workloads.EXPECTED_COUNTS[ident])
             totals.append(count)
-        self.assertEqual(totals,[10001,5000,5000,5000])
+        self.assertEqual(totals,[10001,5000,5000,5000,5000,5000,5000])
+    def test_independent_receipts_bound_to_original_candidate_and_exact_counts(self):
+        import zlib
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td).resolve();state=root/'data';state.mkdir();stage=root/'private'/'heritage-recovery';orig=stage/'originals';dest=stage/'baseline';orig.mkdir(parents=True);dest.mkdir()
+            registered={};records={}
+            for ident in workloads.NAMES:
+                raw=ident.encode();candidate=b'repacked-'+raw;registered[ident]=recovery.sha(raw)
+                (orig/(ident+'.zip')).write_bytes(raw);(dest/(ident+'-baseline1.zip')).write_bytes(candidate)
+                inputs,outputs,alerts=workloads.EXPECTED_COUNTS[ident]
+                records[ident]={'status':'independent_passed','windows':True,'payment_enabled':False,'original_sha256':registered[ident],'candidate_sha256':recovery.sha(candidate),'input_rows':inputs,'output_rows':outputs,'alert_rows':alerts,'runtime_ms':300,'checks':6}
+            def save():ext.control.atomic_json(state/'heritage-extended-status.json',{'revision':1,'products':records})
+            save()
+            with patch.object(recovery,'registry',return_value=registered),patch.object(ext.control,'private_staging_root',return_value=(root/'private'/'commerce-staging','test')),patch.object(ext.keys,'private_path',side_effect=lambda p:p),patch.object(ext.keys,'bounded',side_effect=lambda p,size:p.read_bytes()):
+                first=ext.snapshot(state,123);self.assertEqual(first['deep_ids'],sorted(workloads.NAMES));self.assertEqual(first['deep_passed'],7)
+                self.assertLessEqual(len(zlib.compress(json.dumps(first,separators=(',',':')).encode(),9)),446)
+                records[workloads.NAMES[4]]['output_rows']+=1;save()
+                (dest/(workloads.NAMES[5]+'-baseline1.zip')).write_bytes(b'tampered')
+                registered[workloads.NAMES[6]]='f'*64
+                report=ext.snapshot(state,124);self.assertEqual(report['deep_ids'],sorted(workloads.NAMES[:4]));self.assertEqual(report['deep_passed'],4)
     def test_fair_rotation_and_fallback(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)

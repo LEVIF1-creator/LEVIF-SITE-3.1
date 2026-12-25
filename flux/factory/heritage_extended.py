@@ -91,10 +91,11 @@ def snapshot(state,now):
     records=read_status(state)
     if not records:return None
     stage=keys.private_path(control.private_staging_root(state,Path(__file__).resolve().parents[2])[0].parent/'heritage-recovery')
+    approved=recovery.registry(Path(recovery.__file__).with_name('heritage-register.json'))
     cores=[];deep=[]
     for ident,rec in records.items():
         try:
-            if rec.get('windows') is not True:continue
+            if rec.get('windows') is not True or rec.get('payment_enabled') is not False or approved.get(ident)!=rec.get('original_sha256'):continue
             src=stage/'originals'/(ident+'.zip')
             if recovery.sha(keys.bounded(src,recovery.MAX))!=rec['original_sha256']:continue
             if ident in core.PROFILES and rec['status']=='core_baseline_passed':
@@ -103,11 +104,12 @@ def snapshot(state,now):
                 cores.append([ident,rec['original_sha256'],rec['tests_run'],rec['commands_run'],rec['tests_ms'],rec['demo_ms'],rec['checks'],rec['prototype']])
             elif ident in independent.NAMES and rec['status']=='independent_passed':
                 dst=stage/'baseline'/(ident+'-baseline1.zip')
-                if recovery.sha(keys.bounded(dst,recovery.MAX))!=rec['candidate_sha256'] or rec['checks']!=6:continue
+                if recovery.sha(keys.bounded(dst,recovery.MAX))!=rec['candidate_sha256'] or rec['checks']!=6 or tuple(rec[k] for k in ('input_rows','output_rows','alert_rows'))!=independent.EXPECTED_COUNTS[ident]:continue
                 deep.append([ident,rec['original_sha256'],rec['candidate_sha256'],rec['input_rows'],rec['output_rows'],rec['alert_rows'],rec['runtime_ms'],rec['checks']])
         except (OSError,ValueError,KeyError,TypeError,AttributeError):continue
     report={'v':1,'kind':'heritage_extended','t':int(now),'core_passed':len(cores),'core_expected':len(core.PROFILES),'deep_passed':len(deep),'deep_expected':len(independent.NAMES),'review':sum(isinstance(x,dict) and x.get('status')=='review_required' for x in records.values())}
     # Single rotating exact receipt; independent and core counts remain separate.
     allr=[['core',x] for x in cores]+[['deep',x] for x in deep]
+    report['deep_ids']=sorted(row[0] for row in deep)
     report['receipt']=allr[int(now//900)%len(allr)] if allr else None
     return report

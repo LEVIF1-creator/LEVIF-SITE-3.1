@@ -120,6 +120,37 @@ class BaselineTests(unittest.TestCase):
                 self.assertEqual(json.loads(z2.read('FLUX-FILIATION.json'))['revision'],'baseline-2')
             self.assertEqual(b.qualify(v2,ident,factory.inspect_members,factory.privacy_gate)['checks'],5)
             with self.assertRaises(ValueError):b.patch_fsync(ident,original+b'x')
+    def test_deterministic_order_exact_revision(self):
+        import subprocess,sys
+        ident,raw,prof=fixture()
+        original=APP.replace(b"json.dumps({'exact':'ok'})",b"json.dumps(exclusions)").replace(b"    with out.open",b"    ids={'R1','R2','R3','R4'}; "+b.ORDER_OLD+b"\n    with out.open")
+        revised=original.replace(b.ORDER_OLD,b.ORDER_NEW)
+        prefix='TEST/'
+        inner=pack({prefix+'app.py':original,prefix+'test_app.py':TEST,prefix+'exemple.json':b'{"correct":true}',prefix+'README.txt':'Synthetic fixture'})
+        prof['inner_sha256']=r.sha(inner)
+        receipt={'produit':ident,'archive_sha256':r.sha(inner),'commande':['app.py','exemple.json','--sortie'],'sorties':['Proof.json'],'tests':1,'refuses_ecrasement':True}
+        raw=pack({'synthetic.zip':inner,'RECETTE-LINUX.json':json.dumps(receipt)})
+        with patch.object(b,'PROFILES',{ident:prof}),patch.object(b,'ORDER_BASELINE_ID',ident),patch.object(b,'ORDER_ORIGINAL_SHA',r.sha(original)),patch.object(b,'ORDER_CORRECTED_SHA',r.sha(revised)):
+            self.assertEqual(b.expected_revision(ident),4)
+            v1=b.build(raw,ident,r.sha(raw),factory.inspect_members,factory.privacy_gate)
+            v4=b.build(raw,ident,r.sha(raw),factory.inspect_members,factory.privacy_gate,4)
+            with zipfile.ZipFile(io.BytesIO(v1)) as z1,zipfile.ZipFile(io.BytesIO(v4)) as z4:
+                self.assertEqual(z1.read('app.py'),original);self.assertEqual(z4.read('app.py'),revised)
+                self.assertEqual(z1.read('test_app.py'),z4.read('test_app.py'));self.assertEqual(json.loads(z4.read('FLUX-FILIATION.json'))['revision'],'baseline-4')
+            with self.assertRaises(ValueError):b.patch_order(ident,original+b'x')
+            with tempfile.TemporaryDirectory() as td:
+                root=Path(td);app=root/'app.py';inp=root/'input.json';inp.write_bytes(b'{"correct":true}');outputs=[]
+                for src in (original,revised):
+                    app.write_bytes(src);got=[]
+                    for seed in range(8):
+                        dest=root/f'report-{len(outputs)}-{seed}.zip';proc=subprocess.run([sys.executable,str(app),str(inp),'--sortie',str(dest)],env=dict(os.environ,PYTHONHASHSEED=str(seed)),capture_output=True,timeout=10)
+                        self.assertEqual(proc.returncode,3,proc.stderr)
+                        with zipfile.ZipFile(dest) as z:got.append(z.read('Proof.json'))
+                    outputs.append(got)
+                self.assertGreater(len(set(outputs[0])),1);self.assertEqual(len(set(outputs[1])),1)
+                self.assertTrue(all(json.loads(v)==json.loads(outputs[1][0]) for v in outputs[0]))
+            self.assertEqual(b.qualify(v4,ident,factory.inspect_members,factory.privacy_gate)['checks'],5)
+
     def test_timezone_revision_portable_no_host_iana(self):
         import struct,calendar
         # Synthetic TZif fixture with independent seasonal UTC offsets. No network.
@@ -189,6 +220,14 @@ class BaselineTests(unittest.TestCase):
                     b.revision_path(stage,other,3).write_bytes(('candidate'+other).encode())
                     self.assertTrue(b.snapshot(root,1000)['tz'])
                     rows[other]['candidate_revision']=1
+                self.assertFalse(got['order'])
+                with patch.object(b,'ORDER_BASELINE_ID',other):
+                    rows[other]['candidate_revision']=4
+                    b.revision_path(stage,other,4).write_bytes(('candidate'+other).encode())
+                    self.assertTrue(b.snapshot(root,1000)['order'])
+                    b.revision_path(stage,other,4).write_bytes(b'tampered')
+                    self.assertFalse(b.snapshot(root,1000)['order'])
+                rows[other]['candidate_revision']=1
                 self.assertEqual(got['repairs'],[1<<sorted(b.FSYNC_REVISIONS).index(fsync),1<<sorted(b.DEPENDENCY_PROFILES).index(dependency)])
                 self.assertLessEqual(len(zlib.compress(json.dumps(got,separators=(',',':')).encode(),9)),446)
                 registered[fsync]='0'*64
