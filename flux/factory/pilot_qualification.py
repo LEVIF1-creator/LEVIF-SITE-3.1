@@ -202,6 +202,7 @@ PRODUCT_PROFILES=(
     ('delivery_exact','DELIVERY-EXACT-TIME-WINDOW-ROUTE','43C65089664391192D98974DCE99CC7BFA5657CB766F74049DF0B211CCF2E798',None),
     ('cut_exact','WOOD-LINEAR-CUT-PLAN-EXACT','A688D0BCCE3F78BE525541B01F141720C3B616D84BFA088AAA01BC4AF0B52247',None),
     ('lot_cost_exact','LOGISTICS-EXACT-LOT-COST-PLAN','3FCEF4951C8A07483D576B83D57780C02ED32257FA08C2D80E08BB0B1012C014',None),
+    ('workshop_exact','WORKSHOP-EXACT-WEIGHTED-TARDINESS','66FC633AF03B9C1D52EEA3223ADED15345558733A4A608DD4DA60355E844ACAA',None),
 )
 
 def independent_workload(profile,scale=1):
@@ -213,6 +214,26 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='workshop_exact':
+        # Independently constructed optima. In odd batches, deadlines force
+        # the ascending order with no tardiness. In even batches, J01 before
+        # J00 costs 4 cents, otherwise J01 alone costs >=60 cents. Delaying
+        # J00 later increases its penalty, and the remaining deadlines then
+        # force ascending order. EDD penalty is 61 cents in that case.
+        for i in range(5*scale):
+            batch=f'B{i:02d}';jobs=[f'J{j:02d}' for j in range(14)]
+            if i%2:
+                params={j:(2,2*(k+1),3) for k,j in enumerate(jobs)};order=jobs;baseline=0
+            else:
+                params={jobs[0]:(5,4,1),jobs[1]:(3,5,20),**{j:(1,7+k,20) for k,j in enumerate(jobs) if k>=2}}
+                order=[jobs[1],jobs[0],*jobs[2:]];baseline=61
+            inputs.extend([[batch,j,*params[j]] for j in jobs]);elapsed=late_total=cost=0
+            for seq,j in enumerate(order,1):
+                dur,due,weight=params[j];end=elapsed+dur;late=max(0,end-due);fee=late*weight
+                outputs.append([batch,seq,j,elapsed,end,due,late,fee,'','','late' if late else 'on_time'])
+                elapsed=end;late_total+=late;cost+=fee
+            outputs.append([batch,'','','',elapsed,'',late_total,cost,baseline,baseline-cost,'batch_total'])
+        return list(reversed(inputs)),outputs
     if profile=='lot_cost_exact':
         # Four independently known optima: setup 3 / holding 1 / unit demand
         # has min 2 cost per period, tie minimum number of 3-period lots;
@@ -833,7 +854,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)
