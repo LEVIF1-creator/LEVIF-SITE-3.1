@@ -64,6 +64,19 @@ class DiagnosticsTests(unittest.TestCase):
                 self.assertTrue(d.tick(state,"token"))
                 self.assertEqual(pub.call_args.args[0]["design_review"]["ciphertext"],"review")
                 self.assertEqual(enc.call_args_list[-1].args[0],proof)
+    def test_recent_review_matrix_only_numeric_and_bounded(self):
+        with tempfile.TemporaryDirectory() as root:
+            state=Path(root);matrix=[[2,1,0,0],[0,2,3,0],[0,0,0,0],[1,1,1,0],[0,3,2,0],[0,0,0,1]]
+            path=state/"titan-plan.json"
+            for value in (matrix,[[33,0,0,0]]*6,[[True,0,0,0]]*6,[["PRIVATE",0,0,0]]*6):
+                path.write_text(json.dumps({"generated_at":999,"local_design":{"review_history":{"statuses":{},"reasons":{},"pending_due":0},"review_kind_recent":value}}))
+                proof=d.design_review_snapshot(state,1000)
+                if value==matrix:
+                    self.assertEqual(proof["recent_kind_matrix"],matrix)
+                    self.assertLessEqual(len(zlib.compress(json.dumps(proof,separators=(",",":")).encode(),9)),446)
+                else:self.assertNotIn("recent_kind_matrix",proof)
+                self.assertNotIn("PRIVATE",json.dumps(proof))
+
     def test_design_failure_survives_missing_or_stale_plan(self):
         with tempfile.TemporaryDirectory() as root:
             state=Path(root)

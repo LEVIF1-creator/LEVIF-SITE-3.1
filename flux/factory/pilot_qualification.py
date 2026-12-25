@@ -196,6 +196,9 @@ PRODUCT_PROFILES=(
     ('wholesale_packs', 'WHOLESALE-MINIMUM-PACK-FEASIBILITY', '9303CD4A6451ED0D7B6B0E47021E81CC7011EF6F3E5C903AC4C2B581806906BB', None),
     ('provider_concentration', 'LOGISTICS-PROVIDER-VOLUME-CONCENTRATION', 'F7C9D32B94D68884041A03F5880D5C0A241A85C076F971FAB7E13329F4483CB7', None),
     ('estimate_options', 'ESTIMATE-ACTIVATED-OPTION-SCENARIO', '8DA2CCEFCF7BC82797F66CC20F90AD594C88537EBC16461CF1DB913FD4FE9582', None),
+    ('stock_transfers','LOGISTICS-ELIGIBLE-STOCK-TRANSFER-PLAN','2802B08EC42A4AB946C1C2B95F4F630C037AA665B5C7F655185BD540E0ECBAC7',None),
+    ('forecast_bias','LOGISTICS-FORECAST-BIAS-ABSOLUTE-ERROR','AE1F8A67D1885605FFEDD8559CD6CE51E15BED0298EA59723D543B6EFF6E2E13',None),
+    ('hotel_arrivals','HOTEL-ARRIVAL-WINDOW-WORKLOAD','96459B20F1B2045DF76B46E620FDFEF57E6AB1549238BD5D21F2ABA3DE0A1362',None),
 )
 
 def independent_workload(profile):
@@ -206,6 +209,39 @@ def independent_workload(profile):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='stock_transfers':
+        # The oracle allocates individual units for compact fixture quantities.
+        for i in range(1000):
+            pool=f'P{i:04d}';n=2+i%4;early=1+i%3;late=2+i%5
+            supplies=[('A','2026-12-01',n),('B','2026-12-02',early),('C','2026-12-04',late)]
+            demands=[('D','2026-12-02',n+early+1),('E','2026-12-05',late+1)]
+            for site,day,q in supplies:inputs.append(['supply',pool,'S','U',site,day,q])
+            for site,day,q in demands:inputs.append(['need',pool,'S','U',site,day,q])
+            tokens=[(day,site) for site,day,q in supplies for _ in range(q)]
+            from collections import Counter
+            for dest,deadline,qty in demands:
+                chosen=sorted(x for x in tokens if x[0]<=deadline)[:qty]
+                for x in chosen:tokens.remove(x)
+                for (day,site),take in sorted(Counter(chosen).items()):outputs.append([pool,'S','U',dest,deadline,site,day,take,0,'proposed_transfer'])
+                if len(chosen)<qty:outputs.append([pool,'S','U',dest,deadline,'','',0,qty-len(chosen),'uncovered_need'])
+        return list(reversed(inputs)),outputs
+    if profile=='forecast_bias':
+        for i in range(1000):
+            family=f'F{i:04d}';pairs=[(0,0),(2+i%5,1),(0,3),(4,7),(9,2)]
+            if i%4==0:pairs=[(a,0) for a,b in pairs]
+            if i%4==1:pairs=[(0,b) for a,b in pairs]
+            for j,(a,b) in enumerate(pairs):inputs.append([family,'UNIT',f'P{j}',a,b])
+            fa=sum(a for a,b in pairs);ac=sum(b for a,b in pairs);delta=sum(a-b for a,b in pairs);loss=sum(abs(a-b) for a,b in pairs)
+            outputs.append([family,'UNIT',5,fa,ac,delta,loss,int(Fraction(delta*10000,ac)) if ac else '',int(Fraction(loss*10000,ac)) if ac else '', 'computed' if ac else 'no_actual_volume'])
+        return list(reversed(inputs)),outputs
+    if profile=='hotel_arrivals':
+        for i in range(1000):
+            hotel=f'H{i:04d}';arrivals=[(3+i%3,6),(2,10),(4,7),(1,8)];cap=40+i%100
+            for j,(n,m) in enumerate(arrivals):inputs.append(['arrival',hotel,'2026-12-25','D','S',f'A{j}','08:00','09:00',n,m,0])
+            inputs.append(['capacity',hotel,'2026-12-25','D','S','C','08:00','09:00',0,0,cap])
+            duration=[m for n,m in arrivals for _ in range(n)];need=sum(duration)
+            outputs.append([hotel,'2026-12-25','D','S','08:00','09:00',len(duration),need,cap,max(0,need-cap),'overloaded' if need>cap else 'within_capacity'])
+        return list(reversed(inputs)),outputs
     if profile=='wholesale_packs':
         for i in range(5000):
             key=f'L{i:05d}';requested=1+i%31;minimum=5+i%13;pack=1+i%7;available=i%47
@@ -673,7 +709,7 @@ def qualify_one_product(state,settings):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)
