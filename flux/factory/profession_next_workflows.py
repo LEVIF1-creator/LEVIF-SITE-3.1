@@ -937,3 +937,88 @@ DESCRIPTIONS.update({
  'LOGISTICS-FORECAST-BIAS-ABSOLUTE-ERROR':'Compare les volumes réels aux prévisions par famille et unité. Mesure la direction du biais, l’erreur absolue cumulée et leur ampleur relative sans mélanger les unités.',
  'HOTEL-ARRIVAL-WINDOW-WORKLOAD':'Compare les durées de prise en charge prévues à la capacité d’accueil déclarée pour chaque guichet et créneau. Identifie les surcharges et les capacités encore inconnues.'
 })
+
+# Exact single-route scheduling for a small business with a supplied directed
+# travel-time matrix. The earliest finish dominates later finish for the same
+# subset and last stop (waiting is allowed, travel times do not vary with time).
+DELIVERY_WINDOWS = """import re
+routes={}
+def ident(s):
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',s):raise ValueError('invalid route identity')
+    return s
+def minute(s):
+    if not re.fullmatch(r'[0-9]{1,4}',s):raise ValueError('minute integer required')
+    v=int(s)
+    if v>1440:raise ValueError('minute outside day')
+    return v
+for r in rows:
+    route=ident(r['route_id']);kind=r['kind'];origin=ident(r['origin'])
+    g=routes.setdefault(route,{'shift':None,'stops':{},'legs':{}})
+    if len(routes)>40:raise ValueError('maximum 40 routes per file')
+    target,earliest,latest,duration=(r[k] for k in ('target','earliest','latest','duration'))
+    if kind=='shift':
+        start,end=minute(earliest),minute(latest)
+        if g['shift'] is not None or target or duration or start>=end:raise ValueError('invalid shift')
+        g['shift']=(origin,start,end)
+    elif kind=='stop':
+        start,end,service=minute(earliest),minute(latest),minute(duration)
+        if target or origin in g['stops'] or not start<end or not service or service>end-start:raise ValueError('invalid stop')
+        g['stops'][origin]=(start,end,service)
+        if len(g['stops'])>12:raise ValueError('maximum 12 stops per route')
+    elif kind=='leg':
+        target=ident(target);travel=minute(duration)
+        if earliest or latest or target==origin or (origin,target) in g['legs']:raise ValueError('invalid leg')
+        g['legs'][origin,target]=travel
+        if len(g['legs'])>156:raise ValueError('maximum 156 directed legs')
+    else:raise ValueError('invalid row kind')
+# Validate every route before producing any result. Missing travel data must
+# never be treated as zero minutes. An omitted stop is not silently discarded.
+for route,g in sorted(routes.items()):
+    if g['shift'] is None or not g['stops']:raise ValueError('shift and stops required')
+    depot,start,end=g['shift'];stops=g['stops'];legs=g['legs']
+    if depot in stops:raise ValueError('depot must not be a stop')
+    ids=sorted(stops);nodes=[depot]+ids
+    if set(legs)!={(a,b) for a in nodes for b in nodes if a!=b}:raise ValueError('complete directed matrix required')
+    n=len(ids);full=(1<<n)-1
+    # Earliest service finish per (visited mask,last). Store one predecessor;
+    # reconstruct the chosen path once, not at every transition.
+    dp={};prev={}
+    for i,job in enumerate(ids):
+        a,b,d=stops[job];finish=max(start+legs[depot,job],a)+d
+        if finish<=b and finish<=end:
+            k=(1<<i,i);dp[k]=finish;prev[k]=None
+    best=(0,start,0,-1)
+    for mask in range(1,full+1):
+        for i,job in enumerate(ids):
+            k=(mask,i)
+            if k not in dp:continue
+            finish=dp[k];back=finish+legs[job,depot]
+            if back<=end:
+                rank=(-mask.bit_count(),back,mask,i)
+                if rank<best:best=rank
+            remaining=full^mask
+            while remaining:
+                bit=remaining&-remaining;remaining-=bit;j=bit.bit_length()-1;next_job=ids[j]
+                a,b,d=stops[next_job];t=max(finish+legs[job,next_job],a)+d
+                nk=(mask|bit,j)
+                if t<=b and t<=end and t<dp.get(nk,1441):
+                    dp[nk]=t;prev[nk]=k
+    count,returned,mask,last=best
+    chosen=[];k=(mask,last) if last>=0 else None
+    while k is not None:chosen.append(ids[k[1]]);k=prev[k]
+    chosen.reverse();clock=start;current=depot
+    for sequence,job in enumerate(chosen,1):
+        a,b,d=stops[job];travel=legs[current,job];arrival=clock+travel;begin=max(arrival,a);finish=begin+d
+        out.append([route,sequence,job,travel,arrival,begin,finish,begin-arrival,'scheduled'])
+        current=job;clock=finish
+    back=legs[current,depot] if current!=depot else 0
+    out.append([route,len(chosen)+1,depot,back,returned,returned,returned,0,'complete_return' if len(chosen)==n else 'partial_return'])
+    for job in sorted(set(ids)-set(chosen)):
+        out.append([route,'',job,'','','','','','not_scheduled'])"""
+
+_DELIVERY_HEADER='route_id,kind,origin,target,earliest,latest,duration'
+_DELIVERY_OUTPUT='route_id,sequence,location,travel_minutes,arrival_minute,service_start,service_end,waiting_minutes,status'
+_DELIVERY_EXAMPLE='R,shift,D,,480,600,\nR,stop,A,,480,530,10\nR,stop,B,,510,570,10\nR,leg,D,A,,,15\nR,leg,D,B,,,20\nR,leg,A,D,,,15\nR,leg,A,B,,,10\nR,leg,B,D,,,10\nR,leg,B,A,,,10\n'
+WORKFLOWS['DELIVERY-EXACT-TIME-WINDOW-ROUTE']=(_DELIVERY_HEADER,_DELIVERY_OUTPUT,_DELIVERY_EXAMPLE,[['R','1','A','15','495','495','505','0','scheduled'],['R','2','B','10','515','515','525','0','scheduled'],['R','3','D','10','535','535','535','0','complete_return']],DELIVERY_WINDOWS)
+GUIDES['DELIVERY-EXACT-TIME-WINDOW-ROUTE']=('Planification exacte des petites tournées à créneaux','Préparer jusqu’à 40 tournées indépendantes de 1 à 12 visites. Pour chaque tournée : une ligne shift avec dépôt et début/fin de service (minutes de 0 à 1440 sur la même journée), une ligne stop par visite avec heure au plus tôt, heure limite de fin et durée, puis une ligne leg pour chaque trajet dirigé entre dépôt et visites, durée en minutes. Le calcul maximise les visites réalisables et, parmi elles, minimise l’heure de retour, avec des durées fixes fournies ; il ne minimise pas les kilomètres. Les visites non retenues sont explicitement signalées. Les pauses, capacités et contraintes réglementaires ne sont pas calculées : réserver des créneaux compatibles avant utilisation et contrôler la proposition. Pas de GPS, de trafic temps réel ni d’envoi automatique.')
+DESCRIPTIONS['DELIVERY-EXACT-TIME-WINDOW-ROUTE']='Planifie les petites tournées de livraison par créneaux horaires à partir de vos propres durées de trajet. Repère les visites impossibles dans les horaires déclarés, calcule le meilleur nombre de visites et l’heure de retour la plus précoce pour ce nombre. Le calcul s’effectue localement, sans abonnement cartographique.'

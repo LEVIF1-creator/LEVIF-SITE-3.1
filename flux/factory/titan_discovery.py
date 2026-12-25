@@ -119,10 +119,26 @@ SPECIFIC_NEEDS=(
     ('N1301','Biais previsions','Agrège prévision/réel par famille et unité et distingue biais signé et erreur absolue.','LOGISTICS-FORECAST-BIAS-ABSOLUTE-ERROR'),
     ('G1411','Charge d’accueil par tranche','Nombre d’arrivées et durée moyenne de prise en charge comparés à la capacité déclarée.','HOTEL-ARRIVAL-WINDOW-WORKLOAD'),
 )
+# A researched occupational need, not part of the old 500-job catalogue and
+# not evidence of paying demand. Keep it separate from source catalogue rows.
+RESEARCHED_NEEDS=(
+    ('N4105','Ordre de tournée avec créneaux','Avec une matrice de temps déclarée, maximiser les visites réalisables et minimiser le retour à la base sans dépasser les horaires.','DELIVERY-EXACT-TIME-WINDOW-ROUTE'),
+)
+RESEARCHED_REVISION='research:'+hashlib.sha256(b'France Travail N4105 conducteur-livreur; independent fixed time matrix model v1').hexdigest()
+def register_researched_needs(db):
+    db.execute("CREATE TABLE IF NOT EXISTS discovery_needs(id TEXT PRIMARY KEY, occupation TEXT, title TEXT, benefit TEXT, source_revision TEXT)")
+    added=0
+    with db:
+        for job,title,benefit,workflow in RESEARCHED_NEEDS:
+            key=hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest()
+            added+=db.execute("INSERT OR IGNORE INTO discovery_needs VALUES(?,?,?,?,?)",(key,job,title,benefit,RESEARCHED_REVISION)).rowcount
+    return {"new_candidates":added,"source_kind":"researched_occupation_need","market_demand_verified":False}
+
+RESEARCHED_ROUTE_IDS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest() for job,title,benefit,_ in RESEARCHED_NEEDS}
 SPECIFIC_ROUTES={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():workflow
-                 for job,title,benefit,workflow in SPECIFIC_NEEDS}
+                 for job,title,benefit,workflow in (*SPECIFIC_NEEDS,*RESEARCHED_NEEDS)}
 SPECIFIC_OCCUPATIONS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():job
-                       for job,title,benefit,workflow in SPECIFIC_NEEDS}
+                       for job,title,benefit,workflow in (*SPECIFIC_NEEDS,*RESEARCHED_NEEDS)}
 SPECIFIC_ROUTE_REVISION=18
 def route_title(title,benefit):
     import re,unicodedata
@@ -167,7 +183,7 @@ def route_contracts(db,limit=500):
         workflow=SPECIFIC_ROUTES.get(key) or route_title(title,benefit)
         if workflow and workflow not in keys:
             before=db.total_changes
-            keys[workflow]=titan_innovation.intake(db,{"kind":"curated","workflow":workflow,"evidence":"Deterministic catalogue route: "+workflow})
+            keys[workflow]=titan_innovation.intake(db,{"kind":"curated","workflow":workflow,"evidence":("Researched occupation route: " if key in RESEARCHED_ROUTE_IDS else "Deterministic catalogue route: ")+workflow})
             result["new_contracts"]+=int(db.total_changes>before)
         with db:
             if workflow:
@@ -257,4 +273,7 @@ def design_source_counts(db):
     contextual=0
     if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='discovery_occupation_context'").fetchone():
         contextual=db.execute("SELECT count(*) FROM discovery_occupation_context c JOIN discovery_needs n ON n.id=c.need_id").fetchone()[0]
-    return {"occupation_contexts":contextual,"other_catalogue_descriptions":total-contextual}
+    research=db.execute("SELECT count(*) FROM discovery_needs WHERE source_revision LIKE 'research:%'").fetchone()[0]
+    result={"occupation_contexts":contextual,"other_catalogue_descriptions":total-contextual-research}
+    if research:result["researched_needs"]=research
+    return result
