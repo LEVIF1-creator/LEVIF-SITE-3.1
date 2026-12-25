@@ -180,13 +180,31 @@ class PilotQualificationTests(unittest.TestCase):
                 self.assertNotIn(str(state),json.dumps(proof))
                 before=(state/'product-qualification.json').read_bytes()
                 p.qualify_one_product(state,factory_control.defaults());self.assertEqual((state/'product-qualification.json').read_bytes(),before)
+                stress=p.product_stress_snapshot(state,123)
+                self.assertEqual((stress['passed'],stress['failed'],stress['expected'],stress['rows'],stress['results']),(1,0,3,40000,20000))
+                self.assertEqual(stress['last'][:4],['basket',profiles[0][3],40000,20000])
+                self.assertLessEqual(len(zlib.compress(json.dumps(stress,separators=(',',':')).encode(),9)),446)
+                self.assertNotIn(str(state),json.dumps(stress))
                 # A changed ZIP is never represented by the old positive receipt.
                 path=out/('FLUX-PY-INNOV-'+profiles[0][2]+'.zip');path.write_bytes(path.read_bytes()+b'changed')
                 proof=p.product_quality_snapshot(state,124)
                 self.assertEqual(len(proof['receipts']),2)
                 self.assertNotIn(profiles[0][3],json.dumps(proof))
+                self.assertIsNone(p.product_stress_snapshot(state,124))
                 with patch.object(factory_control,'resource_snapshot',return_value=dict(resources,available_memory_bytes=1)),patch.object(p,'verify_exact_product') as verify:
                     p.qualify_one_product(state,factory_control.defaults());verify.assert_not_called()
+
+    def test_fourfold_workloads_are_bounded_and_stable(self):
+        for name,*_ in p.PRODUCT_PROFILES:
+            baseline,_=p.independent_workload(name)
+            stress,oracle=p.independent_workload(name,4)
+            self.assertEqual(len(stress),4*len(baseline),name)
+            self.assertLessEqual(len(stress),40000,name)
+            self.assertTrue(oracle,name)
+        _,expected=p.independent_workload('retail',4)
+        self.assertEqual([x[0] for x in expected],sorted(x[0] for x in expected))
+        for bad in (0,2,True,100):
+            with self.assertRaises(ValueError):p.independent_workload('basket',bad)
 
     def test_v65_second_and_third_cohorts_preserve_first_receipts(self):
         import sqlite3,build_utilities,titan_innovation,factory_control,zlib

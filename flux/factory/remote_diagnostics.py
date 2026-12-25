@@ -268,6 +268,11 @@ def tick(state, token):
                 except Exception:pass
         except Exception:pass
         try:
+            import pilot_qualification
+            stress=pilot_qualification.product_stress_snapshot(state,now)
+            if stress is not None:envelope["product_stress"]=encrypt(stress)
+        except Exception:pass
+        try:
             import heritage_recovery
             heritage=heritage_recovery.public_snapshot(state,now)
             if heritage is not None:envelope["heritage_recipient"]=encrypt(heritage)

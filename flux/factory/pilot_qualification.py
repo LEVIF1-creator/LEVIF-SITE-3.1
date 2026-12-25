@@ -201,8 +201,9 @@ PRODUCT_PROFILES=(
     ('hotel_arrivals','HOTEL-ARRIVAL-WINDOW-WORKLOAD','96459B20F1B2045DF76B46E620FDFEF57E6AB1549238BD5D21F2ABA3DE0A1362',None),
 )
 
-def independent_workload(profile):
-    """Independent integer/Fraction oracle, 5000 or 10000 rows. No user data."""
+def independent_workload(profile,scale=1):
+    """Independent oracle; fourfold workload is a bounded stress option."""
+    if type(scale) is not int or scale not in (1,4):raise ValueError("unsupported workload scale")
     from fractions import Fraction
     from datetime import date,timedelta
     from statistics import median_low
@@ -211,7 +212,7 @@ def independent_workload(profile):
     review=date(2026,12,24)
     if profile=='stock_transfers':
         # The oracle allocates individual units for compact fixture quantities.
-        for i in range(1000):
+        for i in range(1000*scale):
             pool=f'P{i:04d}';n=2+i%4;early=1+i%3;late=2+i%5
             supplies=[('A','2026-12-01',n),('B','2026-12-02',early),('C','2026-12-04',late)]
             demands=[('D','2026-12-02',n+early+1),('E','2026-12-05',late+1)]
@@ -226,7 +227,7 @@ def independent_workload(profile):
                 if len(chosen)<qty:outputs.append([pool,'S','U',dest,deadline,'','',0,qty-len(chosen),'uncovered_need'])
         return list(reversed(inputs)),outputs
     if profile=='forecast_bias':
-        for i in range(1000):
+        for i in range(1000*scale):
             family=f'F{i:04d}';pairs=[(0,0),(2+i%5,1),(0,3),(4,7),(9,2)]
             if i%4==0:pairs=[(a,0) for a,b in pairs]
             if i%4==1:pairs=[(0,b) for a,b in pairs]
@@ -235,7 +236,7 @@ def independent_workload(profile):
             outputs.append([family,'UNIT',5,fa,ac,delta,loss,int(Fraction(delta*10000,ac)) if ac else '',int(Fraction(loss*10000,ac)) if ac else '', 'computed' if ac else 'no_actual_volume'])
         return list(reversed(inputs)),outputs
     if profile=='hotel_arrivals':
-        for i in range(1000):
+        for i in range(1000*scale):
             hotel=f'H{i:04d}';arrivals=[(3+i%3,6),(2,10),(4,7),(1,8)];cap=40+i%100
             for j,(n,m) in enumerate(arrivals):inputs.append(['arrival',hotel,'2026-12-25','D','S',f'A{j}','08:00','09:00',n,m,0])
             inputs.append(['capacity',hotel,'2026-12-25','D','S','C','08:00','09:00',0,0,cap])
@@ -243,7 +244,7 @@ def independent_workload(profile):
             outputs.append([hotel,'2026-12-25','D','S','08:00','09:00',len(duration),need,cap,max(0,need-cap),'overloaded' if need>cap else 'within_capacity'])
         return list(reversed(inputs)),outputs
     if profile=='wholesale_packs':
-        for i in range(5000):
+        for i in range(5000*scale):
             key=f'L{i:05d}';requested=1+i%31;minimum=5+i%13;pack=1+i%7;available=i%47
             # Enumerate feasible quantities, rather than repeat the production formula.
             quantities=list(range(0,100,pack));candidate=next(n for n in quantities if n>=requested and n>=minimum);maximum=max(n for n in quantities if n<=available)
@@ -251,7 +252,7 @@ def independent_workload(profile):
             inputs.append([key,requested,minimum,pack,available]);outputs.append([key,requested,minimum,pack,available,int(requested<minimum),requested%pack,candidate,maximum,candidate-requested,max(0,candidate-maximum),status])
         return list(reversed(inputs)),outputs
     if profile=='provider_concentration':
-        for i in range(1000):
+        for i in range(1000*scale):
             key=f'R{i:04d}';unit='COL';parts=[3+i%5,4,2+i%4];total=sum(parts);expected=total+(i%2);values=[('A',parts[0]),('B',parts[1]),('C',parts[2])]
             inputs.extend([['total',key,unit,'',key+'T',expected],['volume',key,unit,'A',key+'A0',1],['volume',key,unit,'A',key+'A1',parts[0]-1],['volume',key,unit,'B',key+'B',parts[1]],['volume',key,unit,'C',key+'C',parts[2]]])
             if expected!=total:outputs.append([key,unit,expected,total,3,'','','','','','scope_mismatch']);continue
@@ -260,7 +261,7 @@ def independent_workload(profile):
             outputs.append([key,unit,expected,total,3,ratio.numerator,ratio.denominator,rounded(10000*ratio),name,rounded(Fraction(10000*maximum,total)),'complete'])
         return list(reversed(inputs)),outputs
     if profile=='estimate_options':
-        for i in range(1000):
+        for i in range(1000*scale):
             key=f'S{i:04d}';mode=i%3;currency='EUR';cost=i%100+100
             inputs.extend([['base',key,currency,'B1','','yes',2,cost],['base',key,currency,'B2','','yes',1,50],['replace',key,currency,'O1','B1','yes',3,cost],['remove',key,currency,'O2','B1' if mode==1 else 'MISSING' if mode==2 else 'B2','yes',0,0],['add',key,currency,'O3','','yes',1,30]])
             base=cost*2+50
@@ -270,7 +271,7 @@ def independent_workload(profile):
         return list(reversed(inputs)),outputs
     if profile=='imposition_geometry':
         # Independent rectangular placement enumeration on small integer grids.
-        for i in range(5000):
+        for i in range(5000*scale):
             job=f'J{i:05d}';rotated=i%2==1;sw=1000+i%30;sh=800;w=200;h=300;bx=10;by=5;gx=5;gy=7;nx=3+i%4;ny=1+i%3;limit=8
             inputs.append([job,'rotated' if rotated else 'normal',sw,sh,50,50,50,50,w,h,bx,by,gx,gy,nx,ny,limit]);aw=sw-100;ah=sh-100;pw,ph=(h+2*by,w+2*bx) if rotated else (w+2*bx,h+2*by)
             cols=sum(x+pw<=aw for x in range(0,aw,pw+gx));lines=sum(y+ph<=ah for y in range(0,ah,ph+gy));ew=max(0,(nx-1)*(pw+gx)+pw-aw);eh=max(0,(ny-1)*(ph+gy)+ph-ah);ec=max(0,nx*ny-limit)
@@ -279,7 +280,7 @@ def independent_workload(profile):
         return list(reversed(inputs)),outputs
     if profile=='season_coverage':
         # Explicit expected days: enumerate calendars, then collapse equal sets.
-        for i in range(1000):
+        for i in range(1000*scale):
             key=f'P{i:04d}';ranges=[('A',2,5),('B',5,8),('C',6,7),('D',10,10)];horizon=12
             inputs.append(['horizon',key,'FR','','2026-04-01','2026-04-12'])
             inputs.extend([['season',key,'FR',k,f'2026-04-{a:02d}',f'2026-04-{b:02d}'] for k,a,b in ranges])
@@ -291,13 +292,13 @@ def independent_workload(profile):
             for a,b,active in segments:outputs.append([key,'FR',f'2026-04-{a:02d}',f'2026-04-{b:02d}',b-a+1,len(active),active[0] if active else '',active[1] if len(active)>1 else '','overlap' if len(active)>1 else 'covered' if active else 'gap'])
         return list(reversed(inputs)),outputs
     if profile=='linen_demand':
-        for i in range(1000):
+        for i in range(1000*scale):
             hotel=f'H{i:04d}';stamp='2026-04-01';d1=i%4;s1=i%3;d2=2;s2=1;total_d=4*d1+2*d2;total_s=2*s1+s2;stock=i%21;total=total_d+total_s
             inputs.extend([['policy',stamp,hotel,'DBL','TOWEL',hotel+'P1',0,0,4,2,0],['policy',stamp,hotel,'SGL','TOWEL',hotel+'P2',0,0,2,1,0],['activity',stamp,hotel,'DBL','',hotel+'A1',d1,s1,0,0,0],['activity',stamp,hotel,'SGL','',hotel+'A2',d2,s2,0,0,0],['capacity',stamp,hotel,'','TOWEL',hotel+'C',0,0,0,0,stock]])
             outputs.append([stamp,hotel,'TOWEL',2,0,0,total_d,total_s,total,stock,stock-total,'shortage' if total>stock else 'sufficient'])
         return list(reversed(inputs)),outputs
     if profile=='operation_dependencies':
-        for i in range(1000):
+        for i in range(1000*scale):
             g=f'G{i:04d}';mode=i%3
             a='done' if mode==0 else 'pending';b='done';c='pending'
             inputs.extend([['operation',g,'A','',a],['operation',g,'B','',b],['operation',g,'C','',c],['dependency',g,'B','A',''],['dependency',g,'C' if mode!=2 else 'A','B','']])
@@ -306,7 +307,7 @@ def independent_workload(profile):
             else:outputs.extend([[g,'A','pending',1,0,0,0,'cycle_or_downstream'],[g,'B','done',1,0,1,0,'cycle_or_downstream'],[g,'C','pending',0,0,0,0,'ready']])
         return list(reversed(inputs)),outputs
     if profile=='delay_dispersion':
-        for i in range(1000):
+        for i in range(1000*scale):
             g=f'G{i:04d}';x=i%31;minimum=4 if i%3==0 else 3;target=30+i%17
             inputs.extend([['policy',g,'AB','ROAD',g+'P','',minimum,target],['observation',g,'AB','ROAD',g+'1',10+x,'',''],['observation',g,'AB','ROAD',g+'2',20+x,'',''],['observation',g,'AB','ROAD',g+'3',30+x,'',''],['observation',g,'AB','ROAD',g+'4','','','']])
             if minimum==4:outputs.append([g,'AB','ROAD',3,1,'','','','',target,'','insufficient_sample'])
@@ -314,24 +315,24 @@ def independent_workload(profile):
         return list(reversed(inputs)),outputs
     if profile=='scenario_crossover':
         cases=[(100,2,0,8,50,3,'between_integer_volumes'),(100,2,0,7,20,1,'integer_crossing'),(100,2,100,2,'','','identical_costs'),(100,2,0,2,'','','parallel_no_crossing'),(0,2,100,8,'','','no_nonnegative_crossing')]
-        for i in range(2500):
+        for i in range(2500*scale):
             g=f'G{i:04d}';af,av,bf,bv,num,den,status=cases[i%5];volume=i%31;currency='EUR' if i%2 else 'USD';a=af+av*volume;b=bf+bv*volume
             inputs.extend([['a',g,'ORDER',currency,af,av,volume],['b',g,'ORDER',currency,bf,bv,volume]])
             outputs.append([g,'ORDER',currency,volume,a,b,a-b,num,den,status])
         return list(reversed(inputs)),outputs
     if profile=='hotel_pickup':
-        for i in range(1000):
+        for i in range(1000*scale):
             g=f'G{i:04d}';prev=10+i%23;now=5+i%31;target=i%6;delta=now-prev
             inputs.extend([['target','2026-04-04',g+'A','',0,target],['previous','2026-04-04',g+'A','2026-04-01',prev,0],['current','2026-04-04',g+'A','2026-04-03',now,0],['previous','2026-04-04',g+'B','2026-04-01',prev,0],['current','2026-04-04',g+'B','2026-04-03',now,0]])
             outputs.extend([['2026-04-04',g+'A','2026-04-01','2026-04-03',prev,now,delta,target,delta-target,'below_target' if delta<target else 'meets_target'],['2026-04-04',g+'B','2026-04-01','2026-04-03',prev,now,delta,'','','missing_target']])
         return list(reversed(inputs)),outputs
     if profile=='review_circuit':
-        for i in range(1000):
+        for i in range(1000*scale):
             g=f'G{i:04d}';inputs.extend([['expected',g,'R2','A',g+'1'],['expected',g,'R2','B',g+'2'],['recorded',g,'R1','A',g+'3'],['recorded',g,'R2','B',g+'4'],['recorded',g,'R2' if i%2 else 'R1','B',g+'5']])
             outputs.extend([[g,'R2','A','yes',0,1,'stale_only'],[g,'R2','B','yes',2 if i%2 else 1,0 if i%2 else 1,'duplicate_current' if i%2 else 'recorded']])
         return list(reversed(inputs)),outputs
     if profile=='shrinkage':
-        for i in range(1000):
+        for i in range(1000*scale):
             g=f'G{i:04d}';planned=20+i%7;count=15+i%13;a=i%9;b=i%4;identified=a+b;diff=planned-count;short=max(diff,0);unexplained=max(short-identified,0);over=max(identified-short,0);surplus=max(-diff,0)
             inputs.extend([['expected',g,g+'E','ITEM','EA',planned],['count',g,g+'C','ITEM','EA',count],['identified',g,g+'I','ITEM','EA',a],['identified',g,g+'J','ITEM','EA',b],['identified',g,g+'K','OTHER','EA',4]])
             status='declared_exceeds_loss' if over else 'surplus' if surplus else 'unexplained_loss' if unexplained else 'reconciled'
@@ -339,64 +340,64 @@ def independent_workload(profile):
         return list(reversed(inputs)),outputs
     if profile=='rental_group':
         from datetime import datetime
-        for i in range(1000):
+        for i in range(1000*scale):
             g=f'G{i:04d}';slot=(datetime(2026,1,1)+timedelta(minutes=30*i)).strftime('%Y-%m-%dT%H:%MZ');n=i%5
             inputs.extend([['stock',g+'S',slot,'CAM',5+n,0,0],['crew',g+'C',slot,'',0,20+n,0],['request',g+'A',slot,'CAM',3+n,10+n,1],['request',g+'B',slot,'CAM',3,2,2],['request',g+'D',slot,'CAM',1,11,3]])
             outputs.extend([[g+'A',slot,'CAM',3+n,10+n,2,10,'proposed'],[g+'B',slot,'CAM',3,2,2,10,'equipment_short'],[g+'D',slot,'CAM',1,11,2,10,'crew_short']])
         return list(reversed(inputs)),outputs
     if profile=='budget_lot':
-        for i in range(1000):
+        for i in range(1000*scale):
             g=f'G{i:04d}';n=i%7*100;budget=1000
             inputs.extend([['budget',g+'B',g+'L','EUR',budget],['paid',g+'P',g+'L','EUR',300],['committed',g+'C',g+'L','EUR',400],['uncommitted',g+'U',g+'L','EUR',n],['paid',g+'Q',g+'M','USD',50]])
             projection=700+n
             outputs.extend([[g+'L','EUR',budget,300,400,n,projection,budget-projection,'over_budget' if projection>budget else 'within_budget'],[g+'M','USD','',50,0,0,50,'','missing_budget']])
         return list(reversed(inputs)),outputs
     if profile=='bid_scope':
-        for i in range(1000):
+        for i in range(1000*scale):
             g=f'G{i:04d}';n=i%17+1;p=100+i
             inputs.extend([['required',g,'','A','M2','EUR',n,0],['required',g,'','B','EA','EUR',1,0],['bid',g,'S1','A','M2','EUR',n,p],['bid',g,'S1','B','EA','EUR',1,30],['bid',g,'S2','A','M2','USD',n,p]])
             outputs.extend([[g,'S1',2,2,0,0,0,'EUR',n*p+30,'comparable'],[g,'S2',2,1,1,0,1,'EUR','','review_scope']])
         return list(reversed(inputs)),outputs
     if profile=='support_ledger':
-        for i in range(1000):
+        for i in range(1000*scale):
             g=f'P{i:04d}';start=i%11;receipt=5;issued=i%21+1
             inputs.extend([['issued',g+'Z',g,'PAL','2026-02-05',issued],['opening',g+'A',g,'PAL','2026-02-03',start],['received',g+'X',g,'PAL','2026-02-03',7],['received',g+'Y',g,'PAL','2026-02-04',receipt],['issued',g+'W',g+'Q','PAL','2026-02-05',2]])
             balance=start+receipt-issued
             outputs.extend([[g,'PAL','2026-02-03',start,receipt,issued,balance,1,'negative_balance' if balance<0 else 'review_prior_events'],[g+'Q','PAL','','','','','',1,'missing_opening']])
         return inputs,outputs
     if profile=='coverage':
-        for i in range(1000):
+        for i in range(1000*scale):
             g=f'S{i:04d}'
             inputs.extend([['expected',g+'A',g+'1','en-US'],['expected',g+'B',g+'2','de'],['delivered',g+'C',g+'1','EN-us'],['delivered',g+'D',g+'1','en-US'],['delivered',g+'E',g+'3','fr']])
             outputs.extend([[g+'1','en-us','yes',2,'duplicate_delivery'],[g+'2','de','yes',0,'missing'],[g+'3','fr','no',1,'unexpected']])
         return list(reversed(inputs)),outputs
     if profile=='print_reserve':
-        for i in range(1000):
+        for i in range(1000*scale):
             g=f'G{i:04d}';u=i%7;mat=g+'P'
             inputs.extend([['stock',g+'L1',mat,'SHEET','2026-01-01',10+u,0],['stock',g+'L2',mat,'SHEET','2026-01-03',5,0],['job',g+'J1',mat,'SHEET','2026-01-02',8+u,1],['job',g+'J2',mat,'SHEET','2026-01-02',2,1],['job',g+'J3',mat,'SHEET','2026-01-03',4,0]])
             outputs.extend([[g+'J1',mat,'SHEET',g+'L1',9+u,9+u,0,'allocated'],[g+'J2',mat,'SHEET',g+'L1',3,1,2,'allocated'],[g+'J2',mat,'SHEET','',3,0,2,'shortage'],[g+'J3',mat,'SHEET',g+'L2',4,4,0,'allocated']])
         return list(reversed(inputs)),sorted(outputs,key=lambda r:(r[0][-2:]=='J3',r[0],not r[3]))
     if profile=='fefo':
-        for i in range(1000):
+        for i in range(1000*scale):
             g=f'G{i:04d}';u=i%7+1;sku=g+'SKU';a=g+'L1';b=g+'L2';x=g+'R1';y=g+'R2'
             inputs.extend([['lot',b,sku,'EA','2027-01-05',u+2,'yes'],['request',y,sku,'EA','2027-01-05',u,''],['lot',g+'L3',sku,'EA','2027-01-08',100,'no'],['lot',a,sku,'EA','2027-01-03',u,'yes'],['request',x,sku,'EA','2027-01-02',u+1,'']])
             outputs.extend([[x,sku,'EA',a,u,1,'allocated'],[x,sku,'EA',b,1,0,'allocated'],[y,sku,'EA','',0,u,'shortage']])
         return inputs,sorted(outputs,key=lambda r:(r[0][-2:]!='R1',r[0],r[3]))
     if profile=='memory':
-        for i in range(1000):
+        for i in range(1000*scale):
             g=f'G{i:04d}';a='Bonjour '+g;b='Salut '+g
             inputs.extend([['memory',g+'M2','fr','en',a,'Hello '+g,'yes'],['memory',g+'M1','fr','en','  '+a+' ','Hello '+g,'yes'],['memory',g+'M3','fr','en',b,'Hi '+g,'yes'],['memory',g+'M4','fr','en',b,'Hey '+g,'yes'],['request',g+'R1','fr','en',a,'',''],['request',g+'R2','fr','en',b,'',''],['request',g+'R3','fr','de',a,'','']])
             outputs.extend([[g+'R1',g+'M1','Hello '+g,1,'suggestion'],[g+'R2','','',2,'ambiguous'],[g+'R3','','',0,'no_match']])
         return list(reversed(inputs)),outputs
     if profile=='order_match':
-        for i in range(1000):
+        for i in range(1000*scale):
             g=f'P{i:04d}';p=100+i;qty=i%17+1
             inputs.extend([['order',g,'L1','S','EUR',qty+1,p-1],['quote',g,'L1','S','EUR',qty,p],['quote',g,'L2','S','USD',1,100],['order',g,'L2','S','EUR',1,100],['quote',g,'L3','S','EUR',1,100],['order',g,'L4','T','EUR',1,200]])
             outputs.extend([[g,'L1','S','S','EUR','EUR',qty,qty+1,p-qty-1,'quantity+unit_price'],[g,'L2','S','S','USD','EUR',1,1,'','currency'],[g,'L3','S','','EUR','',1,'','','missing_order_line'],[g,'L4','','T','','EUR','',1,'','unexpected_order_line']])
         return list(reversed(inputs)),outputs
     if profile=='carton_fit':
         from itertools import permutations
-        for i in range(1000):
+        for i in range(1000*scale):
             c=f'C{i:04d}';u=i%9
             cartons=[(c+'1',(100+u,80,40),500),(c+'2',(80,70+u,30),300)]
             items=[(c+'A',(60,25,70),200,c),(c+'B',(50,35,90+u),400,c),(c+'C',(100+u,100,40),200,c),(c+'D',(1,1,1),1,c+'U')]
@@ -412,12 +413,12 @@ def independent_workload(profile):
         return inputs,outputs
     if profile=='tag_structure':
         cases=[('<b>bonjour</b>','<b>hello</b>',2,2,'match'),('<a><b>x</b></a>','<b><a>y</a></b>',4,4,'sequence_mismatch'),('<b>x</b>','<b>y',2,'','target_unbalanced'),('<a/>','<a/>',1,1,'match'),('x','<a href=x>y</a>',0,'','target_unsupported_syntax'),('<a><b>x</a></b>','y','','0','source_unbalanced'),('<x/>','<X/>',1,1,'sequence_mismatch')]
-        for i in range(5000):
+        for i in range(5000*scale):
             key=f'T{i:05d}';a,b,n,m,status=cases[i%len(cases)];inputs.append([key,a,b]);outputs.append([key,n,m,status])
         return inputs,outputs
     if profile=='cycle_round':
         pending=[];not_due=[];remaining=9500;review=date(2026,1,20)
-        for i in range(5000):
+        for i in range(5000*scale):
             key=f'P{i:05d}';abc=('A','B','C')[i%3];freq={'A':7,'B':30,'C':90}[abc];minutes=1+i%19
             age=None if i%7==0 else (i*3)%120;last='' if age is None else (review-timedelta(days=age)).isoformat()
             inputs.append([key,'REF',abc,last,review.isoformat(),freq,minutes,9500]);overdue='' if age is None else max(0,age-freq)
@@ -430,7 +431,7 @@ def independent_workload(profile):
         return list(reversed(inputs)),outputs
     if profile=='portfolio':
         result=[]
-        for i in range(1000):
+        for i in range(1000*scale):
             g=f'S{i:04}';a=g+'A';b=g+'B';x,y,z=[g+j for j in ('R1','R2','R3')];ca=i%2;cb=int(i%3!=0)
             inputs.extend([['agent',a,g,ca,''],['agent',b,g,cb,''],['request',y,g,0,'2026-01-02'],['request',x,g,0,'2026-01-01'],['request',z,g+'U',0,'2026-01-03']])
             # Capacities are zero or one; expected assignments independent of the heap.
@@ -440,7 +441,7 @@ def independent_workload(profile):
             result.append(('2026-01-03',z,[z,g+'U','','','unknown_sector']))
         return inputs,[row for _,_,row in sorted(result)]
     if profile=='buffer':
-        for i in range(1000):
+        for i in range(1000*scale):
             g=f'C{i:04}';slot=[(g+'A',10,40,0),(g+'B',30,35,5),(g+'D',42,60,5),(g+'E',65,75,i%8),(g+'F',74,80,0)]
             inputs.extend([[key,g,start,end,required] for key,start,end,required in reversed(slot)])
             # Exhaustive prior-candidate comparison for each row, not the sweep algorithm.
@@ -450,7 +451,7 @@ def independent_workload(profile):
                 if gap<required:outputs.append([g,prev[0],key,gap,required,required-gap,'overlap' if gap<0 else 'buffer_short'])
         return inputs,outputs
     if profile=='followup':
-        for i in range(5000):
+        for i in range(5000*scale):
             key=f'Q{i:05}';case=i%5
             values=[
              ('2026-01-01','2026-01-05','',0,3,3,'no','no','2026-01-04',1,'draft_ready'),
@@ -463,35 +464,35 @@ def independent_workload(profile):
             outputs.append([key,*values[8:],draft])
         return inputs,outputs
     if profile=='repetitions':
-        for i in range(1250):
+        for i in range(1250*scale):
             domain=f'D{i:04d}';a=domain+'A';b=domain+'B';c=domain+'C';d=domain+'D'
             inputs.extend([[a,'fr',domain,'Café','Oui'],[b,'fr',domain,' Café ','Non'],[c,'en',domain,'Café','Other'],[d,'fr',domain,'Café',' Oui ']])
             outputs.append([b,a,'inconsistent_target'])
         return inputs,outputs
     if profile=='retail':
-        for i in range(50):
+        for i in range(50*scale):
             scope=f'S{i:02d}';eligible=[]
             for day in range(1,101):
                 qty=(i*17+day*23)%1000;atypical=(day+i)%5==0;stockout=(day+i)%3==0
                 inputs.append([scope,(review-timedelta(days=day)).isoformat(),review.isoformat(),qty,'yes' if atypical else 'no','yes' if stockout else 'no'])
                 if day%7==0 and not atypical and not stockout:eligible.append(qty)
             outputs.append([scope,review.isoformat(),len(eligible),median_low(eligible) if eligible else '', 'calculated' if eligible else 'no_comparable_day'])
-        return inputs,outputs
+        return inputs,sorted(outputs,key=lambda row:row[0])
     if profile=='sellable_stock':
-        for i in range(2500):
+        for i in range(2500*scale):
             sku=f'S{i:04d}';p1=10+i%10;p2=15+i%11;u1=3+i%3;u2=4+i%4;physical=p1+p2;unavailable=u1+u2;net=physical-unavailable;display=net+(i%3-1)
             inputs.extend([[sku,'W1',p1,1,1,u1-2,display],[sku,'W2',p2,2,1,u2-3,display]])
             outputs.append([sku,2,physical,unavailable,net,display,display-net,'oversell_risk' if display>net else 'underlisted' if display<net else 'match'])
         return inputs,outputs
     if profile=='dock':
-        for i in range(1250):
+        for i in range(1250*scale):
             dock=f'D{i:04d}';a=dock+'A';b=dock+'B';c=dock+'C';d=dock+'D'
             def stamp(hour):return '2026-12-24T'+hour+':00Z'
             inputs.extend([[dock,a,stamp('08:00'),stamp('10:00')],[dock,b,stamp('09:00'),stamp('09:30')],[dock,c,stamp('09:45'),stamp('11:00')],[dock,d,stamp('11:00'),stamp('12:00')]])
             outputs.extend([[dock,b,a,1800],[dock,c,a,900]])
         return inputs,outputs
     if profile=='otif':
-        for i in range(100):
+        for i in range(100*scale):
             carrier=f'C{i:03d}';due=[]
             for j in range(50):
                 shipment=f'{carrier}S{j:02d}';promised=review+timedelta(days=(j+i)%7-3);ordered=1+j%7
@@ -504,7 +505,7 @@ def independent_workload(profile):
     if profile=='reverse':
         # Oracle enumerates actual eligible weekdays once per project, rather
         # than duplicating the production backward traversal.
-        for i in range(1000):
+        for i in range(1000*scale):
             project=f'P{i:04d}';due=review+timedelta(days=i%15);closed={due-timedelta(days=3),due-timedelta(days=7)}
             durations=(2+i%4,1+i%3,1+i%2)
             for k,duration in enumerate(durations,1):inputs.append([project,'phase',k,f'F{k}',duration,due.isoformat(),''])
@@ -515,19 +516,19 @@ def independent_workload(profile):
                 chunk=days[cursor:cursor+duration];cursor+=duration;outputs.append([project,k,f'F{k}',chunk[0].isoformat(),chunk[-1].isoformat(),duration])
         return inputs,outputs
     if profile=='facing':
-        for i in range(2500):
+        for i in range(2500*scale):
             shelf=f'S{i:04d}';a=i%8;b=(i+3)%9;aw=100+i%37;bw=150+i%31;cap=500+i%123;used=a*aw+b*bw
             inputs.extend([[shelf,'A',a,aw,cap],[shelf,'B',b,bw,cap]])
             outputs.append([shelf,2,used,cap,max(0,cap-used),max(0,used-cap),'exceeds_capacity' if used>cap else 'within_capacity'])
         return inputs,outputs
     if profile=='waves':
-        for i in range(1250):
+        for i in range(1250*scale):
             sector=f'S{i:04d}';cap=10+i%5;d=review.isoformat();orders=[('A',cap-1),('B',2),('C',cap+1),('D',cap-2)]
             inputs.extend([[sector,d,o,n,cap] for o,n in reversed(orders)])
             outputs.extend([[sector,d,'A',1,cap-1,1,'assigned'],[sector,d,'B',2,2,cap-2,'assigned'],[sector,d,'C','',cap+1,'','oversized_order'],[sector,d,'D',2,cap-2,0,'assigned']])
         return inputs,outputs
     if profile=='quotes':
-        for i in range(2000):
+        for i in range(2000*scale):
             q=f'Q{i:04d}';ref='REF';units=1+i%7;unit=100+i%71;discount=i%11;net=units*unit-discount
             if i%4==0:new=(ref,units,unit,discount,'EUR');changes='';status='match'
             elif i%4==1:new=(ref,units+1,unit,discount,'EUR');changes='units';status='changed'
@@ -536,19 +537,19 @@ def independent_workload(profile):
             a=[ref,units,unit,discount,'EUR'];new_net=new[1]*new[2]-new[3]
             inputs.extend([['old',q,'1',*a],['new',q,'1',*new]])
             outputs.append([q,'1',net,new_net,new_net-net if status!='currency_mismatch' else '',a[4],new[4],changes,status])
-        for i in range(1000):
+        for i in range(1000*scale):
             q=f'R{i:04d}';side='old' if i%2 else 'new';inputs.append([side,q,'1','REF',1,100,0,'EUR'])
             outputs.append([q,'1',100 if side=='old' else '',100 if side=='new' else '',-100 if side=='old' else 100,'EUR' if side=='old' else '','EUR' if side=='new' else '','','removed' if side=='old' else 'added'])
         return inputs,outputs
     if profile=='waitlist':
-        for i in range(1000):
+        for i in range(1000*scale):
             slot=f'S{i:04d}';duration=60+i%20
             # Distinct ordering and precedence across five declared candidates.
             candidates=[('B',duration-1,'yes','yes','2026-12-02'),('A',duration,'yes','yes','2026-12-01'),('C',duration+1,'yes','yes','2026-12-01'),('D',20,'no','yes','2026-12-01'),('E',20,'yes','no','2026-12-01')]
             inputs.extend([[slot,duration,*v] for v in candidates])
             outputs.extend([[slot,'A',1,0,'eligible'],[slot,'B',2,1,'eligible'],[slot,'C','','','duration_exceeds'],[slot,'D','','','correspondence_unconfirmed'],[slot,'E','','','authorization_missing']])
         return inputs,outputs
-    for i in range(5000):
+    for i in range(5000*scale):
         key=f'P{i:05d}'
         if profile=='basket':
             units=1+i%9;unit=100+i%37;shipping=i%23;tax=i%19;discount=i%11
@@ -610,7 +611,7 @@ def independent_workload(profile):
         else:raise ValueError('unknown product profile')
     return inputs,outputs
 
-def verify_exact_product(state,profile,now=None):
+def verify_exact_product(state,profile,now=None,scale=1):
     """Execute only exact repository-owned code from an admitted immutable ZIP."""
     import csv,sys,subprocess,tempfile
     import build_utilities
@@ -633,7 +634,7 @@ def verify_exact_product(state,profile,now=None):
         if code!=build_utilities.source(header,columns,body).encode('utf8') or example!=(header+'\n'+fixture).encode('utf8'):return None
         if not z.read('GUIDE-FR.txt').strip():return None
     if identity(path)!=before:return None
-    rows,oracle=independent_workload(name)
+    rows,oracle=independent_workload(name,scale)
     with tempfile.TemporaryDirectory(dir=state) as d:
         work=Path(d);app=work/'app.py';app.write_bytes(code);(work/'launcher.py').write_bytes(launcher);(work/'example.csv').write_bytes(example)
         src=work/'workload.csv';dst=work/'qualified.csv'
@@ -706,6 +707,66 @@ def qualify_one_product(state,settings):
         records[name]=result
         factory_control.atomic_json(p,{'revision':PRODUCT_QUALITY_REVISION,'products':records})
         return
+    # Only use a cycle without ordinary qualification work. Stress is local,
+    # serial and recorded separately, preserving all prior exact receipts.
+    qualify_stress(state,records)
+
+STRESS_REVISION=1
+def qualify_stress(state,baseline):
+    import factory_control
+    state=Path(state).resolve();path=state/'product-stress.json'
+    previous=read(path,65536)
+    records=previous.get('products',{}) if previous.get('revision')==STRESS_REVISION else {}
+    if not isinstance(records,dict):records={}
+    for definition in PRODUCT_PROFILES:
+        profile=resolve_profile(state,definition)
+        if profile is None:continue
+        name,_,key,digest=profile
+        base=baseline.get(name,{})
+        if not isinstance(base,dict) or base.get('sha256')!=digest or base.get('status')!='technical_passed':continue
+        old=records.get(name,{})
+        if isinstance(old,dict) and old.get('sha256')==digest:
+            if old.get('status')=='technical_passed':continue
+            updated=old.get('updated_at',0)
+            if type(updated) is int and 0<=time.time()-updated<3600:continue
+        try:result=verify_exact_product(state,profile,scale=4)
+        except (OSError,ValueError,TypeError,RuntimeError,zipfile.BadZipFile,subprocess.SubprocessError) as exc:
+            result={'profile':name,'sku':'FLUX-PY-INNOV-'+key,'sha256':digest,'status':'technical_failed','error':type(exc).__name__,'updated_at':int(time.time()),'payment_enabled':False}
+        if result is None:continue
+        records[name]=result
+        factory_control.atomic_json(path,{'revision':STRESS_REVISION,'products':records})
+        return
+
+def product_stress_snapshot(state,now):
+    """Only private, bounded, archive-bound aggregate and last exact receipt."""
+    state=Path(state).resolve();doc=read(state/'product-stress.json',65536)
+    if doc.get('revision')!=STRESS_REVISION:return None
+    records=doc.get('products',{})
+    if not isinstance(records,dict):return None
+    valid=[];failed=0
+    for definition in PRODUCT_PROFILES:
+        profile=resolve_profile(state,definition)
+        if profile is None:continue
+        name,_,key,digest=profile;r=records.get(name,{})
+        if not isinstance(r,dict) or r.get('sha256')!=digest or r.get('sku')!='FLUX-PY-INNOV-'+key:continue
+        path=state/'output'/'utilities'/(r['sku']+'.zip')
+        try:
+            if path.resolve()!=path or not path.is_file() or not 0<path.stat().st_size<=MAX_ARCHIVE:continue
+            before=identity(path)
+            with path.open('rb') as f:
+                if hashlib.file_digest(f,'sha256').hexdigest()!=digest:continue
+            if identity(path)!=before:continue
+        except (OSError,ValueError):continue
+        if r.get('status')=='technical_failed':failed+=1;continue
+        if r.get('status')!='technical_passed' or not all(type(r.get(k)) is int and 0<=r[k]<=1000000 for k in ('input_rows','expected_rows','runtime_ms','checks')) or type(r.get('windows')) is not bool or type(r.get('updated_at')) is not int:continue
+        valid.append(r)
+    if not valid and not failed:return None
+    last=max(valid,key=lambda r:r['updated_at']) if valid else None
+    return {'v':1,'kind':'product_stress','t':int(now),'revision':STRESS_REVISION,
+            'passed':len(valid),'windows':sum(r['windows'] for r in valid),'failed':failed,'expected':len(PRODUCT_PROFILES),
+            'rows':sum(r['input_rows'] for r in valid),'results':sum(r['expected_rows'] for r in valid),
+            'max_ms':max((r['runtime_ms'] for r in valid),default=0),
+            'last':[last[k] for k in ('profile','sha256','input_rows','expected_rows','runtime_ms','checks','windows')] if last else []}
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
