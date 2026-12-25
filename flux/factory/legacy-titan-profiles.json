@@ -293,5 +293,446 @@
     "previous_input_rows": 5000,
     "previous_output_rows": 5000,
     "previous_checks": 12
+  },
+  "LOGISTICS-DORMANT-STOCK": {
+    "sku": "FLUX-PY-INNOV-C2C064F7B27B124870F96E345DDE503EFFCDCEE007DDBA056F2C32688920A7DB",
+    "archive_sha256": "c06b91af80c6943a17bb27ab96d5b844f6d9196c71298f947cd19d03e1c967ec",
+    "source_sha256": "cc60fbddd6276bf06da103e78c3e464f73592a0e1e5e1508e1a1291c2e40ff1a",
+    "input_rows": 5000,
+    "output_rows": 3273,
+    "modern_pack": "dormant",
+    "customer_pack": true
+  },
+  "ECOM-DELIVERY-PROMISE-RISK": {
+    "sku": "FLUX-PY-INNOV-442A13F9A60F00B6461C6A29B30B889206791E6EEAE54EB2DCA6D7614396A5DD",
+    "archive_sha256": "ae7ada3c3f0aea9f10cb6b24ccef2d244f6a4da1c126043464f1b2e09d37b21d",
+    "source_sha256": "4e8a9f1546de8e71c89f0a120655d341c09acb1cf568c7c848ba79802aed01ff",
+    "input_rows": 5000,
+    "output_rows": 2465,
+    "modern_pack": "delivery",
+    "customer_pack": true
+  },
+  "ECOM-RETURN-REASON-RATE": {
+    "sku": "FLUX-PY-INNOV-08767E49455CF0B6E644ED2BBBD2C76DFCB7EA96A52DFE6CF7868FF81F9A2ACA",
+    "archive_sha256": "4ec2385ea016596a0f6f681c4a76c7f376e4598092137e65f591426d3d39eb87",
+    "source_sha256": "b60172953bcd3b982fc62f227917f073028784da5600601da3beced40abf7d02",
+    "input_rows": 5000,
+    "output_rows": 5000,
+    "modern_pack": "returns",
+    "customer_pack": true
+  },
+  "TRANSLATION-PLACEHOLDER-PARITY": {
+    "sku": "FLUX-PY-INNOV-FB72225E732715D0E8C1D58799AEE8509BB37FDB529FBEC24E7ACEA1888CF380",
+    "archive_sha256": "c2c0e7c184e73ab245123758602b6d72e1fc206195eda29f85beb0e3fb6492aa",
+    "source_sha256": "ce9081868f008ab2c17d1c7ea7a689b053284482a438df9dee3239e01b4ea0b5",
+    "input_rows": 5000,
+    "output_rows": 5000,
+    "modern_pack": "variables",
+    "customer_pack": true
+  },
+  "TRANSLATION-NUMBER-PARITY": {
+    "sku": "FLUX-PY-INNOV-25BDF0B064DFCB0A12C8438CD9DCB2B67741444309811DE441F51525F6EACF4A",
+    "archive_sha256": "bd6f214a3402485bd7c138339043f754a71dbac68984ce1cc5475cdad3a6b0c5",
+    "source_sha256": "80f799df1915d07634c8adc8b6071b98bafdac5b0dbd0ad5fbe431f9873449db",
+    "input_rows": 5000,
+    "output_rows": 5000,
+    "modern_pack": "numbers",
+    "customer_pack": true
+  },
+  "TRANSLATION-REPETITION-CONSISTENCY": {
+    "sku": "FLUX-PY-INNOV-6D38C5E48087A6FB71A2F685A860BD32562958FB6263D100839442EF4DDAB3BE",
+    "archive_sha256": "3017c083f1a234cacf3123c46f554aa464f4ce69a81536ed11d328040a0f4930",
+    "source_sha256": "daeee70debc7493cc68ccc3b683ffb1792f71e0f237fe368416ca0e9fce03c23",
+    "input_rows": 5000,
+    "output_rows": 1250,
+    "modern_pack": "repetitions",
+    "customer_pack": true
+  },
+  "RETAIL-COMPARABLE-WEEKDAY-MEDIAN": {
+    "sku": "FLUX-PY-INNOV-2014653CC161551DE19F9267463A350C3C9CABEC93F0D9ABF70C16F822B310E1",
+    "archive_sha256": "e6fd53d941c245e0d15444dc9b397c8bd5412794797048c7439146079b15e14e",
+    "source_sha256": "16d9f37cdfcf89f787780bd5d143c0ba31ed5cd4ab9280db6a624f93d5240222",
+    "input_rows": 5000,
+    "output_rows": 50,
+    "modern_pack": "retail",
+    "customer_pack": true
+  },
+  "ECOM-PAID-ORDER-PREPARATION": {
+    "sku": "FLUX-PY-INNOV-CE561F12D9EFB8A38B9996A381C189803BCEEBB2309AEDFE9409074A4CEF1F11",
+    "archive_sha256": "22dff93c08accedde5cbae749fa429a79ac58ccbb523c6ece8cc202b3bbc052a",
+    "source_sha256": "d6d9845178b7cb5e28b389d21b17301eafb147bc0eb8c7ee1ab86fa50a31942a",
+    "input_rows": 5000,
+    "output_rows": 848,
+    "modern_pack": "paid_orders",
+    "customer_pack": true
+  },
+  "ECOM-SELLABLE-STOCK-RECONCILIATION": {
+    "sku": "FLUX-PY-INNOV-B45FDAE24038EFA5D13423A811EDD715F1D37E637C6B5047549F61B035D31BAA",
+    "archive_sha256": "130dd231fab0e7eac0982d21491c423b0d1a25549badf581148fd72dadd86c3c",
+    "source_sha256": "414f05d397dcc2fb5626f6300bfe3bf661abd9f914e054f95e95ffb524f5efea",
+    "input_rows": 5000,
+    "output_rows": 2500,
+    "modern_pack": "sellable_stock",
+    "customer_pack": true
+  },
+  "LOGISTICS-NET-REPLENISHMENT": {
+    "sku": "FLUX-PY-INNOV-7CE5B56C72671DD656A0A52698AA7BFB9C2BD77A1852E8932E682D236F232FC3",
+    "archive_sha256": "1e507c2227dcae640246073d5de7ee4153694aa89bdfc0eff162e93bb54be886",
+    "source_sha256": "ea0144e5ff9a24f326b9976422df5c6761d496cfe9143059276df0dcdd1194f9",
+    "input_rows": 5000,
+    "output_rows": 5000,
+    "modern_pack": "replenishment",
+    "customer_pack": true
+  },
+  "LOGISTICS-DOCK-OVERLAP": {
+    "sku": "FLUX-PY-INNOV-0E824210E88E74018EF0C69EDEF54FB0E83C4747EB361A2EAF39E2BA0481049D",
+    "archive_sha256": "1c811f19478ac99cb2b495d3efa2e4f3b2e87413530ce0a07a75e3687c7cdfd4",
+    "source_sha256": "46db3b4bb03b9b162e080e9bc3c2d39db3805615f26f56c6b804d3a3a4d8bdcf",
+    "input_rows": 5000,
+    "output_rows": 2500,
+    "modern_pack": "dock",
+    "customer_pack": true
+  },
+  "LOGISTICS-OTIF-BY-CARRIER": {
+    "sku": "FLUX-PY-INNOV-3A499A493C6F1B86EE12D44951C0031AF2E226215312FCB388216A9B02454852",
+    "archive_sha256": "67eb701326a48b67e67eca4b76ca0077863db08290d5e12344b81900b8120cd7",
+    "source_sha256": "eb4b66c0909c9518b4e9ba6bb3592dd40e69c1728e2c4e512b23214405765322",
+    "input_rows": 5000,
+    "output_rows": 100,
+    "modern_pack": "otif",
+    "customer_pack": true
+  },
+  "ECOM-REFUND-REVIEW": {
+    "sku": "FLUX-PY-INNOV-8B4510BAB71DD008F25017EE38501A85EC6FECE0451EDE47E4199FF12D55E36E",
+    "archive_sha256": "1b4f372d8eab81d89f8263cfb537c7be1829707fdd217fdd44706fab6e875dd8",
+    "source_sha256": "d128b0da80bbd3d77a25a7a6376caa34cbfc8a4bcbad8488de6a002ad095a212",
+    "input_rows": 5000,
+    "output_rows": 5000,
+    "modern_pack": "refund",
+    "customer_pack": true
+  },
+  "ECOM-CONVERSION-DROP": {
+    "sku": "FLUX-PY-INNOV-9A9096052E4FECFD85A45536629E630AD203EDF648A81B0A220D1CD7C29C18D3",
+    "archive_sha256": "135f6e4a85220e3ca82786cf3a899c01416a586e536066533a55d596193a5895",
+    "source_sha256": "8fcff669007a791e64a2002629aade9d829e0c6e95f2e2151dfab8a10eef6c3a",
+    "input_rows": 5000,
+    "output_rows": 5000,
+    "modern_pack": "conversion",
+    "customer_pack": true
+  },
+  "RETAIL-SHELF-FACING-CAPACITY": {
+    "sku": "FLUX-PY-INNOV-7FF9179E6BB58195E2EB6AB948C6DCEAF9BFE7A364AE5579EBA7C7FD4DF648E4",
+    "archive_sha256": "ad4b4802fd22159ba7730433b58030e5b788a7af5bf8048a8b908f7cc9fe74ff",
+    "source_sha256": "611c343546bd502716701e5f0411548673bc4b3df84bfe85dac012974671c998",
+    "input_rows": 5000,
+    "output_rows": 2500,
+    "modern_pack": "facing",
+    "customer_pack": true
+  },
+  "LOGISTICS-PICK-WAVE-CAPACITY": {
+    "sku": "FLUX-PY-INNOV-8E84C98907CCCF6308FA07376BE3C97C0A34A9D884E4EB7AF6CC05ACE1E4E9F5",
+    "archive_sha256": "91f9d77666fe175c60384be7b711be53998bbe798f784746a1fd718f2c6e2409",
+    "source_sha256": "e410937fe1f6aa836aa858c463bc1cb80645184466156fb1ea196249a96494b7",
+    "input_rows": 5000,
+    "output_rows": 5000,
+    "modern_pack": "waves",
+    "customer_pack": true
+  },
+  "PRINT-EFFECTIVE-IMAGE-DENSITY": {
+    "sku": "FLUX-PY-INNOV-04D2CFFE68C92BB590F5ABBB4A8DA0CD3919FAA34C6C214AFB1D48BCBFAF0B1B",
+    "archive_sha256": "fa311bc9eea63764dc0ca4484491c71156256ac58722999b2211b8ab0df5bc7e",
+    "source_sha256": "2d0824f294d3e8a863bc6e175ed9a4f2f929061e33713de6be4e6b1f74b030e5",
+    "input_rows": 5000,
+    "output_rows": 5000,
+    "modern_pack": "density",
+    "customer_pack": true
+  },
+  "SALES-QUOTE-LINE-VERSION-DIFF": {
+    "sku": "FLUX-PY-INNOV-0CE5BE0A640BDB0AA9E987FEE1AE43C8F0C0969DB4B008AB8C527E99D97FFC1E",
+    "archive_sha256": "6c3fbf7d61f4b4a86804c6d77c6ea21fcd660593f9aae7eed5ff39f14d873865",
+    "source_sha256": "48cf89c7d87a5029acc1a895cbce5f592253d34521feb37590d7fa2f4975b4e6",
+    "input_rows": 5000,
+    "output_rows": 3000,
+    "modern_pack": "quotes",
+    "customer_pack": true
+  },
+  "SERVICE-WAITLIST-SLOT-MATCH": {
+    "sku": "FLUX-PY-INNOV-EDAA564156521536F3E1B46FAF39574261608D3FC64F85EEED105346FFD4EF56",
+    "archive_sha256": "2979feae9028d122ee7ab4fd6e7943e1ea5c0a9a4f64763e6bab3421387e4b4a",
+    "source_sha256": "a2f7a768066fa2e24bbee04913d5184288ce2e4af44603e9aeeeb2ed2df64274",
+    "input_rows": 5000,
+    "output_rows": 5000,
+    "modern_pack": "waitlist",
+    "customer_pack": true
+  },
+  "SALES-SECTOR-PORTFOLIO-ALLOCATION": {
+    "sku": "FLUX-PY-INNOV-BE5869EA0441AFA4A1683BDF2907E2EA7DFE7E23C71C34FA972B417613B7E741",
+    "archive_sha256": "9962b6efac67fe451906cae715bbffe0b53b793f397bde2e701fe78f9311d14d",
+    "source_sha256": "eb8514a877233d1d474e29d141346d9a345c9e388554a74ee0991747f71a8525",
+    "input_rows": 5000,
+    "output_rows": 3000,
+    "modern_pack": "portfolio",
+    "customer_pack": true
+  },
+  "SERVICE-CABIN-BUFFER-AUDIT": {
+    "sku": "FLUX-PY-INNOV-BAAB2E0472872EA9A58CF2C880789AD1906321222B19AE65E140DDE6D8FA3ABD",
+    "archive_sha256": "929d087d2bb0b81c90700144064bb0cc1f6ceef3d4fa3fa4afd005abae8b5607",
+    "source_sha256": "a084362da11c6221dcbacb84ce538d7c70329c2222788fd6959623ec65b5ce85",
+    "input_rows": 5000,
+    "output_rows": 3250,
+    "modern_pack": "buffer",
+    "customer_pack": true
+  },
+  "SALES-FOLLOWUP-DRAFT-SCHEDULE": {
+    "sku": "FLUX-PY-INNOV-49B715B80FA05665ED40559C1062316EF6D38AD8FE16CE1DB8E3B8ECF56BA44E",
+    "archive_sha256": "e26108790a74a21d7b7fb2e2d171c215ffc5eba04a00c97d1f978be464e00d3c",
+    "source_sha256": "2fe7acccf0efea69878bcfe97d2808ed3c5b74303dcb3c19f7b03c4bb68fd621",
+    "input_rows": 5000,
+    "output_rows": 5000,
+    "modern_pack": "followup",
+    "customer_pack": true
+  },
+  "TRANSLATION-SIMPLE-TAG-STRUCTURE": {
+    "sku": "FLUX-PY-INNOV-A9AEFA1676C60A8747FC045D78B049224A525364B64DB48479EB0A1D2239FE8E",
+    "archive_sha256": "71ce281abbd8cde36bdcd3f0e11f9dee70b3ff2a807ed36daa000b07d700a4cf",
+    "source_sha256": "7dd0da70aa6139d637f0387c74a1fdfe8c2e05815089c2b1a242c0d99a57d4fd",
+    "input_rows": 5000,
+    "output_rows": 5000,
+    "modern_pack": "tag_structure",
+    "customer_pack": true
+  },
+  "LOGISTICS-CYCLE-COUNT-ROUND": {
+    "sku": "FLUX-PY-INNOV-082024805524F2E8C50EC0E20E16DDB5DC698A2215104CF89AE37867FB5AD98A",
+    "archive_sha256": "e0df64713667619f05092cef189678a39e37b60a30da88623925476423f4cef7",
+    "source_sha256": "492d5c7f44edb925dbd0b3b04ac46c623b68b4111383c06c1b99ec747652a0fb",
+    "input_rows": 5000,
+    "output_rows": 5000,
+    "modern_pack": "cycle_round",
+    "customer_pack": true
+  },
+  "LOGISTICS-FEFO-LOT-ALLOCATION": {
+    "sku": "FLUX-PY-INNOV-34FDCAA5AA2A849E655DD2CA8501DF7F233DB8066AC7F506A28F4045FA2C81E9",
+    "archive_sha256": "bba9083cec186ef2014e5c345e958950d3a6040a16201bfbcf415249862b14bc",
+    "source_sha256": "9d5aa9782c28639a754d05fa682a297091d3ac8ed80b037dd7abc257081cb696",
+    "input_rows": 5000,
+    "output_rows": 3000,
+    "modern_pack": "fefo",
+    "customer_pack": true
+  },
+  "TRANSLATION-APPROVED-MEMORY": {
+    "sku": "FLUX-PY-INNOV-5EAEA0D60A2962183A5EA1C97F70ECF39505A323F3D3161F571ADA5AE785EE75",
+    "archive_sha256": "ca5c54dfc3d281f790899bba789e4bfb42765adbc4b2068f7c008a68b795cd41",
+    "source_sha256": "9a7d3b2279f26f87dec722c4341c1ccbe80006468e5c144ca157ba3e274cf735",
+    "input_rows": 7000,
+    "output_rows": 3000,
+    "modern_pack": "memory",
+    "customer_pack": true
+  },
+  "SALES-QUOTE-ORDER-RECONCILIATION": {
+    "sku": "FLUX-PY-INNOV-6B067D0892B06D97A3B8021C188063C44C869C054ABE2325BD193F5EAA65D2CA",
+    "archive_sha256": "ef33781cff54e679bb8250d146bd9502db121ed8b1ca45b3b61b5a026a4e8523",
+    "source_sha256": "8c2ee1f3763d51522ded22a0441d91e4ab96accac14d5524aae160dab025856b",
+    "input_rows": 6000,
+    "output_rows": 4000,
+    "modern_pack": "order_match",
+    "customer_pack": true
+  },
+  "LOGISTICS-RETURNABLE-SUPPORT-LEDGER": {
+    "sku": "FLUX-PY-INNOV-BC0C0740307BFD1DD1BF763982DED0FAC347F32432006FCBFA271ECFCAC780E3",
+    "archive_sha256": "2c2b9396529bb57432689e3cb42ac2200d434d5ca238f77b73cf69afc276256f",
+    "source_sha256": "8210867e25cc66e440d7be0607f20b2a2fc627f5cc04b8658988cbc9680e5325",
+    "input_rows": 5000,
+    "output_rows": 2000,
+    "modern_pack": "support_ledger",
+    "customer_pack": true
+  },
+  "TRANSLATION-LINGUISTIC-COVERAGE": {
+    "sku": "FLUX-PY-INNOV-D9523524394B1A2CE5485764D67951E0263974E8A2D260F824DF75AD79DC0796",
+    "archive_sha256": "c3fb3115b5ef157e4a3e991e2c7d82c07de5793d8f98b82fc4fbeb4281e2f1a4",
+    "source_sha256": "0da9d24dd8bd0280e7a9da4005debf9b524438c98284c8154d05d35970d3b16c",
+    "input_rows": 5000,
+    "output_rows": 3000,
+    "modern_pack": "coverage",
+    "customer_pack": true
+  },
+  "PRINT-SHEET-RESERVE-ALLOCATION": {
+    "sku": "FLUX-PY-INNOV-A87D57B9F35FFDF05643E531C0FB5551B783648A94A0CD1699F8D611FEB84E89",
+    "archive_sha256": "4811d4188c2ab01abe6c39d8ea55a1e5adee57a2c5d87d0086fa1fdceaead511",
+    "source_sha256": "cb10645934ece3fa32bf5c8468dcea96e18353c4dff391d601e97bc1cf2c99a4",
+    "input_rows": 5000,
+    "output_rows": 4000,
+    "modern_pack": "print_reserve",
+    "customer_pack": true
+  },
+  "RENTAL-GROUP-DUAL-CAPACITY": {
+    "sku": "FLUX-PY-INNOV-C81F603E19578A986A1263E1D77AD0631F686B3C762EC89F668F0F604D3EF065",
+    "archive_sha256": "75cf4f24645044a8a502efa97eb2ed7540b648b9d4dc9fefeaba125d4b93f580",
+    "source_sha256": "1163fe5582f82d8345e23b291595cce84edc65f68b987389e4feb01c9782d869",
+    "input_rows": 5000,
+    "output_rows": 3000,
+    "modern_pack": "rental_group",
+    "customer_pack": true
+  },
+  "CONSTRUCTION-LOT-COST-PROJECTION": {
+    "sku": "FLUX-PY-INNOV-948DD95D2DE41BC6979EF0D1885696AA2306DB850A0B11EE62C1CFC1487A19D6",
+    "archive_sha256": "b4c4da7fdec7ce0c1085b7f8699aba88f4297703148036016bd68b9546a43ba3",
+    "source_sha256": "4ec405da2736f4813d0598c52282d8b6910cf85555d5ff24634b557b61d7d254",
+    "input_rows": 5000,
+    "output_rows": 2000,
+    "modern_pack": "budget_lot",
+    "customer_pack": true
+  },
+  "ARCHITECTURE-OFFER-SCOPE-COMPARABILITY": {
+    "sku": "FLUX-PY-INNOV-16A0E00D02351E82359A5B76A4FD7C0656528E3F1F0D1CB1B945989B0A25810A",
+    "archive_sha256": "60c71c574f4bddc83c465e2451887c7dcdbece01c8d11729658e7d4ea1a913b9",
+    "source_sha256": "c3f6433e31b436ba937a12203f1ea0d3c83d4a4f0aab0330eb5612a7fb691b26",
+    "input_rows": 5000,
+    "output_rows": 2000,
+    "modern_pack": "bid_scope",
+    "customer_pack": true
+  },
+  "HOTEL-DAILY-PICKUP-MONITOR": {
+    "sku": "FLUX-PY-INNOV-DA1067AF6DFC56C04A606F479E0B5E38CD84102F64A94F3C49E45A6156760D5C",
+    "archive_sha256": "52338a1ada6fc71cc4042023a3cdbd59c35d719d61c11010c1b999488bc1b4bf",
+    "source_sha256": "e9af5362db6b27be6670157b0a613ee7f76dd26d5dcd311444a7a1b29b55ee91",
+    "input_rows": 5000,
+    "output_rows": 2000,
+    "modern_pack": "hotel_pickup",
+    "customer_pack": true
+  },
+  "COMMUNICATION-REVISION-REVIEW-CIRCUIT": {
+    "sku": "FLUX-PY-INNOV-EFFC7B44EFA904F8C090C0A6EEE51AAD7323B44131626252A6E770FAF6874ECA",
+    "archive_sha256": "7889a0faefc1dbda39e1794225d670ee522709016610aa9114e0b15784ef8836",
+    "source_sha256": "c35196ba52f9371453e58d3754db56604e747450809bec411cb543414a129c3f",
+    "input_rows": 5000,
+    "output_rows": 2000,
+    "modern_pack": "review_circuit",
+    "customer_pack": true
+  },
+  "RETAIL-SHRINKAGE-ATTRIBUTION": {
+    "sku": "FLUX-PY-INNOV-A4580196C7531B5847D9055AFE3D6D040E575D76F602005A56559A34ADA7A160",
+    "archive_sha256": "a8dde618e968e7a24b415f380f39f7ff48131c96d0d24f73b4dfde8a0628dae2",
+    "source_sha256": "f98fe57024a7be71761ed0660962a11007a9add1455e2769afcd7aae1af165e3",
+    "input_rows": 5000,
+    "output_rows": 2000,
+    "modern_pack": "shrinkage",
+    "customer_pack": true
+  },
+  "MANUFACTURING-OPERATION-DEPENDENCY-AUDIT": {
+    "sku": "FLUX-PY-INNOV-AC50AFA21CC008C4291B28CC5D02595D8A345CDFEE06B2BDB14176D90B275A99",
+    "archive_sha256": "0849cfe0c8ef9addf2f6ab4797c33c5cb47e6391545b257a569ff731a8477048",
+    "source_sha256": "1094be8b43db9c02b83c54a3f95d0ee06f94235e8b56da6fb06dce049c2d1974",
+    "input_rows": 5000,
+    "output_rows": 3000,
+    "modern_pack": "operation_dependencies",
+    "customer_pack": true
+  },
+  "LOGISTICS-TRANSIT-DELAY-DISPERSION": {
+    "sku": "FLUX-PY-INNOV-2C4D05AC2F340A980A2E2247CDB4AB512E3727F9DD345CBE72A111F39782C43E",
+    "archive_sha256": "16064811a71b198d69ba79ad20eca32a89bbb6d87b1f9cf14b140659aa595ec9",
+    "source_sha256": "fc724a7d6db766642c36d55052e1886c0fa6b38d6c17537a5f14dd34c5b6843d",
+    "input_rows": 5000,
+    "output_rows": 1000,
+    "modern_pack": "delay_dispersion",
+    "customer_pack": true
+  },
+  "LOGISTICS-SCENARIO-COST-CROSSOVER": {
+    "sku": "FLUX-PY-INNOV-2A7408B73CB22DE32D137E6E3C4FF48F5EF033221907A5E7AE1AE12D7DD30772",
+    "archive_sha256": "fcd12e7999d3aeec530dea25f0dd22176da925fc231a3009b13c98c8c5ac24b8",
+    "source_sha256": "b6ac778d966be409b43290879cf0dfed060e177ce99979f0ccb4de7615c79f01",
+    "input_rows": 5000,
+    "output_rows": 2500,
+    "modern_pack": "scenario_crossover",
+    "customer_pack": true
+  },
+  "PRINT-IMPOSITION-GEOMETRY-AUDIT": {
+    "sku": "FLUX-PY-INNOV-929BE72A7812BC31E3E140345DE02B0EDB4CC6B1DDA08AC8F5F088EFA889CDBF",
+    "archive_sha256": "507a193aaba54779124c04a52e17ba64895ef91122b4908a0d6a12b9eee6112d",
+    "source_sha256": "bae0f4b57214a67449abc04daa9b23a01ad9cc9539a09cffbaec97720bc6fab7",
+    "input_rows": 5000,
+    "output_rows": 5000,
+    "modern_pack": "imposition_geometry",
+    "customer_pack": true
+  },
+  "TRAVEL-SEASON-COVERAGE-MAP": {
+    "sku": "FLUX-PY-INNOV-267C71FD113C6CB10B7325092E029A03E2BD7246A3148966005FDB4D23759F86",
+    "archive_sha256": "ef0b53c0168e7ece5a0f8fd8048d6a994864411e97d1d0642168a7dc7fe6ea81",
+    "source_sha256": "fa294446df78f92645c1d33243bc7b88246ec5cf6fe4a1820d9345cea1f35aeb",
+    "input_rows": 5000,
+    "output_rows": 8000,
+    "modern_pack": "season_coverage",
+    "customer_pack": true
+  },
+  "HOTEL-LINEN-DEMAND-CAPACITY": {
+    "sku": "FLUX-PY-INNOV-7AA0147652F3ADC9784350421B78E7901B47B68CB55CFE7F60FE494810889F2F",
+    "archive_sha256": "8d1b534de6e062f7483c885d770247b567dab32a7343a12437751f6c0a5abf13",
+    "source_sha256": "d35d6f56da3c92560d1166a0a4e5f5308d21d57acf202d2e40f74ae3ba3f900d",
+    "input_rows": 5000,
+    "output_rows": 1000,
+    "modern_pack": "linen_demand",
+    "customer_pack": true
+  },
+  "WHOLESALE-MINIMUM-PACK-FEASIBILITY": {
+    "sku": "FLUX-PY-INNOV-9303CD4A6451ED0D7B6B0E47021E81CC7011EF6F3E5C903AC4C2B581806906BB",
+    "archive_sha256": "8fe292e8c45b3101b5641f5c6ccc9942de2b7cfbc30039a8ba4d57bf896c3364",
+    "source_sha256": "ea553389793ff8a4f7c6609d3e92d0a5f5926ac569e11392b43dc3226c87e243",
+    "input_rows": 5000,
+    "output_rows": 5000,
+    "modern_pack": "wholesale_packs",
+    "customer_pack": true
+  },
+  "LOGISTICS-PROVIDER-VOLUME-CONCENTRATION": {
+    "sku": "FLUX-PY-INNOV-F7C9D32B94D68884041A03F5880D5C0A241A85C076F971FAB7E13329F4483CB7",
+    "archive_sha256": "3b0ca846fd3783003ac872559058102a3b08e6eea44a455119ebd4d0e8a9483c",
+    "source_sha256": "9af43e77a7eb51db58bf98bd5fac8233b2e4c698914f4e09d1a171a2ab67e092",
+    "input_rows": 5000,
+    "output_rows": 1000,
+    "modern_pack": "provider_concentration",
+    "customer_pack": true
+  },
+  "ESTIMATE-ACTIVATED-OPTION-SCENARIO": {
+    "sku": "FLUX-PY-INNOV-8DA2CCEFCF7BC82797F66CC20F90AD594C88537EBC16461CF1DB913FD4FE9582",
+    "archive_sha256": "a3184120bd1b3c59837b7c79fcefb8fb3594426655c0922a59d6fa18be771aa5",
+    "source_sha256": "c5596690f77574a12c03b931d7ead5abd8cc2b18108cb7d82d247887317ecf60",
+    "input_rows": 5000,
+    "output_rows": 1000,
+    "modern_pack": "estimate_options",
+    "customer_pack": true
+  },
+  "LOGISTICS-ELIGIBLE-STOCK-TRANSFER-PLAN": {
+    "sku": "FLUX-PY-INNOV-2802B08EC42A4AB946C1C2B95F4F630C037AA665B5C7F655185BD540E0ECBAC7",
+    "archive_sha256": "3f3adc4da62c27ccd1aa1a3acf354bbffc907dd4fd8a9f89a8276c97fec5ca34",
+    "source_sha256": "7efb1a3df071318cd725f7183577335c695a3d8a30857c7090f013d7ef094d76",
+    "input_rows": 5000,
+    "output_rows": 5000,
+    "modern_pack": "stock_transfers",
+    "customer_pack": true
+  },
+  "LOGISTICS-FORECAST-BIAS-ABSOLUTE-ERROR": {
+    "sku": "FLUX-PY-INNOV-AE1F8A67D1885605FFEDD8559CD6CE51E15BED0298EA59723D543B6EFF6E2E13",
+    "archive_sha256": "5ec8b39d9a7e75e53557570061b1de216ca5e89ac88e9da1ad0d25e154477432",
+    "source_sha256": "a2f0c58550498a11b81a5319bc137e605e6f86b9232a1138c0d002454e34d9cf",
+    "input_rows": 5000,
+    "output_rows": 1000,
+    "modern_pack": "forecast_bias",
+    "customer_pack": true
+  },
+  "HOTEL-ARRIVAL-WINDOW-WORKLOAD": {
+    "sku": "FLUX-PY-INNOV-96459B20F1B2045DF76B46E620FDFEF57E6AB1549238BD5D21F2ABA3DE0A1362",
+    "archive_sha256": "b865efaf893a0adf513240af38b09f30d0956edb5f22bd4ec61d60353de661c7",
+    "source_sha256": "e37c2442ffb1c8f6ab04b436a54e314cb34c1efab22ec63d7d6d7265b0745b03",
+    "input_rows": 5000,
+    "output_rows": 1000,
+    "modern_pack": "hotel_arrivals",
+    "customer_pack": true
+  },
+  "DELIVERY-EXACT-TIME-WINDOW-ROUTE": {
+    "sku": "FLUX-PY-INNOV-43C65089664391192D98974DCE99CC7BFA5657CB766F74049DF0B211CCF2E798",
+    "archive_sha256": "f7e985c2d4f8523689555c012f15c8a767d8d705a8b7e1b5bd2163ddaa6d9aca",
+    "source_sha256": "e126dd4bc94a43f7eb90cd30f29b8ac1a7dfc97e6b67e42f977a038b0158dc3b",
+    "input_rows": 1690,
+    "output_rows": 130,
+    "modern_pack": "delivery_exact",
+    "customer_pack": true
   }
 }
