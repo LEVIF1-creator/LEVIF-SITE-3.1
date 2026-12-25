@@ -190,6 +190,9 @@ PRODUCT_PROFILES=(
     ('operation_dependencies','MANUFACTURING-OPERATION-DEPENDENCY-AUDIT','AC50AFA21CC008C4291B28CC5D02595D8A345CDFEE06B2BDB14176D90B275A99',None),
     ('delay_dispersion','LOGISTICS-TRANSIT-DELAY-DISPERSION','2C4D05AC2F340A980A2E2247CDB4AB512E3727F9DD345CBE72A111F39782C43E',None),
     ('scenario_crossover','LOGISTICS-SCENARIO-COST-CROSSOVER','2A7408B73CB22DE32D137E6E3C4FF48F5EF033221907A5E7AE1AE12D7DD30772',None),
+    ('imposition_geometry','PRINT-IMPOSITION-GEOMETRY-AUDIT','929BE72A7812BC31E3E140345DE02B0EDB4CC6B1DDA08AC8F5F088EFA889CDBF',None),
+    ('season_coverage','TRAVEL-SEASON-COVERAGE-MAP','267C71FD113C6CB10B7325092E029A03E2BD7246A3148966005FDB4D23759F86',None),
+    ('linen_demand','HOTEL-LINEN-DEMAND-CAPACITY','7AA0147652F3ADC9784350421B78E7901B47B68CB55CFE7F60FE494810889F2F',None),
 )
 
 def independent_workload(profile):
@@ -200,6 +203,34 @@ def independent_workload(profile):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='imposition_geometry':
+        # Independent rectangular placement enumeration on small integer grids.
+        for i in range(5000):
+            job=f'J{i:05d}';rotated=i%2==1;sw=1000+i%30;sh=800;w=200;h=300;bx=10;by=5;gx=5;gy=7;nx=3+i%4;ny=1+i%3;limit=8
+            inputs.append([job,'rotated' if rotated else 'normal',sw,sh,50,50,50,50,w,h,bx,by,gx,gy,nx,ny,limit]);aw=sw-100;ah=sh-100;pw,ph=(h+2*by,w+2*bx) if rotated else (w+2*bx,h+2*by)
+            cols=sum(x+pw<=aw for x in range(0,aw,pw+gx));lines=sum(y+ph<=ah for y in range(0,ah,ph+gy));ew=max(0,(nx-1)*(pw+gx)+pw-aw);eh=max(0,(ny-1)*(ph+gy)+ph-ah);ec=max(0,nx*ny-limit)
+            status={(True,True):'geometry_and_capacity_exceeded',(True,False):'geometry_exceeded',(False,True):'declared_capacity_exceeded',(False,False):'within_declared_geometry'}[bool(ew or eh),bool(ec)]
+            outputs.append([job,'rotated' if rotated else 'normal',aw,ah,pw,ph,cols,lines,cols*lines,nx*ny,ew,eh,ec,status])
+        return list(reversed(inputs)),outputs
+    if profile=='season_coverage':
+        # Explicit expected days: enumerate calendars, then collapse equal sets.
+        for i in range(1000):
+            key=f'P{i:04d}';ranges=[('A',2,5),('B',5,8),('C',6,7),('D',10,10)];horizon=12
+            inputs.append(['horizon',key,'FR','','2026-04-01','2026-04-12'])
+            inputs.extend([['season',key,'FR',k,f'2026-04-{a:02d}',f'2026-04-{b:02d}'] for k,a,b in ranges])
+            segments=[]
+            for day in range(1,horizon+1):
+                active=tuple(k for k,a,b in ranges if a<=day<=b)
+                if segments and segments[-1][2]==active:segments[-1][1]=day
+                else:segments.append([day,day,active])
+            for a,b,active in segments:outputs.append([key,'FR',f'2026-04-{a:02d}',f'2026-04-{b:02d}',b-a+1,len(active),active[0] if active else '',active[1] if len(active)>1 else '','overlap' if len(active)>1 else 'covered' if active else 'gap'])
+        return list(reversed(inputs)),outputs
+    if profile=='linen_demand':
+        for i in range(1000):
+            hotel=f'H{i:04d}';stamp='2026-04-01';d1=i%4;s1=i%3;d2=2;s2=1;total_d=4*d1+2*d2;total_s=2*s1+s2;stock=i%21;total=total_d+total_s
+            inputs.extend([['policy',stamp,hotel,'DBL','TOWEL',hotel+'P1',0,0,4,2,0],['policy',stamp,hotel,'SGL','TOWEL',hotel+'P2',0,0,2,1,0],['activity',stamp,hotel,'DBL','',hotel+'A1',d1,s1,0,0,0],['activity',stamp,hotel,'SGL','',hotel+'A2',d2,s2,0,0,0],['capacity',stamp,hotel,'','TOWEL',hotel+'C',0,0,0,0,stock]])
+            outputs.append([stamp,hotel,'TOWEL',2,0,0,total_d,total_s,total,stock,stock-total,'shortage' if total>stock else 'sufficient'])
+        return list(reversed(inputs)),outputs
     if profile=='operation_dependencies':
         for i in range(1000):
             g=f'G{i:04d}';mode=i%3
@@ -613,7 +644,7 @@ def qualify_one_product(state,settings):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)

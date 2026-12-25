@@ -665,3 +665,108 @@ DESCRIPTIONS.update({
  'LOGISTICS-TRANSIT-DELAY-DISPERSION':'Compare les délais mesurés par corridor et service avec la cible P90. Calcule les quantiles exacts par rang et signale les échantillons trop petits ou incomplets.',
  'LOGISTICS-SCENARIO-COST-CROSSOVER':'Compare les coûts fixes et unitaires de deux scénarios à volume identique. Calcule l’écart exact et le seuil d’égalité, y compris lorsqu’il se situe entre deux volumes entiers.'
 })
+
+# Three new profession-specific operations, without changing prior definitions.
+PRINT_IMPOSITION="""import re
+seen=set()
+for r in rows:
+    job=r['job_id'];orientation=r['orientation']
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',job) or job in seen or orientation not in ('normal','rotated'):raise ValueError('invalid job or orientation')
+    seen.add(job)
+    sw,sh,ml,mr,mt,mb,w,h,bx,by,gx,gy,nx,ny,limit=(integer(r[k]) for k in ('sheet_width','sheet_height','margin_left','margin_right','margin_top','margin_bottom','trim_width','trim_height','bleed_x','bleed_y','gutter_x','gutter_y','declared_columns','declared_rows','declared_capacity'))
+    if not min(sw,sh,w,h,nx,ny,limit)>0 or ml+mr>=sw or mt+mb>=sh:raise ValueError('invalid sheet or margins')
+    if orientation=='rotated':w,h,bx,by=h,w,by,bx
+    width=w+2*bx;height=h+2*by;available_w=sw-ml-mr;available_h=sh-mt-mb
+    max_cols=(available_w+gx)//(width+gx);max_rows=(available_h+gy)//(height+gy)
+    footprint_w=nx*width+(nx-1)*gx;footprint_h=ny*height+(ny-1)*gy;declared=nx*ny;geometric_capacity=max_cols*max_rows
+    excess_w=max(0,footprint_w-available_w);excess_h=max(0,footprint_h-available_h);excess_count=max(0,declared-limit)
+    status='geometry_and_capacity_exceeded' if (excess_w or excess_h) and excess_count else 'geometry_exceeded' if excess_w or excess_h else 'declared_capacity_exceeded' if excess_count else 'within_declared_geometry'
+    out.append([job,orientation,available_w,available_h,width,height,max_cols,max_rows,geometric_capacity,declared,excess_w,excess_h,excess_count,status])
+out.sort(key=lambda x:x[0])"""
+SEASON_COVERAGE="""import re,heapq
+from datetime import date
+from collections import defaultdict
+horizons={};seasons=defaultdict(dict)
+for r in rows:
+    kind,product,market,season,first,last=(r[k] for k in ('kind','product_id','market','season_id','first_date','last_date'))
+    if kind not in ('horizon','season') or any(not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',v) for v in (product,market)):raise ValueError('invalid season record')
+    a,b=date.fromisoformat(first),date.fromisoformat(last)
+    if a.isoformat()!=first or b.isoformat()!=last or a>b:raise ValueError('invalid dates')
+    key=(product,market);interval=(a.toordinal(),b.toordinal()+1)
+    if kind=='horizon':
+        if season or key in horizons:raise ValueError('duplicate or invalid horizon')
+        horizons[key]=interval
+    else:
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',season) or season in seasons[key]:raise ValueError('invalid or duplicate season')
+        seasons[key][season]=interval
+for key in sorted(set(horizons)|set(seasons)):
+    if key not in horizons:raise ValueError('horizon missing')
+    start,end=horizons[key];events=defaultdict(lambda:[[],[]]);events[start];events[end]
+    for season,(a,b) in seasons.get(key,{}).items():
+        if not start<=a<b<=end:raise ValueError('season outside declared horizon')
+        events[a][0].append(season);events[b][1].append(season)
+    active=set();heap=[];positions=sorted(events)
+    for point,nxt in zip(positions,positions[1:]):
+        adds,removes=events[point]
+        for v in removes:active.remove(v)
+        for v in adds:active.add(v);heapq.heappush(heap,v)
+        while heap and heap[0] not in active:heapq.heappop(heap)
+        first=heap[0] if heap else '';second=''
+        if len(active)>1:
+            heapq.heappop(heap)
+            while heap and heap[0] not in active:heapq.heappop(heap)
+            second=heap[0];heapq.heappush(heap,first)
+        status='overlap' if len(active)>1 else 'covered' if active else 'gap'
+        out.append([*key,date.fromordinal(point).isoformat(),date.fromordinal(nxt-1).isoformat(),nxt-point,len(active),first,second,status])"""
+HOTEL_LINEN="""import re
+from datetime import date
+from collections import defaultdict
+policies=defaultdict(dict);activity=defaultdict(dict);capacity=defaultdict(dict);seen=set()
+for r in rows:
+    kind,stamp,hotel,category,linen,ref=(r[k] for k in ('kind','date','hotel','category','linen','record_id'))
+    if kind not in ('policy','activity','capacity') or ref in seen or any(not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',v) for v in (hotel,ref)) or date.fromisoformat(stamp).isoformat()!=stamp:raise ValueError('invalid record')
+    seen.add(ref);key=(stamp,hotel);d,s,dw,sw,stock=(integer(r[k]) for k in ('departures','stayovers','per_departure','per_stayover','available'))
+    valid=lambda v:bool(re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',v))
+    if kind=='policy':
+        if not valid(category) or not valid(linen) or d or s or stock or (category,linen) in policies[key]:raise ValueError('invalid or duplicate policy')
+        policies[key][category,linen]=(dw,sw)
+    elif kind=='activity':
+        if not valid(category) or linen or dw or sw or stock or category in activity[key]:raise ValueError('invalid or duplicate activity')
+        activity[key][category]=(d,s)
+    else:
+        if category or not valid(linen) or d or s or dw or sw or linen in capacity[key]:raise ValueError('invalid or duplicate stock')
+        capacity[key][linen]=stock
+for key in sorted(set(policies)|set(activity)|set(capacity)):
+    p=policies[key];a=activity[key];c=capacity[key];linens=set(c)|{linen for _,linen in p};categories=set(a)|{category for category,_ in p}
+    if not linens:raise ValueError('linen plan missing')
+    totals=defaultdict(lambda:[0,0,0]);missing_activity=len(categories)-len(a)
+    for (category,linen),(dw,sw) in p.items():
+        value=totals[linen];value[0]+=1
+        if category in a:
+            d,s=a[category];value[1]+=d*dw;value[2]+=s*sw
+    for linen in sorted(linens):
+        policy_count,need_d,need_s=totals[linen];missing_policy=len(categories)-policy_count
+        stock=c.get(linen);complete=not (missing_policy or missing_activity) and bool(categories);total=need_d+need_s if complete else '';gap=stock-total if complete and stock is not None else ''
+        status='incomplete_plan' if not complete else 'missing_capacity' if stock is None else 'shortage' if gap<0 else 'sufficient'
+        out.append([*key,linen,len(categories),missing_policy,missing_activity,need_d if complete else '',need_s if complete else '',total,'' if stock is None else stock,gap,status])"""
+WORKFLOWS.update({
+ 'PRINT-IMPOSITION-GEOMETRY-AUDIT':('job_id,orientation,sheet_width,sheet_height,margin_left,margin_right,margin_top,margin_bottom,trim_width,trim_height,bleed_x,bleed_y,gutter_x,gutter_y,declared_columns,declared_rows,declared_capacity','job_id,orientation,available_width,available_height,imposed_width,imposed_height,max_columns,max_rows,geometric_capacity,declared_poses,excess_width,excess_height,excess_capacity,status',
+ 'J1,normal,1000,800,50,50,50,50,200,300,10,10,5,5,4,2,7\n',
+ [['J1','normal','900','700','220','320','4','2','8','8','0','0','1','declared_capacity_exceeded']],PRINT_IMPOSITION),
+ 'TRAVEL-SEASON-COVERAGE-MAP':('kind,product_id,market,season_id,first_date,last_date','product_id,market,first_date,last_date,days,active_seasons,first_example,second_example,status',
+ 'horizon,P,FR,,2026-04-01,2026-04-10\nseason,P,FR,A,2026-04-02,2026-04-05\nseason,P,FR,B,2026-04-05,2026-04-08\n',
+ [['P','FR','2026-04-01','2026-04-01','1','0','','','gap'],['P','FR','2026-04-02','2026-04-04','3','1','A','','covered'],['P','FR','2026-04-05','2026-04-05','1','2','A','B','overlap'],['P','FR','2026-04-06','2026-04-08','3','1','B','','covered'],['P','FR','2026-04-09','2026-04-10','2','0','','','gap']],SEASON_COVERAGE),
+ 'HOTEL-LINEN-DEMAND-CAPACITY':('kind,date,hotel,category,linen,record_id,departures,stayovers,per_departure,per_stayover,available','date,hotel,linen,categories,missing_policies,missing_activities,departure_need,stayover_need,total_need,available,remaining,status',
+ 'policy,2026-04-01,H,DBL,TOWEL,P1,0,0,4,2,0\npolicy,2026-04-01,H,SGL,TOWEL,P2,0,0,2,1,0\nactivity,2026-04-01,H,DBL,,A1,3,2,0,0,0\nactivity,2026-04-01,H,SGL,,A2,2,1,0,0,0\ncapacity,2026-04-01,H,,TOWEL,C1,0,0,0,0,20\n',
+ [['2026-04-01','H','TOWEL','2','0','0','16','5','21','20','-1','shortage']],HOTEL_LINEN)
+})
+GUIDES.update({
+ 'PRINT-IMPOSITION-GEOMETRY-AUDIT':('Contrôle géométrique des poses sur feuille','Saisir les dimensions en dixièmes de millimètre, marges de feuille, dimensions de coupe, fonds perdus symétriques par axe et espaces supplémentaires entre poses. Orientation normal ou rotated ; la rotation échange format et fonds perdus. Calcule le nombre maximum de poses dans une grille rectangulaire homogène et compare l’emprise déclarée et le plafond fourni. Ne mélange pas orientations ni ne produit de fichier d’impression.'),
+ 'TRAVEL-SEASON-COVERAGE-MAP':('Cartographie des saisons et périodes de chevauchement','Déclarer un horizon de commercialisation par produit et marché, puis des périodes saisonnières à dates inclusives. Produit des tranches disjointes couvrant exactement l’horizon, avec nombre de saisons actives et jusqu’à deux références témoins. Distingue lacunes, couverture unique et chevauchements. Ne tranche ni les tarifs ni la disponibilité commerciale.'),
+ 'HOTEL-LINEN-DEMAND-CAPACITY':('Planification du besoin de linge hôtelier','Déclarer les départs et recouches par hôtel, date et catégorie, les coefficients d’unités de linge pour chaque catégorie et article, et la quantité disponible par article. Une règle de zéro explicite est requise si une catégorie n’utilise pas un article. Calcule le besoin des deux activités, compare au stock et signale les règles ou activités absentes ; aucune commande ni réservation.')
+})
+DESCRIPTIONS.update({
+ 'PRINT-IMPOSITION-GEOMETRY-AUDIT':'Vérifie l’emprise des poses sur feuille en tenant compte du format, de l’orientation, des fonds perdus, des marges et des espaces. Signale les dépassements géométriques ou de capacité.',
+ 'TRAVEL-SEASON-COVERAGE-MAP':'Décompose un calendrier saisonnier en périodes couvertes, sans saison ou en chevauchement, indépendamment par produit et marché. Présente les durées, les effectifs et les références témoins.',
+ 'HOTEL-LINEN-DEMAND-CAPACITY':'Calcule les besoins de linge par jour et article selon les départs et recouches et les coefficients de chaque catégorie. Identifie les quantités manquantes et les données incomplètes, sans commander.'
+})
