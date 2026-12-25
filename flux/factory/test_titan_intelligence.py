@@ -84,4 +84,93 @@ class CompilerTests(unittest.TestCase):
                     with zipfile.ZipFile(path,"a") as z:z.writestr("unexpected.js","throw Error('not trusted')")
                     with self.assertRaises(ValueError):build_web.verify_site(path,"FLUX-PY-TEST",contract)
 
+class ExactDeliveryRouteTests(unittest.TestCase):
+    def test_exact_delivery_research_routes_once_without_inventing_catalogue_source(self):
+        import sqlite3,titan_discovery as discovery,titan_innovation as innovation,build_utilities
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(':memory:')) as db:
+            root=Path(d)
+            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],1)
+            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],0)
+            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':1})
+            self.assertEqual(discovery.route_contracts(db)['new_contracts'],1)
+            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],1)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],1)
+            self.assertEqual(list(discovery.public_specific_occupations(db).values()),[['N4105']])
+            self.assertEqual(discovery.route_contracts(db)['new_contracts'],0)
+
+    def test_exact_delivery_coverage_and_return_against_exhaustive_oracle(self):
+        import itertools,random,time
+        from build_utilities import CURATED_WORKFLOWS
+        h,o,f,e,body=CURATED_WORKFLOWS['DELIVERY-EXACT-TIME-WINDOW-ROUTE']
+        rng=random.Random(2741)
+        def fixture(route,n,broad=False):
+            jobs=[f'J{i}' for i in range(n)];nodes=['D']+jobs
+            windows={j:(0,1440,1) if broad else (rng.randrange(0,40),rng.randrange(55,121),rng.randrange(1,16)) for j in jobs}
+            matrix={(a,b):rng.randrange(0,30) for a in nodes for b in nodes if a!=b}
+            rows=[[route,'shift','D','',0,1440 if broad else 115,'']]
+            for j,(a,b,d) in windows.items():rows.append([route,'stop',j,'',a,b,d])
+            for (a,b),d in matrix.items():rows.append([route,'leg',a,b,'','',d])
+            return rows,jobs,windows,matrix,1440 if broad else 115
+        def exhaustive(jobs,w,m,end):
+            best=(0,0)
+            for k in range(1,len(jobs)+1):
+                for order in itertools.permutations(jobs,k):
+                    now=0;last='D'
+                    for j in order:
+                        a,b,d=w[j];now=max(now+m[last,j],a)+d
+                        if now>b or now>end:break
+                        last=j
+                    else:
+                        back=now+m[last,'D']
+                        if back<=end:best=min(best,(-k,back))
+            return best
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);app=root/'app.py';app.write_text(source(h,o,body),encoding='utf8')
+            allrows=[];cases={}
+            for i in range(40):
+                route=f'R{i}';rows,jobs,w,m,end=fixture(route,1+i%7)
+                allrows.extend(rows);cases[route]=(jobs,w,m,end,exhaustive(jobs,w,m,end))
+            def run(rows,name,ok=True):
+                src=root/(name+'-in.csv');dst=root/(name+'-out.csv')
+                with src.open('w',encoding='utf8',newline='') as stream:
+                    writer=csv.writer(stream);writer.writerow(h.split(','));writer.writerows(rows)
+                p=subprocess.run([sys.executable,str(app),str(src),str(dst)],capture_output=True,timeout=35)
+                if not ok:
+                    self.assertNotEqual(p.returncode,0);self.assertFalse(dst.exists());return
+                self.assertEqual(p.returncode,0,p.stderr.decode(errors='replace'))
+                with dst.open(encoding='utf8',newline='') as stream:return list(csv.DictReader(stream))
+            rng.shuffle(allrows)
+            result=run(allrows,'oracle')
+            byroute={r:[x for x in result if x['route_id']==r] for r in cases}
+            self.assertEqual(set(x['route_id'] for x in result),set(cases))
+            for route,(jobs,w,m,end,expected) in cases.items():
+                rows=byroute[route];served=[x for x in rows if x['status']=='scheduled']
+                omitted=[x['location'] for x in rows if x['status']=='not_scheduled']
+                self.assertEqual(sorted([x['location'] for x in served]+omitted),sorted(jobs));now=0;last='D'
+                for idx,x in enumerate(served,1):
+                    job=x['location'];a,b,d=w[job];arrival=now+m[last,job];begin=max(arrival,a);finish=begin+d
+                    self.assertEqual([int(x[k]) for k in ('sequence','travel_minutes','arrival_minute','service_start','service_end','waiting_minutes')],[idx,m[last,job],arrival,begin,finish,begin-arrival])
+                    self.assertLessEqual(finish,b);now=finish;last=job
+                back=now+(m[last,'D'] if last!='D' else 0)
+                final=[x for x in rows if x['status'] in ('complete_return','partial_return')]
+                self.assertEqual(len(final),1);self.assertEqual(int(final[0]['arrival_minute']),back)
+                self.assertLessEqual(back,end);self.assertEqual((-len(served),back),expected)
+                self.assertEqual(final[0]['status'],'partial_return' if omitted else 'complete_return')
+            rng.shuffle(allrows);self.assertEqual(run(allrows,'reordered'),result)
+            rows,*_=fixture('MAX',12,True)
+            start=time.perf_counter();maxresult=run(rows,'maximum')
+            self.assertEqual(sum(r['status']=='scheduled' for r in maxresult),12)
+            print('Exact route 12 stops, local wall milliseconds',round((time.perf_counter()-start)*1000),flush=True)
+            run(rows[:-1],'missing-directed-leg',False)
+            run(rows+[rows[-1]],'duplicate-leg',False)
+            bad=[row[:] for row in rows];bad[1][2]='=2+2';run(bad,'unsafe-identity',False)
+            too_many,*_=fixture('BIG',13,True);run(too_many,'oversized-route',False)
+            invalid=[row[:] for row in rows];invalid[1][5]=invalid[1][4];run(invalid,'invalid-window',False)
+            invalid=[row[:] for row in rows];invalid[-1][-1]='-1';run(invalid,'negative-travel',False)
+            # A fully impossible shift must be represented explicitly, not error
+            # or silently return an empty success.
+            impossible=[['Z','shift','D','',0,10,''],['Z','stop','J','',40,50,5],['Z','leg','D','J','','',1],['Z','leg','J','D','','',1]]
+            r=run(impossible,'impossible');self.assertEqual([x['status'] for x in r],['partial_return','not_scheduled'])
+
 if __name__=="__main__":unittest.main()
