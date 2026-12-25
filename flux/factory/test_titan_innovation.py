@@ -899,6 +899,39 @@ class InnovationTests(unittest.TestCase):
             self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
             self.assertEqual(innovation.metrics(db)["verified_grouped_capabilities"],1)
 
+    def test_advisory_formula_role_mapping_binds_review_not_product_identity(self):
+        import json,titan_local_design as design
+        from unittest.mock import patch,MagicMock
+        proposal={'kind':'group_formula','expression':['a','b','sub','0','max'],'reduction':'sum'}
+        mapping={'input_roles':['Besoins déclarés','Stock disponible'],'result_role':'Quantité manquante totale','group_role':'Dépôt'}
+        db=sqlite3.connect(':memory:');self.addCleanup(db.close)
+        db.execute('CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)')
+        db.execute("INSERT INTO discovery_needs VALUES('a','Manques par dépôt','Somme des quantités manquantes après stock, par dépôt','N1209')")
+        def response(value):
+            mock=MagicMock();mock.__enter__.return_value.read.return_value=json.dumps({'done':True,'response':json.dumps(value)}).encode();return mock
+        with patch('titan_local_design.urllib.request.urlopen',return_value=response({**proposal,'role_mapping':mapping})) as url:
+            self.assertEqual(design.run(db,limit=1,review_enabled=True)['review_pending'],1)
+            schema=json.loads(url.call_args.args[0].data)['format'];self.assertTrue(design.reviewed_shape({**proposal,'role_mapping':mapping},schema))
+        raw,digest,ctx=db.execute('SELECT contract,proposal_sha256,context FROM ecc_design_reviews').fetchone()
+        self.assertEqual(json.loads(ctx)['role_mapping'],mapping);self.assertEqual(digest,design.review_digest(raw,mapping));self.assertNotEqual(digest,design.review_digest(raw,None));self.assertNotIn('role_mapping',json.loads(raw))
+        with patch('titan_local_design.urllib.request.urlopen',return_value=response({'decision':'accept','reason':'fit'})) as url:
+            self.assertEqual(design.run(db,limit=1,review_enabled=True)['accepted'],1)
+            prompt=json.loads(url.call_args.args[0].data)['prompt'];self.assertIn('Besoins déclarés',prompt);self.assertIn('exact_calculation',prompt);self.assertIn('declared_role_mapping',prompt)
+        ident,contract=db.execute('SELECT id,contract FROM innovation_needs').fetchone();self.assertEqual(contract,raw);self.assertEqual(innovation.intake(db,dict(proposal,evidence='same canonical contract')),ident)
+        with tempfile.TemporaryDirectory() as root:
+            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],1);self.assertEqual(innovation.auto_review(db,{},{})['approved'],1)
+        for bad in ({**mapping,'input_roles':['Une seule']},{**mapping,'input_roles':['même','MÊME']},{**mapping,'group_role':'Dépôt\nAutre'},{'input_roles':['A','B'],'result_role':'R'}):
+            with self.assertRaises(ValueError):design.validate_role_mapping(proposal,bad)
+        # A changed interpretation is a different review, while the functional hash stays identical.
+        ctx=json.loads(ctx);ctx['role_mapping']={**mapping,'result_role':'Valeur changée'}
+        self.assertTrue(design.stage_review(db,'a',proposal,None,ctx))
+        new_digest=design.review_digest(raw,ctx['role_mapping']);self.assertNotEqual(new_digest,digest)
+        ctx['role_mapping']['result_role']='Valeur inattendue'
+        with db:db.execute('UPDATE ecc_design_reviews SET context=? WHERE proposal_sha256=?',(json.dumps(ctx,ensure_ascii=False),new_digest))
+        with patch('titan_local_design.urllib.request.urlopen') as url:
+            result=design.review_pending(db,1,'test',lambda:True);url.assert_not_called();self.assertEqual(result['review_reasons'],{'invalid_snapshot':1})
+        self.assertEqual(db.execute('SELECT COUNT(*) FROM innovation_needs').fetchone()[0],1)
+
     def test_v95_direct_group_design_without_scalar_product(self):
         import csv,json,sys,subprocess,titan_local_design as design,build_utilities
         from unittest.mock import patch,MagicMock
