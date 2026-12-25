@@ -195,7 +195,7 @@ def publish_partitioned(remote,export,merge,checkpoint=None,limit=LEAF):
                            and p==public_product(legacy_index.get(p["sku"],{})))
                 if p["description"]!=historical or not (unchanged or valid_historical_evidence(p)):
                     raise PartitionError("unsafe historical description")
-            elif not info or p["family"]!="Python" or p["status"]!="fixture_tested" or p["description"]!=info[1]:
+            elif not info or p["family"]!="Python" or p["status"]!="fixture_tested" or p["description"]!=info[1] or (len(info)==4 and p["sha256"]!=info[3]):
                 raise PartitionError("unsafe candidate description")
         if "technical_evidence" in p and not valid_historical_evidence(p):
             raise PartitionError("invalid historical evidence")
