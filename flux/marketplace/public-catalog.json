@@ -1477,6 +1477,19 @@
       "description": "Rapproche le stock théorique, le comptage validé et les pertes identifiées. Sépare démarque expliquée, écarts inexpliqués et surplus, sans modifier le stock."
     },
     {
+      "sku": "FLUX-PY-INNOV-A688D0BCCE3F78BE525541B01F141720C3B616D84BFA088AAA01BC4AF0B52247",
+      "title": "Optimisation exacte de débit linéaire en atelier",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "45129642fbafba3794cd9df5049f473339d27de10863e3fd9845b375df0c7ff2",
+      "occupation_codes": [
+        "H2206"
+      ],
+      "description": "Calcule la quantité minimale de barres identiques nécessaire à de petits lots de pièces, en réservant le trait de coupe et les marges aux extrémités. Présente les affectations, les longueurs restantes et les pièces trop longues, sans piloter les machines."
+    },
+    {
       "sku": "FLUX-PY-INNOV-A87D57B9F35FFDF05643E531C0FB5551B783648A94A0CD1699F8D611FEB84E89",
       "title": "Prévision des besoins en feuilles et lots de support",
       "brand": "LEVIF FLUX",
