@@ -100,12 +100,15 @@ SPECIFIC_NEEDS=(
     ('N1209', 'Soldes supports', 'À la revue des échanges palettes/supports : partir d’un solde par partenaire et appliquer les mouvements postérieurs.', 'LOGISTICS-RETURNABLE-SUPPORT-LEDGER'),
     ('E1120', 'Couverture linguistique', 'Après import des livrables par langue, comparer chaque paire source/locale à la liste prévue.', 'TRANSLATION-LINGUISTIC-COVERAGE'),
     ('E1308', 'Besoin support contre réserve disponible', 'Feuilles prévues et marge préparatoire comparées au lot de support disponible.', 'PRINT-SHEET-RESERVE-ALLOCATION'),
+    ('D1234', 'Capacité d’une location groupe', 'Matériel du même type et équipes de remise comparés à la demande saisie.', 'RENTAL-GROUP-DUAL-CAPACITY'),
+    ('F1205', 'Projection budget lots', 'À revue des coûts, additionner payé, engagé impayé et reste non engagé, puis comparer au budget du lot.', 'CONSTRUCTION-LOT-COST-PROJECTION'),
+    ('F1101', 'Offres à rendre comparables', 'Même périmètre confirmé et lignes chiffrées présentes pour chaque offre.', 'ARCHITECTURE-OFFER-SCOPE-COMPARABILITY'),
 )
 SPECIFIC_ROUTES={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():workflow
                  for job,title,benefit,workflow in SPECIFIC_NEEDS}
 SPECIFIC_OCCUPATIONS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():job
                        for job,title,benefit,workflow in SPECIFIC_NEEDS}
-SPECIFIC_ROUTE_REVISION=12
+SPECIFIC_ROUTE_REVISION=13
 def route_title(title,benefit):
     import re,unicodedata
     norm=lambda text:unicodedata.normalize("NFKD",text).encode("ascii","ignore").decode().lower()

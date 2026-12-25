@@ -181,6 +181,9 @@ PRODUCT_PROFILES=(
     ('support_ledger', 'LOGISTICS-RETURNABLE-SUPPORT-LEDGER', 'BC0C0740307BFD1DD1BF763982DED0FAC347F32432006FCBFA271ECFCAC780E3', None),
     ('coverage', 'TRANSLATION-LINGUISTIC-COVERAGE', 'D9523524394B1A2CE5485764D67951E0263974E8A2D260F824DF75AD79DC0796', None),
     ('print_reserve', 'PRINT-SHEET-RESERVE-ALLOCATION', 'A87D57B9F35FFDF05643E531C0FB5551B783648A94A0CD1699F8D611FEB84E89', None),
+    ('rental_group', 'RENTAL-GROUP-DUAL-CAPACITY', 'C81F603E19578A986A1263E1D77AD0631F686B3C762EC89F668F0F604D3EF065', None),
+    ('budget_lot', 'CONSTRUCTION-LOT-COST-PROJECTION', '948DD95D2DE41BC6979EF0D1885696AA2306DB850A0B11EE62C1CFC1487A19D6', None),
+    ('bid_scope', 'ARCHITECTURE-OFFER-SCOPE-COMPARABILITY', '16A0E00D02351E82359A5B76A4FD7C0656528E3F1F0D1CB1B945989B0A25810A', None),
 )
 
 def independent_workload(profile):
@@ -191,6 +194,26 @@ def independent_workload(profile):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='rental_group':
+        from datetime import datetime
+        for i in range(1000):
+            g=f'G{i:04d}';slot=(datetime(2026,1,1)+timedelta(minutes=30*i)).strftime('%Y-%m-%dT%H:%MZ');n=i%5
+            inputs.extend([['stock',g+'S',slot,'CAM',5+n,0,0],['crew',g+'C',slot,'',0,20+n,0],['request',g+'A',slot,'CAM',3+n,10+n,1],['request',g+'B',slot,'CAM',3,2,2],['request',g+'D',slot,'CAM',1,11,3]])
+            outputs.extend([[g+'A',slot,'CAM',3+n,10+n,2,10,'proposed'],[g+'B',slot,'CAM',3,2,2,10,'equipment_short'],[g+'D',slot,'CAM',1,11,2,10,'crew_short']])
+        return list(reversed(inputs)),outputs
+    if profile=='budget_lot':
+        for i in range(1000):
+            g=f'G{i:04d}';n=i%7*100;budget=1000
+            inputs.extend([['budget',g+'B',g+'L','EUR',budget],['paid',g+'P',g+'L','EUR',300],['committed',g+'C',g+'L','EUR',400],['uncommitted',g+'U',g+'L','EUR',n],['paid',g+'Q',g+'M','USD',50]])
+            projection=700+n
+            outputs.extend([[g+'L','EUR',budget,300,400,n,projection,budget-projection,'over_budget' if projection>budget else 'within_budget'],[g+'M','USD','',50,0,0,50,'','missing_budget']])
+        return list(reversed(inputs)),outputs
+    if profile=='bid_scope':
+        for i in range(1000):
+            g=f'G{i:04d}';n=i%17+1;p=100+i
+            inputs.extend([['required',g,'','A','M2','EUR',n,0],['required',g,'','B','EA','EUR',1,0],['bid',g,'S1','A','M2','EUR',n,p],['bid',g,'S1','B','EA','EUR',1,30],['bid',g,'S2','A','M2','USD',n,p]])
+            outputs.extend([[g,'S1',2,2,0,0,0,'EUR',n*p+30,'comparable'],[g,'S2',2,1,1,0,1,'EUR','','review_scope']])
+        return list(reversed(inputs)),outputs
     if profile=='support_ledger':
         for i in range(1000):
             g=f'P{i:04d}';start=i%11;receipt=5;issued=i%21+1
@@ -543,7 +566,7 @@ def qualify_one_product(state,settings):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)
