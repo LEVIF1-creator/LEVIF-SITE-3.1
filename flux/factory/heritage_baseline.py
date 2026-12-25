@@ -12,8 +12,9 @@ import heritage_qualification as deep
 PROFILES=json.loads(Path(__file__).with_name('heritage-baseline-profiles.json').read_text(encoding='utf8'))
 START=deep.START
 # Pinned, non-yanked distribution files from official versioned PyPI metadata.
-# Only the six exact original requirements below may provision these packages.
+# Only the exact original requirements below and the F15 core revision may provision these packages.
 WHEEL_LOCK = {
+    'tzdata-2026.6-py2.py3-none-any.whl': ('https://files.pythonhosted.org/packages/0a/66/9a06c2227fedfd4919f0eaaa8b94377d9730882a7e4f95823c9a331ab5e1/tzdata-2026.6-py2.py3-none-any.whl', 348210, '0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec'),
     'pypdf-6.21.4-py3-none-any.whl': ('https://files.pythonhosted.org/packages/3f/4b/77e8ad4ac42c9d93600f40541a50e9feb3a61d2bbee2d76f659346072051/pypdf-6.21.4-py3-none-any.whl', 410430, '33e4fb41ca352810eb4e9838aa0d82d6888a5f8bf682f43e99cce5faa666255c'),
     'openpyxl-3.1.5-py2.py3-none-any.whl': ('https://files.pythonhosted.org/packages/c0/da/977ded879c29cbd04de313843e76868e6e13408a94ed6b987245dc7c8506/openpyxl-3.1.5-py2.py3-none-any.whl', 250910, '5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2'),
     'et_xmlfile-2.0.0-py3-none-any.whl': ('https://files.pythonhosted.org/packages/c1/8b/5fe2cc11fee489817272089c4203e679c63b570a5aaeb18d852ae3cbba6a/et_xmlfile-2.0.0-py3-none-any.whl', 18059, '7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa'),
