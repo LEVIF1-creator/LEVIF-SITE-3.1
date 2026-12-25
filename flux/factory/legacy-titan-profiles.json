@@ -147,8 +147,12 @@
     "sku": "FLUX-PY-INNOV-C8FC17A2FF944D45DAEEAFB567029062F71D28D64A90F8D3A6814EE489C51BDF",
     "archive_sha256": "0c3ec0ede40151594069c8a0a3f54ebf68beffdcc42831557ed116af78464e22",
     "source_sha256": "df4f37d8f43acbb58d350644a0582d34c34faf795112832bcffe6397aa97dffa",
-    "input_rows": 5000,
-    "output_rows": 1000
+    "input_rows": 20000,
+    "output_rows": 6000,
+    "optimized": "bom_topological",
+    "revision": "legacy-fast3",
+    "previous_input_rows": 5000,
+    "previous_output_rows": 1000
   },
   "DECLARED-REFERENCE-CONFLICT": {
     "sku": "FLUX-PY-INNOV-FBC73D350878F81B03EFB43EB79FFD0C9960F898C02466A2E206972BCDFA248F",

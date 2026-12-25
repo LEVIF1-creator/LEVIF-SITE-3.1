@@ -81,6 +81,12 @@ def optimized_schedule_source(code):
     if code.count(old)!=1:raise ValueError('schedule source fragment mismatch')
     return code.replace(old,new,1)
 
+def optimized_bom_source(code):
+    old='    for product,edges in sorted(groups.items()):\n        visiting=set()\n        visited=set()\n        @lru_cache(maxsize=None)\n        def expand(node):\n            if node in visiting or len(visiting)>=100:raise ValueError("cyclic or excessive BOM depth")\n            if node not in edges:return Counter({node:1})\n            visiting.add(node)\n            visited.add(node)\n            leaves=Counter()\n            for child,qty in edges[node].items():\n                for leaf,count in expand(child).items():leaves[leaf]+=qty*count\n            visiting.remove(node)\n            return leaves\n        result=expand(product)\n        if visited!=set(edges):raise ValueError("disconnected BOM")\n        for leaf,count in sorted(result.items()):out.append([product,leaf,count*plans[product]])'
+    new='    for product,edges in sorted(groups.items()):\n        visiting=set()\n        done=set()\n        order=[]\n        def visit(node):\n            if node in done:return\n            if node in visiting or len(visiting)>=100:raise ValueError("cyclic or excessive BOM depth")\n            if node in edges:\n                visiting.add(node)\n                for child in edges[node]:visit(child)\n                visiting.remove(node)\n            done.add(node);order.append(node)\n        visit(product)\n        if done.intersection(edges)!=set(edges):raise ValueError("disconnected BOM")\n        demand=Counter({product:1})\n        for node in reversed(order):\n            if node in edges:\n                for child,qty in edges[node].items():demand[child]+=qty*demand[node]\n        for leaf in sorted(done.difference(edges)):out.append([product,leaf,demand[leaf]*plans[product]])'
+    if code.count(old)!=1:raise ValueError("BOM source fragment mismatch")
+    return code.replace(old,new,1)
+
 def revision_for(p):
     return p.get('revision','legacy-safe2')
 
@@ -103,6 +109,7 @@ def prepare(raw,name,inspect,privacy,spec=None):
  if old['app.py']!=code or recovery.sha(code)!=p.get('source_sha256',recovery.sha(code)) or old['example.csv']!=(h+'\n'+f).encode('utf8'):raise ValueError('old source or fixture mismatch')
  new=(optimized_carton_source(code.decode('utf8')) if p.get('optimized')=='carton_bitset' else optimized_schedule_source(code.decode('utf8')) if p.get('optimized')=='schedule_rank' else hardened(code.decode('utf8'))).encode('utf8')
  if p.get('optimized')=='shipping_segment_tree':new=optimized_shipping_source(new.decode('utf8')).encode('utf8')
+ if p.get('optimized')=='bom_topological':new=optimized_bom_source(new.decode('utf8')).encode('utf8')
  guide=(GUIDES[name]+f'\n\nLEVIF FLUX : {p["sku"]}\nInstallation : Python 3.12, aucun paquet externe. Décompresser puis double-cliquer sur START.bat. Choisir le CSV et un nouveau fichier résultat.\nColonnes entrée : {h}\nColonnes sortie : {c}\nLimites : 32 Mio, 100 000 lignes en entrée, 200 000 en sortie, cellules de 200 caractères, entiers 0 à 10^12. Les résultats restent locaux. Aucun paiement, ni transmission ni écrasement. Licence et qualification commerciale non validées.\n').encode('utf8')
  members={**old,'app.py':new,'START.bat':START,'launcher.py':utilities.PROFESSION_LAUNCHER.encode(),'GUIDE-FR.txt':guide,'FLUX-FILIATION.json':recovery.canonical({'sku':p['sku'],'revision':revision_for(p),'original_sha256':p['archive_sha256'],'original_source_sha256':recovery.sha(code),'candidate_source_sha256':recovery.sha(new),'payment_enabled':False})}
  data=zip_members(members)
