@@ -136,8 +136,56 @@ PROFILES.update({'portfolio_motion': {'id': 'METIER-FLUX-METIERS-LOT-25-PILOTAGE
                              '{1}',
                              '--rapport',
                              '{2}']}})
+PROFILES.update({'campaign_metrics': {'id': 'METIER-FLUX-METIERS-LOT-30-M1716',
+                      'sha': 'eaafb5ce2f49382324280042cc12414f6bb0b4d2bb37cb966c67ea18602e784e',
+                      'metier': 'M1716',
+                      'name': 'Contrôle du périmètre et des compteurs de '
+                              'campagne',
+                      'members': {'mesures.py': '163de6b1ad5848130d81fc8fe2ba88d399d00cabfb0e6203376b0a3c92f98ea1',
+                                  'importer.py': '9188634d40e57158e7ce48d9d33d5a2202ced7442f6e72e9c770ba0f6d4ab798'},
+                      'labels': ['Plan CSV',
+                                 'Relevé CSV',
+                                 'Rapport JSON (nouveau)'],
+                      'args': ['--plan',
+                               '{0}',
+                               '--releve',
+                               '{1}',
+                               '--rapport',
+                               '{2}']},
+ 'acceptance_coverage': {'id': 'METIER-FLUX-METIERS-LOT-31-M1881',
+                         'sha': 'cad1e0d5fc10dc91614f87e3125956ba3c1a83ec500831bc9505e0435a04a903',
+                         'metier': 'M1881',
+                         'name': 'Couverture de recette fonctionnelle par '
+                                 'exigence et révision',
+                         'members': {'recette_produit.py': 'a8ae8ff174dcbc93eeef479ecaa1f341f0485df309a3349c05b178d5481f0afc',
+                                     'importer.py': '9188634d40e57158e7ce48d9d33d5a2202ced7442f6e72e9c770ba0f6d4ab798'},
+                         'labels': ['Plan CSV',
+                                    'Relevé CSV',
+                                    'Rapport JSON (nouveau)'],
+                         'args': ['--plan',
+                                  '{0}',
+                                  '--releve',
+                                  '{1}',
+                                  '--rapport',
+                                  '{2}']},
+ 'timing_sequences': {'id': 'METIER-FLUX-METIERS-LOT-33-L1304',
+                      'sha': 'fa6299de31a8b7a51fb835bea1a2158291a64e4ab72e4d4cf08e673eb11de6a9',
+                      'metier': 'L1304',
+                      'name': 'Contrôle des minutages déclarés par séquence',
+                      'members': {'minutage.py': '34618bc3cf59e5e7d3c988e776367d925d70d13343ef7d356c1cfac693082df4',
+                                  'importer.py': '9188634d40e57158e7ce48d9d33d5a2202ced7442f6e72e9c770ba0f6d4ab798'},
+                      'labels': ['Plan CSV',
+                                 'Relevé CSV',
+                                 'Rapport JSON (nouveau)'],
+                      'args': ['--plan',
+                               '{0}',
+                               '--releve',
+                               '{1}',
+                               '--rapport',
+                               '{2}']}})
 COMMA_REPORTS=('sav_accessoires','transmissions','catalogue_canaux')
-JSON_REPORTS=COMMA_REPORTS+('portfolio_motion','correction_history','campaign_visas')
+SEMICOLON_REPORTS=('correction_history','campaign_visas','campaign_metrics','acceptance_coverage','timing_sequences')
+JSON_REPORTS=COMMA_REPORTS+('portfolio_motion',)+SEMICOLON_REPORTS
 REV='metier-deep1'
 # These exact helpers wrote csv.writer CRLF through text-mode default newline
 # translation, which adds a second CR on Windows. The source archives and
@@ -177,6 +225,8 @@ SKUS.update({'sav_accessoires': 'FLUX-METIER-I1408-ACCESSOIRES-SAV-V1', 'transmi
 DESCRIPTIONS={'sav_accessoires': 'Compare les accessoires déposés et restitués par ticket. Détecte les manques, excédents et reçus attribués à plusieurs dossiers.', 'transmissions': 'Rapproche les révisions attendues des derniers accusés de réception de chaque service, et repère les accusés retirés, manquants ou associés à une autre version.', 'catalogue_canaux': 'Compare le plan de diffusion du mobilier aux exports par canal. Signale les références absentes, retirées mais encore présentes et les révisions divergentes.'}
 SKUS.update({'portfolio_motion': 'FLUX-METIER-D1417-MOUVEMENTS-PORTEFEUILLE-V1', 'correction_history': 'FLUX-METIER-E1314-CORRECTIONS-LOTS-V1', 'campaign_visas': 'FLUX-METIER-E1109-VISAS-CRENEAUX-V1'})
 DESCRIPTIONS.update({'portfolio_motion': 'Compare deux instantanés de portefeuille commercial, distingue les clôtures, réouvertures, changements d’étape et références absentes du second export sans les interpréter comme des ventes.', 'correction_history': 'Reconstitue l’état des corrections documentaires à une date choisie, repère celles rouvertes ou en retard, les clôtures hors délai et les événements sans dossier.', 'campaign_visas': 'Compare le planning de campagne aux versions et fenêtres de validation autorisées par support et canal. Identifie les visas absents, expirés, divergents et les conflits de créneaux sans publier.'})
+SKUS.update({'campaign_metrics': 'FLUX-METIER-M1716-COMPTEURS-CAMPAGNE-V1', 'acceptance_coverage': 'FLUX-METIER-M1881-COUVERTURE-RECETTE-V1', 'timing_sequences': 'FLUX-METIER-L1304-MINUTAGE-SEQUENCES-V1'})
+DESCRIPTIONS.update({'campaign_metrics': 'Rapproche les fenêtres de mesure prévues et les compteurs relevés par campagne et canal. Identifie les mesures absentes, incohérentes et hors périmètre avant de présenter un taux comparable.', 'acceptance_coverage': 'Rapproche les cas de recette prévus et leurs résultats déclarés : cas non exécutés, versions obsolètes, échecs et cas hors périmètre sont distingués avant toute validation.', 'timing_sequences': 'Compare les intervalles prévus aux minutages effectivement relevés par séquence. Repère les débuts trop précoces, fins tardives et séquences absentes ou hors feuille.'})
 LAUNCHER='''import subprocess,sys
 from pathlib import Path
 LABELS={labels!r}
@@ -248,6 +298,24 @@ GUIDES.update({'portfolio_motion': ('',
                     'et fin exclue. Un visa par support et canal ; contrôle '
                     'déclaratif des versions et conflits de créneaux sans '
                     'aucune diffusion.')})
+GUIDES.update({'campaign_metrics': ('campagne;canal;date_debut;date_fin',
+                      'campagne;canal;date_debut;date_fin;expositions;clics',
+                      'Dates AAAA-MM-JJ, compteurs entiers déclarés, un couple '
+                      'campagne/canal unique. Le ratio clics/expositions en '
+                      'points de base n’est calculé que pour une période '
+                      'comparable et des compteurs cohérents. Aucune connexion '
+                      'publicitaire ni estimation.'),
+ 'acceptance_coverage': ('exigence;cas;revision',
+                         'exigence;cas;revision;resultat',
+                         'Un couple exigence/cas unique. Résultat '
+                         'reussi/echoue/bloque. Vérifie les preuves de recette '
+                         'déclarées et la version, sans exécuter ni certifier '
+                         'les tests.'),
+ 'timing_sequences': ('sequence;debut_min_s;fin_max_s',
+                      'sequence;debut_releve_s;fin_releve_s',
+                      'Bornes en secondes entières de même origine temporelle. '
+                      'Un identifiant de séquence unique, début strictement '
+                      'inférieur à fin. Ne lit ni ne modifie les médias.')})
 def build(raw,name,inspect,privacy):
     p=PROFILES[name]
     if recovery.sha(raw)!=p['sha']:raise ValueError('original SHA mismatch')
@@ -277,7 +345,7 @@ def build(raw,name,inspect,privacy):
         new['FLUX-GUIDE-FR.txt']=new['FLUX-GUIDE-FR.txt'].replace('Les sources restent inchangées.'.encode('utf8'),'L’archive d’origine reste inchangée.'.encode('utf8'))+('Révision 2 : fins de lignes CSV corrigées pour Windows, archive d’origine conservée.\n').encode('utf8')
     if name in COMMA_REPORTS:
         new['FLUX-GUIDE-FR.txt']=(p['name']+' — FLUX / '+p['metier']+'\nDécompresser. Ouvrir FLUX-START-WINDOWS.bat avec Python 3.12. Fournir deux exports CSV UTF-8 séparés par des virgules (8 Mio maximum chacun, 50 000 lignes par registre), puis le chemin d’un nouveau rapport JSON. '+guide[2]+'\nLes fichiers sources restent inchangés. Aucun paiement, aucune action externe. Qualification technique, pas licence commerciale.\n').encode('utf8')
-    if name in ('correction_history','campaign_visas'):
+    if name in SEMICOLON_REPORTS:
         new['FLUX-GUIDE-FR.txt']=(p['name']+' — FLUX / '+p['metier']+'\nDécompresser. Ouvrir FLUX-START-WINDOWS.bat avec Python 3.12. Fournir deux exports CSV UTF-8 séparés par des points-virgules (8 Mio maximum chacun, 100 000 lignes par registre), '+('une date de revue, ' if name=='correction_history' else '')+'puis le chemin d’un nouveau rapport JSON. '+guide[2]+'\nLes fichiers sources restent inchangés. Aucun paiement, aucune action externe. Qualification technique, pas licence commerciale.\n').encode('utf8')
     if name=='portfolio_motion':
         new['FLUX-GUIDE-FR.txt']=(p['name']+' — FLUX / '+p['metier']+'\nDécompresser. Ouvrir FLUX-START-WINDOWS.bat avec Python 3.12. Fournir deux instantanés JSON de 8 Mio maximum chacun (50 000 lignes par instantané), puis le chemin d’un nouveau rapport JSON. '+guide[2]+'\nLes fichiers sources restent inchangés. Aucun paiement, aucune action externe. Qualification technique, pas licence commerciale.\n').encode('utf8')
@@ -335,8 +403,9 @@ SPECS={'location':(5800,6134),'fonds':(12000,8000),'accueil':(4000,1665),'remise
 SPECS.update({'architecte':(3280,2080),'service':(3330,2580),'projection':(3300,2400)})
 SPECS.update({'sav_accessoires':(5400,3000),'transmissions':(6000,2400),'catalogue_canaux':(5400,2400)})
 SPECS.update({'portfolio_motion':(7000,3500),'correction_history':(6000,3000),'campaign_visas':(5000,3000)})
+SPECS.update({'campaign_metrics':(5000,3000),'acceptance_coverage':(5000,3000),'timing_sequences':(4000,2500)})
 ALERT_COUNTS={name:spec[1] for name,spec in SPECS.items()}
-ALERT_COUNTS.update({'photo':1080,'bat':1092,'service':2130,'projection':2100,'correction_history':2500,'campaign_visas':2000})
+ALERT_COUNTS.update({'photo':1080,'bat':1092,'service':2130,'projection':2100,'correction_history':2500,'campaign_visas':2000,'campaign_metrics':2500,'acceptance_coverage':2500,'timing_sequences':2000})
 
 def records(state):
     p=Path(state)/'metier-deep-status.json'

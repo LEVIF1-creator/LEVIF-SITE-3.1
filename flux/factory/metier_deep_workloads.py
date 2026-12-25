@@ -373,3 +373,53 @@ def campaign_visas(root):
     return a,b,bad,lambda bb,out:['--planning',str(a),'--visas',str(bb),'--rapport',str(out)],validate,len(plan)+len(visas),len(expected)
 
 WORKLOADS.update({'portfolio_motion':portfolio_motion,'correction_history':correction_history,'campaign_visas':campaign_visas})
+
+def metier_plan_report(root,h1,h2,plan,releve,expected,nrows):
+    import json
+    a=root/'plan.csv';b=root/'releve.csv';bad=root/'doublon.csv'
+    write(a,h1,plan);write(b,h2,releve);write(bad,h2,[releve[0],releve[0]])
+    def validate(out):
+        if json.loads(out.read_bytes())!=expected:raise ValueError('independent planning JSON oracle mismatch')
+    return a,b,bad,lambda bb,out:['--plan',str(a),'--releve',str(bb),'--rapport',str(out)],validate,len(plan)+len(releve),nrows
+
+def campaign_metrics(root):
+    from fractions import Fraction
+    plan=[];actual=[];rows=[]
+    for g in range(500):
+        k=f'C{g:04}';d='2026-12-01';f='2026-12-07'
+        for suffix in 'ABCDE':plan.append((k,suffix,d,f))
+        impressions=100+g%19;clicks=1+g%9
+        actual.extend([(k,'A',d,f,impressions,clicks),(k,'B',d,f,0,0),(k,'C',d,f,10,11),
+                       (k,'D',d,'2026-12-08',100,10),(k,'F',d,f,20,1)])
+        for channel,status,rate in [('A','mesure_comparable',int(Fraction(10000*clicks,impressions))),('B','pas_exposition',None),
+                                    ('C','compteurs_incoherents',None),('D','periode_divergente',None),
+                                    ('E','mesure_absente',None),('F','hors_perimetre',None)]:
+            rows.append(dict(campagne=k,canal=channel,statut=status,taux_clics_points_base=rate))
+    return metier_plan_report(root,['campagne','canal','date_debut','date_fin'],['campagne','canal','date_debut','date_fin','expositions','clics'],plan,actual,dict(revue=rows),len(rows))
+
+def acceptance_coverage(root):
+    p=[];a=[];rows=[]
+    for g in range(500):
+        k=f'E{g:04}'
+        for suffix in 'ABCDE':p.append((k,suffix,'V2'))
+        a.extend([(k,'A','V2','reussi'),(k,'B','V2','echoue'),(k,'C','V2','bloque'),(k,'D','V1','reussi'),(k,'F','V2','reussi')])
+        for case,wanted,got,status in [('A','V2','V2','reussi'),('B','V2','V2','echoue'),('C','V2','V2','bloque'),('D','V2','V1','version_obsolete'),('E','V2',None,'non_execute'),('F',None,'V2','hors_perimetre')]:
+            rows.append(dict(exigence=k,cas=case,revision_voulue=wanted,revision_testee=got,statut=status))
+    return metier_plan_report(root,['exigence','cas','revision'],['exigence','cas','revision','resultat'],p,a,dict(pretes=500,revue=rows),len(rows))
+
+def timing_sequences(root):
+    p=[];a=[];rows=[]
+    for g in range(500):
+        k=f'S{g:04}';start=100+g;end=start+20
+        for suff,actual,flags in [('A',(start,end),[]),('B',(start-1,end),['debut_trop_tot']),
+                ('C',(start-1,end+1),['debut_trop_tot','fin_trop_tard']),('D',None,['sequence_non_relevee']),
+                ('E',(start,end),['sequence_hors_feuille'])]:
+            key=k+suff
+            plan=None if suff=='E' else dict(sequence=key,debut_min_s=start,fin_max_s=end)
+            releve=dict(sequence=key,debut_releve_s=actual[0],fin_releve_s=actual[1]) if actual else None
+            if plan:p.append(tuple(plan.values()))
+            if releve:a.append(tuple(releve.values()))
+            rows.append(dict(sequence=key,attendu=plan,releve=releve,statut=flags[0] if flags else 'concordant',ecarts=flags))
+    return metier_plan_report(root,['sequence','debut_min_s','fin_max_s'],['sequence','debut_releve_s','fin_releve_s'],p,a,dict(revue=rows),len(rows))
+
+WORKLOADS.update({'campaign_metrics':campaign_metrics,'acceptance_coverage':acceptance_coverage,'timing_sequences':timing_sequences})
