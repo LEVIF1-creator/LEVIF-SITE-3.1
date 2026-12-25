@@ -40,7 +40,7 @@ class HeritageTests(unittest.TestCase):
             self.assertEqual(h.batch_file(30),'heritage-intake-30.json')
             with self.assertRaises(ValueError):h.batch_file(h.MAX_BATCHES+1)
             actual=Path(h.__file__).with_name('heritage-register.json');entries=h.registry(actual);batches=h.batches(actual,entries)
-            self.assertEqual((len(entries),len(batches)),(517,30));self.assertEqual(sum(len(x) for _,x in batches),517)
+            self.assertEqual((len(entries),len(batches)),(587,31));self.assertEqual(sum(len(x) for _,x in batches),587)
 
     @unittest.skipUnless(os.name=='nt','Windows recovery staging')
     def test_two_batches_follow_without_repeat(self):

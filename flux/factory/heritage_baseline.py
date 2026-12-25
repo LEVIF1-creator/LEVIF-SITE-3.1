@@ -414,6 +414,16 @@ def tick(state,checkout,settings,inspect,privacy):
         diagnostic_time=now if ident==diagnostic else prior.get('diagnostic_rechecked_at')
         if type(diagnostic_time) is int:records[ident]['diagnostic_rechecked_at']=diagnostic_time
         control.atomic_json(state/'heritage-baseline-status.json',{'revision':1,'products':records});return True
+    # Only after the existing baseline lane has no due item. No new scheduler or commercial publication.
+    import heritage_json_modes
+    return heritage_json_modes.tick(state,stage,approved,inspect,privacy,GUARD)
+
+def prototype_snapshot(state,now):
+    import factory_control as control
+    import archive_key_windows as keys
+    import heritage_json_modes
+    stage=keys.private_path(control.private_staging_root(state,Path(__file__).resolve().parents[2])[0].parent/'heritage-recovery')
+    return heritage_json_modes.snapshot(state,now,stage)
 
 def snapshot(state,now):
     import factory_control as control

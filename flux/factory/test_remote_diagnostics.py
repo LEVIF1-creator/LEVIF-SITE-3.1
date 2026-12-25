@@ -125,6 +125,18 @@ class DiagnosticsTests(unittest.TestCase):
                 self.assertNotIn("basket",json.dumps(envelope))
                 self.assertNotIn("40000",json.dumps(envelope))
 
+    def test_json_prototype_receipt_encrypted_and_separate(self):
+        with tempfile.TemporaryDirectory() as root:
+            state=Path(root)
+            proof={'v':1,'kind':'heritage_json_prototypes','t':1000,'passed':1,'expected':70,'review':0,'receipt':['FLUX-LOT-EXAMPLE','a'*64,'b'*64,8,123]}
+            self.assertLessEqual(len(zlib.compress(json.dumps(proof,separators=(',',':')).encode(),9)),446)
+            with patch('heritage_baseline.prototype_snapshot',return_value=proof),patch.object(d,'encrypt',side_effect=[{'schema':1,'ciphertext':'health'},{'schema':1,'ciphertext':'prototype'}]) as enc,patch.object(d,'publish') as pub,patch.object(d.time,'time',return_value=1000):
+                self.assertTrue(d.tick(state,'token'))
+                envelope=pub.call_args.args[0]
+                self.assertEqual(envelope['heritage_json_prototypes']['ciphertext'],'prototype')
+                self.assertEqual(enc.call_args_list[-1].args[0],proof)
+                self.assertNotIn('FLUX-LOT-EXAMPLE',json.dumps(envelope))
+
     def test_optional_isolation_proof_never_serializes_raw_path(self):
         with tempfile.TemporaryDirectory() as root:
             state=Path(root)
@@ -160,7 +172,7 @@ class DiagnosticsTests(unittest.TestCase):
         import textwrap
         encrypted={"schema":1,"cipher":"RSA-OAEP-SHA256+zlib","ciphertext":"A"*684}
         groups=("pilot","product_quality","product_quality_next","product_quality_new_third",
-                "heritage_recipient","heritage_status","heritage_quality","heritage_baseline",
+                "heritage_recipient","heritage_status","heritage_quality","heritage_baseline","heritage_json_prototypes",
                 "heritage_extended","legacy_titan_qualification","metier_deep_qualification",
                 "heritage_failure_diagnostics","isolation","design_review")
         envelope=dict(encrypted,**{name:encrypted for name in groups})
