@@ -143,6 +143,11 @@ def design_review_snapshot(state,now):
         proof.update(statuses=[integer(statuses.get(k,0)) for k in REVIEW_STATUSES],
                      reasons=[integer(reasons.get(k,0)) for k in REVIEW_HISTORY_REASONS],
                      pending_due=integer(totals.get("pending_due")))
+    matrix=local.get("review_kind_recent")
+    if (isinstance(matrix,list) and len(matrix)==6 and all(isinstance(row,list) and len(row)==4
+        and all(type(v) is int and 0<=v<=32 for v in row) for row in matrix)
+        and sum(map(sum,matrix))<=32):
+        proof["recent_kind_matrix"]=matrix
     return proof
 
 def encrypt(report):
@@ -253,7 +258,7 @@ def tick(state, token):
         except Exception:pass  # Optional proof must never suppress the health report.
         try:
             import pilot_qualification
-            groups=("product_quality","product_quality_next","product_quality_extra","product_quality_fourth","product_quality_fifth","product_quality_new","product_quality_new_next","product_quality_new_third","product_quality_new_fourth","product_quality_new_fifth","product_quality_new_sixth","product_quality_new_seventh","product_quality_new_eighth","product_quality_new_ninth","product_quality_new_tenth","product_quality_new_eleventh")
+            groups=("product_quality","product_quality_next","product_quality_extra","product_quality_fourth","product_quality_fifth","product_quality_new","product_quality_new_next","product_quality_new_third","product_quality_new_fourth","product_quality_new_fifth","product_quality_new_sixth","product_quality_new_seventh","product_quality_new_eighth","product_quality_new_ninth","product_quality_new_tenth","product_quality_new_eleventh","product_quality_new_twelfth")
             # Keep latest proofs and rotate the historical cohorts; all local receipts remain intact.
             for group in sorted({len(groups)-1,int(now//INTERVAL)%(len(groups)-1),(int(now//INTERVAL)+1)%(len(groups)-1)}):
                 key=groups[group]

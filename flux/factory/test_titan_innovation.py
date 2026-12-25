@@ -1044,6 +1044,8 @@ class InnovationTests(unittest.TestCase):
             self.assertIn('"fixture_input_preview"',prompt)
             self.assertEqual(out["review_candidates"],1)
             self.assertEqual(out["review_history"],{"statuses":{"accept":1},"reasons":{"fit":1},"pending_due":0})
+            self.assertEqual(sum(map(sum,out["review_kind_recent"])),1)
+            self.assertEqual(sum(row[0] for row in out["review_kind_recent"]),1)
 
         key,status=db.execute("SELECT id,status FROM innovation_needs").fetchone()
         self.assertEqual(status,"review_required")
@@ -1055,6 +1057,19 @@ class InnovationTests(unittest.TestCase):
         with patch("titan_local_design.urllib.request.urlopen") as url:
             titan_local_design.run(db,limit=1,review_enabled=True)
             url.assert_not_called()
+
+    def test_recent_review_matrix_is_bounded_and_does_not_expose_contracts(self):
+        import sqlite3,titan_local_design as design
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE ecc_design_reviews (contract TEXT,reason TEXT,status TEXT)")
+        db.executemany("INSERT INTO ecc_design_reviews VALUES(?,?,?)",
+            [('{"kind":"audit","private":"excluded"}',"fit","accept")]*40+
+            [('{"kind":"formula","private":"excluded"}',"need_mismatch","reject")]*16+
+            [('{"kind":"reconcile"}',"unsupported_assumptions","reject")]*14+
+            [("invalid json","invalid_snapshot","rejected"),('{"kind":"group_formula"}',"fit","accept"),
+             ('{"kind":"pipeline"}',"fit","pending")])
+        self.assertEqual(design.recent_review_matrix(db),[[0,0,0,0],[0,0,0,0],[0,0,14,0],[0,16,0,0],[1,0,0,0],[0,0,0,1]])
 
     def test_ecc_review_rejection_and_malformed_response_do_not_admit(self):
         import json,titan_local_design

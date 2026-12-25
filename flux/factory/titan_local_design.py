@@ -465,6 +465,20 @@ def grouped_need(title,benefit):
     plain="".join(c for c in unicodedata.normalize("NFKD",plain) if not unicodedata.combining(c))
     return int(bool(re.search(r"\b(?:par|pour chaque|groupe|groupes|regroupement|regrouper|ventilation|ventiler|by|group)\b",plain) and re.search(r"\b(?:calcul\w*|total\w*|somme\w*|moyenne\w*|minimum|maximum|marge\w*|cout\w*|duree\w*|ratio\w*|taux|montant\w*|consommation\w*|sum|average|calculate)\b",plain)))
 
+REVIEW_KIND_ORDER=("pipeline","audit","reconcile","formula","group_formula","other")
+def recent_review_matrix(db,limit=32):
+    """Bounded aggregate only: inspect recent outcomes by supported compiler family."""
+    counts=[[0,0,0,0] for _ in REVIEW_KIND_ORDER]
+    for raw,reason in db.execute("""SELECT contract,reason FROM ecc_design_reviews
+        WHERE status IN ('accept','reject','rejected') ORDER BY rowid DESC LIMIT ?""",(min(32,max(1,limit)),)):
+        try:
+            kind=json.loads(raw).get("kind") if isinstance(raw,str) and len(raw)<=4096 else None
+        except (ValueError,TypeError,AttributeError):kind=None
+        row=REVIEW_KIND_ORDER.index(kind) if kind in REVIEW_KIND_ORDER else 5
+        col={"fit":0,"need_mismatch":1,"unsupported_assumptions":2}.get(reason,3)
+        counts[row][col]+=1
+    return counts
+
 def run(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabled=False,before_request=lambda:True,warm_model=True):
     db.execute("CREATE TABLE IF NOT EXISTS local_design_attempts(need_id TEXT PRIMARY KEY,status TEXT NOT NULL)")
     columns={row[1] for row in db.execute('PRAGMA table_info(local_design_attempts)')}
@@ -508,6 +522,7 @@ def run(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabled=F
     reviewed["review_queue"]=statuses
     reviewed["review_history"]={"statuses":statuses,"reasons":reasons,
         "pending_due":db.execute("SELECT count(*) FROM ecc_design_reviews WHERE status='pending' AND retry_after<=?",(time.time(),)).fetchone()[0]}
+    reviewed["review_kind_recent"]=recent_review_matrix(db)
     reviewed["role_revision"]=ROLE_REVISION
     reviewed["commercial_approval"]=False
     return reviewed

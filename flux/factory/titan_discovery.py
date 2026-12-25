@@ -115,12 +115,15 @@ SPECIFIC_NEEDS=(
     ('D1213', 'Minimum de commande grossiste', 'Comparer quantité à un minimum interne déclaré.', 'WHOLESALE-MINIMUM-PACK-FEASIBILITY'),
     ('N1301', 'Concentration prestataires', 'Calcule la somme des carrés de parts de volume par région et unité.', 'LOGISTICS-PROVIDER-VOLUME-CONCENTRATION'),
     ('F1106', 'Simulation option', 'Affiche base et scénario activé sans modifier un document commercial.', 'ESTIMATE-ACTIVATED-OPTION-SCENARIO'),
+    ('N1209','Proposer transferts','Quand un site exprime un besoin : répartir sur sites éligibles, selon surplus et date de besoin.','LOGISTICS-ELIGIBLE-STOCK-TRANSFER-PLAN'),
+    ('N1301','Biais previsions','Agrège prévision/réel par famille et unité et distingue biais signé et erreur absolue.','LOGISTICS-FORECAST-BIAS-ABSOLUTE-ERROR'),
+    ('G1411','Charge d’accueil par tranche','Nombre d’arrivées et durée moyenne de prise en charge comparés à la capacité déclarée.','HOTEL-ARRIVAL-WINDOW-WORKLOAD'),
 )
 SPECIFIC_ROUTES={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():workflow
                  for job,title,benefit,workflow in SPECIFIC_NEEDS}
 SPECIFIC_OCCUPATIONS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():job
                        for job,title,benefit,workflow in SPECIFIC_NEEDS}
-SPECIFIC_ROUTE_REVISION=17
+SPECIFIC_ROUTE_REVISION=18
 def route_title(title,benefit):
     import re,unicodedata
     norm=lambda text:unicodedata.normalize("NFKD",text).encode("ascii","ignore").decode().lower()

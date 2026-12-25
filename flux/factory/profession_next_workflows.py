@@ -846,3 +846,94 @@ DESCRIPTIONS.update({
  'LOGISTICS-PROVIDER-VOLUME-CONCENTRATION':'Mesure la concentration des volumes confiés aux prestataires par région et unité. Identifie le premier prestataire et vérifie que le périmètre déclaré est complet avant de calculer les parts.',
  'ESTIMATE-ACTIVATED-OPTION-SCENARIO':'Compare un chiffrage de base à un scénario d’options activées, incluant ajouts, remplacements et suppressions. Signale les cibles absentes et les options incompatibles sans modifier le devis.'
 })
+
+TRANSFER_PLAN="""import re
+from collections import defaultdict,deque
+from datetime import date
+groups=defaultdict(list);seen=set()
+def identity(v):
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',v):raise ValueError('invalid identifier')
+    return v
+for r in rows:
+    pool,sku,unit,site=(identity(r[k]) for k in ('pool','sku','unit','site'))
+    kind=r['kind'];day=date.fromisoformat(r['date'])
+    if day.isoformat()!=r['date'] or kind not in ('supply','need'):raise ValueError('invalid date or record kind')
+    key=(pool,sku,unit)
+    if (*key,site) in seen:raise ValueError('site must have one net position per pool, SKU and unit')
+    seen.add((*key,site))
+    qty=integer(r['quantity'])
+    if not qty:raise ValueError('positive net quantity required')
+    groups[key].append((kind,day,site,qty))
+for key,records in sorted(groups.items()):
+    supplies=sorted([d,s,q] for k,d,s,q in records if k=='supply')
+    demands=sorted((d,s,q) for k,d,s,q in records if k=='need')
+    available=deque();cursor=0
+    for deadline,dest,need in demands:
+        while cursor<len(supplies) and supplies[cursor][0]<=deadline:
+            available.append(supplies[cursor]);cursor+=1
+        left=need
+        while left and available:
+            ready,site,qty=available[0]
+            take=min(left,qty);left-=take;qty-=take
+            out.append([*key,dest,deadline.isoformat(),site,ready.isoformat(),take,0,'proposed_transfer'])
+            if qty:available[0]=[ready,site,qty]
+            else:available.popleft()
+        if left:out.append([*key,dest,deadline.isoformat(),'','',0,left,'uncovered_need'])"""
+FORECAST_BIAS="""import re
+from collections import defaultdict
+groups=defaultdict(lambda:[0,0,0,0]);seen=set()
+for r in rows:
+    family,unit,period=(r[k] for k in ('family','unit','period'))
+    if any(not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',v) for v in (family,unit,period)) or (family,unit,period) in seen:raise ValueError('invalid or duplicate observation')
+    seen.add((family,unit,period));forecast,actual=integer(r['forecast']),integer(r['actual'])
+    g=groups[(family,unit)];g[0]+=1;g[1]+=forecast;g[2]+=actual;g[3]+=abs(forecast-actual)
+for key,(count,forecast,actual,error) in sorted(groups.items()):
+    bias=forecast-actual
+    # Signed ratio rounds toward zero; absolute ratio always floors.
+    bps=(1 if bias>=0 else -1)*(abs(bias)*10000//actual) if actual else ''
+    out.append([*key,count,forecast,actual,bias,error,bps,error*10000//actual if actual else '', 'no_actual_volume' if not actual else 'computed'])"""
+ARRIVAL_LOAD="""import re
+from collections import defaultdict
+from datetime import date
+groups=defaultdict(lambda:{'arrivals':0,'minutes':0,'capacity':None});seen=set()
+def clock(s):
+    if not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]',s):raise ValueError('invalid time')
+    return int(s[:2])*60+int(s[3:])
+for r in rows:
+    kind,hotel,day,desk,slot,ref=(r[k] for k in ('kind','hotel','day','desk','slot','record_id'))
+    d=date.fromisoformat(day);start,end=clock(r['start']),clock(r['end'])
+    if d.isoformat()!=day or end<=start or kind not in ('capacity','arrival') or any(not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',v) for v in (hotel,desk,slot,ref)):raise ValueError('invalid interval or identity')
+    key=(hotel,day,desk,slot);idkey=(*key,ref)
+    if idkey in seen:raise ValueError('duplicate record')
+    seen.add(idkey);g=groups[key];span=(start,end,r['start'],r['end'])
+    if g.setdefault('span',span)!=span:raise ValueError('inconsistent interval')
+    n,duration,cap=(integer(r[k]) for k in ('arrivals','minutes_per_arrival','available_person_minutes'))
+    if kind=='capacity':
+        if n or duration or g['capacity'] is not None:raise ValueError('invalid or duplicate capacity')
+        g['capacity']=cap
+    else:
+        if not n or not duration or cap:raise ValueError('invalid arrivals')
+        g['arrivals']+=n;g['minutes']+=n*duration
+windows=defaultdict(list)
+for key,g in groups.items():windows[key[:3]].append((g['span'][0],g['span'][1],key[3]))
+for spans in windows.values():
+    spans.sort()
+    if any(b[0]<a[1] for a,b in zip(spans,spans[1:])):raise ValueError('overlapping capacity windows')
+for key,g in sorted(groups.items()):
+    n,m,c=g['arrivals'],g['minutes'],g['capacity']
+    out.append([*key,g['span'][2],g['span'][3],n,m,'' if c is None else c,'' if c is None else max(0,m-c),'capacity_unknown' if c is None else 'overloaded' if m>c else 'within_capacity'])"""
+WORKFLOWS.update({
+ 'LOGISTICS-ELIGIBLE-STOCK-TRANSFER-PLAN':('kind,pool,sku,unit,site,date,quantity','pool,sku,unit,destination,need_date,source,available_date,proposed_units,uncovered_units,status','supply,P,S,U,A,2026-12-01,3\nsupply,P,S,U,B,2026-12-03,4\nneed,P,S,U,C,2026-12-02,5\nneed,P,S,U,D,2026-12-04,2\n',[['P','S','U','C','2026-12-02','A','2026-12-01','3','0','proposed_transfer'],['P','S','U','C','2026-12-02','','','0','2','uncovered_need'],['P','S','U','D','2026-12-04','B','2026-12-03','2','0','proposed_transfer']],TRANSFER_PLAN),
+ 'LOGISTICS-FORECAST-BIAS-ABSOLUTE-ERROR':('family,unit,period,forecast,actual','family,unit,observations,forecast_total,actual_total,signed_bias,absolute_error,bias_bp,wape_bp,status','F,U,A,12,10\nF,U,B,6,10\nG,U,A,3,0\n',[['F','U','2','18','20','-2','6','-1000','3000','computed'],['G','U','1','3','0','3','3','','','no_actual_volume']],FORECAST_BIAS),
+ 'HOTEL-ARRIVAL-WINDOW-WORKLOAD':('kind,hotel,day,desk,slot,record_id,start,end,arrivals,minutes_per_arrival,available_person_minutes','hotel,day,desk,slot,start,end,arrivals,required_person_minutes,available_person_minutes,missing_person_minutes,status','capacity,H,2026-12-25,D,S,C,10:00,11:00,0,0,60\narrival,H,2026-12-25,D,S,A,10:00,11:00,5,8,0\narrival,H,2026-12-25,D,S,B,10:00,11:00,4,10,0\n',[['H','2026-12-25','D','S','10:00','11:00','9','80','60','20','overloaded']],ARRIVAL_LOAD)
+})
+GUIDES.update({
+ 'LOGISTICS-ELIGIBLE-STOCK-TRANSFER-PLAN':('Plan de transferts entre sites selon surplus et dates','Fournir un solde net positif par site, famille de sites déjà déclarés éligibles, référence et unité. supply : quantité excédentaire et date d’arrivée possible déjà confirmée ; need : besoin net et échéance. Une seule position par site et groupe, pas de conversion ni transfert entre références différentes. Sert les échéances les plus proches sans réutiliser un surplus et signale les besoins non couverts. Ne modifie ni stocks ni commandes. Les dates et l’éligibilité sont des données métier fournies, pas des prévisions de transport.'),
+ 'LOGISTICS-FORECAST-BIAS-ABSOLUTE-ERROR':('Biais et erreur absolue des prévisions logistiques','Fournir une observation par période, famille et unité avec prévision et volume réel entiers non négatifs. Sépare les unités et compare somme prévision moins réel et somme des écarts absolus ; ratios en points de base, tronqués vers zéro pour le biais, indéterminés si le total réel est nul. N’invente pas les périodes absentes.'),
+ 'HOTEL-ARRIVAL-WINDOW-WORKLOAD':('Charge d’accueil hôtelier par créneau et guichet','Déclarer des créneaux disjoints par hôtel, jour et guichet, puis une capacité en personnes-minutes et les groupes d’arrivées avec durée unitaire déclarée. Calcule le besoin total en minutes et le manque éventuel ; si capacité non déclarée, laisse le manque indéterminé. Ne décide ni effectifs ni tâches individuelles.')
+})
+DESCRIPTIONS.update({
+ 'LOGISTICS-ELIGIBLE-STOCK-TRANSFER-PLAN':'Répartit les surplus disponibles entre sites déclarés éligibles selon les dates de besoin. Évite de proposer deux fois les mêmes unités et détaille les demandes restant à couvrir.',
+ 'LOGISTICS-FORECAST-BIAS-ABSOLUTE-ERROR':'Compare les volumes réels aux prévisions par famille et unité. Mesure la direction du biais, l’erreur absolue cumulée et leur ampleur relative sans mélanger les unités.',
+ 'HOTEL-ARRIVAL-WINDOW-WORKLOAD':'Compare les durées de prise en charge prévues à la capacité d’accueil déclarée pour chaque guichet et créneau. Identifie les surcharges et les capacités encore inconnues.'
+})
