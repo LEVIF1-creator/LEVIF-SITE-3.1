@@ -139,6 +139,42 @@ class InnovationTests(unittest.TestCase):
             finally:
                 db.close()
 
+    def test_v113_generic_launcher_and_immutable_orphan_recovery(self):
+        import hashlib,zipfile,subprocess,sys,build_utilities,titan_design,titan_build,factory
+        from unittest.mock import patch
+        for mode in ('new','legacy_orphan','tampered_orphan'):
+            with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d,sqlite3.connect(':memory:') as db:
+                root=Path(d);key=innovation.intake(db,dict(kind="aggregate",identifier="shipment_id",actual="parcel_count",threshold="vehicle_limit",evidence="synthetic acceptance case"))
+                self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+                self.assertTrue(innovation.approve(db,key));sku="FLUX-PY-INNOV-"+key.upper()
+                with patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                    titan_design.seed(db)
+                    definition=build_utilities.PROGRAMS[sku]
+                    output=root/'output'/'utilities';output.mkdir(parents=True,exist_ok=True)
+                    archive=output/(sku+'.zip');before=None
+                    if mode!='new':
+                        build_utilities.build_one(output,sku,definition)
+                        if mode=='tampered_orphan':
+                            with zipfile.ZipFile(archive,'a') as z:z.writestr('unexpected.txt','not part of either approved package')
+                        before=hashlib.sha256(archive.read_bytes()).hexdigest()
+                    batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate)
+                    self.assertEqual(len(batch),1)
+                    self.assertEqual(batch[0]['built'],mode!='tampered_orphan',batch)
+                    if before:self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(),before)
+                    if mode=='new':
+                        with zipfile.ZipFile(archive) as z:
+                            self.assertIn('launcher.py',z.namelist());self.assertIn('GUIDE-FR.txt',z.namelist())
+                            self.assertIn(b'launcher.py',z.read('START.bat'))
+                            z.extractall(root/'customer')
+                        inp=root/'customer'/'example.csv';dst=root/'result with spaces.csv';inp_hash=hashlib.sha256(inp.read_bytes()).hexdigest()
+                        cmd=[sys.executable,'-X','utf8',str(root/'customer'/'launcher.py')]
+                        def run():return subprocess.run(cmd,input=str(inp)+'\n'+str(dst)+'\n',text=True,capture_output=True,timeout=20)
+                        self.assertEqual(run().returncode,0);self.assertTrue(dst.is_file())
+                        result=dst.read_bytes();self.assertNotEqual(run().returncode,0);self.assertEqual(dst.read_bytes(),result)
+                        self.assertEqual(hashlib.sha256(inp.read_bytes()).hexdigest(),inp_hash)
+                    elif mode=='legacy_orphan':
+                        with zipfile.ZipFile(archive) as z:self.assertNotIn('launcher.py',z.namelist())
+
     def test_local_design_duplicate_not_counted_as_new(self):
         import json
         from unittest.mock import patch, MagicMock
@@ -1058,6 +1094,50 @@ class InnovationTests(unittest.TestCase):
             titan_local_design.run(db,limit=1,review_enabled=True)
             url.assert_not_called()
 
+    def test_v113_need_shortlisting_does_not_offer_false_groups_or_pairs(self):
+        import titan_local_design as design
+        cases=[
+            ("Audit réservations","Recalculer une réservation exactement par position et SKU.",False,False),
+            ("Couverture factures","Comparer le montant au seuil déclaré.",False,False),
+            ("Contrôle devis commande","Rapproche devis et commande par référence, quantité et devise.",False,True),
+            ("Comparaison","Comparer commandes et réception",False,True),
+            ("Volumes par dépôt","Somme des quantités par dépôt",False,False),
+            ("Manques par dépôt","Somme des quantités manquantes après stock, par dépôt",True,False),
+            ("Marge par catégorie","Total de la marge calculée après coût par catégorie",True,False),
+            ("Délai de revue","Identifier documents sans trace de remise",False,False)
+        ]
+        for title,benefit,group,pair in cases:
+            with self.subTest(title=title):
+                kinds=design.need_supported_kinds(title,benefit)
+                self.assertEqual('group_formula' in kinds,group)
+                self.assertEqual('reconcile' in kinds,pair)
+                self.assertTrue({'audit','pipeline','formula','no_fit'}<=kinds)
+                schema=design.reviewed_format({},kinds)
+                self.assertEqual('group_formula' in {x['properties']['kind']['enum'][0] for x in schema['oneOf']},group)
+        feedback=[{'reason':'need_mismatch','contract':{'kind':'reconcile','checks':['presence']}},
+                  {'reason':'need_mismatch','contract':{'kind':'reconcile','checks':['amount']}}]
+        self.assertIn('reconcile',design.need_supported_kinds(cases[2][0],cases[2][1],feedback[:1]))
+        self.assertNotIn('reconcile',design.need_supported_kinds(cases[2][0],cases[2][1],feedback))
+        self.assertIn('reconcile',design.need_supported_kinds(cases[2][0],cases[2][1],[feedback[0]]*2))
+
+    def test_v113_no_review_or_intake_for_kind_outside_need_menu(self):
+        import json,titan_local_design as design
+        from unittest.mock import patch,MagicMock
+        bad={'kind':'group_formula','expression':['a','b','sub','0','max'],'reduction':'sum'}
+        with sqlite3.connect(':memory:') as db:
+            db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)")
+            db.execute("INSERT INTO discovery_needs VALUES('a','Planification de rendez-vous','Identifier les créneaux libres','D1208')")
+            mock=MagicMock();mock.__enter__.return_value.read.return_value=json.dumps({'done':True,'response':json.dumps(bad)}).encode()
+            with patch('titan_local_design.urllib.request.urlopen',return_value=mock) as url:
+                out=design.run(db,limit=1,review_enabled=True)
+                self.assertEqual(out['proposal_invalid'],1)
+                req=json.loads(url.call_args.args[0].data)
+                self.assertNotIn('Group_formula:',req['prompt'])
+                self.assertFalse(design.reviewed_shape(bad,req['format']))
+                self.assertEqual(url.call_count,1)
+            self.assertEqual(db.execute('SELECT count(*) FROM ecc_design_reviews').fetchone()[0],0)
+            self.assertEqual(db.execute('SELECT count(*) FROM innovation_needs').fetchone()[0],0)
+
     def test_recent_review_matrix_is_bounded_and_does_not_expose_contracts(self):
         import sqlite3,titan_local_design as design
         db=sqlite3.connect(":memory:")
@@ -1152,7 +1232,7 @@ class InnovationTests(unittest.TestCase):
             out=design.run(db,limit=1,review_enabled=True)
             self.assertEqual(out["review_pending"],1)
             request=json.loads(url.call_args.args[0].data)
-            self.assertEqual({b["properties"]["kind"]["enum"][0] for b in request["format"]["oneOf"]},{"no_fit","pipeline","audit","reconcile","formula","group_formula"})
+            self.assertEqual({b["properties"]["kind"]["enum"][0] for b in request["format"]["oneOf"]},{"no_fit","pipeline","audit","formula"})
             self.assertTrue(all(set(b["required"])==set(b["properties"]) for b in request["format"]["oneOf"]))
             self.assertIn("not_auto_manufacturable",request["prompt"])
         with patch("titan_local_design.urllib.request.urlopen",return_value=response({"decision":"accept","reason":"fit"})):

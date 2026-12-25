@@ -637,7 +637,7 @@ def main():
         return 1
 if __name__=="__main__":raise SystemExit(main())
 """
-def build_one(output,sku,spec):
+def build_one(output,sku,spec,enhanced_launcher=False):
     header,columns,fixture,expected,body=spec
     code=source(header,columns,body)
     example=header+"\n"+fixture
@@ -667,6 +667,10 @@ def build_one(output,sku,spec):
             assert list(csv.reader(f))==[columns.split(",")]+expected
 
     guide=next((PROFESSION_WORKFLOW_GUIDES[name] for name in PROFESSION_WORKFLOW_GUIDES if CURATED_WORKFLOWS[name]==spec),None)
+    if guide is None and enhanced_launcher and sku.startswith("FLUX-PY-INNOV-"):
+        # New approved generic contracts receive a real input/output launcher.
+        # Do not invent business semantics for generic compiler field names.
+        guide=("Traitement local CSV","Utilisez les colonnes exactes et les données de votre dossier. Le programme calcule un rapport local selon son contrat ; les noms génériques doivent être associés aux champs métier appropriés. Il ne modifie aucun fichier d’origine ni service externe.")
     with zipfile.ZipFile(output/(sku+".zip"),"w",zipfile.ZIP_DEFLATED) as z:
         z.writestr("app.py",code)
         z.writestr("example.csv",example)

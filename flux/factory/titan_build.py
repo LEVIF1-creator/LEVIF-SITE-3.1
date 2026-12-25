@@ -101,7 +101,7 @@ def run(db,state,inspect,privacy_gate,limit=10,workers=1,should_continue=lambda:
             sku,definition=contracts[spec["generator_version"]]
             with tempfile.TemporaryDirectory(dir=state) as d:
                 stage=Path(d)
-                build_utilities.build_one(stage,sku,definition)
+                build_utilities.build_one(stage,sku,definition,enhanced_launcher=True)
                 archive=stage/(sku+".zip")
                 expected=member_hashes(archive)
                 dest=output/archive.name
@@ -113,7 +113,18 @@ def run(db,state,inspect,privacy_gate,limit=10,workers=1,should_continue=lambda:
                         if member_hashes(staged)!=expected:raise ValueError("staging changed")
                         try:os.link(staged,dest)
                         except FileExistsError:pass
-                if dest.is_symlink() or member_hashes(dest)!=expected:raise ValueError("existing version differs")
+                if dest.is_symlink():raise ValueError("unsafe destination")
+                actual=member_hashes(dest)
+                if actual!=expected:
+                    # An interrupted build may already have the exact earlier
+                    # package format. Validate that format against the *same*
+                    # approved source and fixture, never replace its ZIP or
+                    # accept a merely similar app.py. Curated guides unchanged.
+                    if not sku.startswith("FLUX-PY-INNOV-"):raise ValueError("existing version differs")
+                    with tempfile.TemporaryDirectory(dir=state) as old_stage:
+                        prior=Path(old_stage)
+                        build_utilities.build_one(prior,sku,definition)
+                        if actual!=member_hashes(prior/(sku+".zip")):raise ValueError("existing version differs")
                 digest=hashlib.sha256(dest.read_bytes()).hexdigest()
             return digest,None
         except Exception as exc:
