@@ -262,5 +262,32 @@
     "input_rows": 25000,
     "output_rows": 15000,
     "optimized": "schedule_rank"
+  },
+  "ECOM-BASKET-LINE-RECONCILIATION": {
+    "sku": "FLUX-PY-INNOV-1B8895B0A4E999F326B89B398D370A5A22DBC38DC73886D8A1F5AC3B57A90E06",
+    "archive_sha256": "08f07684e265228fdd6a9e47472c98695e0378fb0f0fbde205c29d9bf0df5ac9",
+    "source_sha256": "909ec8157a5953ffd428a1bd8b8818e8a7797946d3d56958bc29d824bc3231ee",
+    "input_rows": 10000,
+    "output_rows": 5000,
+    "modern_pack": "basket",
+    "revision": "legacy-safe2"
+  },
+  "LOGISTICS-ASN-SCAN-RECONCILIATION": {
+    "sku": "FLUX-PY-INNOV-F17B125BE9415CFB6308F09F796309E4AF133208F33AA66053A5281A48366573",
+    "archive_sha256": "237adf421c7a81fceaa240d39f1ca84f27f7efe726b2caa2b165009801494355",
+    "source_sha256": "46e12dc66bb9fc31d393317c76fa87c4ceaec24bd5f9921a90f43577bcfe7198",
+    "input_rows": 10000,
+    "output_rows": 5000,
+    "modern_pack": "asn",
+    "revision": "legacy-safe2"
+  },
+  "ECOM-PROMOTION-MARGIN": {
+    "sku": "FLUX-PY-INNOV-E8FE476E5A4B787D39EF75D31B2DD112967A6CC98CF6FDB24D80EABA141B4CD4",
+    "archive_sha256": "c9b002d8795973424834e16ea41b2a071212be1ce07f54c685a821189af0e8ea",
+    "source_sha256": "562cbd7284512826f3e6267fa43484b27d69c0750e70c3556ddc9b95b24ad834",
+    "input_rows": 5000,
+    "output_rows": 5000,
+    "modern_pack": "promotion",
+    "revision": "legacy-safe2"
   }
 }

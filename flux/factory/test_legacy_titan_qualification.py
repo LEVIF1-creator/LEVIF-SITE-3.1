@@ -6,7 +6,7 @@ import legacy_titan_qualification as q
 def fixture(name,spec=None):
  h,c,f,e,b=q.contract_definition(name,spec)
  members={'app.py':q.utilities.source(h,c,b).encode(),'example.csv':(h+'\n'+f).encode(),'README.txt':b'Existing synthetic test fixture.', 'START.bat':b'@echo off\r\npy -3.12 app.py example.csv result.csv\r\n'}
- if name in ('LOGISTICS-CARTON-DIMENSION-MATCH','TRANSLATION-REVERSE-WORKDAY-SCHEDULE'):members.update({'launcher.py':q.utilities.PROFESSION_LAUNCHER.encode(),'GUIDE-FR.txt':b'Existing guide','START.bat':q.START})
+ if q.PROFILES[name].get('modern_pack') or name in ('LOGISTICS-CARTON-DIMENSION-MATCH','TRANSLATION-REVERSE-WORKDAY-SCHEDULE'):members.update({'launcher.py':q.utilities.PROFESSION_LAUNCHER.encode(),'GUIDE-FR.txt':b'Existing guide','START.bat':q.START})
  return q.zip_members(members)
 
 class LegacyQualificationTests(unittest.TestCase):
