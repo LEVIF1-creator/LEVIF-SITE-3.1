@@ -6,6 +6,12 @@ import factory
 
 class ControlTests(unittest.TestCase):
 
+    @unittest.skipUnless(__import__("os").environ.get("GITHUB_ACTIONS")=="true", "Native browser acceptance on disposable CI only")
+    def test_browser_acceptance_real_chrome(self):
+        import browser_acceptance
+        self.assertEqual(len(browser_acceptance.run()),4)
+
+
     def test_isolated_ollama_recovery_and_persistent_cooldown(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
@@ -538,6 +544,45 @@ class ControlTests(unittest.TestCase):
                 self.assertTrue(any(x["sku"].endswith("-MAKE-V1") and x["family"]=="Make" and not x["payment_enabled"] for x in json.loads((root/"public-catalog.json").read_text())["products"]))
 
 
+    @unittest.skipUnless(__import__('os').name=='nt' and __import__('shutil').which('node'),'Windows and Node private archive runtime')
+    def test_makecall2_encrypted_without_transfer_approval(self):
+        self._assert_product_ui_revision_encryption('FLUX-PY-BACKUP-AGE-001-MAKE-V1','makecall2')
+
+    def test_make_callable_revision_private_and_exact_contract(self):
+        import sqlite3,zipfile,hashlib,copy,random,build_make,build_apps,build_utilities,titan_intelligence,archive_key_windows as keys
+        from contextlib import closing
+        rng=random.Random(437);count=0
+        for base,original_contract in build_utilities.RULE_CONTRACTS.items():
+            for op in build_make.RULE_SYMBOLS:
+                c=dict(original_contract,operator=op);d=build_make.callable_rule_design(base,c);k,a,b=[c[x] for x in ('identifier','actual','threshold')]
+                self.assertFalse(d['autoActivate']);self.assertNotIn('teamId',d)
+                for i in range(10000):
+                    x,y=rng.randrange(-2,10**12+3),rng.randrange(-2,10**12+3)
+                    if i%7==0:x=-1
+                    if i%11==0:y=10**12+1
+                    if i%13==0:x=y
+                    key='' if i%17==0 else 'A'+str(i)
+                    value=build_make.simulate_callable_rule(d,{k:key,a:x,b:y})
+                    want='invalid_input' if not key or not 0<=x<=10**12 or not 0<=y<=10**12 else 'matched' if titan_intelligence.OPS[op](x,y) else 'no_match'
+                    self.assertEqual(value['status'],want);count+=1
+                bad=copy.deepcopy(d);bad['modules'][1]['config']['mapper'].pop('status')
+                with self.assertRaises(ValueError):build_make.simulate_callable_rule(bad,{k:'T',a:1,b:0})
+            old=build_make.rule_edition_members(base,original_contract);revised=build_make.callable_rule_members(base,original_contract)
+            self.assertTrue(all(revised[k]==v for k,v in old.items()))
+            with tempfile.TemporaryDirectory() as d:
+                root=Path(d).resolve();out=root/'output'/'make-editions';out.mkdir(parents=True);source=out/(base+'-MAKE-V1.zip');dest=root/'private-make.zip'
+                with zipfile.ZipFile(source,'w',zipfile.ZIP_DEFLATED) as z:
+                    for n,v in old.items():z.writestr(n,v)
+                raw=source.read_bytes();digest=hashlib.sha256(raw).hexdigest()
+                with closing(sqlite3.connect(root/'titan-queue.db')) as db,patch.object(build_apps,'ui_revision_path',return_value=dest),patch.object(keys,'private_path',side_effect=lambda p:Path(p).resolve()):
+                    prepare=lambda data:build_make.prepare_make_revision(data,base,original_contract,digest,factory.inspect,factory.privacy_gate)
+                    self.assertTrue(build_apps.upgrade_ui_artifact(db,root,source,digest,prepare));self.assertEqual(source.read_bytes(),raw)
+                    receipt=build_apps.ui_revision_receipts(root);self.assertEqual(len(receipt),1);self.assertEqual(receipt[0][3:5],(4,11))
+                    self.assertEqual(build_apps.private_ui_candidates(root)[0][1],'makecall2')
+                    self.assertFalse(build_apps.upgrade_ui_artifact(db,root,source,digest,prepare))
+                    dest.write_bytes(b'changed');self.assertEqual(build_apps.ui_revision_receipts(root),[])
+        self.assertEqual(count,100000)
+
     @unittest.skipUnless(__import__('shutil').which('node'),'Node needed for local static site safety tests')
     def test_static_site_ui_revision_exact_original_and_csv_safety(self):
         import sqlite3,zipfile,hashlib,build_web,build_apps,build_utilities,archive_key_windows as keys,shutil
@@ -585,6 +630,54 @@ class ControlTests(unittest.TestCase):
                 self.assert_private_candidate(item,path)
                 self.assertTrue(any(x["sku"].endswith("-SITE-V1") and x["family"]=="Web" and not x["payment_enabled"] for x in json.loads((root/"public-catalog.json").read_text())["products"]))
 
+
+    @unittest.skipUnless(__import__('shutil').which('node'),'Node needed for existing-format revisions')
+    def test_preserved_formats_revised_without_generating_variants(self):
+        import sqlite3,zipfile,hashlib,build_apps,build_web,build_utilities,titan_design,titan_build,titan_innovation,archive_key_windows as keys
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve();settings=control.defaults()
+            with closing(sqlite3.connect(root/'titan-queue.db')) as db,patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                key=titan_innovation.intake(db,{"kind":"curated","workflow":"REGISTER-VERSION-CHECK","evidence":"synthetic acceptance"})
+                self.assertEqual(titan_innovation.evaluate_pending(db,root)["fixture_passed"],1)
+                self.assertTrue(titan_innovation.approve(db,key))
+                sku='FLUX-PY-INNOV-'+key.upper()
+                base,contract=next(iter(build_utilities.RULE_CONTRACTS.items()))
+                contract=dict(contract,kind='rule')
+                build_utilities.PROGRAMS[base]=titan_innovation.COMPILERS['rule'](contract)
+                titan_design.seed(db)
+                results=titan_build.run(db,root,factory.inspect,factory.privacy_gate,limit=2)
+                self.assertEqual(sum(bool(x['built']) for x in results),2)
+                titan_innovation.load_approved(db,build_utilities.PROGRAMS)
+                # First exercise the actual production entry point with no editions:
+                # no missing ZIP is created even with an approved source.
+                spec=build_utilities.PROGRAMS[sku]
+                settings['modules'].update(apps=True,web=True,design_and_build=True)
+                with patch.object(factory,'local_revision_runtime',return_value=True),patch.object(build_apps,'ui_revision_path',side_effect=lambda state,edition:root/(edition+'-private-test.zip')),patch.object(keys,'private_path',side_effect=lambda p:Path(p).resolve()):
+                    for kind in ('apps','web'):
+                        self.assertEqual(factory.revise_preserved_format(db,root,settings,{'prototypes':1},kind)['new'],0)
+                    old_app=root/'output'/'local-webapps'/(sku+'-WEBAPP-V1.zip')
+                    old_site=root/'output'/'static-sites'/(base+'-SITE-V1.zip')
+                    for path,members,table in ((old_app,build_apps.webapp_members(sku,spec),'webapp_editions'),(old_site,build_web.site_members(base,contract),'static_site_editions')):
+                        with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED) as z:
+                            for name,data in members.items():z.writestr(name,data)
+                        db.execute('INSERT INTO '+table+'(sku,digest) VALUES(?,?)',(path.stem,hashlib.sha256(path.read_bytes()).hexdigest()))
+                    db.commit();originals={path:path.read_bytes() for path in (old_app,old_site)}
+                    self.assertEqual(factory.revise_preserved_format(db,root,settings,{'prototypes':0},'apps')['status'],'preserved_no_automatic_variants')
+                    settings['paused']=True
+                    self.assertEqual(factory.revise_preserved_format(db,root,settings,{'prototypes':1},'web')['status'],'preserved_no_automatic_variants')
+                    settings['paused']=False
+                    for kind in ('apps','web'):
+                        self.assertEqual(factory.revise_preserved_format(db,root,settings,{'prototypes':1},kind)['new'],0)
+                    receipts=build_apps.ui_revision_receipts(root)
+                    self.assertEqual({row[0]:row[3:5] for row in receipts},{old_app.stem:(12,7),old_site.stem:(9,7)})
+                    for path,data in originals.items():self.assertEqual(path.read_bytes(),data)
+                    self.assertEqual(len(list((root/'output'/'local-webapps').glob('*.zip'))),1)
+                    self.assertEqual(len(list((root/'output'/'static-sites').glob('*.zip'))),1)
+                    for kind in ('apps','web'):
+                        self.assertEqual(factory.revise_preserved_format(db,root,settings,{'prototypes':1},kind)['new'],0)
+                    self.assertEqual(len(build_apps.ui_revision_receipts(root)),2)
+                    self.assertEqual(build_apps.ui_revision_snapshot(root,100)['formats'],[1,1,0])
 
     def test_adaptive_limits_never_exceed_operator_configuration(self):
         c=control.defaults()
