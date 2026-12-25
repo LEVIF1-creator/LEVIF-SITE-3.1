@@ -275,6 +275,19 @@
       "description": "Compare les accessoires déposés et restitués par ticket. Détecte les manques, excédents et reçus attribués à plusieurs dossiers."
     },
     {
+      "sku": "FLUX-METIER-I1637-CONFIRMATIONS-RESTITUTION-V1",
+      "title": "Contrôle des dates de restitution annoncées et confirmées",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "12c2e3dc25bf210ea11d634697c8945b221ff023f3bcab67a11b305f78802985",
+      "occupation_codes": [
+        "I1637"
+      ],
+      "description": "Compare les engagements de restitution et les confirmations déclarées. Distingue les dates avancées ou repoussées, les propositions, les annulations et les révisions obsolètes."
+    },
+    {
       "sku": "FLUX-METIER-K1601-RELATIONS-NOTICES-V1",
       "title": "Contrôle des relations entre notices documentaires",
       "brand": "LEVIF FLUX",
