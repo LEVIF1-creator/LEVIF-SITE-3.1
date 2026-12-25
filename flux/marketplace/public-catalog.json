@@ -161,6 +161,19 @@
       ]
     },
     {
+      "sku": "FLUX-METIER-E1314-CORRECTIONS-LOTS-V1",
+      "title": "Suivi des corrections documentaires par lot et échéance",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "e10d1245b6eb13dfae55ed6958d0846a9bde50ddbf64d4f4ff8fe5151bbd8a5d",
+      "occupation_codes": [
+        "E1314"
+      ],
+      "description": "Reconstitue l’état des corrections documentaires à une date choisie, repère celles rouvertes ou en retard, les clôtures hors délai et les événements sans dossier."
+    },
+    {
       "sku": "FLUX-METIER-F1101-REGISTRE-REMISE-V1",
       "title": "Contrôle du registre documentaire avant remise de plans",
       "brand": "LEVIF FLUX",
