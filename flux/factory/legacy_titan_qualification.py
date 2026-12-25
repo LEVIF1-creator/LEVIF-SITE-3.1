@@ -142,12 +142,54 @@ def promotion_plan_oracle(rows):
             cap=max(feasible);result.append([offer,gross-cap,cap,discount,max(0,cap-discount),max(0,discount-cap),threshold,rate,currency,'reduce_discount' if discount>cap else 'within_target'])
     return [[str(v) for v in x] for x in result]
 
+CRITICAL_COLUMNS='task,earliest_start,earliest_finish,latest_start,latest_finish,total_float,free_float,project_duration,critical'
+CRITICAL_START=b'@echo off\r\ncd /d "%~dp0"\r\npy -3.12 launcher-critical.py\r\npause\r\n'
+
+def critical_path_source(code):
+    """Preserve the original calculator; create an additional decision view."""
+    pairs=(
+        ('    starts={}\n','    starts={}\n    ordered=[]\n'),
+        ('        task=heapq.heappop(ready)\n','        task=heapq.heappop(ready)\n        ordered.append(task)\n'),
+        ('    for task in sorted(finish):out.append([task,starts[task],finish[task]])',
+         '    project_end=max(finish.values(),default=0)\n    late_start={};late_finish={}\n    for task in reversed(ordered):\n        late_finish[task]=min((late_start[n] for n in followers[task]),default=project_end)\n        late_start[task]=late_finish[task]-durations[task]\n    for task in sorted(finish):\n        total=late_start[task]-starts[task]\n        free=min((starts[n] for n in followers[task]),default=project_end)-finish[task]\n        out.append([task,starts[task],finish[task],late_start[task],late_finish[task],total,free,project_end,"yes" if total==0 else "no"])'),
+        ("['task', 'earliest_start', 'earliest_finish']",repr(CRITICAL_COLUMNS.split(','))),
+        ('reader=csv.DictReader(f)','reader=csv.DictReader(f,strict=True)'),
+        ('any(ord(c)<32 for c in v)','any(ord(c)<32 or ord(c)==127 for c in v)'),
+        ('            if any(v.lstrip().startswith', '            import unicodedata\n            if any(unicodedata.normalize("NFKC",v).lstrip().startswith'),
+    )
+    for old,new in pairs:
+        if code.count(old)!=1:raise ValueError('critical path compiler template mismatch')
+        code=code.replace(old,new,1)
+    return code
+
+def critical_oracle(rows):
+    # Independent exhaustive enumeration of directed paths, only small DAGs.
+    durations={r[0]:int(r[2]) for r in rows}
+    edges={(r[1],r[0]) for r in rows if r[1]}
+    paths=[]
+    def walk(path):
+        paths.append(tuple(path))
+        for a,b in edges:
+            if a==path[-1]:walk(path+[b])
+    for node in durations:walk([node])
+    def weight(path):return sum(durations[t] for t in path)
+    finish={n:max(weight(p) for p in paths if p[-1]==n) for n in durations}
+    project=max(finish.values(),default=0)
+    result=[]
+    for n in sorted(durations):
+        es=finish[n]-durations[n]
+        ls=project-max(weight(p) for p in paths if p[0]==n)
+        free=min((finish[b]-durations[b] for a,b in edges if a==n),default=project)-finish[n]
+        total=ls-es
+        result.append([str(v) for v in [n,es,finish[n],ls,ls+durations[n],total,free,project,'yes' if total==0 else 'no']])
+    return result
+
 def example_csv(header,rows):
     stream=io.StringIO(newline='');csv.writer(stream,lineterminator='\r\n').writerows([header.split(',')]+rows)
     return stream.getvalue().encode('utf-8-sig')
 
 def check_count(name,p):
-    return 10+(name=='INVOICE-INSTALLMENT-SCHEDULE' or 'kind' in p)+2*bool(p.get('modern_pack'))+5*bool(p.get('promotion_plan'))+2*bool(p.get('customer_pack'))
+    return 10+(name=='INVOICE-INSTALLMENT-SCHEDULE' or 'kind' in p)+2*bool(p.get('modern_pack'))+5*bool(p.get('promotion_plan'))+2*bool(p.get('customer_pack'))+4*bool(p.get('critical_path'))
 
 def revision_for(p):
     return p.get('revision','legacy-safe2')
@@ -190,6 +232,13 @@ def prepare(raw,name,inspect,privacy,spec=None):
   members['PLAN-FRAIS-EXEMPLE.csv']=example_csv(PLAN_INPUT,[['A',10000,3055,0,5000,2500,300,'EUR'],['B',10000,0,0,7500,2500,300,'EUR']])
   members['PLAN-FRAIS-RESULTAT.csv']=example_csv(PLAN_COLUMNS,[['A',6945,3055,3055,0,0,2500,300,'EUR','within_target'],['B',10417,'',0,'','',2500,300,'EUR','target_unreachable']])
   members['GUIDE-FR.txt']+=('\nPLAN-PROMOTION.bat : simule le plafond de remise compatible avec votre objectif de marge, calcule la remise supplémentaire possible ou la réduction de remise nécessaire. Comparez au PLAN-EXEMPLE.csv. Dans PLAN-MODELE.csv, renseignez fees_cents (frais fixes), direct_cost_cents (coût direct), variable_fee_bps (commission sur le prix réellement payé, 300 = 3 %), et currency (un seul code devise de trois lettres majuscules par fichier). Un coût absent n’est jamais interprété comme zéro. Le format historique à six colonnes utilise une commission proportionnelle nulle et suppose une devise unique. Les frais proportionnels sont calculés sans arrondi intermédiaire ; si votre prestataire arrondit chaque commission, vérifiez sa règle séparément. N’utilisez que des montants hors taxe homogènes, sans double comptage. Le fichier PLAN-FRAIS-EXEMPLE.csv et son résultat montrent ces règles. Une recette strictement positive est exigée. Le moteur ne modifie aucun prix ni aucune boutique ; tout résultat est une aide à la décision locale.\n').encode('utf8')
+ if p.get('critical_path'):
+  members['critical-path.py']=critical_path_source(new.decode('utf8')).encode('utf8')
+  members['launcher-critical.py']=utilities.PROFESSION_LAUNCHER.replace('app.py','critical-path.py').encode('utf8')
+  members['CHEMIN-CRITIQUE.bat']=CRITICAL_START
+  members['CRITIQUE-EXEMPLE.csv']=example_csv(CRITICAL_COLUMNS,[['A',0,2,0,2,0,0,9,'yes'],['B',2,5,2,5,0,0,9,'yes'],['C',5,9,5,9,0,0,9,'yes'],['D',0,1,8,9,8,8,9,'no']])
+  members['CRITIQUE-MODELE.csv']=example_csv(h,[])
+  members['GUIDE-FR.txt']+=('\nCHEMIN-CRITIQUE.bat : même fichier CSV que le calcul historique. Le rapport affiche dates relatives au plus tôt et au plus tard, marges totale et libre, durée minimale globale et tâches sans marge. Tous les liens sont fin-début sans décalage. Une tâche sans marge retarde la date de fin si sa durée augmente et que rien d’autre ne change. Les durées sont des jours relatifs (0 autorisé pour un jalon) ; il n’y a ni calendrier ouvrable, ni gestion de ressources, ni dates imposées. Traitez chaque projet dans son propre fichier. Comparez au CRITIQUE-EXEMPLE.csv ; le modèle à remplir est CRITIQUE-MODELE.csv. Aucun planning réel n’est modifié.\n').encode('utf8')
  data=zip_members(members)
  with zipfile.ZipFile(io.BytesIO(data)) as z:inspect(z);privacy(z);assert z.testzip() is None
  return data
@@ -205,6 +254,7 @@ def verify(data,name,inspect,privacy,spec=None):
    expected_members={'app.py','example.csv','README.txt','START.bat','launcher.py','GUIDE-FR.txt','FLUX-FILIATION.json'}
    if p.get('modern_pack'):expected_members|={'MODELE.csv','RESULTAT-EXEMPLE.csv'}
    if p.get('promotion_plan'):expected_members|={'promotion-plan.py','launcher-plan.py','PLAN-PROMOTION.bat','PLAN-EXEMPLE.csv','PLAN-MODELE.csv','PLAN-FRAIS-EXEMPLE.csv','PLAN-FRAIS-RESULTAT.csv'}
+   if p.get('critical_path'):expected_members|={'critical-path.py','launcher-critical.py','CHEMIN-CRITIQUE.bat','CRITIQUE-EXEMPLE.csv','CRITIQUE-MODELE.csv'}
    if set(z.namelist())!=expected_members:raise ValueError('candidate layout')
    for n in z.namelist():(work/n).write_bytes(z.read(n))
   def write(path,values):
@@ -280,6 +330,44 @@ def verify(data,name,inspect,privacy,spec=None):
     if run_plan(invalid,invalid_out).returncode==0 or invalid_out.exists():raise ValueError('missing or mixed cost accepted')
    plan_hash=recovery.sha(plan_output.read_bytes())
    if run_plan(plan_input,plan_output).returncode==0 or recovery.sha(plan_output.read_bytes())!=plan_hash:raise ValueError('plan overwrite guard')
+  if p.get('critical_path'):
+   def run_critical(src,dst):return subprocess.run([sys.executable,'-X','utf8','-I',str(work/'launcher-critical.py')],input=str(src)+'\n'+str(dst)+'\n',text=True,encoding='utf8',errors='replace',cwd=work,env=env,capture_output=True,timeout=60)
+   # 80 distinct small networks evaluated by exhaustive directed path enumeration.
+   import random
+   rng=random.Random(137);merged=[]
+   for g in range(80):
+    ns=[f'G{g:03}-{j}' for j in range(7)];graph=[]
+    for j,n in enumerate(ns):
+     dur=rng.randrange(9);pred=[k for k in ns[:j] if rng.randrange(3)==0] or ['']
+     graph.extend([[n,k,dur] for k in pred])
+    merged.extend(graph)
+   # The maximum across components is common to the file, including isolated tasks.
+   expected=critical_oracle(merged)
+   rng.shuffle(merged);src2=root/'graphe.csv';dst2=root/'chemin critique.csv';write(src2,merged);digest=recovery.sha(src2.read_bytes())
+   if run_critical(src2,dst2).returncode:raise ValueError('critical path failed')
+   with dst2.open(encoding='utf8',newline='') as stream:
+    if list(csv.reader(stream))!=[CRITICAL_COLUMNS.split(',')]+expected:raise ValueError('critical path oracle mismatch')
+   if recovery.sha(src2.read_bytes())!=digest:raise ValueError('critical path input changed')
+   sample=root/'chemin-exemple.csv'
+   if run_critical(work/'example.csv',sample).returncode:raise ValueError('critical path example failed')
+   with sample.open(encoding='utf-8-sig',newline='') as a,(work/'CRITIQUE-EXEMPLE.csv').open(encoding='utf-8-sig',newline='') as b:
+    if list(csv.reader(a))!=list(csv.reader(b)):raise ValueError('critical example mismatch')
+   if (work/'CRITIQUE-MODELE.csv').read_bytes()!=example_csv(h,[]):raise ValueError('critical template mismatch')
+   # A graph with 20,000 tasks and deterministic one-day chain has an exact closed-form oracle.
+   large=root/'chaine.csv';large_out=root/'chaine-resultat.csv';n=20000
+   write(large,[[f'T{i:05}',f'T{i-1:05}' if i else '',1] for i in range(n)])
+   critical_started=time.perf_counter()
+   if run_critical(large,large_out).returncode:raise ValueError('critical path large input failed')
+   critical_customer_ms=round((time.perf_counter()-critical_started)*1000)
+   with large_out.open(encoding='utf8',newline='') as stream:
+    reader=csv.reader(stream)
+    if next(reader)!=CRITICAL_COLUMNS.split(',') or any(r!=[f'T{i:05}',str(i),str(i+1),str(i),str(i+1),'0','0',str(n),'yes'] for i,r in enumerate(reader)) or reader.line_num!=n+1:raise ValueError('critical path large oracle mismatch')
+   invalid=root/'chemin-invalide.csv';invalid_out=root/'chemin-invalide-result.csv'
+   for invalid_rows in ([['A','B',1],['B','A',1]],[['A','absent',1]],[['A','',1],['A','',2]],[['A','=1+1',1]],[['Ａ','＝1+1',1]]):
+    write(invalid,invalid_rows)
+    if run_critical(invalid,invalid_out).returncode==0 or invalid_out.exists():raise ValueError('invalid critical path accepted')
+   previous=recovery.sha(dst2.read_bytes())
+   if run_critical(src2,dst2).returncode==0 or recovery.sha(dst2.read_bytes())!=previous:raise ValueError('critical path overwrite guard')
   bad=root/'bad.csv';badout=root/'badout.csv'
   for variant in variants:
    write(bad,[variant]);r=run(bad,badout)
@@ -297,7 +385,7 @@ def verify(data,name,inspect,privacy,spec=None):
   if name=='INVOICE-INSTALLMENT-SCHEDULE':
    write(bad,[[f'B{i:04}',120,120,'2026-01-01',1] for i in range(1667)]);r=run(bad,badout)
    if r.returncode==0 or badout.exists():raise ValueError('output cap')
-  return {'input_rows':len(rows),'expected_rows':len(oracle),'runtime_ms':ms,'checks':check_count(name,p),'candidate_sha256':recovery.sha(data),'windows':os.name=='nt','payment_enabled':False,**({'plan_customer_rows':100,'plan_customer_ms':plan_customer_ms} if p.get('promotion_plan') else {})}
+  return {'input_rows':len(rows),'expected_rows':len(oracle),'runtime_ms':ms,'checks':check_count(name,p),'candidate_sha256':recovery.sha(data),'windows':os.name=='nt','payment_enabled':False,**({'plan_customer_rows':100,'plan_customer_ms':plan_customer_ms} if p.get('promotion_plan') else {}),**({'critical_customer_rows':20000,'critical_customer_ms':critical_customer_ms} if p.get('critical_path') else {})}
 
 def records(state):
  d=pilot.read(Path(state)/'legacy-titan-qualification.json',65536)
