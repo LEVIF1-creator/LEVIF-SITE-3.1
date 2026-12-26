@@ -265,6 +265,7 @@ PRODUCT_PROFILES=(
     ('energy_peak_exact','ENERGY-EXACT-ROLLING-PEAK','EE2D8AD5FC483F29C04ADC6F225B7ABE8B8D1FADCE7E6C173F9699C491A85EF9',None),
     ('pchart_exact','QUALITY-EXACT-PCHART-REVIEW','1AB4AB37103DA61C741C5068303E94CEC7EF15647842F46323BB27F5F2E60690',None),
     ('menu_purchase_exact','CATERING-EXACT-MENU-PURCHASE','0FBE6B526E03F181D3ABE3F35B07A357A1690C70E73FD6A4C11271160A1A231D',None),
+    ('contact_queue_staff','CONTACT-CENTER-QUEUE-STAFFING','8506E6EAAB26E8041E8476E67E7F4A3368F6A53E1AEB83C394C1F0C24419932C',None),
 )
 
 def independent_workload(profile,scale=1):
@@ -276,6 +277,42 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='contact_queue_staff':
+        from decimal import Decimal,localcontext
+        # Independent direct stationary-weight sum, using 50-digit Decimal
+        # arithmetic on each bounded analytic scenario; no Erlang B recurrence.
+        cases=[(10,600,60,0,6000,9000,2000,10),(1,600,300,0,5000,9000,0,10),
+               (100,600,60,20,8000,9000,0,5),(0,600,60,20,8000,9000,0,5),
+               (20,600,60,10,7500,5000,1000,30),(250,1800,120,20,8000,8500,2200,80),
+               (2,1800,180,60,9000,9500,0,15)]
+        expected=[]
+        with localcontext() as ctx:
+            ctx.prec=50
+            for calls,duration,handle,seconds,target,occ,shrink,cap in cases:
+                A=Decimal(calls*handle)/duration
+                load=(calls*handle*1000+duration//2)//duration
+                if not calls:
+                    expected.append([0,0,0,0,10000,0,0,'no_forecast_calls'])
+                    continue
+                from math import factorial
+                result=[load,'','','','','','','cap_insufficient']
+                for n in range(1,cap+1):
+                    if calls*handle*10000>duration*n*occ:continue
+                    rho=A/n
+                    tail=A**n/Decimal(factorial(n))/(1-rho)
+                    delay=tail/(sum(A**k/Decimal(factorial(k)) for k in range(n))+tail)
+                    service=1-delay*(-(Decimal(n)-A)*seconds/handle).exp()
+                    gap=service-Decimal(target)/10000
+                    if abs(gap)<=Decimal('1e-10'):
+                        result[-1]='boundary_review';break
+                    if gap>0:
+                        planned=(n*10000+9999-shrink)//(10000-shrink)
+                        result=[load,n,planned,round(delay*10000),round(service*10000),round(rho*10000),round(delay*handle/(n-A)*1000),'modeled_target_met'];break
+                expected.append(result)
+        for i in range(5000*scale):
+            key=f'I{i:05d}';j=i%len(cases)
+            inputs.append([key,*cases[j]]);outputs.append([key,*expected[j]])
+        return list(reversed(inputs)),outputs
     if profile=='menu_purchase_exact':
         cases=[
             ((10,15,300,7500),(4,2,200,10000),(100,250,300),[550,1,700,1,100,3,750,900,150,1,'purchase_required']),
@@ -1105,7 +1142,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"),(66,67,"product_quality_new_twentysixth"),(67,68,"product_quality_new_twentyseventh"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"),(66,67,"product_quality_new_twentysixth"),(67,68,"product_quality_new_twentyseventh"),(68,69,"product_quality_new_twentyeighth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=receipt_ledger(Path(state)/'product-qualification.json',PRODUCT_QUALITY_REVISION)
