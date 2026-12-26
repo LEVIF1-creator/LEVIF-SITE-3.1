@@ -17,8 +17,11 @@ def seed(db):
             "outputs":columns.split(","),
             "acceptance_tests":{"fixture":fixture,"expected":expected}
         })
-    import standalone_format as standalone
-    if standalone.approved_contracts(db):
-        titan_queue.enqueue(db,standalone.task_spec())
+    import format_registry as formats
+    approved=formats.approved_contracts(db)
+    for version,sku in approved.items():
+        format_module=formats.module_for_sku(sku)
+        if format_module and format_module.version()==version:
+            titan_queue.enqueue(db,format_module.task_spec())
     return titan_queue.metrics(db)
 

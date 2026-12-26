@@ -386,6 +386,11 @@ def tick(state, token):
             if standalone_proof is not None:envelope["standalone_app"]=encrypt(standalone_proof)
         except Exception:pass
         try:
+            import standalone_web
+            web_proof=standalone_web.private_snapshot(state,now)
+            if web_proof is not None:envelope["standalone_site"]=encrypt(web_proof)
+        except Exception:pass
+        try:
             import heritage_recovery
             heritage=heritage_recovery.public_snapshot(state,now)
             if heritage is not None:envelope["heritage_recipient"]=encrypt(heritage)

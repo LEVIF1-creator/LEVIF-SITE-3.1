@@ -257,19 +257,21 @@ def quality(p):
                         checks=build_make_code.verify_code_edition(p,base,contract,digest)
                     else:checks=build_make.verify_rule_edition(p,base,contract)
                     report.update(status="make_candidate_import_review_required",runtime_checks=checks,make_import_verified=False)
-        if p.parent.name=="standalone-apps":
-            import standalone_format as standalone
+        if p.parent.name in ("standalone-apps","standalone-sites"):
+            import format_registry as formats
             from contextlib import closing
-            if p.stem==standalone.SKU and (STATE/"titan-queue.db").is_file():
+            format_module=formats.module_for_sku(p.stem)
+            if format_module is not None and p.parent.name==format_module.DIRECTORY and (STATE/"titan-queue.db").is_file():
                 database=(STATE/"titan-queue.db").resolve()
                 if database!=(STATE/"titan-queue.db").absolute():raise ValueError("unsafe standalone database")
                 with closing(sqlite3.connect(database.as_uri()+"?mode=ro",uri=True,timeout=30)) as queue_db:
-                    admitted=standalone.verified_identity(queue_db)
-                    proven=any(json.loads(raw)==standalone.task_spec() for (raw,) in queue_db.execute("SELECT spec FROM titan_tasks WHERE state='built' AND artifact_sha256=?",(report["sha256"],)))
+                    admitted=format_module.verified_identity(queue_db)
+                    proven=any(json.loads(raw)==format_module.task_spec() for (raw,) in queue_db.execute("SELECT spec FROM titan_tasks WHERE state='built' AND artifact_sha256=?",(report["sha256"],)))
                 if admitted and proven and shutil.which("node"):
-                    proof=standalone.verify(p)
-                    report.update(status="webapp_candidate_browser_review_required",runtime_fixture_passed=False,
-                                  runtime_checks=["exact_archive","local_csp","static_control_labels","independent_state_machine","portable_backup_validation"],standalone_contract_verified=True,browser_ui_passed=False)
+                    proof=format_module.verify(p)
+                    app=format_module.GENERATOR=="standalone_app"
+                    report.update(status="webapp_candidate_browser_review_required" if app else "site_candidate_browser_review_required",runtime_fixture_passed=False,
+                                  runtime_checks=["exact_archive","local_csp","static_control_labels","independent_state_machine" if app else "independent_arithmetic_and_configuration","portable_backup_validation" if app else "unsubmitted_request_validation"],standalone_contract_verified=True,browser_ui_passed=False)
                 elif admitted and proven:report.update(status="site_candidate_node_runtime_required")
         if p.parent.name=="static-sites" and p.stem.endswith("-SITE-V1"):
             import build_web
@@ -384,8 +386,8 @@ def cycle(publish=True):
     STATE.mkdir(parents=True,exist_ok=True)
     innovation_titles={}
     innovation_occupations={}
-    standalone_active=False
-    import standalone_format as standalone
+    standalone_active=set()
+    import format_registry as formats
     if (STATE/'titan-queue.db').is_file():
         import titan_innovation,build_utilities
         with closing(sqlite3.connect(STATE/'titan-queue.db',timeout=30)) as queue_db:
@@ -393,7 +395,7 @@ def cycle(publish=True):
             innovation_titles=titan_innovation.public_titles(queue_db)
             import titan_discovery
             innovation_occupations=titan_discovery.public_specific_occupations(queue_db)
-            standalone_active=standalone.verified_identity(queue_db)
+            standalone_active={m.SKU for m in formats.MODULES.values() if m.verified_identity(queue_db)}
     with closing(sqlite3.connect(STATE/"factory.db")) as db:
         db.execute("create table if not exists inventory(path text primary key, report text, updated real)")
         paths=discover()+sorted((STATE/"output").rglob("*.zip"))
@@ -409,8 +411,9 @@ def cycle(publish=True):
         import build_utilities
         def archive_policy(p):
             stem=p.stem
-            if stem==standalone.SKU:
-                return policy+":"+standalone.version()+(":active" if standalone_active else ":inactive")
+            format_module=formats.module_for_sku(stem)
+            if format_module is not None:
+                return policy+":"+format_module.version()+(":active" if stem in standalone_active else ":inactive")
             if stem.startswith("FLUX-PY-INNOV-"):
                 base=stem
                 for suffix in ("-DESKTOP-V1","-WEBAPP-V1","-ANALYSIS-V1","-SITE-V1","-MAKE-V1"):
@@ -499,10 +502,11 @@ def cycle(publish=True):
         family=families.get(record["status"])
         if not family:continue
         public.append({"sku":sku,"title":innovation_titles.get(sku,sku.removeprefix("FLUX-PY-").removesuffix("-001").replace("-"," ").title()),"brand":"LEVIF FLUX","family":family,"status":"fixture_tested" if family=="Python" else "technical_candidate","payment_enabled":False,"sha256":record["variants"][0]["sha256"]})
-        if (family=="Python" or sku==standalone.SKU) and sku in innovation_occupations:public[-1]["occupation_codes"]=innovation_occupations[sku]
-        if sku==standalone.SKU:
-            public[-1]["title"]=standalone.TITLE
-            public[-1]["description"]=standalone.DESCRIPTION
+        format_module=formats.module_for_sku(sku)
+        if (family=="Python" or format_module is not None) and sku in innovation_occupations:public[-1]["occupation_codes"]=innovation_occupations[sku]
+        if format_module is not None:
+            public[-1]["title"]=format_module.TITLE
+            public[-1]["description"]=format_module.DESCRIPTION
         if family=="Make" and "exact_scenario_design" in record['variants'][0].get('technical_evidence',{}).get('runtime_checks',[]):
             base=sku.removesuffix('-MAKE-V1')
             if base in innovation_titles:public[-1]['title']=innovation_titles[base]+' — Make'
@@ -548,7 +552,7 @@ def cycle(publish=True):
         tables={r[0] for r in db.execute("select name from sqlite_master where type='table'")}
         jobs=[{"family":f,"fingerprint":fp,"status":st,"detail":json.loads(d)} for f,fp,st,d in db.execute("select family,fingerprint,status,detail from production_jobs")] if "production_jobs" in tables else []
     from collections import Counter
-    metrics={"timestamp":time.time(),"unique_skus":catalog["unique_skus"],"unique_archives":catalog["unique_archives"],"status_counts":dict(Counter(r["status"] for r in catalog["products"])),"functional_candidates":sum(r["status"]=="functional_candidate_business_review_required" for r in catalog["products"]),"webapp_editions":sum(r["status"]=="webapp_candidate_browser_review_required" and r["sku"]!=standalone.SKU for r in catalog["products"]),"standalone_app_candidates":sum(r["status"]=="webapp_candidate_browser_review_required" and r["sku"]==standalone.SKU for r in catalog["products"]),"analysis_apps":sum(r["status"]=="analysis_app_candidate_browser_review_required" for r in catalog["products"]),"make_editions":sum(r["status"]=="make_candidate_import_review_required" for r in catalog["products"]),"static_sites":sum(r["status"]=="site_candidate_browser_review_required" for r in catalog["products"]),"commercially_qualified":0,"disk_free_bytes":shutil.disk_usage(STATE).free,"jobs":jobs}
+    metrics={"timestamp":time.time(),"unique_skus":catalog["unique_skus"],"unique_archives":catalog["unique_archives"],"status_counts":dict(Counter(r["status"] for r in catalog["products"])),"functional_candidates":sum(r["status"]=="functional_candidate_business_review_required" for r in catalog["products"]),"webapp_editions":sum(r["status"]=="webapp_candidate_browser_review_required" and r["sku"] not in formats.SKUS for r in catalog["products"]),"standalone_app_candidates":sum(r["status"]=="webapp_candidate_browser_review_required" and r["sku"] in formats.SKUS for r in catalog["products"]),"analysis_apps":sum(r["status"]=="analysis_app_candidate_browser_review_required" for r in catalog["products"]),"make_editions":sum(r["status"]=="make_candidate_import_review_required" for r in catalog["products"]),"static_sites":sum(r["status"]=="site_candidate_browser_review_required" and r["sku"] not in formats.SKUS for r in catalog["products"]),"standalone_site_candidates":sum(r["status"]=="site_candidate_browser_review_required" and r["sku"] in formats.SKUS for r in catalog["products"]),"commercially_qualified":0,"disk_free_bytes":shutil.disk_usage(STATE).free,"jobs":jobs}
     tmp=STATE/"metrics.tmp"
     tmp.write_text(json.dumps(metrics,ensure_ascii=False,indent=2),encoding="utf8")
     tmp.replace(STATE/"metrics.json")
@@ -1265,7 +1269,10 @@ def titan_plan(settings=None):
         def app_build_enabled():
             current=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
             return control_api.enabled(current,"apps")
-        results=titan_build.run(db,STATE,inspect,privacy_gate,limit=limits["batch"],workers=limits["workers"],should_continue=build_enabled,app_enabled=app_build_enabled) if limits["batch"] and control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,"approved_build") else []
+        def web_build_enabled():
+            current=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
+            return control_api.enabled(current,"web")
+        results=titan_build.run(db,STATE,inspect,privacy_gate,limit=limits["batch"],workers=limits["workers"],should_continue=build_enabled,app_enabled=app_build_enabled,web_enabled=web_build_enabled) if limits["batch"] and control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,"approved_build") else []
         report.update(titan_queue.metrics(db))
         report['last_batch']=results
         import titan_unique,build_utilities
@@ -1314,7 +1321,7 @@ def titan_plan(settings=None):
             if remaining_build and control_api.enabled(settings,"design_and_build") and control_api.enabled(settings,"approved_build"):
                 design_status("local_proposal_build")
                 titan_design.seed(db)
-                results.extend(titan_build.run(db,STATE,inspect,privacy_gate,limit=remaining_build,workers=limits["workers"],should_continue=build_enabled,app_enabled=app_build_enabled))
+                results.extend(titan_build.run(db,STATE,inspect,privacy_gate,limit=remaining_build,workers=limits["workers"],should_continue=build_enabled,app_enabled=app_build_enabled,web_enabled=web_build_enabled))
                 report.update(titan_queue.metrics(db))
                 report["last_batch"]=results
                 report["functional_uniqueness"]=titan_unique.audit(build_utilities.PROGRAMS)
@@ -1323,7 +1330,7 @@ def titan_plan(settings=None):
         # Keep every existing edition; independent applications/sites still use the
         # existing production builders. Do not spend automatic design cycles on clones.
         report["production_policy"]={"distinct_functions_first":True,"derived_webapps_and_sites":False,
-                                     "make_is_paired_format":True,"standalone_app_contracts":True}
+                                     "make_is_paired_format":True,"standalone_app_contracts":True,"standalone_site_contracts":True}
         design_status("webapp_editions")
         report["webapp_editions"]=revise_preserved_format(db,STATE,settings,budget("webapp_editions",settings),"apps")
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
@@ -1359,7 +1366,7 @@ def titan_plan(settings=None):
     tmp.write_text(json.dumps(report,indent=2),encoding="utf8")
     tmp.replace(STATE/"titan-plan.json")
     innovation=report["innovation"]
-    print("TITAN | fabrication="+str(innovation["manufactured_products"])+" | prototypes="+str(innovation["verified_experimental_archives"])+" | applications indépendantes="+str(innovation.get("manufactured_standalone_apps",0))+" | total distinct="+str(innovation.get("manufactured_distinct_total",innovation["manufactured_products"]))+" | nouveaux besoins="+str(report.get("discovery",{}).get("new_candidates","-"))+" | revue métier="+str(innovation["needs"].get("business_review_pending",0)),flush=True)
+    print("TITAN | fabrication="+str(innovation["manufactured_products"])+" | prototypes="+str(innovation["verified_experimental_archives"])+" | applications indépendantes="+str(innovation.get("manufactured_standalone_apps",0))+" | sites indépendants="+str(innovation.get("manufactured_standalone_sites",0))+" | total distinct="+str(innovation.get("manufactured_distinct_total",innovation["manufactured_products"]))+" | nouveaux besoins="+str(report.get("discovery",{}).get("new_candidates","-"))+" | revue métier="+str(innovation["needs"].get("business_review_pending",0)),flush=True)
 
 def titan_storage_audit():
     from contextlib import closing
@@ -1415,6 +1422,7 @@ def throughput_report(stages,started_cycle):
     counters={"unique_skus":metrics.get("unique_skus"),"functional_candidates":metrics.get("functional_candidates"),
               "manufactured_products":innovation.get("manufactured_products"),
               "manufactured_standalone_apps":innovation.get("manufactured_standalone_apps"),
+              "manufactured_standalone_sites":innovation.get("manufactured_standalone_sites"),
               "manufactured_distinct_total":innovation.get("manufactured_distinct_total",innovation.get("manufactured_products")),"verified_experimental_archives":innovation.get("verified_experimental_archives"),
               "business_review_pending":needs.get("business_review_pending",0) if plan else None,
               "commercially_qualified":metrics.get("commercially_qualified"),

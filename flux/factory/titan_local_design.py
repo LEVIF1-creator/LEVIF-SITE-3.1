@@ -2,11 +2,14 @@
 import hashlib,json,urllib.request,time
 import titan_innovation
 import standalone_format as standalone
+import standalone_web as web
+import format_registry as formats
 
-DESIGN_REVISION=9
+DESIGN_REVISION=10
 # Forty explicitly specified operational tasks already in the FLUX catalogue
 # (N1209 and D1438). Exact source identities, not an assertion of market demand.
 OPERATIONAL_NEED_IDS=frozenset((
+    '09b2ab64b500fc0ba81fdda91336721353cc8385518c02de175ba9e79670ff84', # Researched configurable quotation site need (D1401).
     'e5c12709621ed5fe810d2454e1456ee533dee216ddb5277adc0def4665d993bd', # Researched interactive handover app need (M1402).
     'da3c1f33f59d11f872b5cd2b0b7f90c2b504770c054d7fd51cc208e2945f794b', # Researched frequency-distribution need (H1502).
     '0a9e756f20185c07aa57a2d89184d581caf03cda2aaa424b49aeab4ef03bb634',
@@ -60,8 +63,8 @@ def operational_priority(need_id):
 
 # Only these closed, independently testable families can reach automatic manufacturing.
 PRODUCTION_KINDS=("pipeline","audit","reconcile","formula","compose","group")
-REVIEWED_KINDS=(*PRODUCTION_KINDS,"group_formula","histogram",standalone.KIND)
-PRODUCTION_CANONICAL=frozenset(("pipeline","audit","reconcile","formula","group_formula","histogram",standalone.KIND))
+REVIEWED_KINDS=(*PRODUCTION_KINDS,"group_formula","histogram",standalone.KIND,web.KIND)
+PRODUCTION_CANONICAL=frozenset(("pipeline","audit","reconcile","formula","group_formula","histogram",*formats.KINDS))
 
 # Adapted to declarative contracts from the existing ECC integration branch:
 # a73a25ae089b43aa59eb516204582224af13cb2d, upstream/agents/planner.md and
@@ -95,6 +98,7 @@ def need_supported_kinds(title,benefit,feedback=()):
     if group and reduction and row_calc:kinds.add("group_formula")
     if row_calc:kinds.add("compose")
     if histogram_need(title,benefit):kinds.add("histogram")
+    if quote_site_need(title,benefit):return {"no_fit",web.KIND}
     if handover_need(title,benefit):return {"no_fit",standalone.KIND}
     # Two distinct mismatch reviews for the same need/family are evidence
     # to explore a different family, rather than more variants of that one.
@@ -128,10 +132,19 @@ def handover_need(title,benefit):
                     re.search(r"\b(?:justificatif\w*|preuve\w*|evidence)\b",plain) and
                     re.search(r"\b(?:interactive?|application|interface|formulaire)\b",plain)))
 
+def quote_site_need(title,benefit):
+    import re,unicodedata
+    plain=unicodedata.normalize("NFKD"," ".join(str(x or "") for x in (title,benefit)).casefold()).encode("ascii","ignore").decode()
+    return int(bool(re.search(r"\b(?:site web|site vitrine|website|vitrine)\b",plain) and
+                    re.search(r"\b(?:devis|estimation|estimate|quote)\b",plain) and
+                    re.search(r"\b(?:tarifs?|prix|price|pricing)\b",plain) and
+                    re.search(r"\b(?:quantites?|quantities|options?|configur\w*)\b",plain)))
+
 def grammar_reopen(previous,revision,title,benefit):
     if revision==7:return int(previous<6 or grouped_need(title,benefit))
     if revision==8:return int(previous<6 or (previous<7 and grouped_need(title,benefit)) or histogram_need(title,benefit))
     if revision==9:return int(previous<6 or (previous<7 and grouped_need(title,benefit)) or (previous<8 and histogram_need(title,benefit)) or handover_need(title,benefit))
+    if revision==10:return int(previous<6 or (previous<7 and grouped_need(title,benefit)) or (previous<8 and histogram_need(title,benefit)) or (previous<9 and handover_need(title,benefit)) or quote_site_need(title,benefit))
     return 1
 
 def init_gaps(db):
@@ -185,6 +198,7 @@ def reviewed_format(memory,kinds=None):
             "items":obj({"capability":choice(handles),"arguments":array(("a","b","c","d","0","1","100","10000","s1","s2"),2,4)})}))
     alternatives.append(branch("histogram"))
     alternatives.append(branch(standalone.KIND))
+    alternatives.append(branch(web.KIND))
     alternatives.append(branch("no_fit"))
     alternatives.append(branch("no_fit",gap=choice(NO_FIT_GAPS)))
     if kinds is not None:alternatives=[b for b in alternatives if b["properties"]["kind"]["enum"][0] in kinds]
@@ -258,7 +272,7 @@ def compact_need(context):
 
 def compiler_review_context(spec):
     """The actual deterministic input/output schema, not an AI-invented promise."""
-    if spec.get("kind")==standalone.KIND:return standalone.review_context()
+    if spec.get("kind") in formats.KINDS:return formats.module(spec["kind"]).review_context()
     header,columns,fixture,expected,_=titan_innovation.COMPILERS[spec["kind"]](spec)
     # Many workflows emit exceptions or aggregate rows, not one output per input.
     # Do not present an arbitrary first input and first issue as a matched pair.
@@ -308,7 +322,7 @@ def review_pending(db,limit,model,should_continue,before_request=lambda:True):
             result["rejected"]+=1
             reason("invalid_snapshot")
             continue
-        if spec.get("kind") not in PRODUCTION_CANONICAL or (spec.get("kind")=="histogram" and not histogram_need(data.get("title"),data.get("benefit"))) or (spec.get("kind")==standalone.KIND and not handover_need(data.get("title"),data.get("benefit"))):
+        if spec.get("kind") not in PRODUCTION_CANONICAL or (spec.get("kind")=="histogram" and not histogram_need(data.get("title"),data.get("benefit"))) or (spec.get("kind")==standalone.KIND and not handover_need(data.get("title"),data.get("benefit"))) or (spec.get("kind")==web.KIND and not quote_site_need(data.get("title"),data.get("benefit"))):
             # Preserve the proposal and trace, but do not spend a scarce review request
             # on a family that the existing automatic admission gate cannot approve.
             with db:

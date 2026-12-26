@@ -3,6 +3,7 @@ import hashlib,tempfile,zipfile,os,shutil
 from pathlib import Path
 import build_utilities,titan_queue
 import standalone_format as standalone
+import format_registry as formats
 
 def reconcile_built(db,state,contracts,inspect,privacy_gate,limit=50,standalone_contracts=None):
     """Repair missing exact ZIPs from existing staging; never replace a different version."""
@@ -29,11 +30,12 @@ def reconcile_built(db,state,contracts,inspect,privacy_gate,limit=50,standalone_
     for task_id, raw, key in rows:
         try:
             spec=json.loads(raw)
+            format_module=None
             if spec.get("generator")=="utility" and spec.get("generator_version") in contracts:
                 sku,_=contracts[spec["generator_version"]]
                 output=utility_output
-            elif spec==standalone.task_spec() and spec.get("generator_version") in standalone_contracts:
-                sku=standalone_contracts[spec["generator_version"]];output=state/"output"/standalone.DIRECTORY
+            elif (format_module:=formats.module_for_task(spec)) and spec.get("generator_version") in standalone_contracts:
+                sku=standalone_contracts[spec["generator_version"]];output=state/"output"/format_module.DIRECTORY
             else:
                 counts["unsupported_version"]+=1
                 continue
@@ -50,13 +52,13 @@ def reconcile_built(db,state,contracts,inspect,privacy_gate,limit=50,standalone_
                     if not exact(dest,key):error="archive_conflict"
                     else:counts["verified"]+=1
                 elif backup is None or backup.resolve()!=backup or not exact(source,key):
-                    if spec.get("generator")==standalone.GENERATOR and shutil.which("node"):
+                    if format_module is not None and shutil.which("node"):
                         # Deterministic reconstruction is safe only when the exact
                         # immutable previously recorded SHA is reproduced. It is
                         # never a new product and never replaces an existing ZIP.
                         output.mkdir(parents=True,exist_ok=True)
                         with tempfile.TemporaryDirectory(dir=output) as d:
-                            staged=standalone.build(Path(d),sku);standalone.verify(staged)
+                            staged=format_module.build(Path(d),sku);format_module.verify(staged)
                             if exact(staged,key):
                                 inspect(staged)
                                 with zipfile.ZipFile(staged) as z:privacy_gate(z)
@@ -91,7 +93,7 @@ def reconcile_built(db,state,contracts,inspect,privacy_gate,limit=50,standalone_
         db.execute("INSERT OR REPLACE INTO artifact_recovery_cursor VALUES(1,?)",(rows[-1][0] if rows else "",))
     return {"checked":len(rows),"counts":dict(counts)}
 
-def run(db,state,inspect,privacy_gate,limit=10,workers=1,should_continue=lambda:True,app_enabled=lambda:True):
+def run(db,state,inspect,privacy_gate,limit=10,workers=1,should_continue=lambda:True,app_enabled=lambda:True,web_enabled=lambda:True):
     """Bounded workers inside the existing factory; SQLite stays on the owner thread."""
     from concurrent.futures import ThreadPoolExecutor
     state=Path(state)
@@ -106,8 +108,11 @@ def run(db,state,inspect,privacy_gate,limit=10,workers=1,should_continue=lambda:
     # This never creates a different ZIP for an existing immutable identity.
     from factory_control import atomic_json
     import time
-    standalone_contracts=standalone.approved_contracts(db)
-    recovery=reconcile_built(db,state,contracts,inspect,privacy_gate,standalone_contracts=standalone_contracts if app_enabled() else {})
+    standalone_contracts=formats.approved_contracts(db)
+    def format_enabled(m):
+        return app_enabled() if m.GENERATOR=="standalone_app" else web_enabled()
+    recovery_contracts={version:sku for version,sku in standalone_contracts.items() if format_enabled(formats.module_for_sku(sku))}
+    recovery=reconcile_built(db,state,contracts,inspect,privacy_gate,standalone_contracts=recovery_contracts)
     atomic_json(state/"artifact-recovery.json",{"updated_at":time.time(),**recovery})
     def member_hashes(path):
         inspect(path)
@@ -119,14 +124,15 @@ def run(db,state,inspect,privacy_gate,limit=10,workers=1,should_continue=lambda:
     def build_task(task):
         try:
             spec=task["spec"]
-            if spec["generator"]==standalone.GENERATOR:
-                if spec!=standalone.task_spec() or spec["generator_version"] not in standalone_contracts:raise ValueError("unapproved standalone contract")
+            if spec["generator"] in formats.GENERATORS:
+                format_module=formats.module_for_task(spec)
+                if format_module is None or spec["generator_version"] not in standalone_contracts:raise ValueError("unapproved standalone contract")
                 sku=standalone_contracts[spec["generator_version"]]
-                app_output=state.resolve()/"output"/standalone.DIRECTORY
+                app_output=state.resolve()/"output"/format_module.DIRECTORY
                 if app_output.resolve()!=app_output:raise ValueError("unsafe application directory")
                 app_output.mkdir(parents=True,exist_ok=True)
                 with tempfile.TemporaryDirectory(dir=state) as d:
-                    archive=standalone.build(Path(d),sku);standalone.verify(archive)
+                    archive=format_module.build(Path(d),sku);format_module.verify(archive)
                     expected=member_hashes(archive);dest=app_output/archive.name
                     if dest.is_symlink():raise ValueError("unsafe destination")
                     if not dest.exists():
@@ -179,7 +185,9 @@ def run(db,state,inspect,privacy_gate,limit=10,workers=1,should_continue=lambda:
     with ThreadPoolExecutor(max_workers=workers) as pool:
         while len(results)<budget and should_continue():
             if shutil.disk_usage(state).free<2*1024**3:break
-            exclusions=() if standalone_contracts and app_enabled() and shutil.which("node") else (standalone.GENERATOR,)
+            enabled_node=bool(shutil.which("node"))
+            exclusions=tuple(m.GENERATOR for m in formats.MODULES.values()
+                             if not enabled_node or m.version() not in standalone_contracts or not format_enabled(m))
             tasks=titan_queue.claim(db,min(workers,budget-len(results)),exclude_generators=exclusions)
             if not tasks:break
             # At most one short wave is in flight. All claimed work has a lease.
