@@ -3,7 +3,7 @@ import unittest,tempfile,os,pathlib,sqlite3,io,json
 from unittest.mock import patch
 from init_db import initialize
 from import_catalogue import ingest
-from server import application
+from server import application,fulfill
 class HTTP(unittest.TestCase):
     def test_public_routes_closed_by_default(self):
         with tempfile.TemporaryDirectory() as d:
@@ -19,9 +19,9 @@ class HTTP(unittest.TestCase):
                 s,x=request('/catalogue','q=stock&family=Python');self.assertEqual(s,'200 OK');self.assertEqual(len(x['items']),1)
                 s,x=request('/product','sku=FIXTURE');self.assertEqual(s,'200 OK');self.assertIsNone(x['checkout'])
                 self.assertEqual(request('/product','sku=missing')[0],'404 Not Found')
-                self.assertEqual(request('/download')[0],'401 Unauthorized')
+                self.assertEqual(request('/download')[0],'503 Service Unavailable')
 
-    def test_return_unlock_only_paid_exact_offer(self):
+    def test_retired_http_closed_and_exact_offer_helper_remains_offline(self):
         import hashlib
         with tempfile.TemporaryDirectory() as d:
             root=pathlib.Path(d); p=str(root/'market.db');initialize(p)
@@ -37,22 +37,35 @@ class HTTP(unittest.TestCase):
                 env={'REQUEST_METHOD':method,'PATH_INFO':path,'CONTENT_LENGTH':str(len(raw)),'wsgi.input':io.BytesIO(raw),'HTTP_ORIGIN':origin,'HTTP_COOKIE':cookie}
                 body=b''.join(application(env,lambda status,headers:response.append((status,dict(headers)))))
                 return response[0][0],response[0][1],body
-            with patch.dict(os.environ,{'FLUX_MARKET_DB':p,'FLUX_PRIVATE_FILES':d,'FLUX_ORDER_SECRET':'fixture-secret','FLUX_CHECKOUT_OPEN':'false'}),patch('server.stripe_session',return_value=session):
-                self.assertEqual(request('/download','GET')[0],'401 Unauthorized')
-                self.assertEqual(request('/unlock',origin='https://example.invalid')[0],'403 Forbidden')
-                session['payment_status']='unpaid'
-                self.assertEqual(request('/unlock')[0],'409 Conflict')
-                session['payment_status']='paid';session['amount_total']=1
-                self.assertEqual(request('/unlock')[0],'400 Bad Request')
-                session['amount_total']=2900
-                status,headers,body=request('/unlock')
-                self.assertEqual(status,'200 OK');self.assertEqual(json.loads(body)['sku'],'FIXTURE')
-                cookie=headers['Set-Cookie'].split(';')[0]
-                self.assertIn('HttpOnly',headers['Set-Cookie'])
-                self.assertEqual(request('/download','GET',cookie)[2],payload)
-                self.assertEqual(request('/unlock')[0],'200 OK')
+            with patch.dict(os.environ,{'FLUX_MARKET_DB':p,'FLUX_PRIVATE_FILES':d,'FLUX_ORDER_SECRET':'fixture-secret','FLUX_CHECKOUT_OPEN':'false'}),patch('server.stripe_session',return_value=session) as stripe:
+                # The old business-logic helper is exercised directly in a disposable DB.
+                # Positive HTTP delivery is now covered by V17 authenticated encrypted tests.
+                with closing(sqlite3.connect(p)) as db, db:
+                    db.row_factory=sqlite3.Row
+                    session['payment_status']='unpaid'
+                    with self.assertRaises(ValueError):fulfill(db,session)
+                    session['payment_status']='paid';session['amount_total']=1
+                    with self.assertRaises(ValueError):fulfill(db,session)
+                    session['amount_total']=2900
+                    token=fulfill(db,session)
+                    self.assertEqual(token,fulfill(db,session))
+                    stored=db.execute('SELECT token_hash,revoked FROM orders').fetchall()
+                    self.assertEqual(len(stored),1)
+                    self.assertEqual(stored[0]['token_hash'],hashlib.sha256(token.encode()).hexdigest())
+                    self.assertEqual(stored[0]['revoked'],0)
+                cookie='flux_purchase='+token
+                for path,method,supplied_cookie,origin in (
+                        ('/download','GET','','https://levif-art.fr'),
+                        ('/unlock','POST','','https://example.invalid'),
+                        ('/unlock','POST','','https://levif-art.fr'),
+                        ('/download','GET',cookie,'https://levif-art.fr')):
+                    status,headers,body=request(path,method,supplied_cookie,origin)
+                    self.assertEqual(status,'503 Service Unavailable')
+                    self.assertNotIn('Set-Cookie',headers)
+                    self.assertFalse(json.loads(body)['checkout_open'])
                 with closing(sqlite3.connect(p)) as db, db:
                     self.assertEqual(db.execute('SELECT count(*) FROM orders').fetchone()[0],1)
                     db.execute('UPDATE orders SET revoked=1')
-                self.assertEqual(request('/unlock')[0],'403 Forbidden')
-                self.assertEqual(request('/download','GET',cookie)[0],'404 Not Found')
+                self.assertEqual(request('/unlock')[0],'503 Service Unavailable')
+                self.assertEqual(request('/download','GET',cookie)[0],'503 Service Unavailable')
+                stripe.assert_not_called()

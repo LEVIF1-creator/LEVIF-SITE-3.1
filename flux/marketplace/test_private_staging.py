@@ -7,7 +7,7 @@ from init_db import initialize
 from import_catalogue import ingest
 from qualify_release import qualify
 from register_release import bind_offer
-from server import application
+from server import application,fulfill
 
 class PrivateStaging(unittest.TestCase):
     def setUp(self):
@@ -54,7 +54,7 @@ class PrivateStaging(unittest.TestCase):
         self.save_manifest()
         with self.assertRaises(ValueError):self.run_import(True)
         with self.assertRaises(ValueError):import_staging(self.inbox,self.public,self.public,True)
-    def test_end_to_end_review_and_authorized_download(self):
+    def test_end_to_end_review_retired_http_remains_closed(self):
         self.run_import(True)
         dbpath=self.root/"market.db"
         initialize(dbpath)
@@ -76,17 +76,28 @@ class PrivateStaging(unittest.TestCase):
             env["wsgi.input"]=io.BytesIO(raw)
             body=b"".join(application(env,lambda status,headers:response.append((status,dict(headers)))))
             return response[0][0],response[0][1],body
-        with patch.dict(os.environ,{"FLUX_MARKET_DB":str(dbpath),"FLUX_PRIVATE_FILES":str(self.private),"FLUX_ORDER_SECRET":"fixture-only","FLUX_CHECKOUT_OPEN":"false"}),patch("server.stripe_session",return_value=session):
+        with patch.dict(os.environ,{"FLUX_MARKET_DB":str(dbpath),"FLUX_PRIVATE_FILES":str(self.private),"FLUX_ORDER_SECRET":"fixture-only","FLUX_CHECKOUT_OPEN":"false"}),patch("server.stripe_session",return_value=session) as stripe:
             self.assertIsNone(json.loads(request("/product",query="sku="+self.sku)[2])["checkout"])
-            self.assertEqual(request("/download")[0],"401 Unauthorized")
-            session["payment_status"]="unpaid"
-            self.assertEqual(request("/unlock","POST")[0],"409 Conflict")
-            session["payment_status"]="paid"
-            status,headers,_=request("/unlock","POST")
-            self.assertEqual(status,"200 OK")
-            cookie=headers["Set-Cookie"].split(";")[0]
-            self.assertEqual(request("/download",cookie=cookie)[2],self.payload)
+            # Retain exact local registration, hash, and purchase-helper evidence.
+            # The insecure legacy HTTP path is no longer a delivery success criterion.
+            with closing(sqlite3.connect(dbpath)) as db,db:
+                db.row_factory=sqlite3.Row
+                session["payment_status"]="unpaid"
+                with self.assertRaises(ValueError):fulfill(db,session)
+                session["payment_status"]="paid"
+                token=fulfill(db,session)
+                self.assertEqual(db.execute("SELECT COUNT(*) FROM orders").fetchone()[0],1)
+            self.assertEqual((self.private/self.key).read_bytes(),self.payload)
+            cookie="flux_purchase="+token
+            for path,method,current_cookie in (("/download","GET",""),("/unlock","POST",""),("/download","GET",cookie)):
+                status,headers,body=request(path,method,cookie=current_cookie)
+                self.assertEqual(status,"503 Service Unavailable")
+                self.assertNotIn("Set-Cookie",headers)
+                self.assertFalse(json.loads(body)["checkout_open"])
             (self.private/self.key).write_bytes(b"tampered")
+            with closing(sqlite3.connect(dbpath)) as db,db:
+                db.row_factory=sqlite3.Row
+                with self.assertRaises(ValueError):qualify(db,self.private,review)
+                db.execute("UPDATE orders SET revoked=1")
             self.assertEqual(request("/download",cookie=cookie)[0],"503 Service Unavailable")
-            with closing(sqlite3.connect(dbpath)) as db,db:db.execute("UPDATE orders SET revoked=1")
-            self.assertEqual(request("/download",cookie=cookie)[0],"404 Not Found")
+            stripe.assert_not_called()

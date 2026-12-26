@@ -24,11 +24,19 @@ def fulfill(db,s):
     token=hmac.new(os.environ['FLUX_ORDER_SECRET'].encode(),s['id'].encode(),hashlib.sha256).hexdigest()
     with db:db.execute('INSERT OR IGNORE INTO orders(session_id,link_id,email,token_hash,created) VALUES(?,?,?,?,?)',(s['id'],offer['link_id'],email,hashlib.sha256(token.encode()).hexdigest(),int(time.time())))
     return token
+LEGACY_PAYMENT_HTTP_PATHS=frozenset(('/unlock','/webhook','/download','/account/download'))
+
 def application(env,start):
     def reply(status,data,extra=()):
         body=json.dumps(data,ensure_ascii=False).encode();start(status,[('Content-Type','application/json; charset=utf-8'),('Cache-Control','no-store'),('X-Content-Type-Options','nosniff'),('Content-Length',str(len(body)))]+list(extra));return [body]
     path=env.get('PATH_INFO','');method=env.get('REQUEST_METHOD');q=urllib.parse.parse_qs(env.get('QUERY_STRING',''))
     def val(k):return q.get(k,[''])[0][:256]
+    # This legacy service does not revalidate refunds/disputes or deliver authenticated
+    # encrypted archives. Keep its direct helpers for offline regression tests only.
+    # Secure sandbox transport is the separate V17 loopback Node handler. No checkout
+    # flag or inherited credential may reopen these old HTTP paths.
+    if path in LEGACY_PAYMENT_HTTP_PATHS:
+        return reply('503 Service Unavailable',{'checkout_open':False,'status':'secure_delivery_not_available'})
     try:
         with closing(sqlite3.connect(os.environ['FLUX_MARKET_DB'])) as db, db:
             db.row_factory=sqlite3.Row
@@ -47,9 +55,8 @@ def application(env,start):
             if method=='GET' and path=='/product':
                 p=db.execute('SELECT * FROM products WHERE sku=? AND published=1',(val('sku'),)).fetchone()
                 if not p:return reply('404 Not Found',{})
-                offer=db.execute('SELECT o.url FROM offers o JOIN releases r USING(sku,version) WHERE o.sku=? AND o.enabled=1 AND r.verified=1 AND o.amount=? AND o.currency=? ORDER BY o.version DESC LIMIT 1',(p['sku'],p['price_cents'],p['currency'])).fetchone()
-                url=offer['url'] if offer and os.getenv('FLUX_CHECKOUT_OPEN')=='true' and urllib.parse.urlsplit(offer['url']).netloc=='buy.stripe.com' and offer['url'].startswith('https://') else None
-                return reply('200 OK',dict(product=dict(p),checkout=url))
+                # Catalogue data stays available, but never expose an unusable legacy checkout.
+                return reply('200 OK',dict(product=dict(p),checkout=None))
             if method=='POST' and path=='/unlock':
                 if env.get('HTTP_ORIGIN')!='https://levif-art.fr':return reply('403 Forbidden',{})
                 n=int(env.get('CONTENT_LENGTH') or 0)
