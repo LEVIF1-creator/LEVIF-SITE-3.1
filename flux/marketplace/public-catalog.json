@@ -848,6 +848,19 @@
       "description": "Compare le périmètre des offres sur les références, unités, quantités et devises attendues. Chiffre uniquement les offres entièrement comparables, sans choisir de fournisseur."
     },
     {
+      "sku": "FLUX-PY-INNOV-1AB4AB37103DA61C741C5068303E94CEC7EF15647842F46323BB27F5F2E60690",
+      "title": "Contrôle statistique des proportions non conformes à effectif variable",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "2dfdfdb40fae5ee6ad741e7f6455e93b46558ad40d23c0ce356e22649698d3d1",
+      "occupation_codes": [
+        "H1502"
+      ],
+      "description": "Analyse les changements de proportion d’unités non conformes sur des échantillons de tailles variables, avec une référence séparée, limites entières exactes et signalement des effectifs insuffisants. Repère les écarts à examiner sans approuver ni refuser un lot."
+    },
+    {
       "sku": "FLUX-PY-INNOV-1B8895B0A4E999F326B89B398D370A5A22DBC38DC73886D8A1F5AC3B57A90E06",
       "title": "E-commerce — Contrôle des totaux de panier et des remises",
       "brand": "LEVIF FLUX",
