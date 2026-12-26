@@ -2185,3 +2185,63 @@ _KM_EXAMPLE='A,U0,2,failure,4\nA,U1,2,right_censored,4\nA,U2,4,failure,4\nA,U3,5
 WORKFLOWS['QUALITY-EXACT-RIGHT-CENSORED-RELIABILITY']=(_KM_HEADER,_KM_OUTPUT,_KM_EXAMPLE,[['A', 'curve', '2', '4', '4', '1', '1', '750000', '216506', '', '', '', '', 'failure_observed'], ['A', 'curve', '4', '4', '2', '1', '0', '375000', '286411', '', '', '', '', 'failure_observed'], ['A', 'curve', '5', '4', '1', '0', '1', '375000', '286411', '', '', '', '', 'right_censor_only'], ['A', 'summary', '4', '4', '', '2', '2', '375000', '286411', '3500', '2', '4', '', 'observational_estimate'], ['B', 'curve', '5', '4', '4', '0', '4', '1000000', '', '', '', '', '', 'right_censor_only'], ['B', 'summary', '4', '4', '', '0', '4', '1000000', '', '4000', '', '', '', 'no_observed_failures'], ['C', 'curve', '0', '3', '3', '3', '0', '0', '', '', '', '', '', 'failure_observed'], ['C', 'summary', '4', '3', '', '3', '0', '', '', '', '0', '0', '0', 'horizon_beyond_followup'], ['D', 'curve', '4', '3', '3', '3', '0', '0', '', '', '', '', '', 'failure_observed'], ['D', 'summary', '4', '3', '', '3', '0', '0', '', '4000', '4', '4', '4', 'observational_estimate']],KM_RELIABILITY)
 GUIDES['QUALITY-EXACT-RIGHT-CENSORED-RELIABILITY']=("Analyse empirique de durées jusqu’à la première défaillance avec censure à droite","Fournir un identifiant cohorte et unité non nominatif, durée d’observation en heures entières, événement failure (première défaillance observée) ou right_censored (observation terminée sans cette défaillance), et un horizon commun en heures pour toutes les cohortes. Unités distinctes indépendantes, observations démarrant au même âge de référence, cohorte homogène et censure non informative ; ne pas assimiler pannes inconnues, censure à gauche/par intervalle, événements concurrents ou observations répétées à une censure à droite. Calcul Kaplan-Meier par ensemble à risque, défaillances avant retraits en cas d’égalité des heures. Survie estimée au millionième avec arrondi demi vers le haut, erreur-type de Greenwood au millionième seulement après une défaillance et pour 0<S<1 ; absence d’incertitude affichée ne signifie jamais absence de risque. Quantiles Q1, médiane, Q3 correspondent à la première heure observée où survie <= 0,75 / 0,50 / 0,25 ; absents si seuil non atteint, calculés sur toute la cohorte. Moyenne restreinte en millièmes d’heure = intégrale exacte de la courbe jusqu’à horizon, niveau de survie et erreur-type sur cet horizon ; aucune extrapolation si horizon au-delà du dernier suivi, même survie estimée nulle. Résumé indique la taille, événements et censures totaux, et avertit en cas de médiane non atteinte ou aucune défaillance. Les lignes curve indiquent l’ensemble à risque juste avant l’heure et les événements de cette heure. Limite 5 000 unités par cohorte, pas de réduction d’échantillon automatique. Comparaison descriptive seulement ; aucune comparaison significative, intervalle de confiance, modèle de durée extrapolée, MTBF d’un système réparable ou règle de maintenance/sécurité. Ne décide jamais d’une remise en service, durée de vie garantie ou autorisation réglementaire. Les professionnels valident la collecte et l’interprétation.")
 DESCRIPTIONS['QUALITY-EXACT-RIGHT-CENSORED-RELIABILITY']="Analyse les durées observées jusqu’à la première défaillance, y compris les observations terminées sans défaillance. Produit une courbe de survie empirique, des quantiles et une moyenne restreinte à un horizon commun, signale les limites d’observation sans prescrire de maintenance."
+
+# Catalogue label review: exact token-set similarity within operator-supplied families.
+LABEL_REVIEW = """import re,unicodedata
+from collections import defaultdict,Counter
+from fractions import Fraction
+ident=re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}')
+refs=defaultdict(dict);queries={};budget=0
+def tokens(label):
+    if not 1<=len(label)<=200:raise ValueError('label length outside supported range')
+    text=unicodedata.normalize('NFKD',label.casefold())
+    text=''.join(c for c in text if not unicodedata.category(c).startswith('M'))
+    result=frozenset(re.findall(r'[^\\W_]+',text))
+    if not result or len(result)>50:raise ValueError('label must contain one to fifty tokens')
+    return result
+for r in rows:
+    kind,g,rid,label,threshold=(r[k] for k in ('kind','family','item_id','label','threshold_bp'))
+    if not ident.fullmatch(g) or not ident.fullmatch(rid):raise ValueError('invalid identifier')
+    t=tokens(label)
+    if kind=='reference':
+        if threshold or rid in refs[g]:raise ValueError('duplicate or invalid reference')
+        refs[g][rid]=t
+    elif kind=='query':
+        minimum=integer(threshold)
+        if not 1<=minimum<=10000 or (g,rid) in queries:raise ValueError('duplicate or invalid query')
+        queries[g,rid]=(t,minimum)
+    else:raise ValueError('invalid record kind')
+index={}
+for g,group in refs.items():
+    postings=defaultdict(list)
+    for rid,ts in group.items():
+        for token in ts:postings[token].append(rid)
+    index[g]=postings
+for (g,qid),(ts,minimum) in queries.items():
+    postings=index.get(g,{})
+    budget+=sum(len(postings.get(token,())) for token in ts)
+    if budget>5000000:raise ValueError('comparison budget exceeded; partition actual reference families')
+for (g,qid),(ts,minimum) in sorted(queries.items()):
+    group=refs.get(g,{});postings=index.get(g,{})
+    if not group:
+        out.append([g,qid,'','','',0,0,'no_reference_family']);continue
+    overlap=Counter()
+    for token in ts:
+        overlap.update(postings.get(token,()))
+    best=Fraction(0);second=Fraction(0);best_id='';ties=0;eligible=0
+    for rid,intersection in overlap.items():
+        union=len(ts)+len(group[rid])-intersection
+        if 10000*intersection<minimum*union:continue
+        score=Fraction(intersection,union);eligible+=1
+        if score>best:second=best;best=score;best_id=rid;ties=1
+        elif score==best:ties+=1;second=best
+        elif score>second:second=score
+    if not eligible:out.append([g,qid,'','','',0,0,'no_match_above_threshold']);continue
+    def bp(s):return (20000*s.numerator+s.denominator)//(2*s.denominator)
+    out.append([g,qid,best_id if ties==1 else '',bp(best),bp(second) if eligible>1 else '',eligible,ties,'unique_review_candidate' if ties==1 else 'ambiguous_review_required'])"""
+_LABEL_HEADER='kind,family,item_id,label,threshold_bp'
+_LABEL_OUTPUT='family,query_id,best_reference_id,best_score_bp,second_score_bp,eligible_references,best_ties,status'
+_LABEL_EXAMPLE='reference,A,R1,Vis acier inox,\nreference,A,R2,Vis acier zingué,\nreference,A,R3,Vis acier inox,\nreference,B,R4,Boulon acier,\nquery,A,Q1,Acier inox vis,5000\nquery,A,Q2,Vis acier zingué,5000\nquery,A,Q3,Écrou laiton,1000\nquery,C,Q4,Vis acier,5000\nquery,B,Q5,Acier boulon,10000\n'
+WORKFLOWS['PROCUREMENT-EXACT-LABEL-REVIEW']=(_LABEL_HEADER,_LABEL_OUTPUT,_LABEL_EXAMPLE,[['A','Q1','','10000','10000','3','2','ambiguous_review_required'],['A','Q2','R2','10000','5000','3','1','unique_review_candidate'],['A','Q3','','','','0','0','no_match_above_threshold'],['B','Q5','R4','10000','','1','1','unique_review_candidate'],['C','Q4','','','','0','0','no_reference_family']],LABEL_REVIEW)
+GUIDES['PROCUREMENT-EXACT-LABEL-REVIEW']=("Rapprochement contrôlé de libellés de références fournisseurs","Fournir lignes reference et query avec identifiants distincts dans chaque type et famille de produits préalablement validée, libellé de 1 à 200 caractères et seuil query en points de base de 1 à 10000. Normalisation Unicode casse, accents et séparation ponctuation ; comparaison d’ensembles de mots distincts par intersection divisée par union, sans ordre, fréquence, synonymes ou correction orthographique. Aucun rapprochement entre familles. Le résultat affiche le meilleur identifiant seulement si unique au score rationnel exact ; un ex æquo est signalé sans choisir. Deux meilleurs scores arrondis au point de base, nombre de références au seuil et nombre d’ex æquo. Si aucune référence ou score insuffisant, aucun identifiant proposé. Le second score est disponible seulement pour deux candidats au seuil. Ce score ne démontre ni identité, ni équivalence de matière, dimensions, prix ou conformité ; le client valide les identifiants et attributs techniques avant achat. Ne contient aucune action d’achat, fusion, modification ou transmission de fichiers. Limite de cinq millions de visites d’index de mots : fichier refusé intégralement si dépassée ; organiser des familles métiers réelles, ne pas supprimer arbitrairement des références. Les libellés restent sur le poste local.")
+DESCRIPTIONS['PROCUREMENT-EXACT-LABEL-REVIEW']="Compare les libellés de produits fournisseurs dans des familles déclarées, propose uniquement un rapprochement textuel unique et signale les égalités, seuils insuffisants et familles absentes. Aucune fusion ni commande automatique."
