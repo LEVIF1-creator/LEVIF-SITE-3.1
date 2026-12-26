@@ -1340,6 +1340,19 @@
       "description": "Calcule un ordre optimal de petits lots de commandes sur une ressource unique, selon durées, délais et pénalités de retard déclarés. Édition Make : le moteur et ses exemples sont vérifiés hors ligne ; import et exécution dans Make restent à valider. Le module Make Code est soumis aux conditions et crédits du compte utilisateur. Aucun envoi ni connexion externe préconfigurés."
     },
     {
+      "sku": "FLUX-PY-INNOV-69E789EBB7ACF41E7269BB0D4A36DFCC46C4BBEA57D3EA40840E208B84638288",
+      "title": "Rapprochement contrôlé de libellés de références fournisseurs",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "0af40a97874838d57bb8bc3f8d06f37aecad4b4ee501fc9ec5b25b1d377c7cad",
+      "occupation_codes": [
+        "M1101"
+      ],
+      "description": "Compare les libellés de produits fournisseurs dans des familles déclarées, propose uniquement un rapprochement textuel unique et signale les égalités, seuils insuffisants et familles absentes. Aucune fusion ni commande automatique."
+    },
+    {
       "sku": "FLUX-PY-INNOV-6B067D0892B06D97A3B8021C188063C44C869C054ABE2325BD193F5EAA65D2CA",
       "title": "Rapprochement détaillé du devis et de la commande",
       "brand": "LEVIF FLUX",
