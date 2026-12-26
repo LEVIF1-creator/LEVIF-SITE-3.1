@@ -643,37 +643,78 @@ def progressive(settings=None):
                 control_api.atomic_json(STATE/"family-status.json",{"updated_at":time.time(),"pid":os.getpid(),"families":family_report})
                 print(json.dumps({"family":family,"status":status,"added":detail.get("added",0),"archives":detail.get("archives",0),"error":detail.get("error")}),flush=True)
         return family_report
+def commerce_audit_fingerprint(root):
+    """Fingerprint all Python and Node commerce sources plus their runtime and fixture."""
+    root=Path(root).resolve()
+    h=hashlib.sha256(b"FLUX-commerce-offline-v2")
+    paths=set()
+    for directory,patterns in ((root,("*.py","*.sql","*.js","*.mjs","*.html")),
+                               (root/"vercel",("*.mjs","*.js","*.sql","*.json"))):
+        for pattern in patterns:paths.update(directory.glob(pattern))
+    for p in sorted(paths,key=lambda p:p.relative_to(root).as_posix()):
+        if p.resolve()!=p or not p.is_file():raise ValueError("unsafe commerce source")
+        label=p.relative_to(root).as_posix().encode("utf8")
+        h.update(len(label).to_bytes(4,"big"));h.update(label)
+        h.update(hashlib.sha256(p.read_bytes()).digest())
+    fixture=root.parent/"telechargements"/"packs"/"FLUX-HORIZON-STOCK-V1.zip"
+    if fixture.is_file():
+        if fixture.resolve()!=fixture:raise ValueError("unsafe commerce fixture")
+        with fixture.open("rb") as f:h.update(hashlib.file_digest(f,"sha256").digest())
+    else:h.update(b"offline-fixture-missing")
+    node=shutil.which("node")
+    h.update(sys.version.encode("utf8"))
+    if node:
+        runtime=Path(node).resolve()
+        st=runtime.stat()
+        h.update(str(runtime).encode("utf8"))
+        h.update(str((st.st_size,st.st_mtime_ns)).encode("ascii"))
+    else:h.update(b"node-unavailable")
+    return h.hexdigest()
+
 def commerce_audit():
-    """Run offline commerce checks once per source revision; retry failures."""
+    """Run offline Python and Node commerce checks once per exact source/runtime revision."""
     root=ROOT/"flux"/"marketplace"
     script=root/"audit_commerce.py"
-    if not script.is_file(): return
-    h=hashlib.sha256()
-    for p in sorted(root.glob("*.py")):
-        h.update(p.name.encode("utf8"));h.update(p.read_bytes())
-    schema=root/"schema.sql"
-    if schema.is_file(): h.update(schema.read_bytes())
-    fingerprint=h.hexdigest()
+    if not script.is_file():return
     report=STATE/"commerce-audit.json"
     stamp=STATE/"commerce-audit.sha256"
-    if stamp.is_file() and report.is_file() and stamp.read_text(encoding="utf8")==fingerprint: return
-    STATE.mkdir(parents=True,exist_ok=True)
     try:
-        proc=subprocess.run([sys.executable,str(script),"--report",str(report)],cwd=root,capture_output=True,timeout=180)
-        if proc.returncode==0:
-            stamp.write_text(fingerprint,encoding="utf8")
-        summary={"commerce_audit":"passed" if proc.returncode==0 else "failed","exit_code":proc.returncode}
-        if report.is_file():
+        fingerprint=commerce_audit_fingerprint(root)
+        def current_report():
             try:
+                if report.stat().st_size>1_000_000:return {}
                 data=json.loads(report.read_text(encoding="utf8"))
-                for key in ("tests","tests_run","failures","errors","skipped","offline_tests_passed"):
-                    if isinstance(data.get(key),(int,bool)): summary[key]=data[key]
-                    elif isinstance(data.get(key),list):
-                        summary[key+"_count"]=len(data[key])
-                        summary[key+"_tests"]=data[key][:20]
-            except (OSError,ValueError): pass
+                return data if isinstance(data,dict) and data.get("source_fingerprint")==fingerprint else {}
+            except (OSError,ValueError,TypeError):return {}
+        def passed(data):
+            integer_counts=("tests_run","node_tests_run","node_tests_passed","node_tests_skipped","node_database_tests_not_run")
+            if any(type(data.get(k)) is not int or data[k]<0 for k in integer_counts):return False
+            return (data.get("offline_tests_passed") is True and data.get("offline_python_tests_passed") is True
+                and data.get("offline_node_tests_passed") is True and data.get("commercial_activation") is False
+                and data.get("live_checkout_verified") is False and data.get("live_delivery_verified") is False
+                and data.get("node_status")=="passed" and data["tests_run"]>0 and data["node_tests_passed"]>0
+                and data["node_tests_run"]==data["node_tests_passed"]+data["node_tests_skipped"]
+                and data["node_tests_skipped"]==data["node_database_tests_not_run"]
+                and all(data.get(k)==[] for k in ("failures","errors","skipped")))
+        cached=current_report()
+        if passed(cached) and stamp.is_file() and stamp.read_text(encoding="utf8")==fingerprint:return
+        STATE.mkdir(parents=True,exist_ok=True)
+        private_temp,_=control_api.private_staging_root(STATE,ROOT)
+        proc=subprocess.run([sys.executable,str(script),"--report",str(report),
+            "--fingerprint",fingerprint,"--private-temp",str(private_temp)],cwd=root,capture_output=True,timeout=180)
+        data=current_report()
+        ok=proc.returncode==0 and passed(data) and commerce_audit_fingerprint(root)==fingerprint
+        if ok:stamp.write_text(fingerprint,encoding="utf8")
+        summary={"commerce_audit":"passed" if ok else "failed","exit_code":proc.returncode}
+        for key in ("tests_run","failures","errors","skipped","offline_tests_passed","offline_python_tests_passed",
+                    "offline_node_tests_passed","node_status","node_tests_run","node_tests_passed",
+                    "node_tests_skipped","node_database_tests_not_run"):
+            if isinstance(data.get(key),(int,bool)):summary[key]=data[key]
+            elif isinstance(data.get(key),list):summary[key+"_count"]=len(data[key])
+            elif key=="node_status" and data.get(key) in ("passed","failed","unavailable","suite_incomplete","invalid_result","deferred"):
+                summary[key]=data[key]
         print(json.dumps(summary),flush=True)
-    except (OSError,subprocess.TimeoutExpired) as e:
+    except (OSError,ValueError,TypeError,subprocess.TimeoutExpired) as e:
         print(json.dumps({"commerce_audit":"deferred","error":type(e).__name__}),flush=True)
 
 def stage_private_delivery(limit=20):

@@ -26,7 +26,7 @@ test('exact factory occupation metadata connects catalogue filter without multip
  nodes['titan-occupation'].value='D1438';nodes['titan-occupation'].events.change();
  assert.equal(nodes['titan-results'].children.length,2);
  assert.match(nodes['titan-results'].children[0].children[1].textContent,/Gestion e-commerce/);
- assert.match(nodes['titan-results'].children[0].children[2].textContent,/vente non confirmées/);
+ assert.equal(nodes['titan-results'].children[0].children[2].textContent,'Bientôt disponible');
  nodes['titan-occupation'].value='';nodes['titan-query'].value='technicien logistique';nodes['titan-query'].events.input();
  assert.equal(nodes['titan-results'].children.length,1);
 });
@@ -41,7 +41,7 @@ test('candidate list keeps 30-row initial render and stable pagination for large
  const {nodes,requests}=await render(Array.from({length:2200},(_,i)=>p('FLUX-'+i,'Stock')));
  assert.equal(requests.length,2);
  assert.equal(nodes['titan-results'].children.length,30);
- assert.match(nodes['titan-status'].textContent,/2200 sur 2200 références candidates/);
+ assert.match(nodes['titan-status'].textContent,/2200 sur 2200 références cataloguées — achats selon disponibilité/);
  nodes['titan-results'].afterElements[1].events.click();
  assert.equal(nodes['titan-results'].children.length,30);
  assert.match(nodes['titan-results'].children[0].children[1].textContent,/FLUX-30 ·/);

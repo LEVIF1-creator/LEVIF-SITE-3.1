@@ -15,7 +15,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m unittest discover -s flux/marketplace -p 'test_*.py' -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate offline Python and encrypted Node commerce
+        run: python flux/marketplace/audit_commerce.py --report "$RUNNER_TEMP/flux-commerce-audit.json" --private-temp "$RUNNER_TEMP"
       - run: node --check flux/marketplace/catalogue.js
       - name: Validate external private Compose mounts
         working-directory: flux/marketplace
