@@ -204,6 +204,7 @@ PRODUCT_PROFILES=(
     ('lot_cost_exact','LOGISTICS-EXACT-LOT-COST-PLAN','3FCEF4951C8A07483D576B83D57780C02ED32257FA08C2D80E08BB0B1012C014',None),
     ('workshop_exact','WORKSHOP-EXACT-WEIGHTED-TARDINESS','66FC633AF03B9C1D52EEA3223ADED15345558733A4A608DD4DA60355E844ACAA',None),
     ('rental_exact','RENTAL-EXACT-ASSET-ASSIGNMENT','4D50FD8B9F68848C94EC2C4155A2DE799FA7665C861F5A77A816B3F0F083BFF0',None),
+    ('payment_subset_exact','ACCOUNTING-EXACT-PAYMENT-INVOICE-SUBSET','ED7E65BFF3BB4F0ADA025E72C890CE6C1914FA92866B894109BCFB4C2883A99A',None),
 )
 
 def independent_workload(profile,scale=1):
@@ -215,6 +216,22 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='payment_subset_exact':
+        # Independently known solutions: binary powers have unique subset
+        # representations; equal positive balances are ambiguous; even
+        # balances cannot sum to an odd payment. Five-group blocks.
+        for i in range(25*scale):
+            g=f'G{i:03d}';payment=f'{g}-P';ids=[f'{g}-I{j:02d}' for j in range(24)];kind=i%5
+            values=[2**j for j in range(24)] if kind<3 else [100]*24 if kind==3 else [2*(j+1) for j in range(24)]
+            chosen=[j for j in range(24) if j%4==kind] if kind<3 else []
+            target=sum(values[j] for j in chosen) if kind<3 else 100 if kind==3 else 1
+            inputs.append(['payment',g,payment,'EUR',target])
+            inputs.extend([['invoice',g,inv,'EUR',value] for inv,value in zip(ids,values)])
+            if kind<3:
+                outputs.extend([[g,payment,'EUR',target,ids[j],values[j],'','unique_exact_candidate'] for j in chosen])
+                outputs.append([g,payment,'EUR',target,'','',1,'unique_summary'])
+            else:outputs.append([g,payment,'EUR',target,'','',2 if kind==3 else 0,'ambiguous_multiple' if kind==3 else 'no_exact_match'])
+        return list(reversed(inputs)),outputs
     if profile=='rental_exact':
         # Complete 40x40 batches. Even batches have unique zero-cost diagonal.
         # Odd batches embed the 2x2 trap: two cross edges cost 2+4,
@@ -873,7 +890,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)

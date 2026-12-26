@@ -90,13 +90,13 @@ class ExactDeliveryRouteTests(unittest.TestCase):
         from contextlib import closing
         with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(':memory:')) as db:
             root=Path(d)
-            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],5)
+            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],6)
             self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],0)
-            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':5})
-            self.assertEqual(discovery.route_contracts(db)['new_contracts'],5)
-            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],5)
-            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],5)
-            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['H1403'],['H2206'],['N1303'],['N4105']])
+            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':6})
+            self.assertEqual(discovery.route_contracts(db)['new_contracts'],6)
+            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],6)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],6)
+            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['H1403'],['H2206'],['M1203'],['N1303'],['N4105']])
             self.assertEqual(discovery.route_contracts(db)['new_contracts'],0)
 
     def test_exact_delivery_coverage_and_return_against_exhaustive_oracle(self):
@@ -430,3 +430,47 @@ class ExactRentalAssignmentTests(unittest.TestCase):
             self.assertEqual(len(res),820);self.assertTrue(all(x['cost_cents']=='0' for x in res));self.assertTrue(all(x['filled_requests']=='40' for x in res if x['status']=='batch_total'))
             rows,a,r=data('X',2,2,{(0,0):0})
             for i,bad in enumerate([rows+[rows[0]],rows+[rows[-1]],rows+[['compatible','X','other',r[0],0]],rows+[['compatible','X',a[0],r[1],-1]],rows+[['asset','Y',a[0],'','']]]):run(bad,f'invalid{i}',False)
+
+class ExactPaymentSubsetTests(unittest.TestCase):
+    def test_exact_payment_subset_against_independent_exhaustion(self):
+        import itertools,random,time
+        from build_utilities import CURATED_WORKFLOWS
+        h,o,f,e,body=CURATED_WORKFLOWS['ACCOUNTING-EXACT-PAYMENT-INVOICE-SUBSET'];rng=random.Random(9217)
+        def data(group,values,target):
+            return [['payment',group,group+'-P','EUR',target]]+[['invoice',group,f'{group}-I{j:02d}','EUR',x] for j,x in enumerate(values)]
+        def oracle(values,target):
+            matches=[]
+            for n in range(1,len(values)+1):
+                for indices in itertools.combinations(range(len(values)),n):
+                    if sum(values[j] for j in indices)==target:matches.append(indices)
+                    if len(matches)==2:return matches
+            return matches
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);app=root/'app.py';app.write_text(source(h,o,body),encoding='utf8')
+            def run(rows,name,ok=True):
+                src=root/(name+'-in.csv');dst=root/(name+'-out.csv')
+                with src.open('w',encoding='utf8',newline='') as stream:
+                    w=csv.writer(stream);w.writerow(h.split(','));w.writerows(rows)
+                q=subprocess.run([sys.executable,str(app),str(src),str(dst)],capture_output=True,timeout=40)
+                if not ok:self.assertNotEqual(q.returncode,0);self.assertFalse(dst.exists());return
+                self.assertEqual(q.returncode,0,q.stderr.decode(errors='replace'))
+                with dst.open(encoding='utf8',newline='') as stream:return list(csv.DictReader(stream))
+            rows=[];groups={}
+            for k in range(100):
+                group=f'G{k:03}';values=[rng.randrange(1,40) for _ in range(rng.randrange(1,12))];target=rng.randrange(1,sum(values)+10);rows.extend(data(group,values,target));groups[group]=(values,oracle(values,target))
+            rng.shuffle(rows);result=run(rows,'oracle')
+            for g,(values,matches) in groups.items():
+                outputs=[row for row in result if row['group_id']==g];summary=outputs.pop()
+                self.assertEqual(int(summary['match_count_capped']),len(matches))
+                self.assertEqual(summary['status'],['no_exact_match','unique_summary','ambiguous_multiple'][len(matches)])
+                if len(matches)==1:
+                    self.assertEqual([x['invoice_id'] for x in outputs],[f'{g}-I{j:02d}' for j in matches[0]])
+                    self.assertEqual([int(x['invoice_cents']) for x in outputs],[values[j] for j in matches[0]])
+                else:self.assertEqual(outputs,[])
+            rng.shuffle(rows);self.assertEqual(run(rows,'reorder'),result)
+            bulk=[]
+            for k in range(100):bulk.extend(data(f'B{k:03}',[2**j for j in range(24)],sum(2**j for j in range(0,24,4))))
+            t=time.perf_counter();res=run(bulk,'bounded');print('Payment subset 100 x 24 invoices local milliseconds',round((time.perf_counter()-t)*1000),flush=True)
+            self.assertEqual(len(res),700);self.assertTrue(all(x['match_count_capped']=='1' for x in res if x['status']=='unique_summary'))
+            rows=data('X',[30,70],100)
+            for i,bad in enumerate([rows+[rows[0]],rows+[rows[1]],rows+[['invoice','X','other','USD',10]],rows+[['invoice','X','other','EUR',0]],data('X',[1]*25,10),[['invoice','X','I','EUR',5]]]):run(bad,f'invalid{i}',False)

@@ -127,8 +127,9 @@ RESEARCHED_NEEDS=(
     ('N1303','Plan de commandes à coût minimal','Planifier les commandes et stocks par périodes à partir de demandes connues et de coûts fixes de commande et de stockage par unité.','LOGISTICS-EXACT-LOT-COST-PLAN'),
     ('H1403','Ordonnancement des commandes à retard pondéré','Calculer la séquence de commandes prêtes sur une même ressource pour minimiser leurs pénalités de retard déclarées.','WORKSHOP-EXACT-WEIGHTED-TARDINESS'),
     ('D1204','Affectation du parc aux réservations simultanées','Maximiser les réservations servies parmi les paires équipement-demande compatibles puis minimiser leurs coûts additionnels déclarés.','RENTAL-EXACT-ASSET-ASSIGNMENT'),
+    ('M1203','Rapprochement unique d’un règlement groupé','Rechercher une combinaison exacte de soldes de factures d’un même périmètre et d’une devise, sans affectation en cas d’ambiguïté.','ACCOUNTING-EXACT-PAYMENT-INVOICE-SUBSET'),
 )
-RESEARCHED_REVISION='research:'+hashlib.sha256(b'France Travail N4105 conducteur-livreur; H2206 menuiserie; N1303 approvisionnement; independent fixed time matrix, bounded linear cut, exact lot cost, weighted tardiness and D1204 rental assignment models v5').hexdigest()
+RESEARCHED_REVISION='research:'+hashlib.sha256(b'France Travail N4105 conducteur-livreur; H2206 menuiserie; N1303 approvisionnement; independent fixed time matrix, bounded linear cut, exact lot cost, weighted tardiness and D1204 rental assignment and M1203 exact payment subset models v6').hexdigest()
 def register_researched_needs(db):
     db.execute("CREATE TABLE IF NOT EXISTS discovery_needs(id TEXT PRIMARY KEY, occupation TEXT, title TEXT, benefit TEXT, source_revision TEXT)")
     added=0
