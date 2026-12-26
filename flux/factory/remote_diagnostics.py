@@ -219,6 +219,8 @@ def snapshot(state, now=None):
 # Publish cumulative persisted counters, never a need, prompt or raw contract.
 REVIEW_STATUSES=("pending","accept","reject","rejected")
 REVIEW_HISTORY_REASONS=("fit","need_mismatch","missing_inputs","unnecessary_complexity","unsupported_assumptions","invalid_review","invalid_snapshot","not_auto_manufacturable")
+# Fixed private counts of unmet capability categories, never need IDs or model text.
+GAP_ORDER=("missing_data_contract","numeric_operation","temporal_logic","optimization","text_processing","file_processing","state_transition","interactive_application","public_website","external_service","other","unspecified")
 def design_review_snapshot(state,now):
     report=read(state,"titan-plan.json")
     local=obj(report.get("local_design"))
@@ -249,6 +251,17 @@ def design_review_snapshot(state,now):
         and all(type(v) is int and 0<=v<=32 for v in row) for row in matrix)
         and sum(map(sum,matrix))<=32):
         proof["recent_kind_matrix"]=matrix
+    backlog=local.get("capability_gap_backlog")
+    if isinstance(backlog,dict) and backlog.get("advisory_only") is True:
+        gaps=backlog.get("gaps")
+        total=integer(backlog.get("unresolved"))
+        if (isinstance(gaps,dict) and set(gaps)<=set(GAP_ORDER) and total is not None
+            and all(integer(v) is not None for v in gaps.values()) and sum(gaps.values())==total):
+            counts=[gaps.get(k,0) for k in GAP_ORDER]
+            # Never endanger the essential health receipt by adding optional metrics.
+            trial=dict(proof,gap_counts=counts)
+            if len(zlib.compress(json.dumps(trial,separators=(",",":"),allow_nan=False).encode(),9))<=446:
+                proof=trial
     return proof
 
 def encrypt(report):

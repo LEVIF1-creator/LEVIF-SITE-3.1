@@ -77,6 +77,26 @@ class DiagnosticsTests(unittest.TestCase):
                 else:self.assertNotIn("recent_kind_matrix",proof)
                 self.assertNotIn("PRIVATE",json.dumps(proof))
 
+    def test_capability_gap_counts_are_private_bounded_and_exact(self):
+        with tempfile.TemporaryDirectory() as root:
+            state=Path(root);path=state/"titan-plan.json"
+            def report(backlog):
+                path.write_text(json.dumps({"generated_at":999,"local_design":{"review_history":{"statuses":{},"reasons":{},"pending_due":0},"capability_gap_backlog":backlog,"raw":"PRIVATE"}}))
+                return d.design_review_snapshot(state,1000)
+            valid={"advisory_only":True,"unresolved":7,"gaps":{"optimization":4,"interactive_application":2,"unspecified":1}}
+            proof=report(valid)
+            self.assertEqual(proof["gap_counts"],[0,0,0,4,0,0,0,2,0,0,0,1])
+            self.assertNotIn("PRIVATE",json.dumps(proof))
+            with patch.object(d,"encrypt",side_effect=[{"schema":1,"ciphertext":"health"},{"schema":1,"ciphertext":"review"}]) as enc,patch.object(d,"publish") as pub,patch.object(d.time,"time",return_value=1000):
+                self.assertTrue(d.tick(state,"token"));self.assertEqual(enc.call_args_list[-1].args[0],proof)
+                self.assertEqual(pub.call_args.args[0]["design_review"]["ciphertext"],"review")
+            for bad in (dict(valid,unresolved=6),dict(valid,advisory_only=False),dict(valid,gaps={"PRIVATE":7}),dict(valid,gaps={"optimization":True}),dict(valid,gaps={"optimization":-1}),dict(valid,gaps={"optimization":10**10})):
+                invalid=report(bad);self.assertNotIn("gap_counts",invalid);self.assertNotIn("PRIVATE",json.dumps(invalid))
+            counts={k:83333333 for k in d.GAP_ORDER}
+            extreme=report(dict(valid,gaps=counts,unresolved=sum(counts.values())))
+            self.assertEqual(len(extreme["gap_counts"]),12)
+            self.assertLessEqual(len(zlib.compress(json.dumps(extreme,separators=(",",":")).encode(),9)),446)
+
     def test_design_failure_survives_missing_or_stale_plan(self):
         with tempfile.TemporaryDirectory() as root:
             state=Path(root)
