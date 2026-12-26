@@ -1353,6 +1353,19 @@
       "description": "Compare les libellés de produits fournisseurs dans des familles déclarées, propose uniquement un rapprochement textuel unique et signale les égalités, seuils insuffisants et familles absentes. Aucune fusion ni commande automatique."
     },
     {
+      "sku": "FLUX-PY-INNOV-6A1A1AD573181EC1EE5C0945CDF48024FA574635BE077F69A3DD37E8FF2218B2",
+      "title": "Analyse des accords entre deux évaluations nominales",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "ea1ef46ced795846149f66836478ae5ba7dc2fbec2511dc720be8ec67467df06",
+      "occupation_codes": [
+        "H1502"
+      ],
+      "description": "Compare deux évaluations nominales indépendantes pour les mêmes échantillons, détaille accords et désaccords par catégorie et calcule le kappa de Cohen quand il est défini, sans confondre accord et exactitude."
+    },
+    {
       "sku": "FLUX-PY-INNOV-6B067D0892B06D97A3B8021C188063C44C869C054ABE2325BD193F5EAA65D2CA",
       "title": "Rapprochement détaillé du devis et de la commande",
       "brand": "LEVIF FLUX",
