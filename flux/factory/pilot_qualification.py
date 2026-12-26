@@ -210,6 +210,7 @@ PRODUCT_PROFILES=(
     ('support_sla_exact','SUPPORT-EXACT-BUSINESS-SLA','A39AEDE57024A25A6A5698B63D66AA1989468E5DB24D55C9CB40EC007A2EB037',None),
     ('shift_oee_exact','MANUFACTURING-EXACT-SHIFT-OEE','6F1C54BB71A4262166D0EEB3932C3DD516E576CC4C206584ED08F9E98DD8F4F9',None),
     ('event_room_exact','EVENT-EXACT-ROOM-POOL','F38F5A6B48FD8B7AB7062E9BFDA7410127BE50B8AD43D51CB3C8E1D5F00A0AC6',None),
+    ('supplier_tiers_exact','PROCUREMENT-EXACT-SUPPLIER-TIERS','D31113F8FF53AB81F1346DD87802B8974585B40429B358FB9A7A311E56649EBD',None),
 )
 
 def independent_workload(profile,scale=1):
@@ -221,6 +222,23 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='supplier_tiers_exact':
+        # Independently calculated all-units tiers: excess may be cheapest,
+        # exact demand may split, or odd demand may be impossible.
+        cases=[(8,2,1,10,0,610),(6,0,1,0,6,450),(7,0,1,2,5,585),(9,0,2,None,None,None)]
+        for i in range(256*scale):
+            key=f'R{i:04d}';demand,excess,pack,buy_a,buy_b,total=cases[i%4]
+            inputs.extend([['request',key,'',demand,excess,'EUR','','','','','',''],
+                           ['supplier',key,'A','','','',2,2,10,10,'',''],
+                           ['supplier',key,'B','','','',pack,1,6,0,'',''],
+                           ['tier',key,'A','','','','','','','',1,100],
+                           ['tier',key,'A','','','','','','','',10,60],
+                           ['tier',key,'B','','','','','','','',1,75]])
+            if total is None:outputs.append([key,'',demand,'','','','','','','','EUR','no_feasible_plan']);continue
+            for supplier,q,price,fee in [('A',buy_a,60 if buy_a==10 else 100,10),('B',buy_b,75,0)]:
+                outputs.append([key,supplier,demand,q,price if q else 0,fee if q else 0,q*price+fee if q else 0,'','','','EUR','selected' if q else 'not_selected'])
+            outputs.append([key,'',demand,'','','','',buy_a+buy_b,buy_a+buy_b-demand,total,'EUR','optimal_total'])
+        return list(reversed(inputs)),outputs
     if profile=='event_room_exact':
         # Four independently determined buffered intervals per pool. Mix
         # exact touching, shared start, nested and disjoint intervals.
@@ -983,7 +1001,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)

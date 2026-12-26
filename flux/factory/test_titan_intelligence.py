@@ -90,14 +90,14 @@ class ExactDeliveryRouteTests(unittest.TestCase):
         from contextlib import closing
         with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(':memory:')) as db:
             root=Path(d)
-            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],11)
+            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],12)
             self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],0)
-            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':11})
-            self.assertEqual(discovery.route_contracts(db)['new_contracts'],11)
+            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':12})
+            self.assertEqual(discovery.route_contracts(db)['new_contracts'],12)
             self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],10)
-            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],1)
-            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],11)
-            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['E1107'],['E1308'],['H1403'],['H1502'],['H2206'],['H2502'],['I1401'],['M1203'],['N1303'],['N4105']])
+            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],2)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],12)
+            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['E1107'],['E1308'],['H1403'],['H1502'],['H2206'],['H2502'],['I1401'],['M1101'],['M1203'],['N1303'],['N4105']])
             self.assertEqual(discovery.route_contracts(db)['new_contracts'],0)
 
     def test_exact_delivery_coverage_and_return_against_exhaustive_oracle(self):
@@ -722,4 +722,52 @@ class ExactEventRoomTests(unittest.TestCase):
             pool=['pool','P','','','','','',2]
             booking=['booking','P','B',5,10,0,0,'']
             for i,bad in enumerate([[booking],[pool,pool],[pool,booking,booking],[pool,['booking','P','B',5,10,6,0,'']],[pool,['booking','P','B',5,5,0,0,'']],[pool,['booking','P','B',5,10,0,0,2]]]):
+                run(bad,f'invalid{i}',False)
+
+class ExactSupplierTiersTests(unittest.TestCase):
+    def test_supplier_tiers_against_exhaustive_oracle(self):
+        import itertools,random,time
+        from build_utilities import CURATED_WORKFLOWS
+        h,o,f,e,body=CURATED_WORKFLOWS['PROCUREMENT-EXACT-SUPPLIER-TIERS'];rng=random.Random(145)
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);app=root/'app.py';app.write_text(source(h,o,body),encoding='utf8')
+            def run(rows,name,ok=True):
+                src=root/(name+'-in.csv');dst=root/(name+'-out.csv')
+                with src.open('w',encoding='utf8',newline='') as stream:
+                    writer=csv.writer(stream);writer.writerow(h.split(','));writer.writerows(rows)
+                q=subprocess.run([sys.executable,str(app),str(src),str(dst)],capture_output=True,timeout=40)
+                if not ok:self.assertNotEqual(q.returncode,0);self.assertFalse(dst.exists());return
+                self.assertEqual(q.returncode,0,q.stderr.decode(errors='replace'))
+                with dst.open(encoding='utf8',newline='') as stream:return list(csv.DictReader(stream))
+            rows=[];expected=[]
+            for i in range(180):
+                key=f'R{i:03d}';demand=rng.randrange(1,24);excess=rng.randrange(4);cap=demand+excess
+                rows.append(['request',key,'',demand,excess,'EUR','','','','','',''])
+                vendors=[]
+                for j in range(rng.randrange(1,5)):
+                    sid=f'S{j}';pack=rng.randrange(1,5);minimum=rng.randrange(1,7);maximum=rng.randrange(minimum,13);fee=rng.randrange(30)
+                    rows.append(['supplier',key,sid,'','','',pack,minimum,maximum,fee,'',''])
+                    table={1:rng.randrange(1,101),maximum:rng.randrange(1,101)}
+                    for a,b in table.items():rows.append(['tier',key,sid,'','','','','','','',a,b])
+                    vendors.append((sid,pack,minimum,maximum,fee,table))
+                choices=[[0]+[q for q in range(mn,mx+1) if q%pack==0] for _,pack,mn,mx,_,_ in vendors]
+                def invoice(v,q):
+                    _,_,_,_,fee,table=v;return 0 if not q else q*table[max(k for k in table if k<=q)]+fee
+                plans=[(sum(invoice(v,q) for v,q in zip(vendors,plan)),sum(plan)-demand,sum(q>0 for q in plan),plan) for plan in itertools.product(*choices) if demand<=sum(plan)<=cap]
+                if not plans:expected.append([key,'',demand,'','','','','','','','EUR','no_feasible_plan']);continue
+                cost,over,active,plan=min(plans)
+                for v,q in zip(vendors,plan):
+                    sid,_,_,_,fee,table=v
+                    expected.append([key,sid,demand,q,table[max(k for k in table if k<=q)] if q else 0,fee if q else 0,invoice(v,q),'','','','EUR','selected' if q else 'not_selected'])
+                expected.append([key,'',demand,'','','','',sum(plan),over,cost,'EUR','optimal_total'])
+            rng.shuffle(rows);out=run(rows,'oracle');self.assertEqual([list(r.values()) for r in out],[[str(x) for x in r] for r in expected])
+            rng.shuffle(rows);self.assertEqual(out,run(rows,'reorder'))
+            from pilot_qualification import independent_workload
+            dense,expected=independent_workload('supplier_tiers_exact',4)
+            t=time.perf_counter();out=run(dense,'dense');print('Supplier tiers 6144 rows local milliseconds',round((time.perf_counter()-t)*1000),flush=True)
+            self.assertEqual([list(r.values()) for r in out],[[str(x) for x in r] for r in expected])
+            request=['request','R','',8,2,'EUR','','','','','','']
+            supplier=['supplier','R','A','','','',2,2,10,10,'','']
+            tier=['tier','R','A','','','','','','','',1,100]
+            for i,bad in enumerate([[supplier,tier],[request,supplier],[request,supplier,tier,tier],[request,supplier,['tier','R','A','','','','','','','',11,100]],[request,supplier,['tier','R','B','','','','','','','',1,100]],[request,request]]):
                 run(bad,f'invalid{i}',False)
