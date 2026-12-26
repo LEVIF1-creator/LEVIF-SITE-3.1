@@ -177,11 +177,12 @@ def publish_partitioned(remote,export,merge,checkpoint=None,limit=LEAF):
     legacy_rows=list(legacy_index.values())
     incoming=index_products(export["products"])
     allowed={"sku","title","brand","family","status","payment_enabled","sha256","occupation_codes","technical_evidence","qualified_revision","description"}
-    from profession_next_workflows import exact_metadata
+    from profession_next_workflows import exact_metadata,exact_make_metadata,MAKE_LEGACY_COPY
     from heritage_publication import DESCRIPTIONS as OLD_COPY
     from metier_deep import DESCRIPTIONS as METIER_COPY,SKUS
     HISTORICAL_COPY={**OLD_COPY,**{SKUS[k]:v for k,v in METIER_COPY.items()}}
     copy=exact_metadata()
+    make_copy=exact_make_metadata(copy)
     for p in incoming.values():
         if set(p)-allowed or p.get("payment_enabled") is not False or p.get("status") not in {"fixture_tested","technical_candidate"} or p.get("family") not in FAMILIES or not isinstance(p.get("sha256"),str) or not SHA.fullmatch(p["sha256"]) or not isinstance(p.get("title"),str) or p.get("brand")!="LEVIF FLUX" or not isinstance(p.get("occupation_codes",[]),list) or any(not isinstance(c,str) or not CODE.fullmatch(c) for c in p.get("occupation_codes",[])):raise PartitionError("unsafe public candidate")
         if "description" in p:
@@ -195,6 +196,10 @@ def publish_partitioned(remote,export,merge,checkpoint=None,limit=LEAF):
                            and p==public_product(legacy_index.get(p["sku"],{})))
                 if p["description"]!=historical or not (unchanged or valid_historical_evidence(p)):
                     raise PartitionError("unsafe historical description")
+            elif p["family"]=="Make":
+                edition=make_copy.get(p["sku"])
+                if not edition or p["status"]!="technical_candidate" or p["description"] not in (edition[1],MAKE_LEGACY_COPY):
+                    raise PartitionError("unsafe Make candidate description")
             elif not info or p["family"]!="Python" or p["status"]!="fixture_tested" or p["description"]!=info[1] or (len(info)==4 and p["sha256"]!=info[3]):
                 raise PartitionError("unsafe candidate description")
         if "technical_evidence" in p and not valid_historical_evidence(p):

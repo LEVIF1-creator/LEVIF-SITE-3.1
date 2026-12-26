@@ -511,8 +511,39 @@ def exact_metadata():
         result.setdefault(profile['sku'],(title,desc,default,profile['archive_sha256']))
     return result
 
+MAKE_LEGACY_COPY='Édition Make du calcul métier FLUX. Le moteur et ses exemples sont vérifiés hors ligne ; import et exécution dans Make restent à valider. Aucun envoi ni connexion externe préconfigurés.'
+MAKE_COPY_SUFFIX=' Édition Make : le moteur et ses exemples sont vérifiés hors ligne ; import et exécution dans Make restent à valider. Le module Make Code est soumis aux conditions et crédits du compte utilisateur. Aucun envoi ni connexion externe préconfigurés.'
+MAKE_EXACT_DESCRIPTIONS={
+    'DELIVERY-EXACT-TIME-WINDOW-ROUTE':'À partir de durées de trajet déclarées, maximise le nombre de livraisons réalisables dans de petites tournées à créneaux, puis minimise l’heure de retour.',
+    'WOOD-LINEAR-CUT-PLAN-EXACT':'Calcule le nombre minimal de barres identiques nécessaire à de petits lots, avec traits de coupe et marges aux extrémités. Ne pilote aucune machine.',
+    'LOGISTICS-EXACT-LOT-COST-PLAN':'Calcule les approvisionnements à coût minimal pour une demande connue et des coûts constants de commande et de stockage, sans passer de commande.',
+    'WORKSHOP-EXACT-WEIGHTED-TARDINESS':'Calcule un ordre optimal de petits lots de commandes sur une ressource unique, selon durées, délais et pénalités de retard déclarés.'
+}
+
+def exact_make_metadata(metadata):
+    """Only the registered pure Make Code editions of exact curated engines."""
+    from build_make_code import WORKFLOWS
+    result={}
+    for workflow in WORKFLOWS:
+        raw=json.dumps({'kind':'curated','workflow':workflow},sort_keys=True,separators=(',',':'))
+        base='FLUX-PY-INNOV-'+hashlib.sha256(raw.encode()).hexdigest().upper()
+        if base not in metadata or workflow not in MAKE_EXACT_DESCRIPTIONS:continue
+        title,_,default=metadata[base][:3]
+        result[base+'-MAKE-V1']=(title+' — Make',MAKE_EXACT_DESCRIPTIONS[workflow]+MAKE_COPY_SUFFIX,default+' — Make')
+    return result
+
 def enrich(row,metadata):
-    """Only exact known, unpurchased Python candidates; keep operator-edited copy."""
+    """Only exact known, unpurchased candidates; preserve operator-edited copy."""
+    if row.get('family')=='Make':
+        if row.get('status')!='technical_candidate' or row.get('payment_enabled') is not False:return row
+        copy=exact_make_metadata(metadata).get(row.get('sku'))
+        if not copy:return row
+        title,description,default=copy
+        result=dict(row)
+        previous=row.get('title')
+        if not previous or previous in (default,row['sku'].removeprefix('FLUX-PY-').replace('-',' ').title()):result['title']=title
+        if not row.get('description') or row.get('description')==MAKE_LEGACY_COPY:result['description']=description
+        return result
     copy=metadata.get(row.get('sku'))
     if not copy or row.get('family')!='Python' or row.get('status')!='fixture_tested' or row.get('payment_enabled') is not False:return row
     title,description,default=copy[:3]
