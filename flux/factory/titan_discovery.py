@@ -154,6 +154,24 @@ def register_researched_needs(db):
             added+=db.execute("INSERT OR IGNORE INTO discovery_needs VALUES(?,?,?,?,?)",(key,job,title,benefit,RESEARCHED_REVISION)).rowcount
     return {"new_candidates":added,"source_kind":"researched_occupation_need","market_demand_verified":False}
 
+# Research-backed functional need deliberately NOT pre-routed/approved:
+# the local planner must select it; the reviewer and independent compiler gate
+# remain mandatory. A publication title or market-demand guarantee is not evidence.
+AUTONOMOUS_RESEARCHED_NEEDS=(
+    ('H1502', 'Histogramme de fréquences des mesures de contrôle', 'Pour chaque cohorte de mesures homogènes, déclarer les bornes supérieures des classes et les mesures entières non négatives avec identifiants uniques. Calculer les effectifs par classe et cumulés, conserver les classes vides et la classe de dépassement, sans décision de conformité.', 'histogram'),
+)
+AUTONOMOUS_RESEARCHED_REVISION='research:'+hashlib.sha256(b'NIST SEMATECH e-Handbook 1.3.3.14 Histogram; Microsoft Excel Histogram; France Travail H1502; declared integer class distribution v1').hexdigest()
+def register_autonomous_needs(db):
+    db.execute("CREATE TABLE IF NOT EXISTS discovery_needs(id TEXT PRIMARY KEY, occupation TEXT, title TEXT, benefit TEXT, source_revision TEXT)")
+    added=0
+    with db:
+        for job,title,benefit,_kind in AUTONOMOUS_RESEARCHED_NEEDS:
+            key=hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest()
+            added+=db.execute("INSERT OR IGNORE INTO discovery_needs VALUES(?,?,?,?,?)",(key,job,title,benefit,AUTONOMOUS_RESEARCHED_REVISION)).rowcount
+    return {"new_candidates":added,"market_demand_verified":False,"advisory_review_required":True}
+
+AUTONOMOUS_ROUTE_IDS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():(job,kind)
+                      for job,title,benefit,kind in AUTONOMOUS_RESEARCHED_NEEDS}
 RESEARCHED_ROUTE_IDS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest() for job,title,benefit,_ in RESEARCHED_NEEDS}
 SPECIFIC_ROUTES={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():workflow
                  for job,title,benefit,workflow in (*SPECIFIC_NEEDS,*RESEARCHED_NEEDS)}
@@ -229,6 +247,13 @@ def public_specific_occupations(db):
             if occupation!=job or json.loads(raw)!={"kind":"curated","workflow":workflow}:continue
             if contract!=hashlib.sha256(raw.encode()).hexdigest():continue
             result.setdefault("FLUX-PY-INNOV-"+contract.upper(),set()).add(job)
+    for need,(job,kind) in AUTONOMOUS_ROUTE_IDS.items():
+        for contract,raw,occupation in db.execute("""SELECT i.id,i.contract,n.occupation
+            FROM discovery_needs n JOIN discovery_contract_links l ON l.need_id=n.id
+            JOIN innovation_needs i ON i.id=l.contract_id WHERE n.id=? AND i.status='design_approved'""",(need,)):
+            spec=json.loads(raw)
+            if occupation==job and spec=={"kind":kind} and contract==hashlib.sha256(raw.encode()).hexdigest() and titan_innovation.capability_verified(db,contract,spec):
+                result.setdefault("FLUX-PY-INNOV-"+contract.upper(),set()).add(job)
     return {sku:sorted(codes) for sku,codes in result.items()}
 
 

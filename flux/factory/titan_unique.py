@@ -185,3 +185,54 @@ def verify_group_formula(spec,definition):
     fingerprint=hashlib.sha256(json.dumps([len(roles),fingerprints],ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
     return {"validator":GROUP_VALIDATOR_VERSION,"code_sha256":digest_source(definition),"fingerprint":fingerprint,
             "cases":attempts,"valid_cases":sum(map(len,datasets)),"scalar_cases":scalar["cases"],"commercial_approval":False}
+
+
+HISTOGRAM_VALIDATOR_VERSION="histogram-v1-linear-count-corpus-1"
+def verify_histogram(spec,definition):
+    """Independent linear-count oracle against the generated, bounded program."""
+    from build_utilities import source
+    from titan_intelligence import HISTOGRAM_HEADER,HISTOGRAM_COLUMNS
+    if spec!={"kind":"histogram"} or definition[:2]!=(HISTOGRAM_HEADER,HISTOGRAM_COLUMNS):
+        raise ValueError("invalid histogram definition")
+    rng=random.Random(741094)
+    rows=[];expected=[HISTOGRAM_COLUMNS.split(",")]
+    for index in range(120):
+        group=f"G{index:03d}"
+        bounds=sorted(rng.sample(range(0,51),rng.randint(1,10)))
+        values=[rng.randrange(0,100) for _ in range(rng.randrange(0,70))]
+        # Exact boundary, overflow and zero-frequency classes must not disappear.
+        if index%2: values+=bounds+[0,10**12]
+        rows.extend(("bound",group,"",v) for v in bounds)
+        rows.extend(("observation",group,f"R{i}",v) for i,v in enumerate(values))
+        previous=0
+        for j,b in enumerate(bounds):
+            cumulative=sum(v<=b for v in values)
+            expected.append([group,str(bounds[j-1]) if j else "",str(b),str(cumulative-previous),str(cumulative)])
+            previous=cumulative
+        expected.append([group,str(bounds[-1]),"",str(len(values)-previous),str(len(values))])
+    rng.shuffle(rows)
+    with tempfile.TemporaryDirectory() as d:
+        root=Path(d);app=root/"app.py"
+        app.write_text(source(definition[0],definition[1],definition[4]),encoding="utf8")
+        def run(items,name,valid=True):
+            inp=root/(name+".csv");out=root/(name+"-result.csv")
+            with inp.open("w",encoding="utf8",newline="") as f:
+                w=csv.writer(f);w.writerow(HISTOGRAM_HEADER.split(","));w.writerows(items)
+            proc=subprocess.run([sys.executable,"-I",str(app),str(inp),str(out)],cwd=root,timeout=20,capture_output=True)
+            if not valid:
+                if proc.returncode==0 or out.exists():raise ValueError("invalid input accepted")
+                return None
+            if proc.returncode or not out.is_file():raise ValueError("independent execution failed")
+            with out.open(encoding="utf8",newline="") as f:return list(csv.reader(f))
+        for items,name in ((rows,"shuffled"),(list(reversed(rows)),"reversed")):
+            if run(items,name)!=expected:raise ValueError("independent result mismatch")
+        if run([],"empty")!=expected[:1]:raise ValueError("independent result mismatch")
+        good=[("bound","A","",10),("observation","A","R",2)]
+        invalids=[good+[("bound","A","",10)],good+[("observation","A","R",3)],
+            [("observation","A","R",3)],good+[("observation","A","X",-1)],
+            good+[("observation","A","X",10**12+1)],good+[("bound","A","R2",20)],
+            [("bound","＝unsafe","",10)],[("what","A","",10)],
+            [("bound","A","",i) for i in range(101)],good+[("observation","A","X","1.5")]]
+        for i,bad in enumerate(invalids):run(bad,f"bad{i}",False)
+    fingerprint=hashlib.sha256(json.dumps(expected,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
+    return {"validator":HISTOGRAM_VALIDATOR_VERSION,"code_sha256":digest_source(definition),"fingerprint":fingerprint,"cases":120+len(invalids),"valid_cases":120,"rows":len(rows),"output_rows":len(expected)-1}

@@ -370,3 +370,59 @@ def compile_group_formula(spec):
     body+='for group,values in sorted(groups.items()):\n    out.append([group,len(values),'+{
         "sum":"sum(values)","min":"min(values)","max":"max(values)","mean_floor":"sum(values)//len(values)"}[reduction]+'])\n'
     return ",".join(["group_id",*fields]),"group_id,count,result",example.getvalue(),expected,body
+
+
+# Frequency distributions with explicit class boundaries are a distinct closed
+# capability. Bounds and observations are customer data, not product identities.
+HISTOGRAM_HEADER="kind,group_id,record_id,value"
+HISTOGRAM_COLUMNS="group_id,lower_exclusive,upper_inclusive,count,cumulative_count"
+HISTOGRAM_GUIDE=("Distribution exacte des fréquences par classes",
+    "Par groupe de mesures homogènes et dans une unité constante, fournir des lignes bound (bornes supérieures entières, distinctes) puis des lignes observation (valeurs entières, identifiants uniques). "
+    "Pour chaque groupe, classes [0, première borne], puis (borne précédente, borne suivante] et une dernière classe de dépassement. "
+    "Une borne vide dans le résultat désigne une extrémité non applicable ; les classes vides restent présentes. "
+    "Le cumul est un effectif, pas une densité ni une mesure de conformité. Maximum 1000 groupes, 100 bornes par groupe, 100000 lignes. "
+    "Aucun échantillonnage, extrapolation, décision de conformité, ni action externe.")
+def compile_histogram(spec):
+    """Fixed frequency function; the model never supplies executable code."""
+    if set(spec)-{"kind"} or spec.get("kind","histogram")!="histogram":
+        raise ValueError("invalid histogram contract")
+    fixture = "bound,A,,10\nbound,A,,20\nbound,A,,30\nobservation,A,X,0\nobservation,A,Y,10\nobservation,A,Z,21\nobservation,A,W,31\nbound,B,,5\n"
+    expected=[["A","","10","2","2"],["A","10","20","0","2"],
+              ["A","20","30","1","3"],["A","30","","1","4"],
+              ["B","","5","0","0"],["B","5","","0","0"]]
+    body = """import bisect, re, unicodedata
+groups={}
+seen=set()
+if len(rows)>100000: raise ValueError("maximum 100000 rows")
+for r in rows:
+    if None in r or any(not isinstance(v,str) or len(v)>200 or any(ord(c)<32 or ord(c)==127 for c in v) for v in r.values()):
+        raise ValueError("invalid histogram row")
+    kind,g,rid,value=(r[k] for k in ("kind","group_id","record_id","value"))
+    def valid_id(v):
+        return bool(v and v==v.strip() and not unicodedata.normalize("NFKC",v).startswith(("=","+","-","@")))
+    if not valid_id(g) or not re.fullmatch(r"[0-9]{1,13}",value) or int(value)>10**12:
+        raise ValueError("invalid group or observation/bound")
+    number=int(value)
+    if g not in groups:
+        if len(groups)>=1000: raise ValueError("maximum 1000 groups")
+        groups[g]=[set(),[]]
+    bounds,values=groups[g]
+    if kind=="bound":
+        if rid or number in bounds or len(bounds)>=100: raise ValueError("invalid or duplicate bound")
+        bounds.add(number)
+    elif kind=="observation":
+        if not valid_id(rid) or (g,rid) in seen: raise ValueError("invalid or duplicate observation")
+        seen.add((g,rid))
+        values.append(number)
+    else: raise ValueError("unknown row kind")
+for g,(bounds,values) in sorted(groups.items()):
+    if not bounds: raise ValueError("missing declared bounds")
+    upper=sorted(bounds)
+    counts=[0]*(len(upper)+1)
+    for value in values:
+        counts[bisect.bisect_left(upper,value)]+=1
+    cumulative=0
+    for i,count in enumerate(counts):
+        cumulative+=count
+        out.append([g,upper[i-1] if i else "",upper[i] if i<len(upper) else "",count,cumulative])"""
+    return HISTOGRAM_HEADER,HISTOGRAM_COLUMNS,fixture,expected,body

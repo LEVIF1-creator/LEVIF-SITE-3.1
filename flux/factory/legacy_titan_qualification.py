@@ -71,7 +71,7 @@ def profiles_for_state(state):
     if not isinstance(records,dict) or not isinstance(baseline,dict):return profiles
     for definition in pilot.PRODUCT_PROFILES:
         name,workflow,key,_=definition
-        if workflow in profiles or workflow not in utilities.PROFESSION_WORKFLOW_GUIDES:continue
+        if workflow in profiles or (workflow not in utilities.PROFESSION_WORKFLOW_GUIDES and workflow!=pilot.HISTOGRAM_WORKFLOW):continue
         r=records.get(name,{});base=baseline.get(name,{})
         if any(not isinstance(q,dict) or q.get('status')!='technical_passed' or q.get('windows') is not True or q.get('payment_enabled') is not False or q.get('checks')!=6 for q in (r,base)):continue
         if any(type(q.get(k)) is not int or not 0<=q[k]<=1000000 for q in (r,base) for k in ('input_rows','expected_rows')) or not base['input_rows'] or r['input_rows']!=4*base['input_rows']:continue
@@ -82,8 +82,12 @@ def profiles_for_state(state):
         if any(p['sku']==sku for p in profiles.values()):continue
         # Actual independent oracle is replayed by verify() before the pack
         # exists. Do not regenerate large workloads at every status poll.
-        h,c,f,e,b=utilities.CURATED_WORKFLOWS[workflow];code=utilities.source(h,c,b).encode('utf8')
+        h,c,f,e,b=pilot.profile_definition(workflow);code=utilities.source(h,c,b).encode('utf8')
         profiles[workflow]={'sku':sku,'archive_sha256':digest,'source_sha256':recovery.sha(code),'input_rows':base['input_rows'],'output_rows':base['expected_rows'],'modern_pack':name,'customer_pack':True}
+        if workflow==pilot.HISTOGRAM_WORKFLOW:
+            if not all(pilot.source_provenance(Path(state).resolve(),sku,code).values()):
+                profiles.pop(workflow);continue
+            profiles[workflow].update(kind='histogram',contract={'kind':'histogram'})
     return profiles
 
 def contract_definition(name,spec=None,profile=None):
@@ -339,7 +343,7 @@ def prepare(raw,name,inspect,privacy,spec=None,profile=None):
  new=(optimized_carton_source(code.decode('utf8')) if p.get('optimized')=='carton_bitset' else optimized_schedule_source(code.decode('utf8')) if p.get('optimized')=='schedule_rank' else customer_pack_source(code.decode('utf8')) if p.get('customer_pack') else modern_pack_source(code.decode('utf8')) if p.get('modern_pack') else hardened(code.decode('utf8'))).encode('utf8')
  if p.get('optimized')=='shipping_segment_tree':new=optimized_shipping_source(new.decode('utf8')).encode('utf8')
  if p.get('optimized')=='bom_topological':new=optimized_bom_source(new.decode('utf8')).encode('utf8')
- guide=((utilities.PROFESSION_WORKFLOW_GUIDES[name][1] if p.get('modern_pack') else GUIDES[name])+f'\n\nLEVIF FLUX : {p["sku"]}\nInstallation : Python 3.12, aucun paquet externe. Décompresser puis double-cliquer sur START.bat. Choisir le CSV et un nouveau fichier résultat.\nColonnes entrée : {h}\nColonnes sortie : {c}\nLimites : 32 Mio, 100 000 lignes en entrée, 200 000 en sortie, cellules de 200 caractères, entiers 0 à 10^12. Les résultats restent locaux. Aucun paiement, ni transmission ni écrasement. Licence et qualification commerciale non validées.\n').encode('utf8')
+ guide=((pilot.profile_guide(name)[1] if p.get('modern_pack') else GUIDES[name])+f'\n\nLEVIF FLUX : {p["sku"]}\nInstallation : Python 3.12, aucun paquet externe. Décompresser puis double-cliquer sur START.bat. Choisir le CSV et un nouveau fichier résultat.\nColonnes entrée : {h}\nColonnes sortie : {c}\nLimites : 32 Mio, 100 000 lignes en entrée, 200 000 en sortie, cellules de 200 caractères, entiers 0 à 10^12. Les résultats restent locaux. Aucun paiement, ni transmission ni écrasement. Licence et qualification commerciale non validées.\n').encode('utf8')
  members={**old,'app.py':new,'START.bat':START,'launcher.py':utilities.PROFESSION_LAUNCHER.encode(),'GUIDE-FR.txt':guide,'FLUX-FILIATION.json':recovery.canonical({'sku':p['sku'],'revision':revision_for(p),'original_sha256':p['archive_sha256'],'original_source_sha256':recovery.sha(code),'candidate_source_sha256':recovery.sha(new),'payment_enabled':False})}
  if p.get('modern_pack'):
   members['MODELE.csv']=example_csv(h,[])

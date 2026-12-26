@@ -1,14 +1,14 @@
 """Private business-needs intake. Ideas never count as manufactured products."""
 import hashlib,json,re
-from titan_intelligence import compile_rule,compile_aggregate,compile_integrity,compile_allocation,compile_pipeline,pipeline_stages,compile_audit,audit_checks,compile_reconcile,reconcile_checks,compile_formula,canonical_formula,FORMULA_LABELS,compile_group_formula,GROUP_LABELS
+from titan_intelligence import compile_rule,compile_aggregate,compile_integrity,compile_allocation,compile_pipeline,pipeline_stages,compile_audit,audit_checks,compile_reconcile,reconcile_checks,compile_formula,canonical_formula,FORMULA_LABELS,compile_group_formula,GROUP_LABELS,compile_histogram
 def compile_curated(spec):
     from build_utilities import CURATED_WORKFLOWS
     name=spec["workflow"]
     if not isinstance(name,str) or name not in CURATED_WORKFLOWS:raise ValueError("unknown curated workflow")
     return CURATED_WORKFLOWS[name]
 
-COMPILERS={'curated':compile_curated,'rule':compile_rule,'aggregate':compile_aggregate,'integrity':compile_integrity,'allocation':compile_allocation,'pipeline':compile_pipeline,'audit':compile_audit,'reconcile':compile_reconcile,'formula':compile_formula,'group_formula':compile_group_formula}
-FIELDS={'group_formula':('expression','reduction'),'formula':('expression',),'reconcile':('checks',),'audit':('checks',),'pipeline':('stages',),'curated':('workflow',),'rule':('identifier','actual','threshold','operator'),'aggregate':('identifier','actual','threshold'),'integrity':('identifier','required','quantity','unit','declared'),'allocation':('identifier','resource','available','requested','priority')}
+COMPILERS={'histogram':compile_histogram,'curated':compile_curated,'rule':compile_rule,'aggregate':compile_aggregate,'integrity':compile_integrity,'allocation':compile_allocation,'pipeline':compile_pipeline,'audit':compile_audit,'reconcile':compile_reconcile,'formula':compile_formula,'group_formula':compile_group_formula}
+FIELDS={'histogram':(),'group_formula':('expression','reduction'),'formula':('expression',),'reconcile':('checks',),'audit':('checks',),'pipeline':('stages',),'curated':('workflow',),'rule':('identifier','actual','threshold','operator'),'aggregate':('identifier','actual','threshold'),'integrity':('identifier','required','quantity','unit','declared'),'allocation':('identifier','resource','available','requested','priority')}
 
 def init(db):
     db.execute("""CREATE TABLE IF NOT EXISTS innovation_needs(
@@ -144,13 +144,14 @@ def import_needs(db,path,limit=100):
     return {"accepted":accepted,"rejected":rejected}
 
 def capability_verified(db,key,spec,definition=None):
-    if spec.get("kind") not in ("formula","group_formula"):return True
-    from titan_unique import VALIDATOR_VERSION,GROUP_VALIDATOR_VERSION,digest_source
+    if spec.get("kind") not in ("formula","group_formula","histogram"):return True
+    from titan_unique import VALIDATOR_VERSION,GROUP_VALIDATOR_VERSION,HISTOGRAM_VALIDATOR_VERSION,digest_source
     grouped=spec["kind"]=="group_formula"
-    version=GROUP_VALIDATOR_VERSION if grouped else VALIDATOR_VERSION
+    histogram=spec["kind"]=="histogram"
+    version=HISTOGRAM_VALIDATOR_VERSION if histogram else GROUP_VALIDATOR_VERSION if grouped else VALIDATOR_VERSION
     definition=definition or COMPILERS[spec["kind"]](spec)
     row=db.execute("SELECT validator,code_sha256,cases,valid_cases FROM capability_reviews WHERE id=?",(key,)).fetchone()
-    return bool(row and row[0]==version and row[1]==digest_source(definition) and row[2]>=100 and row[3]>=(100 if grouped else 16))
+    return bool(row and row[0]==version and row[1]==digest_source(definition) and row[2]>=100 and row[3]>=(100 if grouped or histogram else 16))
 
 def approve(db,key):
     """Explicit local review decision; no commercial approval."""
@@ -165,7 +166,7 @@ def load_approved(db,programs):
     added=0
     # Revoke only active registrations whose capability proof is missing or stale.
     # Preserve the SQLite history, built ZIPs and published records.
-    for key,raw,status in db.execute("SELECT id,contract,status FROM innovation_needs WHERE (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%')"):
+    for key,raw,status in db.execute("SELECT id,contract,status FROM innovation_needs WHERE (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%' OR contract LIKE '%\"kind\":\"histogram\"%')"):
         sku="FLUX-PY-INNOV-"+key.upper()
         if sku in programs and (status!="design_approved" or not capability_verified(db,key,json.loads(raw))):
             programs.pop(sku)
@@ -198,7 +199,7 @@ def evaluate_pending(db,state,limit=10,priority_keys=()):
     # Existing certificates are immutable evidence. Revalidate a stale proof
     # rather than leaving its design silently approved but impossible to build.
     stale=[]
-    for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved' AND (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%') ORDER BY id"):
+    for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved' AND (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%' OR contract LIKE '%\"kind\":\"histogram\"%') ORDER BY id"):
         if not capability_verified(db,key,json.loads(raw)):
             stale.append(key)
             if len(stale)>=limit:break
@@ -225,9 +226,9 @@ def evaluate_pending(db,state,limit=10,priority_keys=()):
             with tempfile.TemporaryDirectory(dir=state) as d:
                 result=build_one(Path(d),"TEST-INNOVATION",definition)
                 if result.get("tests",0)<6:raise ValueError("incomplete acceptance")
-            if spec["kind"] in ("formula","group_formula"):
-                from titan_unique import verify,verify_group_formula
-                proof=(verify_group_formula if spec["kind"]=="group_formula" else verify)(spec,definition)
+            if spec["kind"] in ("formula","group_formula","histogram"):
+                from titan_unique import verify,verify_group_formula,verify_histogram
+                proof={"formula":verify,"group_formula":verify_group_formula,"histogram":verify_histogram}[spec["kind"]](spec,definition)
                 with db:
                     duplicate=db.execute("SELECT id FROM capability_reviews WHERE validator=? AND fingerprint=? AND id!=?",(proof["validator"],proof["fingerprint"],key)).fetchone()
                     if duplicate:raise ValueError("sampled functional duplicate")
@@ -286,17 +287,25 @@ def auto_review(db,curated_rules,curated_aggregates,limit=100,curated_integrity=
     def linked_pipeline(key,raw):
         if not has_discovery:return False
         spec=json.loads(raw)
-        if spec.get("kind") not in ("pipeline","audit","reconcile","formula","group_formula"):return False
+        if spec.get("kind") not in ("pipeline","audit","reconcile","formula","group_formula","histogram"):return False
         try:
-            if spec["kind"] in ("formula","group_formula"):
+            if spec["kind"] in ("formula","group_formula","histogram"):
                 if not capability_verified(db,key,spec):return False
             else:{"pipeline":pipeline_stages,"audit":audit_checks,"reconcile":reconcile_checks}[spec["kind"]](spec)
         except (ValueError,TypeError,KeyError):return False
+        if spec["kind"]=="histogram":
+            # Advisory fit is meaningful only for an explicitly described class
+            # distribution, never a generic AI-invented use or a marketing variant.
+            from titan_local_design import need_supported_kinds
+            return any("histogram" in need_supported_kinds(title,benefit)
+                for title,benefit in db.execute("""SELECT n.title,n.benefit FROM discovery_contract_links l
+                JOIN discovery_needs n ON n.id=l.need_id JOIN ecc_design_reviews r ON r.need_id=n.id
+                WHERE l.contract_id=? AND r.contract=? AND r.status='accept' AND r.reason='fit'""",(key,raw)))
         return bool(db.execute("""SELECT 1 FROM discovery_contract_links l
             JOIN discovery_needs n ON n.id=l.need_id WHERE l.contract_id=? LIMIT 1""",(key,)).fetchone())
     if has_discovery:
         with db:
-            for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='business_review_pending' AND (contract LIKE '%\"kind\":\"pipeline\"%' OR contract LIKE '%\"kind\":\"audit\"%' OR contract LIKE '%\"kind\":\"reconcile\"%' OR (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%'))").fetchall():
+            for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='business_review_pending' AND (contract LIKE '%\"kind\":\"pipeline\"%' OR contract LIKE '%\"kind\":\"audit\"%' OR contract LIKE '%\"kind\":\"reconcile\"%' OR (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%' OR contract LIKE '%\"kind\":\"histogram\"%'))").fetchall():
                 if linked_pipeline(key,raw):
                     db.execute("UPDATE innovation_needs SET status='fixture_passed' WHERE id=?",(key,))
     rows=db.execute("SELECT id,contract FROM innovation_needs WHERE status='fixture_passed' ORDER BY id LIMIT ?",(min(1000,max(1,limit)),)).fetchall()
@@ -377,6 +386,9 @@ def public_titles(db):
         if kind=="curated":
             workflow=spec["workflow"]
             title=labels.get(workflow,workflow.replace("-"," ").capitalize())
+        elif kind=="histogram":
+            if not capability_verified(db,key,spec):continue
+            title="Distribution exacte des fréquences par classes"
         elif kind=="pipeline":
             title="Analyse CSV — "+", ".join(PIPELINE_LABELS[s] for s in pipeline_stages(spec))
         elif kind=="audit":
