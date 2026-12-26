@@ -122,10 +122,49 @@ def privacy_gate(z):
                 for label,pattern in patterns.items():
                     if re.search(pattern,data):raise ValueError("privacy gate: "+label)
     scan(z,0)
+def windows_change_time(stream):
+    """Python 3.12 st_ctime on Windows is creation time, not change time."""
+    try:
+        import ctypes,msvcrt
+        from ctypes import wintypes
+        class BasicInfo(ctypes.Structure):
+            _fields_=[('creation',ctypes.c_longlong),('access',ctypes.c_longlong),
+                      ('write',ctypes.c_longlong),('change',ctypes.c_longlong),('attributes',wintypes.DWORD)]
+        fn=ctypes.WinDLL('kernel32',use_last_error=True).GetFileInformationByHandleEx
+        fn.argtypes=(wintypes.HANDLE,ctypes.c_int,ctypes.c_void_p,wintypes.DWORD);fn.restype=wintypes.BOOL
+        info=BasicInfo()
+        if fn(msvcrt.get_osfhandle(stream.fileno()),0,ctypes.byref(info),ctypes.sizeof(info)) and info.change>0:
+            return info.change
+    except (OSError,ValueError,TypeError,AttributeError,ImportError):pass
+    return None
+
+def archive_identity(p):
+    """Bind cached qualification to ordinary file replacement and metadata changes.
+
+    On platforms/filesystems without a dependable change marker, read the exact
+    digest instead. No archive is modified; the cache is not commercial approval.
+    """
+    def basic(st):return (st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
+    before=p.lstat()
+    if not stat.S_ISREG(before.st_mode) or p.is_symlink():raise ValueError('archive not regular')
+    fingerprint=basic(before)
+    if os.name!='nt' and before.st_ino and before.st_ctime_ns:
+        return fingerprint+('posix',before.st_ctime_ns)
+    with p.open('rb') as stream:
+        opened=os.fstat(stream.fileno())
+        if (opened.st_size,opened.st_mtime_ns)!=(before.st_size,before.st_mtime_ns):raise ValueError('archive identity changed')
+        change=windows_change_time(stream) if os.name=='nt' and before.st_ino else None
+        if change is not None:
+            marker=('windows',change)
+            if windows_change_time(stream)!=change:raise ValueError('archive change marker moved')
+        else:
+            marker=('digest',hashlib.file_digest(stream,'sha256').hexdigest())
+        if (os.fstat(stream.fileno()).st_size,os.fstat(stream.fileno()).st_mtime_ns)!=(opened.st_size,opened.st_mtime_ns):raise ValueError('archive changed while reading')
+    if basic(p.lstat())!=fingerprint:raise ValueError('archive identity changed')
+    return fingerprint+marker
+
 def quality(p):
-    def identity(st):
-        return (st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
-    before=identity(p.stat())
+    before=archive_identity(p)
     report=inspect(p)
     with zipfile.ZipFile(p) as z:
         privacy_gate(z)
@@ -230,7 +269,7 @@ def quality(p):
                         checks=build_web.verify_site(p,base,contract)
                         report.update(status="site_candidate_browser_review_required",runtime_checks=checks)
                     else:report.update(status="site_candidate_node_runtime_required")
-    if before!=identity(p.stat()): raise ValueError("archive changed during qualification")
+    if before!=archive_identity(p): raise ValueError("archive changed during qualification")
     return report
 class CatalogCapacityError(RuntimeError):
     """The legacy single-file public feed cannot grow without bound."""
@@ -341,9 +380,11 @@ def cycle(publish=True):
     with closing(sqlite3.connect(STATE/"factory.db")) as db:
         db.execute("create table if not exists inventory(path text primary key, report text, updated real)")
         paths=discover()+sorted((STATE/"output").rglob("*.zip"))
-        db.execute("create table if not exists quality_cache (path text primary key, size integer, mtime_ns integer, policy text)")
+        db.execute("create table if not exists quality_cache (path text primary key, size integer, mtime_ns integer, policy text, identity text)")
+        if 'identity' not in {row[1] for row in db.execute('pragma table_info(quality_cache)')}:
+            db.execute('alter table quality_cache add column identity text')
         policy=hashlib.sha256(Path(__file__).read_bytes()+Path(__file__).with_name("build_utilities.py").read_bytes()+Path(__file__).with_name("build_apps.py").read_bytes()+Path(__file__).with_name("build_make.py").read_bytes()+Path(__file__).with_name("build_web.py").read_bytes()+str(shutil.which("node") or "").encode("utf8")).hexdigest()
-        cached={p:(size,mtime,version) for p,size,mtime,version in db.execute("select path,size,mtime_ns,policy from quality_cache")}
+        cached={p:(size,mtime,version,identity) for p,size,mtime,version,identity in db.execute("select path,size,mtime_ns,policy,identity from quality_cache")}
         valid={p for p,r,updated in db.execute("select path,report,updated from inventory") if json.loads(r).get("status")!="rejected" and time.time()-updated<7*86400}
         pending={}
         # Include admission state in cache identity per innovation archive, not
@@ -359,19 +400,22 @@ def cycle(publish=True):
             return policy
         for p in paths:
             try:
-                st=p.stat()
-                signature=(st.st_size,st.st_mtime_ns,archive_policy(p))
+                identity=archive_identity(p)
+                signature=(identity[2],identity[3],archive_policy(p),json.dumps(identity,separators=(',',':')))
                 if str(p) not in valid or cached.get(str(p))!=signature: pending[p]=signature
-            except OSError: continue
+            except (OSError,ValueError,TypeError,RuntimeError) as exc:
+                # Never reuse an earlier positive report when this archive is unreadable.
+                db.execute("delete from quality_cache where path=?",(str(p),))
+                db.execute("insert or replace into inventory values(?,?,?)",(str(p),json.dumps({'status':'rejected','error':type(exc).__name__}),time.time()))
         with concurrent.futures.ThreadPoolExecutor(max_workers=min(8,max(1,(os.cpu_count() or 2)//2))) as pool:
             jobs={pool.submit(quality,p):p for p in pending}
             for job in concurrent.futures.as_completed(jobs):
                 p=jobs[job]
                 try:
                     report=job.result()
-                    st=p.stat()
-                    if (st.st_size,st.st_mtime_ns,archive_policy(p))!=pending[p]: raise ValueError("archive changed during verification")
-                    db.execute("insert or replace into quality_cache values(?,?,?,?)",(str(p),*pending[p]))
+                    identity=archive_identity(p)
+                    if (identity[2],identity[3],archive_policy(p),json.dumps(identity,separators=(',',':')))!=pending[p]: raise ValueError("archive changed during verification")
+                    db.execute("insert or replace into quality_cache(path,size,mtime_ns,policy,identity) values(?,?,?,?,?)",(str(p),*pending[p]))
                 except Exception as e:
                     report={"status":"rejected","error":str(e)}
                     db.execute("delete from quality_cache where path=?",(str(p),))
