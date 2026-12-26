@@ -405,6 +405,8 @@ class LegacyQualificationTests(unittest.TestCase):
   self._assert_new_stress_proven_product_enters_private_pack('CONTACT-CENTER-QUEUE-STAFFING','contact_queue_staff',5000,5000)
  def test_dynamic_fleet_energy_pack(self):
   self._assert_new_stress_proven_product_enters_private_pack('FLEET-EXACT-ENERGY-ALLOCATION','fleet_energy_exact',1250,1939)
+ def test_dynamic_sparse_demand_pack(self):
+  self._assert_new_stress_proven_product_enters_private_pack('SUPPLY-INTERMITTENT-DEMAND-BACKTEST','sparse_demand',5000,200)
  def _assert_new_stress_proven_product_enters_private_pack(self,name,short,input_rows,output_rows):
   import tempfile,sqlite3,json,titan_innovation,titan_design,titan_build,titan_discovery
   from pathlib import Path

@@ -267,6 +267,7 @@ PRODUCT_PROFILES=(
     ('menu_purchase_exact','CATERING-EXACT-MENU-PURCHASE','0FBE6B526E03F181D3ABE3F35B07A357A1690C70E73FD6A4C11271160A1A231D',None),
     ('contact_queue_staff','CONTACT-CENTER-QUEUE-STAFFING','8506E6EAAB26E8041E8476E67E7F4A3368F6A53E1AEB83C394C1F0C24419932C',None),
     ('fleet_energy_exact','FLEET-EXACT-ENERGY-ALLOCATION','10C0381720D97107B762B8ABBAB4A3B7C3154CE537CAFD5DC2CAF0C78258D6FB',None),
+    ('sparse_demand','SUPPLY-INTERMITTENT-DEMAND-BACKTEST','8D7BF35B72C73102F263E92ACDD154A791B2B9EECA63F4EF6974B56C2BB9D698',None),
 )
 
 def independent_workload(profile,scale=1):
@@ -278,6 +279,40 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='sparse_demand':
+    
+        def oracle_forecast(history):
+            n=len(history)
+            if n==0:return [0,0,0]
+            events=[(i,x) for i,x in enumerate(history,1) if x]
+            def rnd(v):
+                q,r=divmod(v.numerator,v.denominator);return q+int(2*r>=v.denominator)
+            avg=rnd(Fraction(1000*sum(history),n))
+            if not events:return [avg,0,0]
+            d=Fraction(4,5);a=Fraction(1,5);m=len(events);first=events[0][0]
+            size=events[0][1]*d**(m-1)+sum(a*value*d**(m-1-j) for j,(_,value) in enumerate(events[1:],1))
+            interval=first*d**(m-1)+sum(a*(events[j][0]-events[j-1][0])*d**(m-1-j) for j in range(1,m))
+            prob=Fraction(1,first)*d**(n-first)+sum(a*d**(n-t) for t,_ in events[1:])
+            return [avg,rnd(900*size/interval),rnd(1000*size*prob)]
+    
+        def oracle_item(key,history):
+            n=len(history);idx=[t for t,x in enumerate(history,1) if x];run=n-(idx[-1] if idx else 0);k=max(8,(n+3)//4);train=n-k;end=oracle_forecast(history);prefix=[key,n,len(idx),run]
+            if n<24 or sum(t<=train for t in idx)<2:return prefix+['','','']+end+['']*8+['insufficient_training_history']
+            bias=[0]*3;errors=[0]*3
+            for end_t in range(train,n):
+                guesses=oracle_forecast(history[:end_t]);actual=1000*history[end_t]
+                for j,g in enumerate(guesses):errors[j]+=abs(g-actual);bias[j]+=g-actual
+            actual=sum(history[train:]);stats=prefix+[train,k,actual]+end+errors+bias
+            if actual==0:return stats+['','','zero_only_holdout']
+            order=sorted(range(3),key=lambda j:(errors[j],abs(bias[j]),j));selected=order[0];tie=(errors[order[0]],abs(bias[order[0]]))==(errors[order[1]],abs(bias[order[1]]))
+            return stats+[('expanding_mean','croston_sba','tsb')[selected],end[selected],'backtest_tie' if tie else 'backtest_compared']
+        histories=[[5 if t%4==0 else 0 for t in range(1,26)],[0]*25,[3,0,3]+[0]*22,[4]*25,[0]*17+[10,0,0,5,0,0,0,0],[2 if t%3==0 else 7 if t%5==0 else 0 for t in range(1,26)]]
+        expected=[oracle_item('X',h) for h in histories]
+        for i in range(200*scale):
+            key=f'I{i:05d}';j=i%len(histories)
+            inputs.extend([[key,t,x] for t,x in enumerate(histories[j],1)])
+            outputs.append([key,*expected[j][1:]])
+        return list(reversed(inputs)),outputs
     if profile=='fleet_energy_exact':
         import itertools
         cases=[([(3,200),(3,100),(2,300)],[(0,2,3,3),(1,2,2,2)]),
@@ -1231,7 +1266,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"),(66,67,"product_quality_new_twentysixth"),(67,68,"product_quality_new_twentyseventh"),(68,69,"product_quality_new_twentyeighth"),(69,70,"product_quality_new_twentyninth"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"),(66,67,"product_quality_new_twentysixth"),(67,68,"product_quality_new_twentyseventh"),(68,69,"product_quality_new_twentyeighth"),(69,70,"product_quality_new_twentyninth"),(70,71,"product_quality_new_thirtieth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=receipt_ledger(Path(state)/'product-qualification.json',PRODUCT_QUALITY_REVISION)
