@@ -63,10 +63,10 @@ def profiles_for_state(state):
     # hand-written SHA registry edit to enter private customer conditioning.
     profiles=dict(PROFILES)
     if state is None:return profiles
-    doc=pilot.read(Path(state)/'product-stress.json',65536)
-    if doc.get('revision')!=pilot.STRESS_REVISION:return profiles
-    records=doc.get('products',{});base_doc=pilot.read(Path(state)/'product-qualification.json',65536)
-    if base_doc.get('revision')!=pilot.PRODUCT_QUALITY_REVISION:return profiles
+    doc=pilot.receipt_ledger(Path(state)/'product-stress.json',pilot.STRESS_REVISION)
+    if doc is None:return profiles
+    records=doc['products'];base_doc=pilot.receipt_ledger(Path(state)/'product-qualification.json',pilot.PRODUCT_QUALITY_REVISION)
+    if base_doc is None:return profiles
     baseline=base_doc.get('products',{})
     if not isinstance(records,dict) or not isinstance(baseline,dict):return profiles
     for definition in pilot.PRODUCT_PROFILES:
@@ -559,14 +559,19 @@ def verify(data,name,inspect,privacy,spec=None,profile=None):
   return {'input_rows':len(rows),'expected_rows':len(oracle),'runtime_ms':ms,'checks':check_count(name,p),'candidate_sha256':recovery.sha(data),'windows':os.name=='nt','payment_enabled':False,**({'plan_customer_rows':100,'plan_customer_ms':plan_customer_ms} if p.get('promotion_plan') else {}),**({'critical_customer_rows':20000,'critical_customer_ms':critical_customer_ms} if p.get('critical_path') else {}),**({'trace_customer_rows':20000,'trace_customer_ms':trace_customer_ms} if p.get('bidirectional_trace') else {})}
 
 def records(state):
- d=pilot.read(Path(state)/'legacy-titan-qualification.json',65536)
- return d['products'] if d.get('revision')==1 and isinstance(d.get('products'),dict) else {}
+ d=pilot.receipt_ledger(Path(state)/'legacy-titan-qualification.json',1)
+ return d['products'] if d is not None else {}
 
 def tick(state,checkout,settings,inspect,privacy):
  if os.name!='nt' or os.environ.get('GITHUB_ACTIONS')=='true' or not control.enabled(settings,'inventory_and_publication'):return False
  state=Path(state).resolve();snap=control.resource_snapshot(state)
  if (snap.get('available_memory_bytes') or 0)<3*control.GIB or snap.get('disk_free_bytes',0)<2*control.GIB:return False
- dest=keys.private_path(control.private_staging_root(state,checkout)[0].parent/'legacy-titan-revisions');root=state/'output'/'utilities';status=records(state)
+ ledger=state/'legacy-titan-qualification.json';loaded=pilot.receipt_ledger(ledger,1,allow_missing=True)
+ if loaded is None:
+  import logging
+  logging.warning('FLUX packaging ledger unreadable; existing receipts preserved')
+  return False
+ status=loaded['products'];dest=keys.private_path(control.private_staging_root(state,checkout)[0].parent/'legacy-titan-revisions');root=state/'output'/'utilities'
  if root.resolve()!=root:return False
  for name,p in sorted(profiles_for_state(state).items(),key=lambda item:('kind' in item[1],item[0])):
   sku=p['sku'];revision=revision_for(p);original=root/(sku+'.zip');out=keys.private_path(dest/(sku+'-'+revision+'.zip'));prior=status.get(name,{});now=int(time.time())
@@ -605,7 +610,10 @@ def tick(state,checkout,settings,inspect,privacy):
     status[name]={**previous,'upgrade_attempt':{'revision':revision,'updated_at':now,'error':type(exc).__name__}}
    else:status[name]={'status':'review_required','sku':sku,'updated_at':now,'error':type(exc).__name__}
 
-  control.atomic_json(state/'legacy-titan-qualification.json',{'revision':1,'products':status});return True
+  if pilot.write_receipt_ledger(ledger,1,status):return True
+  import logging
+  logging.warning('FLUX packaging ledger update withheld; existing receipts preserved')
+  return False
  return False
 
 def run_fair(state,checkout,settings,inspect,privacy):

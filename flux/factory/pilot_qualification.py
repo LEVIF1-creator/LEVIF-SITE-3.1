@@ -1,6 +1,7 @@
 """Read-only proof of an exact generated utility, without transmitting its contents."""
 import hashlib
 import json
+import logging
 from pathlib import Path
 import re
 import stat
@@ -20,6 +21,47 @@ def read(path,maximum):
         value=json.loads(path.read_text(encoding="utf-8-sig"))
         return value if isinstance(value,dict) else {}
     except (OSError,ValueError,TypeError):return {}
+
+# These ledgers contain immutable archive-bound receipts, not configuration.
+# A missing ledger can be initialized; an existing unreadable ledger cannot.
+MAX_RECEIPT_LEDGER_BYTES=8*1024**2
+
+def receipt_ledger(path,revision,allow_missing=False):
+    path=Path(path).absolute()
+    def unique_pairs(pairs):
+        result={}
+        for key,value in pairs:
+            if key in result:raise ValueError("duplicate receipt key")
+            result[key]=value
+        return result
+    try:
+        if path.is_symlink() or path.resolve()!=path:return None
+        try:before=path.lstat()
+        except FileNotFoundError:
+            return {"revision":revision,"products":{}} if allow_missing else None
+        if not stat.S_ISREG(before.st_mode) or not 0<before.st_size<=MAX_RECEIPT_LEDGER_BYTES:return None
+        with path.open("rb") as stream:raw=stream.read(MAX_RECEIPT_LEDGER_BYTES+1)
+        if len(raw)!=before.st_size or len(raw)>MAX_RECEIPT_LEDGER_BYTES:return None
+        after=path.lstat()
+        if (before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns,before.st_ctime_ns)!=(after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns,after.st_ctime_ns):return None
+        value=json.loads(raw.decode("utf-8-sig"),object_pairs_hook=unique_pairs)
+        if not isinstance(value,dict) or set(value)!={"revision","products"} or type(value["revision"]) is not int or value["revision"]!=revision or not isinstance(value["products"],dict):return None
+        return value
+    except (OSError,ValueError,TypeError,RuntimeError,RecursionError):return None
+
+def write_receipt_ledger(path,revision,products):
+    import factory_control
+    path=Path(path).absolute()
+    # Do not publish a file this same bounded reader could no longer read.
+    value={"revision":revision,"products":products}
+    try:
+        raw=json.dumps(value,ensure_ascii=False,indent=2,allow_nan=False).encode("utf8")
+        if len(raw)>MAX_RECEIPT_LEDGER_BYTES:return False
+        if receipt_ledger(path,revision,allow_missing=True) is None:return False
+        factory_control.atomic_json(path,value)
+        return True
+    except (OSError,ValueError,TypeError,RuntimeError,RecursionError):return False
+
 
 def identity(p):
     s=p.stat()
@@ -966,9 +1008,11 @@ def resolve_profile(state,profile):
 def qualify_one_product(state,settings):
     """One bounded exact product per cycle; successful receipts persist by SHA."""
     import factory_control
-    state=Path(state).resolve();p=state/'product-qualification.json';old=read(p,65536)
-    records=old.get('products',{}) if old.get('revision')==PRODUCT_QUALITY_REVISION else {}
-    if not isinstance(records,dict):records={}
+    state=Path(state).resolve();p=state/'product-qualification.json';old=receipt_ledger(p,PRODUCT_QUALITY_REVISION,allow_missing=True)
+    if old is None:
+        logging.warning('FLUX qualification ledger unreadable; existing receipts preserved')
+        return
+    records=old['products']
     if not factory_control.enabled(settings,'inventory_and_publication'):return
     snapshot=factory_control.resource_snapshot(state)
     if (snapshot.get('available_memory_bytes') or 0)<3*factory_control.GIB or snapshot.get('disk_free_bytes',0)<2*factory_control.GIB:return
@@ -985,7 +1029,7 @@ def qualify_one_product(state,settings):
             result={'profile':name,'sku':'FLUX-PY-INNOV-'+key,'sha256':digest,'status':'technical_failed','error':type(exc).__name__,'updated_at':int(time.time()),'payment_enabled':False}
         if result is None:continue
         records[name]=result
-        factory_control.atomic_json(p,{'revision':PRODUCT_QUALITY_REVISION,'products':records})
+        if not write_receipt_ledger(p,PRODUCT_QUALITY_REVISION,records):logging.warning('FLUX qualification ledger update withheld; existing receipts preserved')
         return
     # Only use a cycle without ordinary qualification work. Stress is local,
     # serial and recorded separately, preserving all prior exact receipts.
@@ -995,9 +1039,11 @@ STRESS_REVISION=1
 def qualify_stress(state,baseline):
     import factory_control
     state=Path(state).resolve();path=state/'product-stress.json'
-    previous=read(path,65536)
-    records=previous.get('products',{}) if previous.get('revision')==STRESS_REVISION else {}
-    if not isinstance(records,dict):records={}
+    previous=receipt_ledger(path,STRESS_REVISION,allow_missing=True)
+    if previous is None:
+        logging.warning('FLUX stress ledger unreadable; existing receipts preserved')
+        return
+    records=previous['products']
     for definition in PRODUCT_PROFILES:
         profile=resolve_profile(state,definition)
         if profile is None:continue
@@ -1014,13 +1060,13 @@ def qualify_stress(state,baseline):
             result={'profile':name,'sku':'FLUX-PY-INNOV-'+key,'sha256':digest,'status':'technical_failed','error':type(exc).__name__,'updated_at':int(time.time()),'payment_enabled':False}
         if result is None:continue
         records[name]=result
-        factory_control.atomic_json(path,{'revision':STRESS_REVISION,'products':records})
+        if not write_receipt_ledger(path,STRESS_REVISION,records):logging.warning('FLUX stress ledger update withheld; existing receipts preserved')
         return
 
 def product_stress_snapshot(state,now):
     """Only private, bounded, archive-bound aggregate and last exact receipt."""
-    state=Path(state).resolve();doc=read(state/'product-stress.json',65536)
-    if doc.get('revision')!=STRESS_REVISION:return None
+    state=Path(state).resolve();doc=receipt_ledger(state/'product-stress.json',STRESS_REVISION)
+    if doc is None:return None
     records=doc.get('products',{})
     if not isinstance(records,dict):return None
     valid=[];failed=0
@@ -1053,8 +1099,8 @@ def product_quality_snapshot(state,now,group=0):
     groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"),(66,67,"product_quality_new_twentysixth"),(67,68,"product_quality_new_twentyseventh"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
-    data=read(Path(state)/'product-qualification.json',65536)
-    if data.get('revision')!=PRODUCT_QUALITY_REVISION:return None
+    data=receipt_ledger(Path(state)/'product-qualification.json',PRODUCT_QUALITY_REVISION)
+    if data is None:return None
     records=data.get('products',{});result=[]
     if not isinstance(records,dict):return None
     root=Path(state).resolve()/'output'/'utilities'

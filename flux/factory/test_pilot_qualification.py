@@ -1603,3 +1603,74 @@ class PilotQualificationTests(unittest.TestCase):
 
 if __name__=="__main__":unittest.main()
 
+
+class ReceiptLedgerPersistenceTests(unittest.TestCase):
+    def test_existing_large_ledgers_remain_readable_and_new_proof_preserves_history(self):
+        import factory_control
+        with tempfile.TemporaryDirectory() as d:
+            state=Path(d).resolve();name,workflow,key,_=p.PRODUCT_PROFILES[0];digest='b'*64
+            old={f'old{i}':{'sha256':'a'*64,'sku':'FLUX-PY-INNOV-'+'A'*64,'status':'technical_passed','input_rows':5000,'expected_rows':1000,'runtime_ms':100,'checks':6,'windows':True,'payment_enabled':False,'updated_at':1} for i in range(250)}
+            basic=state/'product-qualification.json';stress=state/'product-stress.json';legacy=state/'legacy-titan-qualification.json'
+            for path,revision in ((basic,p.PRODUCT_QUALITY_REVISION),(stress,p.STRESS_REVISION),(legacy,1)):
+                factory_control.atomic_json(path,{'revision':revision,'products':old})
+                self.assertGreater(path.stat().st_size,65536)
+                self.assertEqual(p.receipt_ledger(path,revision)['products'],old)
+            result={'profile':name,'sha256':digest,'sku':'FLUX-PY-INNOV-'+key,'status':'technical_passed','windows':True,'payment_enabled':False,'checks':6,'updated_at':2}
+            resources={'available_memory_bytes':4*factory_control.GIB,'disk_free_bytes':10*factory_control.GIB}
+            with patch.object(p,'PRODUCT_PROFILES',p.PRODUCT_PROFILES[:1]),patch.object(p,'resolve_profile',return_value=(name,workflow,key,digest)),patch.object(p,'verify_exact_product',return_value=result),patch.object(factory_control,'resource_snapshot',return_value=resources):
+                p.qualify_one_product(state,factory_control.defaults())
+                p.qualify_one_product(state,factory_control.defaults())
+            for path,revision in ((basic,p.PRODUCT_QUALITY_REVISION),(stress,p.STRESS_REVISION)):
+                self.assertEqual(p.receipt_ledger(path,revision)['products'],{**old,name:result})
+            import legacy_titan_qualification as q
+            self.assertEqual(q.records(state),old)
+            self.assertTrue(p.write_receipt_ledger(legacy,1,{**old,name:result}))
+            self.assertEqual(q.records(state),{**old,name:result})
+
+    def test_existing_invalid_ledger_never_reinitialized_or_overwritten(self):
+        import factory_control
+        with tempfile.TemporaryDirectory() as d:
+            state=Path(d).resolve();basic=state/'product-qualification.json';stress=state/'product-stress.json';legacy=state/'legacy-titan-qualification.json'
+            resources={'available_memory_bytes':4*factory_control.GIB,'disk_free_bytes':10*factory_control.GIB}
+            payloads=[b'{truncated',b'{"revision":99,"products":{}}',b'{"revision":1,"products":{},"products":{}}',b'{"revision":1,"products":[]}',b' '*4097]
+            for raw in payloads:
+                with self.subTest(raw_len=len(raw)):
+                    for path in (basic,stress,legacy):path.write_bytes(raw)
+                    with patch.object(p,'MAX_RECEIPT_LEDGER_BYTES',4096),patch.object(p,'resolve_profile') as resolve,patch.object(factory_control,'resource_snapshot',return_value=resources):
+                        p.qualify_one_product(state,factory_control.defaults());p.qualify_stress(state,{})
+                        resolve.assert_not_called()
+                        for path in (basic,stress,legacy):
+                            self.assertIsNone(p.receipt_ledger(path,1,allow_missing=True))
+                            self.assertFalse(p.write_receipt_ledger(path,1,{}))
+                            self.assertEqual(path.read_bytes(),raw)
+            fresh=state/'new.json';self.assertIsNone(p.receipt_ledger(fresh,1));self.assertEqual(p.receipt_ledger(fresh,1,allow_missing=True),{'revision':1,'products':{}})
+            self.assertTrue(p.write_receipt_ledger(fresh,1,{'first':{'a':1}}))
+            previous=fresh.read_bytes()
+            with patch.object(p,'MAX_RECEIPT_LEDGER_BYTES',100):
+                self.assertFalse(p.write_receipt_ledger(fresh,1,{'first':{'a':1},'second':'x'*200}))
+            self.assertEqual(fresh.read_bytes(),previous)
+            self.assertIsNone(p.receipt_ledger(fresh,2,allow_missing=True))
+
+    def test_bad_legacy_ledger_blocks_packaging_before_accessing_archives(self):
+        import legacy_titan_qualification as q
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve();state=root/'data';state.mkdir();path=state/'legacy-titan-qualification.json'
+            path.write_bytes(b'{"revision":1,"products":')
+            resources={'available_memory_bytes':4*q.control.GIB,'disk_free_bytes':10*q.control.GIB}
+            with patch.object(q,'os',SimpleNamespace(name='nt',environ={})),patch.object(q.control,'resource_snapshot',return_value=resources),patch.object(q.control,'private_staging_root') as staging:
+                self.assertFalse(q.tick(state,root,q.control.defaults(),None,None))
+                staging.assert_not_called()
+            self.assertEqual(path.read_bytes(),b'{"revision":1,"products":')
+
+    def test_dangling_and_live_symlinks_are_not_empty_ledgers(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve();target=root/'target.json';link=root/'link.json'
+            try:link.symlink_to(target)
+            except (OSError,NotImplementedError):self.skipTest('symlink privilege unavailable')
+            self.assertIsNone(p.receipt_ledger(link,1,allow_missing=True))
+            self.assertFalse(p.write_receipt_ledger(link,1,{}));self.assertFalse(target.exists())
+            target.write_bytes(b'{"revision":1,"products":{}}')
+            self.assertIsNone(p.receipt_ledger(link,1,allow_missing=True))
+            self.assertFalse(p.write_receipt_ledger(link,1,{'unexpected':{}}))
+            self.assertEqual(target.read_bytes(),b'{"revision":1,"products":{}}')
