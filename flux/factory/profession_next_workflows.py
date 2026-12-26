@@ -1704,3 +1704,45 @@ _OEE_EXAMPLE='shift,S,0,100,1000,60,54\nexcluded,S,10,20,,,\nstop,S,15,30,,,\nst
 WORKFLOWS['MANUFACTURING-EXACT-SHIFT-OEE']=(_OEE_HEADER,_OEE_OUTPUT,_OEE_EXAMPLE,[['S','100','10','90000','20000','70000','60','54','7777','8571','9000','6000','10000','6000','54000','ok']],OEE_SHIFT_EXACT)
 GUIDES['MANUFACTURING-EXACT-SHIFT-OEE']=('Calcul du TRS et décomposition exacte des pertes par poste','Pour chaque poste indépendant et mono-produit, déclarer une ligne shift avec les bornes en secondes entières sur un même repère, cycle idéal en millisecondes par pièce, pièces totales et pièces bonnes. Déclarer les périodes exclues du temps planifié (excluded) et les arrêts pendant la production (stop), toutes incluses dans le poste. Les chevauchements sont fusionnés ; les exclusions priment sur les arrêts afin de ne pas compter deux fois une perte. Décompose chaque temps planifié en arrêt, perte de vitesse, perte qualité et temps productif idéal. Les taux disponibilité, performance, qualité et TRS sont tronqués au point de base sur leurs fractions exactes sans multiplication de taux arrondis. Dénominateur zéro : valeur absente ; cadence idéale incohérente ou production hors temps : statut de revue et pas de TRS. Jusqu’à 5000 postes de 24 h maximum, 1000 événements par poste sous limite globale du fichier. Ne compare pas les salariés, ne mélange pas des vitesses de produits différentes, ne déduit pas de catégories d’arrêt automatiquement et ne commande aucune machine. Vérifier le cycle idéal et la classification des événements avant décision.')
 DESCRIPTIONS['MANUFACTURING-EXACT-SHIFT-OEE']='Décompose le temps de production planifié par poste en pertes d’arrêt, de vitesse et de qualité, puis calcule le TRS à partir des quantités et de la cadence idéale déclarées. Évite les doubles comptes d’arrêts et signale les cadences incohérentes, sans modifier les équipements.'
+
+# Interval partitioning for interchangeable event rooms. Half-open buffered
+# intervals allow reuse exactly at release; the peak overlap is a lower bound
+# and heap assignment attains it without moving any booking.
+ROOM_POOL_EXACT = """import heapq,re
+from collections import defaultdict
+pools={};bookings=defaultdict(list);seen=set()
+identity=re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}')
+for r in rows:
+    kind,pool=r['kind'],r['pool_id']
+    if not identity.fullmatch(pool):raise ValueError('invalid pool identity')
+    if kind=='pool':
+        if pool in pools or any(r[k] for k in ('booking_id','start_min','end_min','setup_min','reset_min')):raise ValueError('invalid pool or duplicate')
+        capacity=integer(r['available_rooms'])
+        if capacity>10000 or len(pools)>=5000:raise ValueError('pool capacity or count')
+        pools[pool]=capacity
+    elif kind=='booking':
+        key=r['booking_id']
+        if not identity.fullmatch(key) or (pool,key) in seen or r['available_rooms']:raise ValueError('invalid booking or duplicate')
+        a,b,setup,reset=(integer(r[k]) for k in ('start_min','end_min','setup_min','reset_min'))
+        if not 0<=a-setup or not a<b or b+reset>5256000 or max(setup,reset)>1440:raise ValueError('invalid booking time')
+        seen.add((pool,key));bookings[pool].append((a-setup,b+reset,key,a,b))
+    else:raise ValueError('invalid record')
+if any(p not in pools for p in bookings):raise ValueError('booking without pool')
+for pool,capacity in sorted(pools.items()):
+    active=[];free=[];allocated=0;peak=0;peak_at=''
+    for start,end,key,a,b in sorted(bookings.get(pool,[])):
+        while active and active[0][0]<=start:
+            _,released=heapq.heappop(active);heapq.heappush(free,released)
+        if free:room=heapq.heappop(free)
+        else:allocated+=1;room=allocated
+        heapq.heappush(active,(end,room))
+        if len(active)>peak:peak=len(active);peak_at=start
+        out.append([pool,key,a,b,start,end,room,capacity,'','','','assigned' if room<=capacity else 'additional_room_required'])
+    if allocated!=peak:raise ValueError('capacity invariant')
+    out.append([pool,'','','','','','',capacity,peak,max(0,peak-capacity),peak_at,'pool_total'])"""
+_ROOM_HEADER='kind,pool_id,booking_id,start_min,end_min,setup_min,reset_min,available_rooms'
+_ROOM_OUTPUT='pool_id,booking_id,start_min,end_min,occupied_start_min,occupied_end_min,virtual_room,available_rooms,minimum_rooms,additional_rooms,first_peak_min,status'
+_ROOM_EXAMPLE='pool,A,,,,,,1\nbooking,A,B1,10,20,0,5,\nbooking,A,B2,20,30,0,0,\nbooking,A,B3,25,40,0,0,\n'
+WORKFLOWS['EVENT-EXACT-ROOM-POOL']=(_ROOM_HEADER,_ROOM_OUTPUT,_ROOM_EXAMPLE,[['A','B1','10','20','10','25','1','1','','','','assigned'],['A','B2','20','30','20','30','2','1','','','','additional_room_required'],['A','B3','25','40','25','40','1','1','','','','assigned'],['A','','','','','','','1','2','1','20','pool_total']],ROOM_POOL_EXACT)
+GUIDES['EVENT-EXACT-ROOM-POOL']=('Dimensionnement exact des salles événementielles','Déclarer un groupe pool par type de salles strictement interchangeables et le nombre réellement disponible. Pour chaque réservation booking, saisir un identifiant unique dans le groupe, début et fin en minutes entières sur un même repère (0 à 5 256 000), préparation setup_min avant le début et remise en état reset_min après la fin (0 à 1440 chacune), tous compris dans le repère. Les créneaux occupés sont semi-ouverts : une salle libérée à la minute de début suivante est réutilisable. Le résultat propose des numéros de salle virtuels, le minimum exact de salles requises, leur écart avec le parc et la première minute où ce maximum est atteint. Les numéros au-delà du parc signalent des salles supplémentaires nécessaires : aucune réservation réelle ni choix de répartition de priorité en cas de pénurie. L’optimalité concerne uniquement des salles interchangeables et des horaires fixes ; ne combine pas des capacités d’accueil différentes, ne déplace pas de rendez-vous, ne vérifie pas les contraintes réglementaires, d’accessibilité ou de sécurité. Jusqu’à 5000 groupes, 10000 salles disponibles par groupe, sous limite globale du fichier.')
+DESCRIPTIONS['EVENT-EXACT-ROOM-POOL']='Dimensionne les salles interchangeables nécessaires à un planning événementiel fixe en incluant préparation et remise en état. Propose une affectation sans chevauchement, le minimum exact, la pénurie de salles et l’heure du premier pic. Ne modifie aucune réservation.'

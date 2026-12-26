@@ -90,13 +90,14 @@ class ExactDeliveryRouteTests(unittest.TestCase):
         from contextlib import closing
         with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(':memory:')) as db:
             root=Path(d)
-            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],10)
+            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],11)
             self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],0)
-            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':10})
-            self.assertEqual(discovery.route_contracts(db)['new_contracts'],10)
+            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':11})
+            self.assertEqual(discovery.route_contracts(db)['new_contracts'],11)
             self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],10)
-            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],10)
-            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['E1308'],['H1403'],['H1502'],['H2206'],['H2502'],['I1401'],['M1203'],['N1303'],['N4105']])
+            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],1)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],11)
+            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['E1107'],['E1308'],['H1403'],['H1502'],['H2206'],['H2502'],['I1401'],['M1203'],['N1303'],['N4105']])
             self.assertEqual(discovery.route_contracts(db)['new_contracts'],0)
 
     def test_exact_delivery_coverage_and_return_against_exhaustive_oracle(self):
@@ -678,3 +679,47 @@ class ExactShiftOEETests(unittest.TestCase):
             self.assertEqual(out,[[str(v) for v in x] for x in expected])
             bads=[[['stop','N',0,1,'','','']], [['shift','S',0,10,1000,1,2]], [['shift','S',0,10,1000,1,1],['stop','S',0,11,'','','']], [['shift','S',0,10,0,1,1]], [['shift','S',0,10,1000,1,1],['shift','S',0,10,1000,1,1]]]
             for i,bad in enumerate(bads):run(bad,f'invalid{i}',False)
+
+class ExactEventRoomTests(unittest.TestCase):
+    def test_exact_room_minimum_against_minute_oracle(self):
+        import random,time
+        from build_utilities import CURATED_WORKFLOWS
+        h,o,f,e,body=CURATED_WORKFLOWS['EVENT-EXACT-ROOM-POOL'];rng=random.Random(144)
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);app=root/'app.py';app.write_text(source(h,o,body),encoding='utf8')
+            def run(rows,name,ok=True):
+                src=root/(name+'-in.csv');dst=root/(name+'-out.csv')
+                with src.open('w',encoding='utf8',newline='') as stream:
+                    writer=csv.writer(stream);writer.writerow(h.split(','));writer.writerows(rows)
+                q=subprocess.run([sys.executable,str(app),str(src),str(dst)],capture_output=True,timeout=40)
+                if not ok:self.assertNotEqual(q.returncode,0);self.assertFalse(dst.exists());return
+                self.assertEqual(q.returncode,0,q.stderr.decode(errors='replace'))
+                with dst.open(encoding='utf8',newline='') as stream:return list(csv.DictReader(stream))
+            rows=[];oracles={}
+            for i in range(150):
+                pool=f'P{i:03d}';cap=rng.randrange(8);rows.append(['pool',pool,'','','','','',cap]);times={}
+                for j in range(rng.randrange(20)):
+                    key=f'B{j:02d}';a=rng.randrange(10,150);b=a+rng.randrange(1,30);setup=rng.randrange(10);reset=rng.randrange(10)
+                    rows.append(['booking',pool,key,a,b,setup,reset,'']);times[key]=(a-setup,b+reset)
+                occupancy=[sum(a<=t<b for a,b in times.values()) for t in range(200)]
+                peak=max(occupancy);oracles[pool]=(cap,times,peak,str(occupancy.index(peak)) if peak else '')
+            rng.shuffle(rows);out=run(rows,'oracle');rng.shuffle(rows);self.assertEqual(out,run(rows,'reorder'))
+            for pool,(cap,times,peak,at) in oracles.items():
+                group=[r for r in out if r['pool_id']==pool];total=group.pop()
+                self.assertEqual((total['minimum_rooms'],total['additional_rooms'],total['first_peak_min']),(str(peak),str(max(0,peak-cap)),at))
+                self.assertCountEqual([r['booking_id'] for r in group],times)
+                self.assertEqual(max([int(r['virtual_room']) for r in group]+[0]),peak)
+                occupied={}
+                for r in group:
+                    key=r['booking_id'];a,b=times[key];room=int(r['virtual_room'])
+                    self.assertEqual((int(r['occupied_start_min']),int(r['occupied_end_min'])),(a,b))
+                    self.assertEqual(r['status'],'assigned' if room<=cap else 'additional_room_required')
+                    minutes=set(range(a,b));prev=occupied.setdefault(room,set());self.assertFalse(minutes&prev);prev.update(minutes)
+            from pilot_qualification import independent_workload
+            dense,expected=independent_workload('event_room_exact',4)
+            t=time.perf_counter();out=run(dense,'dense');print('Event rooms 20000 rows local milliseconds',round((time.perf_counter()-t)*1000),flush=True)
+            self.assertEqual([list(r.values()) for r in out],[[str(x) for x in r] for r in expected])
+            pool=['pool','P','','','','','',2]
+            booking=['booking','P','B',5,10,0,0,'']
+            for i,bad in enumerate([[booking],[pool,pool],[pool,booking,booking],[pool,['booking','P','B',5,10,6,0,'']],[pool,['booking','P','B',5,5,0,0,'']],[pool,['booking','P','B',5,10,0,0,2]]]):
+                run(bad,f'invalid{i}',False)

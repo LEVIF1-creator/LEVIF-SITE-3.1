@@ -391,6 +391,8 @@ class LegacyQualificationTests(unittest.TestCase):
   self._assert_new_stress_proven_product_enters_private_pack('SUPPORT-EXACT-BUSINESS-SLA','support_sla_exact',756,250)
  def test_dynamic_shift_oee_pack(self):
   self._assert_new_stress_proven_product_enters_private_pack('MANUFACTURING-EXACT-SHIFT-OEE','shift_oee_exact',5000,1250)
+ def test_dynamic_event_room_pack(self):
+  self._assert_new_stress_proven_product_enters_private_pack('EVENT-EXACT-ROOM-POOL','event_room_exact',5000,5000)
  def _assert_new_stress_proven_product_enters_private_pack(self,name,short,input_rows,output_rows):
   import tempfile,sqlite3,json,titan_innovation,titan_design,titan_build,titan_discovery
   from pathlib import Path
