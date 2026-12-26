@@ -90,14 +90,14 @@ class ExactDeliveryRouteTests(unittest.TestCase):
         from contextlib import closing
         with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(':memory:')) as db:
             root=Path(d)
-            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],13)
+            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],14)
             self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],0)
-            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':13})
-            self.assertEqual(discovery.route_contracts(db)['new_contracts'],13)
+            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':14})
+            self.assertEqual(discovery.route_contracts(db)['new_contracts'],14)
             self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],10)
-            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],3)
-            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],13)
-            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['E1107'],['E1308'],['H1403'],['H1502'],['H2206'],['H2502'],['I1102'],['I1401'],['M1101'],['M1203'],['N1303'],['N4105']])
+            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],4)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],14)
+            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['E1107'],['E1308'],['H1403'],['H1502'],['H1502'],['H2206'],['H2502'],['I1102'],['I1401'],['M1101'],['M1203'],['N1303'],['N4105']])
             self.assertEqual(discovery.route_contracts(db)['new_contracts'],0)
 
     def test_exact_delivery_coverage_and_return_against_exhaustive_oracle(self):
@@ -810,3 +810,54 @@ class ExactEnergyPeakTests(unittest.TestCase):
             self.assertEqual(out,[[str(v) for v in x] for x in expected])
             config=['config','M','','','',15,2000];reading=['reading','M',0,10,100,'','']
             for i,bad in enumerate([[reading],[config,config],[config,reading,reading],[config,reading,['reading','M',9,15,100,'','']],[config,['reading','M',5,4,0,'','']],[config,['reading','M',0,10,-1,'','']]]):run(bad,f'invalid{i}',False)
+
+class ExactPChartTests(unittest.TestCase):
+    def test_pchart_count_boundaries_against_exhaustive_oracle(self):
+        import random,time
+        from fractions import Fraction
+        from build_utilities import CURATED_WORKFLOWS
+        h,o,f,e,body=CURATED_WORKFLOWS['QUALITY-EXACT-PCHART-REVIEW'];rng=random.Random(147)
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);app=root/'app.py';app.write_text(source(h,o,body),encoding='utf8')
+            def run(rows,name,ok=True):
+                src=root/(name+'-in.csv');dst=root/(name+'-out.csv')
+                with src.open('w',encoding='utf8',newline='') as stream:
+                    writer=csv.writer(stream);writer.writerow(h.split(','));writer.writerows(rows)
+                q=subprocess.run([sys.executable,str(app),str(src),str(dst)],capture_output=True,timeout=40)
+                if not ok:self.assertNotEqual(q.returncode,0);self.assertFalse(dst.exists());return
+                self.assertEqual(q.returncode,0,q.stderr.decode(errors='replace'))
+                with dst.open(encoding='utf8',newline='') as stream:return list(csv.reader(stream))[1:]
+            rows=[];expected=[]
+            for i in range(150):
+                key=f'P{i:03d}';p=Fraction(rng.randrange(1,10),10);base=[]
+                for j in range(20 if i%7 else 19):
+                    n=100+10*rng.randrange(10);d=int(n*p)
+                    if i%9==0:d=0
+                    elif i%11==0 and j==0:d=n
+                    base.append((n,d));rows.append(['baseline',key,f'B{j:02d}',n,d])
+                N=sum(n for n,d in base);D=sum(d for n,d in base);rate=Fraction(D,N)
+                def square(n,d):
+                    return (Fraction(d,n)-rate)**2*n/(rate*(1-rate))
+                if len(base)<20:state='baseline_insufficient'
+                elif rate in (0,1):state='baseline_degenerate'
+                elif any(n*rate<5 or n*(1-rate)<5 for n,d in base):state='baseline_small_expected'
+                elif any(square(n,d)>9 for n,d in base):state='baseline_review'
+                else:state=None
+                for j in range(5):
+                    n=rng.randrange(1,201);d=rng.randrange(n+1);sample=f'M{j}';rows.append(['monitor',key,sample,n,d])
+                    if state:more=['','','','',state]
+                    elif n*rate<5 or n*(1-rate)<5:more=['','','','','monitor_small_expected']
+                    else:
+                        low=[v for v in range(n+1) if Fraction(v,n)<rate and square(n,v)>9]
+                        high=[v for v in range(n+1) if Fraction(v,n)>rate and square(n,v)>9]
+                        z=square(n,d);status='below_lower' if d in low else 'above_upper' if d in high else 'no_single_point_signal'
+                        more=[max(low) if low else '',min(high) if high else '',z.numerator,z.denominator,status]
+                    expected.append([key,sample,n,d,len(base),N,D,*more])
+            rng.shuffle(rows);out=run(rows,'oracle');self.assertEqual(out,[[str(v) for v in x] for x in expected])
+            rng.shuffle(rows);self.assertEqual(out,run(rows,'reorder'))
+            from pilot_qualification import independent_workload
+            dense,expected=independent_workload('pchart_exact',4)
+            t=time.perf_counter();out=run(dense,'dense');print('P chart 20000 rows local milliseconds',round((time.perf_counter()-t)*1000),flush=True)
+            self.assertEqual(out,[[str(v) for v in x] for x in expected])
+            baseline=['baseline','P','B',100,10]
+            for i,bad in enumerate([[baseline,baseline],[baseline,['monitor','P','B',100,5]],[['monitor','P','A',0,0]],[['baseline','P','A',10,11]],[['sample','P','A',10,1]]]):run(bad,f'invalid{i}',False)
