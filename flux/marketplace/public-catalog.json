@@ -1555,6 +1555,19 @@
       "description": "Repère les reculs de conversion par canal entre deux périodes comparables, en tenant compte du volume minimal et du seuil de variation choisi. N’intervient pas sur les campagnes."
     },
     {
+      "sku": "FLUX-PY-INNOV-A39AEDE57024A25A6A5698B63D66AA1989468E5DB24D55C9CB40EC007A2EB037",
+      "title": "Mesure exacte des délais de support en minutes ouvrées",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "0c383d4f8cfe1e19eb66f3115976ab0253fca92d0db503d728b72fc032612f80",
+      "occupation_codes": [
+        "I1401"
+      ],
+      "description": "Calcule le délai net des tickets de support dans un calendrier ouvré déclaré, avec fermetures et pauses superposées. Distingue temps civil, temps ouvré, temps déduit et marge ou dépassement de l’objectif. Aucun ticket ni calendrier modifié."
+    },
+    {
       "sku": "FLUX-PY-INNOV-A4580196C7531B5847D9055AFE3D6D040E575D76F602005A56559A34ADA7A160",
       "title": "Ventilation de la démarque constatée et expliquée",
       "brand": "LEVIF FLUX",
