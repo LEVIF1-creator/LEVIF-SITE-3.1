@@ -131,6 +131,9 @@ def source_provenance(state,sku,source):
         spec=json.loads(row[1])
         if not isinstance(spec,dict) or spec.get("kind") not in titan_innovation.COMPILERS:return evidence
         definition=titan_innovation.COMPILERS[spec["kind"]](spec)
+        if spec["kind"]=="histogram":
+            with closing(sqlite3.connect(db_path.as_uri()+"?mode=ro",uri=True,timeout=2)) as db:
+                if not titan_innovation.capability_verified(db,key,spec,definition):return evidence
         header,columns,fixture,expected,body=definition
         # The compiler is a repository-owned static generator; no model code runs.
         evidence["approved_contract"]=True
@@ -271,7 +274,23 @@ PRODUCT_PROFILES=(
     ('km_reliability','QUALITY-EXACT-RIGHT-CENSORED-RELIABILITY','77B2412AFB255879A9560D593746DD3DA08E8E261A36E2600B70F7CA6146E30F',None),
     ('label_review','PROCUREMENT-EXACT-LABEL-REVIEW','69E789EBB7ACF41E7269BB0D4A36DFCC46C4BBEA57D3EA40840E208B84638288',None),
     ('attribute_agreement','QUALITY-EXACT-ATTRIBUTE-AGREEMENT','6A1A1AD573181EC1EE5C0945CDF48024FA574635BE077F69A3DD37E8FF2218B2',None),
+    ('histogram','AUTONOMOUS-EXACT-GROUP-HISTOGRAM','801D7DFFBE279AB4D60F314892C933DB32A10933A01364480E4A8B16FDD52E9C',None),
 )
+
+HISTOGRAM_WORKFLOW='AUTONOMOUS-EXACT-GROUP-HISTOGRAM'
+def profile_definition(workflow):
+    import build_utilities
+    if workflow==HISTOGRAM_WORKFLOW:
+        from titan_intelligence import compile_histogram
+        return compile_histogram({'kind':'histogram'})
+    return build_utilities.CURATED_WORKFLOWS[workflow]
+
+def profile_guide(workflow):
+    import build_utilities
+    if workflow==HISTOGRAM_WORKFLOW:
+        from titan_intelligence import HISTOGRAM_GUIDE
+        return HISTOGRAM_GUIDE
+    return build_utilities.PROFESSION_WORKFLOW_GUIDES[workflow]
 
 def independent_workload(profile,scale=1):
     """Independent oracle; fourfold workload is a bounded stress option."""
@@ -282,6 +301,21 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='histogram':
+        for g in range(100*scale):
+            group=f'G{g:04d}';bounds=[0,5+g%9,19,40,55+g%11]
+            # Boundary observations, zeros, overflow and uneven frequencies;
+            # independent direct predicates rather than bisect.
+            values=[0,*bounds,10**12]+[((i*17+g*3)%87) for i in range(38)]
+            inputs.extend(['bound',group,'',b] for b in bounds)
+            inputs.extend(['observation',group,f'R{i:02d}',v] for i,v in enumerate(values))
+            previous=0
+            for i,b in enumerate(bounds):
+                cumulative=sum(v<=b for v in values)
+                outputs.append([group,bounds[i-1] if i else '',b,cumulative-previous,cumulative])
+                previous=cumulative
+            outputs.append([group,bounds[-1],'',len(values)-previous,len(values)])
+        return list(reversed(inputs)),outputs
     if profile=='attribute_agreement':
         from decimal import Decimal,localcontext,ROUND_HALF_UP
         pairs=[('A','A'),('B','B'),('C','C'),('A','B'),('B','C'),('C','A')]
@@ -1154,7 +1188,7 @@ def verify_exact_product(state,profile,now=None,scale=1):
         code=z.read('app.py');launcher=z.read('launcher.py');example=z.read('example.csv')
         if launcher!=build_utilities.PROFESSION_LAUNCHER.encode('utf8') or z.read('START.bat')!=b'@echo off\r\ncd /d "%~dp0"\r\npy -3.12 launcher.py\r\npause\r\n':return None
         if not all(source_provenance(state,sku,code).values()):return None
-        header,columns,fixture,expected,body=build_utilities.CURATED_WORKFLOWS[workflow]
+        header,columns,fixture,expected,body=profile_definition(workflow)
         if code!=build_utilities.source(header,columns,body).encode('utf8') or example!=(header+'\n'+fixture).encode('utf8'):return None
         if not z.read('GUIDE-FR.txt').strip():return None
     if identity(path)!=before:return None
@@ -1240,13 +1274,18 @@ def resolve_profile(state,profile):
     if row is None:return None
     digest=row.get('sha256')
     if row.get('status')!='fixture_tested' or row.get('payment_enabled') is not False or row.get('family')!='Python' or not isinstance(digest,str) or not re.fullmatch(r'[a-f0-9]{64}',digest):return None
-    h,c,f,e,body=build_utilities.CURATED_WORKFLOWS[workflow]
+    h,c,f,e,body=profile_definition(workflow)
     source_hash=hashlib.sha256(build_utilities.source(h,c,body).encode('utf8')).hexdigest()
     try:
         db_path=state/'titan-queue.db'
         if db_path.resolve()!=db_path or not db_path.is_file():return None
         with closing(sqlite3.connect(db_path.as_uri()+'?mode=ro',uri=True,timeout=2)) as db:
             records=db.execute("SELECT spec FROM titan_tasks WHERE state='built' AND artifact_sha256=?",(digest,)).fetchall()
+            if workflow==HISTOGRAM_WORKFLOW:
+                import titan_innovation
+                admitted=db.execute("SELECT contract FROM innovation_needs WHERE id=? AND status='design_approved'",(key.lower(),)).fetchone()
+                if not admitted or admitted[0]!='{"kind":"histogram"}' or not titan_innovation.capability_verified(db,key.lower(),{"kind":"histogram"},(h,c,f,e,body)):
+                    return None
         if len(records)!=1:return None
         spec=json.loads(records[0][0])
         if spec.get('generator')!='utility' or spec.get('generator_version')!=source_hash:return None
@@ -1351,7 +1390,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"),(66,67,"product_quality_new_twentysixth"),(67,68,"product_quality_new_twentyseventh"),(68,69,"product_quality_new_twentyeighth"),(69,70,"product_quality_new_twentyninth"),(70,71,"product_quality_new_thirtieth"),(71,72,"product_quality_new_thirtyfirst"),(72,73,"product_quality_new_thirtysecond"),(73,74,"product_quality_new_thirtythird"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"),(66,67,"product_quality_new_twentysixth"),(67,68,"product_quality_new_twentyseventh"),(68,69,"product_quality_new_twentyeighth"),(69,70,"product_quality_new_twentyninth"),(70,71,"product_quality_new_thirtieth"),(71,72,"product_quality_new_thirtyfirst"),(72,73,"product_quality_new_thirtysecond"),(73,74,"product_quality_new_thirtythird"),(74,75,"product_quality_new_thirtyfourth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=receipt_ledger(Path(state)/'product-qualification.json',PRODUCT_QUALITY_REVISION)

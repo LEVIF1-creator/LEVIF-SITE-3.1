@@ -1474,3 +1474,78 @@ class InnovationTests(unittest.TestCase):
                 out=design.run(db,limit=3,review_enabled=True,before_request=lambda:True,warm_model=False)
                 self.assertEqual(out['proposal_requests'],3)
                 self.assertEqual(db.execute('SELECT count(*) FROM local_design_attempts').fetchone()[0],5)
+
+    def test_histogram_autonomous_research_to_exact_archive(self):
+        import json,titan_local_design as design,titan_discovery as discovery,titan_design,titan_build,build_utilities,factory
+        from unittest.mock import patch,MagicMock
+        def response(value):
+            r=MagicMock()
+            r.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps(value)}).encode()
+            return r
+        with sqlite3.connect(":memory:") as db,tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            self.assertEqual(discovery.register_autonomous_needs(db)["new_candidates"],1)
+            self.assertEqual(discovery.register_autonomous_needs(db)["new_candidates"],0)
+            need=db.execute("SELECT id FROM discovery_needs").fetchone()[0]
+            self.assertIn(need,design.OPERATIONAL_NEED_IDS)
+            discovery.route_contracts(db)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM innovation_needs").fetchone()[0],0)
+            design.run(db,limit=1,review_enabled=True,should_continue=lambda:False)
+            with db:db.executemany("INSERT INTO local_design_attempts VALUES(?,'no_fit',1,0,7)",[(need,)])
+            with patch("titan_local_design.urllib.request.urlopen",return_value=response({"kind":"histogram"})) as url:
+                out=design.run(db,limit=1,review_enabled=True)
+                self.assertEqual(out["review_pending"],1)
+                schema=json.loads(url.call_args.args[0].data)["format"]
+                self.assertTrue(design.reviewed_shape({"kind":"histogram"},schema))
+                self.assertIn("Histogram: explicitly declared",json.loads(url.call_args.args[0].data)["prompt"])
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM innovation_needs").fetchone()[0],0)
+            self.assertEqual(db.execute("SELECT status FROM local_design_history WHERE need_id=?",(need,)).fetchone(),("no_fit",))
+            with patch("titan_local_design.urllib.request.urlopen",return_value=response({"decision":"accept","reason":"fit"})) as url:
+                self.assertEqual(design.run(db,limit=1,review_enabled=True)["accepted"],1)
+                self.assertIn("upper_inclusive",json.loads(url.call_args.args[0].data)["prompt"])
+            key,raw=db.execute("SELECT id,contract FROM innovation_needs").fetchone()
+            self.assertEqual(json.loads(raw),{"kind":"histogram"})
+            self.assertFalse(innovation.capability_verified(db,key,{"kind":"histogram"}))
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+            self.assertTrue(innovation.capability_verified(db,key,{"kind":"histogram"}))
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            sku="FLUX-PY-INNOV-"+key.upper()
+            self.assertEqual(discovery.public_specific_occupations(db),{sku:["H1502"]})
+            with patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                titan_design.seed(db)
+                batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate,limit=1)
+                self.assertTrue(batch and batch[0]["built"],batch)
+                archive=root/"output"/"utilities"/(sku+".zip")
+                self.assertTrue(archive.is_file())
+                with patch.object(factory,"STATE",root):
+                    qualified=factory.quality(archive)
+                self.assertTrue(qualified["runtime_fixture_passed"],qualified)
+                self.assertEqual(innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_products"],1)
+            self.assertEqual(innovation.intake(db,{"kind":"histogram","evidence":"same exact mechanism"}),key)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM innovation_needs").fetchone()[0],1)
+            with db: db.execute("UPDATE capability_reviews SET code_sha256='stale' WHERE id=?",(key,))
+            self.assertFalse(innovation.capability_verified(db,key,{"kind":"histogram"}))
+            self.assertEqual(discovery.public_specific_occupations(db),{})
+
+    def test_structured_no_fit_remains_advisory_and_targeted_reopen(self):
+        import json,titan_local_design as design
+        from unittest.mock import patch,MagicMock
+        self.assertNotIn("histogram",design.need_supported_kinds("Site de réservation","Prendre un rendez-vous"))
+        self.assertIn("histogram",design.need_supported_kinds("Histogramme","Calculer fréquences par classes à bornes déclarées"))
+        with sqlite3.connect(":memory:") as db:
+            db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)")
+            db.executemany("INSERT INTO discovery_needs VALUES(?,?,?,?)",[
+                ("a","Site de réservation","Rendez-vous","A"),("b","Application locale","Saisie par formulaire","B")])
+            def response(value):
+                r=MagicMock();r.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps(value)}).encode();return r
+            with patch("titan_local_design.urllib.request.urlopen",return_value=response({"kind":"no_fit","gap":"public_website"})):
+                out=design.run(db,limit=1,review_enabled=True)
+                self.assertEqual(out["capability_gap_backlog"],{"advisory_only":True,"unresolved":1,"gaps":{"public_website":1}})
+            with patch("titan_local_design.urllib.request.urlopen",return_value=response({"kind":"no_fit","gap":"<arbitrary script>"})):
+                out=design.run(db,limit=1,review_enabled=True)
+                self.assertEqual(out["proposal_invalid"],1)
+                self.assertEqual(out["capability_gap_backlog"]["unresolved"],1)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM innovation_needs").fetchone()[0],0)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM ecc_design_reviews").fetchone()[0],0)
+            self.assertFalse(design.grammar_reopen(7,8,"Site","Réserver un créneau"))
+            self.assertTrue(design.grammar_reopen(7,8,"Histogramme","Fréquences par classes et bornes"))

@@ -708,7 +708,7 @@ def commerce_audit():
         summary={"commerce_audit":"passed" if ok else "failed","exit_code":proc.returncode}
         for key in ("tests_run","failures","errors","skipped","offline_tests_passed","offline_python_tests_passed",
                     "offline_node_tests_passed","node_status","node_tests_run","node_tests_passed",
-                    "node_tests_skipped","node_database_tests_not_run"):
+                    "node_tests_skipped","node_database_tests_not_run","node_external_suites_not_run"):
             if isinstance(data.get(key),(int,bool)):summary[key]=data[key]
             elif isinstance(data.get(key),list):summary[key+"_count"]=len(data[key])
             elif key=="node_status" and data.get(key) in ("passed","failed","unavailable","suite_incomplete","invalid_result","deferred"):
@@ -1203,6 +1203,7 @@ def titan_plan(settings=None):
             report["occupation_discovery"]=titan_discovery.discover_occupations(db,ROOT)
             if not report['discovery'].get('source_missing') or not report["occupation_discovery"].get("source_missing"):
                 report["researched_discovery"]=titan_discovery.register_researched_needs(db)
+                report["autonomous_discovery"]=titan_discovery.register_autonomous_needs(db)
                 report['discovery_triage']=titan_discovery.classify(db)
                 report['deterministic_routing']=titan_discovery.route_contracts(db)
                 report['design_backlog']=titan_discovery.design_backlog(db)
