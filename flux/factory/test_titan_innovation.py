@@ -1645,6 +1645,9 @@ class InnovationTests(unittest.TestCase):
         self.assertEqual(app.version(),"79c78ef383e7dbeb19e28adcdf929113bd739d7acff6c83dbdf3f019a840aac3")
         self.assertNotEqual(web.SKU,app.SKU)
         self.assertNotIn(web.KIND,design.need_supported_kinds("Site de présentation","Mon portfolio"))
+        self.assertTrue(design.grammar_reopen(10,11,"Site vitrine","Devis indicatif, tarifs et quantités configurables"))
+        self.assertFalse(design.grammar_reopen(10,11,"Application interactive de passation","Checklist et preuves"))
+        self.assertFalse(design.grammar_reopen(10,11,"Site de présentation","Mon portfolio"))
         with tempfile.TemporaryDirectory() as d:
             root=Path(d).resolve()
             format_needs=tuple(x for x in discovery.AUTONOMOUS_RESEARCHED_NEEDS if x[-1] in (app.KIND,web.KIND))
@@ -1658,6 +1661,14 @@ class InnovationTests(unittest.TestCase):
                     kinds={b["properties"]["kind"]["enum"][0] for b in data["format"]["oneOf"]}
                     kind=next(iter(kinds-{"no_fit"}))
                     self.assertIn(kind,(app.KIND,web.KIND))
+                    if kind==web.KIND:
+                        self.assertIn("Quote_site:",prompt)
+                        self.assertIn("indicative",prompt)
+                        self.assertIn("not transmitted",prompt)
+                        self.assertNotIn("Handover_app:",prompt)
+                    else:
+                        self.assertIn("Handover_app:",prompt)
+                        self.assertNotIn("Quote_site:",prompt)
                     return response({"kind":kind})
                 with patch("titan_local_design.urllib.request.urlopen",side_effect=propose):
                     self.assertEqual(design.run(db,limit=2,review_enabled=True)["review_pending"],2)
