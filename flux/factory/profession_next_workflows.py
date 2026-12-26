@@ -1193,3 +1193,54 @@ _LOT_EXAMPLE='config,A,,,2,10,1\ndemand,A,1,3,,,\ndemand,A,2,2,,,\ndemand,A,3,4,
 WORKFLOWS['LOGISTICS-EXACT-LOT-COST-PLAN']=(_LOT_HEADER,_LOT_OUTPUT,_LOT_EXAMPLE,[['A','1','3','2','7','6','10','6','16','order'],['A','2','2','6','0','4','0','4','4','no_order'],['A','3','4','4','0','0','0','0','0','no_order'],['A','','9','2','7','0','10','10','20','horizon_total']],LOT_COST_EXACT)
 GUIDES['LOGISTICS-EXACT-LOT-COST-PLAN']=('Plan d’approvisionnement multi-périodes à coût minimal','Saisir pour chaque référence une ligne config avec stock initial en unités, coût fixe par commande en centimes et coût de stockage par unité restant en fin de période, puis les lignes demand numérotées de 1 à 120 sans lacune, y compris les périodes à zéro. Optimise exactement le coût de lancement des commandes et de stockage, avec demandes connues et coûts constants non négatifs, livraison immédiate, sans rupture planifiée. Le stock initial est consommé en premier et son coût de stockage inévitable est inclus ; l’excédent initial demeure signalé. Quantité totale commandée fixée par le besoin net : le prix unitaire constant n’entre pas dans la comparaison. Coût exprimé en centimes d’une même devise. Jusqu’à 100 références indépendantes, 120 périodes chacune. Pas de délai fournisseur, capacité, quantité minimale, prix variable, péremption, prévision ou stock de sécurité calculé. Aucun achat ou changement de stock. Contrôler les hypothèses avant de décider.')
 DESCRIPTIONS['LOGISTICS-EXACT-LOT-COST-PLAN']='Compare le coût fixe des commandes et le coût de stockage pour répartir les approvisionnements sur un horizon de demandes connues. Produit un calendrier de quantités, de stocks et de coûts, avec un minimum exact sous les hypothèses déclarées, sans passer de commande.'
+
+# Exact single-resource, nonpreemptive sequence, all jobs ready at time zero.
+# The EDD reference is a comparison baseline, not a rival software benchmark.
+WORKSHOP_TARDINESS_EXACT = """import re
+from collections import defaultdict
+groups=defaultdict(dict)
+identity=re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}')
+for r in rows:
+    batch,job=r['batch'],r['job_id']
+    if not identity.fullmatch(batch) or not identity.fullmatch(job):raise ValueError('invalid identifier')
+    group=groups[batch]
+    if len(groups)>20 or len(group)>=14 or job in group:raise ValueError('duplicate or unsupported group size')
+    duration,due,penalty=(integer(r[k]) for k in ('duration_minutes','due_minutes','penalty_cents_per_late_minute'))
+    if not 1<=duration<=100000 or due>10000000 or penalty>1000000:raise ValueError('unsupported job parameters')
+    group[job]=(duration,due,penalty)
+for batch,group in sorted(groups.items()):
+    ids=sorted(group);n=len(ids);size=1<<n;all_jobs=size-1
+    durations,due,weights=zip(*(group[j] for j in ids))
+    elapsed=[0]*size
+    for mask in range(1,size):
+        bit=mask&-mask;j=bit.bit_length()-1
+        elapsed[mask]=elapsed[mask^bit]+durations[j]
+    # Given the set of already scheduled jobs, the start of the next job
+    # depends only on that set. Dynamic programming yields a global optimum.
+    costs=[0]*size;choice=[-1]*size
+    for mask in range(all_jobs-1,-1,-1):
+        remaining=all_jobs^mask;best=None
+        while remaining:
+            bit=remaining&-remaining;remaining^=bit;j=bit.bit_length()-1
+            candidate=max(0,elapsed[mask]+durations[j]-due[j])*weights[j]+costs[mask|bit]
+            if best is None or candidate<best:
+                best=candidate;choice[mask]=j
+        costs[mask]=best
+    # Baseline earliest due date with deterministic identity tie-break.
+    baseline=0;clock=0
+    for j in sorted(range(n),key=lambda j:(due[j],ids[j])):
+        clock+=durations[j];baseline+=max(0,clock-due[j])*weights[j]
+    mask=0;cost=late_total=0;seq=0
+    while mask!=all_jobs:
+        j=choice[mask];start=elapsed[mask];end=start+durations[j];late=max(0,end-due[j]);fee=late*weights[j]
+        seq+=1;cost+=fee;late_total+=late
+        out.append([batch,seq,ids[j],start,end,due[j],late,fee,'','','late' if late else 'on_time'])
+        mask|=1<<j
+    if cost!=costs[0] or cost>baseline:raise ValueError('objective conservation')
+    out.append([batch,'','','',elapsed[all_jobs],'',late_total,cost,baseline,baseline-cost,'batch_total'])"""
+_WORKSHOP_HEADER='batch,job_id,duration_minutes,due_minutes,penalty_cents_per_late_minute'
+_WORKSHOP_OUTPUT='batch,sequence,job_id,start_minutes,end_minutes,due_minutes,late_minutes,penalty_cents,edd_penalty_cents,savings_vs_edd_cents,status'
+_WORKSHOP_EXAMPLE='A,J1,5,4,1\nA,J2,3,5,20\n'
+WORKFLOWS['WORKSHOP-EXACT-WEIGHTED-TARDINESS']=(_WORKSHOP_HEADER,_WORKSHOP_OUTPUT,_WORKSHOP_EXAMPLE,[['A','1','J2','0','3','5','0','0','','','on_time'],['A','2','J1','3','8','4','4','4','','','late'],['A','','','','8','','4','4','61','57','batch_total']],WORKSHOP_TARDINESS_EXACT)
+GUIDES['WORKSHOP-EXACT-WEIGHTED-TARDINESS']=('Ordonnancement exact des commandes atelier à retard pondéré','Saisir pour chaque lot de planification indépendant un identifiant de commande, sa durée entière positive en minutes, l’échéance en minutes depuis le début de l’horizon et la pénalité déclarée en centimes par minute de retard. Jusqu’à 20 lots de 14 commandes. Toutes les commandes doivent être prêtes au début, sur une ressource unique disponible sans interruption, sans changement de série, dépendance ni panne. Calcule l’ordre minimisant la somme des pénalités, présente début, fin, retard et pénalité par commande, puis compare au tri par échéance croissante. La différence est un écart théorique sous les hypothèses saisies, pas une économie constatée ni une promesse. Les priorités doivent refléter les engagements métier vérifiés ; aucune commande de machine ni modification d’ERP. Contrôler les durées, disponibilités et échéances avant d’appliquer la proposition.')
+DESCRIPTIONS['WORKSHOP-EXACT-WEIGHTED-TARDINESS']='Propose un ordre optimal pour des commandes prêtes sur une ressource d’atelier, en minimisant les pénalités pondérées de retard. Détaille les horaires et les retards, et compare la pénalité calculée à un classement par échéance croissante. Ne pilote pas les machines.'

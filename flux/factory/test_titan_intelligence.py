@@ -90,13 +90,13 @@ class ExactDeliveryRouteTests(unittest.TestCase):
         from contextlib import closing
         with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(':memory:')) as db:
             root=Path(d)
-            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],3)
+            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],4)
             self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],0)
-            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':3})
-            self.assertEqual(discovery.route_contracts(db)['new_contracts'],3)
-            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],3)
-            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],3)
-            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['H2206'],['N1303'],['N4105']])
+            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':4})
+            self.assertEqual(discovery.route_contracts(db)['new_contracts'],4)
+            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],4)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],4)
+            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['H1403'],['H2206'],['N1303'],['N4105']])
             self.assertEqual(discovery.route_contracts(db)['new_contracts'],0)
 
     def test_exact_delivery_coverage_and_return_against_exhaustive_oracle(self):
@@ -328,3 +328,52 @@ class MakeCodeEditionTests(unittest.TestCase):
                 old=dest.read_bytes();doc=json.loads((state/'product-stress.json').read_bytes());doc['products']['lot_cost_exact']['sha256']='f'*64;factory_control.atomic_json(state/'product-stress.json',doc)
                 with patch.object(factory,'STATE',state),self.assertRaises(ValueError):factory.quality(dest)
                 self.assertEqual(dest.read_bytes(),old)
+
+class ExactWorkshopScheduleTests(unittest.TestCase):
+    def test_exact_weighted_tardiness_against_all_permutations(self):
+        import itertools,random,time
+        from build_utilities import CURATED_WORKFLOWS
+        h,o,f,e,body=CURATED_WORKFLOWS['WORKSHOP-EXACT-WEIGHTED-TARDINESS'];rng=random.Random(921)
+        def cost(jobs,order):
+            t=fee=0
+            for j in order:
+                duration,due,weight=jobs[j];t+=duration;fee+=max(0,t-due)*weight
+            return fee
+        def data_for(group,jobs):return [[group,j,*values] for j,values in jobs.items()]
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);app=root/'app.py';app.write_text(source(h,o,body),encoding='utf8')
+            def run(rows,name,ok=True):
+                src=root/(name+'-in.csv');dst=root/(name+'-out.csv')
+                with src.open('w',encoding='utf8',newline='') as stream:
+                    w=csv.writer(stream);w.writerow(h.split(','));w.writerows(rows)
+                q=subprocess.run([sys.executable,str(app),str(src),str(dst)],capture_output=True,timeout=40)
+                if not ok:self.assertNotEqual(q.returncode,0);self.assertFalse(dst.exists());return
+                self.assertEqual(q.returncode,0,q.stderr.decode(errors='replace'))
+                with dst.open(encoding='utf8',newline='') as stream:return list(csv.DictReader(stream))
+            for wave in range(3):
+                groups={f'G{i:02d}':{f'J{j:02d}':(rng.randrange(1,10),rng.randrange(20),rng.randrange(10)) for j in range(1+i%7)} for i in range(20)}
+                rows=[r for group,jobs in groups.items() for r in data_for(group,jobs)]
+                rng.shuffle(rows);result=run(rows,f'wave{wave}')
+                for group,jobs in groups.items():
+                    outputs=[r for r in result if r['batch']==group];summary=outputs.pop()
+                    best=min((cost(jobs,p),p) for p in itertools.permutations(sorted(jobs)))
+                    edd=cost(jobs,sorted(jobs,key=lambda j:(jobs[j][1],j)))
+                    self.assertEqual(tuple(r['job_id'] for r in outputs),best[1]);self.assertEqual(summary['status'],'batch_total')
+                    elapsed=total_late=0
+                    for i,r in enumerate(outputs,1):
+                        dur,due,weight=jobs[r['job_id']];end=elapsed+dur;late=max(0,end-due)
+                        self.assertEqual(tuple(int(r[c]) for c in ('sequence','start_minutes','end_minutes','due_minutes','late_minutes','penalty_cents')),(i,elapsed,end,due,late,late*weight))
+                        self.assertEqual(r['status'],'late' if late else 'on_time');elapsed=end;total_late+=late
+                    self.assertEqual(tuple(int(summary[c]) for c in ('end_minutes','late_minutes','penalty_cents','edd_penalty_cents','savings_vs_edd_cents')),(elapsed,total_late,best[0],edd,edd-best[0]))
+                rng.shuffle(rows);self.assertEqual(run(rows,f'reorder{wave}'),result)
+            bulk=[]
+            for g in range(20):
+                jobs={'J00':(5,4,1),'J01':(3,5,20),**{f'J{i:02d}':(1,7+i,20) for i in range(2,14)}}
+                bulk+=data_for(f'M{g:02d}',jobs)
+            t=time.perf_counter();res=run(bulk,'bounded-max');elapsed=time.perf_counter()-t
+            self.assertEqual(len(res),300);self.assertTrue(all(tuple(int(r[k]) for k in ('penalty_cents','edd_penalty_cents','savings_vs_edd_cents'))==(4,61,57) for r in res if r['status']=='batch_total'))
+            print('Exact workshop 20 x 14 jobs, local wall milliseconds',round(elapsed*1000),flush=True)
+            run(bulk+[bulk[-1]],'duplicate',False)
+            run([['A',f'J{i}',1,10,1] for i in range(15)],'too-many-jobs',False)
+            run([['G'+str(i),'J',1,10,1] for i in range(21)],'too-many-batches',False)
+            for i,bad in enumerate([['A','J',0,10,1],['A','J',1,-1,1],['A','J',1,10,-1],['A','=1+1',1,10,1],['A','J',100001,10,1],['A','J',1,10,1000001]]):run([bad],f'invalid{i}',False)
