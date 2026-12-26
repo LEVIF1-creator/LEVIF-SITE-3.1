@@ -2057,6 +2057,19 @@
       "description": "Identifie les demandes de liste d’attente compatibles avec un créneau, suivant leur durée et l’autorisation déclarée. Propose un ordre de traitement sans contacter les clients."
     },
     {
+      "sku": "FLUX-PY-INNOV-EE2D8AD5FC483F29C04ADC6F225B7ABE8B8D1FADCE7E6C173F9699C491A85EF9",
+      "title": "Analyse exacte des pics de puissance moyenne glissante",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "57706308e48624d00dd615b7780122c8ea81c17928b50d1eb7fa957bffc7dc74",
+      "occupation_codes": [
+        "I1102"
+      ],
+      "description": "Repère les pics de puissance moyenne sur des relevés d’énergie, à fenêtre glissante et résolution déclarées. Localise le premier pic, compare un seuil et signale les lacunes de données. Le résultat suppose une consommation constante dans chaque intervalle ; aucune mesure instantanée ni commande électrique."
+    },
+    {
       "sku": "FLUX-PY-INNOV-EFFC7B44EFA904F8C090C0A6EEE51AAD7323B44131626252A6E770FAF6874ECA",
       "title": "Contrôle du circuit de revue des campagnes par révision",
       "brand": "LEVIF FLUX",
