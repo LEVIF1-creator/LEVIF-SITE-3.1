@@ -5,7 +5,7 @@ import standalone_format as standalone
 import standalone_web as web
 import format_registry as formats
 
-DESIGN_REVISION=10
+DESIGN_REVISION=11
 # Forty explicitly specified operational tasks already in the FLUX catalogue
 # (N1209 and D1438). Exact source identities, not an assertion of market demand.
 OPERATIONAL_NEED_IDS=frozenset((
@@ -145,6 +145,7 @@ def grammar_reopen(previous,revision,title,benefit):
     if revision==8:return int(previous<6 or (previous<7 and grouped_need(title,benefit)) or histogram_need(title,benefit))
     if revision==9:return int(previous<6 or (previous<7 and grouped_need(title,benefit)) or (previous<8 and histogram_need(title,benefit)) or handover_need(title,benefit))
     if revision==10:return int(previous<6 or (previous<7 and grouped_need(title,benefit)) or (previous<8 and histogram_need(title,benefit)) or (previous<9 and handover_need(title,benefit)) or quote_site_need(title,benefit))
+    if revision==11:return grammar_reopen(previous,10,title,benefit)  # Only affected quote-site needs re-open from revision 10.
     return 1
 
 def init_gaps(db):
@@ -511,7 +512,8 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
               "group":"Group: aggregate an already certified scalar calculation using a listed handle and sum/min/max/mean_floor. No new scalar product is needed.",
               "compose":"Compose: 2 or 3 listed scalar handles with valid input roles; each later stage uses previous result s1/s2; entries have capability and arguments.",
               "histogram":"Histogram: explicitly declared group_id class upper-bound rows and unique measured record_id observations, nonnegative scaled integers. Exact counts and cumulative counts for each class, including empty classes and overflow. No invented measurements or automatic conformity decision.",
-              standalone.KIND:"Handover_app: independent interactive offline browser application, create/rename one plan, add up to 100 controls, require evidence references and blocking reasons, reopen controls, report progress for human review, validated JSON import/export and local draft storage when available. Not a CSV workflow; no network, automatic approval or variant of another program."
+              standalone.KIND:"Handover_app: independent interactive offline browser application, create/rename one plan, add up to 100 controls, require evidence references and blocking reasons, reopen controls, report progress for human review, validated JSON import/export and local draft storage when available. Not a CSV workflow; no network, automatic approval or variant of another program.",
+              web.KIND:"Quote_site: configurable static professional estimation site. Configure real declared service labels, indicative unit prices in EUR cents and maximum quantities locally; export standalone index.html. Visitors enter quantities, see exact line totals and indicative total, and download a JSON request not transmitted. No payment, tax calculation, binding quote, sent form or external service. Choose only when this complete capability fits the concrete need."
             }
             menu=" ".join(details[k] for k in details if k in offered)
             prompt=(PLANNER_ROLE+"Choose only one offered local functional capability if it satisfies the actual concrete task; otherwise return {\"kind\":\"no_fit\",\"gap\": one offered gap category}. Use the gap field only to classify a genuinely missing capability/data contract; no free text. Do not substitute a superficially similar formula or reconciliation for an unrelated workflow. "
