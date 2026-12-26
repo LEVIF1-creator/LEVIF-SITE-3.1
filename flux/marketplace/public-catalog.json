@@ -1876,6 +1876,19 @@
       "sha256": "64051e8195a60958ce08120d6f18419c2d46a3ae4b80722499f30dc9e464ee6a"
     },
     {
+      "sku": "FLUX-PY-INNOV-D846A6F251780A699BFB4FA5313550CF1AB2094712BA1FCA44AB8AF191DDD834",
+      "title": "Alignement exact des traces avec un processus de référence",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "931c95ddc156cc8a1ca914d49dd4a4a47f82565432fb7b415a05520e8ccb2553",
+      "occupation_codes": [
+        "H1502"
+      ],
+      "description": "Compare des journaux d’événements à un modèle de processus explicitement déclaré. Calcule un alignement exact qui minimise les événements manquants ou supplémentaires et détaille les écarts à examiner. Aucun événement ni dossier réel modifié."
+    },
+    {
       "sku": "FLUX-PY-INNOV-D9523524394B1A2CE5485764D67951E0263974E8A2D260F824DF75AD79DC0796",
       "title": "Contrôle de couverture des livrables par langue",
       "brand": "LEVIF FLUX",
