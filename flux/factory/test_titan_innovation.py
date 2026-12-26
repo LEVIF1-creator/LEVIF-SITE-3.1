@@ -1551,6 +1551,64 @@ class InnovationTests(unittest.TestCase):
             self.assertFalse(design.grammar_reopen(7,8,"Site","Réserver un créneau"))
             self.assertTrue(design.grammar_reopen(7,8,"Histogramme","Fréquences par classes et bornes"))
 
+    def test_exact_previously_no_fit_recovery_saves_planner_request_not_review(self):
+        import json,hashlib,titan_local_design as design,titan_discovery as discovery
+        from unittest.mock import patch,MagicMock
+        need=next(x for x in discovery.AUTONOMOUS_RESEARCHED_NEEDS if x[-1]=="histogram")
+        job,title,benefit,kind=need
+        key=hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest()
+        def response(value):
+            m=MagicMock();m.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps(value)}).encode();return m
+        for result in ("accept","reject"):
+            with self.subTest(result=result),sqlite3.connect(":memory:") as db:
+                db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,occupation TEXT,title TEXT,benefit TEXT,source_revision TEXT)")
+                db.execute("INSERT INTO discovery_needs VALUES(?,?,?,?,?)",(key,job,title,benefit,"research:9f310d18d4fe9a2a32e5b6495cc6742128926c9ac698bbf4f6ff408ba538dfec"))
+                db.execute("INSERT INTO discovery_needs VALUES(?,?,?,?,?)",("tampered",job,title,benefit,discovery.AUTONOMOUS_RESEARCHED_REVISION))
+                design.run(db,limit=1,review_enabled=True,should_continue=lambda:False)
+                db.executemany("INSERT INTO local_design_attempts VALUES(?,'no_fit',1,0,?)",[(key,design.DESIGN_REVISION),("tampered",design.DESIGN_REVISION)])
+                db.commit()
+                with patch("titan_local_design.urllib.request.urlopen") as url:
+                    out=design.run(db,limit=1,review_enabled=True,before_request=lambda:False)
+                    self.assertEqual(out["status"],"resource_deferred");url.assert_not_called()
+                self.assertEqual(db.execute("SELECT count(*) FROM innovation_needs").fetchone()[0],0)
+                self.assertEqual(db.execute("SELECT status FROM ecc_design_reviews WHERE need_id=?",(key,)).fetchone(),("pending",))
+                self.assertEqual(db.execute("SELECT status FROM local_design_history WHERE need_id=?",(key,)).fetchone(),("no_fit",))
+                with patch("titan_local_design.urllib.request.urlopen",return_value=response({"decision":result,"reason":"fit" if result=="accept" else "need_mismatch"})) as url:
+                    out=design.run(db,limit=1,review_enabled=True)
+                    self.assertEqual(out["review_requests"],1);url.assert_called_once()
+                    request=json.loads(url.call_args.args[0].data)
+                    self.assertIn("read-only advisory review",request["prompt"])
+                    self.assertIn(title,request["prompt"])
+                if result=="accept":
+                    self.assertEqual(out["accepted"],1)
+                    self.assertEqual(db.execute("SELECT status FROM innovation_needs").fetchone(),("review_required",))
+                else:
+                    self.assertEqual(out["rejected"],1)
+                    self.assertEqual(db.execute("SELECT count(*) FROM innovation_needs").fetchone()[0],0)
+                self.assertEqual(design.recover_exact_review_candidate(db),0)
+                self.assertEqual(db.execute("SELECT status FROM local_design_attempts WHERE need_id='tampered'").fetchone(),("no_fit",))
+        options=[x for x in design.reviewed_format({})["oneOf"] if x["properties"]["kind"]["enum"]==["no_fit"]]
+        self.assertEqual(len(options),1);self.assertEqual(set(options[0]["required"]),{"kind","gap"})
+
+    def test_exact_recovery_matches_each_original_research_revision(self):
+        import hashlib,json,titan_local_design as design,titan_discovery as discovery
+        old={"histogram":"research:9f310d18d4fe9a2a32e5b6495cc6742128926c9ac698bbf4f6ff408ba538dfec",
+             "handover_app":"research:449323f4a012cf12b82045271364a8f1b01c320df933ac2761379177c5dd4299",
+             "quote_site":discovery.AUTONOMOUS_RESEARCHED_REVISION}
+        for job,title,benefit,kind in discovery.AUTONOMOUS_RESEARCHED_NEEDS:
+            with self.subTest(kind=kind),sqlite3.connect(":memory:") as db:
+                key=hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest()
+                db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,occupation TEXT,title TEXT,benefit TEXT,source_revision TEXT)")
+                db.execute("INSERT INTO discovery_needs VALUES(?,?,?,?,?)",(key,job,title,benefit,"research:unverified"))
+                design.run(db,limit=1,review_enabled=True,should_continue=lambda:False)
+                db.execute("INSERT INTO local_design_attempts VALUES(?,'no_fit',1,0,?)",(key,design.DESIGN_REVISION));db.commit()
+                self.assertEqual(design.recover_exact_review_candidate(db),0)
+                db.execute("UPDATE discovery_needs SET source_revision=? WHERE id=?",(old[kind],key));db.commit()
+                self.assertEqual(design.recover_exact_review_candidate(db),1)
+                self.assertEqual(db.execute("SELECT contract,status FROM ecc_design_reviews").fetchone(),(json.dumps({"kind":kind},separators=(",",":")),"pending"))
+                self.assertEqual(db.execute("SELECT count(*) FROM innovation_needs").fetchone()[0],0)
+                self.assertEqual(design.recover_exact_review_candidate(db),0)
+
     @unittest.skipUnless(__import__("shutil").which("node"),"Node required for independent app acceptance")
     def test_autonomous_independent_handover_app_queue_pause_proof_and_catalogue(self):
         import json,hashlib,zipfile,zlib,titan_local_design as design,titan_discovery as discovery,titan_design,titan_build,build_utilities,factory,factory_control,standalone_format as standalone,pilot_qualification
