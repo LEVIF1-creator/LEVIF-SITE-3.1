@@ -47,6 +47,15 @@ def sync(root):
         if verify(root) != previous:
             raise ValueError("runtime changed during failed fetch")
         return {"revision": previous, "sync": "offline_cached"}
+    # Do not advance the active runtime for unrelated website changes.
+    # Reject rewritten history even when the FLUX subtree happens to match.
+    git(["merge-base", "--is-ancestor", previous, "FETCH_HEAD"], root)
+    current_flux = git(["rev-parse", previous + ":flux"], root).stdout.strip()
+    incoming_flux = git(["rev-parse", "FETCH_HEAD:flux"], root).stdout.strip()
+    if current_flux == incoming_flux:
+        if verify(root) != previous:
+            raise ValueError("runtime changed during synchronization")
+        return {"revision": previous, "sync": "unchanged"}
     git(["merge", "--ff-only", "--quiet", "FETCH_HEAD"], root, timeout=900)
     return {"revision": verify(root), "sync": "updated"}
 

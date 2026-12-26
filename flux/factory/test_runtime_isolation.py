@@ -31,6 +31,14 @@ class RuntimeIsolationTest(unittest.TestCase):
             self.assertEqual(iso.verify(target), first)
             with self.assertRaises(FileExistsError):
                 iso.prepare(target, source.as_uri())
+            # Another project can change without advancing the active FLUX runtime.
+            (source / "yossy").mkdir()
+            (source / "yossy/index.html").write_text("unrelated", encoding="utf-8")
+            iso.git(["add", "."], source)
+            iso.git(["commit", "-m", "unrelated website update"], source)
+            self.assertEqual(iso.sync(target), {"revision": first, "sync": "unchanged"})
+            self.assertEqual(iso.verify(target), first)
+            self.assertFalse((target / "yossy").exists())
             (factory / "factory.py").write_text("print(2)\n", encoding="utf-8")
             (source / "images/carickat.txt").write_text("updated", encoding="utf-8")
             iso.git(["add", "."], source)
