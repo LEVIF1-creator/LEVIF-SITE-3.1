@@ -1960,3 +1960,46 @@ _MENU_EXAMPLE='recipe,P,R1,,,10,15,,,,,\nrecipe,P,R2,,,4,2,,,,,\ningredient,P,R1
 WORKFLOWS['CATERING-EXACT-MENU-PURCHASE']=(_MENU_HEADER,_MENU_OUTPUT,_MENU_EXAMPLE,[['P','I','g','2','550','1','700','1','100','3','750','900','150','1','purchase_required']],MENU_INGREDIENT_EXACT)
 GUIDES['CATERING-EXACT-MENU-PURCHASE']=('Plan exact des achats d’ingrédients pour plusieurs recettes','Déclarer un plan indépendant par service ou période, recette avec rendement de référence en portions et nombre prévu ; chaque ligne ingrédient indique une quantité NETTE pour le rendement de référence et le rendement utilisable déclaré en points de base (1 à 10000). Un même ingrédient utilise exclusivement g, ml ou unit, sans conversion implicite. Les besoins bruts sont additionnés sous forme de fractions exactes AVANT tout arrondi. Stock réellement utilisable, conditionnement et prix par conditionnement en centimes sont déclarés dans supply ; le logiciel calcule le plus petit nombre entier de conditionnements complémentaires, coût estimé et surplus exact. Ligne supply manquante signalée sans inventer un stock. Maximum 64 recettes contributrices par ingrédient ; les montants sont des estimations sur le même prix et la même devise. N’ajuste pas les assaisonnements, ne garantit pas la qualité d’une recette, ne vérifie ni allergènes, péremption, hygiène, nutrition, température ou sécurité alimentaire et ne réalise aucune commande. Le professionnel valide les recettes, rendements, stocks et achats.')
 DESCRIPTIONS['CATERING-EXACT-MENU-PURCHASE']='Consolide les besoins d’ingrédients de plusieurs recettes, ajuste les rendements déclarés, déduit le stock utilisable et calcule les conditionnements à prévoir sans arrondis intermédiaires. Indique les coûts estimés et les données manquantes, sans effectuer de commande.'
+
+# Stationary M/M/n planning for a single interchangeable-agent queue.
+# Erlang B recurrence avoids factorial overflow; conversion to C is stable
+# with the explicit occupancy ceiling. This is a forecast, not an SLA promise.
+CONTACT_QUEUE_STAFF = """import math,re
+seen=set()
+ident=re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}')
+for r in sorted(rows,key=lambda x:x['interval_id']):
+    key=r['interval_id']
+    if not ident.fullmatch(key) or key in seen:raise ValueError('invalid or duplicate interval')
+    seen.add(key)
+    calls,duration,handle,seconds,target,occ,shrink,cap=(integer(r[k]) for k in ('forecast_calls','interval_seconds','handle_seconds','answer_target_seconds','service_target_bp','max_occupancy_bp','shrinkage_bp','max_online_agents'))
+    if not (0<=calls<=100000 and 300<=duration<=86400 and 1<=handle<=3600 and 0<=seconds<=3600 and 1<=target<=9999 and 1<=occ<=9900 and 0<=shrink<=9500 and 1<=cap<=500):raise ValueError('invalid planning bounds')
+    load_num=calls*handle
+    load=load_num/duration
+    if not calls:
+        out.append([key,0,0,0,0,10000,0,0,'no_forecast_calls'])
+        continue
+    min_online=(load_num*10000+duration*occ-1)//(duration*occ)
+    chosen=None;state='cap_insufficient';b=1.0
+    for n in range(1,cap+1):
+        b=load*b/(n+load*b)
+        if n<min_online:continue
+        rho=load/n
+        wait=b/(1-rho+rho*b)
+        service=1-wait*math.exp(-(n-load)*seconds/handle)
+        delta=service-target/10000
+        # Do not silently decide a minimal staffing count near a numerical
+        # boundary. A professional can review the model target if this occurs.
+        if abs(delta)<=1e-10:
+            state='boundary_review'
+            break
+        if delta>0:
+            chosen=(n,(n*10000+9999-shrink)//(10000-shrink),round(wait*10000),round(service*10000),round(rho*10000),round(wait*handle/(n-load)*1000))
+            state='modeled_target_met'
+            break
+    out.append([key,(load_num*1000+duration//2)//duration,*(chosen if chosen else ('','','','','','')),state])"""
+_QUEUE_STAFF_HEADER='interval_id,forecast_calls,interval_seconds,handle_seconds,answer_target_seconds,service_target_bp,max_occupancy_bp,shrinkage_bp,max_online_agents'
+_QUEUE_STAFF_OUTPUT='interval_id,load_millierlangs,minimum_online_agents,scheduled_agents_with_shrinkage,wait_probability_bp,modeled_service_bp,occupancy_bp,mean_queue_wait_ms,status'
+_QUEUE_STAFF_EXAMPLE='A,10,600,60,0,6000,9000,2000,10\nB,1,600,300,0,5000,9000,0,10\nC,100,600,60,20,8000,9000,0,5\nD,0,600,60,20,8000,9000,0,5\n'
+WORKFLOWS['CONTACT-CENTER-QUEUE-STAFFING']=(_QUEUE_STAFF_HEADER,_QUEUE_STAFF_OUTPUT,_QUEUE_STAFF_EXAMPLE,[['A','1000','2','3','3333','6667','5000','20000','modeled_target_met'],['B','500','','','','','','','boundary_review'],['C','10000','','','','','','','cap_insufficient'],['D','0','0','0','0','10000','0','0','no_forecast_calls']],CONTACT_QUEUE_STAFF)
+GUIDES['CONTACT-CENTER-QUEUE-STAFFING']=('Dimensionnement indicatif d’une file d’appels homogène','Déclarer un intervalle indépendant, nombre d’appels prévu, durée de l’intervalle et traitement moyen en secondes, objectif d’attente en secondes, pourcentage de service cible et plafond d’occupation en points de base, indisponibilité prévisionnelle et plafond d’agents en ligne. Modèle stationnaire M/M/n (arrivées de Poisson, durées exponentielles indépendantes, une file FIFO, agents interchangeables, aucun abandon ni rappel, pas de report entre intervalles). Calcule le plus petit effectif en ligne du modèle jusqu’à 500 agents, puis l’effectif planifié après indisponibilité, sans arrondir les critères de capacité. Probabilités et attente affichées arrondies ; la décision utilise les valeurs non arrondies. Au voisinage numérique du seuil, résultat à examiner, aucun effectif prétendument minimal. Si le plafond est insuffisant, aucun chiffre de personnel inventé. Zéro appel prévu donne zéro besoin modélisé et ne signifie pas que tout service réel peut fermer. Ne décide ni horaires, ni embauche, ni obligations de service, ni traitement d’urgence. Utiliser uniquement des données agrégées anonymes et valider les hypothèses avec les mesures réelles ; aucun contact client ni modification de planning.')
+DESCRIPTIONS['CONTACT-CENTER-QUEUE-STAFFING']='Estime les agents nécessaires pour une file d’appels homogène à partir des volumes, durées de traitement, cibles d’attente et indisponibilités. Donne un effectif modélisé et signale les limites et seuils incertains, sans établir de planning.'

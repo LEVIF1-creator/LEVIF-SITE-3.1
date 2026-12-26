@@ -90,14 +90,14 @@ class ExactDeliveryRouteTests(unittest.TestCase):
         from contextlib import closing
         with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(':memory:')) as db:
             root=Path(d)
-            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],15)
+            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],16)
             self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],0)
-            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':15})
-            self.assertEqual(discovery.route_contracts(db)['new_contracts'],15)
+            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':16})
+            self.assertEqual(discovery.route_contracts(db)['new_contracts'],16)
             self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],10)
-            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],5)
-            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],15)
-            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['E1107'],['E1308'],['G1602'],['H1403'],['H1502'],['H1502'],['H2206'],['H2502'],['I1102'],['I1401'],['M1101'],['M1203'],['N1303'],['N4105']])
+            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],6)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],16)
+            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['D1408'],['E1107'],['E1308'],['G1602'],['H1403'],['H1502'],['H1502'],['H2206'],['H2502'],['I1102'],['I1401'],['M1101'],['M1203'],['N1303'],['N4105']])
             self.assertEqual(discovery.route_contracts(db)['new_contracts'],0)
 
     def test_exact_delivery_coverage_and_return_against_exhaustive_oracle(self):
@@ -904,3 +904,48 @@ class ExactMenuPurchaseTests(unittest.TestCase):
             bad_unit=supply.copy();bad_unit[4]='ml'
             zero_yield=item.copy();zero_yield[8]=0
             for i,bad in enumerate([[recipe],[item],[recipe,recipe,item],[recipe,item,item],[recipe,item,bad_unit],[recipe,zero_yield],[recipe,item,supply,supply]]):run(bad,f'invalid{i}',False)
+
+class ContactQueueStaffingTests(unittest.TestCase):
+    def test_staffing_minimum_against_independent_stationary_distribution(self):
+        import random,time
+        from decimal import Decimal,localcontext
+        from math import factorial
+        from build_utilities import CURATED_WORKFLOWS
+        h,o,f,e,body=CURATED_WORKFLOWS['CONTACT-CENTER-QUEUE-STAFFING']
+        rng=random.Random(151)
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td).resolve();app=root/'app.py';app.write_text(source(h,o,body),encoding='utf8')
+            def run(rows,name,ok=True):
+                src=root/(name+'-in.csv');dst=root/(name+'-out.csv')
+                with src.open('w',encoding='utf8',newline='') as stream:
+                    writer=csv.writer(stream);writer.writerow(h.split(','));writer.writerows(rows)
+                q=subprocess.run([sys.executable,str(app),str(src),str(dst)],capture_output=True,timeout=40)
+                if not ok:self.assertNotEqual(q.returncode,0);self.assertFalse(dst.exists());return
+                self.assertEqual(q.returncode,0,q.stderr.decode(errors='replace'))
+                with dst.open(encoding='utf8',newline='') as stream:return list(csv.reader(stream))[1:]
+            rows=[];expected=[]
+            with localcontext() as ctx:
+                ctx.prec=50
+                for i in range(150):
+                    key=f'I{i:03d}';calls=rng.randint(1,100);duration=rng.randint(300,3600);handle=rng.randint(1,300);s=rng.randint(0,120)
+                    target=rng.randint(5000,9900);occ=rng.randint(5000,9900);shrink=rng.randint(0,5000);cap=rng.randint(1,100)
+                    rows.append([key,calls,duration,handle,s,target,occ,shrink,cap])
+                    a=Decimal(calls*handle)/duration;load=(calls*handle*1000+duration//2)//duration
+                    result=[key,load,'','','','','','','cap_insufficient']
+                    for n in range(1,cap+1):
+                        if calls*handle*10000>duration*n*occ:continue
+                        rho=a/n;tail=a**n/Decimal(factorial(n))/(1-rho);pwait=tail/(sum(a**k/Decimal(factorial(k)) for k in range(n))+tail)
+                        pservice=1-pwait*(-(n-a)*s/handle).exp();gap=pservice-Decimal(target)/10000
+                        if abs(gap)<=Decimal('1e-10'):result[-1]='boundary_review';break
+                        if gap>0:
+                            scheduled=next(k for k in range(n,2001) if k*(10000-shrink)>=n*10000)
+                            result=[key,load,n,scheduled,round(pwait*10000),round(pservice*10000),round(rho*10000),round(pwait*handle/(n-a)*1000),'modeled_target_met'];break
+                    expected.append(result)
+            rng.shuffle(rows);out=run(rows,'oracle');self.assertEqual(out,[[str(v) for v in x] for x in expected])
+            rng.shuffle(rows);self.assertEqual(out,run(rows,'reorder'))
+            from pilot_qualification import independent_workload
+            dense,expected=independent_workload('contact_queue_staff',4)
+            t=time.perf_counter();out=run(dense,'dense');print('Contact queue 20000 rows local milliseconds',round((time.perf_counter()-t)*1000),flush=True)
+            self.assertEqual(out,[[str(v) for v in x] for x in expected])
+            row=['I',10,600,60,10,8000,9000,2000,50]
+            for i,bad in enumerate([[row,row],[['I',10,0,*row[3:]]],[['I',10,600,60,10,10000,9000,2000,50]],[['I',10,600,60,10,8000,10000,2000,50]],[['I',10,600,60,10,8000,9000,10000,50]],[['I',10,600,60,10,8000,9000,2000,501]]]):run(bad,f'invalid{i}',False)
