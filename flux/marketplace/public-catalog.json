@@ -2070,6 +2070,19 @@
       "description": "Rapproche les quantités annoncées et réceptionnées par ligne, référence, unité et lot. Sépare les écarts des scans inconnus sans modifier les mouvements de stock."
     },
     {
+      "sku": "FLUX-PY-INNOV-F38F5A6B48FD8B7AB7062E9BFDA7410127BE50B8AD43D51CB3C8E1D5F00A0AC6",
+      "title": "Dimensionnement exact des salles événementielles",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "de397567d6301991ce037ec11bb99081e087d8e151f9c0717849f4f064c5afb7",
+      "occupation_codes": [
+        "E1107"
+      ],
+      "description": "Dimensionne les salles interchangeables nécessaires à un planning événementiel fixe en incluant préparation et remise en état. Propose une affectation sans chevauchement, le minimum exact, la pénurie de salles et l’heure du premier pic. Ne modifie aucune réservation."
+    },
+    {
       "sku": "FLUX-PY-INNOV-F7C9D32B94D68884041A03F5880D5C0A241A85C076F971FAB7E13329F4483CB7",
       "title": "Analyse de concentration des volumes par prestataire",
       "brand": "LEVIF FLUX",
