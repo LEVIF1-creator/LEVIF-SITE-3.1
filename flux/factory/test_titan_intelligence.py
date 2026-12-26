@@ -90,13 +90,13 @@ class ExactDeliveryRouteTests(unittest.TestCase):
         from contextlib import closing
         with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(':memory:')) as db:
             root=Path(d)
-            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],9)
+            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],10)
             self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],0)
-            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':9})
-            self.assertEqual(discovery.route_contracts(db)['new_contracts'],9)
-            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],9)
-            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],9)
-            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['E1308'],['H1403'],['H1502'],['H2206'],['I1401'],['M1203'],['N1303'],['N4105']])
+            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':10})
+            self.assertEqual(discovery.route_contracts(db)['new_contracts'],10)
+            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],10)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],10)
+            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['E1308'],['H1403'],['H1502'],['H2206'],['H2502'],['I1401'],['M1203'],['N1303'],['N4105']])
             self.assertEqual(discovery.route_contracts(db)['new_contracts'],0)
 
     def test_exact_delivery_coverage_and_return_against_exhaustive_oracle(self):
@@ -636,4 +636,45 @@ class ExactSupportSLATests(unittest.TestCase):
                   model+[['pause','UNKNOWN','','','','','2026-12-24T10:00','2026-12-24T11:00','','']],
                   model+[['ticket','X','','','','','2026-12-24T10:00+01:00','2026-12-24T11:00+01:00',60,'closed']],
                   model+[['ticket','X','','','','','2026-12-24T10:00','2026-12-24T11:00',60,'closed'],['pause','X','','','','','2026-12-24T09:00','2026-12-24T10:30','','']]]
+            for i,bad in enumerate(bads):run(bad,f'invalid{i}',False)
+
+class ExactShiftOEETests(unittest.TestCase):
+    def test_exact_oee_against_second_oracle(self):
+        import random,time
+        from build_utilities import CURATED_WORKFLOWS
+        h,o,f,e,body=CURATED_WORKFLOWS['MANUFACTURING-EXACT-SHIFT-OEE'];rng=random.Random(13725)
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);app=root/'app.py';app.write_text(source(h,o,body),encoding='utf8')
+            def run(rows,name,ok=True):
+                src=root/(name+'-in.csv');dst=root/(name+'-out.csv')
+                with src.open('w',encoding='utf8',newline='') as stream:
+                    w=csv.writer(stream);w.writerow(h.split(','));w.writerows(rows)
+                q=subprocess.run([sys.executable,str(app),str(src),str(dst)],capture_output=True,timeout=40)
+                if not ok:self.assertNotEqual(q.returncode,0);self.assertFalse(dst.exists());return
+                self.assertEqual(q.returncode,0,q.stderr.decode(errors='replace'))
+                with dst.open(encoding='utf8',newline='') as stream:return list(csv.reader(stream))[1:]
+            rows=[];expected=[]
+            def ratio(a,b):return str(a*10000//b) if b else ''
+            for i in range(150):
+                key=f'S{i:03d}';start=rng.randrange(200);span=rng.randrange(1,180);end=start+span;ideal=rng.randrange(1,4001)
+                masks={'excluded':set(),'stop':set()}
+                for kind in masks:
+                    for _ in range(rng.randrange(7)):
+                        x=rng.randrange(start,end);y=rng.randrange(x+1,end+1)
+                        rows.append([kind,key,x,y,'','','']);masks[kind].update(range(x,y))
+                ex=len(masks['excluded']);st=len(masks['stop']-masks['excluded']);planned=(span-ex)*1000;runtime=planned-st*1000
+                total=rng.randrange(runtime//ideal+1);good=rng.randrange(total+1)
+                if i%7==0:total=runtime//ideal+1;good=total
+                rows.append(['shift',key,start,end,ideal,total,good])
+                label=('review_no_planned_time' if total else 'no_planned_time') if not planned else ('review_no_run_time' if total else 'no_run_time') if not runtime else 'review_ideal_cycle' if total*ideal>runtime else 'no_parts' if not total else 'ok'
+                base=[key,span,ex,planned,st*1000,runtime,total,good,ratio(runtime,planned)]
+                more=['']*6 if label.startswith('review') else [ratio(total*ideal,runtime),ratio(good,total),ratio(good*ideal,planned),runtime-total*ideal,(total-good)*ideal,good*ideal]
+                expected.append([str(x) for x in base+more+[label]])
+            rng.shuffle(rows);out=run(rows,'oracle');self.assertEqual(out,expected)
+            rng.shuffle(rows);self.assertEqual(run(rows,'reorder'),out)
+            from pilot_qualification import independent_workload
+            dense,expected=independent_workload('shift_oee_exact',4)
+            t=time.perf_counter();out=run(dense,'dense');print('OEE 20000 rows local milliseconds',round((time.perf_counter()-t)*1000),flush=True)
+            self.assertEqual(out,[[str(v) for v in x] for x in expected])
+            bads=[[['stop','N',0,1,'','','']], [['shift','S',0,10,1000,1,2]], [['shift','S',0,10,1000,1,1],['stop','S',0,11,'','','']], [['shift','S',0,10,0,1,1]], [['shift','S',0,10,1000,1,1],['shift','S',0,10,1000,1,1]]]
             for i,bad in enumerate(bads):run(bad,f'invalid{i}',False)
