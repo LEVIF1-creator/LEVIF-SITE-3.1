@@ -1009,6 +1009,19 @@
       "description": "Propose les prélèvements de lots libérés en privilégiant la date limite la plus proche après utilisation. Déduit virtuellement les quantités affectées et indique les manques."
     },
     {
+      "sku": "FLUX-PY-INNOV-39599DF5C149615495BA7399C5DF8A8F512B1D79823E43AFD64FEC17800A8D41",
+      "title": "Optimisation exacte de poses en bandes pour pièces identiques",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "963ece862f7a1b76cc90fe1ce06638caa71b3130bc6135491edd543d6c2e4828",
+      "occupation_codes": [
+        "E1308"
+      ],
+      "description": "Optimise les poses de pièces imprimées identiques sur une feuille dans un modèle de bandes, avec marges, gouttières et rotation autorisée. Compare les feuilles nécessaires à un quadrillage uniforme et détaille le gain théorique. Ne modifie aucun fichier d’impression."
+    },
+    {
       "sku": "FLUX-PY-INNOV-3A499A493C6F1B86EE12D44951C0031AF2E226215312FCB388216A9B02454852",
       "title": "Bilan OTIF des expéditions échues par transporteur",
       "brand": "LEVIF FLUX",
