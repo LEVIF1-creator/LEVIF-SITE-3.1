@@ -207,6 +207,7 @@ PRODUCT_PROFILES=(
     ('payment_subset_exact','ACCOUNTING-EXACT-PAYMENT-INVOICE-SUBSET','ED7E65BFF3BB4F0ADA025E72C890CE6C1914FA92866B894109BCFB4C2883A99A',None),
     ('process_alignment_exact','QUALITY-EXACT-PROCESS-ALIGNMENT','D846A6F251780A699BFB4FA5313550CF1AB2094712BA1FCA44AB8AF191DDD834',None),
     ('print_strip_exact','PRINT-EXACT-STRIP-IMPOSITION','39599DF5C149615495BA7399C5DF8A8F512B1D79823E43AFD64FEC17800A8D41',None),
+    ('support_sla_exact','SUPPORT-EXACT-BUSINESS-SLA','A39AEDE57024A25A6A5698B63D66AA1989468E5DB24D55C9CB40EC007A2EB037',None),
 )
 
 def independent_workload(profile,scale=1):
@@ -218,6 +219,23 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='support_sla_exact':
+        # Thu 15:00 to Mon 11:00, Friday closed, weekend closed.
+        # Gross 4h; overlapping pauses Thu 15:30..17:30 intersect
+        # only 90 work minutes. Net exactly 150 across statuses.
+        for wd in range(5):inputs.append(['window','',wd,'09:00','17:00','','','','',''])
+        inputs.append(['closure','','','','','2026-12-25','','','',''])
+        for i in range(250*scale):
+            key=f'T{i:04d}';target=(150,180,120,150,120)[i%5];status='closed' if i%5>=3 else 'open'
+            inputs.append(['ticket',key,'','','','','2026-12-24T15:00','2026-12-28T11:00',target,status])
+            inputs.append(['pause',key,'','','','','2026-12-24T15:30','2026-12-24T16:30','',''])
+            inputs.append(['pause',key,'','','','','2026-12-24T16:00','2026-12-24T17:30','',''])
+            # Extra overlapping pauses add no business time and balance
+            # the six shared calendar rows onto the exact 4x input size.
+            if scale==4 and i<18:inputs.append(['pause',key,'','','','','2026-12-24T16:15','2026-12-24T16:45','',''])
+            label=('open_at_limit','open_remaining','open_breached','closed_within','closed_breached')[i%5]
+            outputs.append([key,5520,240,90,150,target,max(0,target-150),max(0,150-target),label])
+        return list(reversed(inputs)),outputs
     if profile=='print_strip_exact':
         # Five analytically constructed layouts. A 1000x700 sheet fits
         # two 400x300 plus three rotated 300x400 in two bands.
@@ -923,7 +941,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)

@@ -1574,3 +1574,80 @@ _PRINT_STRIP_EXAMPLE='P,1000,700,400,300,0,0,0,0,0,0,yes,100\n'
 WORKFLOWS['PRINT-EXACT-STRIP-IMPOSITION']=(_PRINT_STRIP_HEADER,_PRINT_STRIP_OUTPUT,_PRINT_STRIP_EXAMPLE,[['P','horizontal','1','1','2','3','5','4','0','20','25','5','8571','fits']],PRINT_STRIP_IMPOSITION_EXACT)
 GUIDES['PRINT-EXACT-STRIP-IMPOSITION']=('Optimisation exacte de poses en bandes pour pièces identiques','Saisir les dimensions en dixièmes de millimètre : feuille et format extérieur de la pièce avec fond perdu déjà inclus, marges de feuille aux quatre côtés, gouttières horizontale et verticale, autorisation explicite de rotation à 90 degrés, nombre de copies souhaité. Jusqu’à 5000 dossiers indépendants. Optimise le nombre de poses parmi les bandes horizontales ou verticales de pièces identiques, avec orientation unique dans chaque bande. Le calcul n’est pas une optimisation générale de placement 2D. Compare au meilleur quadrillage d’orientation uniforme, indique les bandes, poses par bande, reliquat de profondeur, feuilles théoriques et part de surface occupée (points de base, pièce avec fond perdu incluse). L’écart de feuilles est théorique ; aucun PDF, fichier d’impression, trait de coupe, calage, perte de démarrage, recto-verso, sens des fibres ou commande de machine calculé. Contrôler dimensions, autorisation de rotation et contraintes imprimeur avant emploi.')
 DESCRIPTIONS['PRINT-EXACT-STRIP-IMPOSITION']='Optimise les poses de pièces imprimées identiques sur une feuille dans un modèle de bandes, avec marges, gouttières et rotation autorisée. Compare les feuilles nécessaires à un quadrillage uniforme et détaille le gain théorique. Ne modifie aucun fichier d’impression.'
+
+# Exact civil-minute support SLA calculation on one declared weekly calendar.
+# No live clock, time zone inference, ticket update or contractual conclusion.
+SUPPORT_SLA_EXACT = """import re,bisect
+from datetime import datetime,date
+from collections import defaultdict
+identity=re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}')
+windows=defaultdict(list);closures=set();tickets={};pauses=defaultdict(list)
+def clock(value,end=False):
+    if end and value=='24:00':return 1440
+    if not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]',value):raise ValueError('invalid civil clock')
+    return int(value[:2])*60+int(value[3:])
+def day(value):
+    d=date.fromisoformat(value)
+    if d.isoformat()!=value or not 2000<=d.year<=2100:raise ValueError('invalid calendar date')
+    return d.toordinal()-1
+def stamp(value):
+    instant=datetime.fromisoformat(value)
+    if instant.tzinfo is not None or instant.isoformat(timespec='minutes')!=value or not 2000<=instant.year<=2100:raise ValueError('local ISO minute required')
+    return (instant.date().toordinal()-1)*1440+instant.hour*60+instant.minute
+for r in rows:
+    kind=r['kind']
+    required={'window':('weekday','window_start','window_end'),'closure':('closed_date',),'ticket':('ticket_id','start_local','end_local','target_minutes','ticket_status'),'pause':('ticket_id','start_local','end_local')}.get(kind)
+    if required is None or any(not r[k] for k in required) or any(r[k] for k in r if k not in ('kind',*required)):raise ValueError('invalid record fields')
+    if kind=='window':
+        wd=integer(r['weekday']);a=clock(r['window_start']);b=clock(r['window_end'],True)
+        if wd>6 or b<=a or len(windows[wd])>=4:raise ValueError('invalid weekly window')
+        windows[wd].append((a,b))
+    elif kind=='closure':
+        d=day(r['closed_date'])
+        if d in closures or len(closures)>=1000:raise ValueError('duplicate or too many closures')
+        closures.add(d)
+    elif kind=='ticket':
+        key=r['ticket_id'];a,b=stamp(r['start_local']),stamp(r['end_local']);target=integer(r['target_minutes']);status=r['ticket_status']
+        if not identity.fullmatch(key) or key in tickets or len(tickets)>=1000 or not 0<=b-a<=366*1440 or not 1<=target<=10**6 or status not in ('open','closed'):raise ValueError('invalid or duplicate ticket')
+        tickets[key]=(a,b,target,status)
+    elif kind=='pause':
+        key=r['ticket_id'];a,b=stamp(r['start_local']),stamp(r['end_local'])
+        if not identity.fullmatch(key) or b<=a or len(pauses[key])>=32:raise ValueError('invalid pause')
+        pauses[key].append((a,b))
+if rows:
+    if not windows:raise ValueError('weekly calendar required')
+    for wd,intervals in windows.items():
+        intervals.sort()
+        if any(b>c for (a,b),(c,d) in zip(intervals,intervals[1:])):raise ValueError('overlapping weekly windows')
+    if any(key not in tickets for key in pauses):raise ValueError('pause without ticket')
+    # Ordinal day zero is Monday. Prefix business time consists of full
+    # weeks, the partial week and the current day. Closed dates subtract
+    # their whole scheduled day through a separate sorted prefix index.
+    day_totals=[sum(b-a for a,b in windows.get(wd,[])) for wd in range(7)]
+    week_prefix=[0]
+    for v in day_totals:week_prefix.append(week_prefix[-1]+v)
+    days=sorted(closures);excluded_prefix=[0]
+    for d in days:excluded_prefix.append(excluded_prefix[-1]+day_totals[d%7])
+    def prefix(t):
+        d,minute=divmod(t,1440);weeks,wd=divmod(d,7)
+        before=weeks*week_prefix[-1]+week_prefix[wd]-excluded_prefix[bisect.bisect_left(days,d)]
+        if d in closures:return before
+        return before+sum(max(0,min(minute,b)-a) for a,b in windows.get(wd,[]))
+    for key,(a,b,target,status) in sorted(tickets.items()):
+        gross=prefix(b)-prefix(a)
+        merged=[]
+        for x,y in sorted(pauses.get(key,[])):
+            if x<a or y>b:raise ValueError('pause outside ticket')
+            if merged and x<=merged[-1][1]:merged[-1]=(merged[-1][0],max(y,merged[-1][1]))
+            else:merged.append((x,y))
+        paused=sum(prefix(y)-prefix(x) for x,y in merged);net=gross-paused
+        if not 0<=paused<=gross:raise ValueError('time conservation')
+        remaining=max(0,target-net);over=max(0,net-target)
+        label=('closed_breached' if over else 'closed_within') if status=='closed' else ('open_breached' if over else 'open_remaining' if remaining else 'open_at_limit')
+        out.append([key,b-a,gross,paused,net,target,remaining,over,label])"""
+_SLA_HEADER='kind,ticket_id,weekday,window_start,window_end,closed_date,start_local,end_local,target_minutes,ticket_status'
+_SLA_OUTPUT='ticket_id,civil_elapsed_minutes,business_minutes,paused_business_minutes,net_business_minutes,target_minutes,remaining_minutes,overdue_minutes,status'
+_SLA_EXAMPLE='window,,3,09:00,17:00,,,,,\nwindow,,4,09:00,17:00,,,,,\nwindow,,0,09:00,17:00,,,,,\nclosure,,,,,2026-12-25,,,,\nticket,T1,,,,,2026-12-24T15:00,2026-12-28T11:00,150,open\npause,T1,,,,,2026-12-24T15:30,2026-12-24T16:30,,\npause,T1,,,,,2026-12-24T16:00,2026-12-24T17:30,,\n'
+WORKFLOWS['SUPPORT-EXACT-BUSINESS-SLA']=(_SLA_HEADER,_SLA_OUTPUT,_SLA_EXAMPLE,[['T1','5520','240','90','150','150','0','0','open_at_limit']],SUPPORT_SLA_EXACT)
+GUIDES['SUPPORT-EXACT-BUSINESS-SLA']=('Mesure exacte des délais de support en minutes ouvrées','Déclarer une seule semaine de référence par fichier, weekday de 0 lundi à 6 dimanche, jusqu’à quatre créneaux par jour HH:MM non chevauchants (24:00 uniquement comme fin), et les journées de fermeture dates ISO. Les jours non déclarés sont fermés. Déclarer jusqu’à 1000 tickets avec identifiant, début et fin ou horodatage de revue local YYYY-MM-DDTHH:MM, objectif en minutes ouvrées, statut open ou closed, durée maximale 366 jours. Jusqu’à 32 pauses autorisées par ticket, toutes incluses dans son intervalle ; les pauses qui se recouvrent sont fusionnées et seules les minutes ouvrées sont déduites. Tous les horaires doivent être du même calendrier civil local ; pas de conversion UTC/fuseau ni de compensation de changement d’heure, pas de calcul de délai contractuel ou pénalités. Entrer la règle de pause, les jours fériés et l’horodatage final réellement applicables. Aucune connexion au support, fermeture, notification, action automatique ou évaluation du personnel.')
+DESCRIPTIONS['SUPPORT-EXACT-BUSINESS-SLA']='Calcule le délai net des tickets de support dans un calendrier ouvré déclaré, avec fermetures et pauses superposées. Distingue temps civil, temps ouvré, temps déduit et marge ou dépassement de l’objectif. Aucun ticket ni calendrier modifié.'

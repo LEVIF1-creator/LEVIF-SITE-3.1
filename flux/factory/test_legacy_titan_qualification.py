@@ -387,6 +387,8 @@ class LegacyQualificationTests(unittest.TestCase):
   self._assert_new_stress_proven_product_enters_private_pack('QUALITY-EXACT-PROCESS-ALIGNMENT','process_alignment_exact',4981,4975)
  def test_dynamic_print_strip_pack(self):
   self._assert_new_stress_proven_product_enters_private_pack('PRINT-EXACT-STRIP-IMPOSITION','print_strip_exact',1250,1250)
+ def test_dynamic_support_sla_pack(self):
+  self._assert_new_stress_proven_product_enters_private_pack('SUPPORT-EXACT-BUSINESS-SLA','support_sla_exact',756,250)
  def _assert_new_stress_proven_product_enters_private_pack(self,name,short,input_rows,output_rows):
   import tempfile,sqlite3,json,titan_innovation,titan_design,titan_build,titan_discovery
   from pathlib import Path
