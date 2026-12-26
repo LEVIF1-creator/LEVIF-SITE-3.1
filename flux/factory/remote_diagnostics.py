@@ -264,6 +264,73 @@ def design_review_snapshot(state,now):
                 proof=trial
     return proof
 
+def catalogue_gap_snapshots(state,now,root=None):
+    """Private, bounded public-catalogue index references only; no need text or IDs.
+
+    Compare the exact source revision and reconstruct the original catalogue
+    identity so unrelated local records never enter telemetry. The cursor
+    rotates every existing heartbeat, without modifying production state.
+    """
+    import hashlib,sqlite3
+    root=Path(root) if root is not None else Path(__file__).resolve().parents[2]
+    path=state/"titan-queue.db"
+    if not path.is_file() or path.is_symlink():return {}
+    sources={}
+    for source,name in enumerate(("systems.json","lots.json")):
+        f=root/"flux"/"metiers"/name
+        try:
+            if not f.is_file() or f.is_symlink() or f.stat().st_size>8*1024*1024:continue
+            raw=f.read_bytes();data=json.loads(raw);revision=hashlib.sha256(raw).hexdigest()
+            if source==0:
+                entries=[(job,item.get("title",""),item.get("benefit","")) for job,items in sorted(data.items()) for item in items]
+            else:
+                entries=[(code,"Activités métier — "+name.strip(),summary) for group in data for code,name,summary in group]
+            if len(entries)>100000:continue
+            indices={}
+            for i,(job,title,benefit) in enumerate(entries):
+                if not all(isinstance(v,str) for v in (job,title,benefit)):continue
+                if source==1:job=job.strip()
+                title=title.strip();benefit=benefit.strip()
+                if not title or not benefit:continue
+                key=hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest()
+                indices.setdefault(key,i)
+            sources[revision]=(source,len(entries),indices)
+        except (OSError,ValueError,TypeError,AttributeError,KeyError):continue
+    if not sources:return {}
+    groups={"numeric_operation":{},"unspecified":{},"missing_data_contract":{}}
+    revisions=tuple(sources)
+    try:
+        with contextlib.closing(sqlite3.connect(path.resolve().as_uri()+"?mode=ro",uri=True,timeout=0.5)) as db:
+            db.execute("PRAGMA query_only=ON")
+            rows=db.execute("""SELECT n.id,n.source_revision,COALESCE(g.gap,'unspecified')
+                FROM local_design_attempts a JOIN discovery_needs n ON n.id=a.need_id
+                LEFT JOIN local_design_gaps g ON g.need_id=a.need_id AND g.design_revision=a.design_revision
+                WHERE a.status='no_fit' AND n.source_revision IN ("""+",".join("?" for _ in revisions)+""" )
+                AND NOT EXISTS (SELECT 1 FROM discovery_contract_links l JOIN innovation_needs i ON i.id=l.contract_id
+                    WHERE l.need_id=a.need_id AND i.status IN ('design_approved','review_required','fixture_passed'))""",revisions)
+            for key,revision,gap in rows:
+                if gap not in GAP_ORDER:gap="unspecified"
+                if gap not in groups:continue
+                source,size,indices=sources[revision]
+                index=indices.get(key)
+                if index is not None:groups[gap].setdefault(revision,set()).add(index)
+    except (OSError,sqlite3.Error,ValueError,TypeError):return {}
+    result={}
+    for gap,by_revision in groups.items():
+        chunks=[];matched=sum(map(len,by_revision.values()))
+        for revision,found in sorted(by_revision.items(),key=lambda x:sources[x[0]][0]):
+            source,size,_=sources[revision];values=sorted(found)
+            for offset in range(0,len(values),48):
+                chunks.append({"v":1,"kind":"catalogue_gap_indices","t":int(now),"gap":gap,
+                    "source":source,"source_revision":revision,"source_count":size,"matched":matched,
+                    "source_total":len(values),"offset":offset,"indices":values[offset:offset+48]})
+        if chunks:
+            proof=chunks[(int(now)//INTERVAL)%len(chunks)]
+            if len(zlib.compress(json.dumps(proof,separators=(",",":"),allow_nan=False).encode(),9))<=446:
+                result[gap]=proof
+    return result
+
+
 def encrypt(report):
     """Windows CNG standard RSA-OAEP-SHA256; no plaintext fallback."""
     report={k:v for k,v in report.items() if v is not None}
@@ -470,6 +537,12 @@ def tick(state, token):
         try:
             review_history=design_review_snapshot(state,now)
             if review_history is not None:envelope["design_review"]=encrypt(review_history)
+        except Exception:pass
+        # Exact references to public catalogue rows, separately encrypted and
+        # bounded. No extra GitHub call or additional model inference.
+        try:
+            for gap,proof in catalogue_gap_snapshots(state,now).items():
+                envelope["catalogue_gap_"+gap]=encrypt(proof)
         except Exception:pass
         # Separate current offline commerce audit proof, aggregate data only.
         try:
