@@ -1462,6 +1462,19 @@
       "sha256": "1583d19e9a11d7289aafe78bae8e563d75a41e1bab5b5b35d2ce2049266295f0"
     },
     {
+      "sku": "FLUX-PY-INNOV-8506E6EAAB26E8041E8476E67E7F4A3368F6A53E1AEB83C394C1F0C24419932C",
+      "title": "Dimensionnement indicatif d’une file d’appels homogène",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "f2fe220d32318e82eed68cc33c0478f22331c36425a2e997f0372401c5aafea6",
+      "occupation_codes": [
+        "D1408"
+      ],
+      "description": "Estime les agents nécessaires pour une file d’appels homogène à partir des volumes, durées de traitement, cibles d’attente et indisponibilités. Donne un effectif modélisé et signale les limites et seuils incertains, sans établir de planning."
+    },
+    {
       "sku": "FLUX-PY-INNOV-8B4510BAB71DD008F25017EE38501A85EC6FECE0451EDE47E4199FF12D55E36E",
       "title": "Contrôle préalable des remboursements",
       "brand": "LEVIF FLUX",
