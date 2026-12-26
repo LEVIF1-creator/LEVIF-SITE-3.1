@@ -1025,6 +1025,54 @@ def verify_exact_product(state,profile,now=None,scale=1):
     if identity(path)!=before:return None
     return {'revision':PRODUCT_QUALITY_REVISION,'profile':name,'sku':sku,'sha256':digest,'status':'technical_passed','input_rows':len(rows),'expected_rows':len(oracle),'runtime_ms':ms,'windows':sys.platform=='win32','checks':6,'updated_at':int(now),'payment_enabled':False}
 
+# The local catalogue grows with actual production. Re-reading and parsing it
+# once per profile made the diagnostic and qualification lanes progressively
+# slower, and the old 2 MB reader stopped all dynamic profiles at that size.
+# Cache only the small set of registered qualification rows, never raw archives
+# or public data beyond the private process, and invalidate by file identity.
+MAX_QUALIFICATION_CATALOG_BYTES=16*1024**2
+_qualification_catalog_cache=None
+
+def qualification_catalog_row(state,sku):
+    global _qualification_catalog_cache
+    path=Path(state).resolve()/'public-catalog.json'
+    wanted=frozenset('FLUX-PY-INNOV-'+definition[2] for definition in PRODUCT_PROFILES if definition[3] is None)|{sku}
+    try:
+        if path.is_symlink() or path.resolve()!=path:return None
+        before=identity(path)
+        if not path.is_file() or not 0<before[2]<=MAX_QUALIFICATION_CATALOG_BYTES:return None
+        cache_key=(path,before,wanted,MAX_QUALIFICATION_CATALOG_BYTES)
+        if _qualification_catalog_cache is not None and _qualification_catalog_cache[0]==cache_key:
+            return _qualification_catalog_cache[1].get(sku)
+        # Clear an older cache before a potentially failed parse; do not retain
+        # stale approvals after a replacement, deletion, or malformed file.
+        _qualification_catalog_cache=None
+        def unique_pairs(pairs):
+            obj={}
+            for key,value in pairs:
+                if key in obj:raise ValueError('duplicate catalogue field')
+                obj[key]=value
+            return obj
+        with path.open('rb') as stream:
+            raw=stream.read(MAX_QUALIFICATION_CATALOG_BYTES+1)
+        if len(raw)!=before[2] or len(raw)>MAX_QUALIFICATION_CATALOG_BYTES or identity(path)!=before:return None
+        data=json.loads(raw.decode('utf-8-sig'),object_pairs_hook=unique_pairs)
+        if not isinstance(data,dict) or not isinstance(data.get('products'),list):return None
+        selected={};duplicates=set()
+        for row in data['products']:
+            if not isinstance(row,dict):continue
+            key=row.get('sku')
+            if not isinstance(key,str) or key not in wanted:continue
+            if key in selected:
+                duplicates.add(key)
+            else:
+                selected[key]={k:row.get(k) for k in ('sku','sha256','status','family','payment_enabled')}
+        for key in duplicates:selected.pop(key,None)
+        if identity(path)!=before:return None
+        _qualification_catalog_cache=(cache_key,selected)
+        return selected.get(sku)
+    except (OSError,ValueError,TypeError,RuntimeError,RecursionError):return None
+
 def resolve_profile(state,profile):
     """For a new design bind the immutable SHA only after real fabrication and local inventory."""
     name,workflow,key,digest=profile
@@ -1032,11 +1080,9 @@ def resolve_profile(state,profile):
     import sqlite3,build_utilities
     from contextlib import closing
     state=Path(state).resolve();sku='FLUX-PY-INNOV-'+key
-    catalog=read(state/'public-catalog.json',2_000_000);products=catalog.get('products',[])
-    if not isinstance(products,list):return None
-    matches=[p for p in products if isinstance(p,dict) and p.get('sku')==sku]
-    if len(matches)!=1:return None
-    row=matches[0];digest=row.get('sha256')
+    row=qualification_catalog_row(state,sku)
+    if row is None:return None
+    digest=row.get('sha256')
     if row.get('status')!='fixture_tested' or row.get('payment_enabled') is not False or row.get('family')!='Python' or not isinstance(digest,str) or not re.fullmatch(r'[a-f0-9]{64}',digest):return None
     h,c,f,e,body=build_utilities.CURATED_WORKFLOWS[workflow]
     source_hash=hashlib.sha256(build_utilities.source(h,c,body).encode('utf8')).hexdigest()
