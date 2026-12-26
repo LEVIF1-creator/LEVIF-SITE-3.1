@@ -829,6 +829,19 @@
       "sha256": "d976297aad6002cc3fcc988fd07e139238b53e44132070e1c57cced929a92a3a"
     },
     {
+      "sku": "FLUX-PY-INNOV-10C0381720D97107B762B8ABBAB4A3B7C3154CE537CAFD5DC2CAF0C78258D6FB",
+      "title": "Planification indicative de l’énergie d’une flotte sur créneaux",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "3998f6a827dc4b79a67d8c45fe6e856a7e9f752c3ed29f5dd45b09cc57ed4885",
+      "occupation_codes": [
+        "I1103"
+      ],
+      "description": "Compare les créneaux de recharge d’une flotte avec besoins, disponibilités, capacités d’énergie et tarifs déclarés. Calcule une allocation indicativement optimale selon ces données et signale les besoins non couverts, sans commander les équipements."
+    },
+    {
       "sku": "FLUX-PY-INNOV-15B5B8AC78D45C97E7B6C808BCD28C08D8B6A37196ACA4A7683D844DE7351413",
       "title": "Calendrier des interventions récurrentes",
       "brand": "LEVIF FLUX",
