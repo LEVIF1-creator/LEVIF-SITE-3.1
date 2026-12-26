@@ -2245,3 +2245,32 @@ _LABEL_EXAMPLE='reference,A,R1,Vis acier inox,\nreference,A,R2,Vis acier zingué
 WORKFLOWS['PROCUREMENT-EXACT-LABEL-REVIEW']=(_LABEL_HEADER,_LABEL_OUTPUT,_LABEL_EXAMPLE,[['A','Q1','','10000','10000','3','2','ambiguous_review_required'],['A','Q2','R2','10000','5000','3','1','unique_review_candidate'],['A','Q3','','','','0','0','no_match_above_threshold'],['B','Q5','R4','10000','','1','1','unique_review_candidate'],['C','Q4','','','','0','0','no_reference_family']],LABEL_REVIEW)
 GUIDES['PROCUREMENT-EXACT-LABEL-REVIEW']=("Rapprochement contrôlé de libellés de références fournisseurs","Fournir lignes reference et query avec identifiants distincts dans chaque type et famille de produits préalablement validée, libellé de 1 à 200 caractères et seuil query en points de base de 1 à 10000. Normalisation Unicode casse, accents et séparation ponctuation ; comparaison d’ensembles de mots distincts par intersection divisée par union, sans ordre, fréquence, synonymes ou correction orthographique. Aucun rapprochement entre familles. Le résultat affiche le meilleur identifiant seulement si unique au score rationnel exact ; un ex æquo est signalé sans choisir. Deux meilleurs scores arrondis au point de base, nombre de références au seuil et nombre d’ex æquo. Si aucune référence ou score insuffisant, aucun identifiant proposé. Le second score est disponible seulement pour deux candidats au seuil. Ce score ne démontre ni identité, ni équivalence de matière, dimensions, prix ou conformité ; le client valide les identifiants et attributs techniques avant achat. Ne contient aucune action d’achat, fusion, modification ou transmission de fichiers. Limite de cinq millions de visites d’index de mots : fichier refusé intégralement si dépassée ; organiser des familles métiers réelles, ne pas supprimer arbitrairement des références. Les libellés restent sur le poste local.")
 DESCRIPTIONS['PROCUREMENT-EXACT-LABEL-REVIEW']="Compare les libellés de produits fournisseurs dans des familles déclarées, propose uniquement un rapprochement textuel unique et signale les égalités, seuils insuffisants et familles absentes. Aucune fusion ni commande automatique."
+
+# Paired nominal ratings; descriptive agreement, not a certificate of correctness.
+ATTRIBUTE_AGREEMENT = """import re
+from collections import defaultdict,Counter
+ident=re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}')
+groups=defaultdict(dict)
+for r in rows:
+    g,u,a,b=(r[k] for k in ('batch','sample_id','rating_a','rating_b'))
+    if not all(ident.fullmatch(x) for x in (g,u,a,b)) or u in groups[g]:raise ValueError('invalid or duplicate paired sample')
+    groups[g][u]=(a,b)
+def ppm(num,den):
+    return (-1 if num<0 else 1)*((2*abs(num)*1000000+den)//(2*den))
+for g,samples in sorted(groups.items()):
+    cells=Counter(samples.values());left=Counter();right=Counter()
+    for (a,b),c in cells.items():left[a]+=c;right[b]+=c
+    labels=left.keys()|right.keys()
+    if len(labels)>50:raise ValueError('more than 50 nominal categories in a batch')
+    n=len(samples);same=sum(c for (a,b),c in cells.items() if a==b)
+    chance=sum(left[a]*right[a] for a in labels);den=n*n-chance
+    kappa=ppm(n*same-chance,den) if n>=2 and den else ''
+    for (a,b),c in sorted(cells.items()):out.append([g,'cell',a,b,c,'','','','','','agreement_cell' if a==b else 'disagreement_cell'])
+    status='insufficient_pairs' if n<2 else 'undefined_chance_agreement' if not den else 'descriptive_agreement'
+    out.append([g,'summary','','',n,same,n-same,ppm(same,n),ppm(chance,n*n),kappa,status])"""
+_AGREEMENT_HEADER='batch,sample_id,rating_a,rating_b'
+_AGREEMENT_OUTPUT='batch,kind,rating_a,rating_b,pairs,agreements,disagreements,observed_agreement_ppm,expected_agreement_ppm,cohen_kappa_ppm,status'
+_AGREEMENT_EXAMPLE='A,S1,X,X\nA,S2,X,Y\nA,S3,Y,X\nA,S4,Y,Y\nB,S1,X,X\nB,S2,X,X\nC,S1,X,Y\nC,S2,Y,X\n'
+WORKFLOWS['QUALITY-EXACT-ATTRIBUTE-AGREEMENT']=(_AGREEMENT_HEADER,_AGREEMENT_OUTPUT,_AGREEMENT_EXAMPLE,[['A','cell','X','X','1','','','','','','agreement_cell'],['A','cell','X','Y','1','','','','','','disagreement_cell'],['A','cell','Y','X','1','','','','','','disagreement_cell'],['A','cell','Y','Y','1','','','','','','agreement_cell'],['A','summary','','','4','2','2','500000','500000','0','descriptive_agreement'],['B','cell','X','X','2','','','','','','agreement_cell'],['B','summary','','','2','2','0','1000000','1000000','','undefined_chance_agreement'],['C','cell','X','Y','1','','','','','','disagreement_cell'],['C','cell','Y','X','1','','','','','','disagreement_cell'],['C','summary','','','2','0','2','0','500000','-1000000','descriptive_agreement']],ATTRIBUTE_AGREEMENT)
+GUIDES['QUALITY-EXACT-ATTRIBUTE-AGREEMENT']=("Analyse des accords entre deux évaluations nominales","Fournir par lot une ligne par échantillon non nominatif, avec deux catégories nominales évaluées indépendamment sur le même échantillon, identifiants ASCII distincts par lot et catégorie non vide, jusqu’à 50 catégories par lot. Les catégories sont comparées exactement, sans normalisation ni ordre de sévérité ; les données manquantes ou doublons sont refusés. Matrice de confusion sous forme des seules cellules non nulles ; les cellules absentes valent zéro. Résumé : nombre de paires, accords et désaccords, proportion observée, proportion attendue à partir des deux marges, kappa de Cohen sans pondération (observé moins attendu divisé par un moins attendu). Calcul entier exact, proportions et kappa au millionième, arrondi demi à l'opposé de zéro. Kappa non défini si accord attendu égal à un ; à moins de deux paires, pas de kappa. Un accord entre deux évaluations ne prouve pas l’exactitude ni la conformité, et dépend fortement des prévalences des catégories. Ne réalise aucune inférence, intervalle de confiance, test d’hypothèse, classement de personnes ni décision de libération, médicale ou de sécurité. Examiner la matrice et les contraintes de l’échantillonnage avec le professionnel. Aucun identifiant personnel, aucun transfert de données.")
+DESCRIPTIONS['QUALITY-EXACT-ATTRIBUTE-AGREEMENT']="Compare deux évaluations nominales indépendantes pour les mêmes échantillons, détaille accords et désaccords par catégorie et calcule le kappa de Cohen quand il est défini, sans confondre accord et exactitude."

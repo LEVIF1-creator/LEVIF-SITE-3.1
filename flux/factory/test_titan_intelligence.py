@@ -90,14 +90,15 @@ class ExactDeliveryRouteTests(unittest.TestCase):
         from contextlib import closing
         with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(':memory:')) as db:
             root=Path(d)
-            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],20)
+            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],21)
             self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],0)
-            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':20})
-            self.assertEqual(discovery.route_contracts(db)['new_contracts'],20)
+            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':21})
+            self.assertEqual(discovery.route_contracts(db)['new_contracts'],21)
             self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],10)
             self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],10)
-            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],20)
-            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['D1408'],['E1107'],['E1308'],['G1602'],['H1403'],['H1502'],['H1502'],['H1502'],['H2206'],['H2502'],['I1102'],['I1103'],['I1401'],['M1101'],['M1101'],['M1203'],['N1303'],['N1303'],['N4105']])
+            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],1)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],21)
+            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['D1408'],['E1107'],['E1308'],['G1602'],['H1403'],['H1502'],['H1502'],['H1502'],['H1502'],['H2206'],['H2502'],['I1102'],['I1103'],['I1401'],['M1101'],['M1101'],['M1203'],['N1303'],['N1303'],['N4105']])
             self.assertEqual(discovery.route_contracts(db)['new_contracts'],0)
 
     def test_exact_delivery_coverage_and_return_against_exhaustive_oracle(self):
@@ -1146,3 +1147,43 @@ class ExactLabelReviewTests(unittest.TestCase):
             # Refuse the full file instead of truncating candidate comparisons.
             over=[['reference','A',f'R{i}','common',''] for i in range(2300)]+[['query','A',f'Q{i}','common',1] for i in range(2300)]
             run(over,'overbudget',False)
+
+class ExactAttributeAgreementTests(unittest.TestCase):
+    def test_paired_agreement_exact_reference(self):
+        import csv,random,subprocess,sys,tempfile,time
+        from fractions import Fraction
+        from decimal import Decimal,localcontext,ROUND_HALF_UP
+        from pathlib import Path
+        from build_utilities import CURATED_WORKFLOWS,source
+        from pilot_qualification import independent_workload
+        h,o,_,_,body=CURATED_WORKFLOWS['QUALITY-EXACT-ATTRIBUTE-AGREEMENT']
+        def rnd(f):
+            with localcontext() as ctx:
+                ctx.prec=60
+                return int((Decimal(f.numerator)*1000000/Decimal(f.denominator)).quantize(Decimal(1),rounding=ROUND_HALF_UP))
+        def oracle(batch,obs):
+            n=len(obs);labels=sorted({v for pair in obs for v in pair});res=[]
+            for a in labels:
+                for b in labels:
+                    c=obs.count((a,b))
+                    if c:res.append([batch,'cell',a,b,c,'','','','','','agreement_cell' if a==b else 'disagreement_cell'])
+            same=sum(a==b for a,b in obs);po=Fraction(same,n);pe=Fraction(sum(a==d for a,b in obs for c,d in obs),n*n)
+            status='insufficient_pairs' if n<2 else 'undefined_chance_agreement' if pe==1 else 'descriptive_agreement'
+            res.append([batch,'summary','','',n,same,n-same,rnd(po),rnd(pe),rnd((po-pe)/(1-pe)) if n>=2 and pe!=1 else '',status])
+            return res
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve();app=root/'app.py';app.write_text(source(h,o,body),encoding='utf8')
+            def run(rows,name,ok=True):
+                inp=root/(name+'-in.csv');outp=root/(name+'-out.csv')
+                with inp.open('w',newline='',encoding='utf8') as stream:csv.writer(stream).writerows([h.split(',')]+rows)
+                p=subprocess.run([sys.executable,'-I',str(app),str(inp),str(outp)],capture_output=True,timeout=60)
+                if not ok:self.assertNotEqual(p.returncode,0);self.assertFalse(outp.exists());return
+                self.assertEqual(p.returncode,0,p.stderr.decode(errors='replace'))
+                with outp.open(newline='',encoding='utf8') as stream:return list(csv.reader(stream))[1:]
+            rng=random.Random(159);cases={'A':[('X','X')]*5,'B':[('X','Y'),('Y','X')],'C':[('X','Y')],'D':[('X','X'),('Y','Y')]}
+            for i in range(150):cases[f'R{i:03d}']=[(rng.choice('ABCD'),rng.choice('ABCD')) for j in range(rng.randrange(1,35))]
+            rows=[[g,f'S{i}',a,b] for g,obs in cases.items() for i,(a,b) in enumerate(obs)];rng.shuffle(rows)
+            expected=[[str(v) for v in x] for g,obs in sorted(cases.items()) for x in oracle(g,obs)]
+            actual=run(rows,'random');self.assertEqual(actual,expected);rng.shuffle(rows);self.assertEqual(run(rows,'reverse'),actual)
+            dense,expected=independent_workload('attribute_agreement',4);start=time.perf_counter();self.assertEqual(run(dense,'dense'),[[str(v) for v in x] for x in expected]);print('Paired agreement 20000 rows local milliseconds',round((time.perf_counter()-start)*1000),flush=True)
+            for i,bad in enumerate([[['A','S','X','Y'],['A','S','Y','X']],[['A','S','','Y']],[['A','S','X','Y Z']], [['A',f'S{j}',f'X{j}','Y'] for j in range(51)]]):run(bad,f'invalid{i}',False)
