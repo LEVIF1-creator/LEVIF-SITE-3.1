@@ -1896,6 +1896,19 @@
       "sha256": "3094af7de335e54808eb8095fd606f81bced9814aa9a889048cfed2784186886"
     },
     {
+      "sku": "FLUX-PY-INNOV-D31113F8FF53AB81F1346DD87802B8974585B40429B358FB9A7A311E56649EBD",
+      "title": "Allocation optimale des achats avec tarifs par quantité",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "563150bdbc849acf6198ba5f88cec807a756006f779eb5f36240051808ba321c",
+      "occupation_codes": [
+        "M1101"
+      ],
+      "description": "Calcule la combinaison de fournisseurs minimisant le coût des achats pour un article avec conditionnements, quantités minimales et maximales, frais fixes et paliers de prix déclarés. Quantifie le surplus autorisé et les demandes impossibles, sans engager de commande."
+    },
+    {
       "sku": "FLUX-PY-INNOV-D7F528A87C67FEF1C1AC45B1C616F14429F3B53006C306DF6AB2B7D8F0D9CD8F",
       "title": "Comparaison des offres fournisseurs par coût complet",
       "brand": "LEVIF FLUX",
