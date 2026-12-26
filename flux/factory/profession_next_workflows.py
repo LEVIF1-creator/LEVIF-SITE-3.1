@@ -1651,3 +1651,56 @@ _SLA_EXAMPLE='window,,3,09:00,17:00,,,,,\nwindow,,4,09:00,17:00,,,,,\nwindow,,0,
 WORKFLOWS['SUPPORT-EXACT-BUSINESS-SLA']=(_SLA_HEADER,_SLA_OUTPUT,_SLA_EXAMPLE,[['T1','5520','240','90','150','150','0','0','open_at_limit']],SUPPORT_SLA_EXACT)
 GUIDES['SUPPORT-EXACT-BUSINESS-SLA']=('Mesure exacte des délais de support en minutes ouvrées','Déclarer une seule semaine de référence par fichier, weekday de 0 lundi à 6 dimanche, jusqu’à quatre créneaux par jour HH:MM non chevauchants (24:00 uniquement comme fin), et les journées de fermeture dates ISO. Les jours non déclarés sont fermés. Déclarer jusqu’à 1000 tickets avec identifiant, début et fin ou horodatage de revue local YYYY-MM-DDTHH:MM, objectif en minutes ouvrées, statut open ou closed, durée maximale 366 jours. Jusqu’à 32 pauses autorisées par ticket, toutes incluses dans son intervalle ; les pauses qui se recouvrent sont fusionnées et seules les minutes ouvrées sont déduites. Tous les horaires doivent être du même calendrier civil local ; pas de conversion UTC/fuseau ni de compensation de changement d’heure, pas de calcul de délai contractuel ou pénalités. Entrer la règle de pause, les jours fériés et l’horodatage final réellement applicables. Aucune connexion au support, fermeture, notification, action automatique ou évaluation du personnel.')
 DESCRIPTIONS['SUPPORT-EXACT-BUSINESS-SLA']='Calcule le délai net des tickets de support dans un calendrier ouvré déclaré, avec fermetures et pauses superposées. Distingue temps civil, temps ouvré, temps déduit et marge ou dépassement de l’objectif. Aucun ticket ni calendrier modifié.'
+
+# Exact, single-product shift loss accounting; no machine control.
+OEE_SHIFT_EXACT = """import re
+from collections import defaultdict
+shifts={};events=defaultdict(list)
+for r in rows:
+    kind,key=r['kind'],r['shift_id']
+    if kind not in ('shift','excluded','stop') or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}',key):raise ValueError('invalid shift identity')
+    a,b=integer(r['start_s']),integer(r['end_s'])
+    if b<=a or b-a>86400:raise ValueError('invalid time range')
+    if kind=='shift':
+        if key in shifts or len(shifts)>=5000:raise ValueError('duplicate or too many shifts')
+        ideal,total,good=(integer(r[k]) for k in ('ideal_ms','total_parts','good_parts'))
+        if not 1<=ideal<=86400000 or total>10**8 or good>total:raise ValueError('invalid quantity or ideal cycle')
+        shifts[key]=(a,b,ideal,total,good)
+    else:
+        if any(r[k] for k in ('ideal_ms','total_parts','good_parts')) or len(events[key])>=1000:raise ValueError('invalid event fields or limit')
+        events[key].append((a,b,kind))
+if any(k not in shifts for k in events):raise ValueError('event without shift')
+def ratio(n,d):
+    return (n*10000)//d if d else ''
+for key,(a,b,ideal,total,good) in sorted(shifts.items()):
+    edges=defaultdict(lambda:[0,0]);edges[a];edges[b]
+    for x,y,kind in events.get(key,[]):
+        if not a<=x<y<=b:raise ValueError('event outside shift')
+        k=0 if kind=='excluded' else 1
+        edges[x][k]+=1;edges[y][k]-=1
+    prev=a;excluded=stopped=0;ex=st=0
+    for t,(dx,ds) in sorted(edges.items()):
+        span=t-prev
+        if ex:excluded+=span
+        elif st:stopped+=span
+        ex+=dx;st+=ds;prev=t
+    planned=(b-a-excluded)*1000;downtime=stopped*1000;run=planned-downtime
+    ideal_total=total*ideal;productive=good*ideal
+    if not planned:label='no_planned_time' if not total else 'review_no_planned_time'
+    elif not run:label='no_run_time' if not total else 'review_no_run_time'
+    elif ideal_total>run:label='review_ideal_cycle'
+    elif not total:label='no_parts'
+    else:label='ok'
+    if label.startswith('review'):
+        perf=qual=oee=speedloss=qualityloss=productive_out=''
+    else:
+        perf=ratio(ideal_total,run);qual=ratio(good,total);oee=ratio(productive,planned)
+        speedloss=run-ideal_total;qualityloss=ideal_total-productive;productive_out=productive
+        if downtime+speedloss+qualityloss+productive!=planned:raise ValueError('loss conservation')
+    out.append([key,b-a,excluded,planned,downtime,run,total,good,ratio(run,planned),perf,qual,oee,speedloss,qualityloss,productive_out,label])"""
+_OEE_HEADER='kind,shift_id,start_s,end_s,ideal_ms,total_parts,good_parts'
+_OEE_OUTPUT='shift_id,shift_seconds,excluded_seconds,planned_ms,stop_loss_ms,run_ms,total_parts,good_parts,availability_bps,performance_bps,quality_bps,oee_bps,speed_loss_ms,quality_loss_ms,productive_ms,status'
+_OEE_EXAMPLE='shift,S,0,100,1000,60,54\nexcluded,S,10,20,,,\nstop,S,15,30,,,\nstop,S,25,40,,,\n'
+WORKFLOWS['MANUFACTURING-EXACT-SHIFT-OEE']=(_OEE_HEADER,_OEE_OUTPUT,_OEE_EXAMPLE,[['S','100','10','90000','20000','70000','60','54','7777','8571','9000','6000','10000','6000','54000','ok']],OEE_SHIFT_EXACT)
+GUIDES['MANUFACTURING-EXACT-SHIFT-OEE']=('Calcul du TRS et décomposition exacte des pertes par poste','Pour chaque poste indépendant et mono-produit, déclarer une ligne shift avec les bornes en secondes entières sur un même repère, cycle idéal en millisecondes par pièce, pièces totales et pièces bonnes. Déclarer les périodes exclues du temps planifié (excluded) et les arrêts pendant la production (stop), toutes incluses dans le poste. Les chevauchements sont fusionnés ; les exclusions priment sur les arrêts afin de ne pas compter deux fois une perte. Décompose chaque temps planifié en arrêt, perte de vitesse, perte qualité et temps productif idéal. Les taux disponibilité, performance, qualité et TRS sont tronqués au point de base sur leurs fractions exactes sans multiplication de taux arrondis. Dénominateur zéro : valeur absente ; cadence idéale incohérente ou production hors temps : statut de revue et pas de TRS. Jusqu’à 5000 postes de 24 h maximum, 1000 événements par poste sous limite globale du fichier. Ne compare pas les salariés, ne mélange pas des vitesses de produits différentes, ne déduit pas de catégories d’arrêt automatiquement et ne commande aucune machine. Vérifier le cycle idéal et la classification des événements avant décision.')
+DESCRIPTIONS['MANUFACTURING-EXACT-SHIFT-OEE']='Décompose le temps de production planifié par poste en pertes d’arrêt, de vitesse et de qualité, puis calcule le TRS à partir des quantités et de la cadence idéale déclarées. Évite les doubles comptes d’arrêts et signale les cadences incohérentes, sans modifier les équipements.'

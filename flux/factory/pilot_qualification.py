@@ -208,6 +208,7 @@ PRODUCT_PROFILES=(
     ('process_alignment_exact','QUALITY-EXACT-PROCESS-ALIGNMENT','D846A6F251780A699BFB4FA5313550CF1AB2094712BA1FCA44AB8AF191DDD834',None),
     ('print_strip_exact','PRINT-EXACT-STRIP-IMPOSITION','39599DF5C149615495BA7399C5DF8A8F512B1D79823E43AFD64FEC17800A8D41',None),
     ('support_sla_exact','SUPPORT-EXACT-BUSINESS-SLA','A39AEDE57024A25A6A5698B63D66AA1989468E5DB24D55C9CB40EC007A2EB037',None),
+    ('shift_oee_exact','MANUFACTURING-EXACT-SHIFT-OEE','6F1C54BB71A4262166D0EEB3932C3DD516E576CC4C206584ED08F9E98DD8F4F9',None),
 )
 
 def independent_workload(profile,scale=1):
@@ -219,6 +220,29 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='shift_oee_exact':
+        # Independently calculated loss breakdowns, including undefined ratios
+        # and impossible cycle times, on four records per independent shift.
+        normal=(('excluded',10,20),('stop',15,30),('stop',25,40))
+        excluded=(('excluded',0,100),('stop',15,30),('stop',25,40))
+        stopped=(('excluded',10,20),('stop',0,100),('stop',0,5))
+        overlap=(('excluded',10,20),('excluded',15,25),('stop',20,40))
+        cases=[
+            (60,54,normal,[10,90000,20000,70000,60,54,7777,8571,9000,6000,10000,6000,54000,'ok']),
+            (71,70,normal,[10,90000,20000,70000,71,70,7777,'','','','','','','review_ideal_cycle']),
+            (0,0,excluded,[100,0,0,0,0,0,'','','','',0,0,0,'no_planned_time']),
+            (0,0,stopped,[10,90000,90000,0,0,0,0,'','',0,0,0,0,'no_run_time']),
+            (0,0,normal,[10,90000,20000,70000,0,0,7777,0,'',0,70000,0,0,'no_parts']),
+            (50,40,overlap,[15,85000,15000,70000,50,40,8235,7142,8000,4705,20000,10000,40000,'ok']),
+            (1,1,excluded,[100,0,0,0,1,1,'','','','','','','','review_no_planned_time']),
+            (1,1,stopped,[10,90000,90000,0,1,1,0,'','','','','','','review_no_run_time']),
+        ]
+        for i in range(1250*scale):
+            key=f'S{i:05d}';total,good,events,expected=cases[i%len(cases)]
+            inputs.append(['shift',key,0,100,1000,total,good])
+            inputs.extend([[kind,key,a,b,'','',''] for kind,a,b in events])
+            outputs.append([key,100,*expected])
+        return list(reversed(inputs)),outputs
     if profile=='support_sla_exact':
         # Thu 15:00 to Mon 11:00, Friday closed, weekend closed.
         # Gross 4h; overlapping pauses Thu 15:30..17:30 intersect
@@ -941,7 +965,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)
