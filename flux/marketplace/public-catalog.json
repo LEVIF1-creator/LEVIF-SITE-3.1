@@ -2763,6 +2763,19 @@
       "sha256": "65811ba6f7a99028a4c46238b0c97c3d8b3773934b7a79dacb5f8feb7efb8579"
     },
     {
+      "sku": "FLUX-WEB-INNOV-97FE77F705E6090163630404AA85CB5BA8271814D8C6B1A51928349914C42EE6",
+      "title": "Site configurable d’estimation de prestations",
+      "brand": "LEVIF FLUX",
+      "family": "Web",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "8af8139ce8f4e9677ac23e3478220cd1ffd3cc890e66661a23a0fbf19e076858",
+      "occupation_codes": [
+        "D1401"
+      ],
+      "description": "Configurer localement une vitrine et les prestations à prix indicatifs, puis produire un index.html autonome à héberger chez le client. Les visiteurs ajustent les quantités, obtiennent le calcul exact en centimes et téléchargent une demande d’estimation non transmise. Sans commande, paiement, formulaire envoyé ni calcul fiscal ; la validation des tarifs et du devis reste au professionnel."
+    },
+    {
       "sku": "FLUX-ZONES-EXPEDITION-V1",
       "title": "Vérification des zones et promesses d’expédition",
       "brand": "LEVIF FLUX",
