@@ -205,6 +205,7 @@ PRODUCT_PROFILES=(
     ('workshop_exact','WORKSHOP-EXACT-WEIGHTED-TARDINESS','66FC633AF03B9C1D52EEA3223ADED15345558733A4A608DD4DA60355E844ACAA',None),
     ('rental_exact','RENTAL-EXACT-ASSET-ASSIGNMENT','4D50FD8B9F68848C94EC2C4155A2DE799FA7665C861F5A77A816B3F0F083BFF0',None),
     ('payment_subset_exact','ACCOUNTING-EXACT-PAYMENT-INVOICE-SUBSET','ED7E65BFF3BB4F0ADA025E72C890CE6C1914FA92866B894109BCFB4C2883A99A',None),
+    ('process_alignment_exact','QUALITY-EXACT-PROCESS-ALIGNMENT','D846A6F251780A699BFB4FA5313550CF1AB2094712BA1FCA44AB8AF191DDD834',None),
 )
 
 def independent_workload(profile,scale=1):
@@ -216,6 +217,22 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='process_alignment_exact':
+        # Independently constructed accepted traces on a small cyclic
+        # model. Each receive closes with check or reject. Eighteen
+        # stress cases add one permitted note, compensating the shared
+        # six model rows so the input count is exactly four times base.
+        inputs.extend([['start','','','S','',''],['accept','','','S','',''],['transition','','','S','M','receive'],
+                       ['transition','','','M','S','check'],['transition','','','M','S','reject'],['transition','','','S','S','note']])
+        for i in range(25*scale):
+            case=f'C{i:03d}';inputs.append(['case',case,'','','',''])
+            activities=(['note'] if scale==4 and i<18 else [])+[x for k in range(99) for x in ('receive','reject' if (i+k)%3==0 else 'check')]
+            state='S'
+            for j,act in enumerate(activities,1):
+                dest='M' if act=='receive' else 'S'
+                inputs.append(['event',case,j,'','',act]);outputs.append([case,j,j,act,state,dest,'matched',0,'','','','']);state=dest
+            outputs.append([case,'','','','S','S','summary',0,len(activities),0,0,'conformant_to_model'])
+        return list(reversed(inputs)),outputs
     if profile=='payment_subset_exact':
         # Independently known solutions: binary powers have unique subset
         # representations; equal positive balances are ambiguous; even
@@ -890,7 +907,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)

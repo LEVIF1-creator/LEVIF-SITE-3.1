@@ -1419,3 +1419,84 @@ _PAYMENT_SUBSET_EXAMPLE='payment,A,P1,EUR,100\ninvoice,A,I1,EUR,30\ninvoice,A,I2
 WORKFLOWS['ACCOUNTING-EXACT-PAYMENT-INVOICE-SUBSET']=(_PAYMENT_SUBSET_HEADER,_PAYMENT_SUBSET_OUTPUT,_PAYMENT_SUBSET_EXAMPLE,[['A','P1','EUR','100','I1','30','','unique_exact_candidate'],['A','P1','EUR','100','I2','70','','unique_exact_candidate'],['A','P1','EUR','100','','','1','unique_summary'],['B','P2','EUR','100','','','2','ambiguous_multiple']],PAYMENT_INVOICE_SUBSET_EXACT)
 GUIDES['ACCOUNTING-EXACT-PAYMENT-INVOICE-SUBSET']=('Proposition exacte de rapprochement d’un paiement groupé','Par lot indépendant et même devise, saisir un règlement déjà enregistré et les soldes positifs de factures ouvertes autorisées, déjà dédupliqués, en centimes. Une seule ligne payment et au plus 24 lignes invoice par lot ; 100 lots au maximum, identifiants distincts dans l’ensemble du fichier. Le groupe doit correspondre au même tiers et à un périmètre validé ; ne jamais diviser un ensemble concurrent de factures entre plusieurs règlements. Calcule si une unique combinaison de soldes entiers égale exactement le règlement. S’il existe plusieurs combinaisons ou aucune, aucune affectation n’est proposée. match_count_capped vaut 2 pour deux ou davantage. Ne gère ni acomptes, avoirs, devises mixtes, escomptes ou affectations partielles, ni date ou ordre de règlement. Une combinaison unique est une proposition arithmétique, non une preuve d’intention du payeur. Vérifier les justificatifs et confirmer manuellement. Aucun accès bancaire, encaissement, écriture comptable ni lettrage automatique.')
 DESCRIPTIONS['ACCOUNTING-EXACT-PAYMENT-INVOICE-SUBSET']='Recherche la combinaison de soldes de factures correspondant exactement à un paiement groupé déclaré. Distingue une correspondance unique, plusieurs combinaisons possibles et l’absence de correspondance. Aucun accès bancaire ni lettrage automatique.'
+
+# Exact edit alignment to a declared finite-state workflow (not inferred
+# conformance certification). A model move is a hypothesis, not a real event.
+PROCESS_ALIGNMENT_EXACT = """if rows:
+    import heapq,re
+    from collections import defaultdict,deque
+    identity=re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}')
+    start=None;accept=set();edges=defaultdict(dict);states=set();cases={};event_count=0;transition_count=0
+    for r in rows:
+        kind,case,seq,source_state,destination_state,act=(r[k] for k in ('kind','case_id','sequence','from_state','to_state','activity'))
+        if kind=='start':
+            if start is not None or not identity.fullmatch(source_state) or case or seq or destination_state or act:raise ValueError('invalid start')
+            start=source_state;states.add(source_state)
+        elif kind=='accept':
+            if not identity.fullmatch(source_state) or source_state in accept or case or seq or destination_state or act:raise ValueError('invalid accepting state')
+            accept.add(source_state);states.add(source_state)
+        elif kind=='transition':
+            if case or seq or not all(identity.fullmatch(x) for x in (source_state,destination_state,act)) or act in edges[source_state]:raise ValueError('invalid or ambiguous transition')
+            edges[source_state][act]=destination_state;states.update((source_state,destination_state));transition_count+=1
+            if transition_count>200:raise ValueError('maximum 200 transitions')
+        elif kind=='case':
+            if not identity.fullmatch(case) or case in cases or seq or source_state or destination_state or act or len(cases)>=100:raise ValueError('invalid or duplicate case')
+            cases[case]={}
+        elif kind=='event':
+            if not identity.fullmatch(case) or not identity.fullmatch(act) or source_state or destination_state:raise ValueError('invalid event')
+            # Events can precede their declarations in the imported file.
+            event_count+=1
+            if event_count>20000:raise ValueError('maximum 20000 events')
+        else:raise ValueError('invalid record kind')
+        if len(states)>40:raise ValueError('maximum 40 model states')
+    if start is None or not accept or not cases:raise ValueError('model start, end and cases required')
+    reachable={start};todo=deque([start])
+    while todo:
+        u=todo.popleft()
+        for v in edges[u].values():
+            if v not in reachable:reachable.add(v);todo.append(v)
+    if not accept&reachable:raise ValueError('model cannot reach accepting state')
+    for r in rows:
+        if r['kind']!='event':continue
+        case=r['case_id'];pos=integer(r['sequence'])
+        if case not in cases or not 1<=pos<=200 or pos in cases[case]:raise ValueError('unknown case, duplicate or invalid sequence')
+        cases[case][pos]=r['activity']
+    # State/position graph: synchronous transition cost zero, extra log
+    # event costs one, missing model transition costs one. Dijkstra returns
+    # a minimum insert/delete alignment to a complete accepted model path.
+    for case,seq in sorted(cases.items()):
+        n=len(seq)
+        if set(seq)!=set(range(1,n+1)):raise ValueError('event sequence must be contiguous')
+        events=[seq[i] for i in range(1,n+1)]
+        first=(0,start);dist={first:0};parent={};heap=[(0,0,start)];goal=None
+        def relax(u,v,cost,op,activity,position):
+            candidate=dist[u]+cost
+            if v not in dist or candidate<dist[v]:
+                dist[v]=candidate;parent[v]=(u,op,activity,position,cost);heapq.heappush(heap,(candidate,*v))
+        while heap:
+            cost,pos,state=heapq.heappop(heap);u=(pos,state)
+            if cost!=dist[u]:continue
+            if pos==n and state in accept:goal=u;break
+            allowed=edges[state]
+            if pos<n:
+                act=events[pos]
+                if act in allowed:relax(u,(pos+1,allowed[act]),0,'matched',act,pos+1)
+                relax(u,(pos+1,state),1,'extra_event',act,pos+1)
+            for act,destination_state in sorted(allowed.items()):
+                relax(u,(pos,destination_state),1,'missing_event',act,'')
+        if goal is None:raise ValueError('internal alignment failure')
+        moves=[];v=goal
+        while v!=first:
+            u,op,act,position,cost=parent[v];moves.append((position,act,u[1],v[1],op,cost));v=u
+        moves.reverse();matched=missing=extra=0
+        for i,(position,act,source_state,destination_state,op,cost) in enumerate(moves,1):
+            matched+=int(op=='matched');missing+=int(op=='missing_event');extra+=int(op=='extra_event')
+            out.append([case,i,position,act,source_state,destination_state,op,cost,'','','',''])
+        if matched+extra!=n or missing+extra!=dist[goal]:raise ValueError('alignment conservation')
+        out.append([case,'','','',start,goal[1],'summary',dist[goal],matched,missing,extra,'conformant_to_model' if not dist[goal] else 'deviations_to_review'])"""
+_PROCESS_HEADER='kind,case_id,sequence,from_state,to_state,activity'
+_PROCESS_OUTPUT='case_id,alignment_step,observed_position,activity,from_state,to_state,operation,edit_cost,matched_events,missing_events,extra_events,status'
+_PROCESS_EXAMPLE='start,,,S,,\naccept,,,E,,\ntransition,,,S,M,receive\ntransition,,,M,E,check\ncase,C1,,,,\nevent,C1,1,,,receive\nevent,C1,2,,,other\n'
+WORKFLOWS['QUALITY-EXACT-PROCESS-ALIGNMENT']=(_PROCESS_HEADER,_PROCESS_OUTPUT,_PROCESS_EXAMPLE,[['C1','1','1','receive','S','M','matched','0','','','',''],['C1','2','','check','M','E','missing_event','1','','','',''],['C1','3','2','other','E','E','extra_event','1','','','',''],['C1','','','','S','E','summary','2','1','1','1','deviations_to_review']],PROCESS_ALIGNMENT_EXACT)
+GUIDES['QUALITY-EXACT-PROCESS-ALIGNMENT']=('Alignement exact des traces avec un processus de référence','Déclarer un état start, au moins un état accept et les transitions autorisées entre états par nom d’activité. Pour chaque état, une activité ne peut mener qu’à un état. Déclarer chaque case, puis ses événements numérotés à partir de 1 sans lacune. Un cas vide est accepté si déclaré. Maximum 40 états, 200 transitions, 100 cas de 200 événements, 20 000 événements au total. Calcule l’alignement complet minimisant le nombre d’événements manquants et supplémentaires, coût unitaire 1 ; un événement correspondant à une transition coûte zéro. Affiche le chemin, les écarts et un récapitulatif, avec départage déterministe mais sans prétendre que le chemin minimal est unique. Une transition manquante est uniquement une hypothèse de rapprochement, jamais une preuve d’événement réel. L’état de fin est celui du modèle et non une attestation de conformité réglementaire ou qualité. Pas de BPMN, temps, acteurs, décisions automatiques, écriture de journal ou action externe. Valider le modèle et les traces avant interprétation.')
+DESCRIPTIONS['QUALITY-EXACT-PROCESS-ALIGNMENT']='Compare des journaux d’événements à un modèle de processus explicitement déclaré. Calcule un alignement exact qui minimise les événements manquants ou supplémentaires et détaille les écarts à examiner. Aucun événement ni dossier réel modifié.'
