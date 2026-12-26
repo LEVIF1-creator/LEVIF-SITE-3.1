@@ -865,3 +865,50 @@ class ControlTests(unittest.TestCase):
         self.assertEqual(control.adaptive_budget(c,dict(moderate,load_per_cpu=1.1),serial_ollama=True)['limits']['proposals'],1)
         self.assertEqual(control.adaptive_budget(c,dict(moderate,available_memory_bytes=None),serial_ollama=True)['limits']['proposals'],1)
         self.assertEqual(control.adaptive_budget(c,ample,pending_evaluations=100,serial_ollama=True)['limits']['proposals'],0)
+
+class ArchiveCacheIdentityTests(unittest.TestCase):
+    def test_equal_size_mtime_rewrite_never_reuses_old_qualification(self):
+        import os,hashlib,sqlite3
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as d:
+            state=Path(d).resolve();out=state/'output';out.mkdir();path=out/'FLUX-PY-SYNTHETIC.zip';path.write_bytes(b'AAAA');st=path.stat()
+            with closing(sqlite3.connect(state/'factory.db')) as db:
+                db.execute('create table quality_cache(path text primary key,size integer,mtime_ns integer,policy text)');db.commit()
+            def qual(p):return {'status':'functional_candidate_business_review_required','sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'runtime_fixture_passed':True,'documentation':True}
+            with patch.object(factory,'STATE',state),patch.object(factory,'discover',return_value=[]),patch.object(factory,'quality',side_effect=qual) as quality:
+                factory.cycle(publish=False);a=json.loads((state/'public-catalog.json').read_text())['products'][0]['sha256']
+                factory.cycle(publish=False);self.assertEqual(quality.call_count,1)
+                path.write_bytes(b'BBBB');os.utime(path,ns=(st.st_atime_ns,st.st_mtime_ns))
+                self.assertEqual((path.stat().st_size,path.stat().st_mtime_ns),(st.st_size,st.st_mtime_ns))
+                factory.cycle(publish=False);b=json.loads((state/'public-catalog.json').read_text())['products'][0]['sha256'];self.assertNotEqual(a,b);self.assertEqual(b,hashlib.sha256(path.read_bytes()).hexdigest());self.assertEqual(quality.call_count,2)
+                factory.cycle(publish=False);self.assertEqual(quality.call_count,2)
+                with patch.object(factory,'archive_identity',side_effect=OSError('synthetic identity outage')):
+                    factory.cycle(publish=False);self.assertEqual(json.loads((state/'public-catalog.json').read_text())['products'],[])
+                self.assertEqual(path.read_bytes(),b'BBBB')
+            with closing(sqlite3.connect(state/'factory.db')) as db:self.assertIn('identity',{r[1] for r in db.execute('pragma table_info(quality_cache)')})
+
+    @unittest.skipUnless(__import__('os').name=='nt','Windows change-time fallback')
+    def test_windows_missing_change_time_falls_back_to_digest(self):
+        import hashlib,os
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d).resolve()/'fixture.zip';path.write_bytes(b'AAAA');st=path.stat()
+            with patch.object(factory,'windows_change_time',return_value=None):
+                before=factory.archive_identity(path);self.assertEqual(before[-2:],('digest',hashlib.sha256(b'AAAA').hexdigest()))
+                path.write_bytes(b'BBBB');os.utime(path,ns=(st.st_atime_ns,st.st_mtime_ns))
+                after=factory.archive_identity(path);self.assertEqual(after[-2:],('digest',hashlib.sha256(b'BBBB').hexdigest()));self.assertNotEqual(before,after)
+
+    def test_exact_zip_changed_comment_and_corruption_with_restored_mtime(self):
+        import os,hashlib,zipfile,build_utilities
+        with tempfile.TemporaryDirectory() as d:
+            state=Path(d).resolve();out=state/'output'/'utilities';out.mkdir(parents=True)
+            sku='FLUX-PY-CACHE-FIXTURE';spec=build_utilities.CURATED_WORKFLOWS['ECOM-PROMOTION-MARGIN'];path=out/(sku+'.zip')
+            with patch.dict(build_utilities.PROGRAMS,{sku:spec},clear=True),patch.object(factory,'STATE',state),patch.object(factory,'discover',return_value=[]):
+                build_utilities.build_one(out,sku,spec)
+                with zipfile.ZipFile(path,'a') as z:z.comment=b'AAAA'
+                st=path.stat();factory.cycle(publish=False);a=json.loads((state/'public-catalog.json').read_text())['products'][0]
+                self.assertEqual(a['sha256'],hashlib.sha256(path.read_bytes()).hexdigest())
+                with zipfile.ZipFile(path,'a') as z:z.comment=b'BBBB'
+                os.utime(path,ns=(st.st_atime_ns,st.st_mtime_ns));self.assertEqual((path.stat().st_size,path.stat().st_mtime_ns),(st.st_size,st.st_mtime_ns))
+                factory.cycle(publish=False);b=json.loads((state/'public-catalog.json').read_text())['products'][0];self.assertNotEqual(a['sha256'],b['sha256']);self.assertEqual(b['sha256'],hashlib.sha256(path.read_bytes()).hexdigest())
+                raw=path.read_bytes();offset=raw.rfind(b'PK\x05\x06');self.assertGreaterEqual(offset,0);path.write_bytes(raw[:offset]+b'BAD!'+raw[offset+4:]);os.utime(path,ns=(st.st_atime_ns,st.st_mtime_ns))
+                factory.cycle(publish=False);self.assertEqual(json.loads((state/'public-catalog.json').read_text())['products'],[]);self.assertEqual(path.stat().st_size,st.st_size)
