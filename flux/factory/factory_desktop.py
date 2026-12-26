@@ -81,6 +81,7 @@ def summary(reports, now=None):
         "archives": count(metrics.get("unique_archives")),
         "manufactured": count(innovation.get("manufactured_distinct_total",innovation.get("manufactured_products"))),
         "manufactured_standalone_apps":count(innovation.get("manufactured_standalone_apps")),
+        "manufactured_standalone_sites":count(innovation.get("manufactured_standalone_sites")),
         "functional": count(metrics.get("functional_candidates")),
         "approved": count(needs.get("design_approved")),
         "experimental": count(innovation.get("verified_experimental_archives")),
@@ -1106,6 +1107,7 @@ def _launch(data):
         if gaps.get("advisory_only") is True:
             stage_tree.insert("","end",values=("Conception : capacités manquantes",count(gaps.get("unresolved")),"Avis de conception, pas des produits ni une preuve de marché"))
         stage_tree.insert("","end",values=("Applications indépendantes",s["manufactured_standalone_apps"],"Fonctions autonomes distinctes ; déclinaisons non comptées"))
+        stage_tree.insert("","end",values=("Sites indépendants",s["manufactured_standalone_sites"],"Fonctions web distinctes ; déclinaisons non comptées"))
         design=mapping(current.get("design-status"))
         if design:stage_tree.insert("","end",values=("TITAN : "+str(design.get("step","—")),design.get("status","—"),stamp(design.get("updated_at"))))
         family=mapping(current.get("family-status"))

@@ -227,6 +227,64 @@ def drive_standalone(driver,url,fixture,downloads,mobile):
         raise AssertionError("Standalone viewport/network acceptance failed: "+str(view))
     return view
 
+def drive_quote_site(driver,root,downloads,mobile,configured_site=None):
+    """Real configuration editor and deployable file, followed by visitor actions."""
+    import standalone_web
+    driver.goto((root/"index.html").as_uri())
+    wait_for(lambda:'EXEMPLE FICTIF' in driver.script('return document.getElementById("brand").textContent'),'draft site started')
+    driver.key("qty-s1","\ue0031")
+    if driver.enabled("download"):raise AssertionError("Fictitious example exported as a request")
+    driver.goto((root/"CONFIGURER.html").as_uri())
+    wait_for(lambda:driver.enabled("add-service"),'site configuration editor started')
+    driver.key("brand","Atelier test");
+    driver.key("intro","Configuration fictive de validation")
+    driver.key("service-label-s1","Service A");driver.key("service-price-s1","12,99")
+    driver.script('const e=document.getElementById("service-max-s1");e.value="10";e.dispatchEvent(new Event("input",{bubbles:true}))')
+    driver.click("add-service")
+    driver.key("service-label-s2","<img src=x onerror=alert(1)>");driver.key("service-price-s2","5")
+    driver.script('const e=document.getElementById("service-max-s2");e.value="5";e.dispatchEvent(new Event("input",{bubbles:true}))')
+    driver.click("build-site")
+    if 'Confirmer' not in driver.script('return document.getElementById("status").textContent'):raise AssertionError("Unconfirmed identity/rates exported")
+    config_view=driver.script('return {width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,height:document.getElementById("build-site").getBoundingClientRect().height}')
+    if config_view["scroll"]>config_view["width"]+1 or config_view["height"]<44:raise AssertionError("Configuration viewport failed")
+    if not mobile:
+        driver.script('document.getElementById("confirm").focus()')
+        driver.key("confirm","\ue00d")
+        if not driver.script('return document.getElementById("confirm").checked'):raise AssertionError("Keyboard confirmation failed")
+        driver.key("build-site","\ue007")
+        configured_site=downloads/"index.html"
+        wait_for(lambda:configured_site.is_file() and configured_site.stat().st_size>0,'configured site exported')
+        cfg={"schema":1,"draft":False,"brand":"Atelier test","intro":"Configuration fictive de validation","services":[
+            {"id":"s1","label":"Service A","unit_cents":1299,"max_quantity":10},
+            {"id":"s2","label":"<img src=x onerror=alert(1)>","unit_cents":500,"max_quantity":5}]}
+        expected=standalone_web.site_template().replace("__CONFIG_DATA__",standalone_web.embed(cfg)).encode("utf8")
+        if configured_site.read_bytes()!=expected:raise AssertionError("Site editor did not export the exact configured template")
+    if configured_site is None or not configured_site.is_file():raise AssertionError("Configured file missing")
+    driver.goto(configured_site.as_uri())
+    wait_for(lambda:driver.script('return document.getElementById("brand").textContent')=="Atelier test",'configured site loaded')
+    if not driver.script('return document.getElementById("draft").hidden') or driver.script('return document.querySelectorAll("#services img").length')!=0:
+        raise AssertionError("Configured site draft or text escaping invalid")
+    driver.key("qty-s1","\ue0032");driver.key("qty-s2","\ue0031")
+    wait_for(lambda:driver.enabled("download"),'visitor selected valid quantities')
+    if driver.script('return document.getElementById("total").textContent')!="30,98 €":raise AssertionError("Incorrect exact visitor total")
+    driver.key("note","Projet fictif")
+    if not mobile:
+        driver.click("download");request=downloads/"demande-estimation.json"
+        wait_for(lambda:request.is_file() and request.stat().st_size>0,'unsubmitted request exported')
+        payload=json.loads(request.read_text(encoding="utf8"))
+        if payload.get("total_cents")!=3098 or payload.get("transmitted") is not False or payload.get("estimate_only") is not True or payload.get("note")!="Projet fictif":
+            raise AssertionError("Incorrect unsubmitted request")
+        request.unlink()
+    driver.script('const e=document.getElementById("qty-s1");e.value="11";e.dispatchEvent(new Event("input",{bubbles:true}))')
+    if driver.enabled("download") or driver.script('return document.getElementById("total").textContent')!="—":
+        raise AssertionError("Invalid quantity leaves stale estimate exportable")
+    driver.click("reset")
+    if driver.enabled("download"):raise AssertionError("Reset left old request available")
+    view=driver.script('return {width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,height:document.getElementById("download").getBoundingClientRect().height,network:performance.getEntriesByType("resource").filter(x=>/^https?:/.test(x.name)).length}')
+    if (mobile and not 370<=view["width"]<=410) or view["scroll"]>view["width"]+1 or view["height"]<44 or view["network"]:
+        raise AssertionError("Configured site viewport/network acceptance failed: "+str(view))
+    return configured_site,view
+
 def run():
     # This never runs automatically in production PC selftests.
     if os.environ.get('GITHUB_ACTIONS') != 'true':
@@ -234,7 +292,7 @@ def run():
     path = driver_path()
     if not path:
         raise RuntimeError('Preinstalled ChromeDriver unavailable')
-    import build_apps, build_utilities, build_web,standalone_format
+    import build_apps, build_utilities, build_web,standalone_format,standalone_web
     with tempfile.TemporaryDirectory(prefix='flux-ui-ci-') as name:
         root = Path(name).resolve()
         sku = 'FLUX-PY-INNOV-0220E5592CCB1DCEADB263FA449C5AC759C92C98DEBCAA06067FB4F8FCCC9021'
@@ -249,6 +307,8 @@ def run():
         site_root = unpack_fixture(root / 'site', site)
         fixture = json.loads(site['fixture.json'])
         standalone_root=unpack_fixture(root/'standalone',standalone_format.compile_spec(standalone_format.CONTRACT))
+        standalone_site_root=unpack_fixture(root/'standalone-site',standalone_web.compile_spec(standalone_web.CONTRACT))
+        configured_site=None
         # A guard on a dedicated local driver endpoint only, without opening a network listener publicly.
         with socket.socket() as sock:
             sock.bind(('127.0.0.1', 0))
@@ -275,6 +335,8 @@ def run():
                         evidence.append(('app', mobile, drive_fixture(driver, app_url, ('data', 'result', 'download'), app['example.csv'].decode(), [spec[1].split(',')] + spec[3], downloads, mobile, do_download=not mobile)))
                         evidence.append(('site', mobile, drive_fixture(driver, site_url, ('input', 'output', 'save'), fixture['example'], [fixture['columns']] + fixture['expected'], downloads, mobile, do_download=not mobile)))
                         evidence.append(("standalone",mobile,drive_standalone(driver,(standalone_root/"index.html").as_uri(),standalone_root/"EXEMPLE.json",downloads,mobile)))
+                        configured_site,site_view=drive_quote_site(driver,standalone_site_root,downloads,mobile,configured_site)
+                        evidence.append(("standalone_site",mobile,site_view))
                     finally:
                         driver.stop()
             print('Native Chrome acceptance', version, evidence, flush=True)
