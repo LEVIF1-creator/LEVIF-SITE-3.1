@@ -1379,6 +1379,19 @@
       "description": "Décompose le temps de production planifié par poste en pertes d’arrêt, de vitesse et de qualité, puis calcule le TRS à partir des quantités et de la cadence idéale déclarées. Évite les doubles comptes d’arrêts et signale les cadences incohérentes, sans modifier les équipements."
     },
     {
+      "sku": "FLUX-PY-INNOV-77B2412AFB255879A9560D593746DD3DA08E8E261A36E2600B70F7CA6146E30F",
+      "title": "Analyse empirique de durées jusqu’à la première défaillance avec censure à droite",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "3288bfb36353421d58d5d7e63ef604122d7637d8bee171a91140efc2272914fc",
+      "occupation_codes": [
+        "H1502"
+      ],
+      "description": "Analyse les durées observées jusqu’à la première défaillance, y compris les observations terminées sans défaillance. Produit une courbe de survie empirique, des quantiles et une moyenne restreinte à un horizon commun, signale les limites d’observation sans prescrire de maintenance."
+    },
+    {
       "sku": "FLUX-PY-INNOV-7AA0147652F3ADC9784350421B78E7901B47B68CB55CFE7F60FE494810889F2F",
       "title": "Planification du besoin de linge hôtelier",
       "brand": "LEVIF FLUX",
