@@ -2087,3 +2087,49 @@ _FLEET_EXAMPLE='slot,P,S0,0,3,charge,200,,,,\nslot,P,S1,1,3,charge,100,,,,\nvehi
 WORKFLOWS['FLEET-EXACT-ENERGY-ALLOCATION']=(_FLEET_HEADER,_FLEET_OUTPUT,_FLEET_EXAMPLE,[['P', 'allocation', 'A', 'S0', '2', '', '', '400', 'allocated'], ['P', 'allocation', 'A', 'S1', '1', '', '', '100', 'allocated'], ['P', 'allocation', 'B', 'S1', '2', '', '', '200', 'allocated'], ['P', 'vehicle', 'A', '', '3', '3', '0', '500', 'need_met'], ['P', 'vehicle', 'B', '', '2', '2', '0', '200', 'need_met'], ['P', 'slot', '', 'S0', '2', '3', '1', '400', 'capacity_ok'], ['P', 'slot', '', 'S1', '3', '3', '0', '300', 'capacity_ok'], ['P', 'plan', '', '', '5', '5', '0', '700', 'all_needs_met']],FLEET_CHARGE_PLAN)
 GUIDES['FLEET-EXACT-ENERGY-ALLOCATION']=("Planification indicative de l’énergie d’une flotte sur créneaux","Fournir un plan indépendant par dépôt et période, créneaux consécutifs de durée uniforme avec capacité totale d’énergie utilisable déclarée en Wh et tarif par charge (coût) ou credit (rémunération), montant positif ou nul en milli-euro/kWh ; chaque véhicule indique sa première disponibilité, départ exclusif, énergie totale demandée côté compteur et plafond Wh par créneau. Le logiciel maximise l’énergie affectée aux besoins, puis minimise le coût énergétique parmi ces affectations ; coût exact en micro-euros (Wh × milli-euro/kWh), tarifs négatifs représentés par credit et montant non négatif, sans préfixe de formule. En cas d’énergie insuffisante, présente les besoins non couverts, sans prétendre que les véhicules sont prêts. Un même véhicule est déjà supposé disposer d’un point de recharge compatible pendant toute sa fenêtre. Ne modélise ni rendement, ni état de batterie, ni courbe de charge, ni matériel partagé, ni coûts fixes, ni puissance instantanée, ni obligations opérationnelles ; ne pilote aucune borne, aucun véhicule, aucun réseau électrique. Les limites d’énergie compatibles et déjà validées sont fournies par le professionnel ; utiliser le résultat uniquement pour comparer des scénarios, pas comme consigne électrique. Limites 24 véhicules, 48 créneaux, 1000 plans, budget calcul borné ; scinder les lots si le budget est dépassé. Aucun identifiant personnel ou accès externe nécessaire.")
 DESCRIPTIONS['FLEET-EXACT-ENERGY-ALLOCATION']="Compare les créneaux de recharge d’une flotte avec besoins, disponibilités, capacités d’énergie et tarifs déclarés. Calcule une allocation indicativement optimale selon ces données et signale les besoins non couverts, sans commander les équipements."
+
+
+# Intermittent-demand diagnostic with exact rational state and chronological backtest.
+SPARSE_DEMAND = """import re
+from collections import defaultdict
+from fractions import Fraction
+ident=re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}')
+series=defaultdict(dict)
+for r in rows:
+    key=r['item'];period=integer(r['period']);demand=integer(r['demand_units'])
+    if not ident.fullmatch(key) or not 1<=period<=730 or not 0<=demand<=1000000000 or period in series[key]:raise ValueError('invalid or duplicate item period')
+    series[key][period]=demand
+
+def milli_round(value):return (2*value.numerator+value.denominator)//(2*value.denominator)
+for key,data in sorted(series.items()):
+    n=len(data)
+    if sorted(data)!=list(range(1,n+1)):raise ValueError('periods must be contiguous starting at one; missing periods cannot be treated as zero')
+    k=max(8,(n+3)//4);train=n-k;total=0;z=q=prob=Fraction(0);last=0;count=0
+    errors=[0]*3;bias=[0]*3;holdout_total=0;train_events=sum(data[i]>0 for i in range(1,max(0,train)+1));eligible=n>=24 and train_events>=2
+    for t in range(1,n+1):
+        x=data[t]
+        if eligible and t>train:
+            predicted=[milli_round(Fraction(total*1000,t-1)),milli_round(900*z/q) if q else 0,milli_round(1000*z*prob)]
+            for i,f in enumerate(predicted):delta=f-x*1000;errors[i]+=abs(delta);bias[i]+=delta
+            holdout_total+=x
+        total+=x
+        if last:
+            prob=(4*prob+int(x>0))/5
+            if x:
+                z=(4*z+x)/5;q=(4*q+t-last)/5
+        elif x:
+            z=Fraction(x);q=Fraction(t);prob=Fraction(1,t)
+        if x:last=t;count+=1
+    forecasts=[milli_round(Fraction(total*1000,n)),milli_round(900*z/q) if q else 0,milli_round(1000*z*prob)]
+    if not eligible:
+        out.append([key,n,count,n-last,'','','',*forecasts,'','','','','','','','','insufficient_training_history']);continue
+    if not holdout_total:
+        out.append([key,n,count,n-last,train,k,holdout_total,*forecasts,*errors,*bias,'','','zero_only_holdout']);continue
+    chosen=min(range(3),key=lambda i:(errors[i],abs(bias[i]),i));tie=sum((errors[i],abs(bias[i]))==(errors[chosen],abs(bias[chosen])) for i in range(3))>1
+    out.append([key,n,count,n-last,train,k,holdout_total,*forecasts,*errors,*bias,('expanding_mean','croston_sba','tsb')[chosen],forecasts[chosen],'backtest_tie' if tie else 'backtest_compared'])"""
+_SPARSE_HEADER='item,period,demand_units'
+_SPARSE_OUTPUT='item,periods,positive_periods,consecutive_zero_periods,training_periods,holdout_periods,holdout_actual_units,mean_forecast_milliunits,sba_forecast_milliunits,tsb_forecast_milliunits,mean_absolute_error_sum_milliunits,sba_absolute_error_sum_milliunits,tsb_absolute_error_sum_milliunits,mean_bias_sum_milliunits,sba_bias_sum_milliunits,tsb_bias_sum_milliunits,selected_model,selected_forecast_milliunits,status'
+_SPARSE_EXAMPLE='A,1,0\nA,2,0\nA,3,0\nA,4,5\nA,5,0\nA,6,0\nA,7,0\nA,8,5\nA,9,0\nA,10,0\nA,11,0\nA,12,5\nA,13,0\nA,14,0\nA,15,0\nA,16,5\nA,17,0\nA,18,0\nA,19,0\nA,20,5\nA,21,0\nA,22,0\nA,23,0\nA,24,5\nB,1,0\nB,2,0\nB,3,0\nB,4,0\nB,5,0\nB,6,0\nB,7,0\nB,8,0\nB,9,0\nB,10,0\nB,11,0\nB,12,0\nB,13,0\nB,14,0\nB,15,0\nB,16,0\nB,17,0\nB,18,0\nB,19,0\nB,20,0\nB,21,0\nB,22,0\nB,23,0\nB,24,0\nC,1,3\nC,2,0\nC,3,3\nC,4,0\nC,5,0\nC,6,0\nC,7,0\nC,8,0\nC,9,0\nC,10,0\nC,11,0\nC,12,0\nC,13,0\nC,14,0\nC,15,0\nC,16,0\nC,17,0\nC,18,0\nC,19,0\nC,20,0\nC,21,0\nC,22,0\nC,23,0\nC,24,0\nC,25,0\nC,26,0\nC,27,0\nC,28,0\n'
+WORKFLOWS['SUPPLY-INTERMITTENT-DEMAND-BACKTEST']=(_SPARSE_HEADER,_SPARSE_OUTPUT,_SPARSE_EXAMPLE,[['A', '24', '6', '0', '16', '8', '10', '1250', '1125', '1689', '14973', '14500', '16447', '-747', '-1000', '-127', 'croston_sba', '1125', 'backtest_compared'], ['B', '24', '0', '24', '', '', '', '0', '0', '0', '', '', '', '', '', '', '', '', 'insufficient_training_history'], ['C', '28', '2', '25', '20', '8', '0', '214', '2250', '10', '2063', '18000', '236', '2063', '18000', '236', '', '', 'zero_only_holdout']],SPARSE_DEMAND)
+GUIDES['SUPPLY-INTERMITTENT-DEMAND-BACKTEST']=("Comparaison de modèles pour demandes intermittentes","Fournir un identifiant article et une série complète de périodes égales numérotées à partir de 1, jusqu’à 730, avec quantité observée entière non négative ; un vrai zéro doit être déclaré et une période manquante est refusée. Ne pas traiter absence de données, rupture de stock ou demande censurée comme zéro. Trois prévisions à un pas : moyenne cumulative, approximation Croston-SBA avec lissages de 0,2 et facteur 0,9, TSB avec lissages taille/probabilité de 0,2. Initialisation au premier événement positif : taille observée, intervalle égal au numéro de période, probabilité inverse ; avant la première demande, zéro. TSB actualise la probabilité à chaque nouvelle période ; SBA n’actualise taille et intervalle que lors d’une demande positive. États rationnels exacts, prévisions positives arrondies au millième d’unité, demi vers le haut. Sur au moins 24 périodes et deux événements en apprentissage, réserver le dernier quart (au moins huit) pour tester les prévisions chronologiques, sans aucune observation future. Les prédictions sont actualisées après chaque observation ; erreurs absolues cumulées et biais signés (prévu moins observé) au millième d’unité, somme réelle de validation et prévisions suivantes pour chaque modèle. Choix indicatif par somme absolue minimale puis magnitude du biais, égalité départagée dans l’ordre moyenne, SBA, TSB et signalée. Si apprentissage insuffisant ou validation entièrement à zéro, aucun modèle sélectionné. Ne fournit ni intervalle de confiance, ni saisonnalité/causalité, ni seuil de sécurité, ni quantité de commande, ni garantie de demande future ou de disponibilité. Les paramètres fixes sont une comparaison de modèles définie, pas un modèle automatiquement calibré sur les données du client. Contrôler les ruptures, la variabilité et l’utilité des résultats selon les coûts de manque et de surplus. Aucune action sur le stock.")
+DESCRIPTIONS['SUPPLY-INTERMITTENT-DEMAND-BACKTEST']="Compare trois modèles de prévision pour articles à demande irrégulière sur des périodes historiques complètes, avec test chronologique sans données futures, erreurs et biais mesurés. Signale les données insuffisantes plutôt que recommander un achat."

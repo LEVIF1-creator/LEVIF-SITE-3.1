@@ -90,14 +90,14 @@ class ExactDeliveryRouteTests(unittest.TestCase):
         from contextlib import closing
         with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(':memory:')) as db:
             root=Path(d)
-            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],17)
+            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],18)
             self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],0)
-            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':17})
-            self.assertEqual(discovery.route_contracts(db)['new_contracts'],17)
+            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':18})
+            self.assertEqual(discovery.route_contracts(db)['new_contracts'],18)
             self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],10)
-            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],7)
-            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],17)
-            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['D1408'],['E1107'],['E1308'],['G1602'],['H1403'],['H1502'],['H1502'],['H2206'],['H2502'],['I1102'],['I1103'],['I1401'],['M1101'],['M1203'],['N1303'],['N4105']])
+            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],8)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],18)
+            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['D1408'],['E1107'],['E1308'],['G1602'],['H1403'],['H1502'],['H1502'],['H2206'],['H2502'],['I1102'],['I1103'],['I1401'],['M1101'],['M1203'],['N1303'],['N1303'],['N4105']])
             self.assertEqual(discovery.route_contracts(db)['new_contracts'],0)
 
     def test_exact_delivery_coverage_and_return_against_exhaustive_oracle(self):
@@ -997,3 +997,57 @@ class FleetEnergyExactTests(unittest.TestCase):
             dense,expected=independent_workload('fleet_energy_exact',4);start=time.perf_counter();self.assertEqual(run(dense,'dense'),[[str(v) for v in r] for r in expected]);print('Fleet planning 5000 rows local wall milliseconds',round((time.perf_counter()-start)*1000),flush=True)
             sample=[['slot','P','S0',0,2,'credit',100,'','','',''],['vehicle','P','V0','','','','',0,1,1,1]]
             for i,bad in enumerate([[sample[0],*sample],[sample[0],['vehicle','P','V0','','','','',0,2,1,1]],[['slot','P','S0',1,2,'credit',100,'','','',''],sample[1]],[['slot','P','S0',0,2,'credit','-0.1','','','',''],sample[1]]]):run(bad,f'invalid{i}',False)
+
+
+class IntermittentDemandTests(unittest.TestCase):
+    def test_exact_forecast_and_chronological_backtest(self):
+        import csv,random,subprocess,sys,time
+        from fractions import Fraction
+        from build_utilities import CURATED_WORKFLOWS,source
+        from pilot_qualification import independent_workload
+
+        def oracle_forecast(history):
+            n=len(history)
+            if n==0:return [0,0,0]
+            events=[(i,x) for i,x in enumerate(history,1) if x]
+            def rnd(v):
+                q,r=divmod(v.numerator,v.denominator);return q+int(2*r>=v.denominator)
+            avg=rnd(Fraction(1000*sum(history),n))
+            if not events:return [avg,0,0]
+            d=Fraction(4,5);a=Fraction(1,5);m=len(events);first=events[0][0]
+            size=events[0][1]*d**(m-1)+sum(a*value*d**(m-1-j) for j,(_,value) in enumerate(events[1:],1))
+            interval=first*d**(m-1)+sum(a*(events[j][0]-events[j-1][0])*d**(m-1-j) for j in range(1,m))
+            prob=Fraction(1,first)*d**(n-first)+sum(a*d**(n-t) for t,_ in events[1:])
+            return [avg,rnd(900*size/interval),rnd(1000*size*prob)]
+
+        def oracle_item(key,history):
+            n=len(history);idx=[t for t,x in enumerate(history,1) if x];run=n-(idx[-1] if idx else 0);k=max(8,(n+3)//4);train=n-k;end=oracle_forecast(history);prefix=[key,n,len(idx),run]
+            if n<24 or sum(t<=train for t in idx)<2:return prefix+['','','']+end+['']*8+['insufficient_training_history']
+            bias=[0]*3;errors=[0]*3
+            for end_t in range(train,n):
+                guesses=oracle_forecast(history[:end_t]);actual=1000*history[end_t]
+                for j,g in enumerate(guesses):errors[j]+=abs(g-actual);bias[j]+=g-actual
+            actual=sum(history[train:]);stats=prefix+[train,k,actual]+end+errors+bias
+            if actual==0:return stats+['','','zero_only_holdout']
+            order=sorted(range(3),key=lambda j:(errors[j],abs(bias[j]),j));selected=order[0];tie=(errors[order[0]],abs(bias[order[0]]))==(errors[order[1]],abs(bias[order[1]]))
+            return stats+[('expanding_mean','croston_sba','tsb')[selected],end[selected],'backtest_tie' if tie else 'backtest_compared']
+        h,o,_,_,body=CURATED_WORKFLOWS['SUPPLY-INTERMITTENT-DEMAND-BACKTEST']
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve();app=root/'app.py';app.write_text(source(h,o,body),encoding='utf8')
+            def run(rows,name,ok=True):
+                src=root/(name+'-in.csv');dst=root/(name+'-out.csv')
+                with src.open('w',newline='',encoding='utf8') as stream:csv.writer(stream).writerows([h.split(',')]+rows)
+                r=subprocess.run([sys.executable,'-I',str(app),str(src),str(dst)],capture_output=True,timeout=60)
+                if not ok:self.assertNotEqual(r.returncode,0);self.assertFalse(dst.exists());return
+                self.assertEqual(r.returncode,0,r.stderr.decode(errors='replace'))
+                with dst.open(newline='',encoding='utf8') as stream:return list(csv.reader(stream))[1:]
+            rng=random.Random(155);cases={'A':[5 if t%4==0 else 0 for t in range(1,25)],'B':[0]*24,'C':[3,0,3]+[0]*25,'D':[2,2,2],'E':[4]*24}
+            for i in range(150):cases[f'R{i:03d}']=[rng.randint(1,100) if rng.random()<0.3 else 0 for _ in range(rng.randint(12,65))]
+            rows=[[k,t,x] for k,hist in cases.items() for t,x in enumerate(hist,1)];rng.shuffle(rows)
+            expected=[[str(v) for v in oracle_item(k,hist)] for k,hist in sorted(cases.items())]
+            actual=run(rows,'random');self.assertEqual(actual,expected);rng.shuffle(rows);self.assertEqual(run(rows,'reordered'),actual)
+            dense,expected=independent_workload('sparse_demand',4);start=time.perf_counter();self.assertEqual(run(dense,'dense'),[[str(v) for v in r] for r in expected]);print('Intermittent demand 20000 rows local milliseconds',round((time.perf_counter()-start)*1000),flush=True)
+            # With hundreds of zero observations TSB tends to zero, unlike SBA.
+            long=[1000000000,0,1000000000]+[0]*727;result=run([['L',t,x] for t,x in enumerate(long,1)],'long')[0];self.assertEqual(result[9],'0');self.assertEqual(result[-1],'zero_only_holdout');self.assertGreater(int(result[8]),0)
+            invalids=[[['I',1,5],['I',3,2]],[['I',1,5],['I',1,5]],[['I',1,-1]],[['I',731,1]],[['I',1,1000000001]]]
+            for i,bad in enumerate(invalids):run(bad,f'invalid{i}',False)
