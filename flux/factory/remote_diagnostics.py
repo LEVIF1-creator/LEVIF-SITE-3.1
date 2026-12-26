@@ -381,6 +381,11 @@ def tick(state, token):
             if stress is not None:envelope["product_stress"]=encrypt(stress)
         except Exception:pass
         try:
+            import standalone_format
+            standalone_proof=standalone_format.private_snapshot(state,now)
+            if standalone_proof is not None:envelope["standalone_app"]=encrypt(standalone_proof)
+        except Exception:pass
+        try:
             import heritage_recovery
             heritage=heritage_recovery.public_snapshot(state,now)
             if heritage is not None:envelope["heritage_recipient"]=encrypt(heritage)

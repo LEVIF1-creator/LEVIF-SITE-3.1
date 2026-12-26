@@ -5,7 +5,7 @@ HERE=Path(__file__).resolve().parent
 STATE=Path(os.environ.get("FLUX_TITAN_DATA",str(HERE.parents[1]/"TITAN-DATA")))
 FILES=("factory.py","build_python.py","build_web.py","build_make.py","build_apps.py","apps_205_240.py","build_utilities.py",
        "titan_build.py","titan_capacity.py","titan_design.py","titan_discovery.py",
-       "titan_innovation.py","titan_intelligence.py","titan_local_design.py",
+       "titan_innovation.py","titan_intelligence.py","titan_local_design.py","standalone_format.py",
        "titan_objects.py","titan_queue.py","titan_release_gate.py","titan_storage.py",
        "titan_unique.py","test_titan_discovery.py","test_titan_innovation.py",
        "test_titan_intelligence.py","test_titan_objects.py","test_titan_queue.py","factory_desktop.py","test_factory_desktop.py","factory_control.py","test_factory_control.py","python_runtime.py")

@@ -2,13 +2,15 @@
 import hashlib,tempfile,zipfile,os,shutil
 from pathlib import Path
 import build_utilities,titan_queue
+import standalone_format as standalone
 
-def reconcile_built(db,state,contracts,inspect,privacy_gate,limit=50):
+def reconcile_built(db,state,contracts,inspect,privacy_gate,limit=50,standalone_contracts=None):
     """Repair missing exact ZIPs from existing staging; never replace a different version."""
     import json,re
     from collections import Counter
     state=Path(state).resolve()
-    output=state/"output"/"utilities"
+    utility_output=state/"output"/"utilities"
+    standalone_contracts=standalone_contracts or {}
     from factory_control import private_staging_root
     try:backup=private_staging_root(state,Path(__file__).resolve().parents[2])[0]/"objects"
     except (OSError,ValueError):backup=None
@@ -27,10 +29,14 @@ def reconcile_built(db,state,contracts,inspect,privacy_gate,limit=50):
     for task_id, raw, key in rows:
         try:
             spec=json.loads(raw)
-            if spec.get("generator")!="utility" or spec.get("generator_version") not in contracts:
+            if spec.get("generator")=="utility" and spec.get("generator_version") in contracts:
+                sku,_=contracts[spec["generator_version"]]
+                output=utility_output
+            elif spec==standalone.task_spec() and spec.get("generator_version") in standalone_contracts:
+                sku=standalone_contracts[spec["generator_version"]];output=state/"output"/standalone.DIRECTORY
+            else:
                 counts["unsupported_version"]+=1
                 continue
-            sku,_=contracts[spec["generator_version"]]
             if not isinstance(key,str) or not re.fullmatch(r"[a-f0-9]{64}",key) or not re.fullmatch(r"FLUX-[A-Z0-9-]{1,180}",sku):
                 counts["invalid_identity"]+=1
                 continue
@@ -44,8 +50,23 @@ def reconcile_built(db,state,contracts,inspect,privacy_gate,limit=50):
                     if not exact(dest,key):error="archive_conflict"
                     else:counts["verified"]+=1
                 elif backup is None or backup.resolve()!=backup or not exact(source,key):
-                    error="archive_missing"
+                    if spec.get("generator")==standalone.GENERATOR and shutil.which("node"):
+                        # Deterministic reconstruction is safe only when the exact
+                        # immutable previously recorded SHA is reproduced. It is
+                        # never a new product and never replaces an existing ZIP.
+                        output.mkdir(parents=True,exist_ok=True)
+                        with tempfile.TemporaryDirectory(dir=output) as d:
+                            staged=standalone.build(Path(d),sku);standalone.verify(staged)
+                            if exact(staged,key):
+                                inspect(staged)
+                                with zipfile.ZipFile(staged) as z:privacy_gate(z)
+                                try:os.link(staged,dest)
+                                except FileExistsError:pass
+                        if exact(dest,key):counts["restored"]+=1
+                        else:error="archive_conflict" if dest.exists() else "archive_missing"
+                    else:error="archive_missing"
                 else:
+                    output.mkdir(parents=True,exist_ok=True)
                     with tempfile.TemporaryDirectory(dir=output) as d:
                         staged=Path(d)/dest.name
                         shutil.copyfile(source,staged)
@@ -70,7 +91,7 @@ def reconcile_built(db,state,contracts,inspect,privacy_gate,limit=50):
         db.execute("INSERT OR REPLACE INTO artifact_recovery_cursor VALUES(1,?)",(rows[-1][0] if rows else "",))
     return {"checked":len(rows),"counts":dict(counts)}
 
-def run(db,state,inspect,privacy_gate,limit=10,workers=1,should_continue=lambda:True):
+def run(db,state,inspect,privacy_gate,limit=10,workers=1,should_continue=lambda:True,app_enabled=lambda:True):
     """Bounded workers inside the existing factory; SQLite stays on the owner thread."""
     from concurrent.futures import ThreadPoolExecutor
     state=Path(state)
@@ -85,7 +106,8 @@ def run(db,state,inspect,privacy_gate,limit=10,workers=1,should_continue=lambda:
     # This never creates a different ZIP for an existing immutable identity.
     from factory_control import atomic_json
     import time
-    recovery=reconcile_built(db,state,contracts,inspect,privacy_gate)
+    standalone_contracts=standalone.approved_contracts(db)
+    recovery=reconcile_built(db,state,contracts,inspect,privacy_gate,standalone_contracts=standalone_contracts if app_enabled() else {})
     atomic_json(state/"artifact-recovery.json",{"updated_at":time.time(),**recovery})
     def member_hashes(path):
         inspect(path)
@@ -97,6 +119,25 @@ def run(db,state,inspect,privacy_gate,limit=10,workers=1,should_continue=lambda:
     def build_task(task):
         try:
             spec=task["spec"]
+            if spec["generator"]==standalone.GENERATOR:
+                if spec!=standalone.task_spec() or spec["generator_version"] not in standalone_contracts:raise ValueError("unapproved standalone contract")
+                sku=standalone_contracts[spec["generator_version"]]
+                app_output=state.resolve()/"output"/standalone.DIRECTORY
+                if app_output.resolve()!=app_output:raise ValueError("unsafe application directory")
+                app_output.mkdir(parents=True,exist_ok=True)
+                with tempfile.TemporaryDirectory(dir=state) as d:
+                    archive=standalone.build(Path(d),sku);standalone.verify(archive)
+                    expected=member_hashes(archive);dest=app_output/archive.name
+                    if dest.is_symlink():raise ValueError("unsafe destination")
+                    if not dest.exists():
+                        with tempfile.TemporaryDirectory(dir=app_output) as pending:
+                            staged=Path(pending)/archive.name;shutil.copyfile(archive,staged)
+                            if member_hashes(staged)!=expected:raise ValueError("staging changed")
+                            try:os.link(staged,dest)
+                            except FileExistsError:pass
+                    if dest.is_symlink() or member_hashes(dest)!=expected:raise ValueError("existing application version differs")
+                    digest=hashlib.sha256(dest.read_bytes()).hexdigest()
+                return digest,None
             if spec["generator"]!="utility":raise ValueError("unsupported generator")
             sku,definition=contracts[spec["generator_version"]]
             with tempfile.TemporaryDirectory(dir=state) as d:
@@ -138,7 +179,8 @@ def run(db,state,inspect,privacy_gate,limit=10,workers=1,should_continue=lambda:
     with ThreadPoolExecutor(max_workers=workers) as pool:
         while len(results)<budget and should_continue():
             if shutil.disk_usage(state).free<2*1024**3:break
-            tasks=titan_queue.claim(db,min(workers,budget-len(results)))
+            exclusions=() if standalone_contracts and app_enabled() and shutil.which("node") else (standalone.GENERATOR,)
+            tasks=titan_queue.claim(db,min(workers,budget-len(results)),exclude_generators=exclusions)
             if not tasks:break
             # At most one short wave is in flight. All claimed work has a lease.
             for task,(digest,error) in zip(tasks,pool.map(build_task,tasks)):

@@ -21,7 +21,7 @@ def enqueue(db,spec):
     with db:
         db.execute("INSERT OR IGNORE INTO titan_tasks(id,spec) VALUES(?,?)",(key,canonical))
     return key
-def claim(db,limit=20,lease_seconds=1800):
+def claim(db,limit=20,lease_seconds=1800,exclude_generators=()):
     limit=max(1,min(100,int(limit)))
     now=time.time()
     token=secrets.token_hex(16)
@@ -29,7 +29,12 @@ def claim(db,limit=20,lease_seconds=1800):
         db.execute("BEGIN IMMEDIATE")
         db.execute("UPDATE titan_tasks SET state='pending',lease_token=NULL WHERE state='running' AND lease_until<=? AND attempts<5",(now,))
         db.execute("UPDATE titan_tasks SET state='review',lease_token=NULL WHERE state='running' AND lease_until<=? AND attempts>=5",(now,))
-        rows=db.execute("SELECT id,spec FROM titan_tasks WHERE state='pending' AND attempts<5 AND retry_after<=? ORDER BY attempts,id LIMIT ?",(now,limit)).fetchall()
+        excluded=tuple(dict.fromkeys(exclude_generators))
+        if any(not isinstance(value,str) or not value or len(value)>80 for value in excluded):raise ValueError("invalid excluded generator")
+        predicate=""
+        if excluded:
+            predicate=" AND COALESCE(CASE WHEN json_valid(spec) THEN json_extract(spec,'$.generator') END,'') NOT IN ("+",".join("?" for _ in excluded)+")"
+        rows=db.execute("SELECT id,spec FROM titan_tasks WHERE state='pending' AND attempts<5 AND retry_after<=?"+predicate+" ORDER BY attempts,id LIMIT ?",(now,*excluded,limit)).fetchall()
         db.executemany("UPDATE titan_tasks SET state='running',attempts=attempts+1,lease_until=?,lease_token=? WHERE id=?",[(now+lease_seconds,token,r[0]) for r in rows])
     return [{"id":r[0],"spec":json.loads(r[1]),"lease_token":token} for r in rows]
 def finish(db,key,token,digest=None,error=None,retry_delay=0):

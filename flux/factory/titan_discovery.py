@@ -158,9 +158,10 @@ def register_researched_needs(db):
 # the local planner must select it; the reviewer and independent compiler gate
 # remain mandatory. A publication title or market-demand guarantee is not evidence.
 AUTONOMOUS_RESEARCHED_NEEDS=(
+    ('M1402', 'Application locale interactive de checklist de clôture et passation', 'Créer des contrôles de livraison avec références de justificatifs requises, motifs de blocage et réouverture, suivre leur état dans une interface interactive locale, reprendre le dossier et exporter/importer une sauvegarde JSON sans décision de clôture automatique.', 'handover_app'),
     ('H1502', 'Histogramme de fréquences des mesures de contrôle', 'Pour chaque cohorte de mesures homogènes, déclarer les bornes supérieures des classes et les mesures entières non négatives avec identifiants uniques. Calculer les effectifs par classe et cumulés, conserver les classes vides et la classe de dépassement, sans décision de conformité.', 'histogram'),
 )
-AUTONOMOUS_RESEARCHED_REVISION='research:'+hashlib.sha256(b'NIST SEMATECH e-Handbook 1.3.3.14 Histogram; Microsoft Excel Histogram; France Travail H1502; declared integer class distribution v1').hexdigest()
+AUTONOMOUS_RESEARCHED_REVISION='research:'+hashlib.sha256(b'NIST SEMATECH e-Handbook 1.3.3.14 Histogram; Microsoft Excel Histogram; France Travail H1502; declared integer class distribution v1; Microsoft Planner task checklist and Atlassian project closure; M1402 interactive local handover v2').hexdigest()
 def register_autonomous_needs(db):
     db.execute("CREATE TABLE IF NOT EXISTS discovery_needs(id TEXT PRIMARY KEY, occupation TEXT, title TEXT, benefit TEXT, source_revision TEXT)")
     added=0
@@ -253,7 +254,8 @@ def public_specific_occupations(db):
             JOIN innovation_needs i ON i.id=l.contract_id WHERE n.id=? AND i.status='design_approved'""",(need,)):
             spec=json.loads(raw)
             if occupation==job and spec=={"kind":kind} and contract==hashlib.sha256(raw.encode()).hexdigest() and titan_innovation.capability_verified(db,contract,spec):
-                result.setdefault("FLUX-PY-INNOV-"+contract.upper(),set()).add(job)
+                from standalone_format import KIND,SKU
+                result.setdefault(SKU if kind==KIND else "FLUX-PY-INNOV-"+contract.upper(),set()).add(job)
     return {sku:sorted(codes) for sku,codes in result.items()}
 
 

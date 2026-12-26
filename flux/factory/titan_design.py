@@ -17,4 +17,8 @@ def seed(db):
             "outputs":columns.split(","),
             "acceptance_tests":{"fixture":fixture,"expected":expected}
         })
+    import standalone_format as standalone
+    if standalone.approved_contracts(db):
+        titan_queue.enqueue(db,standalone.task_spec())
     return titan_queue.metrics(db)
+
