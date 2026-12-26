@@ -98,7 +98,7 @@ class DiagnosticsTests(unittest.TestCase):
             self.assertLessEqual(len(zlib.compress(json.dumps(extreme,separators=(",",":")).encode(),9)),446)
 
     def test_catalogue_gap_indices_are_exact_private_read_only_and_rotating(self):
-        import hashlib,sqlite3
+        import hashlib,sqlite3,contextlib
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);source=root/"flux"/"metiers";source.mkdir(parents=True)
             state=root/"data";state.mkdir()
@@ -108,7 +108,7 @@ class DiagnosticsTests(unittest.TestCase):
             (source/"systems.json").write_bytes(sysraw);(source/"lots.json").write_bytes(lotraw)
             rev=hashlib.sha256(sysraw).hexdigest();lotrev=hashlib.sha256(lotraw).hexdigest()
             def key(occupation,title,benefit):return hashlib.sha256(json.dumps([occupation,title,benefit],ensure_ascii=False).encode()).hexdigest()
-            with sqlite3.connect(state/"titan-queue.db") as db:
+            with contextlib.closing(sqlite3.connect(state/"titan-queue.db")) as db:
                 db.executescript("""CREATE TABLE discovery_needs(id TEXT,source_revision TEXT);
                     CREATE TABLE local_design_attempts(need_id TEXT,status TEXT,design_revision INTEGER);
                     CREATE TABLE local_design_gaps(need_id TEXT,design_revision INTEGER,gap TEXT);
