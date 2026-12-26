@@ -1147,6 +1147,19 @@
       "sha256": "6fcf28046a2811fc98f891b03022aa894daa8443fa4695a6a3e4eadfe9fdd3ec"
     },
     {
+      "sku": "FLUX-PY-INNOV-4D50FD8B9F68848C94EC2C4155A2DE799FA7665C861F5A77A816B3F0F083BFF0",
+      "title": "Affectation exacte du parc de location aux réservations simultanées",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "438d26f2fdd441ae44e29175f55a21502325391b24abf3d1e40c83dd69e63523",
+      "occupation_codes": [
+        "D1204"
+      ],
+      "description": "Affecte un parc d’équipements disponibles à des réservations simultanées selon les compatibilités et coûts déclarés. Maximise le nombre de réservations couvertes, puis minimise le coût total ; distingue absence de matériel compatible et capacité insuffisante. Ne modifie aucune réservation."
+    },
+    {
       "sku": "FLUX-PY-INNOV-5507F51DDB3B38A01274BA0D8737788DDC514BABCE949D4187B19E73C32B3384",
       "title": "Calcul des durées cumulées d’arrêt",
       "brand": "LEVIF FLUX",
