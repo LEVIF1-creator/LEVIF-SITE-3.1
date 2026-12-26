@@ -1907,3 +1907,56 @@ _PCHART_EXAMPLE=''.join(f'baseline,P,B{i:02d},100,10\n' for i in range(20))+'mon
 WORKFLOWS['QUALITY-EXACT-PCHART-REVIEW']=(_PCHART_HEADER,_PCHART_OUTPUT,_PCHART_EXAMPLE,[['P','M1','100','20','20','2000','200','0','20','100','9','above_upper'],['P','M2','100','1','20','2000','200','0','20','9','1','no_single_point_signal'],['P','M3','100','0','20','2000','200','0','20','100','9','below_lower']],PCHART_EXACT)
 GUIDES['QUALITY-EXACT-PCHART-REVIEW']=('Contrôle statistique des proportions non conformes à effectif variable','Déclarer un groupe par procédé homogène et échantillons indépendants : baseline pour historique de référence et monitor pour les échantillons ultérieurs, avec identifiants distincts, effectif total et nombre d’unités non conformes (une unité comptée une seule fois). Baseline d’au moins 20 échantillons, taux ni nul ni unitaire, et effectifs attendus d’au moins cinq unités conformes et cinq non conformes, règle prudente retenue pour le modèle normal. Si un point historique dépasse déjà trois écarts-types, la référence est à revoir et les points nouveaux ne sont pas interprétés. Le seuil entier inférieur et supérieur correspond au dernier ou premier nombre d’unités STRICTEMENT hors de la limite à trois écarts-types, calculé sans arrondi ; valeur vide si aucun compte de 0 à n ne peut dépasser ce côté. z² est une fraction exacte ; un point exactement sur la limite ne déclenche pas de signal. Ce diagnostic ne teste pas toutes les causes de non-stationnarité, autocorrélations, dérives ou sous/surdispersion. L’absence de signal ne prouve ni maîtrise du procédé ni conformité contractuelle ou réglementaire. Ne valide aucun lot, ne décide d’aucun contrôle de sécurité, ne remplace aucun contrôle qualité. Aucun système externe modifié.')
 DESCRIPTIONS['QUALITY-EXACT-PCHART-REVIEW']='Analyse les changements de proportion d’unités non conformes sur des échantillons de tailles variables, avec une référence séparée, limites entières exactes et signalement des effectifs insuffisants. Repère les écarts à examiner sans approuver ni refuser un lot.'
+
+# Exact multi-recipe purchasing demand, with declared usable yields.
+MENU_INGREDIENT_EXACT = """import re,math
+from fractions import Fraction
+from collections import defaultdict
+ident=re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}')
+recipes={};lines={};stock={};units={};used=set()
+def check_id(v):
+    if not ident.fullmatch(v):raise ValueError('invalid identifier')
+def num(v,low=0,high=10**9):
+    if not re.fullmatch(r'[0-9]{1,10}',v):raise ValueError('invalid integer')
+    n=integer(v)
+    if not low<=n<=high:raise ValueError('integer outside bound')
+    return n
+for r in rows:
+    kind,p,recipe,item,unit=(r[k] for k in ('kind','plan','recipe','ingredient','unit'));check_id(p)
+    if kind=='recipe':
+        check_id(recipe)
+        if any(r[k] for k in ('ingredient','unit','net_qty','yield_bp','stock_qty','pack_qty','price_cents')) or (p,recipe) in recipes:raise ValueError('invalid or duplicate recipe')
+        recipes[p,recipe]=(num(r['base_servings'],1),num(r['target_servings']))
+    elif kind in ('ingredient','supply'):
+        check_id(item)
+        if unit not in ('g','ml','unit'):raise ValueError('explicit compatible unit required')
+        key=(p,item)
+        if units.setdefault(key,unit)!=unit:raise ValueError('incompatible ingredient unit')
+        if kind=='ingredient':
+            check_id(recipe)
+            if any(r[k] for k in ('base_servings','target_servings','stock_qty','pack_qty','price_cents')) or (p,recipe,item) in lines:raise ValueError('invalid or duplicate ingredient')
+            lines[p,recipe,item]=(num(r['net_qty'],1),num(r['yield_bp'],1,10000));used.add((p,recipe))
+        else:
+            if any(r[k] for k in ('recipe','base_servings','target_servings','net_qty','yield_bp')) or key in stock:raise ValueError('invalid or duplicate supply')
+            stock[key]=(num(r['stock_qty']),num(r['pack_qty'],1),num(r['price_cents']))
+    else:raise ValueError('invalid row kind')
+if used!=set(recipes):raise ValueError('missing recipe or recipe lines')
+net=defaultdict(Fraction);gross=defaultdict(Fraction);count=defaultdict(int)
+for (p,recipe,item),(qty,yield_bp) in lines.items():
+    base,target=recipes[p,recipe];key=p,item
+    count[key]+=1
+    if count[key]>64:raise ValueError('ingredient exceeds 64 recipe lines')
+    demand=Fraction(qty*target,base);net[key]+=demand;gross[key]+=demand*10000/yield_bp
+for key in sorted(net):
+    p,item=key;n,g=net[key],gross[key]
+    if key not in stock:extra=['','','','','','','missing_supply']
+    else:
+        have,pack,cents=stock[key];needed=max(Fraction(0),g-have);packs=math.ceil(needed/pack);surplus=have+packs*pack-g
+        extra=[have,packs,packs*pack,packs*cents,surplus.numerator,surplus.denominator,'purchase_required' if packs else 'stock_sufficient']
+    out.append([p,item,units[key],count[key],n.numerator,n.denominator,g.numerator,g.denominator,*extra])"""
+_MENU_HEADER='kind,plan,recipe,ingredient,unit,base_servings,target_servings,net_qty,yield_bp,stock_qty,pack_qty,price_cents'
+_MENU_OUTPUT='plan,ingredient,unit,recipe_lines,net_num,net_den,gross_num,gross_den,stock_qty,packs,ordered_qty,cost_cents,surplus_num,surplus_den,status'
+_MENU_EXAMPLE='recipe,P,R1,,,10,15,,,,,\nrecipe,P,R2,,,4,2,,,,,\ningredient,P,R1,I,g,,,300,7500,,,\ningredient,P,R2,I,g,,,200,10000,,,\nsupply,P,,I,g,,,,,100,250,300\n'
+WORKFLOWS['CATERING-EXACT-MENU-PURCHASE']=(_MENU_HEADER,_MENU_OUTPUT,_MENU_EXAMPLE,[['P','I','g','2','550','1','700','1','100','3','750','900','150','1','purchase_required']],MENU_INGREDIENT_EXACT)
+GUIDES['CATERING-EXACT-MENU-PURCHASE']=('Plan exact des achats d’ingrédients pour plusieurs recettes','Déclarer un plan indépendant par service ou période, recette avec rendement de référence en portions et nombre prévu ; chaque ligne ingrédient indique une quantité NETTE pour le rendement de référence et le rendement utilisable déclaré en points de base (1 à 10000). Un même ingrédient utilise exclusivement g, ml ou unit, sans conversion implicite. Les besoins bruts sont additionnés sous forme de fractions exactes AVANT tout arrondi. Stock réellement utilisable, conditionnement et prix par conditionnement en centimes sont déclarés dans supply ; le logiciel calcule le plus petit nombre entier de conditionnements complémentaires, coût estimé et surplus exact. Ligne supply manquante signalée sans inventer un stock. Maximum 64 recettes contributrices par ingrédient ; les montants sont des estimations sur le même prix et la même devise. N’ajuste pas les assaisonnements, ne garantit pas la qualité d’une recette, ne vérifie ni allergènes, péremption, hygiène, nutrition, température ou sécurité alimentaire et ne réalise aucune commande. Le professionnel valide les recettes, rendements, stocks et achats.')
+DESCRIPTIONS['CATERING-EXACT-MENU-PURCHASE']='Consolide les besoins d’ingrédients de plusieurs recettes, ajuste les rendements déclarés, déduit le stock utilisable et calcule les conditionnements à prévoir sans arrondis intermédiaires. Indique les coûts estimés et les données manquantes, sans effectuer de commande.'
