@@ -90,14 +90,14 @@ class ExactDeliveryRouteTests(unittest.TestCase):
         from contextlib import closing
         with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(':memory:')) as db:
             root=Path(d)
-            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],18)
+            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],19)
             self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],0)
-            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':18})
-            self.assertEqual(discovery.route_contracts(db)['new_contracts'],18)
+            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':19})
+            self.assertEqual(discovery.route_contracts(db)['new_contracts'],19)
             self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],10)
-            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],8)
-            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],18)
-            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['D1408'],['E1107'],['E1308'],['G1602'],['H1403'],['H1502'],['H1502'],['H2206'],['H2502'],['I1102'],['I1103'],['I1401'],['M1101'],['M1203'],['N1303'],['N1303'],['N4105']])
+            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],9)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],19)
+            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['D1408'],['E1107'],['E1308'],['G1602'],['H1403'],['H1502'],['H1502'],['H1502'],['H2206'],['H2502'],['I1102'],['I1103'],['I1401'],['M1101'],['M1203'],['N1303'],['N1303'],['N4105']])
             self.assertEqual(discovery.route_contracts(db)['new_contracts'],0)
 
     def test_exact_delivery_coverage_and_return_against_exhaustive_oracle(self):
@@ -1051,3 +1051,62 @@ class IntermittentDemandTests(unittest.TestCase):
             long=[1000000000,0,1000000000]+[0]*727;result=run([['L',t,x] for t,x in enumerate(long,1)],'long')[0];self.assertEqual(result[9],'0');self.assertEqual(result[-1],'zero_only_holdout');self.assertGreater(int(result[8]),0)
             invalids=[[['I',1,5],['I',3,2]],[['I',1,5],['I',1,5]],[['I',1,-1]],[['I',731,1]],[['I',1,1000000001]]]
             for i,bad in enumerate(invalids):run(bad,f'invalid{i}',False)
+
+
+class RightCensoredReliabilityTests(unittest.TestCase):
+    def test_exact_risk_sets_greenwood_quantiles_and_restricted_mean(self):
+        import csv,random,subprocess,sys,time
+        from build_utilities import CURATED_WORKFLOWS,source
+        from pilot_qualification import independent_workload
+        from fractions import Fraction
+        from decimal import Decimal,localcontext,ROUND_HALF_UP
+        from math import prod
+
+        def km_oracle(cohort,obs,horizon):
+            n=len(obs);times=sorted({t for t,_ in obs});curve=[]
+            def rnd(f,scale):
+                q,r=divmod(f.numerator*scale,f.denominator);return q+int(2*r>=f.denominator)
+            def direct(t):
+                factors=[];terms=[];fail_count=0
+                for x in times:
+                    if x>t:break
+                    d=sum(1 for tt,ev in obs if tt==x and ev=='failure');risk=sum(tt>=x for tt,_ in obs)
+                    if d:
+                        factors.append(Fraction(risk-d,risk));fail_count+=d
+                        if d<risk:terms.append(Fraction(d,risk*(risk-d)))
+                s=prod(factors,start=Fraction(1));se=''
+                if fail_count and 0<s<1:
+                    v=s*s*sum(terms)
+                    with localcontext() as ctx:
+                        ctx.prec=80;se=int((Decimal(v.numerator)/Decimal(v.denominator)).sqrt().__mul__(Decimal(1000000)).quantize(Decimal(1),rounding=ROUND_HALF_UP))
+                return s,se
+            for t in times:
+                d=sum(tt==t and ev=='failure' for tt,ev in obs);c=sum(tt==t and ev=='right_censored' for tt,ev in obs);risk=sum(tt>=t for tt,_ in obs);survival,se=direct(t)
+                curve.append([cohort,'curve',t,n,risk,d,c,rnd(survival,1000000),se,'','','','','failure_observed' if d else 'right_censor_only'])
+            q=[next((t for t in times if direct(t)[0]<=threshold),'') for threshold in (Fraction(3,4),Fraction(1,2),Fraction(1,4))];f=sum(e=='failure' for _,e in obs);c=n-f
+            if horizon>times[-1]:hvalues=['','',''];code='horizon_beyond_followup'
+            else:
+                boundaries=sorted({0,horizon,*[t for t in times if 0<t<horizon]});integral=sum((b-a)*direct(a)[0] for a,b in zip(boundaries,boundaries[1:]));s,se=direct(horizon);hvalues=[rnd(s,1000000),se,rnd(integral,1000)]
+                code='no_observed_failures' if not f else 'median_not_reached' if q[1]=='' else 'observational_estimate'
+            return curve+[[cohort,'summary',horizon,n,'',f,c,*hvalues,*q,code]]
+        h,o,_,_,body=CURATED_WORKFLOWS['QUALITY-EXACT-RIGHT-CENSORED-RELIABILITY']
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve();app=root/'app.py';app.write_text(source(h,o,body),encoding='utf8')
+            def run(rows,name,ok=True):
+                src=root/(name+'-in.csv');dst=root/(name+'-out.csv')
+                with src.open('w',newline='',encoding='utf8') as stream:csv.writer(stream).writerows([h.split(',')]+rows)
+                r=subprocess.run([sys.executable,'-I',str(app),str(src),str(dst)],capture_output=True,timeout=60)
+                if not ok:self.assertNotEqual(r.returncode,0);self.assertFalse(dst.exists());return
+                self.assertEqual(r.returncode,0,r.stderr.decode(errors='replace'))
+                with dst.open(newline='',encoding='utf8') as stream:return list(csv.reader(stream))[1:]
+            rng=random.Random(157);cases={'A':[(2,'failure'),(2,'right_censored'),(4,'failure'),(5,'right_censored')],'B':[(5,'right_censored')]*4,'C':[(0,'failure')]*3,'D':[(10,'failure'),(10,'failure')]}
+            for i in range(150):cases[f'R{i:03d}']=[(rng.randrange(0,20),rng.choice(['failure','right_censored'])) for _ in range(rng.randrange(1,30))]
+            rows=[[k,f'U{i}',t,e,7] for k,obs in cases.items() for i,(t,e) in enumerate(obs)];rng.shuffle(rows)
+            expected=[[str(v) for v in x] for k,obs in sorted(cases.items()) for x in km_oracle(k,obs,7)]
+            actual=run(rows,'random');self.assertEqual(actual,expected);rng.shuffle(rows);self.assertEqual(run(rows,'reordered'),actual)
+            dense,expected=independent_workload('km_reliability',4);start=time.perf_counter();self.assertEqual(run(dense,'dense'),[[str(v) for v in r] for r in expected]);print('Right censored reliability 20000 rows local milliseconds',round((time.perf_counter()-start)*1000),flush=True)
+            # Fully observed cohort: ordinary mean restricted at final follow-up.
+            result=run([['M','U1',0,'failure',4],['M','U2',2,'failure',4],['M','U3',4,'failure',4]],'complete')[-1];self.assertEqual(result[9],'2000');self.assertEqual(result[11],'2');self.assertEqual(result[7],'0')
+            sample=['A','U1',2,'failure',4]
+            for i,bad in enumerate([[sample,sample],[sample,['B','U2',4,'failure',5]],[['A','U1',2,'interval_censored',4]],[['A','U1',-1,'failure',4]],[['A','U1',1,'right_censored',0]]]):run(bad,f'invalid{i}',False)
+            big=[['L',f'U{i}',i,'failure' if i%2 else 'right_censored',2500] for i in range(1,5001)];t=time.perf_counter();curve=run(big,'maximum');self.assertEqual(len(curve),5001);self.assertTrue(all(len(v)<200 for row in curve for v in row));print('5000 observation cohort local milliseconds',round((time.perf_counter()-t)*1000),flush=True)

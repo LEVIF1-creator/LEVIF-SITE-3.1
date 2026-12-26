@@ -2133,3 +2133,55 @@ _SPARSE_EXAMPLE='A,1,0\nA,2,0\nA,3,0\nA,4,5\nA,5,0\nA,6,0\nA,7,0\nA,8,5\nA,9,0\n
 WORKFLOWS['SUPPLY-INTERMITTENT-DEMAND-BACKTEST']=(_SPARSE_HEADER,_SPARSE_OUTPUT,_SPARSE_EXAMPLE,[['A', '24', '6', '0', '16', '8', '10', '1250', '1125', '1689', '14973', '14500', '16447', '-747', '-1000', '-127', 'croston_sba', '1125', 'backtest_compared'], ['B', '24', '0', '24', '', '', '', '0', '0', '0', '', '', '', '', '', '', '', '', 'insufficient_training_history'], ['C', '28', '2', '25', '20', '8', '0', '214', '2250', '10', '2063', '18000', '236', '2063', '18000', '236', '', '', 'zero_only_holdout']],SPARSE_DEMAND)
 GUIDES['SUPPLY-INTERMITTENT-DEMAND-BACKTEST']=("Comparaison de modèles pour demandes intermittentes","Fournir un identifiant article et une série complète de périodes égales numérotées à partir de 1, jusqu’à 730, avec quantité observée entière non négative ; un vrai zéro doit être déclaré et une période manquante est refusée. Ne pas traiter absence de données, rupture de stock ou demande censurée comme zéro. Trois prévisions à un pas : moyenne cumulative, approximation Croston-SBA avec lissages de 0,2 et facteur 0,9, TSB avec lissages taille/probabilité de 0,2. Initialisation au premier événement positif : taille observée, intervalle égal au numéro de période, probabilité inverse ; avant la première demande, zéro. TSB actualise la probabilité à chaque nouvelle période ; SBA n’actualise taille et intervalle que lors d’une demande positive. États rationnels exacts, prévisions positives arrondies au millième d’unité, demi vers le haut. Sur au moins 24 périodes et deux événements en apprentissage, réserver le dernier quart (au moins huit) pour tester les prévisions chronologiques, sans aucune observation future. Les prédictions sont actualisées après chaque observation ; erreurs absolues cumulées et biais signés (prévu moins observé) au millième d’unité, somme réelle de validation et prévisions suivantes pour chaque modèle. Choix indicatif par somme absolue minimale puis magnitude du biais, égalité départagée dans l’ordre moyenne, SBA, TSB et signalée. Si apprentissage insuffisant ou validation entièrement à zéro, aucun modèle sélectionné. Ne fournit ni intervalle de confiance, ni saisonnalité/causalité, ni seuil de sécurité, ni quantité de commande, ni garantie de demande future ou de disponibilité. Les paramètres fixes sont une comparaison de modèles définie, pas un modèle automatiquement calibré sur les données du client. Contrôler les ruptures, la variabilité et l’utilité des résultats selon les coûts de manque et de surplus. Aucune action sur le stock.")
 DESCRIPTIONS['SUPPLY-INTERMITTENT-DEMAND-BACKTEST']="Compare trois modèles de prévision pour articles à demande irrégulière sur des périodes historiques complètes, avec test chronologique sans données futures, erreurs et biais mesurés. Signale les données insuffisantes plutôt que recommander un achat."
+
+
+# Nonparametric observed reliability under right censoring; no operational safety decisions.
+KM_RELIABILITY = """import re,math
+from fractions import Fraction
+from collections import defaultdict
+ident=re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}')
+groups=defaultdict(dict);horizon=None
+for r in rows:
+    g,u,e=(r[k] for k in ('cohort','unit_id','event'))
+    t,limit=(integer(r[k]) for k in ('observed_hours','horizon_hours'))
+    if not ident.fullmatch(g) or not ident.fullmatch(u) or e not in ('failure','right_censored') or not 0<=t<=1000000000 or not 1<=limit<=1000000000 or u in groups[g]:raise ValueError('invalid or duplicate observation')
+    if horizon is None:horizon=limit
+    if horizon!=limit:raise ValueError('use one common horizon in the entire file')
+    groups[g][u]=(t,e)
+    if len(groups[g])>5000:raise ValueError('cohort exceeds 5000 observations; review sampling design')
+
+def rounded(f,scale):
+    x=f*scale;return (2*x.numerator+x.denominator)//(2*x.denominator)
+def se_ppm(survival,greenwood,failures):
+    if not failures or not 0<survival<1:return ''
+    v=survival*survival*greenwood*1000000000000
+    k=math.isqrt(v.numerator//v.denominator)
+    return k+int(4*v.numerator>=v.denominator*(2*k+1)**2)
+for g,units in sorted(groups.items()):
+    times=defaultdict(lambda:[0,0]);n=len(units);risk=n
+    for t,event in units.values():times[t][0 if event=='failure' else 1]+=1
+    S=Fraction(1);G=Fraction(0);area=Fraction(0);previous=0;total_f=total_c=0;quantiles=['','',''];hs=None;hg=None;hf=0
+    for t,(fail,cens) in sorted(times.items()):
+        if previous<horizon:area+=S*(min(t,horizon)-previous)
+        if t>horizon and hs is None:hs=S;hg=G;hf=total_f
+        total_f+=fail;total_c+=cens
+        if fail:
+            if fail<risk:G+=Fraction(fail,risk*(risk-fail))
+            S*=Fraction(risk-fail,risk)
+            for i,threshold in enumerate((Fraction(3,4),Fraction(1,2),Fraction(1,4))):
+                if quantiles[i]=='' and S<=threshold:quantiles[i]=t
+        out.append([g,'curve',t,n,risk,fail,cens,rounded(S,1000000),se_ppm(S,G,total_f),'','','','','failure_observed' if fail else 'right_censor_only'])
+        risk-=fail+cens;previous=t
+    if horizon>previous:
+        hvalues=['','',''];state='horizon_beyond_followup'
+    else:
+        if hs is None:hs=S;hg=G;hf=total_f
+        hvalues=[rounded(hs,1000000),se_ppm(hs,hg,hf),rounded(area,1000)]
+        state='no_observed_failures' if not total_f else 'median_not_reached' if quantiles[1]=='' else 'observational_estimate'
+    out.append([g,'summary',horizon,n,'',total_f,total_c,*hvalues,*quantiles,state])"""
+_KM_HEADER='cohort,unit_id,observed_hours,event,horizon_hours'
+_KM_OUTPUT='cohort,kind,time_hours,sample_size,at_risk,failures,right_censored,survival_ppm,greenwood_se_ppm,restricted_mean_millihours,q1_hours,median_hours,q3_hours,status'
+_KM_EXAMPLE='A,U0,2,failure,4\nA,U1,2,right_censored,4\nA,U2,4,failure,4\nA,U3,5,right_censored,4\nB,U0,5,right_censored,4\nB,U1,5,right_censored,4\nB,U2,5,right_censored,4\nB,U3,5,right_censored,4\nC,U0,0,failure,4\nC,U1,0,failure,4\nC,U2,0,failure,4\nD,U0,4,failure,4\nD,U1,4,failure,4\nD,U2,4,failure,4\n'
+WORKFLOWS['QUALITY-EXACT-RIGHT-CENSORED-RELIABILITY']=(_KM_HEADER,_KM_OUTPUT,_KM_EXAMPLE,[['A', 'curve', '2', '4', '4', '1', '1', '750000', '216506', '', '', '', '', 'failure_observed'], ['A', 'curve', '4', '4', '2', '1', '0', '375000', '286411', '', '', '', '', 'failure_observed'], ['A', 'curve', '5', '4', '1', '0', '1', '375000', '286411', '', '', '', '', 'right_censor_only'], ['A', 'summary', '4', '4', '', '2', '2', '375000', '286411', '3500', '2', '4', '', 'observational_estimate'], ['B', 'curve', '5', '4', '4', '0', '4', '1000000', '', '', '', '', '', 'right_censor_only'], ['B', 'summary', '4', '4', '', '0', '4', '1000000', '', '4000', '', '', '', 'no_observed_failures'], ['C', 'curve', '0', '3', '3', '3', '0', '0', '', '', '', '', '', 'failure_observed'], ['C', 'summary', '4', '3', '', '3', '0', '', '', '', '0', '0', '0', 'horizon_beyond_followup'], ['D', 'curve', '4', '3', '3', '3', '0', '0', '', '', '', '', '', 'failure_observed'], ['D', 'summary', '4', '3', '', '3', '0', '0', '', '4000', '4', '4', '4', 'observational_estimate']],KM_RELIABILITY)
+GUIDES['QUALITY-EXACT-RIGHT-CENSORED-RELIABILITY']=("Analyse empirique de durées jusqu’à la première défaillance avec censure à droite","Fournir un identifiant cohorte et unité non nominatif, durée d’observation en heures entières, événement failure (première défaillance observée) ou right_censored (observation terminée sans cette défaillance), et un horizon commun en heures pour toutes les cohortes. Unités distinctes indépendantes, observations démarrant au même âge de référence, cohorte homogène et censure non informative ; ne pas assimiler pannes inconnues, censure à gauche/par intervalle, événements concurrents ou observations répétées à une censure à droite. Calcul Kaplan-Meier par ensemble à risque, défaillances avant retraits en cas d’égalité des heures. Survie estimée au millionième avec arrondi demi vers le haut, erreur-type de Greenwood au millionième seulement après une défaillance et pour 0<S<1 ; absence d’incertitude affichée ne signifie jamais absence de risque. Quantiles Q1, médiane, Q3 correspondent à la première heure observée où survie <= 0,75 / 0,50 / 0,25 ; absents si seuil non atteint, calculés sur toute la cohorte. Moyenne restreinte en millièmes d’heure = intégrale exacte de la courbe jusqu’à horizon, niveau de survie et erreur-type sur cet horizon ; aucune extrapolation si horizon au-delà du dernier suivi, même survie estimée nulle. Résumé indique la taille, événements et censures totaux, et avertit en cas de médiane non atteinte ou aucune défaillance. Les lignes curve indiquent l’ensemble à risque juste avant l’heure et les événements de cette heure. Limite 5 000 unités par cohorte, pas de réduction d’échantillon automatique. Comparaison descriptive seulement ; aucune comparaison significative, intervalle de confiance, modèle de durée extrapolée, MTBF d’un système réparable ou règle de maintenance/sécurité. Ne décide jamais d’une remise en service, durée de vie garantie ou autorisation réglementaire. Les professionnels valident la collecte et l’interprétation.")
+DESCRIPTIONS['QUALITY-EXACT-RIGHT-CENSORED-RELIABILITY']="Analyse les durées observées jusqu’à la première défaillance, y compris les observations terminées sans défaillance. Produit une courbe de survie empirique, des quantiles et une moyenne restreinte à un horizon commun, signale les limites d’observation sans prescrire de maintenance."
