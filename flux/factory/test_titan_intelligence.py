@@ -90,14 +90,14 @@ class ExactDeliveryRouteTests(unittest.TestCase):
         from contextlib import closing
         with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(':memory:')) as db:
             root=Path(d)
-            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],19)
+            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],20)
             self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],0)
-            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':19})
-            self.assertEqual(discovery.route_contracts(db)['new_contracts'],19)
+            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':20})
+            self.assertEqual(discovery.route_contracts(db)['new_contracts'],20)
             self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],10)
-            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],9)
-            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],19)
-            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['D1408'],['E1107'],['E1308'],['G1602'],['H1403'],['H1502'],['H1502'],['H1502'],['H2206'],['H2502'],['I1102'],['I1103'],['I1401'],['M1101'],['M1203'],['N1303'],['N1303'],['N4105']])
+            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],10)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],20)
+            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['D1408'],['E1107'],['E1308'],['G1602'],['H1403'],['H1502'],['H1502'],['H1502'],['H2206'],['H2502'],['I1102'],['I1103'],['I1401'],['M1101'],['M1101'],['M1203'],['N1303'],['N1303'],['N4105']])
             self.assertEqual(discovery.route_contracts(db)['new_contracts'],0)
 
     def test_exact_delivery_coverage_and_return_against_exhaustive_oracle(self):
@@ -1110,3 +1110,39 @@ class RightCensoredReliabilityTests(unittest.TestCase):
             sample=['A','U1',2,'failure',4]
             for i,bad in enumerate([[sample,sample],[sample,['B','U2',4,'failure',5]],[['A','U1',2,'interval_censored',4]],[['A','U1',-1,'failure',4]],[['A','U1',1,'right_censored',0]]]):run(bad,f'invalid{i}',False)
             big=[['L',f'U{i}',i,'failure' if i%2 else 'right_censored',2500] for i in range(1,5001)];t=time.perf_counter();curve=run(big,'maximum');self.assertEqual(len(curve),5001);self.assertTrue(all(len(v)<200 for row in curve for v in row));print('5000 observation cohort local milliseconds',round((time.perf_counter()-t)*1000),flush=True)
+
+class ExactLabelReviewTests(unittest.TestCase):
+    def test_exact_candidates_against_exhaustive_reference(self):
+        import random,time,csv,subprocess,tempfile,sys
+        from fractions import Fraction
+        from pathlib import Path
+        from build_utilities import CURATED_WORKFLOWS,source
+        from pilot_qualification import independent_workload
+        h,o,_,_,body=CURATED_WORKFLOWS['PROCUREMENT-EXACT-LABEL-REVIEW']
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve();app=root/'app.py';app.write_text(source(h,o,body),encoding='utf8')
+            def run(rows,name,ok=True):
+                inp=root/(name+'-in.csv');outp=root/(name+'-out.csv')
+                with inp.open('w',newline='',encoding='utf8') as stream:csv.writer(stream).writerows([h.split(',')]+rows)
+                p=subprocess.run([sys.executable,'-I',str(app),str(inp),str(outp)],capture_output=True,timeout=60)
+                if not ok:self.assertNotEqual(p.returncode,0);self.assertFalse(outp.exists());return
+                self.assertEqual(p.returncode,0,p.stderr.decode(errors='replace'))
+                with outp.open(newline='',encoding='utf8') as stream:return list(csv.reader(stream))[1:]
+            rng=random.Random(158);vocab=['acier','vis','alu','joint','cuivre','noir','long','m10','m12','boulon'];rows=[];expected=[]
+            def roundbp(score):
+                q,r=divmod(score.numerator*10000,score.denominator);return q+int(r*2>=score.denominator)
+            for i in range(150):
+                fam=f'F{i:03d}';references={f'R{j:02d}':set(rng.sample(vocab,rng.randrange(1,8))) for j in range(rng.randrange(1,20))}
+                rows.extend(['reference',fam,k,' '.join(sorted(v)),''] for k,v in references.items())
+                for j in range(6):
+                    q=f'Q{j:02d}';tokens=set(rng.sample(vocab,rng.randrange(1,8)));threshold=rng.randrange(1,10001);rows.append(['query',fam,q,' '.join(sorted(tokens)),threshold]);scores=[(Fraction(len(tokens&ref),len(tokens|ref)),rid) for rid,ref in references.items()];matches=sorted([x for x in scores if x[0]>=Fraction(threshold,10000)],reverse=True)
+                    if not matches:expected.append([fam,q,'','','',0,0,'no_match_above_threshold']);continue
+                    best=matches[0][0];ties=sum(score==best for score,_ in matches);expected.append([fam,q,matches[0][1] if ties==1 else '',roundbp(best),roundbp(matches[1][0]) if len(matches)>1 else '',len(matches),ties,'unique_review_candidate' if ties==1 else 'ambiguous_review_required'])
+            rng.shuffle(rows);actual=run(rows,'random');self.assertEqual(actual,[[str(v) for v in x] for x in expected]);rng.shuffle(rows);self.assertEqual(run(rows,'reverse'),actual)
+            cases=[['reference','A','R1','Écrou acier',''],['reference','A','R2','ACIER ecrou',''],['query','A','Q','acier écrou',10000],['query','B','Q','ecrou acier',1]]
+            self.assertEqual(run(cases,'accent'),[['A','Q','','10000','10000','2','2','ambiguous_review_required'],['B','Q','','','','0','0','no_reference_family']])
+            for i,bad in enumerate([[cases[0],cases[0]], [['query','A','Q','vis',0]], [['reference','A','R','---','']], [['reference','A','R','vis',1]], [['query','A','Q','a'*201,1]]]):run(bad,f'invalid{i}',False)
+            dense,expected=independent_workload('label_review',4);start=time.perf_counter();self.assertEqual(run(dense,'dense'),[[str(v) for v in row] for row in expected]);print('Label review 20 000 rows local milliseconds',round((time.perf_counter()-start)*1000),flush=True)
+            # Refuse the full file instead of truncating candidate comparisons.
+            over=[['reference','A',f'R{i}','common',''] for i in range(2300)]+[['query','A',f'Q{i}','common',1] for i in range(2300)]
+            run(over,'overbudget',False)

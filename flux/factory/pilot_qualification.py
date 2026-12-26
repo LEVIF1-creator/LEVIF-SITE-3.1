@@ -269,6 +269,7 @@ PRODUCT_PROFILES=(
     ('fleet_energy_exact','FLEET-EXACT-ENERGY-ALLOCATION','10C0381720D97107B762B8ABBAB4A3B7C3154CE537CAFD5DC2CAF0C78258D6FB',None),
     ('sparse_demand','SUPPLY-INTERMITTENT-DEMAND-BACKTEST','8D7BF35B72C73102F263E92ACDD154A791B2B9EECA63F4EF6974B56C2BB9D698',None),
     ('km_reliability','QUALITY-EXACT-RIGHT-CENSORED-RELIABILITY','77B2412AFB255879A9560D593746DD3DA08E8E261A36E2600B70F7CA6146E30F',None),
+    ('label_review','PROCUREMENT-EXACT-LABEL-REVIEW','69E789EBB7ACF41E7269BB0D4A36DFCC46C4BBEA57D3EA40840E208B84638288',None),
 )
 
 def independent_workload(profile,scale=1):
@@ -280,6 +281,31 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='label_review':
+        from unicodedata import normalize,category
+        def tokenize(text):
+            normalized=normalize('NFKD',text.casefold());words=[];current=''
+            for char in normalized:
+                if category(char).startswith('M'):continue
+                if char.isalnum():current+=char
+                elif current:words.append(current);current=''
+            if current:words.append(current)
+            return set(words)
+        references=['Vis acier inox','Vis acier zingué','Vis acier inox','Boulon noir M10','Écrou laiton']
+        queries=[('Acier inox vis',5000),('Vis acier zingué',5000),('Écrou laiton',10000),('Boulon noir M12',5000),('Joint cuivre',1000)]
+        def rnd(f):
+            q,r=divmod(10000*f.numerator,f.denominator);return q+int(2*r>=f.denominator)
+        for i in range(500*scale):
+            g=f'F{i:05d}'
+            inputs.extend(['reference',g,f'R{j}',label,''] for j,label in enumerate(references))
+            for j,(label,threshold) in enumerate(queries):
+                inputs.append(['query',g,f'Q{j}',label,threshold]);wanted=tokenize(label)
+                ranked=sorted([(Fraction(len(wanted&tokenize(ref)),len(wanted|tokenize(ref))),f'R{k}') for k,ref in enumerate(references)],reverse=True)
+                accepted=[(score,rid) for score,rid in ranked if score>=Fraction(threshold,10000)]
+                if not accepted:outputs.append([g,f'Q{j}','','','',0,0,'no_match_above_threshold']);continue
+                best=accepted[0][0];ties=sum(score==best for score,_ in accepted)
+                outputs.append([g,f'Q{j}',accepted[0][1] if ties==1 else '',rnd(best),rnd(accepted[1][0]) if len(accepted)>1 else '',len(accepted),ties,'unique_review_candidate' if ties==1 else 'ambiguous_review_required'])
+        return list(reversed(inputs)),outputs
     if profile=='km_reliability':
         from fractions import Fraction
         from decimal import Decimal,localcontext,ROUND_HALF_UP
@@ -1306,7 +1332,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"),(66,67,"product_quality_new_twentysixth"),(67,68,"product_quality_new_twentyseventh"),(68,69,"product_quality_new_twentyeighth"),(69,70,"product_quality_new_twentyninth"),(70,71,"product_quality_new_thirtieth"),(71,72,"product_quality_new_thirtyfirst"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"),(66,67,"product_quality_new_twentysixth"),(67,68,"product_quality_new_twentyseventh"),(68,69,"product_quality_new_twentyeighth"),(69,70,"product_quality_new_twentyninth"),(70,71,"product_quality_new_thirtieth"),(71,72,"product_quality_new_thirtyfirst"),(72,73,"product_quality_new_thirtysecond"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=receipt_ledger(Path(state)/'product-qualification.json',PRODUCT_QUALITY_REVISION)
