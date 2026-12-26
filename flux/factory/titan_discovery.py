@@ -132,8 +132,9 @@ RESEARCHED_NEEDS=(
     ('E1308','Optimisation des poses en bandes','Maximiser les poses identiques compatibles avec les marges, gouttières et rotation autorisée, dans une disposition de bandes horizontales ou verticales.','PRINT-EXACT-STRIP-IMPOSITION'),
     ('I1401','Mesure des délais de support en heures ouvrées','Calculer les minutes ouvrées nettes des tickets selon un calendrier hebdomadaire, les fermetures et pauses explicites.','SUPPORT-EXACT-BUSINESS-SLA'),
     ('H2502','Décomposition des pertes de rendement par poste','Calculer le TRS mono-produit et les pertes d’arrêt, vitesse et qualité à partir des événements et quantités déclarés sans double compte.','MANUFACTURING-EXACT-SHIFT-OEE'),
+    ('E1107','Dimensionnement du parc de salles interchangeables','Affecter les réservations fixes avec préparation et remise en état, calculer le minimum de salles et signaler la pénurie par groupe.','EVENT-EXACT-ROOM-POOL'),
 )
-RESEARCHED_REVISION='research:'+hashlib.sha256(b'France Travail N4105 conducteur-livreur; H2206 menuiserie; N1303 approvisionnement; independent fixed time matrix, bounded linear cut, exact lot cost, weighted tardiness and D1204 rental assignment and M1203 exact payment subset and H1502 process alignment and E1308 strip imposition and I1401 business SLA and H2502 shift OEE models v10').hexdigest()
+RESEARCHED_REVISION='research:'+hashlib.sha256(b'France Travail N4105 conducteur-livreur; H2206 menuiserie; N1303 approvisionnement; independent fixed time matrix, bounded linear cut, exact lot cost, weighted tardiness and D1204 rental assignment and M1203 exact payment subset and H1502 process alignment and E1308 strip imposition and I1401 business SLA and H2502 shift OEE and E1107 event room partition models v11').hexdigest()
 def register_researched_needs(db):
     db.execute("CREATE TABLE IF NOT EXISTS discovery_needs(id TEXT PRIMARY KEY, occupation TEXT, title TEXT, benefit TEXT, source_revision TEXT)")
     added=0
