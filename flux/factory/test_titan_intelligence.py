@@ -90,13 +90,13 @@ class ExactDeliveryRouteTests(unittest.TestCase):
         from contextlib import closing
         with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(':memory:')) as db:
             root=Path(d)
-            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],6)
+            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],7)
             self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],0)
-            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':6})
-            self.assertEqual(discovery.route_contracts(db)['new_contracts'],6)
-            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],6)
-            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],6)
-            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['H1403'],['H2206'],['M1203'],['N1303'],['N4105']])
+            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':7})
+            self.assertEqual(discovery.route_contracts(db)['new_contracts'],7)
+            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],7)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],7)
+            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['H1403'],['H1502'],['H2206'],['M1203'],['N1303'],['N4105']])
             self.assertEqual(discovery.route_contracts(db)['new_contracts'],0)
 
     def test_exact_delivery_coverage_and_return_against_exhaustive_oracle(self):
@@ -474,3 +474,55 @@ class ExactPaymentSubsetTests(unittest.TestCase):
             self.assertEqual(len(res),700);self.assertTrue(all(x['match_count_capped']=='1' for x in res if x['status']=='unique_summary'))
             rows=data('X',[30,70],100)
             for i,bad in enumerate([rows+[rows[0]],rows+[rows[1]],rows+[['invoice','X','other','USD',10]],rows+[['invoice','X','other','EUR',0]],data('X',[1]*25,10),[['invoice','X','I','EUR',5]]]):run(bad,f'invalid{i}',False)
+
+class ExactProcessAlignmentTests(unittest.TestCase):
+    def test_exact_alignment_against_independent_accepted_paths(self):
+        import random,time
+        from build_utilities import CURATED_WORKFLOWS
+        h,o,f,e,body=CURATED_WORKFLOWS['QUALITY-EXACT-PROCESS-ALIGNMENT'];rng=random.Random(938)
+        transitions={('S','receive'):'A',('S','direct'):'B',('A','check'):'B',('A','cancel'):'E',('B','finish'):'E'}
+        words=[('receive','check','finish'),('receive','cancel'),('direct','finish')]
+        model=[['start','','','S','',''],['accept','','','E','','']]+[['transition','','',u,v,a] for (u,a),v in transitions.items()]
+        def distance(log,path):
+            # Independent conventional insert/delete dynamic programming.
+            prev=list(range(len(path)+1))
+            for i,a in enumerate(log,1):
+                cur=[i]
+                for j,b in enumerate(path,1):cur.append(min(cur[-1]+1,prev[j]+1,prev[j-1] if a==b else prev[j]+2))
+                prev=cur
+            return prev[-1]
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);app=root/'app.py';app.write_text(source(h,o,body),encoding='utf8')
+            def run(rows,name,ok=True):
+                src=root/(name+'-in.csv');dst=root/(name+'-out.csv')
+                with src.open('w',encoding='utf8',newline='') as stream:
+                    w=csv.writer(stream);w.writerow(h.split(','));w.writerows(rows)
+                q=subprocess.run([sys.executable,str(app),str(src),str(dst)],capture_output=True,timeout=40)
+                if not ok:self.assertNotEqual(q.returncode,0);self.assertFalse(dst.exists());return
+                self.assertEqual(q.returncode,0,q.stderr.decode(errors='replace'))
+                with dst.open(encoding='utf8',newline='') as stream:return list(csv.DictReader(stream))
+            rows=[*model];cases={}
+            for i in range(100):
+                case=f'C{i:03d}';log=[rng.choice(('receive','direct','check','cancel','finish','unknown')) for _ in range(rng.randrange(9))]
+                cases[case]=log;rows.append(['case',case,'','','','']);rows.extend([['event',case,j,'','',a] for j,a in enumerate(log,1)])
+            rng.shuffle(rows);out=run(rows,'oracle')
+            for case,log in cases.items():
+                moves=[r for r in out if r['case_id']==case];summary=moves.pop();state='S';seen=[];cost=matched=missing=extra=0
+                for move in moves:
+                    a,op=move['activity'],move['operation'];self.assertEqual(move['from_state'],state)
+                    if op in ('matched','missing_event'):
+                        state=transitions[state,a]
+                        if op=='matched':seen.append(a);matched+=1
+                        else:missing+=1
+                    else:self.assertEqual(op,'extra_event');seen.append(a);extra+=1
+                    self.assertEqual(move['to_state'],state);cost+=int(move['edit_cost'])
+                self.assertEqual(seen,log);self.assertEqual(state,'E')
+                self.assertEqual(cost,min(distance(log,w) for w in words))
+                self.assertEqual(tuple(int(summary[k]) for k in ('edit_cost','matched_events','missing_events','extra_events')),(cost,matched,missing,extra))
+            rng.shuffle(rows);self.assertEqual(run(rows,'reorder'),out)
+            from pilot_qualification import independent_workload
+            dense,expected=independent_workload('process_alignment_exact',4)
+            t=time.perf_counter();out=run(dense,'dense');print('Process alignment 19924 rows local milliseconds',round((time.perf_counter()-t)*1000),flush=True)
+            self.assertEqual([list(x.values()) for x in out],[[str(v) for v in x] for x in expected])
+            bads=[model+[['case','X','','','',''],['event','X',2,'','','finish']],model+[['case','X','','','',''],['transition','','','S','B','receive']],model+[['case','X','','','',''],['event','Y',1,'','','finish']], [['start','','','S','',''],['accept','','','E','',''],['case','X','','','','']]]
+            for i,bad in enumerate(bads):run(bad,f'invalid{i}',False)

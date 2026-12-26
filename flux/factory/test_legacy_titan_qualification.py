@@ -383,6 +383,8 @@ class LegacyQualificationTests(unittest.TestCase):
   self._assert_new_stress_proven_product_enters_private_pack('RENTAL-EXACT-ASSET-ASSIGNMENT','rental_exact',8400,205)
  def test_dynamic_payment_subset_pack(self):
   self._assert_new_stress_proven_product_enters_private_pack('ACCOUNTING-EXACT-PAYMENT-INVOICE-SUBSET','payment_subset_exact',625,115)
+ def test_dynamic_process_alignment_pack(self):
+  self._assert_new_stress_proven_product_enters_private_pack('QUALITY-EXACT-PROCESS-ALIGNMENT','process_alignment_exact',4981,4975)
  def _assert_new_stress_proven_product_enters_private_pack(self,name,short,input_rows,output_rows):
   import tempfile,sqlite3,json,titan_innovation,titan_design,titan_build,titan_discovery
   from pathlib import Path
