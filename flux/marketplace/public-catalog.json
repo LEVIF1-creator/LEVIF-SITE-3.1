@@ -1501,6 +1501,19 @@
       "description": "Contrôle la cohérence du remboursement envisagé avec le montant payé, les remboursements précédents et la confirmation du retour. Aucun remboursement effectué."
     },
     {
+      "sku": "FLUX-PY-INNOV-8D7BF35B72C73102F263E92ACDD154A791B2B9EECA63F4EF6974B56C2BB9D698",
+      "title": "Comparaison de modèles pour demandes intermittentes",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "e5217f261d762c92caf4eea8f9c436d02f798fa4f43f57d7804ce4058a014f68",
+      "occupation_codes": [
+        "N1303"
+      ],
+      "description": "Compare trois modèles de prévision pour articles à demande irrégulière sur des périodes historiques complètes, avec test chronologique sans données futures, erreurs et biais mesurés. Signale les données insuffisantes plutôt que recommander un achat."
+    },
+    {
       "sku": "FLUX-PY-INNOV-8DA2CCEFCF7BC82797F66CC20F90AD594C88537EBC16461CF1DB913FD4FE9582",
       "title": "Simulation de chiffrage par options activées",
       "brand": "LEVIF FLUX",
