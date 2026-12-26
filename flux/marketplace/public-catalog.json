@@ -788,6 +788,19 @@
       "description": "Détecte les rendez-vous de quai qui se chevauchent et indique le créneau témoin et la durée du conflit. Aucune réservation modifiée."
     },
     {
+      "sku": "FLUX-PY-INNOV-0FBE6B526E03F181D3ABE3F35B07A357A1690C70E73FD6A4C11271160A1A231D",
+      "title": "Plan exact des achats d’ingrédients pour plusieurs recettes",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "ad4873baadbd8a532b0f879b567cd1d032882758849ec1b796645a208498ece9",
+      "occupation_codes": [
+        "G1602"
+      ],
+      "description": "Consolide les besoins d’ingrédients de plusieurs recettes, ajuste les rendements déclarés, déduit le stock utilisable et calcule les conditionnements à prévoir sans arrondis intermédiaires. Indique les coûts estimés et les données manquantes, sans effectuer de commande."
+    },
+    {
       "sku": "FLUX-PY-INNOV-109B43845C0FC2B8AF6A317F5DBE921FEE8B59886ADFD973E7FC95AAB91F56A3",
       "title": "Audit CSV — chronologie, concordance des références",
       "brand": "LEVIF FLUX",
