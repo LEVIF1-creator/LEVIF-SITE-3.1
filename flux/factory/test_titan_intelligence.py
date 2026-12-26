@@ -90,13 +90,13 @@ class ExactDeliveryRouteTests(unittest.TestCase):
         from contextlib import closing
         with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(':memory:')) as db:
             root=Path(d)
-            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],4)
+            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],5)
             self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],0)
-            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':4})
-            self.assertEqual(discovery.route_contracts(db)['new_contracts'],4)
-            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],4)
-            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],4)
-            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['H1403'],['H2206'],['N1303'],['N4105']])
+            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':5})
+            self.assertEqual(discovery.route_contracts(db)['new_contracts'],5)
+            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],5)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],5)
+            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['H1403'],['H2206'],['N1303'],['N4105']])
             self.assertEqual(discovery.route_contracts(db)['new_contracts'],0)
 
     def test_exact_delivery_coverage_and_return_against_exhaustive_oracle(self):
@@ -377,3 +377,56 @@ class ExactWorkshopScheduleTests(unittest.TestCase):
             run([['A',f'J{i}',1,10,1] for i in range(15)],'too-many-jobs',False)
             run([['G'+str(i),'J',1,10,1] for i in range(21)],'too-many-batches',False)
             for i,bad in enumerate([['A','J',0,10,1],['A','J',1,-1,1],['A','J',1,10,-1],['A','=1+1',1,10,1],['A','J',100001,10,1],['A','J',1,10,1000001]]):run([bad],f'invalid{i}',False)
+
+class ExactRentalAssignmentTests(unittest.TestCase):
+    def test_exact_rental_assignment_against_independent_exhaustion(self):
+        import random,time
+        from build_utilities import CURATED_WORKFLOWS
+        h,o,f,e,body=CURATED_WORKFLOWS['RENTAL-EXACT-ASSET-ASSIGNMENT'];rng=random.Random(826)
+        def data(batch,na,nr,pairs):
+            a=[f'{batch}-A{i:02}' for i in range(na)];r=[f'{batch}-R{i:02}' for i in range(nr)]
+            rows=[['asset',batch,x,'',''] for x in a]+[['request',batch,'',x,''] for x in r]+[['compatible',batch,a[i],r[j],v] for (i,j),v in pairs.items()]
+            return rows,a,r
+        def oracle(na,nr,pairs):
+            best=(0,0)
+            def visit(j,used,n,cost):
+                nonlocal best
+                if j==nr:best=min(best,(-n,cost));return
+                visit(j+1,used,n,cost)
+                for i in range(na):
+                    if i not in used and (i,j) in pairs:visit(j+1,used|{i},n+1,cost+pairs[i,j])
+            visit(0,set(),0,0);return -best[0],best[1]
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);app=root/'app.py';app.write_text(source(h,o,body),encoding='utf8')
+            def run(rows,name,ok=True):
+                src=root/(name+'-in.csv');dst=root/(name+'-out.csv')
+                with src.open('w',encoding='utf8',newline='') as stream:
+                    w=csv.writer(stream);w.writerow(h.split(','));w.writerows(rows)
+                q=subprocess.run([sys.executable,str(app),str(src),str(dst)],capture_output=True,timeout=40)
+                if not ok:self.assertNotEqual(q.returncode,0);self.assertFalse(dst.exists());return
+                self.assertEqual(q.returncode,0,q.stderr.decode(errors='replace'))
+                with dst.open(encoding='utf8',newline='') as stream:return list(csv.DictReader(stream))
+            for wave in range(5):
+                rows=[];groups={}
+                for k in range(20):
+                    g=f'G{k:02}';na,nr=rng.randint(1,6),rng.randint(1,6)
+                    pairs={(i,j):rng.randrange(11) for i in range(na) for j in range(nr) if rng.random()<0.58}
+                    local,a,r=data(g,na,nr,pairs);rows.extend(local);groups[g]=(a,r,pairs,oracle(na,nr,pairs))
+                rng.shuffle(rows);result=run(rows,f'wave{wave}')
+                for g,(a,r,pairs,best) in groups.items():
+                    outputs=[x for x in result if x['batch']==g];total=outputs.pop()
+                    self.assertEqual((int(total['filled_requests']),int(total['cost_cents'])),best)
+                    self.assertEqual(int(total['unfilled_requests']),len(r)-best[0])
+                    assigned=[x for x in outputs if x['status']=='assigned']
+                    self.assertEqual(len({x['asset_id'] for x in assigned}),len(assigned))
+                    self.assertEqual([x['request_id'] for x in outputs],r)
+                    for x in assigned:self.assertEqual(int(x['cost_cents']),pairs[(a.index(x['asset_id']),r.index(x['request_id']))])
+                    for x in outputs:
+                        if x['status']!='assigned':self.assertEqual(x['status'],'unfilled_capacity' if any(j==r.index(x['request_id']) for _,j in pairs) else 'no_compatible_asset')
+                rng.shuffle(rows);self.assertEqual(run(rows,f'reorder{wave}'),result)
+            bulk=[]
+            for g in range(20):bulk.extend(data(f'B{g:02}',40,40,{(i,j):0 if i==j else 100+i+j for i in range(40) for j in range(40)})[0])
+            t=time.perf_counter();res=run(bulk,'dense');print('Rental assignment 33600 rows local milliseconds',round((time.perf_counter()-t)*1000),flush=True)
+            self.assertEqual(len(res),820);self.assertTrue(all(x['cost_cents']=='0' for x in res));self.assertTrue(all(x['filled_requests']=='40' for x in res if x['status']=='batch_total'))
+            rows,a,r=data('X',2,2,{(0,0):0})
+            for i,bad in enumerate([rows+[rows[0]],rows+[rows[-1]],rows+[['compatible','X','other',r[0],0]],rows+[['compatible','X',a[0],r[1],-1]],rows+[['asset','Y',a[0],'','']]]):run(bad,f'invalid{i}',False)

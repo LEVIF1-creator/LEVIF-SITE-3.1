@@ -379,6 +379,8 @@ class LegacyQualificationTests(unittest.TestCase):
 
  def test_dynamic_workshop_pack(self):
   self._assert_new_stress_proven_product_enters_private_pack('WORKSHOP-EXACT-WEIGHTED-TARDINESS','workshop_exact',70,75)
+ def test_dynamic_rental_pack(self):
+  self._assert_new_stress_proven_product_enters_private_pack('RENTAL-EXACT-ASSET-ASSIGNMENT','rental_exact',8400,205)
  def _assert_new_stress_proven_product_enters_private_pack(self,name,short,input_rows,output_rows):
   import tempfile,sqlite3,json,titan_innovation,titan_design,titan_build,titan_discovery
   from pathlib import Path

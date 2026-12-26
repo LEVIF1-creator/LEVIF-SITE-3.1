@@ -203,6 +203,7 @@ PRODUCT_PROFILES=(
     ('cut_exact','WOOD-LINEAR-CUT-PLAN-EXACT','A688D0BCCE3F78BE525541B01F141720C3B616D84BFA088AAA01BC4AF0B52247',None),
     ('lot_cost_exact','LOGISTICS-EXACT-LOT-COST-PLAN','3FCEF4951C8A07483D576B83D57780C02ED32257FA08C2D80E08BB0B1012C014',None),
     ('workshop_exact','WORKSHOP-EXACT-WEIGHTED-TARDINESS','66FC633AF03B9C1D52EEA3223ADED15345558733A4A608DD4DA60355E844ACAA',None),
+    ('rental_exact','RENTAL-EXACT-ASSET-ASSIGNMENT','4D50FD8B9F68848C94EC2C4155A2DE799FA7665C861F5A77A816B3F0F083BFF0',None),
 )
 
 def independent_workload(profile,scale=1):
@@ -214,6 +215,24 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='rental_exact':
+        # Complete 40x40 batches. Even batches have unique zero-cost diagonal.
+        # Odd batches embed the 2x2 trap: two cross edges cost 2+4,
+        # versus 1+100 on the diagonal. Every other non-diagonal costs
+        # at least 100, every remaining diagonal is zero. Thus unique
+        # optimum is known without reproducing the solver.
+        for i in range(5*scale):
+            batch=f'B{i:02d}';assets=[f'{batch}-A{j:02d}' for j in range(40)];requests=[f'{batch}-R{j:02d}' for j in range(40)]
+            inputs.extend([['asset',batch,a,'',''] for a in assets])
+            inputs.extend([['request',batch,'',r,''] for r in requests])
+            costs={(0,0):1,(0,1):2,(1,0):4,(1,1):100} if i%2 else {}
+            for a in range(40):
+                for r in range(40):inputs.append(['compatible',batch,assets[a],requests[r],costs.get((a,r),0 if a==r else 100+a+r)])
+            for j,r in enumerate(requests):
+                a=1-j if i%2 and j<2 else j
+                outputs.append([batch,r,assets[a],costs.get((a,j),0),'','','assigned'])
+            outputs.append([batch,'','',6 if i%2 else 0,40,0,'batch_total'])
+        return list(reversed(inputs)),outputs
     if profile=='workshop_exact':
         # Independently constructed optima. In odd batches, deadlines force
         # the ascending order with no tardiness. In even batches, J01 before
@@ -854,7 +873,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)
