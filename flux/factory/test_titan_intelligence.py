@@ -90,14 +90,14 @@ class ExactDeliveryRouteTests(unittest.TestCase):
         from contextlib import closing
         with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(':memory:')) as db:
             root=Path(d)
-            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],16)
+            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],17)
             self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],0)
-            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':16})
-            self.assertEqual(discovery.route_contracts(db)['new_contracts'],16)
+            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':17})
+            self.assertEqual(discovery.route_contracts(db)['new_contracts'],17)
             self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],10)
-            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],6)
-            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],16)
-            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['D1408'],['E1107'],['E1308'],['G1602'],['H1403'],['H1502'],['H1502'],['H2206'],['H2502'],['I1102'],['I1401'],['M1101'],['M1203'],['N1303'],['N4105']])
+            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],7)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],17)
+            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['D1408'],['E1107'],['E1308'],['G1602'],['H1403'],['H1502'],['H1502'],['H2206'],['H2502'],['I1102'],['I1103'],['I1401'],['M1101'],['M1203'],['N1303'],['N4105']])
             self.assertEqual(discovery.route_contracts(db)['new_contracts'],0)
 
     def test_exact_delivery_coverage_and_return_against_exhaustive_oracle(self):
@@ -949,3 +949,51 @@ class ContactQueueStaffingTests(unittest.TestCase):
             self.assertEqual(out,[[str(v) for v in x] for x in expected])
             row=['I',10,600,60,10,8000,9000,2000,50]
             for i,bad in enumerate([[row,row],[['I',10,0,*row[3:]]],[['I',10,600,60,10,10000,9000,2000,50]],[['I',10,600,60,10,8000,10000,2000,50]],[['I',10,600,60,10,8000,9000,10000,50]],[['I',10,600,60,10,8000,9000,2000,501]]]):run(bad,f'invalid{i}',False)
+
+class FleetEnergyExactTests(unittest.TestCase):
+    def test_exact_fleet_energy_allocation_against_exhaustive_oracle(self):
+        import csv,itertools,random,subprocess,sys,time
+        from build_utilities import CURATED_WORKFLOWS,source
+        from pilot_qualification import independent_workload
+        h,o,_,_,body=CURATED_WORKFLOWS['FLEET-EXACT-ENERGY-ALLOCATION']
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve();app=root/'app.py';app.write_text(source(h,o,body),encoding='utf8')
+            def run(rows,name,ok=True):
+                src=root/(name+'-in.csv');dst=root/(name+'-out.csv')
+                with src.open('w',newline='',encoding='utf8') as stream:csv.writer(stream).writerows([h.split(',')]+rows)
+                r=subprocess.run([sys.executable,'-I',str(app),str(src),str(dst)],capture_output=True,timeout=60)
+                if not ok:self.assertNotEqual(r.returncode,0);self.assertFalse(dst.exists());return
+                self.assertEqual(r.returncode,0,r.stderr.decode(errors='replace'))
+                with dst.open(newline='',encoding='utf8') as stream:return list(csv.reader(stream))[1:]
+            rng=random.Random(9953);rows=[];cases={}
+            for k in range(250):
+                plan=f'P{k:04d}';ns=rng.randint(1,3);nv=rng.randint(1,3)
+                slots=[(rng.randint(0,3),rng.randint(-5,5)) for _ in range(ns)];vehicles=[]
+                for _ in range(nv):
+                    start=rng.randrange(ns);vehicles.append((start,rng.randint(start+1,ns),rng.randint(0,4),rng.randint(1,3)))
+                for i,(cap,price) in enumerate(slots):rows.append(['slot',plan,'S'+str(i),i,cap,'credit' if price<0 else 'charge',abs(price),'','','',''])
+                for i,v in enumerate(vehicles):rows.append(['vehicle',plan,'V'+str(i),'','','','',*v])
+                choices=[]
+                for start,end,need,limit in vehicles:
+                    choices.append([a for a in itertools.product(*(range(min(limit,need,cap)+1) if start<=j<end else range(1) for j,(cap,price) in enumerate(slots))) if sum(a)<=need])
+                best=(0,0)
+                for per in itertools.product(*choices):
+                    total=list(map(sum,zip(*per)))
+                    if any(n>s[0] for n,s in zip(total,slots)):continue
+                    best=min(best,(-sum(total),sum(n*s[1] for n,s in zip(total,slots))))
+                cases[plan]=(slots,vehicles,best)
+            rng.shuffle(rows);out=run(rows,'random');seen=set();alloc={p:[] for p in cases}
+            for row in out:
+                plan,kind,v,s,amount,required,left,cost,status=row;slots,vehicles,best=cases[plan]
+                if kind=='allocation':
+                    i,j=int(v[1:]),int(s[1:]);self.assertTrue(vehicles[i][0]<=j<vehicles[i][1]);self.assertTrue(0<int(amount)<=vehicles[i][3]);self.assertEqual(int(cost),int(amount)*slots[j][1]);alloc[plan].append((i,j,int(amount),int(cost)))
+                elif kind=='plan':
+                    self.assertNotIn(plan,seen);seen.add(plan);self.assertEqual((-int(amount),int(cost)),best)
+                    self.assertEqual(sum(a[2] for a in alloc[plan]),int(amount));self.assertEqual(sum(a[3] for a in alloc[plan]),int(cost))
+                    demand=sum(v[2] for v in vehicles);self.assertEqual((int(required),int(left)),(demand,demand-int(amount)))
+                    for i,v in enumerate(vehicles):self.assertLessEqual(sum(a[2] for a in alloc[plan] if a[0]==i),v[2])
+                    for j,s in enumerate(slots):self.assertLessEqual(sum(a[2] for a in alloc[plan] if a[1]==j),s[0])
+            self.assertEqual(seen,set(cases));rng.shuffle(rows);self.assertEqual(run(rows,'reordered'),out)
+            dense,expected=independent_workload('fleet_energy_exact',4);start=time.perf_counter();self.assertEqual(run(dense,'dense'),[[str(v) for v in r] for r in expected]);print('Fleet planning 5000 rows local wall milliseconds',round((time.perf_counter()-start)*1000),flush=True)
+            sample=[['slot','P','S0',0,2,'credit',100,'','','',''],['vehicle','P','V0','','','','',0,1,1,1]]
+            for i,bad in enumerate([[sample[0],*sample],[sample[0],['vehicle','P','V0','','','','',0,2,1,1]],[['slot','P','S0',1,2,'credit',100,'','','',''],sample[1]],[['slot','P','S0',0,2,'credit','-0.1','','','',''],sample[1]]]):run(bad,f'invalid{i}',False)

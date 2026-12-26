@@ -2003,3 +2003,87 @@ _QUEUE_STAFF_EXAMPLE='A,10,600,60,0,6000,9000,2000,10\nB,1,600,300,0,5000,9000,0
 WORKFLOWS['CONTACT-CENTER-QUEUE-STAFFING']=(_QUEUE_STAFF_HEADER,_QUEUE_STAFF_OUTPUT,_QUEUE_STAFF_EXAMPLE,[['A','1000','2','3','3333','6667','5000','20000','modeled_target_met'],['B','500','','','','','','','boundary_review'],['C','10000','','','','','','','cap_insufficient'],['D','0','0','0','0','10000','0','0','no_forecast_calls']],CONTACT_QUEUE_STAFF)
 GUIDES['CONTACT-CENTER-QUEUE-STAFFING']=('Dimensionnement indicatif d’une file d’appels homogène','Déclarer un intervalle indépendant, nombre d’appels prévu, durée de l’intervalle et traitement moyen en secondes, objectif d’attente en secondes, pourcentage de service cible et plafond d’occupation en points de base, indisponibilité prévisionnelle et plafond d’agents en ligne. Modèle stationnaire M/M/n (arrivées de Poisson, durées exponentielles indépendantes, une file FIFO, agents interchangeables, aucun abandon ni rappel, pas de report entre intervalles). Calcule le plus petit effectif en ligne du modèle jusqu’à 500 agents, puis l’effectif planifié après indisponibilité, sans arrondir les critères de capacité. Probabilités et attente affichées arrondies ; la décision utilise les valeurs non arrondies. Au voisinage numérique du seuil, résultat à examiner, aucun effectif prétendument minimal. Si le plafond est insuffisant, aucun chiffre de personnel inventé. Zéro appel prévu donne zéro besoin modélisé et ne signifie pas que tout service réel peut fermer. Ne décide ni horaires, ni embauche, ni obligations de service, ni traitement d’urgence. Utiliser uniquement des données agrégées anonymes et valider les hypothèses avec les mesures réelles ; aucun contact client ni modification de planning.')
 DESCRIPTIONS['CONTACT-CENTER-QUEUE-STAFFING']='Estime les agents nécessaires pour une file d’appels homogène à partir des volumes, durées de traitement, cibles d’attente et indisponibilités. Donne un effectif modélisé et signale les limites et seuils incertains, sans établir de planning.'
+
+
+# Offline fleet energy allocation; no equipment connection or control.
+FLEET_CHARGE_PLAN = """import re,heapq
+from collections import defaultdict
+ident=re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}')
+plans=defaultdict(lambda:{'slot':{},'vehicle':{}})
+for r in rows:
+    kind,p,key=(r[k] for k in ('kind','plan','item'))
+    if kind not in ('slot','vehicle') or not ident.fullmatch(p) or not ident.fullmatch(key):raise ValueError('invalid identifier or row kind')
+    g=plans[p][kind]
+    if key in g:raise ValueError('duplicate item')
+    if kind=='slot':
+        if any(r[k] for k in ('arrival_index','departure_index','need_wh','vehicle_max_wh')):raise ValueError('unexpected vehicle data')
+        index,capacity=(integer(r[k]) for k in ('slot_index','site_max_wh'))
+        raw=r['price_millieur_per_kwh'];tag=r['tariff_kind']
+        if not re.fullmatch(r'[0-9]{1,6}',raw) or tag not in ('charge','credit'):raise ValueError('invalid tariff direction or magnitude')
+        price=int(raw)*(-1 if tag=='credit' else 1)
+        if not (0<=index<48 and 0<=capacity<=1000000 and -100000<=price<=100000):raise ValueError('slot bounds exceeded')
+        g[key]=(index,capacity,price)
+    else:
+        if any(r[k] for k in ('slot_index','site_max_wh','tariff_kind','price_millieur_per_kwh')):raise ValueError('unexpected slot data')
+        start,end,need,limit=(integer(r[k]) for k in ('arrival_index','departure_index','need_wh','vehicle_max_wh'))
+        if not (0<=start<end<=48 and 0<=need<=1000000 and 1<=limit<=1000000):raise ValueError('vehicle bounds exceeded')
+        g[key]=(start,end,need,limit)
+    if len(g)>(48 if kind=='slot' else 24):raise ValueError('plan exceeds dimension bound')
+if len(plans)>1000:raise ValueError('batch exceeds 1000 plans')
+work_budget=0
+for plan,g in sorted(plans.items()):
+    slots=sorted(g['slot'].items(),key=lambda x:x[1][0]);vehicles=sorted(g['vehicle'].items())
+    if not slots or not vehicles or [v[0] for _,v in slots]!=list(range(len(slots))):raise ValueError('slot horizon must be contiguous and complete')
+    if any(v[1]>len(slots) for _,v in vehicles):raise ValueError('vehicle outside horizon')
+    nv,ns=len(vehicles),len(slots);sink=1+nv+ns;n=sink+1;net=[[] for _ in range(n)];refs=[]
+    def edge(a,b,cap,cost):
+        forward=[b,len(net[b]),cap,cost];back=[a,len(net[a]),0,-cost]
+        net[a].append(forward);net[b].append(back);return forward
+    floor=min(0,min(s[2] for _,s in slots))
+    for i,(name,(start,end,need,limit)) in enumerate(vehicles):
+        edge(0,1+i,need,0)
+        for j in range(start,end):
+            slot,(index,capacity,price)=slots[j];cap=min(need,limit,capacity)
+            if cap:
+                e=edge(1+i,1+nv+j,cap,price-floor);refs.append((i,j,cap,e))
+    for j,(_,(_,cap,_)) in enumerate(slots):edge(1+nv+j,sink,cap,0)
+    demand=sum(v[2] for _,v in vehicles);sent=0;pot=[0]*n;steps=0;edge_bound=sum(map(len,net))
+    while sent<demand:
+        work_budget+=edge_bound
+        if work_budget>8000000:raise ValueError('batch optimization budget exceeded; split input into smaller plans')
+        dist=[None]*n;dist[0]=0;prev=[None]*n;heap=[(0,0)]
+        while heap:
+            d,a=heapq.heappop(heap)
+            if dist[a]!=d:continue
+            for k,e in enumerate(net[a]):
+                b,_,cap,cost=e
+                if cap<=0:continue
+                nd=d+cost+pot[a]-pot[b]
+                if dist[b] is None or nd<dist[b]:dist[b]=nd;prev[b]=(a,k);heapq.heappush(heap,(nd,b))
+        if dist[sink] is None:break
+        steps+=1
+        if steps>4096:raise ValueError('optimization budget exceeded; split plan')
+        for a,d in enumerate(dist):
+            if d is not None:pot[a]+=d
+        cap=demand-sent;a=sink
+        while a:
+            b,k=prev[a];cap=min(cap,net[b][k][2]);a=b
+        a=sink
+        while a:
+            b,k=prev[a];e=net[b][k];e[2]-=cap;net[a][e[1]][2]+=cap;a=b
+        sent+=cap
+    used=[0]*nv;costs=[0]*nv;slot_used=[0]*ns;slot_cost=[0]*ns;total_cost=0
+    for i,j,cap,e in refs:
+        amount=cap-e[2]
+        if amount:
+            cost=amount*slots[j][1][2];used[i]+=amount;costs[i]+=cost;slot_used[j]+=amount;slot_cost[j]+=cost;total_cost+=cost
+            out.append([plan,'allocation',vehicles[i][0],slots[j][0],amount,'','',cost,'allocated'])
+    for i,(name,(_,_,need,_)) in enumerate(vehicles):out.append([plan,'vehicle',name,'',used[i],need,need-used[i],costs[i],'need_met' if used[i]==need else 'need_unmet'])
+    for j,(name,(_,capacity,_)) in enumerate(slots):out.append([plan,'slot','',name,slot_used[j],capacity,capacity-slot_used[j],slot_cost[j],'capacity_ok'])
+    out.append([plan,'plan','','',sent,demand,demand-sent,total_cost,'all_needs_met' if sent==demand else 'insufficient_capacity'])"""
+_FLEET_HEADER='kind,plan,item,slot_index,site_max_wh,tariff_kind,price_millieur_per_kwh,arrival_index,departure_index,need_wh,vehicle_max_wh'
+_FLEET_OUTPUT='plan,kind,vehicle,slot,allocated_wh,required_or_capacity_wh,remaining_wh,cost_microeur,status'
+_FLEET_EXAMPLE='slot,P,S0,0,3,charge,200,,,,\nslot,P,S1,1,3,charge,100,,,,\nvehicle,P,A,,,,,0,2,3,3\nvehicle,P,B,,,,,1,2,2,2\n'
+WORKFLOWS['FLEET-EXACT-ENERGY-ALLOCATION']=(_FLEET_HEADER,_FLEET_OUTPUT,_FLEET_EXAMPLE,[['P', 'allocation', 'A', 'S0', '2', '', '', '400', 'allocated'], ['P', 'allocation', 'A', 'S1', '1', '', '', '100', 'allocated'], ['P', 'allocation', 'B', 'S1', '2', '', '', '200', 'allocated'], ['P', 'vehicle', 'A', '', '3', '3', '0', '500', 'need_met'], ['P', 'vehicle', 'B', '', '2', '2', '0', '200', 'need_met'], ['P', 'slot', '', 'S0', '2', '3', '1', '400', 'capacity_ok'], ['P', 'slot', '', 'S1', '3', '3', '0', '300', 'capacity_ok'], ['P', 'plan', '', '', '5', '5', '0', '700', 'all_needs_met']],FLEET_CHARGE_PLAN)
+GUIDES['FLEET-EXACT-ENERGY-ALLOCATION']=("Planification indicative de l’énergie d’une flotte sur créneaux","Fournir un plan indépendant par dépôt et période, créneaux consécutifs de durée uniforme avec capacité totale d’énergie utilisable déclarée en Wh et tarif par charge (coût) ou credit (rémunération), montant positif ou nul en milli-euro/kWh ; chaque véhicule indique sa première disponibilité, départ exclusif, énergie totale demandée côté compteur et plafond Wh par créneau. Le logiciel maximise l’énergie affectée aux besoins, puis minimise le coût énergétique parmi ces affectations ; coût exact en micro-euros (Wh × milli-euro/kWh), tarifs négatifs représentés par credit et montant non négatif, sans préfixe de formule. En cas d’énergie insuffisante, présente les besoins non couverts, sans prétendre que les véhicules sont prêts. Un même véhicule est déjà supposé disposer d’un point de recharge compatible pendant toute sa fenêtre. Ne modélise ni rendement, ni état de batterie, ni courbe de charge, ni matériel partagé, ni coûts fixes, ni puissance instantanée, ni obligations opérationnelles ; ne pilote aucune borne, aucun véhicule, aucun réseau électrique. Les limites d’énergie compatibles et déjà validées sont fournies par le professionnel ; utiliser le résultat uniquement pour comparer des scénarios, pas comme consigne électrique. Limites 24 véhicules, 48 créneaux, 1000 plans, budget calcul borné ; scinder les lots si le budget est dépassé. Aucun identifiant personnel ou accès externe nécessaire.")
+DESCRIPTIONS['FLEET-EXACT-ENERGY-ALLOCATION']="Compare les créneaux de recharge d’une flotte avec besoins, disponibilités, capacités d’énergie et tarifs déclarés. Calcule une allocation indicativement optimale selon ces données et signale les besoins non couverts, sans commander les équipements."
