@@ -1327,6 +1327,19 @@
       "description": "Détecte les traductions divergentes de segments source identiques au sein d’une même langue et d’un même domaine. Aucune correction ni transmission automatique."
     },
     {
+      "sku": "FLUX-PY-INNOV-6F1C54BB71A4262166D0EEB3932C3DD516E576CC4C206584ED08F9E98DD8F4F9",
+      "title": "Calcul du TRS et décomposition exacte des pertes par poste",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "dfb08821b42a703f9c5caabf77aa8b01d556a498fa2cf1d5a8caf26f1bbb9a9a",
+      "occupation_codes": [
+        "H2502"
+      ],
+      "description": "Décompose le temps de production planifié par poste en pertes d’arrêt, de vitesse et de qualité, puis calcule le TRS à partir des quantités et de la cadence idéale déclarées. Évite les doubles comptes d’arrêts et signale les cadences incohérentes, sans modifier les équipements."
+    },
+    {
       "sku": "FLUX-PY-INNOV-7AA0147652F3ADC9784350421B78E7901B47B68CB55CFE7F60FE494810889F2F",
       "title": "Planification du besoin de linge hôtelier",
       "brand": "LEVIF FLUX",
