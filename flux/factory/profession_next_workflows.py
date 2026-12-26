@@ -1811,3 +1811,56 @@ _SUPPLIER_EXAMPLE='request,R,,8,2,EUR,,,,,,\nsupplier,R,A,,,,2,2,10,10,,\nsuppli
 WORKFLOWS['PROCUREMENT-EXACT-SUPPLIER-TIERS']=(_SUPPLIER_HEADER,_SUPPLIER_OUTPUT,_SUPPLIER_EXAMPLE,[['R','A','8','10','60','10','610','','','','EUR','selected'],['R','B','8','0','0','0','0','','','','EUR','not_selected'],['R','','8','','','','','10','2','610','EUR','optimal_total']],SUPPLIER_TIER_EXACT)
 GUIDES['PROCUREMENT-EXACT-SUPPLIER-TIERS']=('Allocation optimale des achats avec tarifs par quantité','Une demande indépendante request porte sur un seul article interchangeable, une quantité entière, un maximum de surplus autorisé et une devise ISO déclarée commune à toutes les offres. Chaque fournisseur supplier déclare conditionnement entier, minimum, maximum et frais fixes en centimes de cette même devise. Chaque tier indique le seuil entier inclusif (base obligatoire à 1) et le prix unitaire en centimes appliqué à TOUTES les unités de la commande, pas uniquement aux unités au-delà du seuil. Le calcul minimise le coût total exact, puis le surplus, puis le nombre de fournisseurs, avec départage stable par quantités dans l’ordre des identifiants. Les frais fixes ne sont dus que si une commande est proposée. Les fournisseurs doivent être prévalidés pour équivalence, délai, qualité et conditions ; saisir tous les coûts obligatoires, comparer hors taxes ou taxes comprises sur une base homogène. Ne passe aucune commande, ne convertit aucune devise ni taxe, ne gère pas les remises cumulées historiques, contrats multi-articles, ni colis indivisibles au-delà du conditionnement déclaré. Jusqu’à 500 unités par demande, 12 fournisseurs, 12 paliers chacun, 1024 demandes et 20 millions de transitions estimées maximum par fichier ; fractionner les demandes indépendantes si nécessaire. Si aucun plan respecte les limites, le résultat le signale sans proposition fictive.')
 DESCRIPTIONS['PROCUREMENT-EXACT-SUPPLIER-TIERS']='Calcule la combinaison de fournisseurs minimisant le coût des achats pour un article avec conditionnements, quantités minimales et maximales, frais fixes et paliers de prix déclarés. Quantifie le surplus autorisé et les demandes impossibles, sans engager de commande.'
+
+# Analytical peak rolling average from declared interval-energy observations.
+# Piecewise-linear energy interpolation; extrema occur at window edges.
+ENERGY_ROLLING_PEAK_EXACT = """import re,bisect
+from collections import defaultdict
+from fractions import Fraction
+configs={};readings=defaultdict(list)
+identity=re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}')
+for r in rows:
+    kind,key=r['kind'],r['meter_id']
+    if not identity.fullmatch(key):raise ValueError('invalid meter identity')
+    if kind=='config':
+        if key in configs or len(configs)>=5000 or any(r[k] for k in ('start_min','end_min','energy_wh')):raise ValueError('invalid config')
+        width,threshold=(integer(r[k]) for k in ('window_min','threshold_w'))
+        if not 1<=width<=1440 or threshold>10**12:raise ValueError('invalid window or threshold')
+        configs[key]=(width,threshold)
+    elif kind=='reading':
+        a,b,wh=(integer(r[k]) for k in ('start_min','end_min','energy_wh'))
+        if not 0<=a<b<=5256000 or b-a>1440 or wh>10**9 or any(r[k] for k in ('window_min','threshold_w')):raise ValueError('invalid reading')
+        readings[key].append((a,b,wh))
+    else:raise ValueError('invalid record')
+if any(key not in configs for key in readings):raise ValueError('reading without config')
+for key,(width,threshold) in sorted(configs.items()):
+    data=sorted(readings.get(key,[]));total=sum(e for a,b,e in data);covered=sum(b-a for a,b,e in data)
+    if not data:
+        out.append([key,width,threshold,0,0,'','','','','','missing_data']);continue
+    for (_,b,_),(a,_,_) in zip(data,data[1:]):
+        if a<b:raise ValueError('overlapping readings')
+    if any(b!=a for (_,b,_),(a,_,_) in zip(data,data[1:])):
+        out.append([key,width,threshold,total,covered,'','','','','','gap_review']);continue
+    start,end=data[0][0],data[-1][1]
+    if end-start<width:
+        out.append([key,width,threshold,total,covered,'','','','','','insufficient_coverage']);continue
+    edges=[a for a,b,e in data]+[end];prefix=[0]
+    for a,b,e in data:prefix.append(prefix[-1]+e)
+    def energy(t):
+        if t==end:return Fraction(prefix[-1])
+        i=bisect.bisect_right(edges,t)-1
+        a,b,e=data[i]
+        return prefix[i]+Fraction(e*(t-a),b-a)
+    candidates=sorted({t for edge in edges for t in (edge,edge-width) if start<=t<=end-width})
+    best=None;at=start
+    for t in candidates:
+        value=(energy(t+width)-energy(t))*60/width
+        if best is None or value>best:best=value;at=t
+    label='above_threshold' if best>threshold else 'at_threshold' if best==threshold else 'below_threshold'
+    out.append([key,width,threshold,total,covered,at,at+width,best.numerator,best.denominator,best.numerator//best.denominator,label])"""
+_ENERGY_HEADER='kind,meter_id,start_min,end_min,energy_wh,window_min,threshold_w'
+_ENERGY_OUTPUT='meter_id,window_min,threshold_w,observed_energy_wh,observed_minutes,peak_start_min,peak_end_min,peak_w_num,peak_w_den,peak_w_floor,status'
+_ENERGY_EXAMPLE='config,M,,,,15,2000\nreading,M,0,10,100,,\nreading,M,10,20,500,,\nreading,M,20,30,100,,\n'
+WORKFLOWS['ENERGY-EXACT-ROLLING-PEAK']=(_ENERGY_HEADER,_ENERGY_OUTPUT,_ENERGY_EXAMPLE,[['M','15','2000','700','30','5','20','2200','1','2200','above_threshold']],ENERGY_ROLLING_PEAK_EXACT)
+GUIDES['ENERGY-EXACT-ROLLING-PEAK']=('Analyse exacte des pics de puissance moyenne glissante','Déclarer un config par compteur ou série indépendante avec fenêtre en minutes entières (1 à 1440) et seuil indicatif en watts. Déclarer les readings d’énergie active consommée en wattheures entiers sur des périodes contiguës, non superposées, bornées en minutes sur un repère commun (0 à 5 256 000), chaque période d’au plus 1440 minutes. Le modèle suppose un débit énergétique constant À L’INTÉRIEUR de chaque intervalle mesuré : ce calcul exact sur le modèle interpolé n’est PAS une mesure de la puissance instantanée réelle ni un compteur de facturation. La somme observée et durée couverte sont conservées ; une lacune, absence ou durée insuffisante ne produit aucun pic. Le maximum de moyenne glissante est donné sous forme de fraction exacte en watts, entier inférieur pour lecture et première fenêtre du pic, comparaison au seuil sur la fraction exacte. Pas de calcul de facture, pilotage électrique, dimensionnement de protection, contrôle de matériel, traitement de puissance réactive ou recommandation de raccordement. Aucun accès au compteur. Jusqu’à 5000 séries, sous limite globale du fichier. Vérifier la résolution et les unités des mesures avant interprétation.')
+DESCRIPTIONS['ENERGY-EXACT-ROLLING-PEAK']='Repère les pics de puissance moyenne sur des relevés d’énergie, à fenêtre glissante et résolution déclarées. Localise le premier pic, compare un seuil et signale les lacunes de données. Le résultat suppose une consommation constante dans chaque intervalle ; aucune mesure instantanée ni commande électrique.'

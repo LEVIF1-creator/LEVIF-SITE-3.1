@@ -90,14 +90,14 @@ class ExactDeliveryRouteTests(unittest.TestCase):
         from contextlib import closing
         with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(':memory:')) as db:
             root=Path(d)
-            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],12)
+            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],13)
             self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],0)
-            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':12})
-            self.assertEqual(discovery.route_contracts(db)['new_contracts'],12)
+            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':13})
+            self.assertEqual(discovery.route_contracts(db)['new_contracts'],13)
             self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],10)
-            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],2)
-            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],12)
-            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['E1107'],['E1308'],['H1403'],['H1502'],['H2206'],['H2502'],['I1401'],['M1101'],['M1203'],['N1303'],['N4105']])
+            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],3)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],13)
+            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['E1107'],['E1308'],['H1403'],['H1502'],['H2206'],['H2502'],['I1102'],['I1401'],['M1101'],['M1203'],['N1303'],['N4105']])
             self.assertEqual(discovery.route_contracts(db)['new_contracts'],0)
 
     def test_exact_delivery_coverage_and_return_against_exhaustive_oracle(self):
@@ -771,3 +771,42 @@ class ExactSupplierTiersTests(unittest.TestCase):
             tier=['tier','R','A','','','','','','','',1,100]
             for i,bad in enumerate([[supplier,tier],[request,supplier],[request,supplier,tier,tier],[request,supplier,['tier','R','A','','','','','','','',11,100]],[request,supplier,['tier','R','B','','','','','','','',1,100]],[request,request]]):
                 run(bad,f'invalid{i}',False)
+
+class ExactEnergyPeakTests(unittest.TestCase):
+    def test_energy_peak_against_minute_oracle(self):
+        import random,time
+        from fractions import Fraction
+        from build_utilities import CURATED_WORKFLOWS
+        h,o,f,e,body=CURATED_WORKFLOWS['ENERGY-EXACT-ROLLING-PEAK'];rng=random.Random(146)
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);app=root/'app.py';app.write_text(source(h,o,body),encoding='utf8')
+            def run(rows,name,ok=True):
+                src=root/(name+'-in.csv');dst=root/(name+'-out.csv')
+                with src.open('w',encoding='utf8',newline='') as stream:
+                    writer=csv.writer(stream);writer.writerow(h.split(','));writer.writerows(rows)
+                q=subprocess.run([sys.executable,str(app),str(src),str(dst)],capture_output=True,timeout=40)
+                if not ok:self.assertNotEqual(q.returncode,0);self.assertFalse(dst.exists());return
+                self.assertEqual(q.returncode,0,q.stderr.decode(errors='replace'))
+                with dst.open(encoding='utf8',newline='') as stream:return list(csv.reader(stream))[1:]
+            rows=[];expected=[]
+            for i in range(180):
+                key=f'M{i:03d}';width=rng.randrange(1,70);threshold=rng.randrange(2500);start=rng.randrange(100);a=start
+                rows.append(['config',key,'','','',width,threshold]);minute=[];total=0
+                for j in range(rng.randrange(12)):
+                    duration=rng.randrange(1,19);wh=rng.randrange(500);rows.append(['reading',key,a,a+duration,wh,'','']);minute.extend([Fraction(wh,duration)]*duration);total+=wh;a+=duration
+                base=[key,width,threshold,total,len(minute)]
+                if not minute:more=['','','','','','missing_data']
+                elif len(minute)<width:more=['','','','','','insufficient_coverage']
+                else:
+                    values=[sum(minute[t:t+width])*60/width for t in range(len(minute)-width+1)]
+                    peak=max(values);at=start+values.index(peak);label='above_threshold' if peak>threshold else 'at_threshold' if peak==threshold else 'below_threshold'
+                    more=[at,at+width,peak.numerator,peak.denominator,peak.numerator//peak.denominator,label]
+                expected.append(base+more)
+            rng.shuffle(rows);out=run(rows,'oracle');self.assertEqual(out,[[str(v) for v in x] for x in expected])
+            rng.shuffle(rows);self.assertEqual(out,run(rows,'reorder'))
+            from pilot_qualification import independent_workload
+            dense,expected=independent_workload('energy_peak_exact',4)
+            t=time.perf_counter();out=run(dense,'dense');print('Rolling energy peak 20000 rows local milliseconds',round((time.perf_counter()-t)*1000),flush=True)
+            self.assertEqual(out,[[str(v) for v in x] for x in expected])
+            config=['config','M','','','',15,2000];reading=['reading','M',0,10,100,'','']
+            for i,bad in enumerate([[reading],[config,config],[config,reading,reading],[config,reading,['reading','M',9,15,100,'','']],[config,['reading','M',5,4,0,'','']],[config,['reading','M',0,10,-1,'','']]]):run(bad,f'invalid{i}',False)
