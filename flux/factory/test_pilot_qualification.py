@@ -1790,3 +1790,31 @@ class QualificationCatalogueIndexTests(unittest.TestCase):
                 try:path.symlink_to(target)
                 except (OSError,NotImplementedError):return
                 self.assertIsNone(p.qualification_catalog_row(state,sku))
+
+class QualificationRetryRecoveryTests(unittest.TestCase):
+    def test_baseline_and_stress_retry_only_for_exact_recent_failure(self):
+        import factory_control
+        with tempfile.TemporaryDirectory() as d:
+            state=Path(d).resolve();name,workflow,key,digest=p.PRODUCT_PROFILES[0];profile=(name,workflow,key,digest)
+            basic=state/'product-qualification.json';stress=state/'product-stress.json';now=10000
+            valid={'profile':name,'sku':'FLUX-PY-INNOV-'+key,'sha256':digest,'status':'technical_failed','updated_at':now-10,'payment_enabled':False}
+            prior={'other':{'status':'technical_passed','sha256':'a'*64}}
+            passed={**valid,'status':'technical_passed','updated_at':now,'windows':True,'checks':6,'input_rows':5000,'expected_rows':5000,'runtime_ms':100}
+            resources={'available_memory_bytes':4*factory_control.GIB,'disk_free_bytes':10*factory_control.GIB}
+            cases=[(valid,False),({**valid,'updated_at':'broken'},True),({**valid,'updated_at':None},True),({**valid,'updated_at':True},True),({**valid,'updated_at':now+100},True),({**valid,'updated_at':now-3600},True),({**valid,'sha256':'f'*64},True),({**valid,'sku':'wrong'},True),({**valid,'profile':'wrong'},True),({**valid,'status':'unknown'},True),({**passed,'sku':'wrong'},True)]
+            with patch.object(p,'PRODUCT_PROFILES',(profile,)),patch.object(p.time,'time',return_value=now),patch.object(factory_control,'resource_snapshot',return_value=resources):
+                for record,retry in cases:
+                    with self.subTest(record=record,retry=retry):
+                        factory_control.atomic_json(basic,{'revision':1,'products':{**prior,name:record}})
+                        factory_control.atomic_json(stress,{'revision':1,'products':{**prior,name:record}})
+                        with patch.object(p,'verify_exact_product',return_value=passed) as verify:
+                            p.qualify_one_product(state,factory_control.defaults())
+                            self.assertEqual(verify.call_count,int(retry))
+                            self.assertEqual(p.receipt_ledger(basic,1)['products'],{**prior,name:passed if retry else record})
+                        with patch.object(p,'verify_exact_product',return_value=passed) as verify:
+                            p.qualify_stress(state,{name:passed})
+                            self.assertEqual(verify.call_count,int(retry))
+                            self.assertEqual(p.receipt_ledger(stress,1)['products'],{**prior,name:passed if retry else record})
+                        with patch.object(p,'verify_exact_product',return_value=passed) as verify:
+                            p.qualify_stress(state,{name:{**passed,'sku':'wrong'}})
+                            verify.assert_not_called()
