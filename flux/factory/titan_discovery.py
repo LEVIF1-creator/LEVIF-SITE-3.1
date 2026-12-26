@@ -133,8 +133,9 @@ RESEARCHED_NEEDS=(
     ('I1401','Mesure des délais de support en heures ouvrées','Calculer les minutes ouvrées nettes des tickets selon un calendrier hebdomadaire, les fermetures et pauses explicites.','SUPPORT-EXACT-BUSINESS-SLA'),
     ('H2502','Décomposition des pertes de rendement par poste','Calculer le TRS mono-produit et les pertes d’arrêt, vitesse et qualité à partir des événements et quantités déclarés sans double compte.','MANUFACTURING-EXACT-SHIFT-OEE'),
     ('E1107','Dimensionnement du parc de salles interchangeables','Affecter les réservations fixes avec préparation et remise en état, calculer le minimum de salles et signaler la pénurie par groupe.','EVENT-EXACT-ROOM-POOL'),
+    ('M1101','Répartition des achats avec paliers de prix','Minimiser le coût complet pour un article à quantités entières, paliers de prix sur toutes les unités, conditionnements, frais fixes et excédent autorisé.','PROCUREMENT-EXACT-SUPPLIER-TIERS'),
 )
-RESEARCHED_REVISION='research:'+hashlib.sha256(b'France Travail N4105 conducteur-livreur; H2206 menuiserie; N1303 approvisionnement; independent fixed time matrix, bounded linear cut, exact lot cost, weighted tardiness and D1204 rental assignment and M1203 exact payment subset and H1502 process alignment and E1308 strip imposition and I1401 business SLA and H2502 shift OEE and E1107 event room partition models v11').hexdigest()
+RESEARCHED_REVISION='research:'+hashlib.sha256(b'France Travail N4105 conducteur-livreur; H2206 menuiserie; N1303 approvisionnement; independent fixed time matrix, bounded linear cut, exact lot cost, weighted tardiness and D1204 rental assignment and M1203 exact payment subset and H1502 process alignment and E1308 strip imposition and I1401 business SLA and H2502 shift OEE and E1107 event room partition and M1101 supplier tier allocation models v12').hexdigest()
 def register_researched_needs(db):
     db.execute("CREATE TABLE IF NOT EXISTS discovery_needs(id TEXT PRIMARY KEY, occupation TEXT, title TEXT, benefit TEXT, source_revision TEXT)")
     added=0

@@ -1746,3 +1746,68 @@ _ROOM_EXAMPLE='pool,A,,,,,,1\nbooking,A,B1,10,20,0,5,\nbooking,A,B2,20,30,0,0,\n
 WORKFLOWS['EVENT-EXACT-ROOM-POOL']=(_ROOM_HEADER,_ROOM_OUTPUT,_ROOM_EXAMPLE,[['A','B1','10','20','10','25','1','1','','','','assigned'],['A','B2','20','30','20','30','2','1','','','','additional_room_required'],['A','B3','25','40','25','40','1','1','','','','assigned'],['A','','','','','','','1','2','1','20','pool_total']],ROOM_POOL_EXACT)
 GUIDES['EVENT-EXACT-ROOM-POOL']=('Dimensionnement exact des salles événementielles','Déclarer un groupe pool par type de salles strictement interchangeables et le nombre réellement disponible. Pour chaque réservation booking, saisir un identifiant unique dans le groupe, début et fin en minutes entières sur un même repère (0 à 5 256 000), préparation setup_min avant le début et remise en état reset_min après la fin (0 à 1440 chacune), tous compris dans le repère. Les créneaux occupés sont semi-ouverts : une salle libérée à la minute de début suivante est réutilisable. Le résultat propose des numéros de salle virtuels, le minimum exact de salles requises, leur écart avec le parc et la première minute où ce maximum est atteint. Les numéros au-delà du parc signalent des salles supplémentaires nécessaires : aucune réservation réelle ni choix de répartition de priorité en cas de pénurie. L’optimalité concerne uniquement des salles interchangeables et des horaires fixes ; ne combine pas des capacités d’accueil différentes, ne déplace pas de rendez-vous, ne vérifie pas les contraintes réglementaires, d’accessibilité ou de sécurité. Jusqu’à 5000 groupes, 10000 salles disponibles par groupe, sous limite globale du fichier.')
 DESCRIPTIONS['EVENT-EXACT-ROOM-POOL']='Dimensionne les salles interchangeables nécessaires à un planning événementiel fixe en incluant préparation et remise en état. Propose une affectation sans chevauchement, le minimum exact, la pénurie de salles et l’heure du premier pic. Ne modifie aucune réservation.'
+
+# Exact multi-supplier allocation within declared non-cumulative all-units
+# price tiers, pack multiples, minimum, maximum, fixed fees and excess limit.
+SUPPLIER_TIER_EXACT = """import re,bisect
+from collections import defaultdict
+requests={};suppliers=defaultdict(dict);tiers=defaultdict(dict)
+identity=re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}')
+fields={'request':('demand_units','max_excess_units','currency'),'supplier':('supplier_id','pack_units','min_units','max_units','fixed_fee_cents'),'tier':('supplier_id','threshold_units','unit_cents')}
+for r in rows:
+    kind,key=r['kind'],r['request_id'];required=fields.get(kind)
+    if required is None or not identity.fullmatch(key) or any(not r[k] for k in required) or any(r[k] for k in r if k not in ('kind','request_id',*required)):raise ValueError('invalid record')
+    if kind=='request':
+        demand,excess=(integer(r[k]) for k in ('demand_units','max_excess_units'))
+        if key in requests or len(requests)>=1024 or not 1<=demand<=500 or demand+excess>500 or not re.fullmatch(r'[A-Z]{3}',r['currency']):raise ValueError('request limit or identity')
+        requests[key]=(demand,excess,r['currency'])
+    elif kind=='supplier':
+        supplier=r['supplier_id'];pack,minimum,maximum,fee=(integer(r[k]) for k in ('pack_units','min_units','max_units','fixed_fee_cents'))
+        if not identity.fullmatch(supplier) or supplier in suppliers[key] or len(suppliers[key])>=12 or not 1<=pack<=500 or not 1<=minimum<=maximum<=500 or fee>10**9:raise ValueError('supplier limits')
+        suppliers[key][supplier]=(pack,minimum,maximum,fee)
+    else:
+        supplier=r['supplier_id'];threshold,price=(integer(r[k]) for k in ('threshold_units','unit_cents'))
+        group=tiers[(key,supplier)]
+        if not identity.fullmatch(supplier) or not 1<=threshold<=500 or price>10**9 or threshold in group or len(group)>=12:raise ValueError('tier limits')
+        group[threshold]=price
+if any(key not in requests for key in suppliers) or any(supplier not in suppliers.get(key,{}) for key,supplier in tiers):raise ValueError('orphan supplier or tier')
+budget=0
+for key,(demand,excess,currency) in sorted(requests.items()):
+    cap=demand+excess;vendor=sorted(suppliers.get(key,{}));options=[]
+    for supplier in vendor:
+        pack,minimum,maximum,fee=suppliers[key][supplier];table=tiers.get((key,supplier),{})
+        if 1 not in table or any(v>maximum for v in table):raise ValueError('tiers require base at one and fit supplier maximum')
+        levels=sorted(table);choices=[(0,0,0,0)]
+        for q in range(((minimum+pack-1)//pack)*pack,min(maximum,cap)+1,pack):
+            price=table[levels[bisect.bisect_right(levels,q)-1]]
+            choices.append((q,price,fee,q*price+fee))
+        options.append(choices)
+    # Bound exact search by worst-case transitions, never silently approximate.
+    budget+=(cap+1)*sum(len(c) for c in options)
+    if budget>20000000:raise ValueError('work limit; split independent requests')
+    # Quantity -> (cost, active suppliers, quantity tuple), exact lexicographic
+    # state dominance is valid because future costs depend only on quantities.
+    dp={0:(0,0,())}
+    for choices in options:
+        nxt={}
+        for total,(cost,active,plan) in dp.items():
+            for q,price,fee,paid in choices:
+                n=total+q
+                if n>cap:break
+                candidate=(cost+paid,active+bool(q),plan+(q,))
+                if n not in nxt or candidate<nxt[n]:nxt[n]=candidate
+        dp=nxt
+    feasible=[(cost,n-demand,active,plan,n) for n,(cost,active,plan) in dp.items() if n>=demand]
+    if not feasible:
+        out.append([key,'',demand,'','','','','','','',currency,'no_feasible_plan']);continue
+    cost,over,active,plan,total=min(feasible)
+    for supplier,q,choices in zip(vendor,plan,options):
+        qty,price,fee,paid=next(c for c in choices if c[0]==q)
+        out.append([key,supplier,demand,qty,price,fee,paid,'','','',currency,'selected' if q else 'not_selected'])
+    out.append([key,'',demand,'','','','',total,over,cost,currency,'optimal_total'])"""
+_SUPPLIER_HEADER='kind,request_id,supplier_id,demand_units,max_excess_units,currency,pack_units,min_units,max_units,fixed_fee_cents,threshold_units,unit_cents'
+_SUPPLIER_OUTPUT='request_id,supplier_id,demand_units,order_units,unit_cents,fixed_fee_cents,supplier_cost_cents,total_units,excess_units,total_cost_cents,currency,status'
+_SUPPLIER_EXAMPLE='request,R,,8,2,EUR,,,,,,\nsupplier,R,A,,,,2,2,10,10,,\nsupplier,R,B,,,,1,1,6,0,,\ntier,R,A,,,,,,,,1,100\ntier,R,A,,,,,,,,10,60\ntier,R,B,,,,,,,,1,75\n'
+WORKFLOWS['PROCUREMENT-EXACT-SUPPLIER-TIERS']=(_SUPPLIER_HEADER,_SUPPLIER_OUTPUT,_SUPPLIER_EXAMPLE,[['R','A','8','10','60','10','610','','','','EUR','selected'],['R','B','8','0','0','0','0','','','','EUR','not_selected'],['R','','8','','','','','10','2','610','EUR','optimal_total']],SUPPLIER_TIER_EXACT)
+GUIDES['PROCUREMENT-EXACT-SUPPLIER-TIERS']=('Allocation optimale des achats avec tarifs par quantité','Une demande indépendante request porte sur un seul article interchangeable, une quantité entière, un maximum de surplus autorisé et une devise ISO déclarée commune à toutes les offres. Chaque fournisseur supplier déclare conditionnement entier, minimum, maximum et frais fixes en centimes de cette même devise. Chaque tier indique le seuil entier inclusif (base obligatoire à 1) et le prix unitaire en centimes appliqué à TOUTES les unités de la commande, pas uniquement aux unités au-delà du seuil. Le calcul minimise le coût total exact, puis le surplus, puis le nombre de fournisseurs, avec départage stable par quantités dans l’ordre des identifiants. Les frais fixes ne sont dus que si une commande est proposée. Les fournisseurs doivent être prévalidés pour équivalence, délai, qualité et conditions ; saisir tous les coûts obligatoires, comparer hors taxes ou taxes comprises sur une base homogène. Ne passe aucune commande, ne convertit aucune devise ni taxe, ne gère pas les remises cumulées historiques, contrats multi-articles, ni colis indivisibles au-delà du conditionnement déclaré. Jusqu’à 500 unités par demande, 12 fournisseurs, 12 paliers chacun, 1024 demandes et 20 millions de transitions estimées maximum par fichier ; fractionner les demandes indépendantes si nécessaire. Si aucun plan respecte les limites, le résultat le signale sans proposition fictive.')
+DESCRIPTIONS['PROCUREMENT-EXACT-SUPPLIER-TIERS']='Calcule la combinaison de fournisseurs minimisant le coût des achats pour un article avec conditionnements, quantités minimales et maximales, frais fixes et paliers de prix déclarés. Quantifie le surplus autorisé et les demandes impossibles, sans engager de commande.'
