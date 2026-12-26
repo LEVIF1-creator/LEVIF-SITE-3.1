@@ -1036,7 +1036,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-3FCEF4951C8A07483D576B83D57780C02ED32257FA08C2D80E08BB0B1012C014-MAKE-V1",
-      "title": "Logistics exact lot cost plan — Make",
+      "title": "Plan d’approvisionnement multi-périodes à coût minimal — Make",
       "brand": "LEVIF FLUX",
       "family": "Make",
       "status": "technical_candidate",
@@ -1045,7 +1045,7 @@
       "occupation_codes": [
         "N1303"
       ],
-      "description": "Édition Make du calcul métier FLUX. Le moteur et ses exemples sont vérifiés hors ligne ; import et exécution dans Make restent à valider. Aucun envoi ni connexion externe préconfigurés."
+      "description": "Calcule les approvisionnements à coût minimal pour une demande connue et des coûts constants de commande et de stockage, sans passer de commande. Édition Make : le moteur et ses exemples sont vérifiés hors ligne ; import et exécution dans Make restent à valider. Le module Make Code est soumis aux conditions et crédits du compte utilisateur. Aucun envoi ni connexion externe préconfigurés."
     },
     {
       "sku": "FLUX-PY-INNOV-421963C16E9E74318561E4470FC35F0097E7CDE0DF12D6500ADC92A0367F2EE8",
@@ -1081,7 +1081,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-43C65089664391192D98974DCE99CC7BFA5657CB766F74049DF0B211CCF2E798-MAKE-V1",
-      "title": "Delivery exact time window route — Make",
+      "title": "Planification exacte des petites tournées à créneaux — Make",
       "brand": "LEVIF FLUX",
       "family": "Make",
       "status": "technical_candidate",
@@ -1090,7 +1090,7 @@
       "occupation_codes": [
         "N4105"
       ],
-      "description": "Édition Make du calcul métier FLUX. Le moteur et ses exemples sont vérifiés hors ligne ; import et exécution dans Make restent à valider. Aucun envoi ni connexion externe préconfigurés."
+      "description": "À partir de durées de trajet déclarées, maximise le nombre de livraisons réalisables dans de petites tournées à créneaux, puis minimise l’heure de retour. Édition Make : le moteur et ses exemples sont vérifiés hors ligne ; import et exécution dans Make restent à valider. Le module Make Code est soumis aux conditions et crédits du compte utilisateur. Aucun envoi ni connexion externe préconfigurés."
     },
     {
       "sku": "FLUX-PY-INNOV-442A13F9A60F00B6461C6A29B30B889206791E6EEAE54EB2DCA6D7614396A5DD",
@@ -1263,7 +1263,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-66FC633AF03B9C1D52EEA3223ADED15345558733A4A608DD4DA60355E844ACAA-MAKE-V1",
-      "title": "Workshop exact weighted tardiness — Make",
+      "title": "Ordonnancement exact des commandes atelier à retard pondéré — Make",
       "brand": "LEVIF FLUX",
       "family": "Make",
       "status": "technical_candidate",
@@ -1272,7 +1272,7 @@
       "occupation_codes": [
         "H1403"
       ],
-      "description": "Édition Make du calcul métier FLUX. Le moteur et ses exemples sont vérifiés hors ligne ; import et exécution dans Make restent à valider. Aucun envoi ni connexion externe préconfigurés."
+      "description": "Calcule un ordre optimal de petits lots de commandes sur une ressource unique, selon durées, délais et pénalités de retard déclarés. Édition Make : le moteur et ses exemples sont vérifiés hors ligne ; import et exécution dans Make restent à valider. Le module Make Code est soumis aux conditions et crédits du compte utilisateur. Aucun envoi ni connexion externe préconfigurés."
     },
     {
       "sku": "FLUX-PY-INNOV-6B067D0892B06D97A3B8021C188063C44C869C054ABE2325BD193F5EAA65D2CA",
@@ -1556,7 +1556,7 @@
     },
     {
       "sku": "FLUX-PY-INNOV-A688D0BCCE3F78BE525541B01F141720C3B616D84BFA088AAA01BC4AF0B52247-MAKE-V1",
-      "title": "Wood linear cut plan exact — Make",
+      "title": "Optimisation exacte de débit linéaire en atelier — Make",
       "brand": "LEVIF FLUX",
       "family": "Make",
       "status": "technical_candidate",
@@ -1565,7 +1565,7 @@
       "occupation_codes": [
         "H2206"
       ],
-      "description": "Édition Make du calcul métier FLUX. Le moteur et ses exemples sont vérifiés hors ligne ; import et exécution dans Make restent à valider. Aucun envoi ni connexion externe préconfigurés."
+      "description": "Calcule le nombre minimal de barres identiques nécessaire à de petits lots, avec traits de coupe et marges aux extrémités. Ne pilote aucune machine. Édition Make : le moteur et ses exemples sont vérifiés hors ligne ; import et exécution dans Make restent à valider. Le module Make Code est soumis aux conditions et crédits du compte utilisateur. Aucun envoi ni connexion externe préconfigurés."
     },
     {
       "sku": "FLUX-PY-INNOV-A87D57B9F35FFDF05643E531C0FB5551B783648A94A0CD1699F8D611FEB84E89",
