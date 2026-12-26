@@ -211,6 +211,7 @@ PRODUCT_PROFILES=(
     ('shift_oee_exact','MANUFACTURING-EXACT-SHIFT-OEE','6F1C54BB71A4262166D0EEB3932C3DD516E576CC4C206584ED08F9E98DD8F4F9',None),
     ('event_room_exact','EVENT-EXACT-ROOM-POOL','F38F5A6B48FD8B7AB7062E9BFDA7410127BE50B8AD43D51CB3C8E1D5F00A0AC6',None),
     ('supplier_tiers_exact','PROCUREMENT-EXACT-SUPPLIER-TIERS','D31113F8FF53AB81F1346DD87802B8974585B40429B358FB9A7A311E56649EBD',None),
+    ('energy_peak_exact','ENERGY-EXACT-ROLLING-PEAK','EE2D8AD5FC483F29C04ADC6F225B7ABE8B8D1FADCE7E6C173F9699C491A85EF9',None),
 )
 
 def independent_workload(profile,scale=1):
@@ -222,6 +223,21 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='energy_peak_exact':
+        cases=[
+            (15,2000,[(0,10,100),(10,20,500),(20,30,100)],[700,30,5,20,2200,1,2200,'above_threshold']),
+            (15,2241,[(0,7,100),(7,20,500),(20,30,301)],[901,30,7,22,11204,5,2240,'below_threshold']),
+            (15,2000,[(0,10,100),(11,20,500),(20,30,100)],[700,29,'','','','','','gap_review']),
+            (40,500,[(0,10,100),(10,20,100),(20,30,100)],[300,30,'','','','','','insufficient_coverage']),
+            (15,600,[(0,10,100),(10,20,100),(20,30,100)],[300,30,0,15,600,1,600,'at_threshold']),
+            (15,1,[(0,10,0),(10,20,0),(20,30,0)],[0,30,0,15,0,1,0,'below_threshold']),
+        ]
+        for i in range(1250*scale):
+            key=f'M{i:05d}';width,threshold,data,expected=cases[i%len(cases)]
+            inputs.append(['config',key,'','','',width,threshold])
+            inputs.extend([['reading',key,a,b,e,'',''] for a,b,e in data])
+            outputs.append([key,width,threshold,*expected])
+        return list(reversed(inputs)),outputs
     if profile=='supplier_tiers_exact':
         # Independently calculated all-units tiers: excess may be cheapest,
         # exact demand may split, or odd demand may be impossible.
@@ -1001,7 +1017,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)
