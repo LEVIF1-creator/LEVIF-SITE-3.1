@@ -270,6 +270,7 @@ PRODUCT_PROFILES=(
     ('sparse_demand','SUPPLY-INTERMITTENT-DEMAND-BACKTEST','8D7BF35B72C73102F263E92ACDD154A791B2B9EECA63F4EF6974B56C2BB9D698',None),
     ('km_reliability','QUALITY-EXACT-RIGHT-CENSORED-RELIABILITY','77B2412AFB255879A9560D593746DD3DA08E8E261A36E2600B70F7CA6146E30F',None),
     ('label_review','PROCUREMENT-EXACT-LABEL-REVIEW','69E789EBB7ACF41E7269BB0D4A36DFCC46C4BBEA57D3EA40840E208B84638288',None),
+    ('attribute_agreement','QUALITY-EXACT-ATTRIBUTE-AGREEMENT','6A1A1AD573181EC1EE5C0945CDF48024FA574635BE077F69A3DD37E8FF2218B2',None),
 )
 
 def independent_workload(profile,scale=1):
@@ -281,6 +282,24 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='attribute_agreement':
+        from decimal import Decimal,localcontext,ROUND_HALF_UP
+        pairs=[('A','A'),('B','B'),('C','C'),('A','B'),('B','C'),('C','A')]
+        for g in range(200*scale):
+            batch=f'B{g:04d}';obs=[pairs[(j+g)%len(pairs)] for j in range(25)]
+            inputs.extend([batch,f'S{j:02d}',a,b] for j,(a,b) in enumerate(obs));labels=sorted({x for p in obs for x in p})
+            for a in labels:
+                for b in labels:
+                    n=obs.count((a,b))
+                    if n:outputs.append([batch,'cell',a,b,n,'','','','','','agreement_cell' if a==b else 'disagreement_cell'])
+            n=len(obs);observed=Fraction(sum(a==b for a,b in obs),n)
+            expected=Fraction(sum(x[0]==y[1] for x in obs for y in obs),n*n)
+            def rnd(f):
+                with localcontext() as ctx:
+                    ctx.prec=60
+                    return int((Decimal(f.numerator)*1000000/Decimal(f.denominator)).quantize(Decimal(1),rounding=ROUND_HALF_UP))
+            outputs.append([batch,'summary','','',n,int(observed*n),n-int(observed*n),rnd(observed),rnd(expected),rnd((observed-expected)/(1-expected)),'descriptive_agreement'])
+        return list(reversed(inputs)),outputs
     if profile=='label_review':
         from unicodedata import normalize,category
         def tokenize(text):
@@ -1332,7 +1351,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"),(66,67,"product_quality_new_twentysixth"),(67,68,"product_quality_new_twentyseventh"),(68,69,"product_quality_new_twentyeighth"),(69,70,"product_quality_new_twentyninth"),(70,71,"product_quality_new_thirtieth"),(71,72,"product_quality_new_thirtyfirst"),(72,73,"product_quality_new_thirtysecond"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"),(66,67,"product_quality_new_twentysixth"),(67,68,"product_quality_new_twentyseventh"),(68,69,"product_quality_new_twentyeighth"),(69,70,"product_quality_new_twentyninth"),(70,71,"product_quality_new_thirtieth"),(71,72,"product_quality_new_thirtyfirst"),(72,73,"product_quality_new_thirtysecond"),(73,74,"product_quality_new_thirtythird"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=receipt_ledger(Path(state)/'product-qualification.json',PRODUCT_QUALITY_REVISION)

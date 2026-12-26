@@ -411,6 +411,8 @@ class LegacyQualificationTests(unittest.TestCase):
   self._assert_new_stress_proven_product_enters_private_pack('QUALITY-EXACT-RIGHT-CENSORED-RELIABILITY','km_reliability',5000,900)
  def test_dynamic_label_review_pack(self):
   self._assert_new_stress_proven_product_enters_private_pack('PROCUREMENT-EXACT-LABEL-REVIEW','label_review',5000,2500)
+ def test_dynamic_attribute_agreement_pack(self):
+  self._assert_new_stress_proven_product_enters_private_pack('QUALITY-EXACT-ATTRIBUTE-AGREEMENT','attribute_agreement',5000,1400)
  def _assert_new_stress_proven_product_enters_private_pack(self,name,short,input_rows,output_rows):
   import tempfile,sqlite3,json,titan_innovation,titan_design,titan_build,titan_discovery
   from pathlib import Path
