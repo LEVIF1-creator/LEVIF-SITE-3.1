@@ -176,6 +176,57 @@ def drive_fixture(driver, url, fields, fixture, expected, downloads, mobile, *, 
     return view
 
 
+def drive_standalone(driver,url,fixture,downloads,mobile):
+    """Actual browser state and file operations, not a mock DOM."""
+    driver.goto(url)
+    wait_for(lambda:'0 / 0 terminés' in driver.script('return document.getElementById("summary").textContent'),'standalone app started')
+    driver.key("label","Remettre le dossier")
+    driver.key("label","\ue004")  # Tab, real keyboard navigation to labelled checkbox.
+    if driver.script('return document.activeElement.id')!="required":raise AssertionError("Keyboard order failed")
+    driver.key("required","\ue00d")  # Space toggles a focused checkbox.
+    if not driver.script('return document.getElementById("required").checked'):raise AssertionError("Keyboard checkbox failed")
+    driver.click("add")
+    driver.script('document.getElementById("item-status-1").value="done"')
+    driver.click("item-apply-1")
+    if 'invalide' not in driver.script('return document.getElementById("status").textContent'):raise AssertionError("Missing evidence accepted")
+    driver.key("item-evidence-1","REF-TEST");driver.click("item-apply-1")
+    wait_for(lambda:'1 / 1 terminés' in driver.script('return document.getElementById("summary").textContent'),'standalone app completed')
+    if 'Validation humaine' not in driver.script('return document.getElementById("ready").textContent'):raise AssertionError("Human review absent")
+    driver.goto(url)
+    wait_for(lambda:'1 / 1 terminés' in driver.script('return document.getElementById("summary").textContent'),'standalone app reload')
+    if not mobile:
+        driver.click("export")
+        file=downloads/"flux-passation.json"
+        wait_for(lambda:file.is_file() and file.stat().st_size>0,'standalone backup export')
+        payload=json.loads(file.read_text(encoding="utf8"))
+        if payload!={"schema":1,"project":"Nouveau dossier","items":[{"id":1,"label":"Remettre le dossier","required":True,"status":"done","evidence":"REF-TEST","issue":""}]}:
+            raise AssertionError("Incorrect portable backup")
+        file.unlink()
+    driver.script('document.getElementById("item-status-1").value="pending"');driver.click("item-apply-1")
+    driver.key("label","<img src=x onerror=alert(1)>");driver.click("add")
+    if driver.script('return document.querySelectorAll("#items img").length')!=0:raise AssertionError("Text executed as HTML")
+    bad=downloads/"invalid-standalone.json";bad.write_text('{"schema":999}',encoding="utf8")
+    driver.key("import",str(bad))
+    wait_for(lambda:'invalide' in driver.script('return document.getElementById("status").textContent'),'invalid standalone backup rejected')
+    if '0 / 2 terminés' not in driver.script('return document.getElementById("summary").textContent'):raise AssertionError("Invalid import replaced state")
+    bad_utf=downloads/"invalid-utf8-standalone.json";bad_utf.write_bytes(b'{"schema":1,"project":"\xff","items":[]}')
+    driver.key("import",str(bad_utf));wait_for(lambda:'invalide' in driver.script('return document.getElementById("status").textContent'),'invalid UTF-8 rejected')
+    if '0 / 2 terminés' not in driver.script('return document.getElementById("summary").textContent'):raise AssertionError("Malformed UTF-8 replaced state")
+    driver.key("import",str(fixture))
+    def alert_ready():
+        try:return driver.call("GET","/alert/text")
+        except AssertionError:return False
+    wait_for(alert_ready,'standalone replace prompt');driver.call("POST","/alert/accept",{})
+    wait_for(lambda:'1 / 2 terminés' in driver.script('return document.getElementById("summary").textContent'),'standalone import restored')
+    driver.script('localStorage.setItem("levif-flux-handover-v1","invalid")');driver.goto(url)
+    wait_for(lambda:not driver.enabled("add") and not driver.enabled("export"),'corrupt draft safely blocked')
+    driver.key("import",str(fixture));wait_for(alert_ready,'standalone restore prompt');driver.call("POST","/alert/accept",{})
+    wait_for(lambda:'1 / 2 terminés' in driver.script('return document.getElementById("summary").textContent'),'corrupt draft restored without silent reset')
+    view=driver.script('return {width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,height:document.getElementById("add").getBoundingClientRect().height,network:performance.getEntriesByType("resource").filter(x=>/^https?:/.test(x.name)).length}')
+    if (mobile and not 370<=view["width"]<=410) or view["scroll"]>view["width"]+1 or view["height"]<44 or view["network"]:
+        raise AssertionError("Standalone viewport/network acceptance failed: "+str(view))
+    return view
+
 def run():
     # This never runs automatically in production PC selftests.
     if os.environ.get('GITHUB_ACTIONS') != 'true':
@@ -183,7 +234,7 @@ def run():
     path = driver_path()
     if not path:
         raise RuntimeError('Preinstalled ChromeDriver unavailable')
-    import build_apps, build_utilities, build_web
+    import build_apps, build_utilities, build_web,standalone_format
     with tempfile.TemporaryDirectory(prefix='flux-ui-ci-') as name:
         root = Path(name).resolve()
         sku = 'FLUX-PY-INNOV-0220E5592CCB1DCEADB263FA449C5AC759C92C98DEBCAA06067FB4F8FCCC9021'
@@ -197,6 +248,7 @@ def run():
         site = build_web.safe_site_members(base, contract, build_web.site_members(base, contract))
         site_root = unpack_fixture(root / 'site', site)
         fixture = json.loads(site['fixture.json'])
+        standalone_root=unpack_fixture(root/'standalone',standalone_format.compile_spec(standalone_format.CONTRACT))
         # A guard on a dedicated local driver endpoint only, without opening a network listener publicly.
         with socket.socket() as sock:
             sock.bind(('127.0.0.1', 0))
@@ -222,6 +274,7 @@ def run():
                     try:
                         evidence.append(('app', mobile, drive_fixture(driver, app_url, ('data', 'result', 'download'), app['example.csv'].decode(), [spec[1].split(',')] + spec[3], downloads, mobile, do_download=not mobile)))
                         evidence.append(('site', mobile, drive_fixture(driver, site_url, ('input', 'output', 'save'), fixture['example'], [fixture['columns']] + fixture['expected'], downloads, mobile, do_download=not mobile)))
+                        evidence.append(("standalone",mobile,drive_standalone(driver,(standalone_root/"index.html").as_uri(),standalone_root/"EXEMPLE.json",downloads,mobile)))
                     finally:
                         driver.stop()
             print('Native Chrome acceptance', version, evidence, flush=True)

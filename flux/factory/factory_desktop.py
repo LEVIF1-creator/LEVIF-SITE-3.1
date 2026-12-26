@@ -79,7 +79,8 @@ def summary(reports, now=None):
         freshness = "Aucun rapport de production lisible"
     return {
         "archives": count(metrics.get("unique_archives")),
-        "manufactured": count(innovation.get("manufactured_products")),
+        "manufactured": count(innovation.get("manufactured_distinct_total",innovation.get("manufactured_products"))),
+        "manufactured_standalone_apps":count(innovation.get("manufactured_standalone_apps")),
         "functional": count(metrics.get("functional_candidates")),
         "approved": count(needs.get("design_approved")),
         "experimental": count(innovation.get("verified_experimental_archives")),
@@ -100,7 +101,7 @@ def commerce_summary(reports, now=None):
     release=mapping(sales.get("encrypted_release"));transfer=mapping(sales.get("cloud_preflight"))
     metrics=mapping(reports.get("metrics"));flow=mapping(reports.get("throughput-status"))
     plan=mapping(reports.get("titan-plan"));innovation=mapping(plan.get("innovation"))
-    target=plan.get("target");made=innovation.get("manufactured_products")
+    target=plan.get("target");made=innovation.get("manufactured_distinct_total",innovation.get("manufactured_products"))
     def fresh(report,key="updated_at"):
         t=report.get(key)
         return type(t) in (float,int) and 0<=now-t<=1200
@@ -110,7 +111,7 @@ def commerce_summary(reports, now=None):
         "target":count(target),"made":count(made),
         "remaining":count(max(0,target-made)) if type(target) is int and target>0 and type(made) is int and made>=0 else "—",
         "cycles_without_growth":count(flow.get("cycles_without_growth")),
-        "last_growth":count(mapping(flow.get("delta")).get("manufactured_products")),
+        "last_growth":count(mapping(flow.get("delta")).get("manufactured_distinct_total",mapping(flow.get("delta")).get("manufactured_products"))),
         "rate":f"{flow['manufactured_per_hour_observed']:.2f} / h" if fresh(flow) and type(flow.get("manufactured_per_hour_observed")) in (float,int) and 0<=flow["manufactured_per_hour_observed"]<1e12 else "—",
         "local_skus":count(metrics.get("unique_skus")),"commercial":count(metrics.get("commercially_qualified")),
         "staged":count(staging.get("staged_exact_zip",0)) if sales and isinstance(sales.get("local_staging_counts"),dict) else "—",
@@ -1101,6 +1102,10 @@ def _launch(data):
             stage_tree.insert("","end",values=(key,v.get("status","—"),v.get("error",str(v.get("seconds","—"))+" s")))
         local=mapping(plan.get("local_design"))
         if local:stage_tree.insert("","end",values=("Ollama",local.get("status","rapport")," / ".join(str(local.get(k,"—")) for k in ("accepted","rejected","duplicate"))+" (acceptés/rejetés/doublons)"))
+        gaps=mapping(local.get("capability_gap_backlog"))
+        if gaps.get("advisory_only") is True:
+            stage_tree.insert("","end",values=("Conception : capacités manquantes",count(gaps.get("unresolved")),"Avis de conception, pas des produits ni une preuve de marché"))
+        stage_tree.insert("","end",values=("Applications indépendantes",s["manufactured_standalone_apps"],"Fonctions autonomes distinctes ; déclinaisons non comptées"))
         design=mapping(current.get("design-status"))
         if design:stage_tree.insert("","end",values=("TITAN : "+str(design.get("step","—")),design.get("status","—"),stamp(design.get("updated_at"))))
         family=mapping(current.get("family-status"))

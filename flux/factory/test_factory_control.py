@@ -9,7 +9,7 @@ class ControlTests(unittest.TestCase):
     @unittest.skipUnless(__import__("os").environ.get("GITHUB_ACTIONS")=="true", "Native browser acceptance on disposable CI only")
     def test_browser_acceptance_real_chrome(self):
         import browser_acceptance
-        self.assertEqual(len(browser_acceptance.run()),4)
+        self.assertEqual(len(browser_acceptance.run()),6)
 
 
     def test_isolated_ollama_recovery_and_persistent_cooldown(self):

@@ -1,5 +1,6 @@
 """Private business-needs intake. Ideas never count as manufactured products."""
 import hashlib,json,re
+import standalone_format as standalone
 from titan_intelligence import compile_rule,compile_aggregate,compile_integrity,compile_allocation,compile_pipeline,pipeline_stages,compile_audit,audit_checks,compile_reconcile,reconcile_checks,compile_formula,canonical_formula,FORMULA_LABELS,compile_group_formula,GROUP_LABELS,compile_histogram
 def compile_curated(spec):
     from build_utilities import CURATED_WORKFLOWS
@@ -8,7 +9,10 @@ def compile_curated(spec):
     return CURATED_WORKFLOWS[name]
 
 COMPILERS={'histogram':compile_histogram,'curated':compile_curated,'rule':compile_rule,'aggregate':compile_aggregate,'integrity':compile_integrity,'allocation':compile_allocation,'pipeline':compile_pipeline,'audit':compile_audit,'reconcile':compile_reconcile,'formula':compile_formula,'group_formula':compile_group_formula}
-FIELDS={'histogram':(),'group_formula':('expression','reduction'),'formula':('expression',),'reconcile':('checks',),'audit':('checks',),'pipeline':('stages',),'curated':('workflow',),'rule':('identifier','actual','threshold','operator'),'aggregate':('identifier','actual','threshold'),'integrity':('identifier','required','quantity','unit','declared'),'allocation':('identifier','resource','available','requested','priority')}
+FIELDS={standalone.KIND:(),'histogram':(),'group_formula':('expression','reduction'),'formula':('expression',),'reconcile':('checks',),'audit':('checks',),'pipeline':('stages',),'curated':('workflow',),'rule':('identifier','actual','threshold','operator'),'aggregate':('identifier','actual','threshold'),'integrity':('identifier','required','quantity','unit','declared'),'allocation':('identifier','resource','available','requested','priority')}
+
+def compiler_for(kind):
+    return standalone.compile_spec if kind==standalone.KIND else COMPILERS[kind]
 
 def init(db):
     db.execute("""CREATE TABLE IF NOT EXISTS innovation_needs(
@@ -40,11 +44,12 @@ def init(db):
 def intake(db,need):
     init(db)
     kind=need["kind"]
-    if kind not in COMPILERS:raise ValueError("unsupported design family")
+    if kind not in FIELDS:raise ValueError("unsupported design family")
+    if kind==standalone.KIND and set(need)!={"kind","evidence"}:raise ValueError("unexpected standalone contract fields")
     evidence=need["evidence"]
     if not isinstance(evidence,str) or not evidence.strip() or len(evidence)>500:raise ValueError("evidence required")
     fields={k:need[k] for k in FIELDS[kind]}
-    compiler=COMPILERS[kind]
+    compiler=compiler_for(kind)
     if kind in ("formula","group_formula"):fields["expression"]=canonical_formula(fields)
     compiler(fields)
     canonical=json.dumps({"kind":kind,**fields},sort_keys=True,separators=(",",":"))
@@ -58,7 +63,7 @@ def metrics(db,state=None,programs=None):
     from pathlib import Path
     init(db)
     result={"needs":dict(db.execute("SELECT status,count(*) FROM innovation_needs GROUP BY status")),
-            "manufactured_products":0,"verified_experimental_archives":0,"composed_workflows":0}
+            "manufactured_products":0,"manufactured_standalone_apps":0,"manufactured_distinct_total":0,"verified_experimental_archives":0,"composed_workflows":0}
     result["verified_new_capabilities"]=sum(capability_verified(db,key,json.loads(raw)) for key,raw in db.execute("SELECT i.id,i.contract FROM capability_reviews r JOIN innovation_needs i ON i.id=r.id WHERE i.status='design_approved'"))
     result["verified_composed_capabilities"]=sum(capability_verified(db,key,json.loads(raw)) for key,raw in db.execute("""SELECT DISTINCT i.id,i.contract FROM innovation_needs i
         JOIN capability_compositions c ON c.contract_id=i.id WHERE i.status='design_approved'"""))
@@ -91,6 +96,17 @@ def metrics(db,state=None,programs=None):
             proved.add(contract_id)
             if json.loads(row[0]).get("kind")=="pipeline":result["composed_workflows"]+=1
     result["manufactured_products"]=len(proved)
+    if standalone.verified_identity(db):
+        app=root/"output"/standalone.DIRECTORY/(standalone.SKU+".zip")
+        try:digest=standalone.current_digest(app)
+        except (OSError,ValueError,RuntimeError):digest=None
+        if digest is not None:
+            for raw,built_digest in db.execute("SELECT spec,artifact_sha256 FROM titan_tasks WHERE state='built' AND artifact_sha256=?",(digest,)):
+                if built_digest==digest and json.loads(raw)==standalone.task_spec():
+                    result["manufactured_standalone_apps"]=1
+                    proved.add(standalone.IDENTITY)
+                    break
+    result["manufactured_distinct_total"]=len(proved)
     # A single contract linked to multiple jobs covers a need in each, but counts
     # only once globally. No prototypes, sites generated from it, or formats.
     columns={r[1] for r in db.execute("PRAGMA table_info(discovery_needs)")}
@@ -144,6 +160,10 @@ def import_needs(db,path,limit=100):
     return {"accepted":accepted,"rejected":rejected}
 
 def capability_verified(db,key,spec,definition=None):
+    if spec.get("kind")==standalone.KIND:
+        if spec!=standalone.CONTRACT or key!=standalone.IDENTITY:return False
+        row=db.execute("SELECT validator,code_sha256,cases,valid_cases FROM capability_reviews WHERE id=?",(key,)).fetchone()
+        return bool(row and row[0]==standalone.VALIDATOR and row[1]==standalone.version() and row[2:]==(12,12))
     if spec.get("kind") not in ("formula","group_formula","histogram"):return True
     from titan_unique import VALIDATOR_VERSION,GROUP_VALIDATOR_VERSION,HISTOGRAM_VALIDATOR_VERSION,digest_source
     grouped=spec["kind"]=="group_formula"
@@ -176,6 +196,7 @@ def load_approved(db,programs):
     known={signature(definition) for definition in programs.values()}
     for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved' ORDER BY id"):
         spec=json.loads(raw)
+        if spec.get("kind")==standalone.KIND:continue
         compiler=COMPILERS[spec["kind"]]
         definition=compiler(spec)
         if not capability_verified(db,key,spec,definition):continue
@@ -199,13 +220,16 @@ def evaluate_pending(db,state,limit=10,priority_keys=()):
     # Existing certificates are immutable evidence. Revalidate a stale proof
     # rather than leaving its design silently approved but impossible to build.
     stale=[]
-    for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved' AND (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%' OR contract LIKE '%\"kind\":\"histogram\"%') ORDER BY id"):
+    for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved' AND (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%' OR contract LIKE '%\"kind\":\"histogram\"%' OR contract LIKE '%\"kind\":\"handover_app\"%') ORDER BY id"):
         if not capability_verified(db,key,json.loads(raw)):
             stale.append(key)
             if len(stale)>=limit:break
     with db:
         db.executemany("UPDATE innovation_needs SET status='review_required' WHERE id=? AND status='design_approved'",[(key,) for key in stale])
     eligible="status='review_required' AND NOT EXISTS (SELECT 1 FROM innovation_eval_retry r WHERE r.id=innovation_needs.id AND r.retry_after>?)"
+    import shutil
+    if not shutil.which("node"):
+        eligible+=" AND contract NOT LIKE '%\"kind\":\"handover_app\"%'"
     # Trusted registry IDs get technical evaluation first, not automatic approval.
     rows=[]
     for key in dict.fromkeys(priority_keys):
@@ -222,10 +246,15 @@ def evaluate_pending(db,state,limit=10,priority_keys=()):
         spec=json.loads(raw)
         reason=None
         try:
-            definition=COMPILERS[spec["kind"]](spec)
+            definition=compiler_for(spec["kind"])(spec)
             with tempfile.TemporaryDirectory(dir=state) as d:
-                result=build_one(Path(d),"TEST-INNOVATION",definition)
-                if result.get("tests",0)<6:raise ValueError("incomplete acceptance")
+                if spec["kind"]==standalone.KIND:
+                    product=standalone.build(Path(d));proof=standalone.verify(product)
+                    with db:
+                        db.execute("INSERT OR REPLACE INTO capability_reviews VALUES(?,?,?,?,?,?)",(key,proof["validator"],proof["code_sha256"],proof["fingerprint"],proof["cases"],proof["valid_cases"]))
+                else:
+                    result=build_one(Path(d),"TEST-INNOVATION",definition)
+                    if result.get("tests",0)<6:raise ValueError("incomplete acceptance")
             if spec["kind"] in ("formula","group_formula","histogram"):
                 from titan_unique import verify,verify_group_formula,verify_histogram
                 proof={"formula":verify,"group_formula":verify_group_formula,"histogram":verify_histogram}[spec["kind"]](spec,definition)
@@ -287,17 +316,17 @@ def auto_review(db,curated_rules,curated_aggregates,limit=100,curated_integrity=
     def linked_pipeline(key,raw):
         if not has_discovery:return False
         spec=json.loads(raw)
-        if spec.get("kind") not in ("pipeline","audit","reconcile","formula","group_formula","histogram"):return False
+        if spec.get("kind") not in ("pipeline","audit","reconcile","formula","group_formula","histogram",standalone.KIND):return False
         try:
-            if spec["kind"] in ("formula","group_formula","histogram"):
+            if spec["kind"] in ("formula","group_formula","histogram",standalone.KIND):
                 if not capability_verified(db,key,spec):return False
             else:{"pipeline":pipeline_stages,"audit":audit_checks,"reconcile":reconcile_checks}[spec["kind"]](spec)
         except (ValueError,TypeError,KeyError):return False
-        if spec["kind"]=="histogram":
+        if spec["kind"] in ("histogram",standalone.KIND):
             # Advisory fit is meaningful only for an explicitly described class
             # distribution, never a generic AI-invented use or a marketing variant.
             from titan_local_design import need_supported_kinds
-            return any("histogram" in need_supported_kinds(title,benefit)
+            return any(spec["kind"] in need_supported_kinds(title,benefit)
                 for title,benefit in db.execute("""SELECT n.title,n.benefit FROM discovery_contract_links l
                 JOIN discovery_needs n ON n.id=l.need_id JOIN ecc_design_reviews r ON r.need_id=n.id
                 WHERE l.contract_id=? AND r.contract=? AND r.status='accept' AND r.reason='fit'""",(key,raw)))
@@ -305,7 +334,7 @@ def auto_review(db,curated_rules,curated_aggregates,limit=100,curated_integrity=
             JOIN discovery_needs n ON n.id=l.need_id WHERE l.contract_id=? LIMIT 1""",(key,)).fetchone())
     if has_discovery:
         with db:
-            for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='business_review_pending' AND (contract LIKE '%\"kind\":\"pipeline\"%' OR contract LIKE '%\"kind\":\"audit\"%' OR contract LIKE '%\"kind\":\"reconcile\"%' OR (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%' OR contract LIKE '%\"kind\":\"histogram\"%'))").fetchall():
+            for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='business_review_pending' AND (contract LIKE '%\"kind\":\"pipeline\"%' OR contract LIKE '%\"kind\":\"audit\"%' OR contract LIKE '%\"kind\":\"reconcile\"%' OR (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%' OR contract LIKE '%\"kind\":\"histogram\"%' OR contract LIKE '%\"kind\":\"handover_app\"%'))").fetchall():
                 if linked_pipeline(key,raw):
                     db.execute("UPDATE innovation_needs SET status='fixture_passed' WHERE id=?",(key,))
     rows=db.execute("SELECT id,contract FROM innovation_needs WHERE status='fixture_passed' ORDER BY id LIMIT ?",(min(1000,max(1,limit)),)).fetchall()
@@ -338,6 +367,7 @@ def experimental_programs(db,limit=20):
         ORDER BY id LIMIT ?""",(time.time(),min(100,max(1,limit)))).fetchall()
     for key,raw in rows:
         spec=json.loads(raw)
+        if spec.get("kind")==standalone.KIND:continue
         definition=COMPILERS[spec["kind"]](spec)
         if not capability_verified(db,key,spec,definition):continue
         signature=hashlib.sha256(json.dumps(definition,sort_keys=True).encode()).hexdigest()
@@ -386,6 +416,9 @@ def public_titles(db):
         if kind=="curated":
             workflow=spec["workflow"]
             title=labels.get(workflow,workflow.replace("-"," ").capitalize())
+        elif kind==standalone.KIND:
+            if capability_verified(db,key,spec):titles[standalone.SKU]=standalone.TITLE
+            continue
         elif kind=="histogram":
             if not capability_verified(db,key,spec):continue
             title="Distribution exacte des fréquences par classes"

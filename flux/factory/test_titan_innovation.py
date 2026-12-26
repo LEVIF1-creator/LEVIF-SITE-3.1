@@ -1482,7 +1482,8 @@ class InnovationTests(unittest.TestCase):
             r=MagicMock()
             r.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps(value)}).encode()
             return r
-        with sqlite3.connect(":memory:") as db,tempfile.TemporaryDirectory() as d:
+        histogram_needs=tuple(x for x in discovery.AUTONOMOUS_RESEARCHED_NEEDS if x[-1]=="histogram")
+        with sqlite3.connect(":memory:") as db,tempfile.TemporaryDirectory() as d,patch.object(discovery,"AUTONOMOUS_RESEARCHED_NEEDS",histogram_needs):
             root=Path(d)
             self.assertEqual(discovery.register_autonomous_needs(db)["new_candidates"],1)
             self.assertEqual(discovery.register_autonomous_needs(db)["new_candidates"],0)
@@ -1549,3 +1550,87 @@ class InnovationTests(unittest.TestCase):
             self.assertEqual(db.execute("SELECT COUNT(*) FROM ecc_design_reviews").fetchone()[0],0)
             self.assertFalse(design.grammar_reopen(7,8,"Site","Réserver un créneau"))
             self.assertTrue(design.grammar_reopen(7,8,"Histogramme","Fréquences par classes et bornes"))
+
+    @unittest.skipUnless(__import__("shutil").which("node"),"Node required for independent app acceptance")
+    def test_autonomous_independent_handover_app_queue_pause_proof_and_catalogue(self):
+        import json,hashlib,zipfile,zlib,titan_local_design as design,titan_discovery as discovery,titan_design,titan_build,build_utilities,factory,factory_control,standalone_format as standalone,pilot_qualification
+        from contextlib import closing
+        from unittest.mock import patch,MagicMock
+        def response(value):
+            r=MagicMock()
+            r.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps(value)}).encode()
+            return r
+        app_needs=tuple(x for x in discovery.AUTONOMOUS_RESEARCHED_NEEDS if x[-1]==standalone.KIND)
+        self.assertNotIn(standalone.KIND,design.need_supported_kinds("Calcul des montants","Somme par dossier"))
+        self.assertEqual(len(app_needs),1)
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve()
+            with closing(sqlite3.connect(root/"titan-queue.db")) as db,patch.dict(build_utilities.PROGRAMS,{},clear=True),patch.object(discovery,"AUTONOMOUS_RESEARCHED_NEEDS",app_needs):
+                self.assertEqual(discovery.register_autonomous_needs(db)["new_candidates"],1)
+                discovery.route_contracts(db)
+                self.assertEqual(db.execute("SELECT COUNT(*) FROM innovation_needs").fetchone()[0],0)
+                with patch("titan_local_design.urllib.request.urlopen",return_value=response(standalone.CONTRACT)) as url:
+                    self.assertEqual(design.run(db,limit=1,review_enabled=True)["review_pending"],1)
+                    schema=json.loads(url.call_args.args[0].data)["format"]
+                    self.assertEqual({b["properties"]["kind"]["enum"][0] for b in schema["oneOf"]},{"no_fit",standalone.KIND})
+                    self.assertIn("independent interactive offline",json.loads(url.call_args.args[0].data)["prompt"])
+                self.assertEqual(db.execute("SELECT COUNT(*) FROM innovation_needs").fetchone()[0],0)
+                with patch("titan_local_design.urllib.request.urlopen",return_value=response({"decision":"accept","reason":"fit"})) as url:
+                    self.assertEqual(design.run(db,limit=1,review_enabled=True)["accepted"],1)
+                    self.assertIn("Interactive local handover",json.loads(url.call_args.args[0].data)["prompt"])
+                self.assertFalse(innovation.capability_verified(db,standalone.IDENTITY,standalone.CONTRACT))
+                with patch("shutil.which",return_value=None):
+                    self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],0)
+                    self.assertEqual(db.execute("SELECT status FROM innovation_needs").fetchone()[0],"review_required")
+                self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+                self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+                self.assertEqual(discovery.public_specific_occupations(db),{standalone.SKU:["M1402"]})
+                titan_design.seed(db)
+                self.assertEqual(build_utilities.PROGRAMS,{})
+                self.assertEqual(db.execute("SELECT count(*) FROM titan_tasks").fetchone()[0],1)
+                self.assertEqual(titan_build.run(db,root,factory.inspect,factory.privacy_gate,app_enabled=lambda:False),[])
+                self.assertEqual(db.execute("SELECT state,attempts FROM titan_tasks").fetchone(),("pending",0))
+                with patch("shutil.which",return_value=None):
+                    self.assertEqual(titan_build.run(db,root,factory.inspect,factory.privacy_gate),[])
+                    self.assertEqual(db.execute("SELECT state,attempts FROM titan_tasks").fetchone(),("pending",0))
+                batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate,app_enabled=lambda:True)
+                self.assertTrue(batch and batch[0]["built"],batch)
+                archive=root/"output"/standalone.DIRECTORY/(standalone.SKU+".zip")
+                before=archive.read_bytes()
+                with zipfile.ZipFile(archive) as z:
+                    self.assertEqual(set(z.namelist()),{"index.html","START.bat","GUIDE-FR.txt","EXEMPLE.json"})
+                    self.assertFalse(any(n.endswith(".py") for n in z.namelist()))
+                self.assertEqual(titan_build.run(db,root,factory.inspect,factory.privacy_gate),[])
+                counters=innovation.metrics(db,root,build_utilities.PROGRAMS)
+                self.assertEqual((counters["manufactured_products"],counters["manufactured_standalone_apps"],counters["manufactured_distinct_total"]),(0,1,1))
+                resources={'available_memory_bytes':4*factory_control.GIB,'disk_free_bytes':10*factory_control.GIB,'cpu_count':4,'load_per_cpu':0.1}
+                with patch.object(factory,'STATE',root),patch.object(factory,'discover',return_value=[]),patch.object(pilot_qualification,'qualify_one_product'),patch.object(factory_control,'resource_snapshot',return_value=resources):
+                    factory.cycle(publish=False)
+                feed=json.loads((root/'public-catalog.json').read_text())
+                self.assertEqual(len(feed["products"]),1)
+                row=feed["products"][0]
+                self.assertEqual((row["sku"],row["family"],row["status"],row["payment_enabled"],row["occupation_codes"]),
+                                 (standalone.SKU,"Application","technical_candidate",False,["M1402"]))
+                self.assertNotIn("technical_evidence",row);self.assertNotIn("qualified_revision",row)
+                snapshot=standalone.private_snapshot(root,123)
+                self.assertEqual((snapshot["catalogue"],snapshot["queue_built"],snapshot["sha256"]),(True,True,hashlib.sha256(before).hexdigest()))
+                self.assertLessEqual(len(zlib.compress(json.dumps(snapshot,separators=(',',':')).encode(),9)),446)
+                # Same function requested under another occupation is the same app.
+                with self.assertRaises(ValueError):innovation.intake(db,{**standalone.CONTRACT,"evidence":"invalid","code":"forbidden"})
+                self.assertEqual(innovation.intake(db,{**standalone.CONTRACT,"evidence":"same application"}),standalone.IDENTITY)
+                self.assertEqual(db.execute("SELECT count(*) FROM innovation_needs").fetchone()[0],1)
+                # Missing exact deterministic artifact is restored without
+                # claiming another task or changing its immutable SHA.
+                archive.unlink()
+                for _ in range(2):
+                    self.assertEqual(titan_build.run(db,root,factory.inspect,factory.privacy_gate),[])
+                self.assertEqual(archive.read_bytes(),before)
+                # Reject an altered archive and never overwrite it.
+                archive.write_bytes(b"altered")
+                self.assertIsNone(standalone.private_snapshot(root,124))
+                self.assertEqual(innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_standalone_apps"],0)
+                titan_build.run(db,root,factory.inspect,factory.privacy_gate)
+                self.assertEqual(archive.read_bytes(),b"altered")
+                # The original candidate source cannot be active after stale proof.
+                with db:db.execute("UPDATE capability_reviews SET code_sha256='stale' WHERE id=?",(standalone.IDENTITY,))
+                self.assertFalse(standalone.verified_identity(db))

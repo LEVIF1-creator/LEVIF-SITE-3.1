@@ -1849,7 +1849,8 @@ class PilotQualificationTests(unittest.TestCase):
             definition=next(x for x in p.PRODUCT_PROFILES if x[0]=='histogram');name=p.HISTOGRAM_WORKFLOW;sku='FLUX-PY-INNOV-'+definition[2]
             spec={'kind':'histogram'}
             resources={'available_memory_bytes':4*factory_control.GIB,'disk_free_bytes':10*factory_control.GIB,'cpu_count':4,'load_per_cpu':0.1}
-            with closing(sqlite3.connect(state/'titan-queue.db')) as db,patch.dict(build_utilities.PROGRAMS,{},clear=True),patch.object(factory_control,'resource_snapshot',return_value=resources),patch.object(q.control,'private_staging_root',return_value=(private,'test')):
+            histogram_needs=tuple(x for x in titan_discovery.AUTONOMOUS_RESEARCHED_NEEDS if x[-1]=='histogram')
+            with closing(sqlite3.connect(state/'titan-queue.db')) as db,patch.dict(build_utilities.PROGRAMS,{},clear=True),patch.object(factory_control,'resource_snapshot',return_value=resources),patch.object(q.control,'private_staging_root',return_value=(private,'test')),patch.object(titan_discovery,'AUTONOMOUS_RESEARCHED_NEEDS',histogram_needs):
                 self.assertEqual(titan_discovery.register_autonomous_needs(db)['new_candidates'],1)
                 with patch('titan_local_design.urllib.request.urlopen',return_value=response(spec)):
                     self.assertEqual(titan_local_design.run(db,limit=1,review_enabled=True)['review_pending'],1)
