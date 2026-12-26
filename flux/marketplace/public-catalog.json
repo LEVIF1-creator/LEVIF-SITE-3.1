@@ -1262,6 +1262,19 @@
       "description": "Propose un ordre optimal pour des commandes prêtes sur une ressource d’atelier, en minimisant les pénalités pondérées de retard. Détaille les horaires et les retards, et compare la pénalité calculée à un classement par échéance croissante. Ne pilote pas les machines."
     },
     {
+      "sku": "FLUX-PY-INNOV-66FC633AF03B9C1D52EEA3223ADED15345558733A4A608DD4DA60355E844ACAA-MAKE-V1",
+      "title": "Workshop exact weighted tardiness — Make",
+      "brand": "LEVIF FLUX",
+      "family": "Make",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "26287ebefe959ba95cb0d6af3e9ec6e5d2f1a5d6bb8e11ec2a60a4b1ed9867d2",
+      "occupation_codes": [
+        "H1403"
+      ],
+      "description": "Édition Make du calcul métier FLUX. Le moteur et ses exemples sont vérifiés hors ligne ; import et exécution dans Make restent à valider. Aucun envoi ni connexion externe préconfigurés."
+    },
+    {
       "sku": "FLUX-PY-INNOV-6B067D0892B06D97A3B8021C188063C44C869C054ABE2325BD193F5EAA65D2CA",
       "title": "Rapprochement détaillé du devis et de la commande",
       "brand": "LEVIF FLUX",
