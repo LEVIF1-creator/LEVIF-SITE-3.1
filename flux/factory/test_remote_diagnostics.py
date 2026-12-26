@@ -97,6 +97,53 @@ class DiagnosticsTests(unittest.TestCase):
             self.assertEqual(len(extreme["gap_counts"]),12)
             self.assertLessEqual(len(zlib.compress(json.dumps(extreme,separators=(",",":")).encode(),9)),446)
 
+    def test_catalogue_gap_indices_are_exact_private_read_only_and_rotating(self):
+        import hashlib,sqlite3,contextlib
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);source=root/"flux"/"metiers";source.mkdir(parents=True)
+            state=root/"data";state.mkdir()
+            systems={"JOB":[{"title":f"Calculation {i}","benefit":f"Public operation {i}"} for i in range(120)]}
+            lots=[[['JOB','Profession','Declared public activities']]]
+            sysraw=json.dumps(systems).encode();lotraw=json.dumps(lots).encode()
+            (source/"systems.json").write_bytes(sysraw);(source/"lots.json").write_bytes(lotraw)
+            rev=hashlib.sha256(sysraw).hexdigest();lotrev=hashlib.sha256(lotraw).hexdigest()
+            def key(occupation,title,benefit):return hashlib.sha256(json.dumps([occupation,title,benefit],ensure_ascii=False).encode()).hexdigest()
+            with contextlib.closing(sqlite3.connect(state/"titan-queue.db")) as db:
+                db.executescript("""CREATE TABLE discovery_needs(id TEXT,source_revision TEXT);
+                    CREATE TABLE local_design_attempts(need_id TEXT,status TEXT,design_revision INTEGER);
+                    CREATE TABLE local_design_gaps(need_id TEXT,design_revision INTEGER,gap TEXT);
+                    CREATE TABLE discovery_contract_links(need_id TEXT,contract_id TEXT);
+                    CREATE TABLE innovation_needs(id TEXT,status TEXT);""")
+                def put(k,r,gap,status="no_fit"):
+                    db.execute("INSERT INTO discovery_needs VALUES(?,?)",(k,r));db.execute("INSERT INTO local_design_attempts VALUES(?,?,1)",(k,status))
+                    if gap is not None:db.execute("INSERT INTO local_design_gaps VALUES(?,1,?)",(k,gap))
+                ids=[key("JOB",v["title"],v["benefit"]) for v in systems["JOB"]]
+                for i,k in enumerate(ids):put(k,rev,"numeric_operation" if i<106 else None)
+                lotid=key('JOB','Activités métier — Profession','Declared public activities');put(lotid,lotrev,"missing_data_contract")
+                put("PRIVATE",rev,"numeric_operation")
+                put("different-source",'x'*64,"numeric_operation")
+                db.execute("INSERT INTO discovery_contract_links VALUES(?,?)",(ids[5],"accepted"));db.execute("INSERT INTO innovation_needs VALUES('accepted','design_approved')")
+                db.commit()
+            saved=(state/"titan-queue.db").read_bytes();all_indices=set()
+            for i in range(3):
+                report=d.catalogue_gap_snapshots(state,900*(100+i),root)
+                numeric=report["numeric_operation"]
+                self.assertEqual(numeric["matched"],105);self.assertEqual(numeric["source_revision"],rev)
+                self.assertEqual(numeric["source"],0);self.assertLessEqual(len(numeric["indices"]),48)
+                self.assertFalse(all_indices.intersection(numeric["indices"]));all_indices.update(numeric["indices"])
+                self.assertEqual(report["unspecified"]["indices"],list(range(106,120)))
+                self.assertEqual(report["missing_data_contract"]["indices"],[0]);self.assertEqual(report["missing_data_contract"]["source"],1)
+                self.assertNotIn("PRIVATE",json.dumps(report));self.assertNotIn("Public operation",json.dumps(report))
+                for proof in report.values():self.assertLessEqual(len(zlib.compress(json.dumps(proof,separators=(",",":")).encode(),9)),446)
+            self.assertEqual(all_indices,set(range(106))-{5});self.assertEqual((state/"titan-queue.db").read_bytes(),saved)
+            proof=d.catalogue_gap_snapshots(state,90000,root)["numeric_operation"]
+            with patch.object(d,"catalogue_gap_snapshots",return_value={"numeric_operation":proof}),patch.object(d,"encrypt",side_effect=lambda value:{"schema":1,"ciphertext":"encrypted"}) as enc,patch.object(d,"publish") as pub,patch.object(d.time,"time",return_value=90000):
+                self.assertTrue(d.tick(state,"token"));self.assertEqual(pub.call_count,1)
+                self.assertEqual(pub.call_args.args[0]["catalogue_gap_numeric_operation"],{"schema":1,"ciphertext":"encrypted"})
+                self.assertTrue(any(x.args[0]==proof for x in enc.call_args_list))
+            (source/"systems.json").write_bytes(sysraw+b' ')
+            self.assertNotIn("numeric_operation",d.catalogue_gap_snapshots(state,90000,root))
+
     def test_design_failure_survives_missing_or_stale_plan(self):
         with tempfile.TemporaryDirectory() as root:
             state=Path(root)
