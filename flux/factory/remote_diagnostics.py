@@ -258,7 +258,7 @@ def tick(state, token):
         except Exception:pass  # Optional proof must never suppress the health report.
         try:
             import pilot_qualification
-            groups=("product_quality","product_quality_next","product_quality_extra","product_quality_fourth","product_quality_fifth","product_quality_new","product_quality_new_next","product_quality_new_third","product_quality_new_fourth","product_quality_new_fifth","product_quality_new_sixth","product_quality_new_seventh","product_quality_new_eighth","product_quality_new_ninth","product_quality_new_tenth","product_quality_new_eleventh","product_quality_new_twelfth","product_quality_new_thirteenth","product_quality_new_fourteenth","product_quality_new_fifteenth","product_quality_new_sixteenth","product_quality_new_seventeenth")
+            groups=("product_quality","product_quality_next","product_quality_extra","product_quality_fourth","product_quality_fifth","product_quality_new","product_quality_new_next","product_quality_new_third","product_quality_new_fourth","product_quality_new_fifth","product_quality_new_sixth","product_quality_new_seventh","product_quality_new_eighth","product_quality_new_ninth","product_quality_new_tenth","product_quality_new_eleventh","product_quality_new_twelfth","product_quality_new_thirteenth","product_quality_new_fourteenth","product_quality_new_fifteenth","product_quality_new_sixteenth","product_quality_new_seventeenth","product_quality_new_eighteenth")
             # Keep latest proofs and rotate the historical cohorts; all local receipts remain intact.
             for group in sorted({len(groups)-1,int(now//INTERVAL)%(len(groups)-1),(int(now//INTERVAL)+1)%(len(groups)-1)}):
                 key=groups[group]

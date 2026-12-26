@@ -1357,3 +1357,65 @@ _RENTAL_EXAMPLE='asset,A,A1,,\nasset,A,A2,,\nrequest,A,,R1,\nrequest,A,,R2,\nreq
 WORKFLOWS['RENTAL-EXACT-ASSET-ASSIGNMENT']=(_RENTAL_HEADER,_RENTAL_OUTPUT,_RENTAL_EXAMPLE,[['A','R1','A2','4','','','assigned'],['A','R2','A1','2','','','assigned'],['A','R3','','','','','no_compatible_asset'],['A','','','6','2','1','batch_total']],RENTAL_ASSIGNMENT_EXACT)
 GUIDES['RENTAL-EXACT-ASSET-ASSIGNMENT']=('Affectation exacte du parc de location aux réservations simultanées','Saisir une ligne asset par équipement individuel déjà déclaré disponible pour toute la période, une ligne request par réservation exigeant exactement un équipement, puis une ligne compatible par paire autorisée, avec le coût additionnel en centimes d’une même devise. L’absence de paire signifie incompatible, jamais coût nul. Jusqu’à 20 lots simultanés indépendants, 40 équipements et 40 réservations chacun, avec identifiants équipement et réservation uniques dans tout le fichier. Le calcul optimise d’abord le nombre de demandes satisfaites, puis le total des coûts parmi ces affectations ; départage déterministe. Aucun calendrier calculé : les disponibilités, compatibilités, vérifications et coûts doivent être établis avant import. Pas de réservation réelle, de facturation, de regroupement d’équipements, ni d’affectation entre lots. Contrôler le résultat avant toute modification du planning.')
 DESCRIPTIONS['RENTAL-EXACT-ASSET-ASSIGNMENT']='Affecte un parc d’équipements disponibles à des réservations simultanées selon les compatibilités et coûts déclarés. Maximise le nombre de réservations couvertes, puis minimise le coût total ; distingue absence de matériel compatible et capacité insuffisante. Ne modifie aucune réservation.'
+
+# Exact reconciliation proposal for one receipt and a declared isolated set of
+# open invoice balances. Ambiguous subset sums never produce assignments.
+PAYMENT_INVOICE_SUBSET_EXACT = """import re
+from collections import defaultdict
+groups=defaultdict(lambda:{'payment':None,'invoices':{},'currency':None})
+identity=re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}')
+invoice_ids=set();payment_ids=set()
+for r in rows:
+    kind,group,key,currency,raw=(r[k] for k in ('kind','group_id','record_id','currency','amount_cents'))
+    if not identity.fullmatch(group) or not identity.fullmatch(key) or not re.fullmatch(r'[A-Z]{3}',currency):raise ValueError('invalid identifier or currency')
+    amount=integer(raw)
+    if not 1<=amount<=10**12:raise ValueError('positive amount required')
+    g=groups[group]
+    if len(groups)>100:raise ValueError('maximum 100 independent groups')
+    if g['currency'] is not None and g['currency']!=currency:raise ValueError('mixed currency')
+    g['currency']=currency
+    if kind=='payment':
+        if g['payment'] is not None or key in payment_ids:raise ValueError('duplicate payment')
+        payment_ids.add(key);g['payment']=(key,amount)
+    elif kind=='invoice':
+        if key in invoice_ids or len(g['invoices'])>=24:raise ValueError('duplicate or too many invoices')
+        invoice_ids.add(key);g['invoices'][key]=amount
+    else:raise ValueError('invalid kind')
+for group,g in sorted(groups.items()):
+    if g['payment'] is None:raise ValueError('one payment required per group')
+    payment,target=g['payment'];currency=g['currency'];items=sorted(g['invoices'].items())
+    mid=len(items)//2;left=items[:mid];right=items[mid:]
+    def sums(values):
+        totals=[0]
+        for _,value in values:totals.extend([t+value for t in totals])
+        return totals
+    # Meet in the middle: enumerate at most 4096 subsets per half. For a
+    # sum, retain one witness plus multiplicity capped at two. Positive
+    # balances and one currency are prerequisites; no tolerance implied.
+    index={}
+    for mask,amount in enumerate(sums(right)):
+        if amount>target:continue
+        old=index.get(amount)
+        if old is None:index[amount]=(mask,1)
+        elif old[1]==1:index[amount]=(old[0],2)
+    witness=None;count=0
+    for lm,total in enumerate(sums(left)):
+        if total>target:continue
+        candidate=index.get(target-total)
+        if candidate is None:continue
+        if not count:witness=(lm,candidate[0])
+        count=min(2,count+candidate[1])
+        if count==2:break
+    if count==1:
+        selected=[item for half,mask in zip((left,right),witness) for i,item in enumerate(half) if mask&(1<<i)]
+        if sum(v for _,v in selected)!=target or not selected:raise ValueError('objective conservation')
+        for inv,value in selected:out.append([group,payment,currency,target,inv,value,'','unique_exact_candidate'])
+        out.append([group,payment,currency,target,'','',1,'unique_summary'])
+    else:
+        out.append([group,payment,currency,target,'','',count,'ambiguous_multiple' if count else 'no_exact_match'])"""
+_PAYMENT_SUBSET_HEADER='kind,group_id,record_id,currency,amount_cents'
+_PAYMENT_SUBSET_OUTPUT='group_id,payment_id,currency,payment_cents,invoice_id,invoice_cents,match_count_capped,status'
+_PAYMENT_SUBSET_EXAMPLE='payment,A,P1,EUR,100\ninvoice,A,I1,EUR,30\ninvoice,A,I2,EUR,70\ninvoice,A,I3,EUR,90\npayment,B,P2,EUR,100\ninvoice,B,I4,EUR,100\ninvoice,B,I5,EUR,40\ninvoice,B,I6,EUR,60\n'
+WORKFLOWS['ACCOUNTING-EXACT-PAYMENT-INVOICE-SUBSET']=(_PAYMENT_SUBSET_HEADER,_PAYMENT_SUBSET_OUTPUT,_PAYMENT_SUBSET_EXAMPLE,[['A','P1','EUR','100','I1','30','','unique_exact_candidate'],['A','P1','EUR','100','I2','70','','unique_exact_candidate'],['A','P1','EUR','100','','','1','unique_summary'],['B','P2','EUR','100','','','2','ambiguous_multiple']],PAYMENT_INVOICE_SUBSET_EXACT)
+GUIDES['ACCOUNTING-EXACT-PAYMENT-INVOICE-SUBSET']=('Proposition exacte de rapprochement d’un paiement groupé','Par lot indépendant et même devise, saisir un règlement déjà enregistré et les soldes positifs de factures ouvertes autorisées, déjà dédupliqués, en centimes. Une seule ligne payment et au plus 24 lignes invoice par lot ; 100 lots au maximum, identifiants distincts dans l’ensemble du fichier. Le groupe doit correspondre au même tiers et à un périmètre validé ; ne jamais diviser un ensemble concurrent de factures entre plusieurs règlements. Calcule si une unique combinaison de soldes entiers égale exactement le règlement. S’il existe plusieurs combinaisons ou aucune, aucune affectation n’est proposée. match_count_capped vaut 2 pour deux ou davantage. Ne gère ni acomptes, avoirs, devises mixtes, escomptes ou affectations partielles, ni date ou ordre de règlement. Une combinaison unique est une proposition arithmétique, non une preuve d’intention du payeur. Vérifier les justificatifs et confirmer manuellement. Aucun accès bancaire, encaissement, écriture comptable ni lettrage automatique.')
+DESCRIPTIONS['ACCOUNTING-EXACT-PAYMENT-INVOICE-SUBSET']='Recherche la combinaison de soldes de factures correspondant exactement à un paiement groupé déclaré. Distingue une correspondance unique, plusieurs combinaisons possibles et l’absence de correspondance. Aucun accès bancaire ni lettrage automatique.'
