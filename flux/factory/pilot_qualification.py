@@ -1097,6 +1097,16 @@ def resolve_profile(state,profile):
     except (OSError,ValueError,TypeError,AttributeError,sqlite3.Error):return None
     return name,workflow,key,digest
 
+def exact_receipt_identity(record, name, key, digest):
+    return (isinstance(record,dict) and record.get('profile')==name and
+            record.get('sku')=='FLUX-PY-INNOV-'+key and record.get('sha256')==digest)
+
+def recent_exact_failure(record, name, key, digest, now):
+    """A retry delay belongs only to the same failed archive and a sane clock."""
+    if not exact_receipt_identity(record,name,key,digest) or record.get('status')!='technical_failed':return False
+    updated=record.get('updated_at')
+    return type(updated) is int and 0<=now-updated<3600
+
 def qualify_one_product(state,settings):
     """One bounded exact product per cycle; successful receipts persist by SHA."""
     import factory_control
@@ -1112,10 +1122,9 @@ def qualify_one_product(state,settings):
         profile=resolve_profile(state,definition)
         if profile is None:continue
         name,_,key,digest=profile;record=records.get(name,{})
-        if not isinstance(record,dict):record={}
-        if record.get('sha256')==digest and record.get('status')=='technical_passed':continue
-        # Never skip a failed proof silently; retry at most once per hour.
-        if record.get('status')=='technical_failed' and time.time()-record.get('updated_at',0)<3600:continue
+        if exact_receipt_identity(record,name,key,digest) and record.get('status')=='technical_passed':continue
+        # Revisions must not inherit another archive's failure or a corrupt/future timestamp.
+        if recent_exact_failure(record,name,key,digest,time.time()):continue
         try:result=verify_exact_product(state,profile)
         except (OSError,ValueError,TypeError,RuntimeError,zipfile.BadZipFile,subprocess.SubprocessError) as exc:
             result={'profile':name,'sku':'FLUX-PY-INNOV-'+key,'sha256':digest,'status':'technical_failed','error':type(exc).__name__,'updated_at':int(time.time()),'payment_enabled':False}
@@ -1141,12 +1150,10 @@ def qualify_stress(state,baseline):
         if profile is None:continue
         name,_,key,digest=profile
         base=baseline.get(name,{})
-        if not isinstance(base,dict) or base.get('sha256')!=digest or base.get('status')!='technical_passed':continue
+        if not exact_receipt_identity(base,name,key,digest) or base.get('status')!='technical_passed':continue
         old=records.get(name,{})
-        if isinstance(old,dict) and old.get('sha256')==digest:
-            if old.get('status')=='technical_passed':continue
-            updated=old.get('updated_at',0)
-            if type(updated) is int and 0<=time.time()-updated<3600:continue
+        if exact_receipt_identity(old,name,key,digest) and old.get('status')=='technical_passed':continue
+        if recent_exact_failure(old,name,key,digest,time.time()):continue
         try:result=verify_exact_product(state,profile,scale=4)
         except (OSError,ValueError,TypeError,RuntimeError,zipfile.BadZipFile,subprocess.SubprocessError) as exc:
             result={'profile':name,'sku':'FLUX-PY-INNOV-'+key,'sha256':digest,'status':'technical_failed','error':type(exc).__name__,'updated_at':int(time.time()),'payment_enabled':False}
