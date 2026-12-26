@@ -1739,3 +1739,54 @@ class ReceiptLedgerPersistenceTests(unittest.TestCase):
             expected={**initial,'c':{'status':'technical_passed'}}
             self.assertTrue(p.write_receipt_ledger(path,1,expected))
             self.assertEqual(p.receipt_ledger(path,1)['products'],expected)
+
+class QualificationCatalogueIndexTests(unittest.TestCase):
+    def test_large_catalogue_resolves_exact_profile_and_index_is_reused(self):
+        import sqlite3,build_utilities,titan_queue
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as d:
+            state=Path(d).resolve();path=state/'public-catalog.json'
+            definition=next(x for x in p.PRODUCT_PROFILES if x[3] is None)
+            name,workflow,key,_=definition;sku='FLUX-PY-INNOV-'+key;digest='a'*64
+            exact_row={'sku':sku,'sha256':digest,'status':'fixture_tested','family':'Python','payment_enabled':False}
+            products=[{'sku':f'FLUX-PY-OTHER-{i:06d}','title':'Test synthetic description '*4,'family':'Python','sha256':'b'*64,'status':'fixture_tested','payment_enabled':False} for i in range(12000)]+[exact_row]
+            path.write_text(json.dumps({'schema':1,'products':products}),encoding='utf8')
+            self.assertGreater(path.stat().st_size,2_000_000)
+            self.assertEqual(p.read(path,2_000_000),{})
+            h,o,f,e,body=build_utilities.CURATED_WORKFLOWS[workflow]
+            import hashlib
+            spec={'generator':'utility','generator_version':hashlib.sha256(build_utilities.source(h,o,body).encode('utf8')).hexdigest()}
+            with closing(sqlite3.connect(state/'titan-queue.db')) as db:
+                titan_queue.init(db)
+                db.execute("INSERT INTO titan_tasks(id,spec,state,artifact_sha256) VALUES(?,?,'built',?)",('t',json.dumps(spec),digest));db.commit()
+                with patch.object(p,'_qualification_catalog_cache',None),patch.object(p.json,'loads',wraps=p.json.loads) as parse:
+                    self.assertEqual(p.qualification_catalog_row(state,sku),exact_row)
+                    for _ in range(69):self.assertEqual(p.qualification_catalog_row(state,sku),exact_row)
+                    self.assertEqual(parse.call_count,1)
+                    self.assertEqual(len(p._qualification_catalog_cache[1]),1)
+                    self.assertEqual(p.resolve_profile(state,definition),(name,workflow,key,digest))
+                    db.execute("UPDATE titan_tasks SET spec=? WHERE id='t'",(json.dumps({'generator':'utility','generator_version':'wrong'}),));db.commit()
+                    self.assertIsNone(p.resolve_profile(state,definition))
+                    db.execute("UPDATE titan_tasks SET spec=? WHERE id='t'",(json.dumps(spec),));db.commit()
+                    db.execute("INSERT INTO titan_tasks(id,spec,state,artifact_sha256) VALUES(?,?,'built',?)",('duplicate',json.dumps(spec),digest));db.commit()
+                    self.assertIsNone(p.resolve_profile(state,definition))
+
+    def test_cache_invalidates_for_replacement_duplicate_invalid_and_missing(self):
+        with tempfile.TemporaryDirectory() as d:
+            state=Path(d).resolve();path=state/'public-catalog.json';sku='FLUX-PY-INNOV-'+p.PRODUCT_PROFILES[-1][2]
+            row={'sku':sku,'sha256':'a'*64,'status':'fixture_tested','family':'Python','payment_enabled':False}
+            def replace(rows):
+                temp=state/'new.json';temp.write_text(json.dumps({'schema':1,'products':rows}),encoding='utf8');temp.replace(path)
+            with patch.object(p,'_qualification_catalog_cache',None):
+                replace([row]);self.assertEqual(p.qualification_catalog_row(state,sku),row)
+                newer={**row,'sha256':'b'*64};replace([newer]);self.assertEqual(p.qualification_catalog_row(state,sku),newer)
+                replace([row,newer]);self.assertIsNone(p.qualification_catalog_row(state,sku))
+                path.write_bytes(b'{"products":[{"sku":"x","sku":"y"}]}');self.assertIsNone(p.qualification_catalog_row(state,sku))
+                path.write_bytes(b'{truncated');self.assertIsNone(p.qualification_catalog_row(state,sku))
+                replace([row]);self.assertEqual(p.qualification_catalog_row(state,sku),row)
+                with patch.object(p,'MAX_QUALIFICATION_CATALOG_BYTES',8):self.assertIsNone(p.qualification_catalog_row(state,sku))
+                path.unlink();self.assertIsNone(p.qualification_catalog_row(state,sku))
+                target=state/'target.json';target.write_text(json.dumps({'products':[row]}))
+                try:path.symlink_to(target)
+                except (OSError,NotImplementedError):return
+                self.assertIsNone(p.qualification_catalog_row(state,sku))

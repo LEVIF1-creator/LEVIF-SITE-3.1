@@ -9,6 +9,7 @@ def init(db):
     if "retry_after" not in {r[1] for r in db.execute("PRAGMA table_info(titan_tasks)")}:
         db.execute("ALTER TABLE titan_tasks ADD COLUMN retry_after REAL NOT NULL DEFAULT 0")
     db.execute("CREATE INDEX IF NOT EXISTS titan_task_state ON titan_tasks(state,lease_until,id)")
+    db.execute("CREATE INDEX IF NOT EXISTS titan_task_digest ON titan_tasks(state,artifact_sha256)")
     db.commit()
 def enqueue(db,spec):
     required=("generator","generator_version","functional_contract","inputs","outputs","acceptance_tests")

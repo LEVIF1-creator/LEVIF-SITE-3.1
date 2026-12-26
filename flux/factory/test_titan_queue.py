@@ -95,4 +95,18 @@ class ArtifactRecoveryTests(unittest.TestCase):
             self.assertFalse(destination.exists())
             self.assertEqual(db.execute("SELECT state,artifact_sha256 FROM titan_tasks").fetchone(),("review",key))
 
+class DigestIndexTests(unittest.TestCase):
+    def test_digest_index_is_added_idempotently_without_changing_tasks(self):
+        import sqlite3,titan_queue
+        from contextlib import closing
+        with closing(sqlite3.connect(':memory:')) as db:
+            titan_queue.init(db)
+            db.execute("INSERT INTO titan_tasks(id,spec,state,artifact_sha256) VALUES('a','{}','built',?)",('a'*64,))
+            db.execute("DROP INDEX titan_task_digest");db.commit()
+            original=db.execute("SELECT * FROM titan_tasks").fetchall()
+            titan_queue.init(db);titan_queue.init(db)
+            self.assertEqual(db.execute("SELECT * FROM titan_tasks").fetchall(),original)
+            plan=db.execute("EXPLAIN QUERY PLAN SELECT spec FROM titan_tasks WHERE state='built' AND artifact_sha256=?",('a'*64,)).fetchall()
+            self.assertTrue(any('titan_task_digest' in row[3] for row in plan),plan)
+
 if __name__=="__main__":unittest.main()
