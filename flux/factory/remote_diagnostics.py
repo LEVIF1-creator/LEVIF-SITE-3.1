@@ -65,6 +65,107 @@ def read(state, name):
 def obj(value):
     return value if isinstance(value,dict) else {}
 
+def _commerce_file_signature(path):
+    import stat
+    if path.is_symlink() or path.resolve()!=path:
+        raise ValueError("unsafe commerce diagnostic record")
+    info=path.stat()
+    if not stat.S_ISREG(info.st_mode):
+        raise ValueError("invalid commerce diagnostic record")
+    return (info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns,info.st_ctime_ns)
+
+def _commerce_read(path,maximum):
+    before=_commerce_file_signature(path)
+    if not 0<before[2]<=maximum:
+        raise ValueError("commerce diagnostic record exceeds bound")
+    with path.open("rb") as stream:raw=stream.read(maximum+1)
+    if len(raw)!=before[2] or len(raw)>maximum or _commerce_file_signature(path)!=before:
+        raise RuntimeError("commerce diagnostic record changed")
+    return raw,before
+
+def _commerce_counts(data):
+    """Return only numeric aggregate evidence; never forward report contents."""
+    if not isinstance(data,dict) or any(data.get(k) is not False for k in (
+            "commercial_activation","live_checkout_verified","live_delivery_verified")):return None
+    boolean_keys=("offline_tests_passed","offline_python_tests_passed","offline_node_tests_passed")
+    number_keys=("tests_run","node_tests_run","node_tests_passed","node_tests_skipped","node_database_tests_not_run")
+    if any(type(data.get(k)) is not bool for k in boolean_keys) or any(integer(data.get(k),1_000_000) is None for k in number_keys):return None
+    lists=("failures","errors","skipped","node_external_suites_not_run")
+    if any(not isinstance(data.get(k),list) or len(data[k])>10_000 for k in lists):return None
+    node_state=enum(data.get("node_status"),("passed","failed","unavailable","suite_incomplete","invalid_result","deferred"))
+    if node_state is None:return None
+    py=bool(data["tests_run"]>0 and all(not data[k] for k in ("failures","errors","skipped")))
+    count_ok=data["node_tests_passed"]+data["node_tests_skipped"]<=data["node_tests_run"]
+    node=(node_state=="passed" and data["node_tests_passed"]>0
+        and data["node_tests_run"]==data["node_tests_passed"]+data["node_tests_skipped"]
+        and data["node_tests_skipped"]==data["node_database_tests_not_run"])
+    if (not count_ok or data["offline_python_tests_passed"] is not py or data["offline_node_tests_passed"] is not node
+        or (node_state=="passed")!=node or data["offline_tests_passed"]!=(py and node)):return None
+    return {"offline_passed":py and node,"python_passed":py,"node_passed":node,
+        "python_tests":data["tests_run"],"python_failures":len(data["failures"]),
+        "python_errors":len(data["errors"]),"python_skipped":len(data["skipped"]),
+        "node_status":node_state,"node_tests":data["node_tests_run"],"node_passed_tests":data["node_tests_passed"],
+        "node_skipped_tests":data["node_tests_skipped"],"database_tests_not_run":data["node_database_tests_not_run"],
+        "external_suites_not_run":len(data["node_external_suites_not_run"])}
+
+def commerce_audit_snapshot(state,now=None):
+    """Check the actual current local audit source/runtime stamp, without running tests."""
+    now=int(time.time() if now is None else now)
+    base={"v":1,"kind":"commerce_audit","t":now,"commercial_activation":False,
+          "live_checkout_verified":False,"live_delivery_verified":False}
+    result=dict(base,status="missing")
+    try:
+        state=Path(state).resolve()
+        report=state/"commerce-audit.json";stamp=state/"commerce-audit.sha256"
+        try:
+            raw,sig=_commerce_read(report,1_000_000)
+        except FileNotFoundError:return result
+        except ValueError:return dict(base,status="invalid_report")
+        def unique_pairs(pairs):
+            obj={}
+            for key,value in pairs:
+                if key in obj:raise ValueError("duplicate audit field")
+                obj[key]=value
+            return obj
+        try:data=json.loads(raw.decode("utf8"),object_pairs_hook=unique_pairs)
+        except (UnicodeError,ValueError,TypeError):return dict(base,status="invalid_report")
+        if not isinstance(data,dict):return dict(base,status="invalid_report")
+        claimed=data.get("source_fingerprint")
+        if claimed is None:return dict(base,status="stale")
+        if not isinstance(claimed,str) or not re.fullmatch(r"[a-f0-9]{64}",claimed):return dict(base,status="invalid_report")
+        # Use the same function and actual Python/Node runtime as the audited
+        # factory, not a second hand-maintained source list or a cached digest.
+        import factory
+        current=factory.commerce_audit_fingerprint(factory.ROOT/"flux"/"marketplace")
+        if claimed!=current:return dict(base,status="stale")
+        counts=_commerce_counts(data)
+        if counts is None:return dict(base,status="invalid_report")
+        if _commerce_file_signature(report)!=sig:return dict(base,status="deferred")
+        result=dict(base,**counts,status="failed")
+        seconds=now-sig[3]/1_000_000_000
+        if 0<=seconds<8640000:result["report_age"]=int(seconds)
+        if not counts["offline_passed"]:return result
+        # Successful audit writes the report first, then its matching stamp.
+        # A current report alone is therefore pending, not verified success.
+        try:
+            stamp_raw,stamp_sig=_commerce_read(stamp,128)
+            text=stamp_raw.decode("ascii")
+        except FileNotFoundError:return dict(result,status="pending_stamp")
+        except (ValueError,UnicodeError):return dict(base,status="invalid_stamp")
+        if not re.fullmatch(r"[a-f0-9]{64}",text):return dict(base,status="invalid_stamp")
+        if text!=current:return dict(result,status="pending_stamp")
+        if _commerce_file_signature(report)!=sig or _commerce_file_signature(stamp)!=stamp_sig:
+            return dict(base,status="deferred")
+        return dict(result,status="passed")
+    except (OSError,ValueError,TypeError,RuntimeError,ImportError,AttributeError,OverflowError):
+        return dict(base,status="deferred")
+
+def commerce_audit_ready_for_state(state):
+    # Actual Windows factory state, including the first cycle where the
+    # audit report does not yet exist. Avoid adding unrelated test heartbeats.
+    return os.name=="nt" and (state/"titan-queue.db").is_file()
+
+
 def age(record, field, now):
     value=record.get(field)
     return min(8640000,int(now-value)) if type(value) in (float,int) and 0 < value <= now else None
@@ -256,6 +357,13 @@ def tick(state, token):
             proof=pilot_qualification.receipt(state,now)
             if proof is not None:envelope["pilot"]=encrypt(proof)
         except Exception:pass  # Optional proof must never suppress the health report.
+        # Separate encrypted aggregate of the specifically selected conditioned pilot revisions.
+        # No raw ZIP, path, key, digest or authorization is transmitted.
+        try:
+            import pilot_qualification
+            batch=pilot_qualification.pilot_encryption_heartbeat(state,now)
+            if batch is not None:envelope["pilot_revision_encryption"]=encrypt(batch)
+        except Exception:pass
         try:
             import pilot_qualification
             groups=("product_quality","product_quality_next","product_quality_extra","product_quality_fourth","product_quality_fifth","product_quality_new","product_quality_new_next","product_quality_new_third","product_quality_new_fourth","product_quality_new_fifth","product_quality_new_sixth","product_quality_new_seventh","product_quality_new_eighth","product_quality_new_ninth","product_quality_new_tenth","product_quality_new_eleventh","product_quality_new_twelfth","product_quality_new_thirteenth","product_quality_new_fourteenth","product_quality_new_fifteenth","product_quality_new_sixteenth","product_quality_new_seventeenth","product_quality_new_eighteenth","product_quality_new_nineteenth","product_quality_new_twentieth","product_quality_new_twentyfirst","product_quality_new_twentysecond","product_quality_new_twentythird","product_quality_new_twentyfourth","product_quality_new_twentyfifth","product_quality_new_twentysixth","product_quality_new_twentyseventh","product_quality_new_twentyeighth","product_quality_new_twentyninth","product_quality_new_thirtieth","product_quality_new_thirtyfirst","product_quality_new_thirtysecond","product_quality_new_thirtythird","product_quality_new_thirtyfourth")
@@ -339,6 +447,11 @@ def tick(state, token):
         try:
             review_history=design_review_snapshot(state,now)
             if review_history is not None:envelope["design_review"]=encrypt(review_history)
+        except Exception:pass
+        # Separate current offline commerce audit proof, aggregate data only.
+        try:
+            if commerce_audit_ready_for_state(state):
+                envelope["commerce_audit"]=encrypt(commerce_audit_snapshot(state,now))
         except Exception:pass
         publish(envelope,token)
         status="sent"
