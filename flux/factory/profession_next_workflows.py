@@ -1275,3 +1275,85 @@ _WORKSHOP_EXAMPLE='A,J1,5,4,1\nA,J2,3,5,20\n'
 WORKFLOWS['WORKSHOP-EXACT-WEIGHTED-TARDINESS']=(_WORKSHOP_HEADER,_WORKSHOP_OUTPUT,_WORKSHOP_EXAMPLE,[['A','1','J2','0','3','5','0','0','','','on_time'],['A','2','J1','3','8','4','4','4','','','late'],['A','','','','8','','4','4','61','57','batch_total']],WORKSHOP_TARDINESS_EXACT)
 GUIDES['WORKSHOP-EXACT-WEIGHTED-TARDINESS']=('Ordonnancement exact des commandes atelier à retard pondéré','Saisir pour chaque lot de planification indépendant un identifiant de commande, sa durée entière positive en minutes, l’échéance en minutes depuis le début de l’horizon et la pénalité déclarée en centimes par minute de retard. Jusqu’à 20 lots de 14 commandes. Toutes les commandes doivent être prêtes au début, sur une ressource unique disponible sans interruption, sans changement de série, dépendance ni panne. Calcule l’ordre minimisant la somme des pénalités, présente début, fin, retard et pénalité par commande, puis compare au tri par échéance croissante. La différence est un écart théorique sous les hypothèses saisies, pas une économie constatée ni une promesse. Les priorités doivent refléter les engagements métier vérifiés ; aucune commande de machine ni modification d’ERP. Contrôler les durées, disponibilités et échéances avant d’appliquer la proposition.')
 DESCRIPTIONS['WORKSHOP-EXACT-WEIGHTED-TARDINESS']='Propose un ordre optimal pour des commandes prêtes sur une ressource d’atelier, en minimisant les pénalités pondérées de retard. Détaille les horaires et les retards, et compare la pénalité calculée à un classement par échéance croissante. Ne pilote pas les machines.'
+
+# Exact, bounded allocation of individual rental assets to overlapping requests.
+# Only declared compatible pairs are eligible; no inventory is reserved.
+RENTAL_ASSIGNMENT_EXACT = """import heapq,re
+from collections import defaultdict
+groups=defaultdict(lambda:{'assets':set(),'requests':set(),'pairs':{}})
+identity=re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}')
+assets_seen=set();requests_seen=set()
+for r in rows:
+    kind,batch,asset,request,cost=(r[k] for k in ('kind','batch','asset_id','request_id','cost_cents'))
+    if not identity.fullmatch(batch):raise ValueError('invalid batch identifier')
+    g=groups[batch]
+    if len(groups)>20:raise ValueError('maximum 20 independent batches')
+    if kind=='asset':
+        if not identity.fullmatch(asset) or request or cost or asset in assets_seen or len(g['assets'])>=40:raise ValueError('invalid or duplicate asset')
+        assets_seen.add(asset);g['assets'].add(asset)
+    elif kind=='request':
+        if not identity.fullmatch(request) or asset or cost or request in requests_seen or len(g['requests'])>=40:raise ValueError('invalid or duplicate request')
+        requests_seen.add(request);g['requests'].add(request)
+    elif kind=='compatible':
+        pair=(asset,request)
+        if not identity.fullmatch(asset) or not identity.fullmatch(request) or pair in g['pairs'] or len(g['pairs'])>=1600:raise ValueError('invalid or duplicate compatibility')
+        fee=integer(cost)
+        if not 0<=fee<=10**9:raise ValueError('cost outside supported range')
+        g['pairs'][pair]=fee
+    else:raise ValueError('invalid row kind')
+for batch,g in sorted(groups.items()):
+    assets=sorted(g['assets']);requests=sorted(g['requests'])
+    if not requests or not assets:raise ValueError('asset and request declarations required')
+    if any(a not in g['assets'] or r not in g['requests'] for a,r in g['pairs']):raise ValueError('undeclared compatible pair')
+    # Unit-capacity bipartite flow, successive shortest augmenting paths
+    # with reduced costs. Every augmentation increases cardinality by one;
+    # shortest residual paths minimize cost at that cardinality.
+    na,nr=len(assets),len(requests);sink=na+nr+1;N=sink+1
+    graph=[[] for _ in range(N)]
+    def edge(u,v,cost):
+        idx=len(graph[u]);graph[u].append([v,len(graph[v]),1,cost])
+        graph[v].append([u,idx,0,-cost]);return idx
+    amap={a:i+1 for i,a in enumerate(assets)}
+    rmap={r:na+1+i for i,r in enumerate(requests)}
+    for a in assets:edge(0,amap[a],0)
+    refs={}
+    for (a,r),fee in sorted(g['pairs'].items()):refs[a,r]=(amap[a],edge(amap[a],rmap[r],fee))
+    for r in requests:edge(rmap[r],sink,0)
+    potentials=[0]*N;total=flow=0
+    while True:
+        dist=[None]*N;parent=[None]*N;dist[0]=0;queue=[(0,0)]
+        while queue:
+            d,u=heapq.heappop(queue)
+            if d!=dist[u]:continue
+            for i,(v,rev,cap,cost) in enumerate(graph[u]):
+                if not cap:continue
+                reduced=cost+potentials[u]-potentials[v]
+                if reduced<0:raise ValueError('internal reduced cost')
+                nd=d+reduced
+                if dist[v] is None or nd<dist[v]:
+                    dist[v]=nd;parent[v]=(u,i);heapq.heappush(queue,(nd,v))
+        if dist[sink] is None:break
+        for u,d in enumerate(dist):
+            if d is not None:potentials[u]+=d
+        v=sink
+        while v:
+            u,i=parent[v];dest,rev,cap,fee=graph[u][i];graph[u][i][2]=0;graph[v][rev][2]=1;total+=fee;v=u
+        flow+=1
+    assigned={};used=set()
+    for (a,r),(u,i) in refs.items():
+        if graph[u][i][2]==0:
+            if a in used or r in assigned:raise ValueError('internal duplicate allocation')
+            assigned[r]=(a,g['pairs'][a,r]);used.add(a)
+    eligible_requests={r for a,r in g['pairs']}
+    if len(assigned)!=flow or sum(fee for a,fee in assigned.values())!=total:raise ValueError('objective conservation')
+    for r in requests:
+        if r in assigned:
+            a,fee=assigned[r];out.append([batch,r,a,fee,'','','assigned'])
+        else:out.append([batch,r,'','','','','unfilled_capacity' if r in eligible_requests else 'no_compatible_asset'])
+    out.append([batch,'','',total,flow,nr-flow,'batch_total'])"""
+_RENTAL_HEADER='kind,batch,asset_id,request_id,cost_cents'
+_RENTAL_OUTPUT='batch,request_id,asset_id,cost_cents,filled_requests,unfilled_requests,status'
+_RENTAL_EXAMPLE='asset,A,A1,,\nasset,A,A2,,\nrequest,A,,R1,\nrequest,A,,R2,\nrequest,A,,R3,\ncompatible,A,A1,R1,1\ncompatible,A,A1,R2,2\ncompatible,A,A2,R1,4\n'
+WORKFLOWS['RENTAL-EXACT-ASSET-ASSIGNMENT']=(_RENTAL_HEADER,_RENTAL_OUTPUT,_RENTAL_EXAMPLE,[['A','R1','A2','4','','','assigned'],['A','R2','A1','2','','','assigned'],['A','R3','','','','','no_compatible_asset'],['A','','','6','2','1','batch_total']],RENTAL_ASSIGNMENT_EXACT)
+GUIDES['RENTAL-EXACT-ASSET-ASSIGNMENT']=('Affectation exacte du parc de location aux réservations simultanées','Saisir une ligne asset par équipement individuel déjà déclaré disponible pour toute la période, une ligne request par réservation exigeant exactement un équipement, puis une ligne compatible par paire autorisée, avec le coût additionnel en centimes d’une même devise. L’absence de paire signifie incompatible, jamais coût nul. Jusqu’à 20 lots simultanés indépendants, 40 équipements et 40 réservations chacun, avec identifiants équipement et réservation uniques dans tout le fichier. Le calcul optimise d’abord le nombre de demandes satisfaites, puis le total des coûts parmi ces affectations ; départage déterministe. Aucun calendrier calculé : les disponibilités, compatibilités, vérifications et coûts doivent être établis avant import. Pas de réservation réelle, de facturation, de regroupement d’équipements, ni d’affectation entre lots. Contrôler le résultat avant toute modification du planning.')
+DESCRIPTIONS['RENTAL-EXACT-ASSET-ASSIGNMENT']='Affecte un parc d’équipements disponibles à des réservations simultanées selon les compatibilités et coûts déclarés. Maximise le nombre de réservations couvertes, puis minimise le coût total ; distingue absence de matériel compatible et capacité insuffisante. Ne modifie aucune réservation.'

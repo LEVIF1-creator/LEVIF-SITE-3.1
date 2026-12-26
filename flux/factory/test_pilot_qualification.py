@@ -1031,7 +1031,7 @@ class PilotQualificationTests(unittest.TestCase):
                     self.assertEqual(receipt[5],6)
                     p.qualify_one_product(state,factory_control.defaults())
                     stress=p.product_stress_snapshot(state,124)
-                    self.assertEqual((stress['expected'],stress['passed'],stress['rows'],stress['results']),(57,1,6760,520))
+                    self.assertEqual((stress['expected'],stress['passed'],stress['rows'],stress['results']),(58,1,6760,520))
                     self.assertEqual(stress['last'][:4],['delivery_exact',resolved[3],6760,520])
                     self.assertLessEqual(len(zlib.compress(json.dumps(proof,separators=(',',':')).encode(),9)),446)
                     self.assertLessEqual(len(zlib.compress(json.dumps(stress,separators=(',',':')).encode(),9)),446)
@@ -1071,7 +1071,7 @@ class PilotQualificationTests(unittest.TestCase):
                     self.assertEqual(receipt[5],6)
                     p.qualify_one_product(state,factory_control.defaults())
                     stress=p.product_stress_snapshot(state,124)
-                    self.assertEqual((stress['expected'],stress['passed'],stress['rows'],stress['results']),(57,1,340,438))
+                    self.assertEqual((stress['expected'],stress['passed'],stress['rows'],stress['results']),(58,1,340,438))
                     self.assertEqual(stress['last'][:4],['cut_exact',resolved[3],340,438])
                     self.assertLessEqual(len(zlib.compress(json.dumps(proof,separators=(',',':')).encode(),9)),446)
                     self.assertLessEqual(len(zlib.compress(json.dumps(stress,separators=(',',':')).encode(),9)),446)
@@ -1111,7 +1111,7 @@ class PilotQualificationTests(unittest.TestCase):
                     self.assertEqual(receipt[5],6)
                     p.qualify_one_product(state,factory_control.defaults())
                     stress=p.product_stress_snapshot(state,124)
-                    self.assertEqual((stress['expected'],stress['passed'],stress['rows'],stress['results']),(57,1,12100,12100))
+                    self.assertEqual((stress['expected'],stress['passed'],stress['rows'],stress['results']),(58,1,12100,12100))
                     self.assertEqual(stress['last'][:4],['lot_cost_exact',resolved[3],12100,12100])
                     self.assertLessEqual(len(zlib.compress(json.dumps(proof,separators=(',',':')).encode(),9)),446)
                     self.assertLessEqual(len(zlib.compress(json.dumps(stress,separators=(',',':')).encode(),9)),446)
@@ -1151,7 +1151,7 @@ class PilotQualificationTests(unittest.TestCase):
                     self.assertEqual(receipt[5],6)
                     p.qualify_one_product(state,factory_control.defaults())
                     stress=p.product_stress_snapshot(state,124)
-                    self.assertEqual((stress['expected'],stress['passed'],stress['rows'],stress['results']),(57,1,280,300))
+                    self.assertEqual((stress['expected'],stress['passed'],stress['rows'],stress['results']),(58,1,280,300))
                     self.assertEqual(stress['last'][:4],['workshop_exact',resolved[3],280,300])
                     self.assertLessEqual(len(zlib.compress(json.dumps(proof,separators=(',',':')).encode(),9)),446)
                     self.assertLessEqual(len(zlib.compress(json.dumps(stress,separators=(',',':')).encode(),9)),446)
@@ -1160,6 +1160,46 @@ class PilotQualificationTests(unittest.TestCase):
                 self.assertFalse(feed['products'][0]['payment_enabled'])
                 archive=state/'output'/'utilities'/('FLUX-PY-INNOV-'+definition[2]+'.zip');archive.write_bytes(b'changed test archive')
                 self.assertIsNone(p.product_quality_snapshot(state,125,20))
+                self.assertIsNone(p.product_stress_snapshot(state,125))
+
+    def test_rental_exact_archive_qualification_and_stress(self):
+        import sqlite3,build_utilities,titan_innovation,titan_design,titan_build,factory,factory_control,titan_discovery,zlib
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as d:
+            state=Path(d).resolve();definition=next(x for x in p.PRODUCT_PROFILES if x[0]=='rental_exact')
+            self.assertEqual(definition[0],'rental_exact')
+            resources={'available_memory_bytes':4*factory_control.GIB,'disk_free_bytes':10*factory_control.GIB,'cpu_count':4,'load_per_cpu':0.1}
+            # This exact archive fixture isolates the rental allocation need; the production router retains every researched need.
+            lot=tuple(n for n in titan_discovery.RESEARCHED_NEEDS if n[-1]=='RENTAL-EXACT-ASSET-ASSIGNMENT')
+            self.assertEqual(len(lot),1)
+            with closing(sqlite3.connect(state/'titan-queue.db')) as db,patch.dict(build_utilities.PROGRAMS,{},clear=True),patch.object(titan_discovery,'RESEARCHED_NEEDS',lot):
+                self.assertEqual(titan_discovery.register_researched_needs(db)['new_candidates'],1)
+                self.assertEqual(titan_discovery.route_contracts(db)['new_contracts'],1)
+                self.assertEqual(titan_innovation.evaluate_pending(db,state)['fixture_passed'],1)
+                self.assertEqual(titan_innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],1)
+                titan_design.seed(db)
+                batch=titan_build.run(db,state,factory.inspect,factory.privacy_gate);self.assertEqual(len(batch),1);self.assertTrue(batch[0]['built'])
+                self.assertIsNone(p.resolve_profile(state,definition))
+                with patch.object(factory,'STATE',state),patch.object(factory,'discover',return_value=[]),patch.object(p,'qualify_one_product'),patch.object(factory_control,'resource_snapshot',return_value=resources):
+                    factory.cycle(publish=False)
+                resolved=p.resolve_profile(state,definition);self.assertIsNotNone(resolved)
+                with patch.object(factory_control,'resource_snapshot',return_value=resources):
+                    p.qualify_one_product(state,factory_control.defaults())
+                    proof=p.product_quality_snapshot(state,123,21)
+                    self.assertIsNotNone(proof)
+                    receipt=proof['receipts'][0];self.assertEqual(receipt[:4],['rental_exact',resolved[3],8400,205])
+                    self.assertEqual(receipt[5],6)
+                    p.qualify_one_product(state,factory_control.defaults())
+                    stress=p.product_stress_snapshot(state,124)
+                    self.assertEqual((stress['expected'],stress['passed'],stress['rows'],stress['results']),(58,1,33600,820))
+                    self.assertEqual(stress['last'][:4],['rental_exact',resolved[3],33600,820])
+                    self.assertLessEqual(len(zlib.compress(json.dumps(proof,separators=(',',':')).encode(),9)),446)
+                    self.assertLessEqual(len(zlib.compress(json.dumps(stress,separators=(',',':')).encode(),9)),446)
+                # Replaced archive must invalidate both receipts. No public sale.
+                feed=json.loads((state/'public-catalog.json').read_text());self.assertEqual(len(feed['products']),1)
+                self.assertFalse(feed['products'][0]['payment_enabled'])
+                archive=state/'output'/'utilities'/('FLUX-PY-INNOV-'+definition[2]+'.zip');archive.write_bytes(b'changed test archive')
+                self.assertIsNone(p.product_quality_snapshot(state,125,21))
                 self.assertIsNone(p.product_stress_snapshot(state,125))
 
 if __name__=="__main__":unittest.main()
