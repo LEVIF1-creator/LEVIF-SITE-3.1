@@ -29,3 +29,6 @@ jobs:
       - run: python flux/recherche/load_v3.py --db /tmp/flux-public.db
       - run: python flux/recherche/load_v3.py --db /tmp/flux-synthetic.db --synthetic 10000
       - run: node --check flux/recherche/search.js
+      - run: node --check flux/recherche/catalogue-discovery.js
+      - run: pip install playwright==1.51.0
+      - run: python flux/recherche/test_catalogue_discovery_browser.py
