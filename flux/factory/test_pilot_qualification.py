@@ -1674,3 +1674,29 @@ class ReceiptLedgerPersistenceTests(unittest.TestCase):
             self.assertIsNone(p.receipt_ledger(link,1,allow_missing=True))
             self.assertFalse(p.write_receipt_ledger(link,1,{'unexpected':{}}))
             self.assertEqual(target.read_bytes(),b'{"revision":1,"products":{}}')
+
+    def test_receipt_shape_and_nonfinite_values_are_refused_without_mutation(self):
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'state.json'
+            for raw in (b'{"revision":1,"products":{"bad":42}}',
+                        b'{"revision":1,"products":{"":{}}}',
+                        b'{"revision":1,"products":{"bad":{"runtime_ms":NaN}}}',
+                        b'{"revision":1,"products":{"bad":{"runtime_ms":Infinity}}}'):
+                path.write_bytes(raw)
+                self.assertIsNone(p.receipt_ledger(path,1,allow_missing=True))
+                self.assertFalse(p.write_receipt_ledger(path,1,{'valid':{}}))
+                self.assertEqual(path.read_bytes(),raw)
+
+    def test_receipt_writer_refuses_partial_history_or_malformed_new_records(self):
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'state.json'
+            initial={'a':{'status':'technical_passed'},'b':{'status':'technical_failed'}}
+            self.assertTrue(p.write_receipt_ledger(path,1,initial))
+            before=path.read_bytes()
+            for records in ({'a':{}},{'a':{},'b':None},{'a':{},'b':{},'':{}},
+                            {'a':{},'b':{},3:{}},{'a':{},'b':{'runtime_ms':float('nan')}}):
+                self.assertFalse(p.write_receipt_ledger(path,1,records))
+                self.assertEqual(path.read_bytes(),before)
+            expected={**initial,'c':{'status':'technical_passed'}}
+            self.assertTrue(p.write_receipt_ledger(path,1,expected))
+            self.assertEqual(p.receipt_ledger(path,1)['products'],expected)

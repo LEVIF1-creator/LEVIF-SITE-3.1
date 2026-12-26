@@ -26,6 +26,11 @@ def read(path,maximum):
 # A missing ledger can be initialized; an existing unreadable ledger cannot.
 MAX_RECEIPT_LEDGER_BYTES=8*1024**2
 
+def valid_receipt_records(products):
+    return (isinstance(products,dict) and
+            all(isinstance(name,str) and bool(name) and isinstance(record,dict)
+                for name,record in products.items()))
+
 def receipt_ledger(path,revision,allow_missing=False):
     path=Path(path).absolute()
     def unique_pairs(pairs):
@@ -34,6 +39,8 @@ def receipt_ledger(path,revision,allow_missing=False):
             if key in result:raise ValueError("duplicate receipt key")
             result[key]=value
         return result
+    def reject_constant(value):
+        raise ValueError("nonfinite receipt value")
     try:
         if path.is_symlink() or path.resolve()!=path:return None
         try:before=path.lstat()
@@ -44,8 +51,8 @@ def receipt_ledger(path,revision,allow_missing=False):
         if len(raw)!=before.st_size or len(raw)>MAX_RECEIPT_LEDGER_BYTES:return None
         after=path.lstat()
         if (before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns,before.st_ctime_ns)!=(after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns,after.st_ctime_ns):return None
-        value=json.loads(raw.decode("utf-8-sig"),object_pairs_hook=unique_pairs)
-        if not isinstance(value,dict) or set(value)!={"revision","products"} or type(value["revision"]) is not int or value["revision"]!=revision or not isinstance(value["products"],dict):return None
+        value=json.loads(raw.decode("utf-8-sig"),object_pairs_hook=unique_pairs,parse_constant=reject_constant)
+        if not isinstance(value,dict) or set(value)!={"revision","products"} or type(value["revision"]) is not int or value["revision"]!=revision or not valid_receipt_records(value["products"]):return None
         return value
     except (OSError,ValueError,TypeError,RuntimeError,RecursionError):return None
 
@@ -53,11 +60,13 @@ def write_receipt_ledger(path,revision,products):
     import factory_control
     path=Path(path).absolute()
     # Do not publish a file this same bounded reader could no longer read.
+    if type(revision) is not int or not valid_receipt_records(products):return False
     value={"revision":revision,"products":products}
     try:
         raw=json.dumps(value,ensure_ascii=False,indent=2,allow_nan=False).encode("utf8")
         if len(raw)>MAX_RECEIPT_LEDGER_BYTES:return False
-        if receipt_ledger(path,revision,allow_missing=True) is None:return False
+        existing=receipt_ledger(path,revision,allow_missing=True)
+        if existing is None or not existing["products"].keys()<=products.keys():return False
         factory_control.atomic_json(path,value)
         return True
     except (OSError,ValueError,TypeError,RuntimeError,RecursionError):return False
