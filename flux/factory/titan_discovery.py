@@ -130,8 +130,9 @@ RESEARCHED_NEEDS=(
     ('M1203','Rapprochement unique d’un règlement groupé','Rechercher une combinaison exacte de soldes de factures d’un même périmètre et d’une devise, sans affectation en cas d’ambiguïté.','ACCOUNTING-EXACT-PAYMENT-INVOICE-SUBSET'),
     ('H1502','Alignement des traces de processus','Comparer les événements ordonnés à un modèle de transitions explicite et minimiser les événements manquants ou supplémentaires à examiner.','QUALITY-EXACT-PROCESS-ALIGNMENT'),
     ('E1308','Optimisation des poses en bandes','Maximiser les poses identiques compatibles avec les marges, gouttières et rotation autorisée, dans une disposition de bandes horizontales ou verticales.','PRINT-EXACT-STRIP-IMPOSITION'),
+    ('I1401','Mesure des délais de support en heures ouvrées','Calculer les minutes ouvrées nettes des tickets selon un calendrier hebdomadaire, les fermetures et pauses explicites.','SUPPORT-EXACT-BUSINESS-SLA'),
 )
-RESEARCHED_REVISION='research:'+hashlib.sha256(b'France Travail N4105 conducteur-livreur; H2206 menuiserie; N1303 approvisionnement; independent fixed time matrix, bounded linear cut, exact lot cost, weighted tardiness and D1204 rental assignment and M1203 exact payment subset and H1502 process alignment and E1308 strip imposition models v8').hexdigest()
+RESEARCHED_REVISION='research:'+hashlib.sha256(b'France Travail N4105 conducteur-livreur; H2206 menuiserie; N1303 approvisionnement; independent fixed time matrix, bounded linear cut, exact lot cost, weighted tardiness and D1204 rental assignment and M1203 exact payment subset and H1502 process alignment and E1308 strip imposition and I1401 business SLA models v9').hexdigest()
 def register_researched_needs(db):
     db.execute("CREATE TABLE IF NOT EXISTS discovery_needs(id TEXT PRIMARY KEY, occupation TEXT, title TEXT, benefit TEXT, source_revision TEXT)")
     added=0

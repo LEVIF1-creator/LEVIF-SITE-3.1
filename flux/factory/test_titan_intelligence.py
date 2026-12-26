@@ -90,13 +90,13 @@ class ExactDeliveryRouteTests(unittest.TestCase):
         from contextlib import closing
         with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(':memory:')) as db:
             root=Path(d)
-            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],8)
+            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],9)
             self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],0)
-            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':8})
-            self.assertEqual(discovery.route_contracts(db)['new_contracts'],8)
-            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],8)
-            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],8)
-            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['E1308'],['H1403'],['H1502'],['H2206'],['M1203'],['N1303'],['N4105']])
+            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':9})
+            self.assertEqual(discovery.route_contracts(db)['new_contracts'],9)
+            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],9)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],9)
+            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['E1308'],['H1403'],['H1502'],['H2206'],['I1401'],['M1203'],['N1303'],['N4105']])
             self.assertEqual(discovery.route_contracts(db)['new_contracts'],0)
 
     def test_exact_delivery_coverage_and_return_against_exhaustive_oracle(self):
@@ -588,4 +588,52 @@ class ExactPrintStripTests(unittest.TestCase):
             t=time.perf_counter();out=run(wide,'wide');print('Print strip wide layout 5000 rows local milliseconds',round((time.perf_counter()-t)*1000),flush=True)
             self.assertEqual(len(out),5000);self.assertTrue(all(int(x['copies_per_sheet'])==optimal for x in out))
             bads=[rows+[rows[0]], [['X',100,100,10,10,50,50,0,0,0,0,'yes',10]], [['X',100,100,10,10,0,0,0,0,0,0,'unknown',10]], [['X',100,100,0,10,0,0,0,0,0,0,'yes',10]]]
+            for i,bad in enumerate(bads):run(bad,f'invalid{i}',False)
+
+class ExactSupportSLATests(unittest.TestCase):
+    def test_exact_civil_business_minutes_against_minute_oracle(self):
+        import random,time
+        from datetime import datetime,timedelta
+        from build_utilities import CURATED_WORKFLOWS
+        h,o,f,e,body=CURATED_WORKFLOWS['SUPPORT-EXACT-BUSINESS-SLA'];rng=random.Random(13714)
+        windows={0:((0,1440),),1:((540,720),(780,1020)),3:((570,1025),),4:((540,1020),)}
+        closures={'2026-12-25','2027-01-01'}
+        def hr(v):return f'{v//60:02}:{v%60:02}'
+        def stamp(t):return t.isoformat(timespec='minutes')
+        model=[['window','',wd,hr(a),hr(b),'','','','',''] for wd,pairs in windows.items() for a,b in pairs]+[['closure','','','','',d,'','','',''] for d in sorted(closures)]
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);app=root/'app.py';app.write_text(source(h,o,body),encoding='utf8')
+            def run(rows,name,ok=True):
+                src=root/(name+'-in.csv');dst=root/(name+'-out.csv')
+                with src.open('w',encoding='utf8',newline='') as stream:
+                    w=csv.writer(stream);w.writerow(h.split(','));w.writerows(rows)
+                q=subprocess.run([sys.executable,str(app),str(src),str(dst)],capture_output=True,timeout=40)
+                if not ok:self.assertNotEqual(q.returncode,0);self.assertFalse(dst.exists());return
+                self.assertEqual(q.returncode,0,q.stderr.decode(errors='replace'))
+                with dst.open(encoding='utf8',newline='') as stream:return list(csv.DictReader(stream))
+            rows=[*model];expected={}
+            for i in range(100):
+                key=f'T{i:03d}';a=datetime(2026,12,22)+timedelta(minutes=rng.randrange(12*1440));span=rng.randrange(5*1440);b=a+timedelta(minutes=span);target=rng.randint(1,1000);status='open' if i%2 else 'closed'
+                rows.append(['ticket',key,'','','','',stamp(a),stamp(b),target,status]);pauses=[]
+                for _ in range(rng.randrange(5)):
+                    if not span:break
+                    x=rng.randrange(span);y=rng.randrange(x+1,span+1);pauses.append((x,y));rows.append(['pause',key,'','','','',stamp(a+timedelta(minutes=x)),stamp(a+timedelta(minutes=y)),'',''])
+                gross=paused=0
+                for m in range(span):
+                    t=a+timedelta(minutes=m);minute=t.hour*60+t.minute
+                    active=t.date().isoformat() not in closures and any(x<=minute<y for x,y in windows.get(t.weekday(),()))
+                    gross+=int(active);paused+=int(active and any(x<=m<y for x,y in pauses))
+                net=gross-paused;label=('closed_breached' if net>target else 'closed_within') if status=='closed' else ('open_breached' if net>target else 'open_at_limit' if net==target else 'open_remaining')
+                expected[key]=[key,span,gross,paused,net,target,max(0,target-net),max(0,net-target),label]
+            rng.shuffle(rows);out=run(rows,'oracle')
+            self.assertEqual([list(x.values()) for x in out],[[str(v) for v in expected[k]] for k in sorted(expected)])
+            rng.shuffle(rows);self.assertEqual(run(rows,'reorder'),out)
+            from pilot_qualification import independent_workload
+            dense,expected=independent_workload('support_sla_exact',4)
+            t=time.perf_counter();out=run(dense,'dense');print('Support SLA 3024 rows local milliseconds',round((time.perf_counter()-t)*1000),flush=True)
+            self.assertEqual([list(x.values()) for x in out],[[str(v) for v in x] for x in expected])
+            bads=[model+[['window','',1,'10:00','11:00','','','','','']],
+                  model+[['pause','UNKNOWN','','','','','2026-12-24T10:00','2026-12-24T11:00','','']],
+                  model+[['ticket','X','','','','','2026-12-24T10:00+01:00','2026-12-24T11:00+01:00',60,'closed']],
+                  model+[['ticket','X','','','','','2026-12-24T10:00','2026-12-24T11:00',60,'closed'],['pause','X','','','','','2026-12-24T09:00','2026-12-24T10:30','','']]]
             for i,bad in enumerate(bads):run(bad,f'invalid{i}',False)
