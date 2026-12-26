@@ -26,7 +26,7 @@ def approved_contracts(db):
     return result
 
 def base_proof(state,base,contract):
-    from pilot_qualification import PRODUCT_PROFILES,resolve_profile,read,STRESS_REVISION,PRODUCT_QUALITY_REVISION
+    from pilot_qualification import PRODUCT_PROFILES,resolve_profile,receipt_ledger,STRESS_REVISION,PRODUCT_QUALITY_REVISION
     name=contract.get('workflow')
     if contract!={'kind':'curated','workflow':name} or name not in WORKFLOWS:return None
     definition=next((x for x in PRODUCT_PROFILES if x[1]==name and 'FLUX-PY-INNOV-'+x[2]==base),None)
@@ -35,8 +35,8 @@ def base_proof(state,base,contract):
     if resolved is None:return None
     digest=resolved[3];state=Path(state).resolve()
     for filename,revision in (('product-qualification.json',PRODUCT_QUALITY_REVISION),('product-stress.json',STRESS_REVISION)):
-        doc=read(state/filename,65536)
-        q=doc.get('products',{}).get(definition[0],{}) if doc.get('revision')==revision and isinstance(doc.get('products'),dict) else {}
+        doc=receipt_ledger(state/filename,revision)
+        q=doc['products'].get(definition[0],{}) if doc is not None else {}
         if not isinstance(q,dict) or q.get('sku')!=base or q.get('sha256')!=digest or q.get('status')!='technical_passed' or q.get('windows') is not True or q.get('payment_enabled') is not False or q.get('checks')!=6:return None
     source=state/'output'/'utilities'/(base+'.zip')
     try:
