@@ -1500,3 +1500,77 @@ _PROCESS_EXAMPLE='start,,,S,,\naccept,,,E,,\ntransition,,,S,M,receive\ntransitio
 WORKFLOWS['QUALITY-EXACT-PROCESS-ALIGNMENT']=(_PROCESS_HEADER,_PROCESS_OUTPUT,_PROCESS_EXAMPLE,[['C1','1','1','receive','S','M','matched','0','','','',''],['C1','2','','check','M','E','missing_event','1','','','',''],['C1','3','2','other','E','E','extra_event','1','','','',''],['C1','','','','S','E','summary','2','1','1','1','deviations_to_review']],PROCESS_ALIGNMENT_EXACT)
 GUIDES['QUALITY-EXACT-PROCESS-ALIGNMENT']=('Alignement exact des traces avec un processus de référence','Déclarer un état start, au moins un état accept et les transitions autorisées entre états par nom d’activité. Pour chaque état, une activité ne peut mener qu’à un état. Déclarer chaque case, puis ses événements numérotés à partir de 1 sans lacune. Un cas vide est accepté si déclaré. Maximum 40 états, 200 transitions, 100 cas de 200 événements, 20 000 événements au total. Calcule l’alignement complet minimisant le nombre d’événements manquants et supplémentaires, coût unitaire 1 ; un événement correspondant à une transition coûte zéro. Affiche le chemin, les écarts et un récapitulatif, avec départage déterministe mais sans prétendre que le chemin minimal est unique. Une transition manquante est uniquement une hypothèse de rapprochement, jamais une preuve d’événement réel. L’état de fin est celui du modèle et non une attestation de conformité réglementaire ou qualité. Pas de BPMN, temps, acteurs, décisions automatiques, écriture de journal ou action externe. Valider le modèle et les traces avant interprétation.')
 DESCRIPTIONS['QUALITY-EXACT-PROCESS-ALIGNMENT']='Compare des journaux d’événements à un modèle de processus explicitement déclaré. Calcule un alignement exact qui minimise les événements manquants ou supplémentaires et détaille les écarts à examiner. Aucun événement ni dossier réel modifié.'
+
+# Exact homogeneous step-and-repeat strip layout. The optimization domain
+# is horizontal or vertical full strips, not arbitrary 2-D rectangle nesting.
+PRINT_STRIP_IMPOSITION_EXACT = """import re
+from math import gcd
+identity=re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}')
+seen=set()
+if len(rows)>5000:raise ValueError('maximum 5000 independent layouts')
+for r in rows:
+    job=r['job_id']
+    if not identity.fullmatch(job) or job in seen:raise ValueError('invalid or duplicate job')
+    seen.add(job)
+    sw,sh,pw,ph=(integer(r[k]) for k in ('sheet_w','sheet_h','piece_w','piece_h'))
+    ml,mr,mt,mb,gx,gy=(integer(r[k]) for k in ('margin_left','margin_right','margin_top','margin_bottom','gutter_x','gutter_y'))
+    qty=integer(r['copies_needed']);rot=r['rotation_allowed']
+    if not all(10<=x<=20000 for x in (sw,sh,pw,ph)) or max(ml,mr,mt,mb,gx,gy)>20000 or not 1<=qty<=10**9 or rot not in ('yes','no'):raise ValueError('unsupported dimensions, copies or rotation')
+    width=sw-ml-mr;height=sh-mt-mb
+    if width<=0 or height<=0:raise ValueError('margins consume sheet')
+    def capacity(span,dimension,gap):
+        return (span+gap)//(dimension+gap) if span>=dimension else 0
+    baseline=max(capacity(width,pw,gx)*capacity(height,ph,gy),capacity(width,ph,gx)*capacity(height,pw,gy) if rot=='yes' else 0)
+    best=None
+    for direction,cross,depth,gc,gd,c0,d0,c1,d1 in (
+        ('horizontal',width,height,gx,gy,pw,ph,ph,pw),
+        ('vertical',height,width,gy,gx,ph,pw,pw,ph)):
+        across0=capacity(cross,c0,gc);across1=capacity(cross,c1,gc) if rot=='yes' else 0
+        n0=capacity(depth,d0,gd) if across0 else 0
+        n1=capacity(depth,d1,gd) if across1 else 0
+        p0,p1=d0+gd,d1+gd;available=depth+gd
+        # The value and occupancy change linearly along a residue class:
+        # increasing a by p1/gcd decreases b by p0/gcd, with exactly
+        # unchanged occupied depth. Hence an endpoint of each class
+        # suffices, even with deterministic tie-breaking. Enumerate the
+        # cheaper of the two equivalent residue families.
+        if not n0 or not n1:
+            pairs=[(n0,0),(0,n1)]
+        else:
+            common=gcd(p0,p1);step_a,step_b=p1//common,p0//common
+            pairs=[]
+            if min(n0+1,step_a)<=min(n1+1,step_b):
+                delta=step_a*across0-step_b*across1
+                for a in range(min(n0+1,step_a)):
+                    if delta>=0:a+=((n0-a)//step_a)*step_a
+                    b=(available-a*p0)//p1
+                    pairs.append((a,b))
+            else:
+                delta=step_b*across1-step_a*across0
+                for b in range(min(n1+1,step_b)):
+                    if delta>0:b+=((n1-b)//step_b)*step_b
+                    a=(available-b*p1)//p0
+                    pairs.append((a,b))
+        for a,b in pairs:
+            copies=a*across0+b*across1
+            if not copies:continue
+            occupied=a*p0+b*p1-gd
+            if occupied>depth:raise ValueError('internal layout bound')
+            # Compare exact optimum residue endpoints for both strip directions.
+            # Tie prefers less occupied depth, horizontal then fewer rotations.
+            rank=(-copies,occupied,int(direction=='vertical'),b,a)
+            if best is None or rank<best[0]:best=(rank,direction,a,b,across0,across1,depth-occupied)
+    if best is None:
+        out.append([job,'',0,0,0,0,0,baseline,'','','','',0,'no_fit']);continue
+    rank,direction,a,b,across0,across1,remainder=best
+    copies=-rank[0]
+    if copies<baseline or not baseline or copies*pw*ph>width*height:raise ValueError('layout conservation')
+    sheets=(qty+copies-1)//copies;uniform=(qty+baseline-1)//baseline
+    utilization=copies*pw*ph*10000//(sw*sh)
+    out.append([job,direction,a,b,across0 if a else 0,across1 if b else 0,copies,baseline,remainder,sheets,uniform,uniform-sheets,utilization,'fits'])"""
+_PRINT_STRIP_HEADER='job_id,sheet_w,sheet_h,piece_w,piece_h,margin_left,margin_right,margin_top,margin_bottom,gutter_x,gutter_y,rotation_allowed,copies_needed'
+_PRINT_STRIP_OUTPUT='job_id,strip_direction,normal_strips,rotated_strips,normal_pieces_per_strip,rotated_pieces_per_strip,copies_per_sheet,uniform_copies_per_sheet,remaining_strip_depth,sheets_needed,uniform_sheets_needed,sheets_saved_vs_uniform,utilization_bps,status'
+_PRINT_STRIP_EXAMPLE='P,1000,700,400,300,0,0,0,0,0,0,yes,100\n'
+WORKFLOWS['PRINT-EXACT-STRIP-IMPOSITION']=(_PRINT_STRIP_HEADER,_PRINT_STRIP_OUTPUT,_PRINT_STRIP_EXAMPLE,[['P','horizontal','1','1','2','3','5','4','0','20','25','5','8571','fits']],PRINT_STRIP_IMPOSITION_EXACT)
+GUIDES['PRINT-EXACT-STRIP-IMPOSITION']=('Optimisation exacte de poses en bandes pour pièces identiques','Saisir les dimensions en dixièmes de millimètre : feuille et format extérieur de la pièce avec fond perdu déjà inclus, marges de feuille aux quatre côtés, gouttières horizontale et verticale, autorisation explicite de rotation à 90 degrés, nombre de copies souhaité. Jusqu’à 5000 dossiers indépendants. Optimise le nombre de poses parmi les bandes horizontales ou verticales de pièces identiques, avec orientation unique dans chaque bande. Le calcul n’est pas une optimisation générale de placement 2D. Compare au meilleur quadrillage d’orientation uniforme, indique les bandes, poses par bande, reliquat de profondeur, feuilles théoriques et part de surface occupée (points de base, pièce avec fond perdu incluse). L’écart de feuilles est théorique ; aucun PDF, fichier d’impression, trait de coupe, calage, perte de démarrage, recto-verso, sens des fibres ou commande de machine calculé. Contrôler dimensions, autorisation de rotation et contraintes imprimeur avant emploi.')
+DESCRIPTIONS['PRINT-EXACT-STRIP-IMPOSITION']='Optimise les poses de pièces imprimées identiques sur une feuille dans un modèle de bandes, avec marges, gouttières et rotation autorisée. Compare les feuilles nécessaires à un quadrillage uniforme et détaille le gain théorique. Ne modifie aucun fichier d’impression.'

@@ -90,13 +90,13 @@ class ExactDeliveryRouteTests(unittest.TestCase):
         from contextlib import closing
         with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(':memory:')) as db:
             root=Path(d)
-            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],7)
+            self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],8)
             self.assertEqual(discovery.register_researched_needs(db)['new_candidates'],0)
-            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':7})
-            self.assertEqual(discovery.route_contracts(db)['new_contracts'],7)
-            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],7)
-            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],7)
-            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['H1403'],['H1502'],['H2206'],['M1203'],['N1303'],['N4105']])
+            self.assertEqual(discovery.design_source_counts(db),{'occupation_contexts':0,'other_catalogue_descriptions':0,'researched_needs':8})
+            self.assertEqual(discovery.route_contracts(db)['new_contracts'],8)
+            self.assertEqual(innovation.evaluate_pending(db,root)['fixture_passed'],8)
+            self.assertEqual(innovation.auto_review(db,{},{},curated_workflows=build_utilities.CURATED_WORKFLOW_CONTRACTS)['approved'],8)
+            self.assertEqual(sorted(discovery.public_specific_occupations(db).values()),[['D1204'],['E1308'],['H1403'],['H1502'],['H2206'],['M1203'],['N1303'],['N4105']])
             self.assertEqual(discovery.route_contracts(db)['new_contracts'],0)
 
     def test_exact_delivery_coverage_and_return_against_exhaustive_oracle(self):
@@ -525,4 +525,67 @@ class ExactProcessAlignmentTests(unittest.TestCase):
             t=time.perf_counter();out=run(dense,'dense');print('Process alignment 19924 rows local milliseconds',round((time.perf_counter()-t)*1000),flush=True)
             self.assertEqual([list(x.values()) for x in out],[[str(v) for v in x] for x in expected])
             bads=[model+[['case','X','','','',''],['event','X',2,'','','finish']],model+[['case','X','','','',''],['transition','','','S','B','receive']],model+[['case','X','','','',''],['event','Y',1,'','','finish']], [['start','','','S','',''],['accept','','','E','',''],['case','X','','','','']]]
+            for i,bad in enumerate(bads):run(bad,f'invalid{i}',False)
+
+class ExactPrintStripTests(unittest.TestCase):
+    def test_exact_strip_layout_against_independent_enumeration(self):
+        import random,time
+        from build_utilities import CURATED_WORKFLOWS
+        h,o,f,e,body=CURATED_WORKFLOWS['PRINT-EXACT-STRIP-IMPOSITION'];rng=random.Random(1371)
+        def brute(row):
+            _,sw,sh,pw,ph,ml,mr,mt,mb,gx,gy,rot,qty=row
+            W,H=sw-ml-mr,sh-mt-mb;best=0
+            def packs(space,piece,gutter):
+                count=0;used=0
+                while used+piece<=space:count+=1;used+=piece+gutter
+                return count
+            for cross,depth,gc,gd,c0,d0,c1,d1 in ((W,H,gx,gy,pw,ph,ph,pw),(H,W,gy,gx,ph,pw,pw,ph)):
+                p0,p1=packs(cross,c0,gc),packs(cross,c1,gc) if rot=='yes' else 0
+                for a in range(packs(depth,d0,gd)+1 if p0 else 1):
+                    for b in range(packs(depth,d1,gd)+1 if p1 else 1):
+                        if a+b and a*d0+b*d1+(a+b-1)*gd<=depth:best=max(best,a*p0+b*p1)
+            return best
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);app=root/'app.py';app.write_text(source(h,o,body),encoding='utf8')
+            def run(rows,name,ok=True):
+                src=root/(name+'-in.csv');dst=root/(name+'-out.csv')
+                with src.open('w',encoding='utf8',newline='') as stream:
+                    w=csv.writer(stream);w.writerow(h.split(','));w.writerows(rows)
+                q=subprocess.run([sys.executable,str(app),str(src),str(dst)],capture_output=True,timeout=40)
+                if not ok:self.assertNotEqual(q.returncode,0);self.assertFalse(dst.exists());return
+                self.assertEqual(q.returncode,0,q.stderr.decode(errors='replace'))
+                with dst.open(encoding='utf8',newline='') as stream:return list(csv.DictReader(stream))
+            rows=[]
+            for i in range(200):
+                sw,sh=rng.randint(20,120),rng.randint(20,120);pw,ph=rng.randint(10,130),rng.randint(10,130);m=[rng.randrange(5) for _ in range(4)]
+                rows.append([f'J{i:03}',sw,sh,pw,ph,*m,rng.randrange(6),rng.randrange(6),'yes' if i%2 else 'no',rng.randint(1,1000)])
+            result=run(rows,'oracle')
+            for row,actual in zip(rows,result):
+                best=brute(row);self.assertEqual(int(actual['copies_per_sheet']),best)
+                if not best:self.assertEqual(actual['status'],'no_fit');continue
+                _,sw,sh,pw,ph,ml,mr,mt,mb,gx,gy,rot,qty=row
+                a,b,p0,p1=(int(actual[k]) for k in ('normal_strips','rotated_strips','normal_pieces_per_strip','rotated_pieces_per_strip'))
+                self.assertEqual(a*p0+b*p1,best)
+                self.assertEqual(int(actual['sheets_needed']),(qty+best-1)//best)
+                self.assertEqual(int(actual['utilization_bps']),best*pw*ph*10000//(sw*sh))
+                self.assertGreaterEqual(int(actual['sheets_saved_vs_uniform']),0)
+                if rot=='no':self.assertEqual(b,0)
+                if actual['strip_direction']=='horizontal':cross,depth,gc,gd,c0,d0,c1,d1=sw-ml-mr,sh-mt-mb,gx,gy,pw,ph,ph,pw
+                else:cross,depth,gc,gd,c0,d0,c1,d1=sh-mt-mb,sw-ml-mr,gy,gx,ph,pw,pw,ph
+                self.assertLessEqual(a*d0+b*d1+(a+b-1)*gd,depth)
+                if a:self.assertLessEqual(p0*c0+(p0-1)*gc,cross)
+                if b:self.assertLessEqual(p1*c1+(p1-1)*gc,cross)
+            rng.shuffle(rows);self.assertEqual({x['job_id']:x for x in run(rows,'reorder')},{x['job_id']:x for x in result})
+            from pilot_qualification import independent_workload
+            dense,expected=independent_workload('print_strip_exact',4)
+            t=time.perf_counter();out=run(dense,'dense');print('Print strip layouts 5000 rows local milliseconds',round((time.perf_counter()-t)*1000),flush=True)
+            self.assertEqual([list(x.values()) for x in out],[[str(v) for v in x] for x in expected])
+            # Max-repetition case for the exact residue optimization.
+            # Both axes equal: compute the independent optimum by a
+            # straightforward enumeration across all normal strips.
+            wide=[[f'W{i:04}',20000,20000,10,11,0,0,0,0,0,0,'yes',1000000000] for i in range(5000)]
+            optimal=max(a*(20000//10)+((20000-a*11)//10)*(20000//11) for a in range(20000//11+1))
+            t=time.perf_counter();out=run(wide,'wide');print('Print strip wide layout 5000 rows local milliseconds',round((time.perf_counter()-t)*1000),flush=True)
+            self.assertEqual(len(out),5000);self.assertTrue(all(int(x['copies_per_sheet'])==optimal for x in out))
+            bads=[rows+[rows[0]], [['X',100,100,10,10,50,50,0,0,0,0,'yes',10]], [['X',100,100,10,10,0,0,0,0,0,0,'unknown',10]], [['X',100,100,0,10,0,0,0,0,0,0,'yes',10]]]
             for i,bad in enumerate(bads):run(bad,f'invalid{i}',False)
