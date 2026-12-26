@@ -200,7 +200,8 @@ def reviewed_format(memory,kinds=None):
     alternatives.append(branch("histogram"))
     alternatives.append(branch(standalone.KIND))
     alternatives.append(branch(web.KIND))
-    alternatives.append(branch("no_fit"))
+    # New structured generation always classifies a missing capability.
+    # Legacy plain no-fit responses remain safe in the handler.
     alternatives.append(branch("no_fit",gap=choice(NO_FIT_GAPS)))
     if kinds is not None:alternatives=[b for b in alternatives if b["properties"]["kind"]["enum"][0] in kinds]
     return {"oneOf":alternatives}
@@ -594,6 +595,47 @@ def recent_review_matrix(db,limit=32):
         counts[row][col]+=1
     return counts
 
+def recover_exact_review_candidate(db):
+    """One exact, previously no-fit researched need may be sent to independent review.
+
+    This is not admission, fabrication, or a retry of an ECC rejection. The
+    identical immutable task and the registered compiler must both match.
+    No general no-fit backlog is reopened; every earlier attempt is retained.
+    """
+    import titan_discovery as discovery
+    if db.execute("SELECT 1 FROM ecc_design_reviews WHERE status='pending' LIMIT 1").fetchone():return 0
+    columns={r[1] for r in db.execute("PRAGMA table_info(discovery_needs)")}
+    if not {"id","occupation","title","benefit","source_revision"}<=columns:return 0
+    for occupation,title,benefit,kind in discovery.AUTONOMOUS_RESEARCHED_NEEDS:
+        key=hashlib.sha256(json.dumps([occupation,title,benefit],ensure_ascii=False).encode()).hexdigest()
+        if discovery.AUTONOMOUS_ROUTE_IDS.get(key)!=(occupation,kind):continue
+        # These immutable research source revisions were used on already installed PCs.
+        versions={discovery.AUTONOMOUS_RESEARCHED_REVISION}
+        if kind in ("histogram",standalone.KIND):versions.add("research:449323f4a012cf12b82045271364a8f1b01c320df933ac2761379177c5dd4299")
+        if kind=="histogram":versions.add("research:9f310d18d4fe9a2a32e5b6495cc6742128926c9ac698bbf4f6ff408ba538dfec")
+        row=db.execute("""SELECT a.design_revision,a.status,a.attempts,a.retry_after,n.source_revision
+            FROM local_design_attempts a JOIN discovery_needs n ON n.id=a.need_id
+            WHERE a.need_id=? AND a.status='no_fit' AND n.occupation=? AND n.title=? AND n.benefit=?
+            AND NOT EXISTS (SELECT 1 FROM ecc_design_reviews r WHERE r.need_id=a.need_id)
+            AND NOT EXISTS (SELECT 1 FROM discovery_contract_links l WHERE l.need_id=a.need_id)""",
+            (key,occupation,title,benefit)).fetchone()
+        if row is None or row[4] not in versions or kind not in need_supported_kinds(title,benefit):continue
+        spec={"kind":kind};context={"title":title,"benefit":benefit,"occupation":occupation}
+        try:raw=canonical_candidate(spec)
+        except (ValueError,TypeError,KeyError):continue
+        if raw!=json.dumps(spec,sort_keys=True,separators=(",",":")):continue
+        # All existing quality gates remain downstream of this pending review.
+        with db:
+            cursor=db.execute("""INSERT OR IGNORE INTO ecc_design_reviews
+                (need_id,proposal_sha256,contract,trace,context,status,role_revision)
+                VALUES(?,?,?,?,?,'pending',?)""",(key,review_digest(raw,None),raw,"[]",json.dumps(context,ensure_ascii=False),ROLE_REVISION))
+            if cursor.rowcount!=1:continue
+            db.execute("INSERT OR IGNORE INTO local_design_history VALUES(?,?,?,?,?)",(key,*row[:4]))
+            db.execute("UPDATE local_design_attempts SET status='review_pending',retry_after=0 WHERE need_id=? AND status='no_fit'",(key,))
+        return 1
+    return 0
+
+
 def run(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabled=False,before_request=lambda:True,warm_model=True):
     db.execute("CREATE TABLE IF NOT EXISTS local_design_attempts(need_id TEXT PRIMARY KEY,status TEXT NOT NULL)")
     columns={row[1] for row in db.execute('PRAGMA table_info(local_design_attempts)')}
@@ -622,6 +664,9 @@ def run(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabled=F
             db.execute("UPDATE local_design_attempts SET design_revision=?,status='grammar_extended',attempts=0,retry_after=0 WHERE need_id=?",(DESIGN_REVISION,key))
     if not review_enabled:return propose(db,limit,model,should_continue,before_request=before_request,warm_model=warm_model)
     limit=min(10,max(1,limit))
+    # Avoid spending a fresh planner request on an exact known match that
+    # the planner previously declined. The independent reviewer still decides.
+    if should_continue():recover_exact_review_candidate(db)
     reviewed=review_pending(db,limit,model,should_continue,before_request=before_request)
     remaining=limit-reviewed["review_requests"]
     if remaining>0 and not reviewed.get("status"):
