@@ -206,6 +206,7 @@ PRODUCT_PROFILES=(
     ('rental_exact','RENTAL-EXACT-ASSET-ASSIGNMENT','4D50FD8B9F68848C94EC2C4155A2DE799FA7665C861F5A77A816B3F0F083BFF0',None),
     ('payment_subset_exact','ACCOUNTING-EXACT-PAYMENT-INVOICE-SUBSET','ED7E65BFF3BB4F0ADA025E72C890CE6C1914FA92866B894109BCFB4C2883A99A',None),
     ('process_alignment_exact','QUALITY-EXACT-PROCESS-ALIGNMENT','D846A6F251780A699BFB4FA5313550CF1AB2094712BA1FCA44AB8AF191DDD834',None),
+    ('print_strip_exact','PRINT-EXACT-STRIP-IMPOSITION','39599DF5C149615495BA7399C5DF8A8F512B1D79823E43AFD64FEC17800A8D41',None),
 )
 
 def independent_workload(profile,scale=1):
@@ -217,6 +218,21 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='print_strip_exact':
+        # Five analytically constructed layouts. A 1000x700 sheet fits
+        # two 400x300 plus three rotated 300x400 in two bands.
+        # Gutters forbid that combination; rotation prohibition yields
+        # uniform four; swapping sheet axes yields a vertical optimum.
+        known=[
+          ([1000,700,400,300,0,0,0,0,0,0,'yes',100],['horizontal',1,1,2,3,5,4,0,20,25,5,8571,'fits']),
+          ([1000,700,400,300,0,0,0,0,0,0,'no',100],['horizontal',2,0,2,0,4,4,100,25,25,0,6857,'fits']),
+          ([1000,700,1200,1100,0,0,0,0,0,0,'yes',100],['',0,0,0,0,0,0,'','','','',0,'no_fit']),
+          ([1100,800,400,300,50,50,50,50,10,10,'yes',100],['horizontal',2,0,2,0,4,4,90,25,25,0,5454,'fits']),
+          ([700,1000,400,300,0,0,0,0,0,0,'yes',100],['vertical',1,1,3,2,5,4,0,20,25,5,8571,'fits'])]
+        for i in range(1250*scale):
+            job=f'J{i:04d}';row,result=known[i%5];inputs.append([job,*row]);outputs.append([job,*result])
+        # Engine retains input order; oracle follows that order explicitly.
+        return list(reversed(inputs)),list(reversed(outputs))
     if profile=='process_alignment_exact':
         # Independently constructed accepted traces on a small cyclic
         # model. Each receive closes with check or reject. Eighteen
@@ -907,7 +923,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)
