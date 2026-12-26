@@ -76,14 +76,15 @@ def identity(p):
     s=p.stat()
     return (s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
 
-def exact_encrypted_receipt(state,sku,sha256,plain_bytes):
+def exact_encrypted_receipt(state,sku,sha256,plain_bytes,version="v1"):
     """Read only the existing private ciphertext and immutable local receipt."""
     import factory_control
+    if version not in ("v1","legacy-safe2","legacy-fast3","legacy-pro3"):return {"cipher_status":"cipher_conflict"}
     try:
         private,_=factory_control.private_staging_root(state,Path(__file__).resolve().parents[2])
         root=private/"encrypted"
         if root.resolve()!=root:return {"cipher_status":"cipher_conflict"}
-        ident=hashlib.sha256(json.dumps([sku,"v1",sha256],separators=(",",":")).encode()).hexdigest()
+        ident=hashlib.sha256(json.dumps([sku,version,sha256],separators=(",",":")).encode()).hexdigest()
         file=ident+".fluxenc";object_path=root/file;receipt_path=root/(ident+".json")
         if not receipt_path.exists() and not object_path.exists():return {"cipher_status":"cipher_pending"}
         if not receipt_path.is_file() or receipt_path.resolve()!=receipt_path or not object_path.is_file() or object_path.resolve()!=object_path:
@@ -91,7 +92,7 @@ def exact_encrypted_receipt(state,sku,sha256,plain_bytes):
         proof=read(receipt_path,8192);before=identity(object_path);receipt_before=identity(receipt_path)
         cipher_hash=proof.get("encryptedSha256")
         if (set(proof)!={"format","sku","version","sha256","encryptedSha256","bytes","file","paymentEnabled"} or
-            proof.get("format")!="FLUXENC1" or proof.get("sku")!=sku or proof.get("version")!="v1" or proof.get("sha256")!=sha256 or
+            proof.get("format")!="FLUXENC1" or proof.get("sku")!=sku or proof.get("version")!=version or proof.get("sha256")!=sha256 or
             not isinstance(cipher_hash,str) or not re.fullmatch(r"[a-f0-9]{64}",cipher_hash) or proof.get("file")!=file or proof.get("paymentEnabled") is not False or
             proof.get("bytes")!=plain_bytes+36 or before[2]!=plain_bytes+36 or not 0<plain_bytes<=MAX_ARCHIVE):
             return {"cipher_status":"cipher_conflict"}
@@ -106,6 +107,121 @@ def exact_encrypted_receipt(state,sku,sha256,plain_bytes):
         return {"cipher_status":"exact_local_receipt","cipher_sha256":cipher_hash,"cipher_bytes":before[2]}
     except (OSError,ValueError,TypeError):
         return {"cipher_status":"cipher_unavailable"}
+
+# The 11 specifically selected professional pilot source identities are public
+# catalogue SKUs/hashes. Revised ZIPs, receipts and proofs remain private.
+PILOT_ENCRYPTION_TARGETS={
+    "FLUX-PY-INNOV-1B8895B0A4E999F326B89B398D370A5A22DBC38DC73886D8A1F5AC3B57A90E06":"08f07684e265228fdd6a9e47472c98695e0378fb0f0fbde205c29d9bf0df5ac9",
+    "FLUX-PY-INNOV-1EE6F0AD7289660496C33D16A2EEDFF2A180193DB41F91F0AB34E9ADFB29F078":"a837d04dcae9ad0009723b0f8565db6b1299fd2a52707e726a73c77a43c2a15f",
+    "FLUX-PY-INNOV-39599DF5C149615495BA7399C5DF8A8F512B1D79823E43AFD64FEC17800A8D41":"963ece862f7a1b76cc90fe1ce06638caa71b3130bc6135491edd543d6c2e4828",
+    "FLUX-PY-INNOV-5EAEA0D60A2962183A5EA1C97F70ECF39505A323F3D3161F571ADA5AE785EE75":"ca5c54dfc3d281f790899bba789e4bfb42765adbc4b2068f7c008a68b795cd41",
+    "FLUX-PY-INNOV-7AA0147652F3ADC9784350421B78E7901B47B68CB55CFE7F60FE494810889F2F":"8d1b534de6e062f7483c885d770247b567dab32a7343a12437751f6c0a5abf13",
+    "FLUX-PY-INNOV-7FF9179E6BB58195E2EB6AB948C6DCEAF9BFE7A364AE5579EBA7C7FD4DF648E4":"ad4b4802fd22159ba7730433b58030e5b788a7af5bf8048a8b908f7cc9fe74ff",
+    "FLUX-PY-INNOV-948DD95D2DE41BC6979EF0D1885696AA2306DB850A0B11EE62C1CFC1487A19D6":"b4c4da7fdec7ce0c1085b7f8699aba88f4297703148036016bd68b9546a43ba3",
+    "FLUX-PY-INNOV-A87D57B9F35FFDF05643E531C0FB5551B783648A94A0CD1699F8D611FEB84E89":"4811d4188c2ab01abe6c39d8ea55a1e5adee57a2c5d87d0086fa1fdceaead511",
+    "FLUX-PY-INNOV-C14E4E8AB944C8D5402B72FC23156B9DD9BB32079758308D2B8E1EEF6A7780DD":"00e3f71d734cc1fd2e09d6bed075f0f22b5821e4a4941f43454d116aab9978bf",
+    "FLUX-PY-INNOV-E8FE476E5A4B787D39EF75D31B2DD112967A6CC98CF6FDB24D80EABA141B4CD4":"c9b002d8795973424834e16ea41b2a071212be1ce07f54c685a821189af0e8ea",
+    "FLUX-PY-INNOV-F17B125BE9415CFB6308F09F796309E4AF133208F33AA66053A5281A48366573":"237adf421c7a81fceaa240d39f1ca84f27f7efe726b2caa2b165009801494355",
+}
+PILOT_GCM_MAX_AGE=7*86400
+PILOT_REVISION_VERSIONS=("legacy-safe2","legacy-fast3","legacy-pro3")
+
+def pilot_plain_candidate(target,sku,version,digest,source):
+    """Match the exact current conditioned version, source lineage and ZIP digest."""
+    import io
+    import archive_key_windows as keys
+    import legacy_titan_qualification as legacy
+    original=PILOT_ENCRYPTION_TARGETS.get(sku)
+    if original is None or version not in PILOT_REVISION_VERSIONS or not isinstance(digest,str) or not re.fullmatch(r"[a-f0-9]{64}",digest) or digest==original:return None
+    try:
+        # A previous-version fallback is not the selected current pilot.
+        versions=[legacy.revision_for(p) for p in legacy.PROFILES.values() if p.get("sku")==sku]
+        if len(versions)>1 or version!=(versions[0] if versions else "legacy-safe2"):return None
+        target=keys.private_path(target)
+        path=keys.private_path(target.parent/"legacy-titan-revisions"/(sku+"-"+version+".zip"))
+        if path!=keys.private_path(source):return None
+        raw=keys.bounded(path,MAX_ARCHIVE)
+        if not 0<len(raw)<=MAX_ARCHIVE or hashlib.sha256(raw).hexdigest()!=digest:return None
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            names=z.namelist()
+            if len(names)>64 or len(names)!=len(set(n.casefold() for n in names)):return None
+            member=z.getinfo("FLUX-FILIATION.json")
+            if not 0<member.file_size<=4096:return None
+            lineage=json.loads(z.read(member))
+            if not isinstance(lineage,dict) or lineage.get("sku")!=sku or lineage.get("revision")!=version or lineage.get("original_sha256")!=original or lineage.get("payment_enabled") is not False:return None
+            app=z.getinfo("app.py")
+            if not 0<app.file_size<=MAX_SOURCE*2 or hashlib.sha256(z.read(app)).hexdigest()!=lineage.get("candidate_source_sha256"):return None
+        return len(raw)
+    except (OSError,ValueError,TypeError,AttributeError,KeyError,zipfile.BadZipFile,RuntimeError):return None
+
+def pilot_encryption_id(sku,version,digest):
+    return hashlib.sha256(json.dumps([sku,version,digest],separators=(",",":")).encode()).hexdigest()
+
+def record_pilot_encryption(state,target,sku,version,digest,source,receipt,now=None):
+    """Only invoked after existing V14 GCM readback succeeded. Local ledger only."""
+    import archive_key_windows as keys
+    try:
+        if sku not in PILOT_ENCRYPTION_TARGETS:return False
+        plain=pilot_plain_candidate(target,sku,version,digest,source)
+        if plain is None:return False
+        if not isinstance(receipt,dict) or set(receipt)!={"format","sku","version","sha256","encryptedSha256","bytes","file","paymentEnabled"} or receipt.get("format")!="FLUXENC1" or receipt.get("sku")!=sku or receipt.get("version")!=version or receipt.get("sha256")!=digest or receipt.get("paymentEnabled") is not False or receipt.get("file")!=pilot_encryption_id(sku,version,digest)+".fluxenc" or receipt.get("bytes")!=plain+36:return False
+        cipher=exact_encrypted_receipt(state,sku,digest,plain,version=version)
+        if cipher.get("cipher_status")!="exact_local_receipt" or cipher.get("cipher_sha256")!=receipt.get("encryptedSha256") or cipher.get("cipher_bytes")!=receipt.get("bytes"):return False
+        stamp=int(time.time() if now is None else now)
+        if stamp<=0:return False
+        path=keys.private_path(Path(target)/"pilot-revision-encryption.json")
+        ledger=receipt_ledger(path,1,allow_missing=True)
+        if ledger is None:return False
+        records=ledger["products"]
+        ident=pilot_encryption_id(sku,version,digest)
+        if ident not in records and len(records)>=len(PILOT_ENCRYPTION_TARGETS)*len(PILOT_REVISION_VERSIONS):return False
+        records[ident]={"sku":sku,"version":version,"original_sha256":PILOT_ENCRYPTION_TARGETS[sku],
+            "candidate_sha256":digest,"cipher_sha256":cipher["cipher_sha256"],"cipher_bytes":cipher["cipher_bytes"],
+            "plain_bytes":plain,"gcm_verified_at":stamp,"payment_enabled":False,"delivery_authorized":False}
+        return write_receipt_ledger(path,1,records)
+    except (OSError,ValueError,TypeError,AttributeError,KeyError,RuntimeError,OverflowError):return False
+
+def pilot_encryption_batch(state,target,candidates,now=None):
+    """Only bounded exact revisions already verified by the current packaging lane."""
+    import archive_key_windows as keys
+    now=int(time.time() if now is None else now)
+    if not isinstance(candidates,(list,tuple)) or len(candidates)>len(PILOT_ENCRYPTION_TARGETS):return None
+    ordered=list(PILOT_ENCRYPTION_TARGETS)
+    if any(not isinstance(row,(list,tuple)) or len(row)!=4 or row[0] not in PILOT_ENCRYPTION_TARGETS for row in candidates):return None
+    if len({row[0] for row in candidates})!=len(candidates):return None
+    path=keys.private_path(Path(target)/"pilot-revision-encryption.json")
+    ledger=receipt_ledger(path,1,allow_missing=True)
+    records={} if ledger is None else ledger["products"]
+    conditioned=gcm=0
+    for sku,version,digest,source in candidates:
+        plain=pilot_plain_candidate(target,sku,version,digest,source)
+        if plain is None:continue
+        bit=1<<ordered.index(sku);conditioned|=bit
+        q=records.get(pilot_encryption_id(sku,version,digest),{})
+        t=q.get("gcm_verified_at")
+        if (q.get("sku")!=sku or q.get("version")!=version or q.get("original_sha256")!=PILOT_ENCRYPTION_TARGETS[sku]
+            or q.get("candidate_sha256")!=digest or q.get("plain_bytes")!=plain or q.get("payment_enabled") is not False
+            or q.get("delivery_authorized") is not False or type(t) is not int or not 0<=now-t<=PILOT_GCM_MAX_AGE):continue
+        cipher=exact_encrypted_receipt(state,sku,digest,plain,version=version)
+        if (cipher.get("cipher_status")=="exact_local_receipt" and cipher.get("cipher_sha256")==q.get("cipher_sha256")
+            and cipher.get("cipher_bytes")==q.get("cipher_bytes")):gcm|=bit
+    return {"v":1,"kind":"pilot_revision_encryption","t":now,"expected":len(ordered),
+            "conditioned":conditioned.bit_count(),"gcm_verified":gcm.bit_count(),
+            "conditioned_mask":conditioned,"gcm_mask":gcm,"payment_enabled":False,"delivery_authorized":False}
+
+def pilot_encryption_heartbeat(state,now=None):
+    """Enum/count-only proof; no private paths, digests or secrets leave the PC."""
+    now=int(time.time() if now is None else now)
+    sales=read(Path(state)/"sales-status.json",2_000_000)
+    encrypted=sales.get("encrypted_staging")
+    if not isinstance(encrypted,dict) or encrypted.get("status")!="local_preparation_complete":return None
+    r=encrypted.get("pilot_revisions")
+    if not isinstance(r,dict) or set(r)!={"v","kind","t","expected","conditioned","gcm_verified","conditioned_mask","gcm_mask","payment_enabled","delivery_authorized"}:return None
+    n=len(PILOT_ENCRYPTION_TARGETS)
+    if r.get("v")!=1 or r.get("kind")!="pilot_revision_encryption" or r.get("expected")!=n or r.get("payment_enabled") is not False or r.get("delivery_authorized") is not False:return None
+    if any(type(r.get(k)) is not int for k in ("t","conditioned","gcm_verified","conditioned_mask","gcm_mask")):return None
+    if not 0<=now-r["t"]<=7200 or not 0<=r["gcm_mask"]<=r["conditioned_mask"]<(1<<n) or r["gcm_mask"]&~r["conditioned_mask"] or r["conditioned"]!=r["conditioned_mask"].bit_count() or r["gcm_verified"]!=r["gcm_mask"].bit_count():return None
+    return r
 
 def source_provenance(state,sku,source):
     """Prove provenance against the exact admitted contract, without executing the app."""

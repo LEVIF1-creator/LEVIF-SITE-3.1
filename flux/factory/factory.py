@@ -931,6 +931,10 @@ def encrypted_staging_preflight(staging, limit=20):
         if not isinstance(cursor,str):cursor=""
         last=cursor
         eligible=[]
+        pilot_revisions=[]
+        try:import pilot_qualification as pilot_module
+        except Exception:pilot_module=None
+        pilot_targets=getattr(pilot_module,"PILOT_ENCRYPTION_TARGETS",{})
         for item in staging["items"]:
             if item.get("status")!="staged_exact_zip":continue
             sku,key=item["sku"],item["sha256"]
@@ -950,6 +954,8 @@ def encrypted_staging_preflight(staging, limit=20):
                 ident=hashlib.sha256(json.dumps([sku,version,key],separators=(",",":")).encode()).hexdigest()
                 existing=(output/(ident+".json")).exists() and (output/(ident+".fluxenc")).exists()
                 eligible.append((ident,sku,version,key,source,existing,True))
+                if sku in pilot_targets:
+                    pilot_revisions.append((sku,version,key,source))
         except (OSError,ValueError,TypeError,KeyError,ImportError):
             counts["revision_deferred"]+=1
         try:
@@ -977,9 +983,19 @@ def encrypted_staging_preflight(staging, limit=20):
                 receipt=json.loads(proc.stdout)
                 if receipt.get("sha256")!=key or receipt.get("sku")!=sku or receipt.get("version")!=version or receipt.get("file")!=ident+".fluxenc" or receipt.get("paymentEnabled") is not False:raise ValueError("invalid receipt")
                 counts[("revision_" if is_revision else "")+("verified_existing" if existing else "encrypted")]+=1
+                # Capture a bounded local pilot proof only after this existing GCM
+                # readback succeeded. Never re-encrypt or publish for diagnostics.
+                if is_revision and sku in pilot_targets:
+                    try:pilot_module.record_pilot_encryption(STATE,target,sku,version,key,source,receipt)
+                    except Exception:pass
             except (OSError,ValueError,subprocess.SubprocessError):counts["revision_deferred" if is_revision else "deferred"]+=1
         if existing_attempts or attempts:control_api.atomic_json(cursor_path,{"cursor":last,"new_cursor":new_last})
         result.update(status="local_preparation_complete",counts=dict(counts))
+        if pilot_module is not None:
+            try:
+                batch=pilot_module.pilot_encryption_batch(STATE,target,pilot_revisions)
+                if batch is not None:result["pilot_revisions"]=batch
+            except Exception:pass
     except (OSError,ValueError,KeyError,TypeError):result.update(status="deferred",counts=dict(counts))
     return result
 
