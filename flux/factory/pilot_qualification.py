@@ -266,6 +266,7 @@ PRODUCT_PROFILES=(
     ('pchart_exact','QUALITY-EXACT-PCHART-REVIEW','1AB4AB37103DA61C741C5068303E94CEC7EF15647842F46323BB27F5F2E60690',None),
     ('menu_purchase_exact','CATERING-EXACT-MENU-PURCHASE','0FBE6B526E03F181D3ABE3F35B07A357A1690C70E73FD6A4C11271160A1A231D',None),
     ('contact_queue_staff','CONTACT-CENTER-QUEUE-STAFFING','8506E6EAAB26E8041E8476E67E7F4A3368F6A53E1AEB83C394C1F0C24419932C',None),
+    ('fleet_energy_exact','FLEET-EXACT-ENERGY-ALLOCATION','10C0381720D97107B762B8ABBAB4A3B7C3154CE537CAFD5DC2CAF0C78258D6FB',None),
 )
 
 def independent_workload(profile,scale=1):
@@ -277,6 +278,41 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='fleet_energy_exact':
+        import itertools
+        cases=[([(3,200),(3,100),(2,300)],[(0,2,3,3),(1,2,2,2)]),
+               ([(2,-100),(1,20),(0,15)],[(0,1,2,2),(1,3,3,3)]),
+               ([(5,-10),(3,0),(2,20)],[(0,3,0,2),(0,2,0,1)]),
+               ([(2,1),(3,3),(1,5)],[(0,3,3,3),(0,1,2,2)])]
+        result=[]
+        for slots,vehicles in cases:
+            choices=[]
+            for start,end,need,limit in vehicles:
+                choices.append([a for a in itertools.product(*(range(min(limit,need,cap)+1) if start<=j<end else range(1) for j,(cap,price) in enumerate(slots))) if sum(a)<=need])
+            best=None;allocations=[]
+            for per in itertools.product(*choices):
+                totals=list(map(sum,zip(*per)))
+                if any(n>slot[0] for n,slot in zip(totals,slots)):continue
+                objective=(-sum(totals),sum(n*slot[1] for n,slot in zip(totals,slots)))
+                if best is None or objective<best:best=objective;allocations=[per]
+                elif objective==best:allocations.append(per)
+            if len(allocations)!=1:raise ValueError('nonunique oracle fixture')
+            a=allocations[0];total=list(map(sum,zip(*a)));expected=[]
+            for i,parts in enumerate(a):
+                for j,amount in enumerate(parts):
+                    if amount:expected.append(['allocation',f'V{i}',f'S{j}',amount,'','',amount*slots[j][1],'allocated'])
+            for i,parts in enumerate(a):
+                used=sum(parts);need=vehicles[i][2];cost=sum(n*slots[j][1] for j,n in enumerate(parts));expected.append(['vehicle',f'V{i}','',used,need,need-used,cost,'need_met' if used==need else 'need_unmet'])
+            for j,(cap,price) in enumerate(slots):expected.append(['slot','',f'S{j}',total[j],cap,cap-total[j],total[j]*price,'capacity_ok'])
+            demand=sum(v[2] for v in vehicles);sent=sum(total);expected.append(['plan','','',sent,demand,demand-sent,best[1],'all_needs_met' if sent==demand else 'insufficient_capacity'])
+            result.append((slots,vehicles,expected))
+        inputs=[];outputs=[]
+        for i in range(250*scale):
+            plan=f'P{i:05d}';slots,vehicles,expected=result[i%len(result)]
+            for j,(cap,price) in enumerate(slots):inputs.append(['slot',plan,f'S{j}',j,cap,'credit' if price<0 else 'charge',abs(price),'','','',''])
+            for j,v in enumerate(vehicles):inputs.append(['vehicle',plan,f'V{j}','','','','',*v])
+            outputs.extend([[plan,*r] for r in expected])
+        return list(reversed(inputs)),outputs
     if profile=='contact_queue_staff':
         from decimal import Decimal,localcontext
         # Independent direct stationary-weight sum, using 50-digit Decimal
@@ -1195,7 +1231,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"),(66,67,"product_quality_new_twentysixth"),(67,68,"product_quality_new_twentyseventh"),(68,69,"product_quality_new_twentyeighth"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"),(66,67,"product_quality_new_twentysixth"),(67,68,"product_quality_new_twentyseventh"),(68,69,"product_quality_new_twentyeighth"),(69,70,"product_quality_new_twentyninth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=receipt_ledger(Path(state)/'product-qualification.json',PRODUCT_QUALITY_REVISION)
