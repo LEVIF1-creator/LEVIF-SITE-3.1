@@ -1677,7 +1677,7 @@ class ReceiptLedgerPersistenceTests(unittest.TestCase):
 
     def test_receipt_shape_and_nonfinite_values_are_refused_without_mutation(self):
         with tempfile.TemporaryDirectory() as d:
-            path=Path(d)/'state.json'
+            path=Path(d).resolve()/'state.json'
             for raw in (b'{"revision":1,"products":{"bad":42}}',
                         b'{"revision":1,"products":{"":{}}}',
                         b'{"revision":1,"products":{"bad":{"runtime_ms":NaN}}}',
@@ -1689,7 +1689,7 @@ class ReceiptLedgerPersistenceTests(unittest.TestCase):
 
     def test_receipt_writer_refuses_partial_history_or_malformed_new_records(self):
         with tempfile.TemporaryDirectory() as d:
-            path=Path(d)/'state.json'
+            path=Path(d).resolve()/'state.json'
             initial={'a':{'status':'technical_passed'},'b':{'status':'technical_failed'}}
             self.assertTrue(p.write_receipt_ledger(path,1,initial))
             before=path.read_bytes()
