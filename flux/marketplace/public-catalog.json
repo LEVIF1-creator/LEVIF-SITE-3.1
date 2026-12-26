@@ -1966,6 +1966,19 @@
       "description": "Remonte depuis la date de livraison pour proposer les dates des phases successives en jours ouvrés, hors fermetures explicitement déclarées. Aucun planning d’équipe modifié."
     },
     {
+      "sku": "FLUX-PY-INNOV-ED7E65BFF3BB4F0ADA025E72C890CE6C1914FA92866B894109BCFB4C2883A99A",
+      "title": "Proposition exacte de rapprochement d’un paiement groupé",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "17caa51a8176da97b0153db0430f6e54ff47164e333ebac37e1e76892e619ae8",
+      "occupation_codes": [
+        "M1203"
+      ],
+      "description": "Recherche la combinaison de soldes de factures correspondant exactement à un paiement groupé déclaré. Distingue une correspondance unique, plusieurs combinaisons possibles et l’absence de correspondance. Aucun accès bancaire ni lettrage automatique."
+    },
+    {
       "sku": "FLUX-PY-INNOV-EDAA564156521536F3E1B46FAF39574261608D3FC64F85EEED105346FFD4EF56",
       "title": "Recherche de créneau compatible avec liste d’attente",
       "brand": "LEVIF FLUX",
