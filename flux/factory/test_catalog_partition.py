@@ -222,6 +222,31 @@ class PartitionTests(unittest.TestCase):
         self.assertEqual(remote.rows()[0]['description'],desc)
         with self.assertRaises(cp.PartitionError):cp.publish_partitioned(remote,export([{**enriched,'sha256':'b'*64}]),factory.merge_public_feed)
 
+    def test_exact_make_copy_partition_migration_preserves_commercial_identity(self):
+        from profession_next_workflows import exact_metadata,exact_make_metadata,enrich,MAKE_LEGACY_COPY
+        metadata=exact_metadata();editions=exact_make_metadata(metadata)
+        import build_make_code
+        self.assertEqual(len(editions),len(build_make_code.WORKFLOWS))
+        for sku,(title,description,old_title) in editions.items():
+            row={'sku':sku,'title':old_title,'brand':'LEVIF FLUX','family':'Make','status':'technical_candidate','payment_enabled':False,'sha256':'a'*64,'occupation_codes':['N1303'],'description':MAKE_LEGACY_COPY}
+            existing=dict(row,price_cents=3900)
+            expected=dict(existing,title=title,description=description)
+            self.assertIn('import et exécution dans Make restent à valider',description)
+            self.assertEqual(enrich(existing,metadata),expected)
+            self.assertEqual(enrich(dict(existing,title='Titre manuel',description='Texte approuvé.'),metadata),dict(existing,title='Titre manuel',description='Texte approuvé.'))
+            self.assertEqual(enrich(dict(existing,payment_enabled=True),metadata),dict(existing,payment_enabled=True))
+            self.assertEqual(enrich(dict(existing,status='fixture_tested'),metadata),dict(existing,status='fixture_tested'))
+            remote=Remote([existing])
+            cp.publish_partitioned(remote,export([row]),factory.merge_public_feed)
+            self.assertEqual(remote.rows(),[expected])
+            corrected=enrich(row,metadata)
+            cp.publish_partitioned(remote,export([corrected]),factory.merge_public_feed)
+            self.assertEqual(remote.rows(),[expected])
+            for bad in (dict(corrected,description='Rapport interne.'),dict(corrected,sku='FLUX-PY-INNOV-'+'A'*64+'-MAKE-V1'),dict(corrected,status='fixture_tested'),dict(corrected,payment_enabled=True)):
+                with self.assertRaises(cp.PartitionError):cp.publish_partitioned(remote,export([bad]),factory.merge_public_feed)
+            feed,result=factory.merge_public_feed(export([existing]),export([dict(row,sha256='b'*64)]))
+            self.assertEqual(feed['products'],[existing]);self.assertEqual(result['version_conflicts'],[sku])
+
     def test_git_ref_update_is_fast_forward_only(self):
         gh=cp.Github("synthetic");head="a"*40;commit="b"*40
         with patch.object(gh,"call",side_effect=[{"tree":{"sha":"c"*40}},{"sha":"d"*40},{"sha":commit},{"object":{"sha":commit}}]) as api:
