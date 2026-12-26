@@ -397,6 +397,8 @@ class LegacyQualificationTests(unittest.TestCase):
   self._assert_new_stress_proven_product_enters_private_pack('PROCUREMENT-EXACT-SUPPLIER-TIERS','supplier_tiers_exact',1536,640)
  def test_dynamic_energy_peak_pack(self):
   self._assert_new_stress_proven_product_enters_private_pack('ENERGY-EXACT-ROLLING-PEAK','energy_peak_exact',5000,1250)
+ def test_dynamic_pchart_pack(self):
+  self._assert_new_stress_proven_product_enters_private_pack('QUALITY-EXACT-PCHART-REVIEW','pchart_exact',5000,1000)
  def _assert_new_stress_proven_product_enters_private_pack(self,name,short,input_rows,output_rows):
   import tempfile,sqlite3,json,titan_innovation,titan_design,titan_build,titan_discovery
   from pathlib import Path

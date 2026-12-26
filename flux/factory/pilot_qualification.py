@@ -212,6 +212,7 @@ PRODUCT_PROFILES=(
     ('event_room_exact','EVENT-EXACT-ROOM-POOL','F38F5A6B48FD8B7AB7062E9BFDA7410127BE50B8AD43D51CB3C8E1D5F00A0AC6',None),
     ('supplier_tiers_exact','PROCUREMENT-EXACT-SUPPLIER-TIERS','D31113F8FF53AB81F1346DD87802B8974585B40429B358FB9A7A311E56649EBD',None),
     ('energy_peak_exact','ENERGY-EXACT-ROLLING-PEAK','EE2D8AD5FC483F29C04ADC6F225B7ABE8B8D1FADCE7E6C173F9699C491A85EF9',None),
+    ('pchart_exact','QUALITY-EXACT-PCHART-REVIEW','1AB4AB37103DA61C741C5068303E94CEC7EF15647842F46323BB27F5F2E60690',None),
 )
 
 def independent_workload(profile,scale=1):
@@ -223,6 +224,23 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='pchart_exact':
+        # 20 baseline + 5 subsequent samples. Baselines deliberately include
+        # valid, degenerate, flagged and low-expected families.
+        monitors=[(100,20),(100,1),(100,0),(20,2),(400,40)]
+        for i in range(200*scale):
+            key=f'P{i:04d}';kind=i%4
+            base=[10]*20 if kind in (0,2) else [0]*20 if kind==1 else [0,20]+[10]*18
+            sizes=[100]*20
+            if kind==2:base=[1]*20
+            D=sum(base);N=sum(sizes)
+            for j,(n,d) in enumerate(zip(sizes,base)):inputs.append(['baseline',key,f'B{j:02d}',n,d])
+            for j,(n,d) in enumerate(monitors):
+                sample=f'M{j}';inputs.append(['monitor',key,sample,n,d])
+                if kind:more=['','','','',('baseline_degenerate','baseline_small_expected','baseline_review')[kind-1]]
+                else:more=([0,20,100,9,'above_upper'],[0,20,9,1,'no_single_point_signal'],[0,20,100,9,'below_lower'],['','','','','monitor_small_expected'],[21,59,0,1,'no_single_point_signal'])[j]
+                outputs.append([key,sample,n,d,20,N,D,*more])
+        return list(reversed(inputs)),outputs
     if profile=='energy_peak_exact':
         cases=[
             (15,2000,[(0,10,100),(10,20,500),(20,30,100)],[700,30,5,20,2200,1,2200,'above_threshold']),
@@ -1017,7 +1035,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"),(66,67,"product_quality_new_twentysixth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=read(Path(state)/'product-qualification.json',65536)

@@ -1864,3 +1864,46 @@ _ENERGY_EXAMPLE='config,M,,,,15,2000\nreading,M,0,10,100,,\nreading,M,10,20,500,
 WORKFLOWS['ENERGY-EXACT-ROLLING-PEAK']=(_ENERGY_HEADER,_ENERGY_OUTPUT,_ENERGY_EXAMPLE,[['M','15','2000','700','30','5','20','2200','1','2200','above_threshold']],ENERGY_ROLLING_PEAK_EXACT)
 GUIDES['ENERGY-EXACT-ROLLING-PEAK']=('Analyse exacte des pics de puissance moyenne glissante','Déclarer un config par compteur ou série indépendante avec fenêtre en minutes entières (1 à 1440) et seuil indicatif en watts. Déclarer les readings d’énergie active consommée en wattheures entiers sur des périodes contiguës, non superposées, bornées en minutes sur un repère commun (0 à 5 256 000), chaque période d’au plus 1440 minutes. Le modèle suppose un débit énergétique constant À L’INTÉRIEUR de chaque intervalle mesuré : ce calcul exact sur le modèle interpolé n’est PAS une mesure de la puissance instantanée réelle ni un compteur de facturation. La somme observée et durée couverte sont conservées ; une lacune, absence ou durée insuffisante ne produit aucun pic. Le maximum de moyenne glissante est donné sous forme de fraction exacte en watts, entier inférieur pour lecture et première fenêtre du pic, comparaison au seuil sur la fraction exacte. Pas de calcul de facture, pilotage électrique, dimensionnement de protection, contrôle de matériel, traitement de puissance réactive ou recommandation de raccordement. Aucun accès au compteur. Jusqu’à 5000 séries, sous limite globale du fichier. Vérifier la résolution et les unités des mesures avant interprétation.')
 DESCRIPTIONS['ENERGY-EXACT-ROLLING-PEAK']='Repère les pics de puissance moyenne sur des relevés d’énergie, à fenêtre glissante et résolution déclarées. Localise le premier pic, compare un seuil et signale les lacunes de données. Le résultat suppose une consommation constante dans chaque intervalle ; aucune mesure instantanée ni commande électrique.'
+
+# Exact three-sigma count boundaries for a pooled-reference variable-n p chart.
+# Baseline and monitoring samples remain separate. No release decision.
+PCHART_EXACT = """import re,math
+from collections import defaultdict
+groups=defaultdict(lambda:{'baseline':[],'monitor':[]});seen=set()
+identity=re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}')
+for r in rows:
+    kind,key,sample=r['kind'],r['process_id'],r['sample_id']
+    if kind not in ('baseline','monitor') or not identity.fullmatch(key) or not identity.fullmatch(sample) or (key,sample) in seen:raise ValueError('invalid or duplicate sample')
+    n,d=(integer(r[k]) for k in ('units','nonconforming_units'))
+    if not 1<=n<=10**9 or d>n:raise ValueError('invalid counts')
+    seen.add((key,sample));groups[key][kind].append((sample,n,d))
+def limits(n,D,N):
+    # Strictly outside three sigma. Integer square root avoids approximation
+    # and preserves exact equality inside the limits.
+    root=math.isqrt(9*n*D*(N-D))
+    return (n*D-root-1)//N,(n*D+root)//N+1
+for key,g in sorted(groups.items()):
+    base=g['baseline'];N=sum(x[1] for x in base);D=sum(x[2] for x in base);size=len(base)
+    if size<20:state='baseline_insufficient'
+    elif D==0 or D==N:state='baseline_degenerate'
+    elif any(n*D<5*N or n*(N-D)<5*N for _,n,d in base):state='baseline_small_expected'
+    elif any(d<=limits(n,D,N)[0] or d>=limits(n,D,N)[1] for _,n,d in base):state='baseline_review'
+    else:state='baseline_no_single_point_signal'
+    for sample,n,d in sorted(g['monitor']):
+        low=high=znum=zden=''
+        if state!='baseline_no_single_point_signal':label=state
+        elif n*D<5*N or n*(N-D)<5*N:label='monitor_small_expected'
+        else:
+            lo,hi=limits(n,D,N)
+            low=lo if lo>=0 else '';high=hi if hi<=n else ''
+            raw=(d*N-n*D)**2;den=n*D*(N-D);div=math.gcd(raw,den)
+            znum=raw//div;zden=den//div
+            label='below_lower' if d<=lo else 'above_upper' if d>=hi else 'no_single_point_signal'
+        out.append([key,sample,n,d,size,N,D,low,high,znum,zden,label])
+    if not g['monitor']:out.append([key,'','','',size,N,D,'','','','',state])"""
+_PCHART_HEADER='kind,process_id,sample_id,units,nonconforming_units'
+_PCHART_OUTPUT='process_id,sample_id,units,nonconforming_units,baseline_samples,baseline_units,baseline_nonconforming,max_low_signal_count,min_high_signal_count,z_squared_num,z_squared_den,status'
+_PCHART_EXAMPLE=''.join(f'baseline,P,B{i:02d},100,10\n' for i in range(20))+'monitor,P,M1,100,20\nmonitor,P,M2,100,1\nmonitor,P,M3,100,0\n'
+WORKFLOWS['QUALITY-EXACT-PCHART-REVIEW']=(_PCHART_HEADER,_PCHART_OUTPUT,_PCHART_EXAMPLE,[['P','M1','100','20','20','2000','200','0','20','100','9','above_upper'],['P','M2','100','1','20','2000','200','0','20','9','1','no_single_point_signal'],['P','M3','100','0','20','2000','200','0','20','100','9','below_lower']],PCHART_EXACT)
+GUIDES['QUALITY-EXACT-PCHART-REVIEW']=('Contrôle statistique des proportions non conformes à effectif variable','Déclarer un groupe par procédé homogène et échantillons indépendants : baseline pour historique de référence et monitor pour les échantillons ultérieurs, avec identifiants distincts, effectif total et nombre d’unités non conformes (une unité comptée une seule fois). Baseline d’au moins 20 échantillons, taux ni nul ni unitaire, et effectifs attendus d’au moins cinq unités conformes et cinq non conformes, règle prudente retenue pour le modèle normal. Si un point historique dépasse déjà trois écarts-types, la référence est à revoir et les points nouveaux ne sont pas interprétés. Le seuil entier inférieur et supérieur correspond au dernier ou premier nombre d’unités STRICTEMENT hors de la limite à trois écarts-types, calculé sans arrondi ; valeur vide si aucun compte de 0 à n ne peut dépasser ce côté. z² est une fraction exacte ; un point exactement sur la limite ne déclenche pas de signal. Ce diagnostic ne teste pas toutes les causes de non-stationnarité, autocorrélations, dérives ou sous/surdispersion. L’absence de signal ne prouve ni maîtrise du procédé ni conformité contractuelle ou réglementaire. Ne valide aucun lot, ne décide d’aucun contrôle de sécurité, ne remplace aucun contrôle qualité. Aucun système externe modifié.')
+DESCRIPTIONS['QUALITY-EXACT-PCHART-REVIEW']='Analyse les changements de proportion d’unités non conformes sur des échantillons de tailles variables, avec une référence séparée, limites entières exactes et signalement des effectifs insuffisants. Repère les écarts à examiner sans approuver ni refuser un lot.'
