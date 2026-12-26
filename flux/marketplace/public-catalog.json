@@ -12,6 +12,19 @@
       "description": "Reconstitue les affectations d’acomptes, libérations et commandes annulées. Signale les incohérences et distingue le disponible confirmé des montants à vérifier, sans effectuer de paiement."
     },
     {
+      "sku": "FLUX-APP-INNOV-6BE4DFBADC046EBC9AF9EC0A8577417EF9607692810BBA3B18FCFBFBDB0995CF",
+      "title": "Dossier de clôture et passation : liste de contrôle interactive",
+      "brand": "LEVIF FLUX",
+      "family": "Application",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "49dae1c59e3e4bd565eca0c0d7df9f451f86aa8499dbcc627ca4efb694470953",
+      "occupation_codes": [
+        "M1402"
+      ],
+      "description": "Créer un dossier local et jusqu’à 100 contrôles, définir les justificatifs nécessaires, signaler un blocage et rouvrir une étape. Reprendre le dossier dans le même navigateur si la sauvegarde locale est disponible, ou exporter/importer un fichier JSON. Aucune transmission, signature, approbation au nom d’un tiers ou décision de clôture automatique."
+    },
+    {
       "sku": "FLUX-CADRAN-REPARTI-V1",
       "title": "Cadran réparti — reconstitution des relevés",
       "brand": "LEVIF FLUX",
