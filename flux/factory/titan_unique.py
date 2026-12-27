@@ -419,3 +419,57 @@ def verify_capacity_assignment(spec,definition):
         run(hard,'state_limit',False)
     fingerprint=hashlib.sha256(json.dumps(table(expected),separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
     return {'validator':CAPACITY_ASSIGNMENT_VALIDATOR_VERSION,'code_sha256':digest_source(definition),'fingerprint':fingerprint,'cases':131,'valid_cases':124,'rows':len(rows),'output_rows':len(expected),'stress_rows':20000}
+
+ERROR_BUDGET_VALIDATOR_VERSION="error-budget-v1-minute-enumeration-corpus-1"
+def verify_error_budget(spec,definition):
+    """Independent minute enumeration on bounded synthetic observations."""
+    from fractions import Fraction
+    from build_utilities import source
+    from titan_intelligence import ERROR_BUDGET_HEADER,ERROR_BUDGET_COLUMNS
+    if spec!={"kind":"error_budget"} or definition[:2]!=(ERROR_BUDGET_HEADER,ERROR_BUDGET_COLUMNS):raise ValueError('invalid error budget definition')
+    def oracle(rows):
+        cfg={r[1]:r[2:] for r in rows if r[0]=='window'};result=[]
+        for k,(a,b,target) in sorted(cfg.items()):
+            obs=set();bad=set()
+            for kind,key,x,y,_ in rows:
+                if key!=k:continue
+                if kind=='observed':obs.update(range(x,y))
+                if kind=='failure':bad.update(range(x,y))
+            if not bad<=obs:raise ValueError('invalid oracle input')
+            duration=b-a;unknown=duration-len(obs);budget=Fraction(duration*(1000000-target),1000000);best=budget-len(bad);worst=best-unknown
+            burn=Fraction(len(bad)*1000000,len(obs)*(1000000-target)) if obs and target<1000000 else None
+            status=('breached' if best<0 else 'at_limit' if not unknown and best==0 else 'within_budget' if not unknown else 'within_even_if_unknown' if worst>=0 else 'insufficient_observation')
+            result.append((k,duration,len(obs),len(bad),unknown,budget.numerator,budget.denominator,best.numerator,best.denominator,worst.numerator,worst.denominator,burn.numerator if burn is not None else '',burn.denominator if burn is not None else '',status))
+        return result
+    rng=random.Random(9217);rows=[];expected=[]
+    for i in range(120):
+        k=f'P{i:03d}';start=rng.randrange(0,100);end=start+rng.randrange(1,101);limit=start+rng.randrange(1,end-start+1)
+        case=[('window',k,start,end,rng.choice([0,900000,950000,990000,999900,1000000])),('observed',k,start,limit,'')]
+        case.extend(('failure',k,a,b,'') for a,b in (sorted(rng.sample(range(start,limit+1),2)) for _ in range(6)))
+        expected.extend(oracle(case));rows.extend(case)
+    rng.shuffle(rows)
+    example=[('window','A',0,100,990000),('observed','A',0,50,''),('observed','A',50,100,''),('failure','A',10,11,''),('failure','A',10,11,''),('window','B',0,100,990000),('observed','B',0,99,''),('window','C',0,100,1000000),('observed','C',0,100,''),('failure','C',5,6,''),('window','D',0,100,990000),('observed','D',0,95,''),('window','E',0,10,999999)]
+    bulk=[];bulk_expected=[]
+    for i in range(1000):
+        k=f'Q{i:04}';local=[('window',k,0,1000,990000)]+[('observed',k,j*100,(j+1)*100,'') for j in range(10)]+[('failure',k,j*100+10,j*100+12,'') for j in range(9)];bulk.extend(local);bulk_expected.extend(oracle(local))
+    def table(items):return [ERROR_BUDGET_COLUMNS.split(',')]+[[str(v) for v in row] for row in items]
+    with tempfile.TemporaryDirectory() as d:
+        root=Path(d);app=root/'app.py';app.write_text(source(definition[0],definition[1],definition[4]),encoding='utf8')
+        def run(items,name,valid=True):
+            inp=root/(name+'.csv');out=root/(name+'-result.csv')
+            with inp.open('w',encoding='utf8',newline='') as f:csv.writer(f).writerows([ERROR_BUDGET_HEADER.split(',')]+items)
+            before=hashlib.sha256(inp.read_bytes()).hexdigest()
+            proc=subprocess.run([sys.executable,'-I',str(app),str(inp),str(out)],cwd=root,timeout=30,capture_output=True)
+            if hashlib.sha256(inp.read_bytes()).hexdigest()!=before:raise ValueError('input modified')
+            if not valid:
+                if proc.returncode==0 or out.exists():raise ValueError('invalid error budget input accepted')
+                return None
+            if proc.returncode or not out.is_file():raise ValueError('independent error budget execution failed')
+            with out.open(encoding='utf8',newline='') as f:return list(csv.reader(f))
+        for items,want,name in ((rows,expected,'random'),(list(reversed(rows)),expected,'reverse'),(example,oracle(example),'partial'),(bulk,bulk_expected,'stress'),([],[],'empty')):
+            if run(items,name)!=table(want):raise ValueError('error budget oracle mismatch: '+name)
+        g=[('window','A',0,10,990000),('observed','A',0,5,'')]
+        invalids=[g+g[:1],g+[('failure','A',4,6,'')],g+[('observed','A',5,11,'')],[g[1]],[('window','A',0,10,1000001)],[('window','A',0,0,990000)],[('window','!A',0,10,990000)],g+[('failure','A',1,2,900000)],[('window','A',0,527041,990000)],[('window','A',0,10,1.2)]]
+        for i,bad in enumerate(invalids):run(bad,f'bad{i}',False)
+    fingerprint=hashlib.sha256(json.dumps(table(expected),separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+    return {'validator':ERROR_BUDGET_VALIDATOR_VERSION,'code_sha256':digest_source(definition),'fingerprint':fingerprint,'cases':135,'valid_cases':125,'rows':len(rows),'output_rows':len(expected),'stress_rows':20000}

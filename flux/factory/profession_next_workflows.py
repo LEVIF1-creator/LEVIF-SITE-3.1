@@ -512,6 +512,9 @@ def exact_metadata():
     from titan_intelligence import CAPACITY_ASSIGNMENT_TITLE,CAPACITY_ASSIGNMENT_DESCRIPTION
     key=hashlib.sha256(b'{"kind":"capacity_assignment"}').hexdigest().upper()
     result["FLUX-PY-INNOV-"+key]=(CAPACITY_ASSIGNMENT_TITLE,CAPACITY_ASSIGNMENT_DESCRIPTION,CAPACITY_ASSIGNMENT_TITLE)
+    from titan_intelligence import ERROR_BUDGET_TITLE,ERROR_BUDGET_DESCRIPTION
+    key=hashlib.sha256(b'{"kind":"error_budget"}').hexdigest().upper()
+    result["FLUX-PY-INNOV-"+key]=(ERROR_BUDGET_TITLE,ERROR_BUDGET_DESCRIPTION,ERROR_BUDGET_TITLE)
     from pathlib import Path
     profiles=json.loads(Path(__file__).with_name('legacy-titan-profiles.json').read_text(encoding='utf8'))
     for workflow,(title,desc) in LEGACY_CUSTOMER_COPY.items():

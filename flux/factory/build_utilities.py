@@ -606,8 +606,8 @@ if __name__=="__main__": main()
 """.replace("OUTPUT",repr(output.split(",")))
     # Only the new profession modules add these explicit bounds. Earlier source
     # bytes and archive version identities remain exactly unchanged.
-    from titan_intelligence import HISTOGRAM_HEADER,HISTOGRAM_COLUMNS,SEQUENCE_HEADER,SEQUENCE_COLUMNS,TERMINOLOGY_HEADER,TERMINOLOGY_COLUMNS,CAPACITY_ASSIGNMENT_HEADER,CAPACITY_ASSIGNMENT_COLUMNS
-    if (header,output) in ((HISTOGRAM_HEADER,HISTOGRAM_COLUMNS),(SEQUENCE_HEADER,SEQUENCE_COLUMNS),(TERMINOLOGY_HEADER,TERMINOLOGY_COLUMNS),(CAPACITY_ASSIGNMENT_HEADER,CAPACITY_ASSIGNMENT_COLUMNS)) or any((header,output,body)==(CURATED_WORKFLOWS[n][0],CURATED_WORKFLOWS[n][1],CURATED_WORKFLOWS[n][4]) for n in PROFESSION_WORKFLOW_GUIDES):
+    from titan_intelligence import HISTOGRAM_HEADER,HISTOGRAM_COLUMNS,SEQUENCE_HEADER,SEQUENCE_COLUMNS,TERMINOLOGY_HEADER,TERMINOLOGY_COLUMNS,CAPACITY_ASSIGNMENT_HEADER,CAPACITY_ASSIGNMENT_COLUMNS,ERROR_BUDGET_HEADER,ERROR_BUDGET_COLUMNS
+    if (header,output) in ((HISTOGRAM_HEADER,HISTOGRAM_COLUMNS),(SEQUENCE_HEADER,SEQUENCE_COLUMNS),(TERMINOLOGY_HEADER,TERMINOLOGY_COLUMNS),(CAPACITY_ASSIGNMENT_HEADER,CAPACITY_ASSIGNMENT_COLUMNS),(ERROR_BUDGET_HEADER,ERROR_BUDGET_COLUMNS)) or any((header,output,body)==(CURATED_WORKFLOWS[n][0],CURATED_WORKFLOWS[n][1],CURATED_WORKFLOWS[n][4]) for n in PROFESSION_WORKFLOW_GUIDES):
         program=program.replace('    if n<0: raise ValueError("negative input")','    if not 0<=n<=10**12: raise ValueError("integer outside supported bounds")')
         program=program.replace('    with src.open(encoding="utf-8-sig",newline="") as f:', '    if src.stat().st_size>32*1024**2:raise ValueError("input exceeds 32 MiB")\n    with src.open(encoding="utf-8-sig",newline="") as f:')
         program=program.replace('        rows=list(reader)', '        rows=[]\n        for row in reader:\n            if len(rows)>=100000:raise ValueError("maximum 100000 rows")\n            if None in row or any(not isinstance(v,str) or len(v)>200 or any(ord(c)<32 for c in v) for v in row.values()):raise ValueError("invalid row or unsupported cell")\n            for k in ("order_id","line_id","sku","warehouse"):\n                if k in row and row[k].lstrip().startswith(("=","+","-","@")):raise ValueError("unsafe CSV identifier")\n            rows.append(row)')
@@ -703,11 +703,12 @@ def build_one(output,sku,spec,enhanced_launcher=False,generic_safety=False):
             assert list(csv.reader(f))==[columns.split(",")]+expected
 
     guide=next((PROFESSION_WORKFLOW_GUIDES[name] for name in PROFESSION_WORKFLOW_GUIDES if CURATED_WORKFLOWS[name]==spec),None)
-    from titan_intelligence import HISTOGRAM_HEADER,HISTOGRAM_COLUMNS,HISTOGRAM_GUIDE,SEQUENCE_HEADER,SEQUENCE_COLUMNS,SEQUENCE_GUIDE,TERMINOLOGY_HEADER,TERMINOLOGY_COLUMNS,TERMINOLOGY_GUIDE,CAPACITY_ASSIGNMENT_HEADER,CAPACITY_ASSIGNMENT_COLUMNS,CAPACITY_ASSIGNMENT_GUIDE
+    from titan_intelligence import HISTOGRAM_HEADER,HISTOGRAM_COLUMNS,HISTOGRAM_GUIDE,SEQUENCE_HEADER,SEQUENCE_COLUMNS,SEQUENCE_GUIDE,TERMINOLOGY_HEADER,TERMINOLOGY_COLUMNS,TERMINOLOGY_GUIDE,CAPACITY_ASSIGNMENT_HEADER,CAPACITY_ASSIGNMENT_COLUMNS,CAPACITY_ASSIGNMENT_GUIDE,ERROR_BUDGET_HEADER,ERROR_BUDGET_COLUMNS,ERROR_BUDGET_GUIDE
     if (header,columns)==(HISTOGRAM_HEADER,HISTOGRAM_COLUMNS):guide=HISTOGRAM_GUIDE
     if (header,columns)==(SEQUENCE_HEADER,SEQUENCE_COLUMNS):guide=SEQUENCE_GUIDE
     if (header,columns)==(TERMINOLOGY_HEADER,TERMINOLOGY_COLUMNS):guide=TERMINOLOGY_GUIDE
     if (header,columns)==(CAPACITY_ASSIGNMENT_HEADER,CAPACITY_ASSIGNMENT_COLUMNS):guide=CAPACITY_ASSIGNMENT_GUIDE
+    if (header,columns)==(ERROR_BUDGET_HEADER,ERROR_BUDGET_COLUMNS):guide=ERROR_BUDGET_GUIDE
     generic=guide is None and enhanced_launcher and sku.startswith("FLUX-PY-INNOV-")
     if generic:
         # New approved generic contracts receive a real input/output launcher.
