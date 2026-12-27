@@ -526,3 +526,56 @@ def verify_restore_evidence(spec,definition):
         for i,bad in enumerate(invalids):run(bad,f'bad{i}',False)
     fingerprint=hashlib.sha256(json.dumps(table(expected),separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
     return {'validator':RESTORE_EVIDENCE_VALIDATOR_VERSION,'code_sha256':digest_source(definition),'fingerprint':fingerprint,'cases':133,'valid_cases':125,'rows':len(rows),'output_rows':len(expected),'stress_rows':20000}
+
+TICKET_CLASSIFIER_VALIDATOR_VERSION="ticket-classifier-v1-fraction-heldout-1"
+def verify_ticket_classifier(spec,definition):
+    """Independent probability multiplication with fractions; no training on holdout."""
+    import csv,json,random,tempfile,subprocess,sys,re,unicodedata
+    from pathlib import Path
+    from fractions import Fraction
+    from build_utilities import source
+    from titan_intelligence import TICKET_CLASSIFIER_HEADER,TICKET_CLASSIFIER_COLUMNS
+    LABELS=('affichage','documentation','stocks')
+    if spec!={"kind":"ticket_classifier"} or definition[:2]!=(TICKET_CLASSIFIER_HEADER,TICKET_CLASSIFIER_COLUMNS):raise ValueError('invalid ticket classifier definition')
+    def oracle(records):
+        def words(t):
+            return re.findall(r'[^\W_]+',''.join(c for c in unicodedata.normalize('NFKD',t.casefold()) if not unicodedata.combining(c)))
+        train=[r for r in records if r[0]=='train'];bags={c:[w for r in train if r[2]==c for w in words(r[3])] for c in LABELS};docs={c:sum(r[2]==c for r in train) for c in LABELS};vocab=set(w for b in bags.values() for w in b);majority=max(LABELS,key=lambda c:(docs[c],-LABELS.index(c)));ans=[];test=covered=correct=baseline=0
+        for kind,key,category,body in sorted((r for r in records if r[0]!='train'),key=lambda r:r[1]):
+            t=words(body);seen=[w for w in t if w in vocab];suggest='';status='insufficient_known_words'
+            if len(seen)>=2 and len(seen)*2>=len(t):
+                scores={}
+                for c in LABELS:
+                    p=Fraction(docs[c],len(train))
+                    for w in seen:p*=Fraction(bags[c].count(w)+1,len(bags[c])+len(vocab))
+                    scores[c]=p
+                rank=sorted(LABELS,key=lambda c:(-scores[c],c));status='ambiguous_review'
+                if scores[rank[0]]>=2*scores[rank[1]]:suggest=rank[0];status='suggestion'
+            if kind=='test':test+=1;covered+=bool(suggest);correct+=suggest==category;baseline+=majority==category
+            ans.append((kind,key,category,suggest,len(seen),len(t),status,'','','',''))
+        return ans+[('evaluation','','','','','','heldout_only' if test else 'no_heldout_data',test,covered,correct,baseline)]
+    train=[('train', 'A1', 'affichage', 'écran image panneau'), ('train', 'A2', 'affichage', 'écran couleur image'), ('train', 'D1', 'documentation', 'document manuel notice'), ('train', 'D2', 'documentation', 'manuel version document'), ('train', 'S1', 'stocks', 'stock rayon quantité'), ('train', 'S2', 'stocks', 'stock livraison rayon')]
+    example=[('train', 'A1', 'affichage', 'écran image panneau'), ('train', 'A2', 'affichage', 'écran couleur image'), ('train', 'D1', 'documentation', 'document manuel notice'), ('train', 'D2', 'documentation', 'manuel version document'), ('train', 'S1', 'stocks', 'stock rayon quantité'), ('train', 'S2', 'stocks', 'stock livraison rayon'), ('test', 'T1', 'affichage', 'écran panneau couleur'), ('test', 'T2', 'stocks', 'stock quantité livraison'), ('test', 'T3', 'documentation', 'manuel notice version'), ('predict', 'P1', '', 'stock stock livraison'), ('predict', 'P2', '', 'monde inconnu'), ('predict', 'P3', '', 'écran stock'), ('predict', 'P4', '', 'notice')]
+    rng=random.Random(741);vocab=['écran','image','panneau','couleur','document','manuel','notice','version','stock','rayon','quantité','livraison','inconnu'];rows=train+[('predict',f'P{i:04d}','',' '.join(rng.choices(vocab,k=rng.randrange(1,20)))) for i in range(500)];expected=oracle(rows);rng.shuffle(rows)
+    bulk=example+[('predict',f'Q{i:05d}','','stock quantité livraison' if i%2 else 'écran panneau couleur') for i in range(20000-len(example))];bulk_expected=oracle(bulk)
+    def table(items):return [TICKET_CLASSIFIER_COLUMNS.split(',')]+[[str(v) for v in row] for row in items]
+    with tempfile.TemporaryDirectory() as d:
+        root=Path(d);app=root/'app.py';app.write_text(source(definition[0],definition[1],definition[4]),encoding='utf8')
+        def run(items,name,valid=True):
+            inp=root/(name+'.csv');out=root/(name+'-result.csv')
+            with inp.open('w',encoding='utf8',newline='') as f:csv.writer(f).writerows([TICKET_CLASSIFIER_HEADER.split(',')]+items)
+            before=hashlib.sha256(inp.read_bytes()).hexdigest()
+            proc=subprocess.run([sys.executable,'-I',str(app),str(inp),str(out)],cwd=root,timeout=30,capture_output=True)
+            if hashlib.sha256(inp.read_bytes()).hexdigest()!=before:raise ValueError('input modified')
+            if not valid:
+                if proc.returncode==0 or out.exists():raise ValueError('invalid ticket data accepted')
+                return None
+            if proc.returncode or not out.is_file():raise ValueError('independent ticket execution failed')
+            with out.open(encoding='utf8',newline='') as f:return list(csv.reader(f))
+        more=example+[('test','Z','stocks','document notice notice')]
+        for items,want,name in ((rows,expected,'random'),(list(reversed(rows)),expected,'reverse'),(example,oracle(example),'heldout'),(bulk,bulk_expected,'stress'),([],[],'empty'),(more,oracle(more),'holdout-independent')):
+            if run(items,name)!=table(want):raise ValueError('ticket oracle mismatch: '+name)
+        invalids=[example+[('test','X','affichage','IMAGE panneau ECRAN')],example+[('train','X','stocks','image panneau écran')],example+[('predict','A1','','stock rayon')],example+[('test','X','bad','stock rayon')],example+[('predict','X','stocks','stock rayon')],example+[('predict','X','','')],example+[('predict','X','','word '*65)],example+[('test','X','stocks','écran panneau couleur')],train,example[1:]]
+        for i,bad in enumerate(invalids):run(bad,f'bad{i}',False)
+    fingerprint=hashlib.sha256(json.dumps(table(expected),separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+    return {'validator':TICKET_CLASSIFIER_VALIDATOR_VERSION,'code_sha256':digest_source(definition),'fingerprint':fingerprint,'cases':516,'valid_cases':506,'rows':len(rows),'output_rows':len(expected),'stress_rows':20000}
