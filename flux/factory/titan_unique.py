@@ -473,3 +473,56 @@ def verify_error_budget(spec,definition):
         for i,bad in enumerate(invalids):run(bad,f'bad{i}',False)
     fingerprint=hashlib.sha256(json.dumps(table(expected),separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
     return {'validator':ERROR_BUDGET_VALIDATOR_VERSION,'code_sha256':digest_source(definition),'fingerprint':fingerprint,'cases':135,'valid_cases':125,'rows':len(rows),'output_rows':len(expected),'stress_rows':20000}
+
+RESTORE_EVIDENCE_VALIDATOR_VERSION="restore-evidence-v1-independent-report-match-1"
+def verify_restore_evidence(spec,definition):
+    """Independent per-backup filtering of declared test reports."""
+    from build_utilities import source
+    from titan_intelligence import RESTORE_EVIDENCE_HEADER,RESTORE_EVIDENCE_COLUMNS
+    if spec!={"kind":"restore_evidence"} or definition[:2]!=(RESTORE_EVIDENCE_HEADER,RESTORE_EVIDENCE_COLUMNS):raise ValueError('invalid restore evidence definition')
+    def oracle(rows):
+        b={r[1]:(r[2],r[3]) for r in rows if r[0]=='backup'};rs=[r for r in rows if r[0]=='report'];out=[]
+        for key,(scope,start) in sorted(b.items()):
+            matches=[r for r in rs if r[1]==key and r[2]==scope and r[3]>=start];pos=[r for r in matches if r[5]=='positive'];latest=sorted(matches,key=lambda r:r[3],reverse=True)
+            if not latest: minute='';status='no_matching_report'
+            else:
+                minute=latest[0][3];o=[r[5] for r in latest if r[3]==minute]
+                status='conflicting_latest_reports' if min(o)!=max(o) else 'latest_declared_'+o[0]
+            out.append(('backup',key,scope,'',minute,len(matches),len(pos),max((r[3] for r in pos),default=''),status))
+        for _,key,scope,t,report,outcome in sorted(rs,key=lambda r:r[4]):
+            if key not in b: reason='unknown_backup'
+            elif b[key][0]!=scope: reason='scope_mismatch'
+            elif t<b[key][1]: reason='before_backup'
+            else:continue
+            out.append(('report',key,scope,report,t,'','','',reason))
+        return out
+    rng=random.Random(4411);rows=[]
+    for i in range(120):
+        k=f'B{i:03d}';start=rng.randrange(20);rows.append(('backup',k,'S',start,'',''))
+        for j in range(9):rows.append(('report',k,rng.choice(['S','S','T']),rng.randrange(30),f'R{i:03d}-{j}',rng.choice(['positive','negative','incomplete'])))
+    expected=oracle(rows);rng.shuffle(rows)
+    example=[('backup','B1','S',10,'',''),('backup','B2','T',20,'',''),('backup','B3','U',0,'',''),('report','B1','S',11,'R1','positive'),('report','B1','S',12,'R2','negative'),('report','B2','X',22,'R3','positive'),('report','B2','T',19,'R4','positive'),('report','B3','U',3,'R5','positive'),('report','B3','U',3,'R6','negative'),('report','M','S',6,'R7','positive')]
+    bulk=[];bulk_expected=[]
+    for i in range(1000):
+        k=f'B{i:04d}';local=[('backup',k,'S',10,'','')]+[('report',k,'S',11+j,f'R{i:04d}-{j:02d}','positive' if j<18 else 'negative') for j in range(19)];bulk.extend(local);bulk_expected.extend(oracle(local))
+    def table(items):return [RESTORE_EVIDENCE_COLUMNS.split(',')]+[[str(v) for v in row] for row in items]
+    with tempfile.TemporaryDirectory() as d:
+        root=Path(d);app=root/'app.py';app.write_text(source(definition[0],definition[1],definition[4]),encoding='utf8')
+        def run(items,name,valid=True):
+            inp=root/(name+'.csv');out=root/(name+'-result.csv')
+            with inp.open('w',encoding='utf8',newline='') as f:csv.writer(f).writerows([RESTORE_EVIDENCE_HEADER.split(',')]+items)
+            before=hashlib.sha256(inp.read_bytes()).hexdigest()
+            proc=subprocess.run([sys.executable,'-I',str(app),str(inp),str(out)],cwd=root,timeout=30,capture_output=True)
+            if hashlib.sha256(inp.read_bytes()).hexdigest()!=before:raise ValueError('input modified')
+            if not valid:
+                if proc.returncode==0 or out.exists():raise ValueError('invalid restore evidence input accepted')
+                return None
+            if proc.returncode or not out.is_file():raise ValueError('independent restore evidence execution failed')
+            with out.open(encoding='utf8',newline='') as f:return list(csv.reader(f))
+        for items,want,name in ((rows,expected,'random'),(list(reversed(rows)),expected,'reverse'),(example,oracle(example),'latest-outcome'),(bulk,bulk_expected,'stress'),([],[],'empty')):
+            if run(items,name)!=table(want):raise ValueError('restore evidence oracle mismatch: '+name)
+        g=[('backup','B','S',10,'',''),('report','B','S',11,'R','positive')]
+        invalids=[g+g[:1],g+g[1:],g+[('report','B','S',10,'R2','unknown')],g+[('backup','X','S',-1,'','')],g+[('backup','!','S',1,'','')],g+[('backup','X','S',1,'R','')],g+[('backup','X','S',1.2,'','')],g+[('report','B','S',11,'R2','')]]
+        for i,bad in enumerate(invalids):run(bad,f'bad{i}',False)
+    fingerprint=hashlib.sha256(json.dumps(table(expected),separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+    return {'validator':RESTORE_EVIDENCE_VALIDATOR_VERSION,'code_sha256':digest_source(definition),'fingerprint':fingerprint,'cases':133,'valid_cases':125,'rows':len(rows),'output_rows':len(expected),'stress_rows':20000}
