@@ -168,13 +168,71 @@ def available_memory():
         pass
     return None
 
+def busy_fraction(before,after):
+    """GetSystemTimes kernel counter includes idle time (Microsoft Win32 API)."""
+    idle,kernel,user=(b-a for a,b in zip(before,after))
+    total=kernel+user
+    if idle<0 or kernel<0 or user<0 or total<=0 or idle>kernel:return None
+    return (total-idle)/total
+
+def windows_cpu_busy():
+    """Sample system-wide processor utilization without spawning a process."""
+    if os.name!="nt":return None
+    try:
+        import ctypes
+        from ctypes import wintypes
+        fn=ctypes.windll.kernel32.GetSystemTimes
+        def read():
+            values=[wintypes.FILETIME() for _ in range(3)]
+            if not fn(*(ctypes.byref(v) for v in values)):raise OSError("GetSystemTimes failed")
+            return tuple((v.dwHighDateTime<<32)|v.dwLowDateTime for v in values)
+        before=read()
+        time.sleep(0.15)
+        return busy_fraction(before,read())
+    except (OSError,AttributeError,ImportError):
+        return None
+
+def lower_worker_priority():
+    """Only change the current TITAN worker, never other applications."""
+    if os.name!="nt":return False
+    try:
+        import ctypes
+        from ctypes import wintypes
+        kernel=ctypes.windll.kernel32
+        kernel.GetCurrentProcess.restype=wintypes.HANDLE
+        kernel.SetPriorityClass.argtypes=[wintypes.HANDLE,wintypes.DWORD]
+        return bool(kernel.SetPriorityClass(kernel.GetCurrentProcess(),0x4000))
+    except (OSError,AttributeError,ImportError):
+        return False
+
+def windows_pressure(resources):
+    """A blocked sample never means a healthy machine. No work on sustained pressure."""
+    if not resources.get("windows"):return None
+    free=resources.get("available_memory_bytes")
+    cpu=resources.get("cpu_busy_fraction")
+    if free is None or cpu is None:return "windows_resource_measurement_unavailable"
+    if free<3*GIB:return "windows_memory_reserve"
+    if cpu>=0.95:return "windows_cpu_saturated"
+    return None
+
+def stage_pressure(data):
+    # CI runs functional tests in an isolated disposable environment, not
+    # a real user's background factory. Unit tests exercise this path explicitly.
+    if os.name!="nt" or os.environ.get("GITHUB_ACTIONS")=="true":return None
+    resources=resource_snapshot(data)
+    reason=windows_pressure(resources)
+    if reason:
+        atomic_json(Path(data)/"resource-status.json",{"updated_at":time.time(),"stage":"resource_guard",**adaptive_budget(load(data),resources)})
+    return reason
+
 def resource_snapshot(data):
     import shutil
     cpus=max(1,os.cpu_count() or 1)
     try:load=os.getloadavg()[0]/cpus
     except (OSError,AttributeError):load=None
     return {"available_memory_bytes":available_memory(),"cpu_count":cpus,
-            "load_per_cpu":load,"disk_free_bytes":shutil.disk_usage(data).free}
+            "load_per_cpu":load,"disk_free_bytes":shutil.disk_usage(data).free,
+            "windows":os.name=="nt","cpu_busy_fraction":windows_cpu_busy() if os.name=="nt" else None}
 
 def adaptive_budget(settings,resources,pending_evaluations=0,serial_ollama=False):
     """Effective limits for this stage. Never write the operator's settings."""
@@ -198,6 +256,20 @@ def adaptive_budget(settings,resources,pending_evaluations=0,serial_ollama=False
     if load is not None and load>=1.0:
         result.update(workers=1,batch=min(result["batch"],5),prototypes=min(result["prototypes"],1),proposals=min(result["proposals"],1))
         reasons.append("cpu_load_high")
+    if resources.get("windows"):
+        pressure=windows_pressure(resources)
+        if pressure:
+            result.update(workers=1,batch=0,prototypes=0,proposals=0)
+            reasons.append(pressure)
+        elif resources.get("cpu_busy_fraction",0)>=0.85:
+            result.update(workers=1,batch=min(result["batch"],5),prototypes=min(result["prototypes"],1),proposals=0)
+            reasons.append("windows_cpu_high")
+        else:
+            # One heavy task at a time; the foreground PC retains responsiveness.
+            result.update(workers=1,proposals=min(result["proposals"],1))
+        if free is not None and free<6*GIB:
+            result["proposals"]=0
+            reasons.append("windows_ollama_memory_reserve")
     if pending_evaluations>=max(10,2*settings["batch"]):
         result["proposals"]=0
         reasons.append("evaluation_backpressure")

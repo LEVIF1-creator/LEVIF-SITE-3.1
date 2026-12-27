@@ -583,17 +583,32 @@ def progressive(settings=None):
         "apps": [Path(__file__).with_name("apps_205_240.py"),Path(__file__).with_name("build_apps.py")],
     }
     import shutil
+    # The V180/V181 factory file is unchanged between those revisions.
+    # The only V182 changes here concern scheduling, not archive contents.
+    # Reuse an exact completed historical fingerprint when local Git has
+    # that verified blob; otherwise keep the normal additive rebuild.
+    prefixes=[Path(__file__).read_bytes()]
+    if os.name=="nt" and os.environ.get("GITHUB_ACTIONS")!="true" and (ROOT/".git").exists():
+        expected="935615a186a0dcddabd582a51bb50a2ab39d61ea"
+        try:
+            old=subprocess.run(["git","cat-file","blob",expected],cwd=ROOT,
+                env=dict(os.environ,GIT_NO_LAZY_FETCH="1",GIT_TERMINAL_PROMPT="0",GCM_INTERACTIVE="Never"),
+                capture_output=True,check=True,timeout=5).stdout
+            if isinstance(old,bytes) and hashlib.sha1(f"blob {len(old)}\0".encode()+old).hexdigest()==expected:
+                prefixes.extend((old,old.replace(b"\r\n",b"\n").replace(b"\n",b"\r\n")))
+        except (OSError,subprocess.SubprocessError):pass
     def fingerprint(family,roots):
-        h=hashlib.sha256()
-        h.update(Path(__file__).read_bytes())
+        hashes=[hashlib.sha256(prefix) for prefix in prefixes]
         for root in roots:
             files=[root] if root.is_file() else sorted(root.rglob("*"))
             for p in files:
                 if not p.is_file() or p.suffix.lower() not in (".py",".json",".html",".css",".js"): continue
                 if family=="make" and p!=roots[-1] and "blueprint" not in p.name.lower(): continue
-                h.update(str(p.relative_to(ROOT)).encode("utf8"))
-                h.update(hashlib.sha256(p.read_bytes()).digest())
-        return h.hexdigest()
+                name=str(p.relative_to(ROOT)).encode("utf8")
+                digest=hashlib.sha256(p.read_bytes()).digest()
+                for h in hashes:
+                    h.update(name);h.update(digest)
+        return [h.hexdigest() for h in hashes]
     def execute(family):
         with tempfile.TemporaryDirectory(dir=STATE) as d:
             stage=Path(d)
@@ -631,18 +646,29 @@ def progressive(settings=None):
         fingerprint_errors={}
         for family,roots in sources.items():
             if not control_api.enabled(settings,family):continue
-            try: fp=fingerprint(family,roots)
+            try: fp,*previous_fps=fingerprint(family,roots)
             except OSError as e:
                 fingerprint_errors[family]=type(e).__name__
                 print(json.dumps({"family":family,"status":"failed","error":type(e).__name__}),flush=True);continue
             if db.execute("select 1 from production_jobs where family=? and fingerprint=? and status='completed'",(family,fp)).fetchone(): continue
+            previous=next((row for old in previous_fps if (row:=db.execute(
+                "select detail from production_jobs where family=? and fingerprint=? and status='completed'",(family,old)).fetchone())),None)
+            if previous is not None:
+                db.execute("insert or ignore into production_jobs values(?,?,?,?)",(family,fp,"completed",previous[0]))
+                continue
             retry=db.execute("select attempts,next_retry from retry_state where family=? and fingerprint=?",(family,fp)).fetchone()
             if retry and retry[1]>time.time(): continue
             jobs[family]=(fp,retry[0] if retry else 0)
         if shutil.disk_usage(STATE).free<2*1024**3:
             print("Production paused: less than 2 GiB free",flush=True);return
-        with concurrent.futures.ThreadPoolExecutor(max_workers=min(settings['workers'],max(1,(os.cpu_count() or 2)//2))) as pool:
-            family_report={f:{"status":"scheduled" if f in jobs else ("paused" if not control_api.enabled(settings,f) else "no_new_job")} for f in sources}
+        deferred=set()
+        if os.name=="nt" and os.environ.get("GITHUB_ACTIONS")!="true":
+            current=control_api.load(STATE)
+            if current["paused"] or control_api.stage_pressure(STATE):return {}
+            deferred=set(list(jobs)[1:])
+            jobs=dict(list(jobs.items())[:1])
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1 if os.name=="nt" else min(settings['workers'],max(1,(os.cpu_count() or 2)//2))) as pool:
+            family_report={f:{"status":"scheduled" if f in jobs else ("paused" if f in deferred or not control_api.enabled(settings,f) else "no_new_job")} for f in sources}
             for family,error in fingerprint_errors.items():
                 family_report[family]={"status":"failed","error":error,"added":0}
             control_api.atomic_json(STATE/"family-status.json",{"updated_at":time.time(),"pid":os.getpid(),"families":family_report})
@@ -1237,6 +1263,9 @@ def titan_selftest():
     for name in TITAN_SELFTEST_SUITES:
         previous=suites.get(name,{})
         if passed(previous,name):continue
+        if control_api.load(STATE)["paused"] or control_api.stage_pressure(STATE):
+            save("deferred",name)
+            return False
         # The previous shared 120-second deadline starved the entire design queue
         # on slower Windows machines. Each suite has its own bounded budget.
         budget=600 if name=="test_titan_innovation_curated" or previous.get("status") in ("timeout","running") else 300
@@ -1294,7 +1323,13 @@ def titan_plan(settings=None):
     import titan_design
     STATE.mkdir(parents=True,exist_ok=True)
     settings=settings or control_api.load(STATE)
-    if not titan_selftest():raise RuntimeError('TITAN selftest failed')
+    if not titan_selftest():
+        try:
+            if json.loads((STATE/"titan-selftest.json").read_text(encoding="utf8")).get("status")=="deferred":
+                return {"status":"resource_deferred"}
+        except (OSError,ValueError,TypeError):
+            pass
+        raise RuntimeError('TITAN selftest failed')
     with closing(sqlite3.connect(STATE/"titan-queue.db",timeout=30)) as db:
         import titan_build,titan_queue,build_utilities
         report={}
@@ -1343,7 +1378,7 @@ def titan_plan(settings=None):
         titan_queue.init(db)
         def build_enabled():
             current=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
-            return control_api.enabled(current,"design_and_build") and control_api.enabled(current,"approved_build")
+            return control_api.enabled(current,"design_and_build") and control_api.enabled(current,"approved_build") and not control_api.stage_pressure(STATE)
         def app_build_enabled():
             current=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
             return control_api.enabled(current,"apps")
@@ -1374,7 +1409,7 @@ def titan_plan(settings=None):
                     used+=1
                     return True
                 ram=resource_decisions['ollama']['resources'].get('available_memory_bytes')
-                warm=type(ram) is int and ram>=6*control_api.GIB
+                warm=os.name!="nt" and type(ram) is int and ram>=6*control_api.GIB
                 report['local_design']=titan_local_design.run(db,limit=limits['proposals'],model=os.environ.get('FLUX_LOCAL_MODEL','qwen3:4b'),should_continue=lambda:control_api.ollama_enabled(control_api.load(STATE),STATE),review_enabled=True,before_request=before_request,warm_model=warm)
             except Exception as e:
                 report['local_design']={'status':'deferred','error':type(e).__name__}
@@ -1473,7 +1508,7 @@ def titan_capacity_audit():
     if not titan_selftest():return
     work=STATE/"capacity-temp"
     work.mkdir(parents=True,exist_ok=True)
-    proc=subprocess.run([sys.executable,str(root/"titan_capacity.py"),"--root",str(work),"--workers","2","--limit","12"],cwd=root,capture_output=True,text=True,timeout=300)
+    proc=subprocess.run([sys.executable,str(root/"titan_capacity.py"),"--root",str(work),"--workers","1" if os.name=="nt" else "2","--limit","12"],cwd=root,capture_output=True,text=True,timeout=300)
     if proc.returncode!=0:
         print(json.dumps({"titan_capacity":"failed","exit_code":proc.returncode}),flush=True)
         return
@@ -1566,13 +1601,16 @@ def integrated_cycle():
         report_cycle(None,"paused_low_disk",settings)
         return 0
     runtime_status=None
+    preflight_pressure=control_api.stage_pressure(STATE) if not settings["paused"] else "operator_pause"
     try:
+        if preflight_pressure:raise ValueError("preflight deferred")
         import node_runtime
         runtime_status=node_runtime.prepare(STATE,ROOT,settings)
     except (OSError,ValueError,TypeError):
         print(json.dumps({"node_runtime":"deferred"}),flush=True)
     # Historical stock intake is separate from manufacturing and is bounded, private and no-clobber.
     try:
+        if control_api.load(STATE)["paused"] or control_api.stage_pressure(STATE):raise ValueError("heritage deferred")
         import heritage_recovery
         heritage_recovery.tick(STATE,ROOT,settings,inspect_members,privacy_gate)
         import heritage_qualification
@@ -1588,6 +1626,11 @@ def integrated_cycle():
         settings=control_api.load(STATE)
         if not control_api.enabled(settings,name):
             stages[name]={"status":"paused"}
+            report_cycle(None,"between_stages",settings)
+            continue
+        pressure=control_api.stage_pressure(STATE)
+        if pressure:
+            stages[name]={"status":"paused","reason":pressure}
             report_cycle(None,"between_stages",settings)
             continue
         started=time.time()
@@ -1606,7 +1649,7 @@ def integrated_cycle():
         report_cycle(None,"between_stages",settings)
     report_cycle(None,"paused" if settings["paused"] else "cycle_finished",settings)
     throughput_report(stages,started_cycle)
-    if runtime_status=="runtime_pending":
+    if runtime_status=="runtime_pending" and not control_api.load(STATE)["paused"] and not control_api.stage_pressure(STATE):
         try:node_runtime.finish_preparation(STATE,ROOT,control_api.load(STATE),runtime_status)
         except (OSError,ValueError,TypeError):print(json.dumps({"node_runtime":"deferred"}),flush=True)
     return int(any(stage["status"]=="failed" for stage in stages.values()))
@@ -1655,6 +1698,7 @@ def main():
     parser.add_argument("--progressive",action="store_true")
     args=parser.parse_args()
     if os.name=="nt":
+        control_api.lower_worker_priority()
         import python_runtime
         delegated=python_runtime.handoff(STATE,ROOT,Path(__file__),sys.argv[1:])
         if delegated is not None:return delegated

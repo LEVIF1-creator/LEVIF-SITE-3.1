@@ -712,6 +712,42 @@ class ControlTests(unittest.TestCase):
                     self.assertEqual(len(build_apps.ui_revision_receipts(root)),2)
                     self.assertEqual(build_apps.ui_revision_snapshot(root,100)['formats'],[1,1,0])
 
+    @unittest.skipUnless(__import__("os").name=="nt","Native Windows CPU sampler")
+    def test_windows_cpu_sampler_native(self):
+        fraction=control.windows_cpu_busy()
+        self.assertIsNotNone(fraction)
+        self.assertGreaterEqual(fraction,0)
+        self.assertLessEqual(fraction,1)
+
+    def test_windows_resource_safety(self):
+        c=control.defaults()
+        base={"windows":True,"available_memory_bytes":8*control.GIB,"cpu_count":8,
+              "cpu_busy_fraction":0.30,"load_per_cpu":None,"disk_free_bytes":100*control.GIB}
+        self.assertAlmostEqual(control.busy_fraction((10,20,30),(30,70,80)),0.8)
+        self.assertIsNone(control.busy_fraction((10,20,30),(80,70,80)))
+        self.assertIsNone(control.busy_fraction((10,20,30),(10,20,30)))
+        self.assertEqual(control.adaptive_budget(c,base)["limits"]["workers"],1)
+        self.assertEqual(control.adaptive_budget(c,base)["limits"]["proposals"],1)
+        ram_tight=control.adaptive_budget(c,dict(base,available_memory_bytes=4*control.GIB))
+        self.assertEqual(ram_tight["limits"]["proposals"],0)
+        self.assertGreater(ram_tight["limits"]["batch"],0)
+        high=control.adaptive_budget(c,dict(base,cpu_busy_fraction=0.90))
+        self.assertEqual(high["limits"]["proposals"],0)
+        self.assertEqual(high["limits"]["batch"],5)
+        for snapshot in (dict(base,cpu_busy_fraction=0.97),dict(base,cpu_busy_fraction=None),
+                         dict(base,available_memory_bytes=2*control.GIB),dict(base,available_memory_bytes=None)):
+            self.assertTrue(control.windows_pressure(snapshot))
+            self.assertEqual(control.adaptive_budget(c,snapshot)["limits"]["batch"],0)
+        self.assertEqual(c,control.defaults())
+
+    def test_integrated_cycle_defers_heavy_stages_on_pressure(self):
+        with tempfile.TemporaryDirectory() as d,patch.object(factory,"STATE",Path(d)),patch.object(control,"stage_pressure",return_value="windows_cpu_saturated"),patch.object(factory,"titan_plan") as design,patch.object(factory,"progressive") as production,patch.object(factory,"cycle") as inventory,patch.object(factory,"titan_storage_audit") as storage,patch.object(factory,"commerce_audit") as commerce,patch.object(factory,"sales_preparation") as sale,patch.object(factory,"titan_capacity_audit") as capacity:
+            self.assertEqual(factory.integrated_cycle(),0)
+            for mock in (design,production,inventory,storage,commerce,sale,capacity):mock.assert_not_called()
+            report=json.loads((Path(d)/"integrated-cycle.json").read_text())
+            self.assertTrue(all(v["status"]=="paused" and v["reason"]=="windows_cpu_saturated" for v in report["stages"].values()))
+            self.assertFalse(control.load(d)["paused"])
+
     def test_adaptive_limits_never_exceed_operator_configuration(self):
         c=control.defaults()
         c.update(batch=40,workers=3,prototypes=8,proposals=5)
