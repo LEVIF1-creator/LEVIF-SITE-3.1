@@ -221,6 +221,12 @@ REVIEW_STATUSES=("pending","accept","reject","rejected")
 REVIEW_HISTORY_REASONS=("fit","need_mismatch","missing_inputs","unnecessary_complexity","unsupported_assumptions","invalid_review","invalid_snapshot","not_auto_manufacturable")
 # Fixed private counts of unmet capability categories, never need IDs or model text.
 GAP_ORDER=("missing_data_contract","numeric_operation","temporal_logic","optimization","text_processing","file_processing","state_transition","interactive_application","public_website","external_service","other","unspecified")
+# Only fixed reason codes, never raw hardware details or operator settings.
+POWER_REASONS=("memory_measurement_unavailable","critical_memory_pressure","low_available_memory",
+    "moderate_memory_pressure","cpu_load_high","windows_resource_measurement_unavailable",
+    "windows_memory_reserve","windows_cpu_saturated","windows_cpu_high","windows_ollama_memory_reserve",
+    "evaluation_backpressure","evaluation_disabled","low_disk","operator_pause")
+
 def design_review_snapshot(state,now):
     report=read(state,"titan-plan.json")
     local=obj(report.get("local_design"))
@@ -228,12 +234,19 @@ def design_review_snapshot(state,now):
     cycle=read(state,"integrated-cycle.json")
     design=obj(obj(cycle.get("stages")).get("design_and_build"))
     failed=design.get("status")=="failed"
-    if not isinstance(totals,dict) and not failed:return None
+    decision=obj(obj(report.get("resource_decisions")).get("ollama"))
+    sample_age=age(report,"generated_at",now)
+    # When the whole design stage is deferred there may be no new plan.
+    # Report the last actual guard sample only when it is fresher.
+    guard=read(state,"resource-status.json")
+    guard_age=age(guard,"updated_at",now)
+    if guard.get("stage")=="resource_guard" and guard_age is not None and (sample_age is None or guard_age<sample_age):
+        decision=guard;sample_age=guard_age
+    if not isinstance(totals,dict) and not failed and not decision:return None
     proof={"v":1,"kind":"design_review_history","t":int(now),"plan_age":age(report,"generated_at",now),
            "design_stage":[enum(design.get("status"),STATUS),enum(design.get("error"),ERRORS)],
            "cycle_age":age(cycle,"updated_at",now),
            "design_step":enum(read(state,"design-status.json").get("step"),STEPS)}
-    decision=obj(obj(report.get("resource_decisions")).get("ollama"))
     if decision:
         fields=("batch","workers","prototypes","proposals")
         configured=obj(decision.get("configured_limits"));effective=obj(decision.get("limits"))
@@ -241,6 +254,10 @@ def design_review_snapshot(state,now):
         band=(0 if ram<1024**3 else 1 if ram<3*1024**3 else 2 if ram<6*1024**3 else 3) if type(ram) is int and ram>=0 else None
         proof.update(power=[integer(configured.get(k),50) for k in fields]+[integer(effective.get(k),50) for k in fields]+[band],
                      power_requests=[integer(local.get(k),10) for k in ("proposal_requests","review_requests")])
+        reasons=decision.get("reasons")
+        if isinstance(reasons,list):
+            proof["power_reason_mask"]=sum(1<<i for i,k in enumerate(POWER_REASONS) if k in reasons)
+        proof["power_age"]=sample_age
     if isinstance(totals,dict):
         statuses=obj(totals.get("statuses"));reasons=obj(totals.get("reasons"))
         proof.update(statuses=[integer(statuses.get(k,0)) for k in REVIEW_STATUSES],

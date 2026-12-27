@@ -301,4 +301,26 @@ class DiagnosticsTests(unittest.TestCase):
             self.assertEqual(proof['power'],[50,3,10,5,10,2,2,3,2]);self.assertEqual(proof['power_requests'],[2,1])
             self.assertNotIn('PRIVATE',json.dumps(proof));self.assertNotIn('available_memory_bytes',json.dumps(proof));self.assertLessEqual(len(zlib.compress(json.dumps(proof,separators=(',',':')).encode(),9)),446)
 
+    def test_resource_deferred_receipt_without_review_history(self):
+        with tempfile.TemporaryDirectory() as root:
+            state=Path(root)
+            plan={'generated_at':99,'resource_decisions':{'ollama':{'configured_limits':{'batch':20,'workers':3,'prototypes':5,'proposals':2},'limits':{'batch':10,'workers':1,'prototypes':2,'proposals':0},'resources':{'available_memory_bytes':4*1024**3,'secret':'PRIVATE'},'reasons':['windows_ollama_memory_reserve','moderate_memory_pressure','PRIVATE']}},'local_design':{'status':'resource_deferred'}}
+            (state/'titan-plan.json').write_text(json.dumps(plan))
+            proof=d.design_review_snapshot(state,100)
+            self.assertEqual(proof['power'],[20,3,5,2,10,1,2,0,2])
+            self.assertEqual(proof['power_reason_mask'],(1<<9)|(1<<3))
+            self.assertEqual(proof['power_age'],1)
+            self.assertNotIn('statuses',proof)
+            self.assertNotIn('PRIVATE',json.dumps(proof))
+            self.assertLessEqual(len(zlib.compress(json.dumps(proof,separators=(',',':')).encode(),9)),446)
+            # A fresher guard sample supersedes stale design metrics, without a new measurement.
+            (state/'resource-status.json').write_text(json.dumps({'updated_at':100,'stage':'resource_guard','resources':{'available_memory_bytes':2*1024**3},'limits':{'proposals':0},'reasons':['windows_memory_reserve']}))
+            proof=d.design_review_snapshot(state,101)
+            self.assertEqual(proof['power'][-1],1)
+            self.assertEqual(proof['power_reason_mask'],1<<6)
+            self.assertEqual(proof['power_age'],1)
+            # An unrelated stage must not overwrite the actual Ollama decision.
+            (state/'resource-status.json').write_text(json.dumps({'updated_at':100,'stage':'webapp_editions','resources':{'available_memory_bytes':7*1024**3}}))
+            self.assertEqual(d.design_review_snapshot(state,101)['power'][-1],2)
+
 if __name__=="__main__": unittest.main()
