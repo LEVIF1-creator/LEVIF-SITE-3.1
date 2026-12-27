@@ -71,7 +71,7 @@ def profiles_for_state(state):
     if not isinstance(records,dict) or not isinstance(baseline,dict):return profiles
     for definition in pilot.PRODUCT_PROFILES:
         name,workflow,key,_=definition
-        if workflow in profiles or (workflow not in utilities.PROFESSION_WORKFLOW_GUIDES and workflow!=pilot.HISTOGRAM_WORKFLOW):continue
+        if workflow in profiles or (workflow not in utilities.PROFESSION_WORKFLOW_GUIDES and workflow not in pilot.AUTONOMOUS_PROFILE_KINDS):continue
         r=records.get(name,{});base=baseline.get(name,{})
         if any(not isinstance(q,dict) or q.get('status')!='technical_passed' or q.get('windows') is not True or q.get('payment_enabled') is not False or q.get('checks')!=6 for q in (r,base)):continue
         if any(type(q.get(k)) is not int or not 0<=q[k]<=1000000 for q in (r,base) for k in ('input_rows','expected_rows')) or not base['input_rows'] or r['input_rows']!=4*base['input_rows']:continue
@@ -84,10 +84,11 @@ def profiles_for_state(state):
         # exists. Do not regenerate large workloads at every status poll.
         h,c,f,e,b=pilot.profile_definition(workflow);code=utilities.source(h,c,b).encode('utf8')
         profiles[workflow]={'sku':sku,'archive_sha256':digest,'source_sha256':recovery.sha(code),'input_rows':base['input_rows'],'output_rows':base['expected_rows'],'modern_pack':name,'customer_pack':True}
-        if workflow==pilot.HISTOGRAM_WORKFLOW:
+        if workflow in pilot.AUTONOMOUS_PROFILE_KINDS:
             if not all(pilot.source_provenance(Path(state).resolve(),sku,code).values()):
                 profiles.pop(workflow);continue
-            profiles[workflow].update(kind='histogram',contract={'kind':'histogram'})
+            kind=pilot.AUTONOMOUS_PROFILE_KINDS[workflow]
+            profiles[workflow].update(kind=kind,contract={'kind':kind})
     return profiles
 
 def contract_definition(name,spec=None,profile=None):

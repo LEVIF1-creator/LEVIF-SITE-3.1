@@ -391,14 +391,20 @@ PRODUCT_PROFILES=(
     ('label_review','PROCUREMENT-EXACT-LABEL-REVIEW','69E789EBB7ACF41E7269BB0D4A36DFCC46C4BBEA57D3EA40840E208B84638288',None),
     ('attribute_agreement','QUALITY-EXACT-ATTRIBUTE-AGREEMENT','6A1A1AD573181EC1EE5C0945CDF48024FA574635BE077F69A3DD37E8FF2218B2',None),
     ('histogram','AUTONOMOUS-EXACT-GROUP-HISTOGRAM','801D7DFFBE279AB4D60F314892C933DB32A10933A01364480E4A8B16FDD52E9C',None),
+    ('sequence_gap','AUTONOMOUS-EXACT-SEQUENCE-GAP','091E24D7787D23283DDC2045558049270F095858404AE9EE8A2170117D4EF299',None),
 )
 
 HISTOGRAM_WORKFLOW='AUTONOMOUS-EXACT-GROUP-HISTOGRAM'
+SEQUENCE_WORKFLOW='AUTONOMOUS-EXACT-SEQUENCE-GAP'
+AUTONOMOUS_PROFILE_KINDS={HISTOGRAM_WORKFLOW:'histogram',SEQUENCE_WORKFLOW:'sequence_gap'}
 def profile_definition(workflow):
     import build_utilities
     if workflow==HISTOGRAM_WORKFLOW:
         from titan_intelligence import compile_histogram
         return compile_histogram({'kind':'histogram'})
+    if workflow==SEQUENCE_WORKFLOW:
+        from titan_intelligence import compile_sequence_gap
+        return compile_sequence_gap({'kind':'sequence_gap'})
     return build_utilities.CURATED_WORKFLOWS[workflow]
 
 def profile_guide(workflow):
@@ -406,6 +412,9 @@ def profile_guide(workflow):
     if workflow==HISTOGRAM_WORKFLOW:
         from titan_intelligence import HISTOGRAM_GUIDE
         return HISTOGRAM_GUIDE
+    if workflow==SEQUENCE_WORKFLOW:
+        from titan_intelligence import SEQUENCE_GUIDE
+        return SEQUENCE_GUIDE
     return build_utilities.PROFESSION_WORKFLOW_GUIDES[workflow]
 
 def independent_workload(profile,scale=1):
@@ -417,6 +426,22 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='sequence_gap':
+        from itertools import groupby
+        for g in range(100*scale):
+            group=f'G{g:04d}';lo=g*100;hi=lo+49
+            missing={3,4,17,30,31,32}
+            values=[lo+i for i in range(50) if i not in missing]+[lo+5,lo+22,lo+22,hi+1,hi+1]
+            inputs.append(['range',group,'',lo,hi]);inputs.extend(['observed',group,v,'',''] for v in reversed(values))
+            # Enumerate the finite declared range independently from the production interval sweep.
+            absent=[v for v in range(lo,hi+1) if v not in values]
+            for _,run in groupby(enumerate(absent),lambda pair:pair[1]-pair[0]):
+                span=[v for _,v in run];outputs.append([group,'absent_expected_indices',span[0],span[-1],len(span)])
+            for v in sorted(set(values)):
+                count=values.count(v)
+                if count>1:outputs.append([group,'duplicate_index',v,v,count-1])
+                if not lo<=v<=hi:outputs.append([group,'outside_expected_range',v,v,count])
+        return inputs,sorted(outputs)
     if profile=='histogram':
         for g in range(100*scale):
             group=f'G{g:04d}';bounds=[0,5+g%9,19,40,55+g%11]
@@ -1397,10 +1422,11 @@ def resolve_profile(state,profile):
         if db_path.resolve()!=db_path or not db_path.is_file():return None
         with closing(sqlite3.connect(db_path.as_uri()+'?mode=ro',uri=True,timeout=2)) as db:
             records=db.execute("SELECT spec FROM titan_tasks WHERE state='built' AND artifact_sha256=?",(digest,)).fetchall()
-            if workflow==HISTOGRAM_WORKFLOW:
+            if workflow in AUTONOMOUS_PROFILE_KINDS:
                 import titan_innovation
+                contract={'kind':AUTONOMOUS_PROFILE_KINDS[workflow]}
                 admitted=db.execute("SELECT contract FROM innovation_needs WHERE id=? AND status='design_approved'",(key.lower(),)).fetchone()
-                if not admitted or admitted[0]!='{"kind":"histogram"}' or not titan_innovation.capability_verified(db,key.lower(),{"kind":"histogram"},(h,c,f,e,body)):
+                if not admitted or admitted[0]!=json.dumps(contract,sort_keys=True,separators=(',',':')) or not titan_innovation.capability_verified(db,key.lower(),contract,(h,c,f,e,body)):
                     return None
         if len(records)!=1:return None
         spec=json.loads(records[0][0])
@@ -1506,7 +1532,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"),(66,67,"product_quality_new_twentysixth"),(67,68,"product_quality_new_twentyseventh"),(68,69,"product_quality_new_twentyeighth"),(69,70,"product_quality_new_twentyninth"),(70,71,"product_quality_new_thirtieth"),(71,72,"product_quality_new_thirtyfirst"),(72,73,"product_quality_new_thirtysecond"),(73,74,"product_quality_new_thirtythird"),(74,75,"product_quality_new_thirtyfourth"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"),(66,67,"product_quality_new_twentysixth"),(67,68,"product_quality_new_twentyseventh"),(68,69,"product_quality_new_twentyeighth"),(69,70,"product_quality_new_twentyninth"),(70,71,"product_quality_new_thirtieth"),(71,72,"product_quality_new_thirtyfirst"),(72,73,"product_quality_new_thirtysecond"),(73,74,"product_quality_new_thirtythird"),(74,75,"product_quality_new_thirtyfourth"),(75,76,"product_quality_new_thirtyfifth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=receipt_ledger(Path(state)/'product-qualification.json',PRODUCT_QUALITY_REVISION)
