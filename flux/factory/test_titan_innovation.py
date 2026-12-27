@@ -1774,3 +1774,63 @@ class InnovationTests(unittest.TestCase):
                 self.assertEqual(innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_standalone_sites"],0)
                 titan_build.run(db,root,factory.inspect,factory.privacy_gate)
                 self.assertEqual(archive.read_bytes(),b"altered")
+
+class SequenceGapTests(unittest.TestCase):
+    def test_exact_recovered_need_to_quality_fixture(self):
+        import json,hashlib
+        from unittest.mock import patch,MagicMock
+        import titan_local_design as design,titan_discovery as discovery,titan_innovation as innovation
+        import titan_design,titan_build,build_utilities,factory,pilot_qualification
+        from profession_next_workflows import exact_metadata
+        job,title,benefit,kind=discovery.PUBLIC_SEQUENCE_NEED
+        need=discovery.PUBLIC_SEQUENCE_ID
+        raw=json.dumps({"kind":kind},sort_keys=True,separators=(",",":"))
+        key=hashlib.sha256(raw.encode()).hexdigest();sku="FLUX-PY-INNOV-"+key.upper()
+        source=sorted(discovery.PUBLIC_SEQUENCE_SOURCE_REVISIONS)[0]
+        with sqlite3.connect(":memory:") as db,tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,occupation TEXT,title TEXT,benefit TEXT,source_revision TEXT)")
+            db.execute("INSERT INTO discovery_needs VALUES(?,?,?,?,?)",(need,job,title,benefit,"unverified"))
+            design.run(db,limit=1,review_enabled=True,should_continue=lambda:False)
+            with db:db.execute("INSERT INTO local_design_attempts VALUES(?,'no_fit',1,0,11)",(need,))
+            self.assertEqual(design.recover_exact_review_candidate(db),0)
+            with db:db.execute("UPDATE discovery_needs SET source_revision=? WHERE id=?",(source,need))
+            self.assertEqual(design.recover_exact_review_candidate(db),1)
+            self.assertEqual(db.execute("SELECT status FROM ecc_design_reviews").fetchone(),("pending",))
+            self.assertFalse(innovation.capability_verified(db,key,{"kind":kind}))
+            self.assertEqual(db.execute("SELECT count(*) FROM innovation_needs").fetchone()[0],0)
+            reply=MagicMock()
+            reply.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps({"decision":"accept","reason":"fit"})}).encode()
+            with patch("titan_local_design.urllib.request.urlopen",return_value=reply) as url:
+                self.assertEqual(design.review_pending(db,1,"fixture",lambda:True)["accepted"],1)
+                self.assertIn("expected_first",json.loads(url.call_args.args[0].data)["prompt"])
+            self.assertFalse(innovation.capability_verified(db,key,{"kind":kind}))
+            self.assertEqual(innovation.evaluate_pending(db,root)["fixture_passed"],1)
+            self.assertTrue(innovation.capability_verified(db,key,{"kind":kind}))
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            self.assertEqual(discovery.public_specific_occupations(db),{sku:[job]})
+            self.assertIn(sku,exact_metadata())
+            with patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                titan_design.seed(db)
+                batch=titan_build.run(db,root,factory.inspect,factory.privacy_gate,limit=1)
+                self.assertTrue(batch and batch[0]["built"],batch)
+                archive=root/"output"/"utilities"/(sku+".zip")
+                with patch.object(factory,"STATE",root):
+                    proof=factory.quality(archive)
+                self.assertTrue(proof["runtime_fixture_passed"],proof)
+                self.assertEqual(innovation.metrics(db,root,build_utilities.PROGRAMS)["manufactured_products"],1)
+            other=discovery.PUBLIC_SEQUENCE_NEEDS[1]
+            other_id=hashlib.sha256(json.dumps(list(other[:3]),ensure_ascii=False).encode()).hexdigest()
+            with db:
+                db.execute("INSERT INTO discovery_needs VALUES(?,?,?,?,?)",(other_id,*other[:3],source))
+                db.execute("INSERT INTO local_design_attempts VALUES(?,'no_fit',1,0,11)",(other_id,))
+            self.assertEqual(design.recover_exact_review_candidate(db),1)
+            with patch("titan_local_design.urllib.request.urlopen",return_value=reply):
+                self.assertEqual(design.review_pending(db,1,"fixture",lambda:True)["duplicate"],1)
+            self.assertEqual(discovery.public_specific_occupations(db),{sku:sorted([job,other[0]])})
+            self.assertEqual(innovation.intake(db,{"kind":kind,"evidence":"same contract"}),key)
+            self.assertEqual(db.execute("SELECT count(*) FROM innovation_needs").fetchone()[0],1)
+            with db:db.execute("UPDATE capability_reviews SET code_sha256='stale' WHERE id=?",(key,))
+            self.assertFalse(innovation.capability_verified(db,key,{"kind":kind}))
+            self.assertEqual(discovery.public_specific_occupations(db),{})
+        self.assertNotIn(kind,design.need_supported_kinds("Document","Donner un titre"))
