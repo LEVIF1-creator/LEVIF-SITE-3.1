@@ -527,6 +527,9 @@ def exact_metadata():
     from titan_intelligence import COMPLAINT_QUEUE_TITLE,COMPLAINT_QUEUE_DESCRIPTION
     key=hashlib.sha256(b'{"kind":"complaint_queue"}').hexdigest().upper()
     result["FLUX-PY-INNOV-"+key]=(COMPLAINT_QUEUE_TITLE,COMPLAINT_QUEUE_DESCRIPTION,COMPLAINT_QUEUE_TITLE)
+    from titan_intelligence import CHANNEL_CONTRIBUTION_TITLE,CHANNEL_CONTRIBUTION_DESCRIPTION
+    key=hashlib.sha256(b'{"kind":"channel_contribution"}').hexdigest().upper()
+    result["FLUX-PY-INNOV-"+key]=(CHANNEL_CONTRIBUTION_TITLE,CHANNEL_CONTRIBUTION_DESCRIPTION,CHANNEL_CONTRIBUTION_TITLE)
     from pathlib import Path
     profiles=json.loads(Path(__file__).with_name('legacy-titan-profiles.json').read_text(encoding='utf8'))
     for workflow,(title,desc) in LEGACY_CUSTOMER_COPY.items():

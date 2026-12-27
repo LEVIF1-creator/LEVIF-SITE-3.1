@@ -193,7 +193,7 @@ class PartitionTests(unittest.TestCase):
         from profession_next_workflows import exact_metadata,enrich,LEGACY_CUSTOMER_COPY
         metadata=exact_metadata()
         from build_utilities import PROFESSION_WORKFLOW_GUIDES
-        self.assertEqual(len(metadata),len(PROFESSION_WORKFLOW_GUIDES)+len(LEGACY_CUSTOMER_COPY)+8)
+        self.assertEqual(len(metadata),len(PROFESSION_WORKFLOW_GUIDES)+len(LEGACY_CUSTOMER_COPY)+9)
         sku='FLUX-PY-INNOV-34FDCAA5AA2A849E655DD2CA8501DF7F233DB8066AC7F506A28F4045FA2C81E9'
         self.assertIn(sku,metadata)
         row={'sku':sku,'title':'Logistics fefo lot allocation','brand':'LEVIF FLUX','family':'Python','status':'fixture_tested','payment_enabled':False,'sha256':'a'*64,'price_cents':3900,'occupation_codes':['N1209'],'technical_evidence':{'runtime_ms':15}}
@@ -223,7 +223,7 @@ class PartitionTests(unittest.TestCase):
         curated={'FLUX-PY-INNOV-'+hashlib.sha256(json.dumps({'kind':'curated','workflow':name},sort_keys=True,separators=(',',':')).encode()).hexdigest().upper() for name in PROFESSION_WORKFLOW_GUIDES}
         historical={legacy.PROFILES[name]['sku'] for name in LEGACY_CUSTOMER_COPY}
         sequence={"FLUX-PY-INNOV-"+hashlib.sha256(json.dumps({"kind":"sequence_gap"},sort_keys=True,separators=(",",":")).encode()).hexdigest().upper()}
-        self.assertEqual(set(metadata),curated|historical|sequence|{"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"terminology"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"capacity_assignment"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"error_budget"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"restore_evidence"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"ticket_classifier"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"price_grid"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"complaint_queue"}').hexdigest().upper()})
+        self.assertEqual(set(metadata),curated|historical|sequence|{"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"terminology"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"capacity_assignment"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"error_budget"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"restore_evidence"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"ticket_classifier"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"price_grid"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"complaint_queue"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"channel_contribution"}').hexdigest().upper()})
         self.assertEqual(len(historical),28)
         for name in LEGACY_CUSTOMER_COPY:
             profile=legacy.PROFILES[name];sku=profile['sku'];title,desc,default,digest=metadata[sku]
@@ -339,6 +339,21 @@ class PartitionTests(unittest.TestCase):
         metadata=exact_metadata()
         row=p(1,sku=sku,title=PRICE_GRID_TITLE,occupation_codes=["N4201"])
         expected={**row,"description":PRICE_GRID_DESCRIPTION}
+        self.assertEqual(enrich(row,metadata),expected)
+        remote=Remote([])
+        cp.publish_partitioned(remote,export([expected]),factory.merge_public_feed)
+        self.assertEqual(remote.rows(),[expected])
+        for bad in [{**expected,"description":"Unverified claim"},{**expected,"payment_enabled":True},{**expected,"status":"technical_candidate"}]:
+            with self.assertRaises(cp.PartitionError):cp.publish_partitioned(remote,export([bad]),factory.merge_public_feed)
+        self.assertEqual(remote.rows(),[expected])
+
+    def test_exact_channel_contribution_copy_preserves_identity_and_qualification_boundary(self):
+        from profession_next_workflows import exact_metadata,enrich
+        from titan_intelligence import CHANNEL_CONTRIBUTION_TITLE,CHANNEL_CONTRIBUTION_DESCRIPTION
+        sku="FLUX-PY-INNOV-"+cp.digest(b'{"kind":"channel_contribution"}').upper()
+        metadata=exact_metadata()
+        row=p(1,sku=sku,title=CHANNEL_CONTRIBUTION_TITLE,occupation_codes=["D1252"])
+        expected={**row,"description":CHANNEL_CONTRIBUTION_DESCRIPTION}
         self.assertEqual(enrich(row,metadata),expected)
         remote=Remote([])
         cp.publish_partitioned(remote,export([expected]),factory.merge_public_feed)
