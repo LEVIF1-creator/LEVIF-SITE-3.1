@@ -1698,6 +1698,19 @@
       "description": "Repère les reculs de conversion par canal entre deux périodes comparables, en tenant compte du volume minimal et du seuil de variation choisi. N’intervient pas sur les campagnes."
     },
     {
+      "sku": "FLUX-PY-INNOV-A240A620C4E0D2CDF89461346E121B944B73C65832A64DB82DF37061BAA90304",
+      "title": "Comparaison des versions de grilles tarifaires",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "4ac55e2cdf6f95874950967fb8b6d6b9b06da3239871adfba0d369571212ffba",
+      "occupation_codes": [
+        "N4201"
+      ],
+      "description": "Compare deux grilles de prix déclarées à ligne identique. Signale les ajouts, retraits, doublons et différences de devise, unité, condition commerciale ou quantité tarifaire. Calcule l’écart exact seulement lorsque ces paramètres correspondent."
+    },
+    {
       "sku": "FLUX-PY-INNOV-A39AEDE57024A25A6A5698B63D66AA1989468E5DB24D55C9CB40EC007A2EB037",
       "title": "Mesure exacte des délais de support en minutes ouvrées",
       "brand": "LEVIF FLUX",
