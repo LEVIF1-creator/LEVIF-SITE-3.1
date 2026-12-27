@@ -10,10 +10,10 @@ from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[2]
 products = [
-    dict(sku="TEST-WEB", title="Site configurable d’estimation de prestations", family="Web",
+    dict(sku="FLUX-WEB-INNOV-97FE77F705E6090163630404AA85CB5BA8271814D8C6B1A51928349914C42EE6", title="Site configurable d’estimation de prestations", family="Web",
          description="Estimation de prix pour les visiteurs", occupation_codes=["D1401"],
          status="technical_candidate", payment_enabled=False),
-    dict(sku="TEST-APP", title="Dossier de clôture et passation : liste de contrôle interactive",
+    dict(sku="FLUX-APP-INNOV-6BE4DFBADC046EBC9AF9EC0A8577417EF9607692810BBA3B18FCFBDB0995CF", title="Dossier de clôture et passation : liste de contrôle interactive",
          family="Application", description="Liste de contrôles, export local", occupation_codes=["M1402"],
          status="technical_candidate", payment_enabled=False),
 ] + [
@@ -71,7 +71,7 @@ try:
             expect(page.locator("#live-results h3")).to_have_text("Site configurable d’estimation de prestations")
             expect(page.locator("#live-results")).to_contain_text("achat non ouvert")
             expect(page.locator("#legacy-catalogue")).not_to_be_visible()
-            expect(page.locator("#live-results a")).to_have_attribute("href", "/flux/marketplace/produit.html?sku=TEST-WEB")
+            expect(page.locator("#live-results a")).to_have_attribute("href", "/flux/marketplace/produit.html?sku=FLUX-WEB-INNOV-97FE77F705E6090163630404AA85CB5BA8271814D8C6B1A51928349914C42EE6")
             page.locator("#live-results button").click()
             expect(page.locator("#shortlist")).to_contain_text("Site configurable")
             expect(page.locator("#live-results button")).to_have_attribute("aria-pressed","true")
@@ -102,6 +102,32 @@ try:
             page.locator("#clear-shortlist").click()
             expect(page.locator("#live-results button").nth(4)).to_be_enabled()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+            for item in products[:2]:
+                page.goto(base+"/flux/marketplace/produit.html?sku="+item["sku"])
+                expect(page.locator("#title")).to_have_text(item["title"])
+                expect(page.locator("#product-content")).to_be_visible()
+                expect(page.locator("#steps li")).to_have_count(3)
+                expect(page.locator("#status")).to_contain_text("achat et livraison non ouverts")
+                expect(page.locator("#buy")).not_to_be_visible()
+                expect(page.locator("#example")).to_be_visible()
+                if item["family"]=="Web":
+                    page.locator("#example-controls input").fill("3")
+                    expect(page.locator("#example-output")).to_contain_text("75,00")
+                    page.locator("#example-controls input").fill("-1")
+                    expect(page.locator("#example-output")).to_contain_text("Saisissez")
+                else:
+                    for control in page.locator("#example-controls input").all():
+                        control.check()
+                    expect(page.locator("#example-output")).to_contain_text("3 / 3")
+                expect(page.locator("#similar")).to_have_attribute("href","../recherche/?state=catalogued&tech="+item["family"])
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+            page.goto(base+"/flux/marketplace/produit.html?sku=TEST-PY-00")
+            expect(page.locator("#product-content")).to_be_visible()
+            expect(page.locator("#example")).not_to_be_visible()
+            expect(page.locator("#requirements")).to_contain_text("Python")
+            page.goto(base+"/flux/marketplace/produit.html?sku=NOT-FOUND")
+            expect(page.locator("#status")).to_have_text("Fiche indisponible actuellement.")
+            expect(page.locator("#product-content")).not_to_be_visible()
             assert not errors, errors
             print(f"PASS {width}x{height}, {'partitioned' if partitioned else 'legacy'}: discovery, filters, links, comparison, pagination and closed payments")
             context.close()

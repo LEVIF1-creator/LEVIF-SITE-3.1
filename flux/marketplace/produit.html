@@ -1,1 +1,68 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, follow"><title>Produit FLUX</title><link rel="stylesheet" href="../recherche/premium.css"><link rel="stylesheet" href="/site-transition.css"><script defer src="/site-transition.js"></script></head><body><main><a href="./">Retour au catalogue</a><h1 id="title">Solution FLUX</h1><p id="description"></p><dl id="details"></dl><p id="status" role="status">Chargement…</p><a id="buy" hidden rel="noopener">Acheter via Stripe</a><h2>Installation et livraison</h2><p>La livraison numérique est réservée aux commandes validées. Consultez les prérequis et la documentation de la version livrée avant installation.</p></main><script src="public-catalog-feed.js"></script><script>const sku=new URLSearchParams(location.search).get('sku');const $=id=>document.getElementById(id);fetch('/api/flux-market/product?sku='+encodeURIComponent(sku||'')).then(r=>{if(!r.ok)throw Error();return r.json()}).then(x=>{const p=x.product;$('title').textContent=p.title;document.title=p.title+' — FLUX';$('description').textContent=p.description;for(const [k,v] of [['Référence',p.sku],['Technologie',p.family],['Métier',p.occupation],['Gamme',p.tier],['Tarif',new Intl.NumberFormat('fr-FR',{style:'currency',currency:p.currency}).format(p.price_cents/100)]]){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;$('details').append(dt,dd)}$('status').textContent='Ouverture des achats en attente de validation.';if(x.checkout){const u=new URL(x.checkout);if(u.protocol==='https:'&&u.hostname==='buy.stripe.com'){$('buy').href=u.href;$('buy').hidden=false;$('status').textContent='Paiement disponible.'}}}).catch(async()=>{try{const model=await FluxPublicCatalogue.open();const p=await model.find(sku);if(!p)throw Error();$('title').textContent=p.title;document.title=p.title+' — FLUX';$('description').textContent=typeof p.description==='string'&&p.description.trim()?p.description:'Production industrielle FLUX. Validation commerciale en attente.';for(const [k,v] of [['Référence',p.sku],['Technologie',p.family],['Tarif','En attente de validation']]){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;$('details').append(dt,dd)}$('status').textContent='Produit référencé. Achat et livraison non ouverts.'}catch{$('status').textContent='Fiche indisponible actuellement.'}})</script></body></html>
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, follow"><title>Produit FLUX</title>
+<link rel="stylesheet" href="../recherche/premium.css"><link rel="stylesheet" href="/site-transition.css"><script defer src="/site-transition.js"></script>
+<style>
+*{box-sizing:border-box}main{max-width:1000px;margin:auto}a{color:#77e3cc}nav{display:flex;flex-wrap:wrap;gap:12px 24px;margin-bottom:24px}h1{font-size:clamp(1.7rem,5vw,3rem);overflow-wrap:anywhere}p,li,dd{line-height:1.55}section{margin:22px 0;padding:clamp(16px,3vw,24px);background:#102738;border:1px solid #345463;border-radius:16px}#description{font-size:1.1rem;max-width:74ch}#status{padding:12px 16px;background:#102738;border-left:4px solid #77e3cc}dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px 20px}dt{font-weight:bold}dd{margin:0;overflow-wrap:anywhere}.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px;list-style:none;padding:0;counter-reset:step}.steps li{background:#0b1c2a;border:1px solid #345463;border-radius:12px;padding:14px;counter-increment:step}.steps li::before{content:counter(step);display:block;color:#77e3cc;font-size:1.4rem;font-weight:bold;margin-bottom:8px}.action{display:inline-block;padding:12px 16px;border:1px solid #77e3cc;border-radius:8px;margin:6px 6px 0 0;text-decoration:none}.action:hover{background:#173344}.example label{display:block;margin:10px 0}.example input[type=checkbox]{width:1.1rem;height:1.1rem;vertical-align:middle}.example input[type=number]{width:6rem;padding:10px}#example-output{font-weight:bold;color:#77e3cc}#example small{display:block;margin-top:12px}#buy:not([hidden]){display:inline-block;background:#77e3cc;color:#09241f;font-weight:bold;padding:12px 16px;border-radius:8px}[hidden]{display:none!important}@media(max-width:480px){dl{grid-template-columns:minmax(0,1fr);gap:4px}dd{margin-bottom:10px}section{margin:16px 0}}
+</style></head>
+<body><main>
+<nav aria-label="Navigation du catalogue"><a href="./">← Catalogue</a><a href="../recherche/">Trouver une autre solution</a></nav>
+<h1 id="title">Solution FLUX</h1><p id="status" role="status">Chargement…</p>
+<div id="product-content" hidden>
+<section aria-labelledby="usage-title"><h2 id="usage-title">À quoi sert ce produit ?</h2><p id="description"></p><a id="buy" hidden rel="noopener">Acheter via Stripe</a></section>
+<section aria-labelledby="steps-title"><h2 id="steps-title">Comment l’utiliser ?</h2><ol class="steps" id="steps"></ol><p id="requirements"></p></section>
+<section id="example" hidden class="example" aria-labelledby="example-title"><h2 id="example-title">Un exemple pour vous projeter</h2><p id="example-intro"></p><div id="example-controls"></div><p id="example-output" role="status"></p><small>Exemple interactif avec des données fictives, distinct du logiciel livré. Aucune donnée transmise ni sauvegardée.</small></section>
+<section aria-labelledby="details-title"><h2 id="details-title">Informations pratiques</h2><dl id="details"></dl><p>La livraison numérique est réservée aux commandes validées. Les prérequis, droits d’utilisation et instructions de la version livrée doivent être confirmés avant achat.</p><a id="similar" class="action" href="../recherche/">Voir les solutions du même type</a><a class="action" href="../recherche/">Comparer d’autres solutions</a></section>
+</div></main>
+<script src="public-catalog-feed.js"></script>
+<script>
+"use strict";
+const sku=new URLSearchParams(location.search).get('sku'),$=id=>document.getElementById(id);
+const APP="FLUX-APP-INNOV-6BE4DFBADC046EBC9AF9EC0A8577417EF9607692810BBA3B18FCFBDB0995CF";
+const WEB="FLUX-WEB-INNOV-97FE77F705E6090163630404AA85CB5BA8271814D8C6B1A51928349914C42EE6";
+const workflows={
+ Python:[["Lire les prérequis et ouvrir le programme.","Préparer les données selon le modèle fourni avec la version.","Exécuter le traitement et contrôler le résultat."],"Programme Python : vérifier le système d’exploitation, la version de Python et les dépendances indiquées dans le guide du produit."],
+ Make:[["Vérifier les services et comptes nécessaires.","Importer le scénario dans votre espace Make, puis configurer vos propres connexions.","Tester sur un exemple avant toute exécution réelle."],"Un compte Make et les connexions nécessaires peuvent être requis. L’utilisation réelle peut consommer des crédits ; ceux-ci ne sont pas inclus."],
+ Application:[["Vérifier le format et les appareils compatibles.","Ouvrir ou installer l’application selon son guide.","Utiliser ses fonctions et vérifier les modalités de sauvegarde."],"Les conditions d’installation dépendent de la version : application web, locale ou bureau. Aucune disponibilité sur une boutique d’applications n’est présumée."],
+ Web:[["Vérifier les fonctions présentes et le guide de personnalisation.","Adapter les contenus à votre activité.","Publier chez un hébergeur compatible pour le rendre accessible à vos clients."],"L’hébergement, le nom de domaine et les services externes éventuels ne sont pas automatiquement inclus."]
+};
+const exact={
+ [APP]:[["Créer un dossier et ajouter les contrôles à effectuer.","Renseigner les justificatifs et signaler les blocages.","Consulter l’avancement et exporter une sauvegarde JSON."],"Application locale dans un navigateur. Les données restent locales ; la sauvegarde navigateur dépend de sa disponibilité. Pas d’application native App Store."],
+ [WEB]:[["Configurer votre identité, vos prestations et tarifs indicatifs.","Exporter le site autonome et le publier chez votre hébergeur.","Vos visiteurs sélectionnent les quantités et exportent une demande d’estimation."],"Navigateur et hébergement de fichiers statiques. Le produit n’envoie pas de devis, de formulaire ou de paiement ; la demande reste à transmettre par le visiteur."]
+};
+function addDetail(k,v){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;$('details').append(dt,dd)}
+function renderExample(p){
+ const box=$('example-controls'),out=$('example-output');
+ if(p.sku===APP){
+  $('example-intro').textContent="Vous préparez une passation de dossier. Cochez les trois contrôles fictifs pour voir l’avancement.";
+  for(const name of ["Inventaire des pièces","Vérification des références","Compte rendu préparé"]){const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';label.append(input,' '+name);box.append(label)}
+  const update=()=>{const n=box.querySelectorAll('input:checked').length;out.textContent=n+' / 3 contrôles terminés'+(n===3?' · prêt pour revue humaine':'')};
+  box.addEventListener('change',update);update();
+ }else if(p.sku===WEB){
+  $('example-intro').textContent="Votre visiteur prépare une estimation : une prestation fictive à 25 € l’unité.";
+  const label=document.createElement('label'),input=document.createElement('input');input.type='number';input.min='0';input.max='1000';input.step='1';input.value='2';label.append('Quantité : ',input);box.append(label);
+  const update=()=>{const n=Number(input.value);out.textContent=input.value!==''&&Number.isInteger(n)&&n>=0&&n<=1000?'Estimation indicative : '+new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(n*25):'Saisissez une quantité entière de 0 à 1 000.'};
+  input.addEventListener('input',update);update();
+ }else return;
+ $('example').hidden=false;
+}
+function render(p,checkout){
+ if(!p||p.sku!==sku||typeof p.title!=='string')throw Error('Fiche invalide');
+ $('title').textContent=p.title;document.title=p.title+' — FLUX';
+ $('description').textContent=typeof p.description==='string'&&p.description.trim()?p.description:'Les fonctionnalités détaillées de cette référence restent à confirmer avant achat.';
+ const flow=exact[p.sku]||workflows[p.family];
+ if(flow){for(const step of flow[0]){const li=document.createElement('li');li.textContent=step;$('steps').append(li)}$('requirements').textContent=flow[1]}else $('requirements').textContent='Les modalités d’utilisation doivent être confirmées sur la documentation de la version.';
+ addDetail('Référence',p.sku);addDetail('Technologie',p.family||'Non précisée');
+ const occupation=p.occupation||(Array.isArray(p.occupation_codes)?p.occupation_codes.join(', '):'');
+ if(occupation)addDetail('Métier',occupation);
+ if(p.tier)addDetail('Gamme',p.tier);
+ let price='En attente de validation';
+ if(Number.isInteger(p.price_cents)&&p.price_cents>=0&&typeof p.currency==='string')try{price=new Intl.NumberFormat('fr-FR',{style:'currency',currency:p.currency}).format(p.price_cents/100)}catch{}
+ addDetail('Tarif',price);
+ $('status').textContent='Fiche publiée · achat et livraison non ouverts.';
+ if(checkout){try{const u=new URL(checkout);if(u.protocol==='https:'&&u.hostname==='buy.stripe.com'){$('buy').href=u.href;$('buy').hidden=false;$('status').textContent='Paiement disponible.'}}catch{}}
+ const family=['Python','Make','Application','Web'].includes(p.family)?p.family:'';
+ $('similar').href='../recherche/?state=catalogued'+(family?'&tech='+encodeURIComponent(family):'');
+ renderExample(p);$('product-content').hidden=false;
+}
+(async()=>{try{const r=await fetch('/api/flux-market/product?sku='+encodeURIComponent(sku||''));if(!r.ok)throw Error();const x=await r.json();render(x.product,x.checkout)}catch{try{const model=await FluxPublicCatalogue.open(),p=await model.find(sku);if(!p)throw Error();render(p,null)}catch{$('status').textContent='Fiche indisponible actuellement.'}}})();
+</script></body></html>
