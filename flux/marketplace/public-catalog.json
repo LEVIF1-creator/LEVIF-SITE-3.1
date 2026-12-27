@@ -775,6 +775,19 @@
       "sha256": "e854c57d4a9eebced7d70279e317ccf629a95ea029b37e222f594db548fd26b1"
     },
     {
+      "sku": "FLUX-PY-INNOV-091E24D7787D23283DDC2045558049270F095858404AE9EE8A2170117D4EF299",
+      "title": "Contrôle des indices manquants dans les séries déclarées",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "7a6686f98ef4bfe7e617613b0af5c4aa5c4b707e3bd96f8b2909735f688d6ed0",
+      "occupation_codes": [
+        "I1633"
+      ],
+      "description": "Repère les intervalles non observés dans une plage d’indices explicitement déclarée, les doublons et les observations hors plage, par groupe. Les indices manquants sont des écarts de numérotation à examiner, pas la preuve de documents absents ni d’une irrégularité. Le rapport reste local."
+    },
+    {
       "sku": "FLUX-PY-INNOV-0CE5BE0A640BDB0AA9E987FEE1AE43C8F0C0969DB4B008AB8C527E99D97FFC1E",
       "title": "Comparatif ligne à ligne des versions de devis",
       "brand": "LEVIF FLUX",
