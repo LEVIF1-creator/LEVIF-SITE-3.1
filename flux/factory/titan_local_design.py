@@ -64,8 +64,8 @@ def operational_priority(need_id):
 
 # Only these closed, independently testable families can reach automatic manufacturing.
 PRODUCTION_KINDS=("pipeline","audit","reconcile","formula","compose","group")
-REVIEWED_KINDS=(*PRODUCTION_KINDS,"group_formula","histogram","sequence_gap","terminology","capacity_assignment",standalone.KIND,web.KIND)
-PRODUCTION_CANONICAL=frozenset(("pipeline","audit","reconcile","formula","group_formula","histogram","sequence_gap","terminology","capacity_assignment",*formats.KINDS))
+REVIEWED_KINDS=(*PRODUCTION_KINDS,"group_formula","histogram","sequence_gap","terminology","capacity_assignment","error_budget",standalone.KIND,web.KIND)
+PRODUCTION_CANONICAL=frozenset(("pipeline","audit","reconcile","formula","group_formula","histogram","sequence_gap","terminology","capacity_assignment","error_budget",*formats.KINDS))
 
 # Adapted to declarative contracts from the existing ECC integration branch:
 # a73a25ae089b43aa59eb516204582224af13cb2d, upstream/agents/planner.md and
@@ -99,6 +99,7 @@ def need_supported_kinds(title,benefit,feedback=()):
     if group and reduction and row_calc:kinds.add("group_formula")
     if row_calc:kinds.add("compose")
     if histogram_need(title,benefit):kinds.add("histogram")
+    if error_budget_need(title,benefit):return {"no_fit","error_budget"}
     if capacity_need(title,benefit):return {"no_fit","capacity_assignment"}
     if terminology_need(title,benefit):return {"no_fit","terminology"}
     if sequence_gap_need(title,benefit):return {"no_fit","sequence_gap"}
@@ -120,6 +121,10 @@ def need_supported_kinds(title,benefit,feedback=()):
 
 NO_FIT_GAPS=("missing_data_contract","numeric_operation","temporal_logic","optimization","text_processing",
     "file_processing","state_transition","interactive_application","public_website","external_service","other")
+
+def error_budget_need(title,benefit):
+    from titan_discovery import PUBLIC_ERROR_BUDGET_NEED
+    return (title,benefit)==PUBLIC_ERROR_BUDGET_NEED[1:3]
 
 def capacity_need(title,benefit):
     from titan_discovery import PUBLIC_CAPACITY_NEED
@@ -219,6 +224,7 @@ def reviewed_format(memory,kinds=None):
     alternatives.append(branch("sequence_gap"))
     alternatives.append(branch("terminology"))
     alternatives.append(branch("capacity_assignment"))
+    alternatives.append(branch("error_budget"))
     alternatives.append(branch(standalone.KIND))
     alternatives.append(branch(web.KIND))
     # New structured generation always classifies a missing capability.
@@ -302,6 +308,8 @@ def compiler_review_context(spec):
     preview="\n".join(fixture.splitlines()[:4])
     output_preview=expected[:4]
     calculation={}
+    if spec["kind"]=="error_budget":
+        calculation={"operation":"Compute exact time-based SLO error budget from declared target and window; union observed and failure intervals, determine residual range including unknown minutes and observed burn ratio. No automatic release decisions or live monitoring."}
     if spec["kind"]=="capacity_assignment":
         calculation={"operation":"Allocate indivisible lots across declared anonymous service pools with exact language-pair/role eligibility and shared integer capacities. Maximize covered lots then work units, deterministic tie break, no real assignments or individual evaluation."}
     if spec["kind"]=="terminology":
@@ -325,7 +333,7 @@ def compiler_review_context(spec):
 
 def review_pending(db,limit,model,should_continue,before_request=lambda:True):
     """Review persisted proposals before intake. An advisory pass never certifies code."""
-    from titan_discovery import exact_sequence_source,exact_terminology_source,exact_capacity_source
+    from titan_discovery import exact_sequence_source,exact_terminology_source,exact_capacity_source,exact_error_budget_source
     now=time.time()
     rows=db.execute("""SELECT need_id,proposal_sha256,contract,trace,context,attempts,role_revision
         FROM ecc_design_reviews WHERE status='pending' AND retry_after<=?
@@ -352,7 +360,7 @@ def review_pending(db,limit,model,should_continue,before_request=lambda:True):
             result["rejected"]+=1
             reason("invalid_snapshot")
             continue
-        if spec.get("kind") not in PRODUCTION_CANONICAL or (spec.get("kind")=="histogram" and not histogram_need(data.get("title"),data.get("benefit"))) or (spec.get("kind")=="sequence_gap" and not (sequence_gap_need(data.get("title"),data.get("benefit")) and exact_sequence_source(db,key))) or (spec.get("kind")=="terminology" and not (terminology_need(data.get("title"),data.get("benefit")) and exact_terminology_source(db,key))) or (spec.get("kind")=="capacity_assignment" and not (capacity_need(data.get("title"),data.get("benefit")) and exact_capacity_source(db,key))) or (spec.get("kind")==standalone.KIND and not handover_need(data.get("title"),data.get("benefit"))) or (spec.get("kind")==web.KIND and not quote_site_need(data.get("title"),data.get("benefit"))):
+        if spec.get("kind") not in PRODUCTION_CANONICAL or (spec.get("kind")=="histogram" and not histogram_need(data.get("title"),data.get("benefit"))) or (spec.get("kind")=="sequence_gap" and not (sequence_gap_need(data.get("title"),data.get("benefit")) and exact_sequence_source(db,key))) or (spec.get("kind")=="terminology" and not (terminology_need(data.get("title"),data.get("benefit")) and exact_terminology_source(db,key))) or (spec.get("kind")=="capacity_assignment" and not (capacity_need(data.get("title"),data.get("benefit")) and exact_capacity_source(db,key))) or (spec.get("kind")=="error_budget" and not (error_budget_need(data.get("title"),data.get("benefit")) and exact_error_budget_source(db,key))) or (spec.get("kind")==standalone.KIND and not handover_need(data.get("title"),data.get("benefit"))) or (spec.get("kind")==web.KIND and not quote_site_need(data.get("title"),data.get("benefit"))):
             # Preserve the proposal and trace, but do not spend a scarce review request
             # on a family that the existing automatic admission gate cannot approve.
             with db:
@@ -531,7 +539,7 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
                 except (ValueError,TypeError,KeyError):pass
             kinds=need_supported_kinds(title,benefit,feedback)
             if "sequence_gap" in kinds:
-                from titan_discovery import exact_sequence_source,exact_terminology_source,exact_capacity_source
+                from titan_discovery import exact_sequence_source,exact_terminology_source,exact_capacity_source,exact_error_budget_source
                 if not exact_sequence_source(db,key):kinds.discard("sequence_gap")
             if "terminology" in kinds:
                 from titan_discovery import exact_terminology_source
@@ -539,6 +547,9 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
             if "capacity_assignment" in kinds:
                 from titan_discovery import exact_capacity_source
                 if not exact_capacity_source(db,key):kinds.discard("capacity_assignment")
+            if "error_budget" in kinds:
+                from titan_discovery import exact_error_budget_source
+                if not exact_error_budget_source(db,key):kinds.discard("error_budget")
             reviewed_schema=reviewed_format(memory,kinds)
             offered={b["properties"]["kind"]["enum"][0] for b in reviewed_schema["oneOf"]}
             details={
@@ -553,6 +564,7 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
               "sequence_gap":"Sequence_gap: declared inclusive first/last integer indices per document group; observed indices. Reports contiguous absent expected intervals, duplicates and observations outside range. No interpretation of missing documents or legality. Supply actual bounds.",
               "terminology":"Terminology: explicit local glossary source phrases and approved target alternatives by concept plus paired source/target segment text for declared fr/en/de/es/it/pt/nl pair. Exact normalized token match, nonoverlapping counts and missing equivalents for review. Does not translate, judge language quality or infer equivalents.",
               "capacity_assignment":"Capacity_assignment: declared anonymous service pools with shared integer effort budgets, exact language-pair and role eligibility, indivisible lots. Maximize complete lots then covered workload within capacity, report uncovered lots. No employment evaluation, real assignment or inferred habilitation.",
+              "error_budget":"Error_budget: time-based SLO using declared window and target ppm, combine observed and failed intervals without double counting. Failure must be observed; unknown duration affects exact residual bounds. Observed burn ratio only if defined. No live monitoring or action.",
               standalone.KIND:"Handover_app: independent interactive offline browser application, create/rename one plan, add up to 100 controls, require evidence references and blocking reasons, reopen controls, report progress for human review, validated JSON import/export and local draft storage when available. Not a CSV workflow; no network, automatic approval or variant of another program.",
               web.KIND:"Quote_site: configurable static professional estimation site. Configure real declared service labels, indicative unit prices in EUR cents and maximum quantities locally; export standalone index.html. Visitors enter quantities, see exact line totals and indicative total, and download a JSON request not transmitted. No payment, tax calculation, binding quote, sent form or external service. Choose only when this complete capability fits the concrete need."
             }
@@ -646,12 +658,12 @@ def recover_exact_review_candidate(db):
     if db.execute("SELECT 1 FROM ecc_design_reviews WHERE status='pending' LIMIT 1").fetchone():return 0
     columns={r[1] for r in db.execute("PRAGMA table_info(discovery_needs)")}
     if not {"id","occupation","title","benefit","source_revision"}<=columns:return 0
-    for occupation,title,benefit,kind in (*discovery.AUTONOMOUS_RESEARCHED_NEEDS,*discovery.PUBLIC_SEQUENCE_NEEDS,discovery.PUBLIC_TERMINOLOGY_NEED,discovery.PUBLIC_CAPACITY_NEED):
+    for occupation,title,benefit,kind in (*discovery.AUTONOMOUS_RESEARCHED_NEEDS,*discovery.PUBLIC_SEQUENCE_NEEDS,discovery.PUBLIC_TERMINOLOGY_NEED,discovery.PUBLIC_CAPACITY_NEED,discovery.PUBLIC_ERROR_BUDGET_NEED):
         key=hashlib.sha256(json.dumps([occupation,title,benefit],ensure_ascii=False).encode()).hexdigest()
         if discovery.AUTONOMOUS_ROUTE_IDS.get(key)!=(occupation,kind):continue
         # These immutable research source revisions were used on already installed PCs.
         versions={discovery.AUTONOMOUS_RESEARCHED_REVISION}
-        if kind in ("sequence_gap","terminology","capacity_assignment"):versions=set(discovery.PUBLIC_SEQUENCE_SOURCE_REVISIONS)
+        if kind in ("sequence_gap","terminology","capacity_assignment","error_budget"):versions=set(discovery.PUBLIC_SEQUENCE_SOURCE_REVISIONS)
         if kind in ("histogram",standalone.KIND):versions.add("research:449323f4a012cf12b82045271364a8f1b01c320df933ac2761379177c5dd4299")
         if kind=="histogram":versions.add("research:9f310d18d4fe9a2a32e5b6495cc6742128926c9ac698bbf4f6ff408ba538dfec")
         row=db.execute("""SELECT a.design_revision,a.status,a.attempts,a.retry_after,n.source_revision
