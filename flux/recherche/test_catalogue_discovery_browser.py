@@ -9,11 +9,19 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[2]
+# Bind fixture identities to the actual catalog, not a copied hash.
+real_products = json.loads((ROOT / "flux/marketplace/public-catalog.json").read_text(encoding="utf-8"))["products"]
+def standalone_sku(prefix, title):
+    matches = [p["sku"] for p in real_products if p["sku"].startswith(prefix) and p["title"] == title]
+    assert len(matches) == 1, (prefix, title)
+    return matches[0]
+WEB_SKU = standalone_sku("FLUX-WEB-INNOV-", "Site configurable d’estimation de prestations")
+APP_SKU = standalone_sku("FLUX-APP-INNOV-", "Dossier de clôture et passation : liste de contrôle interactive")
 products = [
-    dict(sku="FLUX-WEB-INNOV-97FE77F705E6090163630404AA85CB5BA8271814D8C6B1A51928349914C42EE6", title="Site configurable d’estimation de prestations", family="Web",
+    dict(sku=WEB_SKU, title="Site configurable d’estimation de prestations", family="Web",
          description="Estimation de prix pour les visiteurs", occupation_codes=["D1401"],
          status="technical_candidate", payment_enabled=False),
-    dict(sku="FLUX-APP-INNOV-6BE4DFBADC046EBC9AF9EC0A8577417EF9607692810BBA3B18FCFBDB0995CF", title="Dossier de clôture et passation : liste de contrôle interactive",
+    dict(sku=APP_SKU, title="Dossier de clôture et passation : liste de contrôle interactive",
          family="Application", description="Liste de contrôles, export local", occupation_codes=["M1402"],
          status="technical_candidate", payment_enabled=False),
 ] + [
@@ -71,7 +79,7 @@ try:
             expect(page.locator("#live-results h3")).to_have_text("Site configurable d’estimation de prestations")
             expect(page.locator("#live-results")).to_contain_text("achat non ouvert")
             expect(page.locator("#legacy-catalogue")).not_to_be_visible()
-            expect(page.locator("#live-results a")).to_have_attribute("href", "/flux/marketplace/produit.html?sku=FLUX-WEB-INNOV-97FE77F705E6090163630404AA85CB5BA8271814D8C6B1A51928349914C42EE6")
+            expect(page.locator("#live-results a")).to_have_attribute("href", "/flux/marketplace/produit.html?sku="+WEB_SKU)
             page.locator("#live-results button").click()
             expect(page.locator("#shortlist")).to_contain_text("Site configurable")
             expect(page.locator("#live-results button")).to_have_attribute("aria-pressed","true")
