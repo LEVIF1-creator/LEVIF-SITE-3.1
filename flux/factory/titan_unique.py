@@ -285,3 +285,72 @@ def verify_sequence_gap(spec,definition):
         for i,bad in enumerate(invalids):run(bad,f"bad{i}",False)
     fingerprint=hashlib.sha256(json.dumps(table(expected),separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
     return {"validator":SEQUENCE_VALIDATOR_VERSION,"code_sha256":digest_source(definition),"fingerprint":fingerprint,"cases":123+len(invalids),"valid_cases":123,"rows":len(rows),"output_rows":len(expected),"stress_rows":20000}
+
+TERMINOLOGY_VALIDATOR_VERSION="terminology-v1-slice-dp-corpus-1"
+def verify_terminology(spec,definition):
+    """Independent naive matching and dynamic program for nonoverlapping spans."""
+    import re,unicodedata
+    from build_utilities import source
+    from titan_intelligence import TERMINOLOGY_HEADER,TERMINOLOGY_COLUMNS
+    if spec!={"kind":"terminology"} or definition[:2]!=(TERMINOLOGY_HEADER,TERMINOLOGY_COLUMNS):raise ValueError("invalid terminology contract")
+    def tok(s):return tuple(re.findall(r'\w+|[^\w\s]',unicodedata.normalize('NFC',unicodedata.normalize('NFC',s).casefold())))
+    def hits(hay,needle):return {(i,i+len(needle)) for i in range(len(hay)-len(needle)+1) if hay[i:i+len(needle)]==needle}
+    def maximum(hay,intervals):
+        ends={}
+        for a,b in intervals:ends.setdefault(b,[]).append(a)
+        dp=[0]*(len(hay)+1)
+        for j in range(1,len(dp)):dp[j]=max([dp[j-1]]+[dp[a]+1 for a in ends.get(j,[])])
+        return dp[-1]
+    def oracle(rows):
+        glossary={};result=[]
+        for kind,key,sl,tl,s,t in rows:
+            if kind=='term':glossary.setdefault((sl,tl,key),(tok(s),[]))[1].append(tok(t))
+        for kind,key,sl,tl,s,t in rows:
+            if kind!='segment':continue
+            a,b=tok(s),tok(t);sub=[]
+            for (src,dst,term),(phrase,targets) in glossary.items():
+                if (src,dst)!=(sl,tl):continue
+                n=maximum(a,hits(a,phrase))
+                if not n:continue
+                m=maximum(b,set().union(*(hits(b,v) for v in targets)))
+                sub.append((key,term,n,m,'missing_target' if not m else 'present' if n==m else 'occurrence_review'))
+            result.extend(sub or [(key,'',0,0,'no_glossary_term')])
+        return result
+    rng=random.Random(2743);rows=[];expected=[]
+    for i in range(120):
+        case=[]
+        for j in range(12):
+            phrase=f'm{i}w{j}' if j%2 else f'm{i}w{j} terme';target=f't{i}w{j}'
+            case.extend([('term',f'T{i}-{j}','fr','en',phrase,target),('term',f'T{i}-{j}','fr','en',phrase,target+' ext')])
+        for k in range(20):
+            xs=' '.join(rng.choice([f'm{i}w{j}',f'm{i}w{j} terme',f'xm{i}w{j}']) for j in rng.sample(range(12),5))
+            ys=' '.join(rng.choice([f't{i}w{j}',f't{i}w{j} ext',f'xt{i}w{j}']) for j in rng.sample(range(12),5))
+            case.append(('segment',f'S{i:03}-{k:02}','fr','en',xs,ys))
+        expected.extend(oracle(case));rows.extend(case)
+    rng.shuffle(rows)
+    def table(items):return [TERMINOLOGY_COLUMNS.split(',')]+[[str(v) for v in row] for row in sorted(items)]
+    explicit=[('term','T1','fr','en','café','coffee'),('term','T1','fr','en','CAFÉ','coffee shop'),('term','T2','fr','en','carte bleue','credit card'),('term','T3','de','en','Straße','street'),('term','T4','en','fr','very very','carte bleue'),('term','T4','en','fr','very very','bleue'),('segment','S1','fr','en','CAFE\u0301, carte bleue, café.','Coffee shop, credit card.'),('segment','S2','fr','en','cafétéria, carte bleuette','coffee'),('segment','S3','de','en','STRASSE','street'),('segment','S4','fr','en','café','coffees'),('segment','S5','fr','en','café',''),('segment','S6','en','fr','very very very','carte bleue')]
+    bulk=[('term',f'T{i:04d}','fr','en',f'mot{i:04d}',f'word{i:04d}') for i in range(5000)]+[('segment',f'S{i:05d}','fr','en',f'mot{i%5000:04d}',f'word{i%5000:04d}' if i%2 else 'absent') for i in range(15000)]
+    bulk_expected=[(f'S{i:05d}',f'T{i%5000:04d}',1,i%2,'present' if i%2 else 'missing_target') for i in range(15000)]
+    with tempfile.TemporaryDirectory() as d:
+        root=Path(d);app=root/'app.py';app.write_text(source(definition[0],definition[1],definition[4]),encoding='utf8')
+        def run(items,name,valid=True):
+            inp=root/(name+'.csv');out=root/(name+'-result.csv')
+            with inp.open('w',encoding='utf8',newline='') as f:csv.writer(f).writerows([TERMINOLOGY_HEADER.split(',')]+items)
+            before=hashlib.sha256(inp.read_bytes()).hexdigest()
+            proc=subprocess.run([sys.executable,'-I',str(app),str(inp),str(out)],cwd=root,timeout=30,capture_output=True)
+            if hashlib.sha256(inp.read_bytes()).hexdigest()!=before:raise ValueError('input modified')
+            if not valid:
+                if proc.returncode==0 or out.exists():raise ValueError('invalid terminology input accepted')
+                return None
+            if proc.returncode or not out.is_file():raise ValueError('independent terminology execution failed: '+proc.stderr.decode('utf8',errors='replace')[-200:])
+            with out.open(encoding='utf8',newline='') as f:return list(csv.reader(f))
+        for items,want,name in ((rows,expected,'random'),(list(reversed(rows)),expected,'reverse'),(explicit,oracle(explicit),'unicode'),(bulk,bulk_expected,'stress'),([],[],'empty')):
+            if run(items,name)!=table(want):raise ValueError('terminology oracle mismatch: '+name)
+        term=('term','A','fr','en','café','coffee');seg=('segment','S','fr','en','café','coffee')
+        invalids=[[term,term],[term,('term','B','fr','en','CAFÉ','espresso')],[term,('term','A','fr','en','autre','coffee')],[term,seg,seg],[('term','!','fr','en','café','coffee')],[term,('segment','S','fr','ja','café','x')],[term,('segment','S','de','en','Straße','street')],[('term','A','fr','en','a\x00','a')],[('term','A','fr','en','a','')],[('term','A','fr','en','a',' '.join(['a']*17))]]
+        for i,bad in enumerate(invalids):run(bad,f'bad{i}',False)
+        bounded=[('term','T','fr','en',' '.join(['a']*16),'b')]+[('segment',f'LONG{i}','fr','en',' '.join(['a']*100),'b') for i in range(7500)]
+        run(bounded,'work_limit',False)
+    fingerprint=hashlib.sha256(json.dumps(table(expected),separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+    return {'validator':TERMINOLOGY_VALIDATOR_VERSION,'code_sha256':digest_source(definition),'fingerprint':fingerprint,'cases':125+len(invalids),'valid_cases':124,'rows':len(rows),'output_rows':len(expected),'stress_rows':20000}

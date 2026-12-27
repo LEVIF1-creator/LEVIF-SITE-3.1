@@ -1978,6 +1978,84 @@ class PilotQualificationTests(unittest.TestCase):
                 self.assertIsNone(p.product_stress_snapshot(state,125))
                 if os.name=='nt':self.assertEqual(q.private_encryption_candidates(state,private),[])
 
+    def test_autonomous_terminology_exact_stress_and_private_customer_pack(self):
+        import io,os,sqlite3,build_utilities,titan_innovation,titan_design,titan_build,factory,factory_control,titan_discovery,titan_local_design,legacy_titan_qualification as q,zlib
+        from contextlib import closing
+        from unittest.mock import MagicMock
+        def response(value):
+            r=MagicMock()
+            r.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps(value)}).encode()
+            return r
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve();state=root/'data';state.mkdir();private=root/'private'/'commerce-staging'
+            definition=next(x for x in p.PRODUCT_PROFILES if x[0]=='terminology');name=p.TERMINOLOGY_WORKFLOW;sku='FLUX-PY-INNOV-'+definition[2]
+            spec={'kind':'terminology'}
+            resources={'available_memory_bytes':4*factory_control.GIB,'disk_free_bytes':10*factory_control.GIB,'cpu_count':4,'load_per_cpu':0.1}
+            with closing(sqlite3.connect(state/'titan-queue.db')) as db,patch.dict(build_utilities.PROGRAMS,{},clear=True),patch.object(factory_control,'resource_snapshot',return_value=resources),patch.object(q.control,'private_staging_root',return_value=(private,'test')):
+                job,title,benefit,kind=titan_discovery.PUBLIC_TERMINOLOGY_NEED
+                need=titan_discovery.PUBLIC_TERMINOLOGY_ID
+                source_revision=sorted(titan_discovery.PUBLIC_SEQUENCE_SOURCE_REVISIONS)[0]
+                db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,occupation TEXT,title TEXT,benefit TEXT,source_revision TEXT)")
+                db.execute("INSERT INTO discovery_needs VALUES(?,?,?,?,?)",(need,job,title,benefit,"unverified"))
+                titan_local_design.run(db,limit=1,review_enabled=True,should_continue=lambda:False)
+                with db:db.execute("INSERT INTO local_design_attempts VALUES(?,'no_fit',1,0,11)",(need,))
+                self.assertEqual(titan_local_design.recover_exact_review_candidate(db),0)
+                with db:db.execute("UPDATE discovery_needs SET source_revision=? WHERE id=?",(source_revision,need))
+                self.assertEqual(titan_local_design.recover_exact_review_candidate(db),1)
+                self.assertEqual(db.execute("SELECT status FROM ecc_design_reviews").fetchone(),("pending",))
+                self.assertEqual(db.execute("SELECT count(*) FROM innovation_needs").fetchone()[0],0)
+                self.assertNotIn("terminology",titan_local_design.need_supported_kinds("Document","Donner un titre"))
+                with patch('titan_local_design.urllib.request.urlopen',return_value=response({'decision':'accept','reason':'fit'})):
+                    self.assertEqual(titan_local_design.review_pending(db,1,'fixture',lambda:True)['accepted'],1)
+                self.assertEqual(titan_innovation.evaluate_pending(db,state)['fixture_passed'],1)
+                self.assertEqual(titan_innovation.auto_review(db,{},{})['approved'],1)
+                titan_design.seed(db);batch=titan_build.run(db,state,factory.inspect,factory.privacy_gate);self.assertEqual(len(batch),1);self.assertTrue(batch[0]['built'])
+                self.assertIsNone(p.resolve_profile(state,definition))
+                with patch.object(factory,'STATE',state),patch.object(factory,'discover',return_value=[]),patch.object(p,'qualify_one_product'):
+                    factory.cycle(publish=False)
+                resolved=p.resolve_profile(state,definition);self.assertIsNotNone(resolved)
+                self.assertNotIn(name,q.profiles_for_state(state))
+                p.qualify_one_product(state,factory_control.defaults())
+                proof=p.product_quality_snapshot(state,123,40);self.assertIsNotNone(proof)
+                self.assertEqual(proof['receipts'][0][:4],['terminology',resolved[3],5000,4000])
+                self.assertNotIn(name,q.profiles_for_state(state))
+                p.qualify_one_product(state,factory_control.defaults())
+                stress=p.product_stress_snapshot(state,124)
+                self.assertEqual((stress['expected'],stress['passed'],stress['rows'],stress['results']),(len(p.PRODUCT_PROFILES),1,20000,16000))
+                self.assertEqual(stress['last'][:4],['terminology',resolved[3],20000,16000]);self.assertEqual(stress['last'][5],6)
+                self.assertLessEqual(len(zlib.compress(json.dumps(proof,separators=(',',':')).encode(),9)),446)
+                self.assertLessEqual(len(zlib.compress(json.dumps(stress,separators=(',',':')).encode(),9)),446)
+                source=state/'output'/'utilities'/(sku+'.zip');raw=source.read_bytes()
+                if os.name!='nt':
+                    self.assertNotIn(name,q.profiles_for_state(state))
+                    # Test-only Windows evidence simulation, never an actual Windows claim.
+                    for path in (state/'product-qualification.json',state/'product-stress.json'):
+                        doc=json.loads(path.read_bytes());doc['products']['terminology']['windows']=True;q.control.atomic_json(path,doc)
+                profile=q.profiles_for_state(state)[name]
+                self.assertEqual(profile['kind'],'terminology')
+                self.assertEqual(profile['contract'],spec)
+                self.assertEqual((profile['archive_sha256'],profile['input_rows'],profile['output_rows']),(resolved[3],5000,4000))
+                candidate=q.prepare(raw,name,factory.inspect_members,factory.privacy_gate,spec=spec,profile=profile)
+                pack=q.verify(candidate,name,factory.inspect_members,factory.privacy_gate,spec=spec,profile=profile)
+                self.assertEqual(pack['checks'],15)
+                self.assertFalse(pack['payment_enabled'])
+                with zipfile.ZipFile(io.BytesIO(candidate)) as archive:
+                    self.assertTrue({'MODELE.csv','RESULTAT-EXEMPLE.csv','GUIDE-FR.txt'}<=set(archive.namelist()))
+                if os.name=='nt':
+                    with patch.dict(os.environ,{'GITHUB_ACTIONS':'false'}):
+                        self.assertTrue(q.tick(state,root,q.control.defaults(),factory.inspect_members,factory.privacy_gate))
+                        result=q.records(state)[name];self.assertEqual(result['checks'],15)
+                        self.assertEqual(q.snapshot(state,result['updated_at'])['passed'],1)
+                        self.assertEqual(len(q.private_encryption_candidates(state,private)),1)
+                self.assertEqual(source.read_bytes(),raw)
+                feed=json.loads((state/'public-catalog.json').read_text())
+                self.assertEqual(len(feed['products']),1);self.assertFalse(feed['products'][0]['payment_enabled'])
+                with db:db.execute("UPDATE capability_reviews SET code_sha256='stale' WHERE id=?",(definition[2].lower(),))
+                self.assertNotIn(name,q.profiles_for_state(state))
+                self.assertIsNone(p.product_quality_snapshot(state,125,40))
+                self.assertIsNone(p.product_stress_snapshot(state,125))
+                if os.name=='nt':self.assertEqual(q.private_encryption_candidates(state,private),[])
+
 if __name__=="__main__":unittest.main()
 
 

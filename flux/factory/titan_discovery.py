@@ -189,6 +189,14 @@ def exact_sequence_source(db,key):
     row=db.execute("SELECT occupation,title,benefit,source_revision FROM discovery_needs WHERE id=?",(key,)).fetchone()
     return bool(row and row[:3]==expected[:3] and row[3] in PUBLIC_SEQUENCE_SOURCE_REVISIONS)
 
+PUBLIC_TERMINOLOGY_NEED=("E1120","Controle termes","Après traduction, signaler si un terme source recensé n’a pas son équivalent standard dans la cible.","terminology")
+PUBLIC_TERMINOLOGY_ID=hashlib.sha256(json.dumps(list(PUBLIC_TERMINOLOGY_NEED[:3]),ensure_ascii=False).encode()).hexdigest()
+AUTONOMOUS_ROUTE_IDS[PUBLIC_TERMINOLOGY_ID]=(PUBLIC_TERMINOLOGY_NEED[0],PUBLIC_TERMINOLOGY_NEED[-1])
+def exact_terminology_source(db,key):
+    if key!=PUBLIC_TERMINOLOGY_ID or "source_revision" not in {r[1] for r in db.execute("PRAGMA table_info(discovery_needs)")}:return False
+    row=db.execute("SELECT occupation,title,benefit,source_revision FROM discovery_needs WHERE id=?",(key,)).fetchone()
+    return bool(row and row[:3]==PUBLIC_TERMINOLOGY_NEED[:3] and row[3] in PUBLIC_SEQUENCE_SOURCE_REVISIONS)
+
 RESEARCHED_ROUTE_IDS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest() for job,title,benefit,_ in RESEARCHED_NEEDS}
 SPECIFIC_ROUTES={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():workflow
                  for job,title,benefit,workflow in (*SPECIFIC_NEEDS,*RESEARCHED_NEEDS)}
@@ -266,6 +274,7 @@ def public_specific_occupations(db):
             result.setdefault("FLUX-PY-INNOV-"+contract.upper(),set()).add(job)
     for need,(job,kind) in AUTONOMOUS_ROUTE_IDS.items():
         if kind=="sequence_gap" and not exact_sequence_source(db,need):continue
+        if kind=="terminology" and not exact_terminology_source(db,need):continue
         for contract,raw,occupation in db.execute("""SELECT i.id,i.contract,n.occupation
             FROM discovery_needs n JOIN discovery_contract_links l ON l.need_id=n.id
             JOIN innovation_needs i ON i.id=l.contract_id WHERE n.id=? AND i.status='design_approved'""",(need,)):
