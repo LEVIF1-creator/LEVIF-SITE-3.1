@@ -579,3 +579,71 @@ def verify_ticket_classifier(spec,definition):
         for i,bad in enumerate(invalids):run(bad,f'bad{i}',False)
     fingerprint=hashlib.sha256(json.dumps(table(expected),separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
     return {'validator':TICKET_CLASSIFIER_VALIDATOR_VERSION,'code_sha256':digest_source(definition),'fingerprint':fingerprint,'cases':516,'valid_cases':506,'rows':len(rows),'output_rows':len(expected),'stress_rows':20000}
+
+
+PRICE_GRID_VALIDATOR_VERSION="price-grid-v1-independent-version-match-1"
+def verify_price_grid(spec,definition):
+    """Independent sort/group oracle on exact tariffs, no currency conversion."""
+    import csv,json,random,tempfile,subprocess,sys
+    from pathlib import Path
+    from build_utilities import source
+    from titan_intelligence import PRICE_GRID_HEADER,PRICE_GRID_COLUMNS
+    if spec!={"kind":"price_grid"} or definition[:2]!=(PRICE_GRID_HEADER,PRICE_GRID_COLUMNS):raise ValueError("invalid price grid definition")
+    def oracle(records):
+        if not records:return []
+        result=[]
+        versions={side:next(r[1] for r in records if r[0]==side) for side in ('old','new')}
+        from itertools import groupby
+        for line,group in groupby(sorted(records,key=lambda r:r[2]),lambda r:r[2]):
+            group=list(group);left=[r for r in group if r[0]=='old'];right=[r for r in group if r[0]=='new']
+            lp=int(left[0][7]) if len(left)==1 else '';rp=int(right[0][7]) if len(right)==1 else '';delta='';m=''
+            if max(len(left),len(right))>1:st='ambiguous_duplicate'
+            elif len(left)==0:st='added'
+            elif len(right)==0:st='removed'
+            else:
+                l,r=left[0],right[0];diff=[name for i,name in enumerate(('currency','unit','conditions','base_quantity'),3) if (int(l[i])!=int(r[i]) if i==6 else l[i]!=r[i])]
+                if diff:st='not_comparable';m='+'.join(diff)
+                else:
+                    delta=rp-lp
+                    st=('decreased','unchanged','increased')[(delta>0)-(delta<0)+1]
+            result.append((line,versions['old'],versions['new'],len(left),len(right),lp,rp,delta,st,m))
+        return result
+
+    example=[('old', 'V1', 'A', 'EUR', 'piece', 'STD', '1', '100'), ('new', 'V2', 'A', 'EUR', 'piece', 'STD', '1', '125'), ('old', 'V1', 'B', 'EUR', 'lot', 'STD', '10', '1000'), ('new', 'V2', 'B', 'USD', 'lot', 'STD', '10', '900'), ('old', 'V1', 'C', 'EUR', 'piece', 'STD', '1', '50'), ('new', 'V2', 'D', 'EUR', 'piece', 'STD', '1', '80')]
+    rng=random.Random(9217)
+    rows=list(example)
+    for i in range(300):
+        key=f"R{i:04d}";price=rng.randrange(100000);qty=str(rng.randrange(1,100))
+        a=('old','V1',key,'EUR','piece','STD',qty,str(price))
+        b=('new','V2',key,'EUR' if i%5 else 'USD','piece' if i%7 else 'lot','STD' if i%11 else 'PROMO',qty if i%13 else str(int(qty)+1),str(rng.randrange(100000)))
+        rows.append(a)
+        if i%17:rows.append(b)
+        if i%19==0:rows.append(a)
+    expected=oracle(rows);rng.shuffle(rows)
+    bulk=[]
+    for i in range(10000):
+        key=f"Q{i:05d}";p=i%10000
+        bulk.extend([('old','V1',key,'EUR','piece','STD','1',str(p)),('new','V2',key,'EUR' if i%4 else 'USD','piece','STD','1',str(p+1))])
+    def table(items):return [PRICE_GRID_COLUMNS.split(',')]+[[str(v) for v in row] for row in items]
+    with tempfile.TemporaryDirectory() as d:
+        root=Path(d);app=root/'app.py';app.write_text(source(definition[0],definition[1],definition[4]),encoding='utf8')
+        def run(items,name,valid=True):
+            inp=root/(name+'.csv');out=root/(name+'-result.csv')
+            with inp.open('w',encoding='utf8',newline='') as f:csv.writer(f).writerows([PRICE_GRID_HEADER.split(',')]+items)
+            before=hashlib.sha256(inp.read_bytes()).hexdigest()
+            proc=subprocess.run([sys.executable,'-I',str(app),str(inp),str(out)],cwd=root,timeout=30,capture_output=True)
+            if hashlib.sha256(inp.read_bytes()).hexdigest()!=before:raise ValueError('input modified')
+            if not valid:
+                if proc.returncode==0 or out.exists():raise ValueError('invalid price table accepted')
+                return None
+            if proc.returncode or not out.is_file():raise ValueError('independent price grid execution failed')
+            with out.open(encoding='utf8',newline='') as f:return list(csv.reader(f))
+        for items,want,name in ((rows,expected,'random'),(list(reversed(rows)),expected,'reverse'),(example,oracle(example),'fixture'),(bulk,oracle(bulk),'stress'),([],[],'empty')):
+            if run(items,name)!=table(want):raise ValueError('price grid oracle mismatch: '+name)
+        base=list(example[0]);invalid=[]
+        for index,value in ((0,'other'),(1,'V3'),(2,'=unsafe'),(3,'eur'),(4,''),(5,'all conditions'),(6,'0'),(6,'1.2'),(7,'-1'),(7,'1000000000001')):
+            modified=base.copy();modified[index]=value;invalid.append(example+[tuple(modified)])
+        invalid.extend([[row for row in example if row[0]=='old'],[tuple([row[0],'V1',*row[2:]]) for row in example]])
+        for i,bad in enumerate(invalid):run(bad,f'bad{i}',False)
+    fingerprint=hashlib.sha256(json.dumps(table(expected),separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+    return {'validator':PRICE_GRID_VALIDATOR_VERSION,'code_sha256':digest_source(definition),'fingerprint':fingerprint,'cases':312,'valid_cases':300,'rows':len(rows),'output_rows':len(expected),'stress_rows':20000}

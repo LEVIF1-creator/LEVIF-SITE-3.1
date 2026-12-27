@@ -521,6 +521,9 @@ def exact_metadata():
     from titan_intelligence import TICKET_CLASSIFIER_TITLE,TICKET_CLASSIFIER_DESCRIPTION
     key=hashlib.sha256(b'{"kind":"ticket_classifier"}').hexdigest().upper()
     result["FLUX-PY-INNOV-"+key]=(TICKET_CLASSIFIER_TITLE,TICKET_CLASSIFIER_DESCRIPTION,TICKET_CLASSIFIER_TITLE)
+    from titan_intelligence import PRICE_GRID_TITLE,PRICE_GRID_DESCRIPTION
+    key=hashlib.sha256(b'{"kind":"price_grid"}').hexdigest().upper()
+    result["FLUX-PY-INNOV-"+key]=(PRICE_GRID_TITLE,PRICE_GRID_DESCRIPTION,PRICE_GRID_TITLE)
     from pathlib import Path
     profiles=json.loads(Path(__file__).with_name('legacy-titan-profiles.json').read_text(encoding='utf8'))
     for workflow,(title,desc) in LEGACY_CUSTOMER_COPY.items():
