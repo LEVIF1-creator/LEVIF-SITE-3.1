@@ -506,6 +506,9 @@ def exact_metadata():
     raw=json.dumps({"kind":"sequence_gap"},sort_keys=True,separators=(",",":"))
     sku="FLUX-PY-INNOV-"+hashlib.sha256(raw.encode()).hexdigest().upper()
     result[sku]=(SEQUENCE_TITLE,SEQUENCE_DESCRIPTION,SEQUENCE_TITLE)
+    from titan_intelligence import TERMINOLOGY_TITLE,TERMINOLOGY_DESCRIPTION
+    key=hashlib.sha256(b'{"kind":"terminology"}').hexdigest().upper()
+    result["FLUX-PY-INNOV-"+key]=(TERMINOLOGY_TITLE,TERMINOLOGY_DESCRIPTION,TERMINOLOGY_TITLE)
     from pathlib import Path
     profiles=json.loads(Path(__file__).with_name('legacy-titan-profiles.json').read_text(encoding='utf8'))
     for workflow,(title,desc) in LEGACY_CUSTOMER_COPY.items():
