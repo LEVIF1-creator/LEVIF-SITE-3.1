@@ -707,3 +707,40 @@ def verify_complaint_queue(spec,definition):
         for i,bad in enumerate(invalid):run(bad,f'bad{i}',False)
     fingerprint=hashlib.sha256(json.dumps(table(expected),separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
     return {'validator':COMPLAINT_QUEUE_VALIDATOR_VERSION,'code_sha256':digest_source(definition),'fingerprint':fingerprint,'cases':512,'valid_cases':500,'rows':len(rows),'output_rows':len(expected),'stress_rows':20000}
+
+CHANNEL_CONTRIBUTION_VALIDATOR_VERSION="channel-contribution-v1-sqlite-oracle-1"
+def verify_channel_contribution(spec,definition):
+    import csv,json,random,tempfile,subprocess,sys,sqlite3
+    from pathlib import Path
+    from build_utilities import source
+    from titan_intelligence import CHANNEL_CONTRIBUTION_HEADER,CHANNEL_CONTRIBUTION_COLUMNS
+    if spec!={"kind":"channel_contribution"} or definition[:2]!=(CHANNEL_CONTRIBUTION_HEADER,CHANNEL_CONTRIBUTION_COLUMNS):raise ValueError("invalid channel contribution definition")
+    def oracle(records):
+        with sqlite3.connect(':memory:') as db:
+            db.execute('create table sales (id text primary key, channel text, currency text, sale integer, cost integer, fee integer)')
+            db.executemany('insert into sales values (?,?,?,?,?,?)',[(a,b,c,int(d),None if e=='' else int(e),None if f=='' else int(f)) for a,b,c,d,e,f in records])
+            return db.execute("select channel,currency,count(*),sum(sale),coalesce(sum(cost),0),coalesce(sum(fee),0),count(*)-count(cost),count(*)-count(fee),case when count(cost)=count(*) and count(fee)=count(*) then sum(sale-cost-fee) else '' end,case when count(cost)=count(*) and count(fee)=count(*) then 'complete' else 'incomplete_review' end from sales group by channel,currency order by channel,currency").fetchall()
+    rng=random.Random(74184)
+    def data(n):return [(f'R{i}',f'C{rng.randrange(12)}',rng.choice(('EUR','JPY','USD')),str(rng.randrange(-200000,200001)),'' if rng.randrange(11)==0 else str(rng.randrange(-100000,100001)),'' if rng.randrange(13)==0 else str(rng.randrange(-10000,10001))) for i in range(n)]
+    example=[('A', 'web', 'EUR', '10000', '6000', '1000'), ('B', 'web', 'EUR', '-1000', '-500', '-100'), ('C', 'web', 'USD', '12000', '5000', '200'), ('D', 'retail', 'EUR', '2000', '', '0'), ('E', 'retail', 'EUR', '3000', '500', '100')]
+    rows=data(500);expected=oracle(rows);rng.shuffle(rows);bulk=data(20000)
+    def table(items):return [CHANNEL_CONTRIBUTION_COLUMNS.split(',')]+[[str(v) for v in row] for row in items]
+    with tempfile.TemporaryDirectory() as d:
+        root=Path(d);app=root/'app.py';app.write_text(source(definition[0],definition[1],definition[4]),encoding='utf8')
+        def run(items,name,valid=True):
+            inp=root/(name+'.csv');out=root/(name+'-result.csv')
+            with inp.open('w',encoding='utf8',newline='') as f:csv.writer(f).writerows([CHANNEL_CONTRIBUTION_HEADER.split(',')]+items)
+            before=hashlib.sha256(inp.read_bytes()).hexdigest()
+            proc=subprocess.run([sys.executable,'-I',str(app),str(inp),str(out)],cwd=root,timeout=30,capture_output=True)
+            if hashlib.sha256(inp.read_bytes()).hexdigest()!=before:raise ValueError('input modified')
+            if not valid:
+                if proc.returncode==0 or out.exists():raise ValueError('invalid channel data accepted')
+                return None
+            if proc.returncode or not out.is_file():raise ValueError('independent channel execution failed')
+            with out.open(encoding='utf8',newline='') as f:return list(csv.reader(f))
+        for items,want,name in ((rows,expected,'random'),(list(reversed(rows)),expected,'reverse'),(example,oracle(example),'fixture'),(bulk,oracle(bulk),'stress'),([],[],'empty')):
+            if run(items,name)!=table(want):raise ValueError('channel contribution oracle mismatch: '+name)
+        invalid=[[example[0],example[0]],[('=BAD','web','EUR','1','1','1')],[('R','web','eur','1','1','1')],[('R','web','EUR','','1','1')],[('R','web','EUR','1','1.2','1')],[('R','web','EUR','1000000000001','1','1')]]
+        for i,bad in enumerate(invalid):run(bad,f'bad{i}',False)
+    fingerprint=hashlib.sha256(json.dumps(table(expected),separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+    return {'validator':CHANNEL_CONTRIBUTION_VALIDATOR_VERSION,'code_sha256':digest_source(definition),'fingerprint':fingerprint,'cases':506,'valid_cases':500,'rows':len(rows),'output_rows':len(expected),'stress_rows':20000}

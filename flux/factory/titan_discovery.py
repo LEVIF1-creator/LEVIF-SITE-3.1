@@ -245,6 +245,14 @@ def exact_complaint_queue_source(db,key):
     row=db.execute("SELECT occupation,title,benefit,source_revision FROM discovery_needs WHERE id=?",(key,)).fetchone()
     return bool(row and row[:3]==PUBLIC_COMPLAINT_QUEUE_NEED[:3] and row[3] in PUBLIC_SEQUENCE_SOURCE_REVISIONS)
 
+PUBLIC_CHANNEL_CONTRIBUTION_NEED=("D1252","Contribution canaux","Agrège les montants de vente moins coûts et frais déclarés, par canal/devise.","channel_contribution")
+PUBLIC_CHANNEL_CONTRIBUTION_ID=hashlib.sha256(json.dumps(list(PUBLIC_CHANNEL_CONTRIBUTION_NEED[:3]),ensure_ascii=False).encode()).hexdigest()
+AUTONOMOUS_ROUTE_IDS[PUBLIC_CHANNEL_CONTRIBUTION_ID]=(PUBLIC_CHANNEL_CONTRIBUTION_NEED[0],PUBLIC_CHANNEL_CONTRIBUTION_NEED[-1])
+def exact_channel_contribution_source(db,key):
+    if key!=PUBLIC_CHANNEL_CONTRIBUTION_ID or "source_revision" not in {r[1] for r in db.execute("PRAGMA table_info(discovery_needs)")}:return False
+    row=db.execute("SELECT occupation,title,benefit,source_revision FROM discovery_needs WHERE id=?",(key,)).fetchone()
+    return bool(row and row[:3]==PUBLIC_CHANNEL_CONTRIBUTION_NEED[:3] and row[3] in PUBLIC_SEQUENCE_SOURCE_REVISIONS)
+
 RESEARCHED_ROUTE_IDS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest() for job,title,benefit,_ in RESEARCHED_NEEDS}
 SPECIFIC_ROUTES={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():workflow
                  for job,title,benefit,workflow in (*SPECIFIC_NEEDS,*RESEARCHED_NEEDS)}
@@ -329,6 +337,7 @@ def public_specific_occupations(db):
         if kind=="ticket_classifier" and not exact_ticket_classifier_source(db,need):continue
         if kind=="price_grid" and not exact_price_grid_source(db,need):continue
         if kind=="complaint_queue" and not exact_complaint_queue_source(db,need):continue
+        if kind=="channel_contribution" and not exact_channel_contribution_source(db,need):continue
         for contract,raw,occupation in db.execute("""SELECT i.id,i.contract,n.occupation
             FROM discovery_needs n JOIN discovery_contract_links l ON l.need_id=n.id
             JOIN innovation_needs i ON i.id=l.contract_id WHERE n.id=? AND i.status='design_approved'""",(need,)):

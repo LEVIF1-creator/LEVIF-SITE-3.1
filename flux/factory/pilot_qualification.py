@@ -247,7 +247,7 @@ def source_provenance(state,sku,source):
         spec=json.loads(row[1])
         if not isinstance(spec,dict) or spec.get("kind") not in titan_innovation.COMPILERS:return evidence
         definition=titan_innovation.COMPILERS[spec["kind"]](spec)
-        if spec["kind"] in ("histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue"):
+        if spec["kind"] in ("histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue","channel_contribution"):
             with closing(sqlite3.connect(db_path.as_uri()+"?mode=ro",uri=True,timeout=2)) as db:
                 if not titan_innovation.capability_verified(db,key,spec,definition):return evidence
         header,columns,fixture,expected,body=definition
@@ -399,6 +399,7 @@ PRODUCT_PROFILES=(
     ('ticket_classifier','AUTONOMOUS-EXACT-TICKET-CLASSIFIER','C3EA53DF0324AD4CFB41B2785D1E76C391A5F7E98FE8320537BE8F33BEBF3E40',None),
     ('price_grid','AUTONOMOUS-EXACT-PRICE-GRID','A240A620C4E0D2CDF89461346E121B944B73C65832A64DB82DF37061BAA90304',None),
     ('complaint_queue','AUTONOMOUS-EXACT-COMPLAINT-QUEUE','6B6E463DD82A1B0798E31548A40E63C5EB2EDE746984F1BEE2138E80B0FCE260',None),
+    ('channel_contribution','AUTONOMOUS-EXACT-CHANNEL-CONTRIBUTION','F43A1A4C2ED74EA75CF446BBE77DA487F3DC77DB59DFB0B6F22B5055D1F33A22',None),
 )
 
 HISTOGRAM_WORKFLOW='AUTONOMOUS-EXACT-GROUP-HISTOGRAM'
@@ -410,7 +411,8 @@ RESTORE_EVIDENCE_WORKFLOW='AUTONOMOUS-EXACT-RESTORE-EVIDENCE'
 TICKET_CLASSIFIER_WORKFLOW='AUTONOMOUS-EXACT-TICKET-CLASSIFIER'
 PRICE_GRID_WORKFLOW='AUTONOMOUS-EXACT-PRICE-GRID'
 COMPLAINT_QUEUE_WORKFLOW='AUTONOMOUS-EXACT-COMPLAINT-QUEUE'
-AUTONOMOUS_PROFILE_KINDS={COMPLAINT_QUEUE_WORKFLOW:'complaint_queue',PRICE_GRID_WORKFLOW:'price_grid',TICKET_CLASSIFIER_WORKFLOW:'ticket_classifier',RESTORE_EVIDENCE_WORKFLOW:'restore_evidence',ERROR_BUDGET_WORKFLOW:'error_budget',HISTOGRAM_WORKFLOW:'histogram',SEQUENCE_WORKFLOW:'sequence_gap',TERMINOLOGY_WORKFLOW:'terminology',CAPACITY_ASSIGNMENT_WORKFLOW:'capacity_assignment'}
+CHANNEL_CONTRIBUTION_WORKFLOW='AUTONOMOUS-EXACT-CHANNEL-CONTRIBUTION'
+AUTONOMOUS_PROFILE_KINDS={CHANNEL_CONTRIBUTION_WORKFLOW:'channel_contribution',COMPLAINT_QUEUE_WORKFLOW:'complaint_queue',PRICE_GRID_WORKFLOW:'price_grid',TICKET_CLASSIFIER_WORKFLOW:'ticket_classifier',RESTORE_EVIDENCE_WORKFLOW:'restore_evidence',ERROR_BUDGET_WORKFLOW:'error_budget',HISTOGRAM_WORKFLOW:'histogram',SEQUENCE_WORKFLOW:'sequence_gap',TERMINOLOGY_WORKFLOW:'terminology',CAPACITY_ASSIGNMENT_WORKFLOW:'capacity_assignment'}
 def profile_definition(workflow):
     import build_utilities
     if workflow==HISTOGRAM_WORKFLOW:
@@ -422,6 +424,9 @@ def profile_definition(workflow):
     if workflow==TERMINOLOGY_WORKFLOW:
         from titan_intelligence import compile_terminology
         return compile_terminology({'kind':'terminology'})
+    if workflow==CHANNEL_CONTRIBUTION_WORKFLOW:
+        from titan_intelligence import compile_channel_contribution
+        return compile_channel_contribution({"kind":"channel_contribution"})
     if workflow==COMPLAINT_QUEUE_WORKFLOW:
         from titan_intelligence import compile_complaint_queue
         return compile_complaint_queue({'kind':'complaint_queue'})
@@ -453,6 +458,9 @@ def profile_guide(workflow):
     if workflow==TERMINOLOGY_WORKFLOW:
         from titan_intelligence import TERMINOLOGY_GUIDE
         return TERMINOLOGY_GUIDE
+    if workflow==CHANNEL_CONTRIBUTION_WORKFLOW:
+        from titan_intelligence import CHANNEL_CONTRIBUTION_GUIDE
+        return CHANNEL_CONTRIBUTION_GUIDE
     if workflow==COMPLAINT_QUEUE_WORKFLOW:
         from titan_intelligence import COMPLAINT_QUEUE_GUIDE
         return COMPLAINT_QUEUE_GUIDE
@@ -482,6 +490,22 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='channel_contribution':
+        # Distinct signed transactions spread over 12 channel/currency pairs;
+        # incomplete groups deliberately include missing costs or fees.
+        for i in range(5000*scale):
+            channel=f'C{i%4}';currency=('EUR','USD','JPY')[(i//4)%3]
+            net=(1000+i%51)*(-1 if i%7==0 else 1)
+            cost='' if i%11==0 and channel=='C0' else str((300+i%31)*(-1 if i%7==0 else 1))
+            fee='' if i%13==0 and channel=='C1' else str(50*(-1 if i%7==0 else 1))
+            inputs.append([f'R{i:05}',channel,currency,str(net),cost,fee])
+        for channel,currency in sorted({(x[1],x[2]) for x in inputs}):
+            group=[x for x in inputs if (x[1],x[2])==(channel,currency)]
+            net=sum(int(x[3]) for x in group);cost=sum(int(x[4]) for x in group if x[4]);fee=sum(int(x[5]) for x in group if x[5])
+            missing_cost=sum(not x[4] for x in group);missing_fee=sum(not x[5] for x in group)
+            complete=not(missing_cost or missing_fee)
+            outputs.append([channel,currency,len(group),net,cost,fee,missing_cost,missing_fee,net-cost-fee if complete else '', 'complete' if complete else 'incomplete_review'])
+        return inputs,outputs
     if profile=='complaint_queue':
         inputs.extend([['snapshot','','','','','100',''],['policy','','billing','finance','','20',''],['policy','','shipping','operations','','10',''],['policy','','returns','finance','','30','']])
         groups={'finance':[],'operations':[]};unknown=[]
@@ -1645,7 +1669,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"),(66,67,"product_quality_new_twentysixth"),(67,68,"product_quality_new_twentyseventh"),(68,69,"product_quality_new_twentyeighth"),(69,70,"product_quality_new_twentyninth"),(70,71,"product_quality_new_thirtieth"),(71,72,"product_quality_new_thirtyfirst"),(72,73,"product_quality_new_thirtysecond"),(73,74,"product_quality_new_thirtythird"),(74,75,"product_quality_new_thirtyfourth"),(75,76,"product_quality_new_thirtyfifth"),(76,77,"product_quality_new_thirtysixth"),(77,78,"product_quality_new_thirtyseventh"),(78,79,"product_quality_new_thirtyeighth"),(79,80,"product_quality_new_thirtyninth"),(80,81,"product_quality_new_fortieth"),(81,82,"product_quality_new_fortyfirst"),(82,83,"product_quality_new_fortysecond"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"),(66,67,"product_quality_new_twentysixth"),(67,68,"product_quality_new_twentyseventh"),(68,69,"product_quality_new_twentyeighth"),(69,70,"product_quality_new_twentyninth"),(70,71,"product_quality_new_thirtieth"),(71,72,"product_quality_new_thirtyfirst"),(72,73,"product_quality_new_thirtysecond"),(73,74,"product_quality_new_thirtythird"),(74,75,"product_quality_new_thirtyfourth"),(75,76,"product_quality_new_thirtyfifth"),(76,77,"product_quality_new_thirtysixth"),(77,78,"product_quality_new_thirtyseventh"),(78,79,"product_quality_new_thirtyeighth"),(79,80,"product_quality_new_thirtyninth"),(80,81,"product_quality_new_fortieth"),(81,82,"product_quality_new_fortyfirst"),(82,83,"product_quality_new_fortysecond"),(83,84,"product_quality_new_fortythird"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=receipt_ledger(Path(state)/'product-qualification.json',PRODUCT_QUALITY_REVISION)

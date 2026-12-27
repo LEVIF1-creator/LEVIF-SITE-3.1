@@ -342,10 +342,21 @@ def prepare(raw,name,inspect,privacy,spec=None,profile=None):
  code=utilities.source(h,c,b).encode('utf8')
  if old['app.py']!=code or recovery.sha(code)!=p.get('source_sha256',recovery.sha(code)) or old['example.csv']!=(h+'\n'+f).encode('utf8'):raise ValueError('old source or fixture mismatch')
  new=(optimized_carton_source(code.decode('utf8')) if p.get('optimized')=='carton_bitset' else optimized_schedule_source(code.decode('utf8')) if p.get('optimized')=='schedule_rank' else customer_pack_source(code.decode('utf8')) if p.get('customer_pack') else modern_pack_source(code.decode('utf8')) if p.get('modern_pack') else hardened(code.decode('utf8'))).encode('utf8')
+ if p.get('modern_pack')=='channel_contribution' and p.get('kind')=='channel_contribution':
+  # This exact contract validates signed amounts itself. Permit only strict
+  # bounded negative integer literals in the three numeric columns; the usual
+  # spreadsheet-formula guard remains unchanged in every textual field.
+  guard='            if any(v.lstrip().startswith(("=","+","-","@")) for v in row.values()):raise ValueError("unsafe CSV input")'
+  replacement='            import re\n            for k,v in row.items():\n                if v.lstrip().startswith(("=","+","-","@")) and not (k in ("net_sales_minor","cost_minor","fee_minor") and re.fullmatch(r"-[0-9]{1,13}",v) and abs(int(v))<=10**12):raise ValueError("unsafe CSV input")'
+  rendered=new.decode('utf8')
+  if rendered.count(guard)!=1:raise ValueError('signed amount guard template mismatch')
+  new=rendered.replace(guard,replacement,1).encode('utf8')
  if p.get('optimized')=='shipping_segment_tree':new=optimized_shipping_source(new.decode('utf8')).encode('utf8')
  if p.get('optimized')=='bom_topological':new=optimized_bom_source(new.decode('utf8')).encode('utf8')
  guide=((pilot.profile_guide(name)[1] if p.get('modern_pack') else GUIDES[name])+f'\n\nLEVIF FLUX : {p["sku"]}\nInstallation : Python 3.12, aucun paquet externe. Décompresser puis double-cliquer sur START.bat. Choisir le CSV et un nouveau fichier résultat.\nColonnes entrée : {h}\nColonnes sortie : {c}\nLimites : 32 Mio, 100 000 lignes en entrée, 200 000 en sortie, cellules de 200 caractères, entiers 0 à 10^12. Les résultats restent locaux. Aucun paiement, ni transmission ni écrasement. Licence et qualification commerciale non validées.\n').encode('utf8')
  members={**old,'app.py':new,'START.bat':START,'launcher.py':utilities.PROFESSION_LAUNCHER.encode(),'GUIDE-FR.txt':guide,'FLUX-FILIATION.json':recovery.canonical({'sku':p['sku'],'revision':revision_for(p),'original_sha256':p['archive_sha256'],'original_source_sha256':recovery.sha(code),'candidate_source_sha256':recovery.sha(new),'payment_enabled':False})}
+ if p.get('modern_pack')=='channel_contribution' and p.get('kind')=='channel_contribution':
+  members['GUIDE-FR.txt']=members['GUIDE-FR.txt'].replace(b'entiers 0 ',b'entiers de -10^12 ')
  if p.get('modern_pack'):
   members['MODELE.csv']=example_csv(h,[])
   members['RESULTAT-EXEMPLE.csv']=example_csv(c,e)
@@ -432,6 +443,11 @@ def verify(data,name,inspect,privacy,spec=None,profile=None):
    bad_row=next(csv.reader(io.StringIO(fixture_text)));bad_row[-1]='  =1+1'
    unsafe=root/'unsafe.csv';unsafe_out=root/'unsafe-out.csv';write(unsafe,[bad_row])
    if run(unsafe,unsafe_out).returncode==0 or unsafe_out.exists():raise ValueError('non-primary formula accepted')
+   if p.get('modern_pack')=='channel_contribution' and p.get('kind')=='channel_contribution':
+    for i,(column,value) in enumerate(((3,'-1+1'),(4,'-1E9'),(5,'-1000000000001'),(1,'-1'))):
+     bad=next(csv.reader(io.StringIO(fixture_text)));bad[column]=value
+     invalid=root/f'signed-invalid-{i}.csv';result=root/f'signed-invalid-{i}-out.csv';write(invalid,[bad])
+     if run(invalid,result).returncode==0 or result.exists():raise ValueError('unsafe signed amount accepted')
   if p.get('promotion_plan'):
    # Use the same input as customers and independently enumerate all feasible discounts.
    def run_plan(src,dst):return subprocess.run([sys.executable,'-X','utf8','-I',str(work/'launcher-plan.py')],input=str(src)+'\n'+str(dst)+'\n',text=True,encoding='utf8',errors='replace',cwd=work,env=env,capture_output=True,timeout=60)
