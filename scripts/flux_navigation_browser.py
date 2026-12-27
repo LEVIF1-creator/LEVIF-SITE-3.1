@@ -28,7 +28,7 @@ try:
     page.keyboard.press('Escape');assert not nav.locator('details').evaluate('(el)=>el.open')
     assert page.evaluate('document.activeElement.tagName')=='SUMMARY'
     rect=nav.bounding_box();assert rect['x']>=-1 and rect['x']+rect['width']<=size[0]+1,(route,size,rect)
-    assert page.locator('.frn-skip').count()==1
+    assert page.locator('a.levif-skip').count()==1
     if not route:
      assert page.locator('.flux-quick-paths a').count()==4
      assert page.locator('.flux-journey').first.evaluate("(el)=>Boolean(el.compareDocumentPosition(document.querySelector('[aria-labelledby=flux-vision-title]')) & Node.DOCUMENT_POSITION_FOLLOWING)")

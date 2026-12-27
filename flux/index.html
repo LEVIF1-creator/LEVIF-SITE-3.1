@@ -215,7 +215,7 @@ function matches(p){
   return true;
 }
 function render(){
-  $("#counts").textContent = `${PRODUCTS.length} fiches FLUX · ${PRODUCTS.filter(p=>p.etat==="disponible").length} systèmes déclarés testés localement`;
+  $("#counts").textContent = `${PRODUCTS.length} systèmes historiques · ${PRODUCTS.filter(p=>p.etat==="disponible").length} déclarés testés localement`;
   const purchasable=PRODUCTS.filter(p=>p.etat==="disponible" && window.LEVIF_STRIPE?.("produits",p.id));
   $("#flux-commercial-status").textContent=window.LEVIF_CHECKOUT_OPEN?.flux===true ? purchasable.length+" fiches avec accès au paiement configuré. Consultez chaque fiche pour les conditions." : "Vitrine ouverte : découvrez les systèmes testés localement. Les paiements FLUX restent fermés pour le moment.";
   const list = PRODUCTS.filter(matches);

@@ -75,10 +75,10 @@
     wrap.append(brand, shell); document.body.prepend(wrap);
   }
   const main = document.querySelector("main, [role=main]") || document.querySelector("h1");
-  if (main) {
+  if (main && !document.querySelector(".levif-skip,.frn-skip")) {
     if (!main.id) main.id = "flux-contenu";
     if (!main.hasAttribute("tabindex")) main.setAttribute("tabindex", "-1");
-    const skip = document.createElement("a"); skip.className = "frn-skip"; skip.href = "#" + main.id;
+    const skip = document.createElement("a"); skip.className = "levif-skip frn-skip"; skip.href = "#" + main.id;
     skip.textContent = "Aller au contenu";
     skip.addEventListener("click", () => { main.focus({preventScroll:true}); main.scrollIntoView({block:"start"}); });
     document.body.prepend(skip);
