@@ -647,3 +647,63 @@ def verify_price_grid(spec,definition):
         for i,bad in enumerate(invalid):run(bad,f'bad{i}',False)
     fingerprint=hashlib.sha256(json.dumps(table(expected),separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
     return {'validator':PRICE_GRID_VALIDATOR_VERSION,'code_sha256':digest_source(definition),'fingerprint':fingerprint,'cases':312,'valid_cases':300,'rows':len(rows),'output_rows':len(expected),'stress_rows':20000}
+
+
+COMPLAINT_QUEUE_VALIDATOR_VERSION="complaint-queue-v1-independent-policy-match-1"
+def verify_complaint_queue(spec,definition):
+    """Independent per-queue filter and order oracle on declared data."""
+    import csv,json,random,tempfile,subprocess,sys
+    from pathlib import Path
+    from build_utilities import source
+    from titan_intelligence import COMPLAINT_QUEUE_HEADER,COMPLAINT_QUEUE_COLUMNS
+    if spec!={"kind":"complaint_queue"} or definition[:2]!=(COMPLAINT_QUEUE_HEADER,COMPLAINT_QUEUE_COLUMNS):raise ValueError("invalid complaint definition")
+    def oracle(records):
+        if not records:return []
+        now=int(next(r[5] for r in records if r[0]=='snapshot'))
+        pol=[r for r in records if r[0]=='policy']
+        ts=[r for r in records if r[0]=='ticket' and r[6]=='open']
+        result=[]
+        unknown=[r for r in ts if r[2] not in [p[2] for p in pol]]
+        for queue in sorted(set(p[3] for p in pol)):
+            m=[]
+            for r in ts:
+                for p in pol:
+                    if p[2]==r[2] and p[3]==queue:
+                        age=now-int(r[4]);due=int(r[4])+int(p[5]);remaining=int(p[5])-age
+                        m.append((due,int(r[4]),r[1],r[2],age,remaining))
+            if not m:continue
+            for rank,(due,opened,key,category,age,remaining) in enumerate(sorted(m),1):
+                result.append(('ticket',queue,key,category,age,due,remaining,rank,{True:'overdue',False:'within_target'}[remaining<0] if remaining else 'at_limit','',''))
+            result.append(('summary',queue,'','','','','','','open_queue',len(m),sum(x[-1]<0 for x in m)))
+        for r in sorted(unknown,key=lambda x:x[1]):result.append(('ticket','',r[1],r[2],now-int(r[4]),'','','','unknown_category_review','',''))
+        if unknown:result.append(('summary','','','','','','','','unmapped_open',len(unknown),''))
+        return result
+
+    example=[('snapshot', '', '', '', '', '100', ''), ('policy', '', 'billing', 'finance', '', '20', ''), ('policy', '', 'shipping', 'operations', '', '10', ''), ('policy', '', 'returns', 'finance', '', '30', ''), ('ticket', 'A', 'billing', '', '75', '', 'open'), ('ticket', 'B', 'returns', '', '70', '', 'open'), ('ticket', 'C', 'shipping', '', '95', '', 'open'), ('ticket', 'D', 'unknown', '', '85', '', 'open'), ('ticket', 'E', 'billing', '', '50', '', 'closed')]
+    rng=random.Random(500)
+    rows=example+[('ticket',f'R{i}',rng.choice(['billing','shipping','returns','unknown']),'',str(rng.randrange(101)),'',rng.choice(['open','closed'])) for i in range(500)]
+    expected=oracle(rows);rng.shuffle(rows)
+    bulk=example[:4]+[('ticket',f'T{i:05}',rng.choice(['billing','shipping','returns','unknown']),'',str(rng.randrange(101)),'','open') for i in range(20000-4)]
+    def table(items):return [COMPLAINT_QUEUE_COLUMNS.split(',')]+[[str(v) for v in row] for row in items]
+    with tempfile.TemporaryDirectory() as d:
+        root=Path(d);app=root/'app.py';app.write_text(source(definition[0],definition[1],definition[4]),encoding='utf8')
+        def run(items,name,valid=True):
+            inp=root/(name+'.csv');out=root/(name+'-result.csv')
+            with inp.open('w',encoding='utf8',newline='') as f:csv.writer(f).writerows([COMPLAINT_QUEUE_HEADER.split(',')]+items)
+            before=hashlib.sha256(inp.read_bytes()).hexdigest()
+            proc=subprocess.run([sys.executable,'-I',str(app),str(inp),str(out)],cwd=root,timeout=30,capture_output=True)
+            if hashlib.sha256(inp.read_bytes()).hexdigest()!=before:raise ValueError('input modified')
+            if not valid:
+                if proc.returncode==0 or out.exists():raise ValueError('invalid complaint data accepted')
+                return None
+            if proc.returncode or not out.is_file():raise ValueError('independent complaint execution failed')
+            with out.open(encoding='utf8',newline='') as f:return list(csv.reader(f))
+        for items,want,name in ((rows,expected,'random'),(list(reversed(rows)),expected,'reverse'),(example,oracle(example),'fixture'),(bulk,oracle(bulk),'stress'),([],[],'empty')):
+            if run(items,name)!=table(want):raise ValueError('complaint oracle mismatch: '+name)
+        base=list(example[4]);invalid=[]
+        for index,value in ((0,'other'),(1,'=unsafe'),(2,''),(3,'queue'),(4,'101'),(4,'-1'),(5,'1'),(6,'unknown')):
+            modified=base.copy();modified[index]=value;invalid.append(example+[tuple(modified)])
+        invalid.extend([example+[example[0]],example+[example[1]],example[1:],example+[('policy','','new','queue','','0','')]])
+        for i,bad in enumerate(invalid):run(bad,f'bad{i}',False)
+    fingerprint=hashlib.sha256(json.dumps(table(expected),separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+    return {'validator':COMPLAINT_QUEUE_VALIDATOR_VERSION,'code_sha256':digest_source(definition),'fingerprint':fingerprint,'cases':512,'valid_cases':500,'rows':len(rows),'output_rows':len(expected),'stress_rows':20000}

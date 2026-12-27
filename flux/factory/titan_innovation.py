@@ -2,15 +2,15 @@
 import hashlib,json,re
 import standalone_format as standalone
 import format_registry as formats
-from titan_intelligence import compile_rule,compile_aggregate,compile_integrity,compile_allocation,compile_pipeline,pipeline_stages,compile_audit,audit_checks,compile_reconcile,reconcile_checks,compile_formula,canonical_formula,FORMULA_LABELS,compile_group_formula,GROUP_LABELS,compile_histogram,compile_sequence_gap,compile_terminology,compile_capacity_assignment,compile_error_budget,compile_restore_evidence,compile_ticket_classifier,compile_price_grid
+from titan_intelligence import compile_rule,compile_aggregate,compile_integrity,compile_allocation,compile_pipeline,pipeline_stages,compile_audit,audit_checks,compile_reconcile,reconcile_checks,compile_formula,canonical_formula,FORMULA_LABELS,compile_group_formula,GROUP_LABELS,compile_histogram,compile_sequence_gap,compile_terminology,compile_capacity_assignment,compile_error_budget,compile_restore_evidence,compile_ticket_classifier,compile_price_grid,compile_complaint_queue
 def compile_curated(spec):
     from build_utilities import CURATED_WORKFLOWS
     name=spec["workflow"]
     if not isinstance(name,str) or name not in CURATED_WORKFLOWS:raise ValueError("unknown curated workflow")
     return CURATED_WORKFLOWS[name]
 
-COMPILERS={'price_grid':compile_price_grid,'ticket_classifier':compile_ticket_classifier,'restore_evidence':compile_restore_evidence,'error_budget':compile_error_budget,'capacity_assignment':compile_capacity_assignment,'terminology':compile_terminology,'sequence_gap':compile_sequence_gap,'histogram':compile_histogram,'curated':compile_curated,'rule':compile_rule,'aggregate':compile_aggregate,'integrity':compile_integrity,'allocation':compile_allocation,'pipeline':compile_pipeline,'audit':compile_audit,'reconcile':compile_reconcile,'formula':compile_formula,'group_formula':compile_group_formula}
-FIELDS={**{kind:() for kind in formats.KINDS},'price_grid':(),'ticket_classifier':(),'restore_evidence':(),'error_budget':(),'capacity_assignment':(),'terminology':(),'sequence_gap':(),'histogram':(),'group_formula':('expression','reduction'),'formula':('expression',),'reconcile':('checks',),'audit':('checks',),'pipeline':('stages',),'curated':('workflow',),'rule':('identifier','actual','threshold','operator'),'aggregate':('identifier','actual','threshold'),'integrity':('identifier','required','quantity','unit','declared'),'allocation':('identifier','resource','available','requested','priority')}
+COMPILERS={'complaint_queue':compile_complaint_queue,'price_grid':compile_price_grid,'ticket_classifier':compile_ticket_classifier,'restore_evidence':compile_restore_evidence,'error_budget':compile_error_budget,'capacity_assignment':compile_capacity_assignment,'terminology':compile_terminology,'sequence_gap':compile_sequence_gap,'histogram':compile_histogram,'curated':compile_curated,'rule':compile_rule,'aggregate':compile_aggregate,'integrity':compile_integrity,'allocation':compile_allocation,'pipeline':compile_pipeline,'audit':compile_audit,'reconcile':compile_reconcile,'formula':compile_formula,'group_formula':compile_group_formula}
+FIELDS={**{kind:() for kind in formats.KINDS},'complaint_queue':(),'price_grid':(),'ticket_classifier':(),'restore_evidence':(),'error_budget':(),'capacity_assignment':(),'terminology':(),'sequence_gap':(),'histogram':(),'group_formula':('expression','reduction'),'formula':('expression',),'reconcile':('checks',),'audit':('checks',),'pipeline':('stages',),'curated':('workflow',),'rule':('identifier','actual','threshold','operator'),'aggregate':('identifier','actual','threshold'),'integrity':('identifier','required','quantity','unit','declared'),'allocation':('identifier','resource','available','requested','priority')}
 
 def compiler_for(kind):
     return formats.compiler(kind) if kind in formats.KINDS else COMPILERS[kind]
@@ -46,7 +46,7 @@ def intake(db,need):
     init(db)
     kind=need["kind"]
     if kind not in FIELDS:raise ValueError("unsupported design family")
-    if (kind in formats.KINDS or kind in ("sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid")) and set(need)!={"kind","evidence"}:raise ValueError("unexpected standalone contract fields")
+    if (kind in formats.KINDS or kind in ("sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue")) and set(need)!={"kind","evidence"}:raise ValueError("unexpected standalone contract fields")
     evidence=need["evidence"]
     if not isinstance(evidence,str) or not evidence.strip() or len(evidence)>500:raise ValueError("evidence required")
     fields={k:need[k] for k in FIELDS[kind]}
@@ -169,15 +169,15 @@ def capability_verified(db,key,spec,definition=None):
         row=db.execute("SELECT validator,code_sha256,cases,valid_cases FROM capability_reviews WHERE id=?",(key,)).fetchone()
         cases=formats.CASES[kind]
         return bool(row and row[0]==format_module.VALIDATOR and row[1]==format_module.version() and row[2:]==(cases,cases))
-    if spec.get("kind") not in ("formula","group_formula","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid"):return True
-    from titan_unique import VALIDATOR_VERSION,GROUP_VALIDATOR_VERSION,HISTOGRAM_VALIDATOR_VERSION,SEQUENCE_VALIDATOR_VERSION,TERMINOLOGY_VALIDATOR_VERSION,CAPACITY_ASSIGNMENT_VALIDATOR_VERSION,ERROR_BUDGET_VALIDATOR_VERSION,RESTORE_EVIDENCE_VALIDATOR_VERSION,TICKET_CLASSIFIER_VALIDATOR_VERSION,PRICE_GRID_VALIDATOR_VERSION,digest_source
-    if spec["kind"] in ("sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid") and (spec!={"kind":spec["kind"]} or key!=hashlib.sha256(json.dumps(spec,sort_keys=True,separators=(",",":")).encode()).hexdigest()):return False
+    if spec.get("kind") not in ("formula","group_formula","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue"):return True
+    from titan_unique import VALIDATOR_VERSION,GROUP_VALIDATOR_VERSION,HISTOGRAM_VALIDATOR_VERSION,SEQUENCE_VALIDATOR_VERSION,TERMINOLOGY_VALIDATOR_VERSION,CAPACITY_ASSIGNMENT_VALIDATOR_VERSION,ERROR_BUDGET_VALIDATOR_VERSION,RESTORE_EVIDENCE_VALIDATOR_VERSION,TICKET_CLASSIFIER_VALIDATOR_VERSION,PRICE_GRID_VALIDATOR_VERSION,COMPLAINT_QUEUE_VALIDATOR_VERSION,digest_source
+    if spec["kind"] in ("sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue") and (spec!={"kind":spec["kind"]} or key!=hashlib.sha256(json.dumps(spec,sort_keys=True,separators=(",",":")).encode()).hexdigest()):return False
     grouped=spec["kind"]=="group_formula"
     histogram=spec["kind"]=="histogram"
-    version=PRICE_GRID_VALIDATOR_VERSION if spec["kind"]=="price_grid" else TICKET_CLASSIFIER_VALIDATOR_VERSION if spec["kind"]=="ticket_classifier" else RESTORE_EVIDENCE_VALIDATOR_VERSION if spec["kind"]=="restore_evidence" else ERROR_BUDGET_VALIDATOR_VERSION if spec["kind"]=="error_budget" else CAPACITY_ASSIGNMENT_VALIDATOR_VERSION if spec["kind"]=="capacity_assignment" else TERMINOLOGY_VALIDATOR_VERSION if spec["kind"]=="terminology" else SEQUENCE_VALIDATOR_VERSION if spec["kind"]=="sequence_gap" else HISTOGRAM_VALIDATOR_VERSION if histogram else GROUP_VALIDATOR_VERSION if grouped else VALIDATOR_VERSION
+    version=COMPLAINT_QUEUE_VALIDATOR_VERSION if spec["kind"]=="complaint_queue" else PRICE_GRID_VALIDATOR_VERSION if spec["kind"]=="price_grid" else TICKET_CLASSIFIER_VALIDATOR_VERSION if spec["kind"]=="ticket_classifier" else RESTORE_EVIDENCE_VALIDATOR_VERSION if spec["kind"]=="restore_evidence" else ERROR_BUDGET_VALIDATOR_VERSION if spec["kind"]=="error_budget" else CAPACITY_ASSIGNMENT_VALIDATOR_VERSION if spec["kind"]=="capacity_assignment" else TERMINOLOGY_VALIDATOR_VERSION if spec["kind"]=="terminology" else SEQUENCE_VALIDATOR_VERSION if spec["kind"]=="sequence_gap" else HISTOGRAM_VALIDATOR_VERSION if histogram else GROUP_VALIDATOR_VERSION if grouped else VALIDATOR_VERSION
     definition=definition or COMPILERS[spec["kind"]](spec)
     row=db.execute("SELECT validator,code_sha256,cases,valid_cases FROM capability_reviews WHERE id=?",(key,)).fetchone()
-    return bool(row and row[0]==version and row[1]==digest_source(definition) and row[2]>=100 and row[3]>=(100 if grouped or histogram or spec["kind"] in ("sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid") else 16))
+    return bool(row and row[0]==version and row[1]==digest_source(definition) and row[2]>=100 and row[3]>=(100 if grouped or histogram or spec["kind"] in ("sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue") else 16))
 
 def approve(db,key):
     """Explicit local review decision; no commercial approval."""
@@ -192,7 +192,7 @@ def load_approved(db,programs):
     added=0
     # Revoke only active registrations whose capability proof is missing or stale.
     # Preserve the SQLite history, built ZIPs and published records.
-    for key,raw,status in db.execute("SELECT id,contract,status FROM innovation_needs WHERE (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%' OR contract LIKE '%\"kind\":\"histogram\"%' OR contract LIKE '%\"kind\":\"sequence_gap\"%' OR contract LIKE '%\"kind\":\"terminology\"%' OR contract LIKE '%\"kind\":\"capacity_assignment\"%' OR contract LIKE '%\"kind\":\"error_budget\"%' OR contract LIKE '%\"kind\":\"restore_evidence\"%' OR contract LIKE '%\"kind\":\"ticket_classifier\"%' OR contract LIKE '%\"kind\":\"price_grid\"%')"):
+    for key,raw,status in db.execute("SELECT id,contract,status FROM innovation_needs WHERE (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%' OR contract LIKE '%\"kind\":\"histogram\"%' OR contract LIKE '%\"kind\":\"sequence_gap\"%' OR contract LIKE '%\"kind\":\"terminology\"%' OR contract LIKE '%\"kind\":\"capacity_assignment\"%' OR contract LIKE '%\"kind\":\"error_budget\"%' OR contract LIKE '%\"kind\":\"restore_evidence\"%' OR contract LIKE '%\"kind\":\"ticket_classifier\"%' OR contract LIKE '%\"kind\":\"price_grid\"%' OR contract LIKE '%\"kind\":\"complaint_queue\"%')"):
         sku="FLUX-PY-INNOV-"+key.upper()
         if sku in programs and (status!="design_approved" or not capability_verified(db,key,json.loads(raw))):
             programs.pop(sku)
@@ -226,7 +226,7 @@ def evaluate_pending(db,state,limit=10,priority_keys=()):
     # Existing certificates are immutable evidence. Revalidate a stale proof
     # rather than leaving its design silently approved but impossible to build.
     stale=[]
-    for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved' AND (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%' OR contract LIKE '%\"kind\":\"histogram\"%' OR contract LIKE '%\"kind\":\"sequence_gap\"%' OR contract LIKE '%\"kind\":\"terminology\"%' OR contract LIKE '%\"kind\":\"capacity_assignment\"%' OR contract LIKE '%\"kind\":\"error_budget\"%' OR contract LIKE '%\"kind\":\"restore_evidence\"%' OR contract LIKE '%\"kind\":\"ticket_classifier\"%' OR contract LIKE '%\"kind\":\"price_grid\"%' OR contract LIKE '%\"kind\":\"handover_app\"%' OR contract LIKE '%\"kind\":\"quote_site\"%') ORDER BY id"):
+    for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved' AND (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%' OR contract LIKE '%\"kind\":\"histogram\"%' OR contract LIKE '%\"kind\":\"sequence_gap\"%' OR contract LIKE '%\"kind\":\"terminology\"%' OR contract LIKE '%\"kind\":\"capacity_assignment\"%' OR contract LIKE '%\"kind\":\"error_budget\"%' OR contract LIKE '%\"kind\":\"restore_evidence\"%' OR contract LIKE '%\"kind\":\"ticket_classifier\"%' OR contract LIKE '%\"kind\":\"price_grid\"%' OR contract LIKE '%\"kind\":\"complaint_queue\"%' OR contract LIKE '%\"kind\":\"handover_app\"%' OR contract LIKE '%\"kind\":\"quote_site\"%') ORDER BY id"):
         if not capability_verified(db,key,json.loads(raw)):
             stale.append(key)
             if len(stale)>=limit:break
@@ -262,9 +262,9 @@ def evaluate_pending(db,state,limit=10,priority_keys=()):
                 else:
                     result=build_one(Path(d),"TEST-INNOVATION",definition)
                     if result.get("tests",0)<6:raise ValueError("incomplete acceptance")
-            if spec["kind"] in ("formula","group_formula","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid"):
-                from titan_unique import verify,verify_group_formula,verify_histogram,verify_sequence_gap,verify_terminology,verify_capacity_assignment,verify_error_budget,verify_restore_evidence,verify_ticket_classifier,verify_price_grid
-                proof={"formula":verify,"group_formula":verify_group_formula,"histogram":verify_histogram,"sequence_gap":verify_sequence_gap,"terminology":verify_terminology,"capacity_assignment":verify_capacity_assignment,"error_budget":verify_error_budget,"restore_evidence":verify_restore_evidence,"ticket_classifier":verify_ticket_classifier,"price_grid":verify_price_grid}[spec["kind"]](spec,definition)
+            if spec["kind"] in ("formula","group_formula","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue"):
+                from titan_unique import verify,verify_group_formula,verify_histogram,verify_sequence_gap,verify_terminology,verify_capacity_assignment,verify_error_budget,verify_restore_evidence,verify_ticket_classifier,verify_price_grid,verify_complaint_queue
+                proof={"formula":verify,"group_formula":verify_group_formula,"histogram":verify_histogram,"sequence_gap":verify_sequence_gap,"terminology":verify_terminology,"capacity_assignment":verify_capacity_assignment,"error_budget":verify_error_budget,"restore_evidence":verify_restore_evidence,"ticket_classifier":verify_ticket_classifier,"price_grid":verify_price_grid,"complaint_queue":verify_complaint_queue}[spec["kind"]](spec,definition)
                 with db:
                     duplicate=db.execute("SELECT id FROM capability_reviews WHERE validator=? AND fingerprint=? AND id!=?",(proof["validator"],proof["fingerprint"],key)).fetchone()
                     if duplicate:raise ValueError("sampled functional duplicate")
@@ -323,12 +323,16 @@ def auto_review(db,curated_rules,curated_aggregates,limit=100,curated_integrity=
     def linked_pipeline(key,raw):
         if not has_discovery:return False
         spec=json.loads(raw)
-        if spec.get("kind") not in ("pipeline","audit","reconcile","formula","group_formula","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid",*formats.KINDS):return False
+        if spec.get("kind") not in ("pipeline","audit","reconcile","formula","group_formula","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue",*formats.KINDS):return False
         try:
-            if spec["kind"] in ("formula","group_formula","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid",*formats.KINDS):
+            if spec["kind"] in ("formula","group_formula","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue",*formats.KINDS):
                 if not capability_verified(db,key,spec):return False
             else:{"pipeline":pipeline_stages,"audit":audit_checks,"reconcile":reconcile_checks}[spec["kind"]](spec)
         except (ValueError,TypeError,KeyError):return False
+        if spec["kind"]=="complaint_queue":
+            from titan_discovery import PUBLIC_COMPLAINT_QUEUE_ID,exact_complaint_queue_source
+            return bool(exact_complaint_queue_source(db,PUBLIC_COMPLAINT_QUEUE_ID) and db.execute("""SELECT 1 FROM discovery_contract_links l JOIN ecc_design_reviews r ON r.need_id=l.need_id
+                WHERE l.contract_id=? AND l.need_id=? AND r.contract=? AND r.status='accept' AND r.reason='fit'""",(key,PUBLIC_COMPLAINT_QUEUE_ID,raw)).fetchone())
         if spec["kind"]=="price_grid":
             from titan_discovery import PUBLIC_PRICE_GRID_ID,exact_price_grid_source
             return bool(exact_price_grid_source(db,PUBLIC_PRICE_GRID_ID) and db.execute("""SELECT 1 FROM discovery_contract_links l JOIN ecc_design_reviews r ON r.need_id=l.need_id
@@ -370,7 +374,7 @@ def auto_review(db,curated_rules,curated_aggregates,limit=100,curated_integrity=
             JOIN discovery_needs n ON n.id=l.need_id WHERE l.contract_id=? LIMIT 1""",(key,)).fetchone())
     if has_discovery:
         with db:
-            for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='business_review_pending' AND (contract LIKE '%\"kind\":\"pipeline\"%' OR contract LIKE '%\"kind\":\"audit\"%' OR contract LIKE '%\"kind\":\"reconcile\"%' OR (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%' OR contract LIKE '%\"kind\":\"histogram\"%' OR contract LIKE '%\"kind\":\"sequence_gap\"%' OR contract LIKE '%\"kind\":\"terminology\"%' OR contract LIKE '%\"kind\":\"capacity_assignment\"%' OR contract LIKE '%\"kind\":\"error_budget\"%' OR contract LIKE '%\"kind\":\"restore_evidence\"%' OR contract LIKE '%\"kind\":\"ticket_classifier\"%' OR contract LIKE '%\"kind\":\"price_grid\"%' OR contract LIKE '%\"kind\":\"handover_app\"%' OR contract LIKE '%\"kind\":\"quote_site\"%'))").fetchall():
+            for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='business_review_pending' AND (contract LIKE '%\"kind\":\"pipeline\"%' OR contract LIKE '%\"kind\":\"audit\"%' OR contract LIKE '%\"kind\":\"reconcile\"%' OR (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%' OR contract LIKE '%\"kind\":\"histogram\"%' OR contract LIKE '%\"kind\":\"sequence_gap\"%' OR contract LIKE '%\"kind\":\"terminology\"%' OR contract LIKE '%\"kind\":\"capacity_assignment\"%' OR contract LIKE '%\"kind\":\"error_budget\"%' OR contract LIKE '%\"kind\":\"restore_evidence\"%' OR contract LIKE '%\"kind\":\"ticket_classifier\"%' OR contract LIKE '%\"kind\":\"price_grid\"%' OR contract LIKE '%\"kind\":\"complaint_queue\"%' OR contract LIKE '%\"kind\":\"handover_app\"%' OR contract LIKE '%\"kind\":\"quote_site\"%'))").fetchall():
                 if linked_pipeline(key,raw):
                     db.execute("UPDATE innovation_needs SET status='fixture_passed' WHERE id=?",(key,))
     rows=db.execute("SELECT id,contract FROM innovation_needs WHERE status='fixture_passed' ORDER BY id LIMIT ?",(min(1000,max(1,limit)),)).fetchall()
@@ -456,6 +460,10 @@ def public_titles(db):
             format_module=formats.module(kind)
             if capability_verified(db,key,spec):titles[format_module.SKU]=format_module.TITLE
             continue
+        elif kind=="complaint_queue":
+            if not capability_verified(db,key,spec):continue
+            from titan_intelligence import COMPLAINT_QUEUE_TITLE
+            title=COMPLAINT_QUEUE_TITLE
         elif kind=="price_grid":
             if not capability_verified(db,key,spec):continue
             from titan_intelligence import PRICE_GRID_TITLE

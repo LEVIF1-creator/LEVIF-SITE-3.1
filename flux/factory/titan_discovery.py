@@ -237,6 +237,14 @@ def exact_price_grid_source(db,key):
     row=db.execute("SELECT occupation,title,benefit,source_revision FROM discovery_needs WHERE id=?",(key,)).fetchone()
     return bool(row and row[:3]==PUBLIC_PRICE_GRID_NEED[:3] and row[3] in PUBLIC_SEQUENCE_SOURCE_REVISIONS)
 
+PUBLIC_COMPLAINT_QUEUE_NEED=("D1401","Tri litiges","Analyse des réclamations ouvertes ; catégorie issue de l'opérateur, délai et file configurés.","complaint_queue")
+PUBLIC_COMPLAINT_QUEUE_ID=hashlib.sha256(json.dumps(list(PUBLIC_COMPLAINT_QUEUE_NEED[:3]),ensure_ascii=False).encode()).hexdigest()
+AUTONOMOUS_ROUTE_IDS[PUBLIC_COMPLAINT_QUEUE_ID]=(PUBLIC_COMPLAINT_QUEUE_NEED[0],PUBLIC_COMPLAINT_QUEUE_NEED[-1])
+def exact_complaint_queue_source(db,key):
+    if key!=PUBLIC_COMPLAINT_QUEUE_ID or "source_revision" not in {r[1] for r in db.execute("PRAGMA table_info(discovery_needs)")}:return False
+    row=db.execute("SELECT occupation,title,benefit,source_revision FROM discovery_needs WHERE id=?",(key,)).fetchone()
+    return bool(row and row[:3]==PUBLIC_COMPLAINT_QUEUE_NEED[:3] and row[3] in PUBLIC_SEQUENCE_SOURCE_REVISIONS)
+
 RESEARCHED_ROUTE_IDS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest() for job,title,benefit,_ in RESEARCHED_NEEDS}
 SPECIFIC_ROUTES={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():workflow
                  for job,title,benefit,workflow in (*SPECIFIC_NEEDS,*RESEARCHED_NEEDS)}
@@ -320,6 +328,7 @@ def public_specific_occupations(db):
         if kind=="restore_evidence" and not exact_restore_evidence_source(db,need):continue
         if kind=="ticket_classifier" and not exact_ticket_classifier_source(db,need):continue
         if kind=="price_grid" and not exact_price_grid_source(db,need):continue
+        if kind=="complaint_queue" and not exact_complaint_queue_source(db,need):continue
         for contract,raw,occupation in db.execute("""SELECT i.id,i.contract,n.occupation
             FROM discovery_needs n JOIN discovery_contract_links l ON l.need_id=n.id
             JOIN innovation_needs i ON i.id=l.contract_id WHERE n.id=? AND i.status='design_approved'""",(need,)):
