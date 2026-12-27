@@ -183,6 +183,7 @@ def publish_partitioned(remote,export,merge,checkpoint=None,limit=LEAF):
     HISTORICAL_COPY={**OLD_COPY,**{SKUS[k]:v for k,v in METIER_COPY.items()}}
     copy=exact_metadata()
     make_copy=exact_make_metadata(copy)
+    from format_registry import SKUS as STANDALONE
     for p in incoming.values():
         if set(p)-allowed or p.get("payment_enabled") is not False or p.get("status") not in {"fixture_tested","technical_candidate"} or p.get("family") not in FAMILIES or not isinstance(p.get("sha256"),str) or not SHA.fullmatch(p["sha256"]) or not isinstance(p.get("title"),str) or p.get("brand")!="LEVIF FLUX" or not isinstance(p.get("occupation_codes",[]),list) or any(not isinstance(c,str) or not CODE.fullmatch(c) for c in p.get("occupation_codes",[])):raise PartitionError("unsafe public candidate")
         if "description" in p:
@@ -196,6 +197,14 @@ def publish_partitioned(remote,export,merge,checkpoint=None,limit=LEAF):
                            and p==public_product(legacy_index.get(p["sku"],{})))
                 if p["description"]!=historical or not (unchanged or valid_historical_evidence(p)):
                     raise PartitionError("unsafe historical description")
+            elif p["sku"] in STANDALONE:
+                # The standalone products are independent contracts, not Python
+                # editions. Accept only their registered customer copy and
+                # candidate identity; never accept arbitrary descriptions.
+                module=STANDALONE[p["sku"]]
+                family="Application" if module.GENERATOR=="standalone_app" else "Web"
+                if p["family"]!=family or p["status"]!="technical_candidate" or p["title"]!=module.TITLE or p["description"]!=module.DESCRIPTION:
+                    raise PartitionError("unsafe standalone candidate description")
             elif p["family"]=="Make":
                 edition=make_copy.get(p["sku"])
                 if not edition or p["status"]!="technical_candidate" or p["description"] not in (edition[1],MAKE_LEGACY_COPY):

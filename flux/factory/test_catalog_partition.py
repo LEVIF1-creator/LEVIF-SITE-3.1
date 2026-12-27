@@ -39,6 +39,25 @@ class PartitionTests(unittest.TestCase):
         self.assertEqual(actual,{x["sku"]:cp.public_product(enrich(x,metadata)) for x in current})
         for row in current:
             self.assertEqual({k:v for k,v in actual[row['sku']].items() if k not in ('title','description')},{k:v for k,v in cp.public_product(row).items() if k not in ('title','description')})
+    def test_standalone_exact_description_survives_partition_and_rejects_spoofing(self):
+        import format_registry
+        remote=Remote([])
+        rows=[]
+        for i,module in enumerate(format_registry.MODULES.values()):
+            family="Application" if module.GENERATOR=="standalone_app" else "Web"
+            rows.append(p(i,sku=module.SKU,title=module.TITLE,description=module.DESCRIPTION,family=family,status="technical_candidate"))
+        cp.publish_partitioned(remote,export(rows),factory.merge_public_feed)
+        self.assertEqual({r["sku"]:r for r in remote.rows()},{r["sku"]:r for r in rows})
+        for row in rows:
+            for changes in ({"description":"unauthorized copy"},{"title":"fake"},{"family":"Python"},{"status":"fixture_tested"},{"payment_enabled":True},{"sku":"FLUX-APP-INNOV-UNKNOWN"},{"qualified_revision":{"fake":True}}):
+                prior=remote.commits
+                with self.assertRaises(cp.PartitionError):
+                    cp.publish_partitioned(remote,export([{**row,**changes}]),factory.merge_public_feed)
+                self.assertEqual(remote.commits,prior)
+        conflict={**rows[0],"sha256":"a"*64}
+        result=cp.publish_partitioned(remote,export([conflict]),factory.merge_public_feed)
+        self.assertIn(rows[0]["sku"],result["version_conflicts"])
+        self.assertEqual({r["sku"]:r for r in remote.rows()},{r["sku"]:r for r in rows})
     def test_split_append_restart_and_immutable_conflicts(self):
         rows=[p(i) for i in range(500)];remote=Remote(rows[:100]);prior=remote.files[cp.LEGACY]
         with tempfile.TemporaryDirectory() as d:
