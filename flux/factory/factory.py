@@ -588,13 +588,13 @@ def progressive(settings=None):
     # Reuse an exact completed historical fingerprint when local Git has
     # that verified blob; otherwise keep the normal additive rebuild.
     prefixes=[Path(__file__).read_bytes()]
-    if os.name=="nt" and (ROOT/".git").exists():
+    if os.name=="nt" and os.environ.get("GITHUB_ACTIONS")!="true" and (ROOT/".git").exists():
         expected="935615a186a0dcddabd582a51bb50a2ab39d61ea"
         try:
             old=subprocess.run(["git","cat-file","blob",expected],cwd=ROOT,
                 env=dict(os.environ,GIT_NO_LAZY_FETCH="1",GIT_TERMINAL_PROMPT="0",GCM_INTERACTIVE="Never"),
                 capture_output=True,check=True,timeout=5).stdout
-            if hashlib.sha1(f"blob {len(old)}\0".encode()+old).hexdigest()==expected:
+            if isinstance(old,bytes) and hashlib.sha1(f"blob {len(old)}\0".encode()+old).hexdigest()==expected:
                 prefixes.extend((old,old.replace(b"\r\n",b"\n").replace(b"\n",b"\r\n")))
         except (OSError,subprocess.SubprocessError):pass
     def fingerprint(family,roots):
