@@ -1,0 +1,47 @@
+/* FLUX: consistent, touch-friendly route navigation on every public space. */
+.flux-route-nav,.frn-standalone{color:#10263a;font:600 14px/1.35 "Avenir Next","Segoe UI",system-ui,sans-serif}
+.flux-route-nav{display:flex!important;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;max-width:100%;flex:1}
+.frn-primary{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0}
+.flux-route-nav a,.frn-menu summary{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;padding:8px 11px;color:#115a4f!important;text-decoration:none!important;border:1px solid transparent;border-radius:6px;line-height:1.3;text-align:center;white-space:normal;box-sizing:border-box;font:inherit;cursor:pointer}
+.flux-route-nav a:hover,.frn-menu summary:hover{background:#e2eee8;border-color:#cfdad5}
+.flux-route-nav a[aria-current=page]{background:#10263a;color:white!important;border-color:#10263a}
+.frn-primary a:first-child:not([aria-current]){background:#e4eee9;border-color:#cfdad5;font-weight:800}
+.frn-menu{position:relative;margin:0!important;padding:0!important;border:0!important;align-self:start;max-width:100%}
+.frn-menu summary{background:#fff;border-color:#cfdad5;list-style:none;gap:8px}
+.frn-menu summary::after{content:"▾";font-size:.9em}
+.frn-menu[open] summary::after{content:"▴"}
+.frn-menu summary::-webkit-details-marker{display:none}
+.frn-panel{position:absolute;z-index:125;top:calc(100% + 6px);right:0;width:min(570px,calc(100vw - 32px));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px;background:#fff;border:1px solid #cfdad5;border-top:4px solid #f0b429;border-radius:8px;box-shadow:0 12px 40px #10263a25;box-sizing:border-box}
+.frn-panel>div{min-width:0;display:grid;align-content:start;gap:3px}
+.frn-panel strong{padding:6px 8px;color:#526575;font-size:.77rem;letter-spacing:.07em;text-transform:uppercase}
+.frn-panel a{justify-content:flex-start;text-align:left;overflow-wrap:anywhere;width:100%}
+.frn-location{flex-basis:100%;font-size:12px;color:#526575;padding:0 8px 2px}
+.frn-skip{position:fixed;top:8px;left:8px;z-index:150;background:#10263a;color:white!important;padding:12px 16px;border-radius:6px;transform:translateY(-160%);font:700 15px/1.4 system-ui}
+.frn-skip:focus{transform:none}
+.flux-route-nav :focus-visible,.frn-skip:focus-visible,.frn-brand:focus-visible{outline:3px solid #b37700!important;outline-offset:3px}
+.frn-standalone{max-width:1180px;margin:0 auto;padding:16px 20px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;background:#f1f5f3;border-bottom:1px solid #cfdad5}
+.frn-brand{font-weight:850;font-size:1.15rem;color:#10263a;text-decoration:none}
+@media (max-width:700px){
+ .flux-route-nav{display:grid!important;grid-template-columns:minmax(0,1fr);gap:4px;width:100%}
+ .frn-primary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .frn-primary a{min-width:0;background:#fff;border-color:#cfdad5;padding:8px 6px;font-size:13px}
+ .frn-menu{width:100%;max-width:none}
+ .frn-menu summary{width:100%;justify-content:space-between}
+ .frn-panel{position:static;width:100%;grid-template-columns:1fr;padding:8px;box-shadow:none}
+ .frn-panel>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .frn-panel strong{grid-column:1/-1}
+ .frn-location{padding:4px 0}
+ .frn-standalone{padding:12px}
+}
+.flux-quick-paths{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 18px}
+.flux-quick-paths a{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;padding:16px;border:1px solid #cfdad5;border-top:4px solid #d5b04c;border-radius:8px;background:#fff;color:#10263a;text-decoration:none;box-shadow:0 2px 6px #10263a08}
+.flux-quick-paths a:hover{border-color:#115a4f;background:#f7fbf8}
+.flux-quick-paths a span:first-child{font-size:1.6rem;line-height:1.25}
+.flux-quick-paths strong{font-size:1.02rem;line-height:1.25}
+.flux-quick-paths small{font-size:.83rem;color:#4d6071;line-height:1.4}
+.flux-quick-paths .fqp-arrow{color:#115a4f;font-weight:800;margin-top:auto}
+@media(max-width:800px){.flux-quick-paths{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:350px){.flux-quick-paths{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.flux-route-nav *, .flux-quick-paths *{transition:none!important}}
+@media(min-width:701px){.flux-route-nav{position:relative}.frn-menu{position:static}.frn-panel{top:100%;width:min(570px,100%);min-width:0}}
+.frn-menu:not([open])>.frn-panel{display:none}
