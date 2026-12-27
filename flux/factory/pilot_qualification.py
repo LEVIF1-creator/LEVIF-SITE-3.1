@@ -247,7 +247,7 @@ def source_provenance(state,sku,source):
         spec=json.loads(row[1])
         if not isinstance(spec,dict) or spec.get("kind") not in titan_innovation.COMPILERS:return evidence
         definition=titan_innovation.COMPILERS[spec["kind"]](spec)
-        if spec["kind"] in ("histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence"):
+        if spec["kind"] in ("histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier"):
             with closing(sqlite3.connect(db_path.as_uri()+"?mode=ro",uri=True,timeout=2)) as db:
                 if not titan_innovation.capability_verified(db,key,spec,definition):return evidence
         header,columns,fixture,expected,body=definition
@@ -396,6 +396,7 @@ PRODUCT_PROFILES=(
     ('capacity_assignment','AUTONOMOUS-EXACT-CAPACITY-ASSIGNMENT','79A8F46DEEDCE63268C2BF58335BDD989776F00926DB4BDD89F34D508734BE62',None),
     ('error_budget','AUTONOMOUS-EXACT-ERROR-BUDGET','07BAE861305FAE1BAA38AAE64DEC647A5928D5F3B05103A47AF37647F517E6D1',None),
     ('restore_evidence','AUTONOMOUS-EXACT-RESTORE-EVIDENCE','458134CD2CB47C67190C798B5CD3723AD98CF04D3297BE49975E2C1201BE47FD',None),
+    ('ticket_classifier','AUTONOMOUS-EXACT-TICKET-CLASSIFIER','C3EA53DF0324AD4CFB41B2785D1E76C391A5F7E98FE8320537BE8F33BEBF3E40',None),
 )
 
 HISTOGRAM_WORKFLOW='AUTONOMOUS-EXACT-GROUP-HISTOGRAM'
@@ -404,7 +405,8 @@ TERMINOLOGY_WORKFLOW='AUTONOMOUS-EXACT-TERMINOLOGY'
 CAPACITY_ASSIGNMENT_WORKFLOW='AUTONOMOUS-EXACT-CAPACITY-ASSIGNMENT'
 ERROR_BUDGET_WORKFLOW='AUTONOMOUS-EXACT-ERROR-BUDGET'
 RESTORE_EVIDENCE_WORKFLOW='AUTONOMOUS-EXACT-RESTORE-EVIDENCE'
-AUTONOMOUS_PROFILE_KINDS={RESTORE_EVIDENCE_WORKFLOW:'restore_evidence',ERROR_BUDGET_WORKFLOW:'error_budget',HISTOGRAM_WORKFLOW:'histogram',SEQUENCE_WORKFLOW:'sequence_gap',TERMINOLOGY_WORKFLOW:'terminology',CAPACITY_ASSIGNMENT_WORKFLOW:'capacity_assignment'}
+TICKET_CLASSIFIER_WORKFLOW='AUTONOMOUS-EXACT-TICKET-CLASSIFIER'
+AUTONOMOUS_PROFILE_KINDS={TICKET_CLASSIFIER_WORKFLOW:'ticket_classifier',RESTORE_EVIDENCE_WORKFLOW:'restore_evidence',ERROR_BUDGET_WORKFLOW:'error_budget',HISTOGRAM_WORKFLOW:'histogram',SEQUENCE_WORKFLOW:'sequence_gap',TERMINOLOGY_WORKFLOW:'terminology',CAPACITY_ASSIGNMENT_WORKFLOW:'capacity_assignment'}
 def profile_definition(workflow):
     import build_utilities
     if workflow==HISTOGRAM_WORKFLOW:
@@ -416,6 +418,9 @@ def profile_definition(workflow):
     if workflow==TERMINOLOGY_WORKFLOW:
         from titan_intelligence import compile_terminology
         return compile_terminology({'kind':'terminology'})
+    if workflow==TICKET_CLASSIFIER_WORKFLOW:
+        from titan_intelligence import compile_ticket_classifier
+        return compile_ticket_classifier({'kind':'ticket_classifier'})
     if workflow==RESTORE_EVIDENCE_WORKFLOW:
         from titan_intelligence import compile_restore_evidence
         return compile_restore_evidence({'kind':'restore_evidence'})
@@ -438,6 +443,9 @@ def profile_guide(workflow):
     if workflow==TERMINOLOGY_WORKFLOW:
         from titan_intelligence import TERMINOLOGY_GUIDE
         return TERMINOLOGY_GUIDE
+    if workflow==TICKET_CLASSIFIER_WORKFLOW:
+        from titan_intelligence import TICKET_CLASSIFIER_GUIDE
+        return TICKET_CLASSIFIER_GUIDE
     if workflow==RESTORE_EVIDENCE_WORKFLOW:
         from titan_intelligence import RESTORE_EVIDENCE_GUIDE
         return RESTORE_EVIDENCE_GUIDE
@@ -458,6 +466,14 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='ticket_classifier':
+        inputs.extend([list(x) for x in [('train', 'A1', 'affichage', 'écran image panneau'), ('train', 'A2', 'affichage', 'écran couleur image'), ('train', 'D1', 'documentation', 'document manuel notice'), ('train', 'D2', 'documentation', 'manuel version document'), ('train', 'S1', 'stocks', 'stock rayon quantité'), ('train', 'S2', 'stocks', 'stock livraison rayon'), ('test', 'T1', 'affichage', 'écran panneau couleur'), ('test', 'T2', 'stocks', 'stock quantité livraison'), ('test', 'T3', 'documentation', 'manuel notice version'), ('predict', 'P1', '', 'stock stock livraison'), ('predict', 'P2', '', 'monde inconnu'), ('predict', 'P3', '', 'écran stock'), ('predict', 'P4', '', 'notice')]]);outputs.extend([list(x) for x in [('predict', 'P1', '', 'stocks', 3, 3, 'suggestion', '', '', '', ''), ('predict', 'P2', '', '', 0, 2, 'insufficient_known_words', '', '', '', ''), ('predict', 'P3', '', '', 2, 2, 'ambiguous_review', '', '', '', ''), ('predict', 'P4', '', '', 1, 1, 'insufficient_known_words', '', '', '', ''), ('test', 'T1', 'affichage', 'affichage', 3, 3, 'suggestion', '', '', '', ''), ('test', 'T2', 'stocks', 'stocks', 3, 3, 'suggestion', '', '', '', ''), ('test', 'T3', 'documentation', 'documentation', 3, 3, 'suggestion', '', '', '', '')]])
+        for i in range(5000*scale-len(inputs)):
+            k=f'Q{i:05d}';label='stocks' if i%2 else 'affichage';inputs.append(['predict',k,'','stock quantité livraison' if i%2 else 'écran panneau couleur'])
+            outputs.append(['predict',k,'',label,3,3,'suggestion','','','',''])
+        # Sort the explicitly known synthetic classifications by unique ticket ID.
+        outputs.sort(key=lambda row:row[1]);outputs.append(['evaluation','','','','','','heldout_only',3,3,3,1])
+        return inputs,outputs
     if profile=='restore_evidence':
         for i in range(250*scale):
             k=f'B{i:04d}';inputs.extend([['backup',k,'S',10,'','']]+[['report',k,'S',11+j,f'R{i:04d}-{j:02d}','positive' if j<18 else 'negative'] for j in range(19)])
@@ -1589,7 +1605,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"),(66,67,"product_quality_new_twentysixth"),(67,68,"product_quality_new_twentyseventh"),(68,69,"product_quality_new_twentyeighth"),(69,70,"product_quality_new_twentyninth"),(70,71,"product_quality_new_thirtieth"),(71,72,"product_quality_new_thirtyfirst"),(72,73,"product_quality_new_thirtysecond"),(73,74,"product_quality_new_thirtythird"),(74,75,"product_quality_new_thirtyfourth"),(75,76,"product_quality_new_thirtyfifth"),(76,77,"product_quality_new_thirtysixth"),(77,78,"product_quality_new_thirtyseventh"),(78,79,"product_quality_new_thirtyeighth"),(79,80,"product_quality_new_thirtyninth"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"),(66,67,"product_quality_new_twentysixth"),(67,68,"product_quality_new_twentyseventh"),(68,69,"product_quality_new_twentyeighth"),(69,70,"product_quality_new_twentyninth"),(70,71,"product_quality_new_thirtieth"),(71,72,"product_quality_new_thirtyfirst"),(72,73,"product_quality_new_thirtysecond"),(73,74,"product_quality_new_thirtythird"),(74,75,"product_quality_new_thirtyfourth"),(75,76,"product_quality_new_thirtyfifth"),(76,77,"product_quality_new_thirtysixth"),(77,78,"product_quality_new_thirtyseventh"),(78,79,"product_quality_new_thirtyeighth"),(79,80,"product_quality_new_thirtyninth"),(80,81,"product_quality_new_fortieth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=receipt_ledger(Path(state)/'product-qualification.json',PRODUCT_QUALITY_REVISION)
