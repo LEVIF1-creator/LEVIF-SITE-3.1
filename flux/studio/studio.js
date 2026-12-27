@@ -68,7 +68,7 @@ $('compare-clear').onclick=()=>{
 $('diagnose').onsubmit=e=>{
  e.preventDefault();
  const values=[...e.target.querySelectorAll('input:checked')].map(x=>x.value).filter(x=>Object.hasOwn(topics,x));
- $('diagnosis').textContent=values.length?'Pistes à examiner : '+values.map(x=>topics[x].label).join(', ')+'. Vérifiez les fiches et les prérequis.':'Sélectionnez au moins une tâche.';
+ $('diagnosis').textContent=values.length?'Pistes à examiner : '+values.map(x=>topics[x].label.toLocaleLowerCase('fr-FR')).join(', ')+'. Vérifiez les fiches et les prérequis.':'Sélectionnez au moins une tâche.';
  if(values.length){
   $('query').value=values.map(x=>topics[x].query).join(' ');
   $('family').value='';search();$('finder').scrollIntoView();$('query').focus({preventScroll:true});
