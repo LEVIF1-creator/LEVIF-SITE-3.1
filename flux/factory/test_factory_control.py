@@ -148,6 +148,39 @@ class ControlTests(unittest.TestCase):
                 with closing(sqlite3.connect(root/"factory.db")) as db, db:
                     self.assertEqual(db.execute("SELECT count(*) FROM retry_state").fetchone()[0],0)
 
+    def test_innovation_selftest_shards_cover_every_discovered_test_exactly_once(self):
+        def flatten(suite):
+            for test in suite:
+                if isinstance(test,unittest.TestSuite):yield from flatten(test)
+                else:yield test.id()
+        loader=unittest.TestLoader()
+        actual=list(flatten(loader.loadTestsFromName("test_titan_innovation")))
+        self.assertFalse(loader.errors)
+        wanted=[target for shard in factory.TITAN_INNOVATION_SHARDS.values() for target in shard]
+        self.assertEqual(sorted(wanted),sorted(actual))
+        self.assertEqual(len(wanted),len(set(wanted)))
+        self.assertEqual(factory.TITAN_INNOVATION_SHARDS['test_titan_innovation_curated'],('test_titan_innovation.InnovationTests.test_curated_workflow_batch_and_restart',))
+        self.assertNotIn('test_titan_innovation',factory.TITAN_SELFTEST_SUITES)
+        self.assertEqual(set(factory.TITAN_SELFTEST_SUITES)-set(factory.TITAN_INNOVATION_SHARDS),{'test_titan_queue','test_titan_intelligence','test_titan_discovery','test_titan_objects'})
+
+    def test_innovation_shards_require_exact_count_and_resume_failed_shard(self):
+        from types import SimpleNamespace
+        import subprocess
+        names=tuple(factory.TITAN_INNOVATION_SHARDS)
+        with tempfile.TemporaryDirectory() as d,patch.object(factory,"STATE",Path(d)),patch.object(factory,"TITAN_SELFTEST_SUITES",names),patch.object(factory,"titan_selftest_fingerprint",return_value="revision"),patch.object(factory.subprocess,"run") as run:
+            def ok(n):return SimpleNamespace(returncode=0,stderr=f"Ran {n} tests in 0.1s\nOK\n".encode())
+            run.side_effect=[ok(1),subprocess.TimeoutExpired('shard',300)]
+            self.assertFalse(factory.titan_selftest());self.assertEqual(run.call_args_list[0].kwargs['timeout'],600)
+            self.assertEqual(tuple(run.call_args_list[0].args[0][3:]),factory.TITAN_INNOVATION_SHARDS[names[0]])
+            run.reset_mock();run.side_effect=[ok(1)]
+            self.assertFalse(factory.titan_selftest())
+            report=json.loads((Path(d)/'titan-selftest.json').read_text());self.assertEqual(report['status'],'failed');self.assertEqual(report['tests_run'],1)
+            self.assertFalse((Path(d)/'titan-selftest.sha256').exists())
+            run.reset_mock();run.side_effect=[ok(len(factory.TITAN_INNOVATION_SHARDS[n])) for n in names[1:]]
+            self.assertTrue(factory.titan_selftest())
+            self.assertEqual([tuple(x.args[0][3:]) for x in run.call_args_list],[factory.TITAN_INNOVATION_SHARDS[n] for n in names[1:]])
+            self.assertEqual(json.loads((Path(d)/'titan-selftest.json').read_text())['tests_run'],sum(map(len,factory.TITAN_INNOVATION_SHARDS.values())))
+
     def test_selftest_timeout_resumes_completed_suites_and_invalidates_changed_revision(self):
         import subprocess
         from types import SimpleNamespace

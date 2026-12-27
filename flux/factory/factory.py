@@ -1118,7 +1118,84 @@ def sales_preparation():
         control_api.atomic_json(STATE/"sales-status.json",{**stage_summary,"status":"deferred","updated_at":time.time(),"error":type(e).__name__,"payment_enabled":False})
         print(json.dumps({"sales_preparation":"deferred","error":type(e).__name__}),flush=True)
 
-TITAN_SELFTEST_SUITES=("test_titan_queue","test_titan_intelligence","test_titan_innovation","test_titan_discovery","test_titan_objects")
+# The curated batch/restart test alone takes over half of the innovation suite
+# on a reference development machine. Isolate that complete test and retain every
+# other exact test ID. Native CI checks this list against unittest discovery.
+TITAN_INNOVATION_SHARDS={
+    'test_titan_innovation_curated':(
+        'test_titan_innovation.InnovationTests.test_curated_workflow_batch_and_restart',
+    ),
+    'test_titan_innovation_a':(
+        'test_titan_innovation.InnovationTests.test_advisory_formula_role_mapping_binds_review_not_product_identity',
+        'test_titan_innovation.InnovationTests.test_aggregate_build',
+        'test_titan_innovation.InnovationTests.test_allocation_build',
+        'test_titan_innovation.InnovationTests.test_auto_review_isolates_unknown_contracts',
+        'test_titan_innovation.InnovationTests.test_autonomous_independent_handover_app_queue_pause_proof_and_catalogue',
+        'test_titan_innovation.InnovationTests.test_autonomous_independent_quote_site_and_app_share_one_queue_not_one_function',
+        'test_titan_innovation.InnovationTests.test_capability_learning_feedback_and_reuse',
+        'test_titan_innovation.InnovationTests.test_capability_review_rejects_bad_calculation_and_dead_input',
+        'test_titan_innovation.InnovationTests.test_certified_capability_composition_lifecycle',
+        'test_titan_innovation.InnovationTests.test_composition_refuses_untrusted_and_disconnected_stages',
+        'test_titan_innovation.InnovationTests.test_curated_allocation_enters_real_production_queue',
+        'test_titan_innovation.InnovationTests.test_curated_unknown_workflow_rejected',
+        'test_titan_innovation.InnovationTests.test_distinct_profession_proof_counts_exact_products_not_editions',
+        'test_titan_innovation.InnovationTests.test_ecc_autonomous_grammar_excludes_nonmanufacturable_and_uses_feedback',
+        'test_titan_innovation.InnovationTests.test_ecc_review_rejection_and_malformed_response_do_not_admit',
+        'test_titan_innovation.InnovationTests.test_ecc_roles_share_budget_persist_and_gate_intake',
+        'test_titan_innovation.InnovationTests.test_exact_previously_no_fit_recovery_saves_planner_request_not_review',
+        'test_titan_innovation.InnovationTests.test_exact_recovery_matches_each_original_research_revision',
+        'test_titan_innovation.InnovationTests.test_experimental_failure_does_not_starve_next_candidate',
+        'test_titan_innovation.InnovationTests.test_experimental_queue_advances',
+        'test_titan_innovation.InnovationTests.test_failed_local_design_gets_bounded_repair_and_new_contract',
+        'test_titan_innovation.InnovationTests.test_grammar_revision_reopens_exhausted_without_erasing_history',
+        'test_titan_innovation.InnovationTests.test_grouped_capability_independent_reductions_and_tamper',
+        'test_titan_innovation.InnovationTests.test_grouped_capability_lifecycle',
+        'test_titan_innovation.InnovationTests.test_histogram_autonomous_research_to_exact_archive',
+        'test_titan_innovation.InnovationTests.test_intake_deduplicates',
+        'test_titan_innovation.InnovationTests.test_integrity_pipeline',
+        'test_titan_innovation.InnovationTests.test_linked_pipeline_real_build_without_commercial_approval',
+        'test_titan_innovation.InnovationTests.test_local_design_duplicate_not_counted_as_new',
+        'test_titan_innovation.InnovationTests.test_local_design_occupation_fairness_and_pending_gate',
+    ),
+    'test_titan_innovation_b':(
+        'test_titan_innovation.InnovationTests.test_local_design_reuses_model_and_preserves_partial_progress',
+        'test_titan_innovation.InnovationTests.test_make_rule_all_operators_and_refusal_of_unknown_mapping',
+        'test_titan_innovation.InnovationTests.test_missing_evidence',
+        'test_titan_innovation.InnovationTests.test_new_profession_engines_independent_oracles_and_safe_inputs',
+        'test_titan_innovation.InnovationTests.test_new_profession_functions_independent_oracles',
+        'test_titan_innovation.InnovationTests.test_parallel_build_same_factory_pause_and_resume',
+        'test_titan_innovation.InnovationTests.test_priority_evaluation_keeps_untrusted_pending',
+        'test_titan_innovation.InnovationTests.test_real_approved_build_and_resume',
+        'test_titan_innovation.InnovationTests.test_recent_review_matrix_is_bounded_and_does_not_expose_contracts',
+        'test_titan_innovation.InnovationTests.test_reconcile_compiler_and_technical_gate',
+        'test_titan_innovation.InnovationTests.test_reconsideration',
+        'test_titan_innovation.InnovationTests.test_review_context_exposes_fixture_not_unrelated_row_pair',
+        'test_titan_innovation.InnovationTests.test_review_lifecycle',
+        'test_titan_innovation.InnovationTests.test_reviewed_model_proposals_require_fit_and_complete_contract',
+        'test_titan_innovation.InnovationTests.test_reviewed_proposals_prioritize_concrete_need_and_undercovered_job',
+        'test_titan_innovation.InnovationTests.test_reviewed_single_request_cycles_rotate_occupations_after_restart',
+        'test_titan_innovation.InnovationTests.test_sampled_equivalence_is_not_second_capability',
+        'test_titan_innovation.InnovationTests.test_self_extension_formula_independent_review_and_real_manufacture',
+        'test_titan_innovation.InnovationTests.test_stale_capability_is_revalidated_without_new_identity',
+        'test_titan_innovation.InnovationTests.test_structured_no_fit_remains_advisory_and_targeted_reopen',
+        'test_titan_innovation.InnovationTests.test_transient_fixture_failure_is_retried_without_fake_pass',
+        'test_titan_innovation.InnovationTests.test_v113_generic_launcher_and_immutable_orphan_recovery',
+        'test_titan_innovation.InnovationTests.test_v113_need_shortlisting_does_not_offer_false_groups_or_pairs',
+        'test_titan_innovation.InnovationTests.test_v113_no_review_or_intake_for_kind_outside_need_menu',
+        'test_titan_innovation.InnovationTests.test_v58_exact_reception_and_conversion_oracles',
+        'test_titan_innovation.InnovationTests.test_v59_real_work_priority_and_fiction_deferral',
+        'test_titan_innovation.InnovationTests.test_v61_capacity_new_workflows_against_independent_oracles',
+        'test_titan_innovation.InnovationTests.test_v62_translation_and_retail_against_independent_oracles',
+        'test_titan_innovation.InnovationTests.test_v63_serial_burst_rechecks_before_request_preserves_queue',
+        'test_titan_innovation.InnovationTests.test_v95_direct_group_design_without_scalar_product',
+        'test_titan_innovation.SequenceGapTests.test_exact_recovered_need_to_quality_fixture',
+    ),
+}
+TITAN_SELFTEST_SUITES=("test_titan_queue","test_titan_intelligence",*TITAN_INNOVATION_SHARDS,"test_titan_discovery","test_titan_objects")
+
+def titan_selftest_targets(name):
+    return TITAN_INNOVATION_SHARDS.get(name,(name,))
+
 
 def titan_selftest_fingerprint(root):
     """Bind the checkpoint to every local Python dependency and test source."""
@@ -1141,13 +1218,14 @@ def titan_selftest():
             prior={}
     except (OSError,ValueError,TypeError,AttributeError):
         prior={}
-    def passed(record):
-        return isinstance(record,dict) and record.get("passed") is True and record.get("status")=="passed" and record.get("exit_code")==0 and type(record.get("tests_run")) is int and record["tests_run"]>0
+    def passed(record,name=None):
+        expected=len(TITAN_INNOVATION_SHARDS[name]) if name in TITAN_INNOVATION_SHARDS else None
+        return isinstance(record,dict) and record.get("passed") is True and record.get("status")=="passed" and record.get("exit_code")==0 and type(record.get("tests_run")) is int and record["tests_run"]>0 and (expected is None or record["tests_run"]==expected)
     suites={name:record for name,record in prior.get("suites",{}).items() if name in TITAN_SELFTEST_SUITES and isinstance(record,dict)}
-    if prior.get("status")=="passed" and all(passed(suites.get(name)) for name in TITAN_SELFTEST_SUITES) and stamp.is_file() and stamp.read_text(encoding="utf8")==fingerprint:
+    if prior.get("status")=="passed" and all(passed(suites.get(name),name) for name in TITAN_SELFTEST_SUITES) and stamp.is_file() and stamp.read_text(encoding="utf8")==fingerprint:
         return True
     def save(status,active=None,code=None):
-        completed=[r for r in suites.values() if passed(r)]
+        completed=[r for n,r in suites.items() if passed(r,n)]
         report={"schema":2,"revision":fingerprint,"passed":status=="passed","status":status,
                 "active_suite":active,"exit_code":code,"tests_run":sum(r["tests_run"] for r in completed),
                 "failed_tests":[test for r in suites.values() for test in (r["failed_tests"] if isinstance(r.get("failed_tests"),list) else []) if isinstance(test,str)][:30],
@@ -1158,14 +1236,14 @@ def titan_selftest():
     import re
     for name in TITAN_SELFTEST_SUITES:
         previous=suites.get(name,{})
-        if passed(previous):continue
+        if passed(previous,name):continue
         # The previous shared 120-second deadline starved the entire design queue
         # on slower Windows machines. Each suite has its own bounded budget.
-        budget=600 if previous.get("status") in ("timeout","running") else 300
+        budget=600 if name=="test_titan_innovation_curated" or previous.get("status") in ("timeout","running") else 300
         suites[name]={"status":"running","passed":False,"tests_run":0,"timeout_seconds":budget}
         save("running",name)
         try:
-            proc=subprocess.run([sys.executable,"-m","unittest",name],cwd=root,capture_output=True,timeout=budget,
+            proc=subprocess.run([sys.executable,"-m","unittest",*titan_selftest_targets(name)],cwd=root,capture_output=True,timeout=budget,
                                 env=dict(os.environ,PYTHONDONTWRITEBYTECODE="1"))
         except subprocess.TimeoutExpired:
             suites[name]={"status":"timeout","passed":False,"tests_run":0,"timeout_seconds":budget}
@@ -1174,7 +1252,7 @@ def titan_selftest():
         diagnostic=proc.stderr.decode("utf8",errors="replace")
         count=re.search(r"Ran (\d+) tests?",diagnostic)
         failures=re.findall(r"(?m)^(?:FAIL|ERROR): ([^\r\n]+)",diagnostic)[:30]
-        ok=proc.returncode==0 and bool(count and int(count.group(1)))
+        ok=proc.returncode==0 and bool(count and int(count.group(1))) and (name not in TITAN_INNOVATION_SHARDS or int(count.group(1))==len(TITAN_INNOVATION_SHARDS[name]))
         suites[name]={"status":"passed" if ok else "failed","passed":ok,"tests_run":int(count.group(1)) if count else 0,
                       "exit_code":proc.returncode,"failed_tests":failures,"timeout_seconds":budget}
         save("running" if ok else "failed",name,proc.returncode)
