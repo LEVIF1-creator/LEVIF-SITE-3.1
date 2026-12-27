@@ -325,6 +325,28 @@ class InnovationTests(unittest.TestCase):
         formula=titan_local_design.compiler_review_context({"kind":"formula","expression":["a","b","sub","0","max"]})
         self.assertTrue(formula["fixture_input_truncated"])
         self.assertLessEqual(len(formula["fixture_input_preview"]),400)
+        # A complete fixture is necessary for reviewing small multi-record
+        # computations. Previously the newest negative report was omitted but
+        # its output appeared, making the visible input/output inconsistent.
+        import titan_innovation as innovation
+        for kind in ("restore_evidence","error_budget","capacity_assignment","sequence_gap","terminology","histogram"):
+            with self.subTest(kind=kind):
+                spec={"kind":kind};proof=titan_local_design.compiler_review_context(spec)
+                _,_,fixture,expected,_=innovation.COMPILERS[kind](spec)
+                self.assertEqual(proof["fixture_scope"],"complete synthetic fixture")
+                self.assertEqual(proof["fixture_input_preview"],fixture.rstrip("\n"))
+                self.assertEqual(proof["fixture_output_preview"],expected)
+                self.assertFalse(proof["fixture_input_truncated"])
+                self.assertFalse(proof["fixture_output_truncated"])
+        # Oversized fixtures stay bounded and explicitly incomplete. The
+        # production compiler itself is unchanged, as are all admission gates.
+        from unittest.mock import patch
+        with patch.dict(innovation.COMPILERS,{"restore_evidence":lambda spec:("a","b","X"*600+"\nY"*30,[["A"]]*20,"")}):
+            proof=titan_local_design.compiler_review_context({"kind":"restore_evidence"})
+            self.assertTrue(proof["fixture_input_truncated"])
+            self.assertTrue(proof["fixture_output_truncated"])
+            self.assertLessEqual(len(proof["fixture_input_preview"]),400)
+            self.assertIn("not a complete dataset",proof["fixture_scope"])
 
     def test_new_profession_engines_independent_oracles_and_safe_inputs(self):
         import csv,hashlib,random,subprocess,sys,zipfile,build_utilities
