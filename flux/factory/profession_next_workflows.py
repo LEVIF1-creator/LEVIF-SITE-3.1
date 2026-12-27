@@ -527,6 +527,9 @@ def exact_metadata():
     from titan_intelligence import COMPLAINT_QUEUE_TITLE,COMPLAINT_QUEUE_DESCRIPTION
     key=hashlib.sha256(b'{"kind":"complaint_queue"}').hexdigest().upper()
     result["FLUX-PY-INNOV-"+key]=(COMPLAINT_QUEUE_TITLE,COMPLAINT_QUEUE_DESCRIPTION,COMPLAINT_QUEUE_TITLE)
+    from titan_intelligence import RECIPE_COST_TITLE,RECIPE_COST_DESCRIPTION
+    key=hashlib.sha256(b'{"kind":"recipe_cost"}').hexdigest().upper()
+    result["FLUX-PY-INNOV-"+key]=(RECIPE_COST_TITLE,RECIPE_COST_DESCRIPTION,RECIPE_COST_TITLE)
     from titan_intelligence import RENTAL_ROTATION_TITLE,RENTAL_ROTATION_DESCRIPTION
     key=hashlib.sha256(b'{"kind":"rental_rotation"}').hexdigest().upper()
     result["FLUX-PY-INNOV-"+key]=(RENTAL_ROTATION_TITLE,RENTAL_ROTATION_DESCRIPTION,RENTAL_ROTATION_TITLE)

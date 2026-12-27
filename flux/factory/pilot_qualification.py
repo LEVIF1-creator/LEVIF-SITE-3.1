@@ -247,7 +247,7 @@ def source_provenance(state,sku,source):
         spec=json.loads(row[1])
         if not isinstance(spec,dict) or spec.get("kind") not in titan_innovation.COMPILERS:return evidence
         definition=titan_innovation.COMPILERS[spec["kind"]](spec)
-        if spec["kind"] in ("histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue","channel_contribution","rental_rotation"):
+        if spec["kind"] in ("histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue","channel_contribution","rental_rotation","recipe_cost"):
             with closing(sqlite3.connect(db_path.as_uri()+"?mode=ro",uri=True,timeout=2)) as db:
                 if not titan_innovation.capability_verified(db,key,spec,definition):return evidence
         header,columns,fixture,expected,body=definition
@@ -401,6 +401,7 @@ PRODUCT_PROFILES=(
     ('complaint_queue','AUTONOMOUS-EXACT-COMPLAINT-QUEUE','6B6E463DD82A1B0798E31548A40E63C5EB2EDE746984F1BEE2138E80B0FCE260',None),
     ('channel_contribution','AUTONOMOUS-EXACT-CHANNEL-CONTRIBUTION','F43A1A4C2ED74EA75CF446BBE77DA487F3DC77DB59DFB0B6F22B5055D1F33A22',None),
     ('rental_rotation','AUTONOMOUS-EXACT-RENTAL-ROTATION','EB311522A55897570A869475332F71A2FA3CDF3421170D1857DA69000877BF73',None),
+    ('recipe_cost','AUTONOMOUS-EXACT-RECIPE-COST','6702F2B3FE451EDA57A61B1449E4FB02B494632A667A52FCFB20830B4878F17F',None),
 )
 
 HISTOGRAM_WORKFLOW='AUTONOMOUS-EXACT-GROUP-HISTOGRAM'
@@ -414,7 +415,8 @@ PRICE_GRID_WORKFLOW='AUTONOMOUS-EXACT-PRICE-GRID'
 COMPLAINT_QUEUE_WORKFLOW='AUTONOMOUS-EXACT-COMPLAINT-QUEUE'
 CHANNEL_CONTRIBUTION_WORKFLOW='AUTONOMOUS-EXACT-CHANNEL-CONTRIBUTION'
 RENTAL_ROTATION_WORKFLOW='AUTONOMOUS-EXACT-RENTAL-ROTATION'
-AUTONOMOUS_PROFILE_KINDS={RENTAL_ROTATION_WORKFLOW:'rental_rotation',CHANNEL_CONTRIBUTION_WORKFLOW:'channel_contribution',COMPLAINT_QUEUE_WORKFLOW:'complaint_queue',PRICE_GRID_WORKFLOW:'price_grid',TICKET_CLASSIFIER_WORKFLOW:'ticket_classifier',RESTORE_EVIDENCE_WORKFLOW:'restore_evidence',ERROR_BUDGET_WORKFLOW:'error_budget',HISTOGRAM_WORKFLOW:'histogram',SEQUENCE_WORKFLOW:'sequence_gap',TERMINOLOGY_WORKFLOW:'terminology',CAPACITY_ASSIGNMENT_WORKFLOW:'capacity_assignment'}
+RECIPE_COST_WORKFLOW='AUTONOMOUS-EXACT-RECIPE-COST'
+AUTONOMOUS_PROFILE_KINDS={RECIPE_COST_WORKFLOW:'recipe_cost',RENTAL_ROTATION_WORKFLOW:'rental_rotation',CHANNEL_CONTRIBUTION_WORKFLOW:'channel_contribution',COMPLAINT_QUEUE_WORKFLOW:'complaint_queue',PRICE_GRID_WORKFLOW:'price_grid',TICKET_CLASSIFIER_WORKFLOW:'ticket_classifier',RESTORE_EVIDENCE_WORKFLOW:'restore_evidence',ERROR_BUDGET_WORKFLOW:'error_budget',HISTOGRAM_WORKFLOW:'histogram',SEQUENCE_WORKFLOW:'sequence_gap',TERMINOLOGY_WORKFLOW:'terminology',CAPACITY_ASSIGNMENT_WORKFLOW:'capacity_assignment'}
 def profile_definition(workflow):
     import build_utilities
     if workflow==HISTOGRAM_WORKFLOW:
@@ -426,6 +428,9 @@ def profile_definition(workflow):
     if workflow==TERMINOLOGY_WORKFLOW:
         from titan_intelligence import compile_terminology
         return compile_terminology({'kind':'terminology'})
+    if workflow==RECIPE_COST_WORKFLOW:
+        from titan_intelligence import compile_recipe_cost
+        return compile_recipe_cost({"kind":"recipe_cost"})
     if workflow==RENTAL_ROTATION_WORKFLOW:
         from titan_intelligence import compile_rental_rotation
         return compile_rental_rotation({"kind":"rental_rotation"})
@@ -463,6 +468,9 @@ def profile_guide(workflow):
     if workflow==TERMINOLOGY_WORKFLOW:
         from titan_intelligence import TERMINOLOGY_GUIDE
         return TERMINOLOGY_GUIDE
+    if workflow==RECIPE_COST_WORKFLOW:
+        from titan_intelligence import RECIPE_COST_GUIDE
+        return RECIPE_COST_GUIDE
     if workflow==RENTAL_ROTATION_WORKFLOW:
         from titan_intelligence import RENTAL_ROTATION_GUIDE
         return RENTAL_ROTATION_GUIDE
@@ -498,6 +506,21 @@ def independent_workload(profile,scale=1):
     from math import ceil
     inputs=[];outputs=[]
     review=date(2026,12,24)
+    if profile=='recipe_cost':
+        from math import lcm,gcd
+        for i in range(1000*scale):
+            recipe=f'R{i:05}';cur=('EUR','USD','JPY')[i%3];portions=1+i%19;target=100+i%37
+            inputs.append([recipe+'H',recipe,cur,'recipe','','','','','','',portions,target])
+            terms=[];missing=0
+            for j in range(4):
+                qty=100+(i+j)%101;y=7500+(i+j)%2501;price=0 if j==0 else 300+(i+j)%500
+                unknown=j==1 and i%13==0;missing+=unknown
+                inputs.append([recipe+str(j),recipe,cur,'ingredient',f'I{j}','g',qty,y,'' if unknown else price,1000,'',''])
+                terms.append((qty*10000*price,y*1000*portions))
+            if missing:outputs.append([recipe,cur,4,missing,'','','','','','','','incomplete_review']);continue
+            den=lcm(*(b for _,b in terms));n=sum(a*(den//b) for a,b in terms);g=gcd(n,den);n//=g;den//=g;dn=n-target*den;g=gcd(dn,den)
+            outputs.append([recipe,cur,4,0,portions,target,n,den,n//den+int(2*(n%den)>=den),dn//g,den//g,'over_target' if dn>0 else 'at_target' if dn==0 else 'within_target'])
+        return list(reversed(inputs)),outputs
     if profile=='rental_rotation':
         from fractions import Fraction
         for i in range(1000*scale):
@@ -1688,7 +1711,7 @@ def product_stress_snapshot(state,now):
 
 def product_quality_snapshot(state,now,group=0):
     """Bound the encrypted proofs; preserve the first cohort and its receipts."""
-    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"),(66,67,"product_quality_new_twentysixth"),(67,68,"product_quality_new_twentyseventh"),(68,69,"product_quality_new_twentyeighth"),(69,70,"product_quality_new_twentyninth"),(70,71,"product_quality_new_thirtieth"),(71,72,"product_quality_new_thirtyfirst"),(72,73,"product_quality_new_thirtysecond"),(73,74,"product_quality_new_thirtythird"),(74,75,"product_quality_new_thirtyfourth"),(75,76,"product_quality_new_thirtyfifth"),(76,77,"product_quality_new_thirtysixth"),(77,78,"product_quality_new_thirtyseventh"),(78,79,"product_quality_new_thirtyeighth"),(79,80,"product_quality_new_thirtyninth"),(80,81,"product_quality_new_fortieth"),(81,82,"product_quality_new_fortyfirst"),(82,83,"product_quality_new_fortysecond"),(83,84,"product_quality_new_fortythird"),(84,85,"product_quality_new_fortyfourth"))
+    groups=((0,3,"product_quality"),(3,6,"product_quality_next"),(6,10,"product_quality_extra"),(10,13,"product_quality_fourth"),(13,17,"product_quality_fifth"),(17,20,"product_quality_new"),(20,23,"product_quality_new_next"),(23,26,"product_quality_new_third"),(26,29,"product_quality_new_fourth"),(29,32,"product_quality_new_fifth"),(32,35,"product_quality_new_sixth"),(35,38,"product_quality_new_seventh"),(38,41,"product_quality_new_eighth"),(41,44,"product_quality_new_ninth"),(44,47,"product_quality_new_tenth"),(47,50,"product_quality_new_eleventh"),(50,53,"product_quality_new_twelfth"),(53,54,"product_quality_new_thirteenth"),(54,55,"product_quality_new_fourteenth"),(55,56,"product_quality_new_fifteenth"),(56,57,"product_quality_new_sixteenth"),(57,58,"product_quality_new_seventeenth"),(58,59,"product_quality_new_eighteenth"),(59,60,"product_quality_new_nineteenth"),(60,61,"product_quality_new_twentieth"),(61,62,"product_quality_new_twentyfirst"),(62,63,"product_quality_new_twentysecond"),(63,64,"product_quality_new_twentythird"),(64,65,"product_quality_new_twentyfourth"),(65,66,"product_quality_new_twentyfifth"),(66,67,"product_quality_new_twentysixth"),(67,68,"product_quality_new_twentyseventh"),(68,69,"product_quality_new_twentyeighth"),(69,70,"product_quality_new_twentyninth"),(70,71,"product_quality_new_thirtieth"),(71,72,"product_quality_new_thirtyfirst"),(72,73,"product_quality_new_thirtysecond"),(73,74,"product_quality_new_thirtythird"),(74,75,"product_quality_new_thirtyfourth"),(75,76,"product_quality_new_thirtyfifth"),(76,77,"product_quality_new_thirtysixth"),(77,78,"product_quality_new_thirtyseventh"),(78,79,"product_quality_new_thirtyeighth"),(79,80,"product_quality_new_thirtyninth"),(80,81,"product_quality_new_fortieth"),(81,82,"product_quality_new_fortyfirst"),(82,83,"product_quality_new_fortysecond"),(83,84,"product_quality_new_fortythird"),(84,85,"product_quality_new_fortyfourth"),(85,86,"product_quality_new_fortyfifth"))
     if type(group) is not int or not 0<=group<len(groups):return None
     start,end,kind=groups[group]
     data=receipt_ledger(Path(state)/'product-qualification.json',PRODUCT_QUALITY_REVISION)
