@@ -354,3 +354,68 @@ def verify_terminology(spec,definition):
         run(bounded,'work_limit',False)
     fingerprint=hashlib.sha256(json.dumps(table(expected),separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
     return {'validator':TERMINOLOGY_VALIDATOR_VERSION,'code_sha256':digest_source(definition),'fingerprint':fingerprint,'cases':125+len(invalids),'valid_cases':124,'rows':len(rows),'output_rows':len(expected),'stress_rows':20000}
+
+CAPACITY_ASSIGNMENT_VALIDATOR_VERSION="capacity-assignment-v1-exhaustive-corpus-1"
+def verify_capacity_assignment(spec,definition):
+    """Independent exhaustive small plans; larger exact known-assignment workload."""
+    import itertools
+    from build_utilities import source
+    from titan_intelligence import CAPACITY_ASSIGNMENT_HEADER,CAPACITY_ASSIGNMENT_COLUMNS
+    if spec!={"kind":"capacity_assignment"} or definition[:2]!=(CAPACITY_ASSIGNMENT_HEADER,CAPACITY_ASSIGNMENT_COLUMNS):raise ValueError('invalid capacity assignment definition')
+    def oracle(rows):
+        cap={r[2]:r[7] for r in rows if r[1]=='pool'};tasks={r[3]:(r[4:7],r[7]) for r in rows if r[1]=='lot'};elig={(r[2],r[4:7]) for r in rows if r[1]=='eligible'};pools=sorted(cap);lots=sorted(tasks);m=len(pools);best=None
+        for a in itertools.product(range(m+1),repeat=len(lots)):
+            use=dict.fromkeys(pools,0);count=total=0;ok=True
+            for k,j in zip(lots,a):
+                pair,q=tasks[k]
+                if j==m:continue
+                p=pools[j];use[p]+=q
+                if (p,pair) not in elig or use[p]>cap[p]:ok=False;break
+                count+=1;total+=q
+            if ok and (best is None or (count,total)>best[:2] or ((count,total)==best[:2] and a<best[2])):best=(count,total,a)
+        count,total,a=best;plan=rows[0][0];res=[];use=dict.fromkeys(pools,0)
+        for k,j in zip(lots,a):
+            pair,q=tasks[k]
+            if j==m:res.append((plan,'lot',k,'',q,'','uncovered_capacity' if any((p,pair) in elig for p in pools) else 'no_declared_eligibility'))
+            else:
+                p=pools[j];use[p]+=q;res.append((plan,'lot',k,p,q,'','proposed_whole_lot'))
+        res.extend((plan,'pool','',p,use[p],cap[p]-use[p],'capacity_remaining') for p in pools);res.append((plan,'summary','','',total,len(lots)-count,'all_lots_covered' if count==len(lots) else 'some_lots_uncovered'));return res
+    rng=random.Random(2744);pairs=[('fr','en','review'),('fr','de','translation'),('en','fr','review')];rows=[];expected=[]
+    for i in range(120):
+        p=f'P{i:03d}';case=[(p,'pool',x,'','','','',rng.randrange(0,8)) for x in ('A','B','C')]
+        case.extend((p,'eligible',x,'',*c,'') for x in ('A','B','C') for c in pairs if rng.randrange(2))
+        case.extend((p,'lot','',f'L{j}',*rng.choice(pairs),rng.randrange(1,7)) for j in range(6));expected.extend(oracle(case));rows.extend(case)
+    rng.shuffle(rows)
+    example=[('P','pool','A','','','','',5),('P','pool','B','','','','',5),('P','eligible','A','','fr','en','review',''),('P','eligible','A','','fr','de','review',''),('P','eligible','B','','fr','en','review',''),('P','lot','','L1','fr','en','review',5),('P','lot','','L2','fr','de','review',5),('P','lot','','L3','fr','it','review',1)]
+    bulk=[];bulk_expected=[]
+    for i in range(1000):
+        plan=f'Q{i:04}';pools=['A','B','C','D'];pairs=[('fr','en'),('fr','de'),('fr','it'),('fr','es')];local=[]
+        for j,(pool,(src,dst)) in enumerate(zip(pools,pairs)):
+            bulk.append((plan,'pool',pool,'','','','',7))
+            for k,role in enumerate(('review','translation')):
+                lot=f'L{2*j+k}';units=3+k;bulk.append((plan,'eligible',pool,'',src,dst,role,''));bulk.append((plan,'lot','',lot,src,dst,role,units));local.append((plan,'lot',lot,pool,units,'','proposed_whole_lot'))
+        bulk_expected.extend(local+[(plan,'pool','',pool,7,0,'capacity_remaining') for pool in pools]+[(plan,'summary','','',28,0,'all_lots_covered')])
+    def table(items):return [CAPACITY_ASSIGNMENT_COLUMNS.split(',')]+[[str(v) for v in row] for row in items]
+    with tempfile.TemporaryDirectory() as d:
+        root=Path(d);app=root/'app.py';app.write_text(source(definition[0],definition[1],definition[4]),encoding='utf8')
+        def run(items,name,valid=True):
+            inp=root/(name+'.csv');out=root/(name+'-result.csv')
+            with inp.open('w',encoding='utf8',newline='') as f:csv.writer(f).writerows([CAPACITY_ASSIGNMENT_HEADER.split(',')]+items)
+            before=hashlib.sha256(inp.read_bytes()).hexdigest()
+            proc=subprocess.run([sys.executable,'-I',str(app),str(inp),str(out)],cwd=root,timeout=30,capture_output=True)
+            if hashlib.sha256(inp.read_bytes()).hexdigest()!=before:raise ValueError('input modified')
+            if not valid:
+                if proc.returncode==0 or out.exists():raise ValueError('invalid capacity input accepted')
+                return None
+            if proc.returncode or not out.is_file():raise ValueError('independent capacity execution failed')
+            with out.open(encoding='utf8',newline='') as f:return list(csv.reader(f))
+        for items,want,name in ((rows,expected,'random'),(list(reversed(rows)),expected,'reverse'),(example,oracle(example),'flexible'),(bulk,bulk_expected,'stress'),([],[],'empty')):
+            if run(items,name)!=table(want):raise ValueError('capacity oracle mismatch: '+name)
+        invalids=[example+example[:1],example+[('P','eligible','X','','fr','en','review','')],example+[('P','lot','','L4','fr','fr','review',2)],example+[('P','lot','','L4','fr','en','review',0)],example+[('P','lot','','L4','fr','en','review',1.2)],example+[('P','eligible','A','','fr','en','review','')]]
+        for i,bad in enumerate(invalids):run(bad,f'bad{i}',False)
+        # Distinct loads and fully connected pools force a large exact search. The bounded
+        # solver must decline rather than report an uncertified partial optimum.
+        hard=[('H','pool',f'P{i}','','','','',1000000) for i in range(6)]+[('H','eligible',f'P{i}','','fr','en','review','') for i in range(6)]+[('H','lot','',f'L{i:02d}','fr','en','review',2**i) for i in range(12)]
+        run(hard,'state_limit',False)
+    fingerprint=hashlib.sha256(json.dumps(table(expected),separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+    return {'validator':CAPACITY_ASSIGNMENT_VALIDATOR_VERSION,'code_sha256':digest_source(definition),'fingerprint':fingerprint,'cases':131,'valid_cases':124,'rows':len(rows),'output_rows':len(expected),'stress_rows':20000}
