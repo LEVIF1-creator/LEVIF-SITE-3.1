@@ -1821,6 +1821,19 @@
       "description": "Compare les volumes réels aux prévisions par famille et unité. Mesure la direction du biais, l’erreur absolue cumulée et leur ampleur relative sans mélanger les unités."
     },
     {
+      "sku": "FLUX-PY-INNOV-B05F96105DF26890395A8BE074D0FA98563632E6F1D152468A57E5D448B63FD2",
+      "title": "Contrôle des termes d’un glossaire dans les traductions",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "5f0264580fd96220cc77156793b91aa25ebbf19ec38a4346d3d839701d1ecaf6",
+      "occupation_codes": [
+        "E1120"
+      ],
+      "description": "Repère les termes déclarés d’un glossaire qui n’ont pas d’équivalent approuvé dans les segments traduits, compte les occurrences non chevauchantes et signale les écarts à relire. Aucun texte transmis ni traduit automatiquement."
+    },
+    {
       "sku": "FLUX-PY-INNOV-B26CE5D1B0AFCAADD448E684418D01FBE52533DFCD7A7F0CFC0D33CFB228813D",
       "title": "Répartition des colis par poids",
       "brand": "LEVIF FLUX",
