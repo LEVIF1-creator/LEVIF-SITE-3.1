@@ -744,3 +744,61 @@ def verify_channel_contribution(spec,definition):
         for i,bad in enumerate(invalid):run(bad,f'bad{i}',False)
     fingerprint=hashlib.sha256(json.dumps(table(expected),separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
     return {'validator':CHANNEL_CONTRIBUTION_VALIDATOR_VERSION,'code_sha256':digest_source(definition),'fingerprint':fingerprint,'cases':506,'valid_cases':500,'rows':len(rows),'output_rows':len(expected),'stress_rows':20000}
+
+RENTAL_ROTATION_VALIDATOR_VERSION="rental-rotation-v1-fraction-oracle-1"
+def verify_rental_rotation(spec,definition):
+    import csv,json,random,tempfile,subprocess,sys,sqlite3
+    from pathlib import Path
+    from build_utilities import source
+    from titan_intelligence import RENTAL_ROTATION_HEADER,RENTAL_ROTATION_COLUMNS
+    if spec!={"kind":"rental_rotation"} or definition[:2]!=(RENTAL_ROTATION_HEADER,RENTAL_ROTATION_COLUMNS):raise ValueError("invalid channel contribution definition")
+    from fractions import Fraction
+    import random
+    def oracle(records):
+        groups={}
+        for r,rot,cur,k,a,m,h in records:groups.setdefault((rot,cur),[]).append((k,a,m,h))
+        out=[]
+        for (rot,cur),items in sorted(groups.items()):
+            categories={k for k,*_ in items}
+            b=[int(a) for k,a,m,h in items if k=='budget']
+            t=[int(a) for k,a,m,h in items if k=='transport']
+            r=[int(a) for k,a,m,h in items if k=='refurbishment']
+            l=[Fraction(int(m)*int(h),60) for k,a,m,h in items if k=='labor']
+            missing=[k for k in ('budget','transport','refurbishment','labor') if k not in categories]
+            row=[rot,cur,b[0] if b else '',sum(t) if t else '',sum(r) if r else '',int(sum(l)*60) if l else '']
+            if missing:out.append(row+['','','','incomplete_review',','.join(missing)]);continue
+            cost=sum(t)+sum(r)+sum(l);delta=cost-b[0]
+            out.append(row+[int(cost*60),int(cost+Fraction(1,2)),int(delta*60),'over_cap' if delta>0 else 'at_cap' if delta==0 else 'within_cap',''])
+        return out
+    example=[('A','R1','EUR','budget','1200','',''),('B','R1','EUR','transport','300','',''),('C','R1','EUR','refurbishment','100','',''),('D','R1','EUR','labor','','20','2400'),('E','R2','USD','budget','100','',''),('F','R2','USD','transport','0','',''),('G','R2','USD','refurbishment','0','','')]
+    def invalid():
+        return [[example[0],example[0]],[example[0],('Z','R1','EUR','budget','10','','')],[('Z','R1','eur','budget','1','','')],[('Z','R1','EUR','labor','7','2','3')],[('Z','R1','EUR','transport','-1','','')],[('Z','R1','EUR','labor','','1','1000000000001')]]
+    def data(n,seed):
+        rng=random.Random(seed);items=[]
+        for i in range(n):
+            rot=f'R{i:05}';cur=rng.choice(('EUR','JPY','USD'))
+            for kind in ('budget','transport','refurbishment','labor'):
+                if rng.randrange(13)==0:continue
+                for j in range(1 if kind=='budget' else rng.randint(1,3)):
+                    items.append((f'{rot}:{kind}:{j}',rot,cur,kind,'' if kind=='labor' else str(rng.randrange(200000)),str(rng.randrange(600)) if kind=='labor' else '',str(rng.randrange(10000)) if kind=='labor' else ''))
+        rng.shuffle(items);return items
+    rows=data(500,185);expected=oracle(rows);bulk=data(3000,186)
+    def table(items):return [RENTAL_ROTATION_COLUMNS.split(',')]+[[str(v) for v in row] for row in items]
+    with tempfile.TemporaryDirectory() as d:
+        root=Path(d);app=root/'app.py';app.write_text(source(definition[0],definition[1],definition[4]),encoding='utf8')
+        def run(items,name,valid=True):
+            inp=root/(name+'.csv');out=root/(name+'-result.csv')
+            with inp.open('w',encoding='utf8',newline='') as f:csv.writer(f).writerows([RENTAL_ROTATION_HEADER.split(',')]+items)
+            before=hashlib.sha256(inp.read_bytes()).hexdigest()
+            proc=subprocess.run([sys.executable,'-I',str(app),str(inp),str(out)],cwd=root,timeout=30,capture_output=True)
+            if hashlib.sha256(inp.read_bytes()).hexdigest()!=before:raise ValueError('input modified')
+            if not valid:
+                if proc.returncode==0 or out.exists():raise ValueError('invalid channel data accepted')
+                return None
+            if proc.returncode or not out.is_file():raise ValueError('independent channel execution failed')
+            with out.open(encoding='utf8',newline='') as f:return list(csv.reader(f))
+        for items,want,name in ((rows,expected,'random'),(list(reversed(rows)),expected,'reverse'),(example,oracle(example),'fixture'),(bulk,oracle(bulk),'stress'),([],[],'empty')):
+            if run(items,name)!=table(want):raise ValueError('channel contribution oracle mismatch: '+name)
+        for i,bad in enumerate(invalid()):run(bad,f'bad{i}',False)
+    fingerprint=hashlib.sha256(json.dumps(table(expected),separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+    return {'validator':RENTAL_ROTATION_VALIDATOR_VERSION,'code_sha256':digest_source(definition),'fingerprint':fingerprint,'cases':506,'valid_cases':500,'rows':len(rows),'output_rows':len(expected),'stress_rows':len(bulk)}
