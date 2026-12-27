@@ -9,6 +9,7 @@ DESIGN_REVISION=11
 # Forty explicitly specified operational tasks already in the FLUX catalogue
 # (N1209 and D1438). Exact source identities, not an assertion of market demand.
 OPERATIONAL_NEED_IDS=frozenset((
+    '327a013863ac6ed8c852414b5f0839faa69ee1958360caf3244cab6eaf34d604', # Exact recovered public sequence gap.
     '09b2ab64b500fc0ba81fdda91336721353cc8385518c02de175ba9e79670ff84', # Researched configurable quotation site need (D1401).
     'e5c12709621ed5fe810d2454e1456ee533dee216ddb5277adc0def4665d993bd', # Researched interactive handover app need (M1402).
     'da3c1f33f59d11f872b5cd2b0b7f90c2b504770c054d7fd51cc208e2945f794b', # Researched frequency-distribution need (H1502).
@@ -63,8 +64,8 @@ def operational_priority(need_id):
 
 # Only these closed, independently testable families can reach automatic manufacturing.
 PRODUCTION_KINDS=("pipeline","audit","reconcile","formula","compose","group")
-REVIEWED_KINDS=(*PRODUCTION_KINDS,"group_formula","histogram",standalone.KIND,web.KIND)
-PRODUCTION_CANONICAL=frozenset(("pipeline","audit","reconcile","formula","group_formula","histogram",*formats.KINDS))
+REVIEWED_KINDS=(*PRODUCTION_KINDS,"group_formula","histogram","sequence_gap",standalone.KIND,web.KIND)
+PRODUCTION_CANONICAL=frozenset(("pipeline","audit","reconcile","formula","group_formula","histogram","sequence_gap",*formats.KINDS))
 
 # Adapted to declarative contracts from the existing ECC integration branch:
 # a73a25ae089b43aa59eb516204582224af13cb2d, upstream/agents/planner.md and
@@ -98,6 +99,7 @@ def need_supported_kinds(title,benefit,feedback=()):
     if group and reduction and row_calc:kinds.add("group_formula")
     if row_calc:kinds.add("compose")
     if histogram_need(title,benefit):kinds.add("histogram")
+    if sequence_gap_need(title,benefit):return {"no_fit","sequence_gap"}
     if quote_site_need(title,benefit):return {"no_fit",web.KIND}
     if handover_need(title,benefit):return {"no_fit",standalone.KIND}
     # Two distinct mismatch reviews for the same need/family are evidence
@@ -116,6 +118,12 @@ def need_supported_kinds(title,benefit,feedback=()):
 
 NO_FIT_GAPS=("missing_data_contract","numeric_operation","temporal_logic","optimization","text_processing",
     "file_processing","state_transition","interactive_application","public_website","external_service","other")
+
+def sequence_gap_need(title,benefit):
+    # This first canonical version is offered only for the exact recovered
+    # catalogue task, not generic document gaps or invented market needs.
+    from titan_discovery import PUBLIC_SEQUENCE_NEEDS
+    return any((title,benefit)==row[1:3] for row in PUBLIC_SEQUENCE_NEEDS)
 
 def histogram_need(title,benefit):
     """Offer this exact family only for explicit class boundaries and frequencies."""
@@ -198,6 +206,7 @@ def reviewed_format(memory,kinds=None):
         alternatives.append(branch("compose",composition={"type":"array","minItems":2,"maxItems":3,
             "items":obj({"capability":choice(handles),"arguments":array(("a","b","c","d","0","1","100","10000","s1","s2"),2,4)})}))
     alternatives.append(branch("histogram"))
+    alternatives.append(branch("sequence_gap"))
     alternatives.append(branch(standalone.KIND))
     alternatives.append(branch(web.KIND))
     # New structured generation always classifies a missing capability.
@@ -281,6 +290,8 @@ def compiler_review_context(spec):
     preview="\n".join(fixture.splitlines()[:4])
     output_preview=expected[:4]
     calculation={}
+    if spec["kind"]=="sequence_gap":
+        calculation={"operation":"Compare observed integer indices to explicitly declared inclusive first/last per group. Report contiguous intervals absent from the observed register; duplicate excess and out-of-range observations are separate. No claim of missing documents or wrongdoing."}
     if spec['kind'] in ('formula','group_formula'):
         from titan_intelligence import formula_tree
         tree,roles=formula_tree(spec)
@@ -298,6 +309,7 @@ def compiler_review_context(spec):
 
 def review_pending(db,limit,model,should_continue,before_request=lambda:True):
     """Review persisted proposals before intake. An advisory pass never certifies code."""
+    from titan_discovery import exact_sequence_source
     now=time.time()
     rows=db.execute("""SELECT need_id,proposal_sha256,contract,trace,context,attempts,role_revision
         FROM ecc_design_reviews WHERE status='pending' AND retry_after<=?
@@ -324,7 +336,7 @@ def review_pending(db,limit,model,should_continue,before_request=lambda:True):
             result["rejected"]+=1
             reason("invalid_snapshot")
             continue
-        if spec.get("kind") not in PRODUCTION_CANONICAL or (spec.get("kind")=="histogram" and not histogram_need(data.get("title"),data.get("benefit"))) or (spec.get("kind")==standalone.KIND and not handover_need(data.get("title"),data.get("benefit"))) or (spec.get("kind")==web.KIND and not quote_site_need(data.get("title"),data.get("benefit"))):
+        if spec.get("kind") not in PRODUCTION_CANONICAL or (spec.get("kind")=="histogram" and not histogram_need(data.get("title"),data.get("benefit"))) or (spec.get("kind")=="sequence_gap" and not (sequence_gap_need(data.get("title"),data.get("benefit")) and exact_sequence_source(db,key))) or (spec.get("kind")==standalone.KIND and not handover_need(data.get("title"),data.get("benefit"))) or (spec.get("kind")==web.KIND and not quote_site_need(data.get("title"),data.get("benefit"))):
             # Preserve the proposal and trace, but do not spend a scarce review request
             # on a family that the existing automatic admission gate cannot approve.
             with db:
@@ -502,6 +514,9 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
                         feedback.append({"contract":old,"reason":why})
                 except (ValueError,TypeError,KeyError):pass
             kinds=need_supported_kinds(title,benefit,feedback)
+            if "sequence_gap" in kinds:
+                from titan_discovery import exact_sequence_source
+                if not exact_sequence_source(db,key):kinds.discard("sequence_gap")
             reviewed_schema=reviewed_format(memory,kinds)
             offered={b["properties"]["kind"]["enum"][0] for b in reviewed_schema["oneOf"]}
             details={
@@ -513,6 +528,7 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
               "group":"Group: aggregate an already certified scalar calculation using a listed handle and sum/min/max/mean_floor. No new scalar product is needed.",
               "compose":"Compose: 2 or 3 listed scalar handles with valid input roles; each later stage uses previous result s1/s2; entries have capability and arguments.",
               "histogram":"Histogram: explicitly declared group_id class upper-bound rows and unique measured record_id observations, nonnegative scaled integers. Exact counts and cumulative counts for each class, including empty classes and overflow. No invented measurements or automatic conformity decision.",
+              "sequence_gap":"Sequence_gap: declared inclusive first/last integer indices per document group; observed indices. Reports contiguous absent expected intervals, duplicates and observations outside range. No interpretation of missing documents or legality. Supply actual bounds.",
               standalone.KIND:"Handover_app: independent interactive offline browser application, create/rename one plan, add up to 100 controls, require evidence references and blocking reasons, reopen controls, report progress for human review, validated JSON import/export and local draft storage when available. Not a CSV workflow; no network, automatic approval or variant of another program.",
               web.KIND:"Quote_site: configurable static professional estimation site. Configure real declared service labels, indicative unit prices in EUR cents and maximum quantities locally; export standalone index.html. Visitors enter quantities, see exact line totals and indicative total, and download a JSON request not transmitted. No payment, tax calculation, binding quote, sent form or external service. Choose only when this complete capability fits the concrete need."
             }
@@ -606,11 +622,12 @@ def recover_exact_review_candidate(db):
     if db.execute("SELECT 1 FROM ecc_design_reviews WHERE status='pending' LIMIT 1").fetchone():return 0
     columns={r[1] for r in db.execute("PRAGMA table_info(discovery_needs)")}
     if not {"id","occupation","title","benefit","source_revision"}<=columns:return 0
-    for occupation,title,benefit,kind in discovery.AUTONOMOUS_RESEARCHED_NEEDS:
+    for occupation,title,benefit,kind in (*discovery.AUTONOMOUS_RESEARCHED_NEEDS,*discovery.PUBLIC_SEQUENCE_NEEDS):
         key=hashlib.sha256(json.dumps([occupation,title,benefit],ensure_ascii=False).encode()).hexdigest()
         if discovery.AUTONOMOUS_ROUTE_IDS.get(key)!=(occupation,kind):continue
         # These immutable research source revisions were used on already installed PCs.
         versions={discovery.AUTONOMOUS_RESEARCHED_REVISION}
+        if kind=="sequence_gap":versions=set(discovery.PUBLIC_SEQUENCE_SOURCE_REVISIONS)
         if kind in ("histogram",standalone.KIND):versions.add("research:449323f4a012cf12b82045271364a8f1b01c320df933ac2761379177c5dd4299")
         if kind=="histogram":versions.add("research:9f310d18d4fe9a2a32e5b6495cc6742128926c9ac698bbf4f6ff408ba538dfec")
         row=db.execute("""SELECT a.design_revision,a.status,a.attempts,a.retry_after,n.source_revision

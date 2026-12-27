@@ -426,3 +426,57 @@ for g,(bounds,values) in sorted(groups.items()):
         cumulative+=count
         out.append([g,upper[i-1] if i else "",upper[i] if i<len(upper) else "",count,cumulative])"""
     return HISTOGRAM_HEADER,HISTOGRAM_COLUMNS,fixture,expected,body
+
+SEQUENCE_HEADER="kind,group_id,index,expected_first,expected_last"
+SEQUENCE_COLUMNS="group_id,issue,first_index,last_index,count"
+SEQUENCE_TITLE="Contrôle des indices manquants dans les séries déclarées"
+SEQUENCE_DESCRIPTION=("Repère les intervalles non observés dans une plage d’indices explicitement déclarée, les doublons et les observations hors plage, par groupe. "
+    "Les indices manquants sont des écarts de numérotation à examiner, pas la preuve de documents absents ni d’une irrégularité. Le rapport reste local.")
+SEQUENCE_GUIDE=(SEQUENCE_TITLE,SEQUENCE_DESCRIPTION+" Fournissez une ligne range par groupe, avec expected_first et expected_last inclusifs, puis les lignes observed avec index. "
+    "Les autres valeurs doivent rester vides. Les intervalles contigus sont condensés ; count mesure leur longueur, les répétitions excédentaires pour duplicate_index ou les observations hors plage. "
+    "Un groupe sans observation est accepté avec sa plage déclarée. Maximum 1 000 groupes, 100 000 lignes, indices de 0 à 10^12. Aucun fichier source modifié.")
+
+def compile_sequence_gap(spec):
+    if set(spec)-{"kind"} or spec.get("kind","sequence_gap")!="sequence_gap":
+        raise ValueError("invalid sequence gap contract")
+    fixture="range,A,,1,6\nobserved,A,1,,\nobserved,A,4,,\nobserved,A,4,,\nobserved,A,8,,\nrange,B,,2,3\n"
+    expected=[["A","absent_expected_indices","2","3","2"],["A","absent_expected_indices","5","6","2"],
+              ["A","duplicate_index","4","4","1"],["A","outside_expected_range","8","8","1"],
+              ["B","absent_expected_indices","2","3","2"]]
+    body="""import re,unicodedata
+from collections import Counter
+if len(rows)>100000: raise ValueError("maximum 100000 rows")
+groups={}
+def n(v):
+    if not re.fullmatch(r"[0-9]{1,13}",v) or int(v)>10**12: raise ValueError("invalid index")
+    return int(v)
+for row in rows:
+    if None in row or any(not isinstance(v,str) or len(v)>200 or any(ord(c)<32 or ord(c)==127 for c in v) for v in row.values()):raise ValueError("invalid row")
+    kind,key,val,first,last=(row[k] for k in ("kind","group_id","index","expected_first","expected_last"))
+    if not key or key!=key.strip() or unicodedata.normalize("NFKC",key).startswith(("=","+","-","@")):raise ValueError("invalid group")
+    if key not in groups:
+        if len(groups)>=1000:raise ValueError("maximum 1000 groups")
+        groups[key]=[None,Counter()]
+    group=groups[key]
+    if kind=="range":
+        if val or group[0] is not None:raise ValueError("invalid or duplicate range")
+        lo,hi=n(first),n(last)
+        if hi<lo:raise ValueError("reversed range")
+        group[0]=(lo,hi)
+    elif kind=="observed":
+        if first or last:raise ValueError("unexpected bounds")
+        group[1][n(val)]+=1
+    else:raise ValueError("unknown row kind")
+for key,(bounds,counts) in sorted(groups.items()):
+    if bounds is None:raise ValueError("missing expected range")
+    lo,hi=bounds
+    cursor=lo
+    for index,count in sorted(counts.items()):
+        if index<lo or index>hi:out.append([key,"outside_expected_range",index,index,count])
+        else:
+            if index>cursor:out.append([key,"absent_expected_indices",cursor,index-1,index-cursor])
+            cursor=index+1
+        if count>1:out.append([key,"duplicate_index",index,index,count-1])
+    if cursor<=hi:out.append([key,"absent_expected_indices",cursor,hi,hi-cursor+1])
+out.sort()"""
+    return SEQUENCE_HEADER,SEQUENCE_COLUMNS,fixture,expected,body

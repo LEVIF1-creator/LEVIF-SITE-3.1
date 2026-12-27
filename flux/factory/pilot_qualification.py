@@ -247,7 +247,7 @@ def source_provenance(state,sku,source):
         spec=json.loads(row[1])
         if not isinstance(spec,dict) or spec.get("kind") not in titan_innovation.COMPILERS:return evidence
         definition=titan_innovation.COMPILERS[spec["kind"]](spec)
-        if spec["kind"]=="histogram":
+        if spec["kind"] in ("histogram","sequence_gap"):
             with closing(sqlite3.connect(db_path.as_uri()+"?mode=ro",uri=True,timeout=2)) as db:
                 if not titan_innovation.capability_verified(db,key,spec,definition):return evidence
         header,columns,fixture,expected,body=definition

@@ -174,6 +174,21 @@ def register_autonomous_needs(db):
 
 AUTONOMOUS_ROUTE_IDS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():(job,kind)
                       for job,title,benefit,kind in AUTONOMOUS_RESEARCHED_NEEDS}
+# Exact previously observed no-fit public catalogue record. Do not insert or
+# manufacture a duplicate research need for this already indexed task.
+PUBLIC_SEQUENCE_NEED=("H1228","Trou revision dossier","Liste les indices omis entre les versions déclarées.","sequence_gap")
+PUBLIC_SEQUENCE_NEEDS=(PUBLIC_SEQUENCE_NEED,("I1633","Suite révisions","Liste les numéros manquants dans la séquence de versions.","sequence_gap"))
+PUBLIC_SEQUENCE_IDS={hashlib.sha256(json.dumps(list(row[:3]),ensure_ascii=False).encode()).hexdigest():row for row in PUBLIC_SEQUENCE_NEEDS}
+PUBLIC_SEQUENCE_ID=next(iter(PUBLIC_SEQUENCE_IDS))
+PUBLIC_SEQUENCE_SOURCE_REVISIONS=frozenset(("eb78ec32b4f7e18234d21f0804582a6ff9c99ec4fde907b959d39d89e28c5640","a3ce0bc5dbee15a88e15003579f2f7505fae6f6ee6e700625969b57ea47adb1a"))
+AUTONOMOUS_ROUTE_IDS.update({key:(row[0],row[-1]) for key,row in PUBLIC_SEQUENCE_IDS.items()})
+def exact_sequence_source(db,key):
+    expected=PUBLIC_SEQUENCE_IDS.get(key)
+    if expected is None:return False
+    if "source_revision" not in {r[1] for r in db.execute("PRAGMA table_info(discovery_needs)")}:return False
+    row=db.execute("SELECT occupation,title,benefit,source_revision FROM discovery_needs WHERE id=?",(key,)).fetchone()
+    return bool(row and row[:3]==expected[:3] and row[3] in PUBLIC_SEQUENCE_SOURCE_REVISIONS)
+
 RESEARCHED_ROUTE_IDS={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest() for job,title,benefit,_ in RESEARCHED_NEEDS}
 SPECIFIC_ROUTES={hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest():workflow
                  for job,title,benefit,workflow in (*SPECIFIC_NEEDS,*RESEARCHED_NEEDS)}
@@ -250,6 +265,7 @@ def public_specific_occupations(db):
             if contract!=hashlib.sha256(raw.encode()).hexdigest():continue
             result.setdefault("FLUX-PY-INNOV-"+contract.upper(),set()).add(job)
     for need,(job,kind) in AUTONOMOUS_ROUTE_IDS.items():
+        if kind=="sequence_gap" and not exact_sequence_source(db,need):continue
         for contract,raw,occupation in db.execute("""SELECT i.id,i.contract,n.occupation
             FROM discovery_needs n JOIN discovery_contract_links l ON l.need_id=n.id
             JOIN innovation_needs i ON i.id=l.contract_id WHERE n.id=? AND i.status='design_approved'""",(need,)):

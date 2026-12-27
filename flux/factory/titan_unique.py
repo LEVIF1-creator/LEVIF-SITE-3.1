@@ -236,3 +236,52 @@ def verify_histogram(spec,definition):
         for i,bad in enumerate(invalids):run(bad,f"bad{i}",False)
     fingerprint=hashlib.sha256(json.dumps(expected,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
     return {"validator":HISTOGRAM_VALIDATOR_VERSION,"code_sha256":digest_source(definition),"fingerprint":fingerprint,"cases":120+len(invalids),"valid_cases":120,"rows":len(rows),"output_rows":len(expected)-1}
+
+SEQUENCE_VALIDATOR_VERSION="sequence-gap-v1-enumeration-corpus-1"
+def verify_sequence_gap(spec,definition):
+    """Independent enumeration for small ranges, plus wide sparse and stress cases."""
+    from build_utilities import source
+    from titan_intelligence import SEQUENCE_HEADER,SEQUENCE_COLUMNS
+    if spec!={"kind":"sequence_gap"} or definition[:2]!=(SEQUENCE_HEADER,SEQUENCE_COLUMNS):raise ValueError("invalid sequence definition")
+    rng=random.Random(137);rows=[];expected=[]
+    for i in range(120):
+        g=f"G{i:03d}";first=rng.randrange(1,10);last=rng.randrange(first,40)
+        vals=[rng.randrange(0,45) for _ in range(rng.randrange(0,90))]
+        rows.append(("range",g,"",first,last))
+        rows.extend(("observed",g,v,"","") for v in vals)
+        intervals=[]
+        for v in (v for v in range(first,last+1) if v not in vals):
+            if not intervals or v!=intervals[-1][-1]+1:intervals.append([v])
+            else:intervals[-1].append(v)
+        expected.extend((g,"absent_expected_indices",part[0],part[-1],len(part)) for part in intervals)
+        for v in set(vals):
+            if v<first or v>last:expected.append((g,"outside_expected_range",v,v,vals.count(v)))
+            if vals.count(v)>1:expected.append((g,"duplicate_index",v,v,vals.count(v)-1))
+    rng.shuffle(rows)
+    def table(items):return [SEQUENCE_COLUMNS.split(",")]+[[str(v) for v in row] for row in sorted(items)]
+    with tempfile.TemporaryDirectory() as d:
+        root=Path(d);app=root/"app.py"
+        app.write_text(source(definition[0],definition[1],definition[4]),encoding="utf8")
+        def run(items,name,valid=True):
+            inp=root/(name+".csv");out=root/(name+"-result.csv")
+            with inp.open("w",encoding="utf8",newline="") as f:csv.writer(f).writerows([SEQUENCE_HEADER.split(",")]+items)
+            proc=subprocess.run([sys.executable,"-I",str(app),str(inp),str(out)],cwd=root,timeout=20,capture_output=True)
+            if not valid:
+                if proc.returncode==0 or out.exists():raise ValueError("invalid sequence input accepted")
+                return None
+            if proc.returncode or not out.is_file():raise ValueError("independent sequence execution failed")
+            with out.open(encoding="utf8",newline="") as f:return list(csv.reader(f))
+        for items,name in ((rows,"shuffled"),(list(reversed(rows)),"reversed")):
+            if run(items,name)!=table(expected):raise ValueError("sequence oracle mismatch")
+        if run([],"empty")!=table([]):raise ValueError("empty mismatch")
+        maximum=10**12
+        if run([("range","A","",0,maximum),("observed","A",0,"",""),("observed","A",maximum,"","")],"wide")!=table([("A","absent_expected_indices",1,maximum-1,maximum-1)]):raise ValueError("wide mismatch")
+        bulk=[("range",f"S{i}","",1,1000) for i in range(20)]+[("observed",f"S{g}",i,"","") for g in range(20) for i in range(1,1000)]
+        if run(bulk,"stress")!=table([(f"S{i}","absent_expected_indices",1000,1000,1) for i in range(20)]):raise ValueError("stress mismatch")
+        good=[("range","A","",1,5)]
+        invalids=[good+good,[("observed","A",1,"","")],[("range","A","",9,1)],[("range","＝unsafe","",0,1)],
+            good+[("observed","A",-1,"","")],good+[("observed","A","1.5","","")],good+[("observed","A",maximum+1,"","")],
+            good+[("observed","A",2,1,5)],good+[("invalid","A",2,"","")]]
+        for i,bad in enumerate(invalids):run(bad,f"bad{i}",False)
+    fingerprint=hashlib.sha256(json.dumps(table(expected),separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
+    return {"validator":SEQUENCE_VALIDATOR_VERSION,"code_sha256":digest_source(definition),"fingerprint":fingerprint,"cases":123+len(invalids),"valid_cases":123,"rows":len(rows),"output_rows":len(expected),"stress_rows":20000}
