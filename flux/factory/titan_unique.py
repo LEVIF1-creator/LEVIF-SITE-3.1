@@ -802,3 +802,59 @@ def verify_rental_rotation(spec,definition):
         for i,bad in enumerate(invalid()):run(bad,f'bad{i}',False)
     fingerprint=hashlib.sha256(json.dumps(table(expected),separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
     return {'validator':RENTAL_ROTATION_VALIDATOR_VERSION,'code_sha256':digest_source(definition),'fingerprint':fingerprint,'cases':506,'valid_cases':500,'rows':len(rows),'output_rows':len(expected),'stress_rows':len(bulk)}
+
+RECIPE_COST_VALIDATOR_VERSION="recipe-cost-v1-integer-oracle-1"
+def verify_recipe_cost(spec,definition):
+    import csv,json,random,tempfile,subprocess,sys,sqlite3
+    from pathlib import Path
+    from build_utilities import source
+    from titan_intelligence import RECIPE_COST_HEADER,RECIPE_COST_COLUMNS
+    if spec!={"kind":"recipe_cost"} or definition[:2]!=(RECIPE_COST_HEADER,RECIPE_COST_COLUMNS):raise ValueError("invalid channel contribution definition")
+    from math import lcm,gcd
+    import random
+    def oracle(records):
+        groups={}
+        for row in records:groups.setdefault(row[1:3],[]).append(row)
+        result=[]
+        for (recipe,currency),rows in sorted(groups.items()):
+            head=[r for r in rows if r[3]=='recipe'];items=[r for r in rows if r[3]=='ingredient'];missing=sum(r[8]=='' for r in items)
+            if not head or not items or missing:
+                result.append([recipe,currency,len(items),missing,'','','','','','','','incomplete_review']);continue
+            portions,target=map(int,head[0][10:]);terms=[(int(r[6])*10000*int(r[8]),int(r[7])*int(r[9])*portions) for r in items]
+            den=lcm(*(b for _,b in terms));n=sum(a*(den//b) for a,b in terms)
+            g=gcd(n,den);n//=g;den//=g;dn=n-target*den;g=gcd(dn,den)
+            rounded=n//den+int(2*(n%den)>=den)
+            result.append([recipe,currency,len(items),0,portions,target,n,den,rounded,dn//g,den//g,'over_target' if dn>0 else 'at_target' if dn==0 else 'within_target'])
+        return result
+    example=[('A','R1','EUR','recipe','','','','','','','4','150'),('B','R1','EUR','ingredient','I1','g','400','8000','1000','1000','',''),('C','R1','EUR','ingredient','I2','g','100','10000','200','100','',''),('D','R2','USD','recipe','','','','','','','1','100'),('E','R2','USD','ingredient','I1','g','100','10000','','100','','')]
+    def invalid():
+        b=example[1]
+        return [[b,b],[b[:7]+('0',)+b[8:]],[b[:8]+('-1',)+b[9:]],[b[:9]+('0',)+b[10:]],[b[:9]+('3',)+b[10:]],[example[0],('Z',)+example[0][1:]]]
+    def data(n,seed):
+        rng=random.Random(seed);rows=[]
+        for i in range(n):
+            k=f'R{i}';c=rng.choice(('EUR','JPY','USD'))
+            if i%17:rows.append((k+'H',k,c,'recipe','','','','','','',str(rng.randint(1,100)),str(rng.randint(0,2000))))
+            for j in range(rng.randint(0,12)):
+                rows.append((f'{k}I{j}',k,c,'ingredient',f'I{j}','g',str(rng.randint(1,10000)),str(rng.randint(1,10000)),'' if i%19==0 else str(rng.randint(0,10000)),str(rng.choice((1,10,100,1000,10000))),'',''))
+        rng.shuffle(rows);return rows
+    rows=data(500,186);expected=oracle(rows);bulk=data(3000,187)
+    def table(items):return [RECIPE_COST_COLUMNS.split(',')]+[[str(v) for v in row] for row in items]
+    with tempfile.TemporaryDirectory() as d:
+        root=Path(d);app=root/'app.py';app.write_text(source(definition[0],definition[1],definition[4]),encoding='utf8')
+        def run(items,name,valid=True):
+            inp=root/(name+'.csv');out=root/(name+'-result.csv')
+            with inp.open('w',encoding='utf8',newline='') as f:csv.writer(f).writerows([RECIPE_COST_HEADER.split(',')]+items)
+            before=hashlib.sha256(inp.read_bytes()).hexdigest()
+            proc=subprocess.run([sys.executable,'-I',str(app),str(inp),str(out)],cwd=root,timeout=30,capture_output=True)
+            if hashlib.sha256(inp.read_bytes()).hexdigest()!=before:raise ValueError('input modified')
+            if not valid:
+                if proc.returncode==0 or out.exists():raise ValueError('invalid channel data accepted')
+                return None
+            if proc.returncode or not out.is_file():raise ValueError('independent channel execution failed')
+            with out.open(encoding='utf8',newline='') as f:return list(csv.reader(f))
+        for items,want,name in ((rows,expected,'random'),(list(reversed(rows)),expected,'reverse'),(example,oracle(example),'fixture'),(bulk,oracle(bulk),'stress'),([],[],'empty')):
+            if run(items,name)!=table(want):raise ValueError('channel contribution oracle mismatch: '+name)
+        for i,bad in enumerate(invalid()):run(bad,f'bad{i}',False)
+    fingerprint=hashlib.sha256(json.dumps(table(expected),separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+    return {'validator':RECIPE_COST_VALIDATOR_VERSION,'code_sha256':digest_source(definition),'fingerprint':fingerprint,'cases':506,'valid_cases':500,'rows':len(rows),'output_rows':len(expected),'stress_rows':len(bulk)}
