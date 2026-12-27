@@ -64,8 +64,8 @@ def operational_priority(need_id):
 
 # Only these closed, independently testable families can reach automatic manufacturing.
 PRODUCTION_KINDS=("pipeline","audit","reconcile","formula","compose","group")
-REVIEWED_KINDS=(*PRODUCTION_KINDS,"group_formula","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid",standalone.KIND,web.KIND)
-PRODUCTION_CANONICAL=frozenset(("pipeline","audit","reconcile","formula","group_formula","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid",*formats.KINDS))
+REVIEWED_KINDS=(*PRODUCTION_KINDS,"group_formula","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue",standalone.KIND,web.KIND)
+PRODUCTION_CANONICAL=frozenset(("pipeline","audit","reconcile","formula","group_formula","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue",*formats.KINDS))
 
 # Adapted to declarative contracts from the existing ECC integration branch:
 # a73a25ae089b43aa59eb516204582224af13cb2d, upstream/agents/planner.md and
@@ -99,6 +99,7 @@ def need_supported_kinds(title,benefit,feedback=()):
     if group and reduction and row_calc:kinds.add("group_formula")
     if row_calc:kinds.add("compose")
     if histogram_need(title,benefit):kinds.add("histogram")
+    if complaint_queue_need(title,benefit):return {"no_fit","complaint_queue"}
     if price_grid_need(title,benefit):return {"no_fit","price_grid"}
     if ticket_classifier_need(title,benefit):return {"no_fit","ticket_classifier"}
     if restore_evidence_need(title,benefit):return {"no_fit","restore_evidence"}
@@ -124,6 +125,10 @@ def need_supported_kinds(title,benefit,feedback=()):
 
 NO_FIT_GAPS=("missing_data_contract","numeric_operation","temporal_logic","optimization","text_processing",
     "file_processing","state_transition","interactive_application","public_website","external_service","other")
+
+def complaint_queue_need(title,benefit):
+    from titan_discovery import PUBLIC_COMPLAINT_QUEUE_NEED
+    return (title,benefit)==PUBLIC_COMPLAINT_QUEUE_NEED[1:3]
 
 def price_grid_need(title,benefit):
     from titan_discovery import PUBLIC_PRICE_GRID_NEED
@@ -243,6 +248,7 @@ def reviewed_format(memory,kinds=None):
     alternatives.append(branch("restore_evidence"))
     alternatives.append(branch("ticket_classifier"))
     alternatives.append(branch("price_grid"))
+    alternatives.append(branch("complaint_queue"))
     alternatives.append(branch(standalone.KIND))
     alternatives.append(branch(web.KIND))
     # New structured generation always classifies a missing capability.
@@ -327,12 +333,14 @@ def compiler_review_context(spec):
     # internally inconsistent: a negative/latest output may depend on a report
     # that lies outside the first four input rows. Keep a complete bounded
     # fixture together, rather than asking the reviewer to infer absent rows.
-    exact_small = spec["kind"] in ("histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid")
+    exact_small = spec["kind"] in ("histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue")
     full_fixture = (exact_small and len(fixture.splitlines())<=16 and len(expected)<=16
                     and len(fixture.encode("utf-8"))+len(json.dumps(expected,ensure_ascii=False,separators=(",",":")).encode("utf-8"))<=1000)
     preview=fixture.rstrip("\n") if full_fixture else "\n".join(fixture.splitlines()[:4])[:400]
     output_preview=expected if full_fixture else expected[:4]
     calculation={}
+    if spec["kind"]=="complaint_queue":
+        calculation={"operation":"Analyze open complaint records whose category is explicitly supplied by the operator. Apply the declared category-to-queue and target minutes policy, compute elapsed and due times from an explicit snapshot, order each queue by deadline, and flag unknown categories for human review. No classification or actual assignment."}
     if spec["kind"]=="price_grid":
         calculation={"operation":"Compare two explicit old/new price list versions by stable line ID; report missing lines and duplicate ambiguity. Calculate exact new minus old price only when currency, pricing unit, condition and base quantity all match. No conversion or actual modification."}
     if spec["kind"]=="ticket_classifier":
@@ -365,7 +373,7 @@ def compiler_review_context(spec):
 
 def review_pending(db,limit,model,should_continue,before_request=lambda:True):
     """Review persisted proposals before intake. An advisory pass never certifies code."""
-    from titan_discovery import exact_sequence_source,exact_terminology_source,exact_capacity_source,exact_error_budget_source,exact_restore_evidence_source,exact_ticket_classifier_source,exact_price_grid_source
+    from titan_discovery import exact_sequence_source,exact_terminology_source,exact_capacity_source,exact_error_budget_source,exact_restore_evidence_source,exact_ticket_classifier_source,exact_price_grid_source,exact_complaint_queue_source
     now=time.time()
     rows=db.execute("""SELECT need_id,proposal_sha256,contract,trace,context,attempts,role_revision
         FROM ecc_design_reviews WHERE status='pending' AND retry_after<=?
@@ -392,7 +400,7 @@ def review_pending(db,limit,model,should_continue,before_request=lambda:True):
             result["rejected"]+=1
             reason("invalid_snapshot")
             continue
-        if spec.get("kind") not in PRODUCTION_CANONICAL or (spec.get("kind")=="histogram" and not histogram_need(data.get("title"),data.get("benefit"))) or (spec.get("kind")=="sequence_gap" and not (sequence_gap_need(data.get("title"),data.get("benefit")) and exact_sequence_source(db,key))) or (spec.get("kind")=="terminology" and not (terminology_need(data.get("title"),data.get("benefit")) and exact_terminology_source(db,key))) or (spec.get("kind")=="capacity_assignment" and not (capacity_need(data.get("title"),data.get("benefit")) and exact_capacity_source(db,key))) or (spec.get("kind")=="error_budget" and not (error_budget_need(data.get("title"),data.get("benefit")) and exact_error_budget_source(db,key))) or (spec.get("kind")=="restore_evidence" and not (restore_evidence_need(data.get("title"),data.get("benefit")) and exact_restore_evidence_source(db,key))) or (spec.get("kind")=="ticket_classifier" and not (ticket_classifier_need(data.get("title"),data.get("benefit")) and exact_ticket_classifier_source(db,key))) or (spec.get("kind")=="price_grid" and not (price_grid_need(data.get("title"),data.get("benefit")) and exact_price_grid_source(db,key))) or (spec.get("kind")==standalone.KIND and not handover_need(data.get("title"),data.get("benefit"))) or (spec.get("kind")==web.KIND and not quote_site_need(data.get("title"),data.get("benefit"))):
+        if spec.get("kind") not in PRODUCTION_CANONICAL or (spec.get("kind")=="histogram" and not histogram_need(data.get("title"),data.get("benefit"))) or (spec.get("kind")=="sequence_gap" and not (sequence_gap_need(data.get("title"),data.get("benefit")) and exact_sequence_source(db,key))) or (spec.get("kind")=="terminology" and not (terminology_need(data.get("title"),data.get("benefit")) and exact_terminology_source(db,key))) or (spec.get("kind")=="capacity_assignment" and not (capacity_need(data.get("title"),data.get("benefit")) and exact_capacity_source(db,key))) or (spec.get("kind")=="error_budget" and not (error_budget_need(data.get("title"),data.get("benefit")) and exact_error_budget_source(db,key))) or (spec.get("kind")=="restore_evidence" and not (restore_evidence_need(data.get("title"),data.get("benefit")) and exact_restore_evidence_source(db,key))) or (spec.get("kind")=="ticket_classifier" and not (ticket_classifier_need(data.get("title"),data.get("benefit")) and exact_ticket_classifier_source(db,key))) or (spec.get("kind")=="price_grid" and not (price_grid_need(data.get("title"),data.get("benefit")) and exact_price_grid_source(db,key))) or (spec.get("kind")=="complaint_queue" and not (complaint_queue_need(data.get("title"),data.get("benefit")) and exact_complaint_queue_source(db,key))) or (spec.get("kind")==standalone.KIND and not handover_need(data.get("title"),data.get("benefit"))) or (spec.get("kind")==web.KIND and not quote_site_need(data.get("title"),data.get("benefit"))):
             # Preserve the proposal and trace, but do not spend a scarce review request
             # on a family that the existing automatic admission gate cannot approve.
             with db:
@@ -571,7 +579,7 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
                 except (ValueError,TypeError,KeyError):pass
             kinds=need_supported_kinds(title,benefit,feedback)
             if "sequence_gap" in kinds:
-                from titan_discovery import exact_sequence_source,exact_terminology_source,exact_capacity_source,exact_error_budget_source,exact_restore_evidence_source,exact_ticket_classifier_source,exact_price_grid_source
+                from titan_discovery import exact_sequence_source,exact_terminology_source,exact_capacity_source,exact_error_budget_source,exact_restore_evidence_source,exact_ticket_classifier_source,exact_price_grid_source,exact_complaint_queue_source
                 if not exact_sequence_source(db,key):kinds.discard("sequence_gap")
             if "terminology" in kinds:
                 from titan_discovery import exact_terminology_source
@@ -591,6 +599,9 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
             if "price_grid" in kinds:
                 from titan_discovery import exact_price_grid_source
                 if not exact_price_grid_source(db,key):kinds.discard("price_grid")
+            if "complaint_queue" in kinds:
+                from titan_discovery import exact_complaint_queue_source
+                if not exact_complaint_queue_source(db,key):kinds.discard("complaint_queue")
             reviewed_schema=reviewed_format(memory,kinds)
             offered={b["properties"]["kind"]["enum"][0] for b in reviewed_schema["oneOf"]}
             details={
@@ -609,6 +620,7 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
               "restore_evidence":"Restore_evidence: reconcile declared backup register and restoration test reports by backup ID and scope; count matching positive reports, report latest outcome, flag reports with wrong ID, scope or chronology. No actual restoration or certification.",
               "ticket_classifier":"Ticket_classifier: local supervised text categorization, learns from explicit training examples labeled affichage, stocks, documentation, suggests labels for unseen text, abstains on uncertain cases and evaluates on separate held-out examples. No automatic action or external ticket access.",
               "price_grid":"Price_grid: compare two declared price list versions by stable line ID; calculate signed exact amount delta only when currency, unit, condition and base quantity match; report added, removed, ambiguous duplicate and incompatible lines. No actual price changes or currency conversion.",
+              "complaint_queue":"Complaint_queue: analyze open complaint IDs with category supplied by operator, explicit category-to-queue and target-minute policy, explicit snapshot. Calculate age and due time, order each queue by deadline, flag unmapped categories. No personal data, automated actual assignment, legal deadline or closure.",
               standalone.KIND:"Handover_app: independent interactive offline browser application, create/rename one plan, add up to 100 controls, require evidence references and blocking reasons, reopen controls, report progress for human review, validated JSON import/export and local draft storage when available. Not a CSV workflow; no network, automatic approval or variant of another program.",
               web.KIND:"Quote_site: configurable static professional estimation site. Configure real declared service labels, indicative unit prices in EUR cents and maximum quantities locally; export standalone index.html. Visitors enter quantities, see exact line totals and indicative total, and download a JSON request not transmitted. No payment, tax calculation, binding quote, sent form or external service. Choose only when this complete capability fits the concrete need."
             }
@@ -702,12 +714,12 @@ def recover_exact_review_candidate(db):
     if db.execute("SELECT 1 FROM ecc_design_reviews WHERE status='pending' LIMIT 1").fetchone():return 0
     columns={r[1] for r in db.execute("PRAGMA table_info(discovery_needs)")}
     if not {"id","occupation","title","benefit","source_revision"}<=columns:return 0
-    for occupation,title,benefit,kind in (*discovery.AUTONOMOUS_RESEARCHED_NEEDS,*discovery.PUBLIC_SEQUENCE_NEEDS,discovery.PUBLIC_TERMINOLOGY_NEED,discovery.PUBLIC_CAPACITY_NEED,discovery.PUBLIC_ERROR_BUDGET_NEED,discovery.PUBLIC_RESTORE_EVIDENCE_NEED,discovery.PUBLIC_TICKET_CLASSIFIER_NEED,discovery.PUBLIC_PRICE_GRID_NEED):
+    for occupation,title,benefit,kind in (*discovery.AUTONOMOUS_RESEARCHED_NEEDS,*discovery.PUBLIC_SEQUENCE_NEEDS,discovery.PUBLIC_TERMINOLOGY_NEED,discovery.PUBLIC_CAPACITY_NEED,discovery.PUBLIC_ERROR_BUDGET_NEED,discovery.PUBLIC_RESTORE_EVIDENCE_NEED,discovery.PUBLIC_TICKET_CLASSIFIER_NEED,discovery.PUBLIC_PRICE_GRID_NEED,discovery.PUBLIC_COMPLAINT_QUEUE_NEED):
         key=hashlib.sha256(json.dumps([occupation,title,benefit],ensure_ascii=False).encode()).hexdigest()
         if discovery.AUTONOMOUS_ROUTE_IDS.get(key)!=(occupation,kind):continue
         # These immutable research source revisions were used on already installed PCs.
         versions={discovery.AUTONOMOUS_RESEARCHED_REVISION}
-        if kind in ("sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid"):versions=set(discovery.PUBLIC_SEQUENCE_SOURCE_REVISIONS)
+        if kind in ("sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue"):versions=set(discovery.PUBLIC_SEQUENCE_SOURCE_REVISIONS)
         if kind in ("histogram",standalone.KIND):versions.add("research:449323f4a012cf12b82045271364a8f1b01c320df933ac2761379177c5dd4299")
         if kind=="histogram":versions.add("research:9f310d18d4fe9a2a32e5b6495cc6742128926c9ac698bbf4f6ff408ba538dfec")
         row=db.execute("""SELECT a.design_revision,a.status,a.attempts,a.retry_after,n.source_revision
