@@ -8,6 +8,9 @@ on:
       - 'flux/index.html'
       - 'flux/titan-next/index.html'
       - 'flux/visitor-guide.js'
+      - 'flux/site-navigation.js'
+      - 'flux/site-navigation.css'
+      - 'scripts/flux_navigation_browser.py'
       - 'flux/flux-unified.css'
       - 'site-transition.js'
       - 'site-transition.css'
@@ -32,3 +35,4 @@ jobs:
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium
       - run: python flux/programme/browser_check.py
+      - run: python scripts/flux_navigation_browser.py

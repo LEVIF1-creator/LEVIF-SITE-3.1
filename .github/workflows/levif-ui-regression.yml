@@ -9,6 +9,8 @@ on:
       - 'galerie.html'
       - 'flux/flux-unified.css'
       - 'flux/visitor-guide.js'
+      - 'flux/site-navigation.js'
+      - 'flux/site-navigation.css'
       - 'scripts/levif_ui_*.py'
       - '.github/workflows/levif-ui-regression.yml'
   workflow_dispatch:
@@ -47,7 +49,7 @@ jobs:
                grep -q '>CariCkat</a>' /tmp/levif-cc.html &&
                grep -Fq "$mashup" /tmp/levif-cc.html &&
                grep -q 'carickat-original-viewer.js?v=1' /tmp/levif-cc.html &&
-               grep -q 'visitor-guide.js?v=9' /tmp/levif-flux.html &&
+               grep -q 'visitor-guide.js?v=10' /tmp/levif-flux.html &&
                grep -q 'syncVideo' /tmp/levif-yossy.html; then
               echo 'PASS public portal, CariCkat, FLUX and YOSSY'
               exit 0
