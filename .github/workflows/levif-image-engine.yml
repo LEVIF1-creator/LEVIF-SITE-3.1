@@ -1,0 +1,288 @@
+# LEVIF Image Engine v1.0 — service graphique non destructif.
+# Utilisation : Actions > LEVIF - Moteur graphique > Run workflow.
+# Uniquement les fichiers explicitement désignés. Résultats en artefact ZIP.
+# Aucun commit automatique, aucune publication, aucune liaison PC/usine.
+name: LEVIF - Moteur graphique
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "Univers propriétaire des images"
+        required: true
+        type: choice
+        options: [carickat, flux, yossy, beb]
+        default: carickat
+      operation:
+        description: "Traitement (sans écraser les originaux)"
+        required: true
+        type: choice
+        options: [scan, optimize, convert, thumbnail, audit, watermark, mashup, extract]
+        default: scan
+      sources:
+        description: "Chemins Git exacts, séparés par des virgules (max. 5)"
+        required: true
+        type: string
+      width:
+        description: "Largeur max. pour optimize/thumbnail/mashup (128-2400)"
+        required: true
+        type: string
+        default: "1200"
+      format:
+        description: "Format pour convert"
+        type: choice
+        options: [png, webp, jpeg]
+        default: png
+      watermark:
+        description: "Texte explicite pour watermark"
+        type: string
+        default: ""
+  push:
+    branches: [main]
+    paths: ['.github/workflows/levif-image-engine.yml']
+permissions:
+  contents: read
+concurrency:
+  group: levif-image-engine
+  cancel-in-progress: false
+jobs:
+  image-engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check Pillow==11.3.0
+      - name: Process and verify
+        env:
+          EVENT: ${{ github.event_name }}
+          PROJECT: ${{ inputs.project }}
+          OPERATION: ${{ inputs.operation }}
+          SOURCES: ${{ inputs.sources }}
+          WIDTH: ${{ inputs.width }}
+          FORMAT: ${{ inputs.format }}
+          WATERMARK: ${{ inputs.watermark }}
+          RESULT: ${{ runner.temp }}/levif-image-engine
+        shell: bash
+        run: |
+          python - <<'PY'
+          import base64, hashlib, io, json, os, re, statistics, subprocess, tempfile
+          from pathlib import Path
+          from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps, ImageStat
+
+          VERSION = "1.0.0"
+          ROOT = Path.cwd().resolve()
+          OUT = Path(os.environ["RESULT"])
+          OUT.mkdir(parents=True, exist_ok=True)
+          LIMIT = 25_000_000
+          Image.MAX_IMAGE_PIXELS = LIMIT
+          ALLOWED = {".png", ".jpg", ".jpeg", ".webp", ".svg"}
+          PREFIX = {
+              "carickat": ("images/carickat-", "images/carickat/", "carickat/"),
+              "flux": ("flux/", "images/flux-", "images/flux/"),
+              "yossy": ("yossy/", "images/yossy-", "images/yossy/"),
+              "beb": ("beb/", "images/beb-", "images/beb/"),
+          }
+          EXACT = {"carickat": {"logo.jpg", "galerie-1.jpg", "originaux-1.jpg"}}
+          def sha(data):
+              return hashlib.sha256(data).hexdigest()
+
+          def safe_source(project, rel, tracked=True, root=ROOT):
+              if project not in PREFIX or not rel or "\\" in rel:
+                  raise ValueError("Invalid project or path")
+              p = Path(rel)
+              if p.is_absolute() or ".." in p.parts or any(x.startswith(".") for x in p.parts):
+                  raise ValueError("Unsafe path")
+              if p.suffix.lower() not in ALLOWED:
+                  raise ValueError("Unsupported format")
+              if not (str(p).startswith(PREFIX[project]) or str(p) in EXACT.get(project, set())):
+                  raise ValueError("Source outside its project")
+              target = root / p
+              if not target.resolve().is_relative_to(root.resolve()) or target.is_symlink() or not target.is_file():
+                  raise ValueError("Invalid source file")
+              if target.stat().st_size > 30_000_000:
+                  raise ValueError("Source exceeds 30 MB")
+              if tracked:
+                  subprocess.run(["git","ls-files","--error-unmatch","--",str(p)],cwd=root,check=True,stdout=subprocess.DEVNULL)
+              return target
+
+          def open_image(data):
+              with Image.open(io.BytesIO(data)) as original:
+                  if original.width * original.height > LIMIT:
+                      raise ValueError("Too many pixels")
+                  original.load()
+                  img = ImageOps.exif_transpose(original)
+                  # Convert palette images only as needed. Retain the embedded ICC profile.
+                  icc = img.info.get("icc_profile")
+                  img = img.convert("RGBA" if "A" in img.getbands() or "transparency" in img.info else "RGB")
+                  if icc:
+                      img.info["icc_profile"] = icc
+                  return img
+
+          def scan(img):
+              # Conservative scanner profile: only low-amplitude texture smoothing.
+              # No white balance, saturation, contrast, brightness, geometry or AI.
+              rgb = img.convert("RGB")
+              med = rgb.filter(ImageFilter.MedianFilter(3))
+              diff = ImageChops.difference(rgb,med).convert("L")
+              # Preserve edges; only correct small pixel variations.
+              mask = diff.point(lambda v: 64 if v <= 6 else max(0, 64-(v-6)*8))
+              result = Image.composite(med,rgb,mask)
+              if img.mode == "RGBA":
+                  result.putalpha(img.getchannel("A"))
+              return result
+
+          def resized(img, width):
+              copy=img.copy()
+              copy.thumbnail((width,width),Image.Resampling.LANCZOS)
+              return copy
+
+          def save(img, path, fmt, icc=None):
+              params = {}
+              if icc:
+                  params["icc_profile"] = icc
+              if fmt == "jpeg":
+                  if img.mode == "RGBA":
+                      raise ValueError("JPEG cannot preserve transparency; select PNG or WebP")
+                  params.update(quality=94,subsampling=0,optimize=True)
+              elif fmt == "webp":
+                  params.update(lossless=True,method=4)
+              img.save(path, format=fmt.upper(), **params)
+
+          def audit(img):
+              gray=img.convert("L")
+              edges=gray.filter(ImageFilter.FIND_EDGES)
+              if gray.width>2 and gray.height>2:
+                  edges=edges.crop((1,1,gray.width-1,gray.height-1))
+              stat=ImageStat.Stat(gray)
+              return {"width":img.width,"height":img.height,"mode":img.mode,
+                      "mean_luminance":round(stat.mean[0],2),
+                      "edge_variance":round(ImageStat.Stat(edges).var[0],2),
+                      "note":"Indicative metrics only; no automatic rejection or artistic correction."}
+
+          def extract_svg(data):
+              # Never execute SVG, external URLs, scripts, or XML entities.
+              src=data.decode("utf-8")
+              matches=re.findall(r'data:image/(?:webp|png|jpeg);base64,([A-Za-z0-9+/=]+)',src)
+              if not 1<=len(matches)<=5:
+                  raise ValueError("Expected 1 to 5 embedded raster assets")
+              return [base64.b64decode(m,validate=True) for m in matches]
+
+          def mashup(images, width):
+              # Neutral composition: equal panels, contain, no cropping or distortion.
+              panel=width//len(images)
+              height=max(1,int(panel*1.35))
+              canvas=Image.new("RGB",(panel*len(images),height),"white")
+              for i,img in enumerate(images):
+                  x=ImageOps.contain(img,(panel,height),Image.Resampling.LANCZOS)
+                  xy=(i*panel+(panel-x.width)//2,(height-x.height)//2)
+                  canvas.paste(x,xy,x.getchannel("A") if x.mode=="RGBA" else None)
+              return canvas
+
+          def watermark(img, label):
+              if not label.strip() or len(label)>100:
+                  raise ValueError("Specify watermark text, 1-100 characters")
+              base=img.convert("RGBA")
+              layer=Image.new("RGBA",base.size)
+              draw=ImageDraw.Draw(layer)
+              font=ImageFont.load_default(size=max(12, min(72,base.width//24)))
+              draw.text((max(4,base.width//40),max(4,base.height//40)),label,font=font,fill=(255,255,255,160),stroke_width=1,stroke_fill=(0,0,0,150))
+              result=Image.alpha_composite(base,layer)
+              return result if img.mode=="RGBA" else result.convert("RGB")
+
+          def selftest():
+              with tempfile.TemporaryDirectory() as tmp:
+                  t=Path(tmp)
+                  base=Image.new("RGB",(200,140),(20,110,210))
+                  ImageDraw.Draw(base).rectangle((100,0,199,139),fill=(240,190,20))
+                  assert scan(base).size==base.size
+                  assert scan(base).getpixel((30,30))==(20,110,210)
+                  assert scan(base).getpixel((170,30))==(240,190,20)
+                  assert scan(base).getpixel((99,70))==base.getpixel((99,70))
+                  rgba=base.convert("RGBA"); rgba.putalpha(123)
+                  assert scan(rgba).getchannel("A").tobytes()==rgba.getchannel("A").tobytes()
+                  assert resized(base,100).size==(100,70)
+                  assert resized(base,300).size==base.size
+                  assert mashup([base,base],400).size==(400,270)
+                  assert watermark(base,"LEVIF").size==base.size
+                  assert audit(base)["width"]==200
+                  for fmt in ("png","webp","jpeg"):
+                      f=t/("test."+fmt);save(base,f,fmt)
+                      r=open_image(f.read_bytes())
+                      assert r.size==base.size
+                      if fmt!="jpeg":
+                          assert r.tobytes()==base.tobytes()
+                  buf=io.BytesIO();base.save(buf,format="PNG")
+                  embedded=b'<svg><image href="data:image/png;base64,'+base64.b64encode(buf.getvalue())+b'"/></svg>'
+                  assert extract_svg(embedded)==[buf.getvalue()]
+                  p=t/"images"/"carickat-test.png";p.parent.mkdir();p.write_bytes(buf.getvalue())
+                  assert safe_source("carickat","images/carickat-test.png",False,t)==p
+                  for project,path in [("flux","images/carickat-test.png"),("carickat","../test.png"),("carickat","flux/test.png")]:
+                      try: safe_source(project,path,False,t)
+                      except ValueError: pass
+                      else: raise AssertionError("Invalid scope accepted")
+                  assert sha(p.read_bytes())==sha(buf.getvalue())
+                  print("SELFTEST OK: color, edges, alpha, resize, composition, watermark, audit, formats, SVG extraction, project isolation, source hash")
+
+          selftest()
+          if os.environ["EVENT"]!="workflow_dispatch":
+              (OUT/"selftest.json").write_text(json.dumps({"version":VERSION,"status":"passed","publication":False},indent=2))
+              raise SystemExit(0)
+
+          project=os.environ["PROJECT"]
+          op=os.environ["OPERATION"]
+          if op not in {"scan","optimize","convert","thumbnail","audit","watermark","mashup","extract"}:
+              raise ValueError("Unknown operation")
+          width=int(os.environ["WIDTH"])
+          if not 128<=width<=2400:
+              raise ValueError("Width out of bounds")
+          fmt=os.environ["FORMAT"]
+          if fmt not in {"png","webp","jpeg"}:
+              raise ValueError("Unknown format")
+          paths=[x.strip() for x in os.environ["SOURCES"].split(",") if x.strip()]
+          if not 1<=len(paths)<=5 or len(paths)!=len(set(paths)):
+              raise ValueError("Choose 1 to 5 distinct tracked paths")
+          originals=[]
+          entries=[]
+          for rel in paths:
+              p=safe_source(project,rel)
+              raw=p.read_bytes()
+              if p.suffix.lower()==".svg":
+                  chunks=extract_svg(raw)
+              else:
+                  chunks=[raw]
+              for i,b in enumerate(chunks):
+                  originals.append((rel,i+1,p,sha(raw),open_image(b)))
+                  if len(originals)>5:
+                      raise ValueError("Maximum 5 raster assets in a run")
+          for j,(rel,index,p,digest,img) in enumerate(originals,1):
+              record={"source":rel,"embedded_index":index,"source_sha256":digest,"quality":audit(img)}
+              if op not in {"audit","mashup"}:
+                  output_format=fmt if op=="convert" else "webp" if op=="optimize" else "png"
+                  result=scan(img) if op=="scan" else resized(img,width) if op in {"optimize","thumbnail"} else watermark(img,os.environ["WATERMARK"]) if op=="watermark" else img
+                  name=f"{j:02d}-{p.stem}-{index}.{output_format}"
+                  dest=OUT/name
+                  save(result,dest,output_format,img.info.get("icc_profile"))
+                  record.update(output=name,output_sha256=sha(dest.read_bytes()),output_bytes=dest.stat().st_size,output_dimensions=list(result.size))
+              entries.append(record)
+          if op=="mashup":
+              result=mashup([x[4] for x in originals],width)
+              save(result,OUT/"mashup.png","png")
+          for _,_,p,digest,_ in originals:
+              if sha(p.read_bytes())!=digest:
+                  raise RuntimeError("Source changed")
+          (OUT/"manifest.json").write_text(json.dumps({"engine":VERSION,"project":project,"operation":op,
+              "status":"awaiting_human_approval","publication":False,"originals_unchanged":True,
+              "entries":entries},indent=2,ensure_ascii=False))
+          print("Results saved. Manual approval required. No site files changed.")
+          PY
+      - name: Export review archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: levif-image-engine-review-${{ github.run_id }}
+          path: ${{ runner.temp }}/levif-image-engine
+          retention-days: 7
+          if-no-files-found: error
