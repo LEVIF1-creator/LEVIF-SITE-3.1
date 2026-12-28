@@ -326,7 +326,39 @@ def cadence_candidate(state,exe):
 
 # The old PowerShell loop may still have the former launcher loaded in memory.
 # Only its already-idle, exact FLUX scheduled task may be restarted.
-def schedule_idle_cutover(state,checkout,result,windows=None):
+def memory_recycle_evidence(state,cycle,now=None):
+    """Only a fresh, successful idle cycle suffering repeated memory deferral.
+
+    A single controlled runner recycle per unchanged product count is allowed.
+    This reclaims only our own runner/console allocations; it cannot free RAM
+    owned by other applications. No arbitrary process is ever terminated.
+    """
+    now=time.time() if now is None else now
+    try:
+        if cycle.get("phase")!="cycle_finished" or cycle.get("paused") or cycle.get("invalid_control") or cycle.get("current_stage") is not None:return None
+        started=float(cycle["started_at"])
+        def report(name):
+            with (Path(state)/name).open("rb") as f:raw=f.read(4*1024**2+1)
+            if len(raw)>4*1024**2:raise ValueError("report too large")
+            return json.loads(raw.decode("utf-8-sig"))
+        plan=report("titan-plan.json");flow=report("throughput-status.json")
+        if not started<=float(plan["generated_at"])<=now or not started<=float(flow["updated_at"])<=now:return None
+        if plan["local_design"]["status"]!="resource_deferred":return None
+        decision=plan["resource_decisions"]["ollama"]
+        if "windows_ollama_memory_reserve" not in decision["reasons"]:return None
+        if any(reason in decision["reasons"] for reason in ("windows_cpu_high","windows_cpu_saturated","operator_pause","low_disk","evaluation_backpressure","evaluation_disabled")):return None
+        free=decision["resources"]["available_memory_bytes"];reserve=decision.get("ollama_reserve_bytes",6*control.GIB)
+        count=flow["counters"]["manufactured_distinct_total"];stalled=flow["cycles_without_growth"]
+        if any(type(x) is not int for x in (free,reserve,count,stalled)):return None
+        if not (3*control.GIB<=free<reserve<=6*control.GIB and count>=0 and stalled>=3):return None
+        if flow.get("delta",{}).get("manufactured_distinct_total")!=0:return None
+        settings=control.load(state)
+        if not control.ollama_enabled(settings,state) or not control.enabled(settings,"innovation_evaluation"):return None
+        return {"count":count,"reserve":reserve}
+    except (OSError,ValueError,TypeError,KeyError,AttributeError):return None
+
+
+def schedule_idle_cutover(state,checkout,result,windows=None,memory_recycle=False):
     if not (os.name=="nt" if windows is None else windows) or result!=0:return "not_required"
     state=Path(state).resolve();exe=Path(sys.executable).resolve()
     if foreign(exe) or "flux-python-" not in str(exe).lower():return "not_required"
@@ -339,16 +371,27 @@ def schedule_idle_cutover(state,checkout,result,windows=None):
         if proof.get("runner")!="flux" or parent not in ("shared_flux_task","independent_flux_task") or not 0<=time.time()-float(proof.get("t",0))<=1800:return "awaiting_parent_proof"
         cadence=parent=="independent_flux_task"
         fingerprint=None
+        evidence=None
+        if memory_recycle:
+            if not cadence:return "not_required"
+            evidence=memory_recycle_evidence(state,cycle)
+            if evidence is None:return "not_required"
         if cadence:
             if cycle.get("phase")!="cycle_finished" or cycle.get("invalid_control") or cycle.get("paused"):return "not_idle"
             candidate=cadence_candidate(state,exe)
             if candidate is None:return "not_required"
-            p=state/"python-cadence-cutover.json"
+            p=state/("python-memory-recycle.json" if memory_recycle else "python-cadence-cutover.json")
             fingerprint=candidate[1]
         prior=json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else {}
-        if cadence and prior.get("fingerprint")!=fingerprint:prior={}
-        if prior.get("status") in ("restart_requested","restart_complete","cadence_current"):return prior["status"]
-        if type(prior.get("updated_at")) in (int,float) and time.time()-prior["updated_at"]<300:return "cooldown"
+        if memory_recycle:
+            # Even a failed/suspended watchdog must not lead to restart loops.
+            if prior.get("manufactured_count")==evidence["count"] and prior.get("status") in ("armed","restart_requested","restart_complete"):
+                return "memory_recycle_already_attempted"
+            if type(prior.get("updated_at")) in (int,float) and time.time()-prior["updated_at"]<6*3600:return "cooldown"
+        else:
+            if cadence and prior.get("fingerprint")!=fingerprint:prior={}
+            if prior.get("status") in ("restart_requested","restart_complete","cadence_current"):return prior["status"]
+            if type(prior.get("updated_at")) in (int,float) and time.time()-prior["updated_at"]<300:return "cooldown"
         # Launch only if the two known scripts are exact FLUX data owners and
         # at least one contains the verified private Python command.
         candidates=[]
@@ -359,7 +402,9 @@ def schedule_idle_cutover(state,checkout,result,windows=None):
             if ("$env:FLUX_TITAN_DATA = '"+str(state).replace("'","''")+"'") in raw and "runner.lock" in raw and ("& '"+str(exe).replace("'","''")+"' -E -s -S -B") in raw:candidates.append(str(path))
         if cadence:candidates=[candidate[0]] if candidate[0] in candidates else []
         if not candidates:return "runner_not_verified"
-        cfg={"state":str(state),"worker":os.getpid(),"scripts":candidates,"exe":str(exe),"cycle_at":float(cycle["updated_at"]),"guard_file":str(Path(__file__).resolve().with_name("watchdog_guard.ps1")),"allow_watch_enable":not cadence and cycle.get("phase")=="cycle_finished" and not cycle.get("invalid_control") and not cycle.get("paused"),"cadence":cadence,"fingerprint":fingerprint,"report_name":p.name}
+        cfg={"state":str(state),"worker":os.getpid(),"scripts":candidates,"exe":str(exe),"cycle_at":float(cycle["updated_at"]),"guard_file":str(Path(__file__).resolve().with_name("watchdog_guard.ps1")),"allow_watch_enable":not cadence and cycle.get("phase")=="cycle_finished" and not cycle.get("invalid_control") and not cycle.get("paused"),"cadence":cadence,"fingerprint":fingerprint,"report_name":p.name,
+             "memory":memory_recycle,"manufactured_count":evidence["count"] if evidence else None,
+             "memory_reserve":evidence["reserve"] if evidence else None}
         import base64
         encoded=base64.b64encode(json.dumps(cfg).encode()).decode()
         script=r'''
@@ -368,7 +413,7 @@ $c=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('__CONFIG__')) | 
 $report=Join-Path $c.state $c.report_name
 function Save([string]$s) {
  $tmp=$report+'.tmp'
- @{status=$s;fingerprint=$c.fingerprint;updated_at=[DateTimeOffset]::UtcNow.ToUnixTimeSeconds()}|ConvertTo-Json -Compress|Set-Content -LiteralPath $tmp -Encoding UTF8
+ @{status=$s;fingerprint=$c.fingerprint;manufactured_count=$c.manufactured_count;updated_at=[DateTimeOffset]::UtcNow.ToUnixTimeSeconds()}|ConvertTo-Json -Compress|Set-Content -LiteralPath $tmp -Encoding UTF8
  Move-Item -LiteralPath $tmp -Destination $report -Force
 }
 function Get-FluxRunnerHash([string]$runner) {
@@ -383,6 +428,7 @@ function Get-FluxRunnerHash([string]$runner) {
 function Test-CadenceParent($created,[string]$runner) {
  # Must prove the process started before the precise on-disk replacement.
  if (!($created -is [DateTime])) {return $false}
+ if ($c.memory) {return ([DateTime]::UtcNow-$created.ToUniversalTime()).TotalHours -ge 2}
  return $created.ToUniversalTime() -lt (Get-Item -LiteralPath $runner -ErrorAction Stop).LastWriteTimeUtc
 }
 function Inspect-Task {
@@ -479,7 +525,7 @@ try {
  if ($c.cadence) {
   if (!$parentFound -or $foreignFound -or $waiters.Count -lt 1) {Save 'not_independent_scheduled_parent';exit 0}
   if (!($runnerCreated -is [DateTime])) {Save 'deferred_task_identity';exit 0}
-  if (!(Test-CadenceParent $runnerCreated $runner)) {Save 'cadence_current';exit 0}
+  if (!(Test-CadenceParent $runnerCreated $runner)) {if ($c.memory) {Save 'memory_runner_recent'} else {Save 'cadence_current'};exit 0}
  } elseif (!$parentFound -or !$foreignFound -or $waiters.Count -lt 2) {Save 'not_shared_scheduled_parent';exit 0}
  Save 'armed'
  $deadline=[DateTime]::UtcNow.AddSeconds(90)
@@ -510,9 +556,18 @@ try {
  if ((Inspect-Task) -ine $runner) {Save $script:guard;exit 0}
  $q=Get-CimInstance Win32_Process -Filter "ProcessId=$runnerPid" -OperationTimeoutSec 5 -ErrorAction Stop
  if (!$q -or $q.CreationDate -ne $runnerCreated -or ([string]$q.CommandLine).IndexOf($runner,[StringComparison]::OrdinalIgnoreCase) -lt 0) {Save 'deferred_task_identity';exit 0}
- if ($c.cadence -and !(Test-CadenceParent $q.CreationDate $runner)) {Save 'cadence_current';exit 0}
+ if ($c.cadence -and !(Test-CadenceParent $q.CreationDate $runner)) {if ($c.memory) {Save 'memory_runner_recent'} else {Save 'cadence_current'};exit 0}
  $workers=Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe' OR Name='py.exe' OR Name='pyw.exe'" -OperationTimeoutSec 5 -ErrorAction Stop
  if (@($workers|Where-Object {$_.CommandLine -match '(?i)[\\/]flux[\\/]factory[\\/](factory|isolated_cycle)\.py(?:["\s]|$)'}).Count -gt 0) {Save 'deferred_active_worker';exit 0}
+ if ($c.memory) {
+  # The worker may have released enough memory already. Check without loading
+  # models, paging, deleting files, or stopping any other process.
+  try {
+   $osInfo=Get-CimInstance Win32_OperatingSystem -Property FreePhysicalMemory -OperationTimeoutSec 5 -ErrorAction Stop
+   if (!$osInfo -or $null -eq $osInfo.FreePhysicalMemory) {Save 'memory_measurement_unavailable';exit 0}
+   if ([int64]$osInfo.FreePhysicalMemory*1024 -ge [int64]$c.memory_reserve) {Save 'memory_already_recovered';exit 0}
+  } catch {Save 'memory_measurement_unavailable';exit 0}
+ }
  # This is the verified idle PowerShell FLUX task, not a worker or another project.
  Save 'restart_requested'
  try {Stop-ScheduledTask -TaskName 'LEVIF FLUX TITAN' -TaskPath '\' -ErrorAction Stop} catch {Save 'deferred_stop_refused';exit 0}
@@ -528,9 +583,12 @@ try {
         system=Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe"
         if not system.is_file():return "deferred"
         env=clean_environment(True)
+        # Keep the encoded command below Windows' command-line limit without
+        # removing executable statements or changing the parsed control flow.
+        script="\n".join(line for line in script.splitlines() if not line.lstrip().startswith("#"))
         command=base64.b64encode(script.encode("utf-16le")).decode("ascii")
         if len(command)>30000:return "deferred"
-        control.atomic_json(p,{"status":"checking","updated_at":time.time(),"fingerprint":fingerprint})
+        control.atomic_json(p,{"status":"checking","updated_at":time.time(),"fingerprint":fingerprint,"manufactured_count":evidence["count"] if evidence else None})
         child=subprocess.Popen([str(system),"-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-EncodedCommand",command],env=env,cwd=str(state),
              stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
              creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))

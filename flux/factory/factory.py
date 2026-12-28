@@ -1753,7 +1753,11 @@ def main():
                 result=0
         if args.progressive and os.name=="nt":
             import python_runtime
-            python_runtime.schedule_idle_cutover(STATE,ROOT,int(result or 0))
+            cutover=python_runtime.schedule_idle_cutover(STATE,ROOT,int(result or 0))
+            # Do not race a launcher migration. Only the exact idle independent
+            # runner can be recycled, once per prolonged zero-growth episode.
+            if cutover in ("not_required","restart_complete","cadence_current"):
+                python_runtime.schedule_idle_cutover(STATE,ROOT,int(result or 0),memory_recycle=True)
         if not args.watch:return int(result or 0)
         # Retry the persistent queue even when a family failed; the per-family
         # retry_state already applies bounded backoff.
