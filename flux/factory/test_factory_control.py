@@ -719,6 +719,41 @@ class ControlTests(unittest.TestCase):
         self.assertGreaterEqual(fraction,0)
         self.assertLessEqual(fraction,1)
 
+    def test_ollama_model_reserve_requires_complete_local_metadata(self):
+        import copy
+        gib=control.GIB
+        tags={"models":[{"name":"qwen3:4b","digest":"a"*64,"size":int(2.4*gib)}]}
+        show={"model_info":{"general.architecture":"qwen3","general.parameter_count":4_020_000_000,
+             "qwen3.block_count":36,"qwen3.attention.head_count_kv":8,
+             "qwen3.attention.key_length":128,"qwen3.attention.value_length":128}}
+        empty={"models":[]}
+        estimate=control.estimate_ollama_reserve("qwen3:4b",tags,show,empty)
+        self.assertEqual(estimate,11*gib//2)
+        self.assertGreaterEqual(estimate,tags["models"][0]["size"]+36*8*256*3072*2+5*gib//2)
+        for tag,metadata,ps,model in (
+            ({},show,empty,"qwen3:4b"),(tags,{},empty,"qwen3:4b"),
+            (tags,show,{"models":[{"name":"anything"}]},"qwen3:4b"),
+            (tags,show,empty,"gemma4:26b"),(tags,show,{},"qwen3:4b")):
+            self.assertEqual(control.estimate_ollama_reserve(model,tag,metadata,ps),6*gib)
+        invalid=copy.deepcopy(show);invalid["model_info"]["qwen3.attention.key_length"]=True
+        self.assertEqual(control.estimate_ollama_reserve("qwen3:4b",tags,invalid,empty),6*gib)
+        invalid=copy.deepcopy(tags);invalid["models"][0]["digest"]="not-a-digest"
+        self.assertEqual(control.estimate_ollama_reserve("qwen3:4b",invalid,show,empty),6*gib)
+        c=control.defaults()
+        base={"windows":True,"available_memory_bytes":estimate,"cpu_count":8,
+              "cpu_busy_fraction":0.30,"load_per_cpu":None,"disk_free_bytes":100*gib}
+        self.assertEqual(control.adaptive_budget(c,base)["limits"]["proposals"],0)
+        admitted=control.adaptive_budget(c,base,serial_ollama=True,ollama_reserve_bytes=estimate)
+        self.assertEqual(admitted["limits"]["proposals"],1)
+        self.assertEqual(admitted["ollama_reserve_bytes"],estimate)
+        for resources in (dict(base,available_memory_bytes=estimate-1),dict(base,cpu_busy_fraction=0.90),
+                          dict(base,available_memory_bytes=3*gib),dict(base,available_memory_bytes=None)):
+            self.assertEqual(control.adaptive_budget(c,resources,serial_ollama=True,ollama_reserve_bytes=estimate)["limits"]["proposals"],0)
+        self.assertEqual(control.adaptive_budget(c,base,serial_ollama=True,ollama_reserve_bytes=1)["limits"]["proposals"],0)
+        self.assertEqual(control.adaptive_budget(c,base,serial_ollama=True,ollama_reserve_bytes=estimate,pending_evaluations=100)["limits"]["proposals"],0)
+        c["paused"]=True
+        self.assertEqual(control.adaptive_budget(c,base,serial_ollama=True,ollama_reserve_bytes=estimate)["limits"]["proposals"],0)
+
     def test_windows_resource_safety(self):
         c=control.defaults()
         base={"windows":True,"available_memory_bytes":8*control.GIB,"cpu_count":8,
@@ -891,6 +926,34 @@ class ControlTests(unittest.TestCase):
             self.assertEqual(order,["discovery","model"])
             model.assert_called_once()
             self.assertEqual(model.call_args.kwargs["model"],__import__("os").environ.get("FLUX_LOCAL_MODEL","qwen3:4b"))
+            self.assertEqual((root/"factory-control.json").read_bytes(),original)
+            # Later metadata loss must restore the conservative gate before
+            # inference, not reuse an earlier relaxed estimate.
+            calibrated=11*control.GIB//2
+            mid=dict(windows,available_memory_bytes=calibrated)
+            def admitted_model(*args,**kwargs):
+                self.assertEqual(kwargs["model"],__import__("os").environ.get("FLUX_LOCAL_MODEL","qwen3:4b"))
+                self.assertEqual(kwargs["limit"],1)
+                self.assertFalse(kwargs["warm_model"])
+                self.assertTrue(kwargs["before_request"]())
+                self.assertFalse(kwargs["before_request"]())
+                return {"proposal_requests":1}
+            model.reset_mock()
+            model.side_effect=admitted_model
+            with patch.object(control,"resource_snapshot",return_value=mid),patch.object(control,"local_ollama_reserve",return_value=calibrated):
+                factory.titan_plan()
+            model.assert_called_once()
+            self.assertEqual(json.loads((root/"titan-plan.json").read_text())["resource_decisions"]["ollama"]["ollama_reserve_bytes"],calibrated)
+            def guard_model(*args,**kwargs):
+                self.assertEqual(kwargs["limit"],1)
+                self.assertFalse(kwargs["warm_model"])
+                self.assertFalse(kwargs["before_request"]())
+                return {"status":"resource_deferred","proposal_requests":0}
+            model.reset_mock()
+            model.side_effect=guard_model
+            with patch.object(control,"resource_snapshot",return_value=mid),patch.object(control,"local_ollama_reserve",side_effect=[calibrated,6*control.GIB]):
+                factory.titan_plan()
+            model.assert_called_once()
             self.assertEqual((root/"factory-control.json").read_bytes(),original)
 
 
