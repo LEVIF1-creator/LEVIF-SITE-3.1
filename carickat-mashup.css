@@ -1,7 +1,7 @@
 /* CariCkat — habillage uniquement. Aucun nouveau contenu, aucune galerie de portraits.
    Photographies d'origine incorporées dans le fond SVG, proportions préservées. */
 body.cc-studio {
- --cc-mural:url("/images/carickat-mashup/fond-immersif-airbrush.svg");
+ --cc-mural:url("/images/carickat-mashup/fond-immersif-studio.svg");
  --cc-blue:url("/images/carickat-mashup/ornament-blue.webp");
  --cc-green:url("/images/carickat-mashup/ornament-green.webp");
  --cc-fire:url("/images/carickat-mashup/ornament-fire.webp");
@@ -20,7 +20,7 @@ body.cc-studio[data-cc-page="originaux"]{--cc-edge-left:var(--cc-gray);--cc-edge
 body.cc-studio[data-cc-page="expression-corporelle"]{--cc-edge-left:var(--cc-gray);--cc-edge-right:var(--cc-blue)}
 body.cc-studio[data-cc-page="heros"]{--cc-edge-left:var(--cc-fire);--cc-edge-right:var(--cc-blue)}
 body.cc-studio[data-cc-page="index-carickat"]{
- background:linear-gradient(180deg,transparent 0,transparent 45%,#f8faff55 75%,#f8faff 100%) center top/100% clamp(700px,66vw,1160px) no-repeat,
+ background:linear-gradient(180deg,transparent 0,transparent 65%,#f8faff22 82%,#f8faff 100%) center top/100% clamp(700px,66vw,1160px) no-repeat,
  var(--cc-mural) center top/100% auto no-repeat,
  linear-gradient(90deg,#f8faff9e,#f8faff 24%,#f8faff 76%,#f8faff9e),
  var(--cc-blue) left top/30% auto repeat-y,var(--cc-green) right top/30% auto repeat-y,#f8faff!important;
@@ -154,3 +154,7 @@ body.cc-studio[data-cc-page="index-carickat"] .cc-atelier-wall .cc-carnet-collag
  body.cc-studio[data-cc-page="index-carickat"] .cc-atelier-wall .cc-carnet-collage .cc-wall-print-b{grid-column:2;grid-row:2}
  body.cc-studio[data-cc-page="index-carickat"] .cc-atelier-wall .cc-carnet-collage .cc-wall-print figcaption{font-size:clamp(16px,4vw,23px)}
 }
+
+/* La fresque corrigée doit rester lumineuse sans voile photographique. */
+body.cc-studio[data-cc-page="index-carickat"] .mobile-safe-glow{opacity:.035}
+body.cc-studio[data-cc-page="index-carickat"] .paper-grain-layer{opacity:0}
