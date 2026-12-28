@@ -258,6 +258,12 @@ def design_review_snapshot(state,now):
         if isinstance(reasons,list):
             proof["power_reason_mask"]=sum(1<<i for i,k in enumerate(POWER_REASONS) if k in reasons)
         proof["power_age"]=sample_age
+        # Coarse private quarter-GiB buckets only, capped at six GiB. Never
+        # expose model metadata, process lists or exact machine memory.
+        reserve=decision.get("ollama_reserve_bytes")
+        quarter=1024**3//4
+        if type(reserve) is int and 18*quarter<=reserve<=24*quarter and reserve%quarter==0 and type(ram) is int and ram>=0:
+            proof["ram_q"]=[min(24,ram//quarter),reserve//quarter]
     if isinstance(totals,dict):
         statuses=obj(totals.get("statuses"));reasons=obj(totals.get("reasons"))
         proof.update(statuses=[integer(statuses.get(k,0)) for k in REVIEW_STATUSES],

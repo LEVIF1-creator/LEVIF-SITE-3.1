@@ -1334,9 +1334,9 @@ def titan_plan(settings=None):
         import titan_build,titan_queue,build_utilities
         report={}
         resource_decisions={}
-        def budget(step,current):
+        def budget(step,current,reserve=None):
             pending=db.execute("SELECT count(*) FROM innovation_needs WHERE status='review_required'").fetchone()[0]
-            decision=control_api.adaptive_budget(current,control_api.resource_snapshot(STATE),pending,serial_ollama=step=="ollama")
+            decision=control_api.adaptive_budget(current,control_api.resource_snapshot(STATE),pending,serial_ollama=step=="ollama",ollama_reserve_bytes=reserve)
             resource_decisions[step]=decision
             control_api.atomic_json(STATE/"resource-status.json",{"updated_at":time.time(),"stage":step,**decision})
             return decision["limits"]
@@ -1351,8 +1351,10 @@ def titan_plan(settings=None):
             import gc
             gc.collect()
             design_status('ollama')
-            limits=budget("ollama",current)
             enabled=control_api.ollama_enabled(current,STATE)
+            model=os.environ.get('FLUX_LOCAL_MODEL','qwen3:4b')
+            reserve=control_api.local_ollama_reserve(model) if enabled else None
+            limits=budget("ollama",current,reserve)
             if not limits["proposals"] or not enabled or not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='discovery_needs'").fetchone():
                 return None,{"status":"resource_deferred" if not limits["proposals"] and enabled else "disabled_or_source_missing"}
             used=0
@@ -1363,13 +1365,16 @@ def titan_plan(settings=None):
                     latest=control_api.load(STATE) if (STATE/"factory-control.json").exists() else current
                     if not control_api.ollama_enabled(latest,STATE):return False
                     pending=db.execute("SELECT count(*) FROM innovation_needs WHERE status='review_required'").fetchone()[0]
-                    fresh=control_api.adaptive_budget(latest,control_api.resource_snapshot(STATE),pending,serial_ollama=True)
+                    fresh_reserve=control_api.local_ollama_reserve(model)
+                    fresh=control_api.adaptive_budget(latest,control_api.resource_snapshot(STATE),pending,serial_ollama=True,ollama_reserve_bytes=max(reserve or control_api.OLLAMA_DEFAULT_RESERVE,fresh_reserve))
+                    resource_decisions["ollama"]=fresh
+                    control_api.atomic_json(STATE/"resource-status.json",{"updated_at":time.time(),"stage":"ollama",**fresh})
                     if used>=fresh['limits']['proposals']:return False
                     used+=1
                     return True
                 ram=resource_decisions['ollama']['resources'].get('available_memory_bytes')
                 warm=not resource_decisions["ollama"]["resources"].get("windows",os.name=="nt") and type(ram) is int and ram>=6*control_api.GIB
-                outcome=titan_local_design.run(db,limit=limits['proposals'],model=os.environ.get('FLUX_LOCAL_MODEL','qwen3:4b'),should_continue=lambda:control_api.ollama_enabled(control_api.load(STATE),STATE),review_enabled=True,before_request=before_request,warm_model=warm)
+                outcome=titan_local_design.run(db,limit=limits['proposals'],model=model,should_continue=lambda:control_api.ollama_enabled(control_api.load(STATE),STATE),review_enabled=True,before_request=before_request,warm_model=warm)
                 return used,outcome
             except Exception as e:
                 return used,{'status':'deferred','error':type(e).__name__}

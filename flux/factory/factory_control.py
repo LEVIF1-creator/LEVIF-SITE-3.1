@@ -234,7 +234,78 @@ def resource_snapshot(data):
             "load_per_cpu":load,"disk_free_bytes":shutil.disk_usage(data).free,
             "windows":os.name=="nt","cpu_busy_fraction":windows_cpu_busy() if os.name=="nt" else None}
 
-def adaptive_budget(settings,resources,pending_evaluations=0,serial_ollama=False):
+# Keep the existing six-GiB default unless a specific, local model has
+# a complete footprint estimate. Never infer RAM usage just from a model name.
+OLLAMA_DEFAULT_RESERVE = 6 * GIB
+OLLAMA_MIN_RESERVE = 9 * GIB // 2
+
+def _ollama_metadata(endpoint, payload=None):
+    """Bounded, local-only metadata requests; no inference or model loading."""
+    import urllib.request
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self,*args,**kwargs): return None
+    if endpoint not in ("tags","show","ps"): raise ValueError("metadata endpoint")
+    opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
+    req=urllib.request.Request("http://127.0.0.1:11435/api/"+endpoint,
+        data=None if payload is None else json.dumps(payload).encode(),
+        headers={"Content-Type":"application/json"})
+    with opener.open(req,timeout=2) as response:
+        raw=response.read(262145)
+    if len(raw)>262144: raise ValueError("metadata too large")
+    result=json.loads(raw)
+    if not isinstance(result,dict): raise ValueError("metadata structure")
+    return result
+
+def estimate_ollama_reserve(model,tags,show,running):
+    """Conservative cold-load estimate for the audited Qwen3 4B configuration.
+
+    The stored model size is not a measured working set. Count all weights,
+    a full-precision 3072-token KV cache, runtime overhead and OS headroom.
+    Unknown metadata or a different resident model retains the original gate.
+    """
+    import re
+    try:
+        if model!="qwen3:4b": return OLLAMA_DEFAULT_RESERVE
+        listed=[m for m in tags["models"] if isinstance(m,dict) and
+                m.get("name",m.get("model"))==model]
+        if len(listed)!=1 or running["models"]!=[]: return OLLAMA_DEFAULT_RESERVE
+        record=listed[0];size=record["size"];digest=record["digest"]
+        if type(size) is not int or not GIB<=size<=4*GIB or not isinstance(digest,str) or not re.fullmatch(r"[a-fA-F0-9]{64}",digest):
+            return OLLAMA_DEFAULT_RESERVE
+        info=show["model_info"]
+        if info["general.architecture"]!="qwen3": return OLLAMA_DEFAULT_RESERVE
+        count=info["general.parameter_count"]
+        layers=info["qwen3.block_count"];heads=info["qwen3.attention.head_count_kv"]
+        key=info["qwen3.attention.key_length"];value=info["qwen3.attention.value_length"]
+        if any(type(x) is not int for x in (count,layers,heads,key,value)):
+            return OLLAMA_DEFAULT_RESERVE
+        if not (3_500_000_000<=count<=4_500_000_000 and 24<=layers<=48 and
+                4<=heads<=16 and 64<=key<=256 and 64<=value<=256):
+            return OLLAMA_DEFAULT_RESERVE
+        kv=layers*heads*(key+value)*3072*2
+        # Additional 1 GiB for compute/runtime and 1.5 GiB for the foreground
+        # system; no credit for potential GPU offload, mappings or compression.
+        quarter=GIB//4
+        required=size+kv+5*GIB//2
+        rounded=((required+quarter-1)//quarter)*quarter
+        return min(OLLAMA_DEFAULT_RESERVE,max(OLLAMA_MIN_RESERVE,rounded))
+    except (KeyError,TypeError,ValueError,AttributeError):
+        return OLLAMA_DEFAULT_RESERVE
+
+def local_ollama_reserve(model):
+    """No change to the model, context, quantization or server settings."""
+    if os.name!="nt" or os.environ.get("GITHUB_ACTIONS")=="true":
+        return OLLAMA_DEFAULT_RESERVE
+    if model!="qwen3:4b": return OLLAMA_DEFAULT_RESERVE
+    try:
+        tags=_ollama_metadata("tags")
+        show=_ollama_metadata("show",{"model":model})
+        running=_ollama_metadata("ps")
+        return estimate_ollama_reserve(model,tags,show,running)
+    except (OSError,ValueError,TypeError,KeyError):
+        return OLLAMA_DEFAULT_RESERVE
+
+def adaptive_budget(settings,resources,pending_evaluations=0,serial_ollama=False,ollama_reserve_bytes=None):
     """Effective limits for this stage. Never write the operator's settings."""
     result={k:settings[k] for k in LIMITS}
     result["workers"]=min(result["workers"],max(1,resources.get("cpu_count") or 1))
@@ -267,7 +338,10 @@ def adaptive_budget(settings,resources,pending_evaluations=0,serial_ollama=False
         else:
             # One heavy task at a time; the foreground PC retains responsiveness.
             result.update(workers=1,proposals=min(result["proposals"],1))
-        if free is not None and free<6*GIB:
+        reserve=OLLAMA_DEFAULT_RESERVE
+        if serial_ollama and type(ollama_reserve_bytes) is int and OLLAMA_MIN_RESERVE<=ollama_reserve_bytes<=OLLAMA_DEFAULT_RESERVE:
+            reserve=ollama_reserve_bytes
+        if free is not None and free<reserve:
             result["proposals"]=0
             reasons.append("windows_ollama_memory_reserve")
     if pending_evaluations>=max(10,2*settings["batch"]):
@@ -282,9 +356,12 @@ def adaptive_budget(settings,resources,pending_evaluations=0,serial_ollama=False
     if not enabled(settings,"design_and_build"):
         result.update(batch=0,prototypes=0,proposals=0)
         reasons.append("operator_pause")
-    return {"limits":result,"reasons":reasons,"pending_evaluations":pending_evaluations,
+    result_report={"limits":result,"reasons":reasons,"pending_evaluations":pending_evaluations,
             "resources":resources,"configured_limits":{k:settings[k] for k in LIMITS},
             "operator_settings_modified":False}
+    if resources.get("windows") and serial_ollama:
+        result_report["ollama_reserve_bytes"]=reserve
+    return result_report
 
 
 def private_staging_root(state,root):
