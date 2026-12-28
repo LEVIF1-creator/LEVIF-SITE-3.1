@@ -1,7 +1,7 @@
 /* CariCkat — habillage uniquement. Aucun nouveau contenu, aucune galerie de portraits.
    Photographies d'origine incorporées dans le fond SVG, proportions préservées. */
 body.cc-studio {
- --cc-mural:url("/images/carickat-mashup/fond-immersif.svg");
+ --cc-mural:url("/images/carickat-mashup/fond-immersif-digital.svg");
  --cc-blue:url("/images/carickat-mashup/ornament-blue.webp");
  --cc-green:url("/images/carickat-mashup/ornament-green.webp");
  --cc-fire:url("/images/carickat-mashup/ornament-fire.webp");
