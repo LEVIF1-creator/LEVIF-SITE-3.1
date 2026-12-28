@@ -264,6 +264,18 @@ def design_review_snapshot(state,now):
         quarter=1024**3//4
         if type(reserve) is int and 18*quarter<=reserve<=24*quarter and reserve%quarter==0 and type(ram) is int and ram>=0:
             proof["ram_q"]=[min(24,ram//quarter),reserve//quarter]
+    recycle=read(state,"python-memory-recycle.json")
+    if recycle:
+        status=enum(recycle.get("status"),("checking","armed","restart_requested","restart_complete",
+            "memory_runner_recent","memory_measurement_unavailable","memory_already_recovered",
+            "not_independent_scheduled_parent","deferred_task_identity","deferred_task_lookup",
+            "deferred_task_state","deferred_task_owner","deferred_task_action","deferred_task_script",
+            "deferred_cadence_hash","deferred_watchdog_lookup","deferred_watchdog_multiple",
+            "deferred_watchdog_owner","deferred_watchdog_exec","deferred_watchdog_command",
+            "deferred_watchdog_helper","deferred_watchdog_readback","deferred_watchdog_trigger",
+            "deferred_watchdog_disabled","deferred_watchdog_schedule","deferred_active_worker",
+            "deferred_unverified_idle","deferred_stop_refused","deferred"))
+        if status is not None:proof["memory_recycle"]=[status,age(recycle,"updated_at",now)]
     if isinstance(totals,dict):
         statuses=obj(totals.get("statuses"));reasons=obj(totals.get("reasons"))
         proof.update(statuses=[integer(statuses.get(k,0)) for k in REVIEW_STATUSES],

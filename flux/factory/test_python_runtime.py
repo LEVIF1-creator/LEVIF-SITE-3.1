@@ -129,6 +129,66 @@ class RuntimeTests(unittest.TestCase):
                 self.assertEqual(p.schedule_idle_cutover(root,root,0,windows=True),"restart_complete")
                 launch.assert_not_called()
 
+    def test_memory_recycle_only_fresh_deferred_idle_and_once_per_stall(self):
+        import json,time,base64
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve();exe=root/"flux-python-test"/"python.exe";exe.parent.mkdir();exe.write_bytes(b"fixture")
+            script=root/"run-factory.ps1"
+            launch="& '"+str(exe)+"' -E -s -S -B flux/factory/factory.py --progressive"
+            bare=("$env:FLUX_TITAN_DATA = '"+str(root)+"'\n# runner.lock\nwhile ($true) {\n    "+launch+"\n"
+                  "    $status = @{ utc = [DateTime]::UtcNow.ToString('o'); exit_code = $LASTEXITCODE }\n"
+                  '    $status | ConvertTo-Json | Set-Content -Encoding UTF8 "$env:FLUX_TITAN_DATA\\runner-status.json"\n'
+                  "    Start-Sleep -Seconds 300\n}\n")
+            script.write_bytes(bare.encode())
+            self.assertEqual(p.repair_runner_scripts(root,exe)["updated"],1)
+            now=time.time();cycle={"pid":os.getpid(),"phase":"cycle_finished","current_stage":None,"updated_at":now,"started_at":now-10}
+            plan={"generated_at":now-1,"local_design":{"status":"resource_deferred"},
+                "resource_decisions":{"ollama":{"reasons":["windows_ollama_memory_reserve"],"resources":{"available_memory_bytes":4*p.control.GIB},"ollama_reserve_bytes":6*p.control.GIB}}}
+            flow={"updated_at":now-1,"cycles_without_growth":8,"counters":{"manufactured_distinct_total":107},"delta":{"manufactured_distinct_total":0}}
+            for name,value in (("titan-plan.json",plan),("throughput-status.json",flow),("integrated-cycle.json",cycle),("runtime-isolation-status.json",{"runner":"flux","parent_runner":"independent_flux_task","t":now})):
+                (root/name).write_text(json.dumps(value))
+            settings=p.control.defaults();settings["ollama"]="on";p.control.save(root,settings)
+            self.assertEqual(p.memory_recycle_evidence(root,cycle,now),{"count":107,"reserve":6*p.control.GIB})
+            self.assertIsNone(p.memory_recycle_evidence(root,dict(cycle,paused=True),now))
+            self.assertIsNone(p.memory_recycle_evidence(root,dict(cycle,started_at=now),now))
+            flow["cycles_without_growth"]=2;(root/"throughput-status.json").write_text(json.dumps(flow))
+            self.assertIsNone(p.memory_recycle_evidence(root,cycle,now))
+            flow["cycles_without_growth"]=8;(root/"throughput-status.json").write_text(json.dumps(flow))
+            settings["paused"]=True;p.control.save(root,settings)
+            self.assertIsNone(p.memory_recycle_evidence(root,cycle,now))
+            settings["paused"]=False;p.control.save(root,settings)
+            system=root/"System32/WindowsPowerShell/v1.0/powershell.exe";system.parent.mkdir(parents=True);system.write_bytes(b"fixture")
+            with patch.object(p.sys,"executable",str(exe)),patch.object(p.subprocess,"Popen") as run,patch.dict(os.environ,{"SystemRoot":str(root)}):
+                run.return_value.poll.return_value=0
+                self.assertEqual(p.schedule_idle_cutover(root,root,0,windows=True,memory_recycle=True),"checking")
+                raw=run.call_args.args[0][-1]
+                self.assertLess(len(raw),30000)
+                command=base64.b64decode(raw).decode("utf-16le")
+                self.assertIn("memory_already_recovered",command)
+                self.assertIn("memory_runner_recent",command)
+                self.assertEqual(command.count("Stop-ScheduledTask -TaskName 'LEVIF FLUX TITAN'"),1)
+                self.assertNotIn("Stop-Process",command)
+                path=root/"python-memory-recycle.json"
+                path.write_text(json.dumps({"status":"restart_complete","manufactured_count":107,"updated_at":now-7*3600}))
+                run.reset_mock()
+                self.assertEqual(p.schedule_idle_cutover(root,root,0,windows=True,memory_recycle=True),"memory_recycle_already_attempted")
+                run.assert_not_called()
+                path.write_text(json.dumps({"status":"deferred","manufactured_count":107,"updated_at":now-60}))
+                self.assertEqual(p.schedule_idle_cutover(root,root,0,windows=True,memory_recycle=True),"cooldown")
+                run.assert_not_called()
+            if os.name=="nt":
+                # Parse the exact emitted helper and exercise only its age
+                # predicate; never execute the scheduled task stop in CI.
+                source=root/"memory-recycle-parse.ps1";source.write_text(command,encoding="utf-8-sig")
+                parser="$s=Get-Content -LiteralPath '"+str(source).replace("'","''")+"' -Raw; $e=$null;$t=$null;[System.Management.Automation.Language.Parser]::ParseInput($s,[ref]$t,[ref]$e)|Out-Null;if($e.Count){exit 1}"
+                result=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-EncodedCommand",base64.b64encode(parser.encode("utf-16le")).decode()],capture_output=True,timeout=20)
+                self.assertEqual(result.returncode,0)
+                guard=command.split("function Test-CadenceParent",1)[1].split("function Inspect-Task",1)[0]
+                predicate="function Test-CadenceParent"+guard+"\n$c=@{memory=$true};if(!(Test-CadenceParent ([DateTime]::UtcNow.AddHours(-3)) 'unused')){exit 1};if(Test-CadenceParent ([DateTime]::UtcNow.AddMinutes(-60)) 'unused'){exit 2}"
+                result=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-EncodedCommand",base64.b64encode(predicate.encode("utf-16le")).decode()],capture_output=True,timeout=20)
+                self.assertEqual(result.returncode,0)
+
+
     def test_handoff_only_before_shared_runtime(self):
         with tempfile.TemporaryDirectory() as d:
             state=Path(d).resolve()
