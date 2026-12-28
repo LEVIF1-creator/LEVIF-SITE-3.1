@@ -47,18 +47,21 @@ body.cc-studio .cc-atelier-wall .trace-guide-arrow{font-size:2.6rem;line-height:
 @media(prefers-reduced-motion:reduce){body.cc-studio .cc-atelier-wall .trace-guide-arrow{animation:none}}
 </style>
 <style id="cc-marine-loupe-style">
-/* Only the homepage marine artwork: a frame ready for a real detail image. */
+/* CariCkat — loupe d'atelier, espace réservé au détail authentique de la fresque. */
 body.cc-studio[data-cc-page="index-carickat"] .cc-atelier-wall .cc-wall-left .cc-marine-photo-wrap{
+ --cc-loupe-size:clamp(82px,18vw,122px);
  position:relative;display:block;width:min(100%,228px);min-width:0;box-sizing:border-box;
- padding:0 0 clamp(42px,8vw,60px);background:transparent;border:0;border-radius:0;overflow:visible;
+ padding:0 0 calc(var(--cc-loupe-size) + 56px);background:transparent;border:0;border-radius:0;overflow:visible;
 }
 body.cc-studio[data-cc-page="index-carickat"] .cc-marine-photo-wrap .cc-blue-photo{width:100%;max-width:100%;height:auto;margin:0}
-.cc-marine-loupe{position:absolute;z-index:3;right:13%;bottom:22px;width:clamp(62px,13vw,105px);max-width:59%;aspect-ratio:1;pointer-events:none;transform:rotate(5deg);isolation:isolate}
-.cc-marine-loupe-glass{position:absolute;inset:0;box-sizing:border-box;border:clamp(4px,.75vw,6px) solid #33495b;border-radius:50%;overflow:hidden;background:radial-gradient(ellipse at 30% 20%,#ffffffe8 0%,#e0f6faab 40%,#a7dce64d 100%);box-shadow:0 0 0 1px #ffffffd9,0 5px 12px #102b4255,inset 0 0 0 2px #ffffffac,inset 0 0 13px #436b8c2b}
-.cc-marine-loupe-glass::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--cc-marine-detail,none) center/cover no-repeat}
-.cc-marine-loupe-glass::after{content:"";position:absolute;inset:5%;border-radius:50%;border-top:2px solid #ffffffbe;transform:rotate(-25deg);pointer-events:none}
-.cc-marine-loupe-handle{position:absolute;z-index:-1;left:79%;top:78%;width:46%;height:13%;border-radius:4px 8px 8px 4px;transform-origin:5% 50%;transform:rotate(48deg);background:linear-gradient(180deg,#8295a1 0%,#394e60 32%,#182c3f 90%);border:1px solid #21394a;box-shadow:2px 3px 5px #17243a40;box-sizing:border-box}
-@media(max-width:480px){.cc-marine-loupe{right:13%;bottom:19px}}
+.cc-marine-loupe{position:absolute;z-index:3;right:17%;bottom:39px;width:var(--cc-loupe-size);max-width:72%;aspect-ratio:1;pointer-events:none;transform:rotate(-9deg);isolation:isolate;filter:drop-shadow(3px 7px 5px #14283b45)}
+.cc-marine-loupe::before{content:"";position:absolute;z-index:2;inset:-1px;border-radius:50%;border:1px solid #544330;box-shadow:0 0 0 1px #e8cfa1, inset 0 0 0 2px #f7e5c4a8;pointer-events:none}
+.cc-marine-loupe-glass{position:absolute;inset:0;box-sizing:border-box;border:clamp(6px,1.4vw,9px) solid #a68b60;border-radius:50%;overflow:hidden;background:radial-gradient(ellipse at 29% 15%,#ffffffea 0%,#e9f9fccc 25%,#addce55c 67%,#87b1c66b 100%);box-shadow:inset 0 0 0 1px #384752,inset 0 0 0 3px #ffffff90,inset 0 0 14px #4e829c55,0 0 0 2px #f9e3bb; }
+.cc-marine-loupe-glass::before{content:"";position:absolute;inset:1px;border-radius:inherit;background:var(--cc-marine-detail,none) center/cover no-repeat}
+.cc-marine-loupe-glass::after{content:"";position:absolute;inset:7%;border-radius:50%;background:linear-gradient(137deg,#ffffff85 0%,#ffffff22 19%,transparent 35%);border-top:2px solid #ffffffdf;border-right:1px solid #ffffff4d;transform:rotate(-22deg);pointer-events:none}
+.cc-marine-loupe-handle{position:absolute;z-index:-1;left:77%;top:77%;width:57%;height:17%;border-radius:6px 45% 45% 6px;transform-origin:5% 50%;transform:rotate(53deg);background:linear-gradient(90deg,#c7a576 0 12%,#7d6040 13% 17%,transparent 18% 83%,#b89563 84% 90%,#e0c49b 91% 100%),linear-gradient(180deg,#6886a2 0%,#294d72 23%,#18304c 56%,#102334 83%,#3b5f7c 100%);border:1px solid #293945;box-shadow:inset 0 1px 2px #ffffff60,0 2px 3px #101e2d55;box-sizing:border-box}
+.cc-marine-loupe-handle::after{content:"";position:absolute;inset:20% 20%;border-radius:30%;border-top:1px solid #a9c2d080;border-bottom:1px solid #0a1a2a90}
+@media(max-width:480px){.cc-marine-loupe{right:15%;bottom:35px}}
 </style>
 </head>
 
