@@ -1345,6 +1345,50 @@ def titan_plan(settings=None):
         design_status('intake')
         import titan_innovation
         titan_innovation.init(db)
+        def local_design_attempt(current):
+            # Release unreachable Python objects before sampling; no forced paging
+            # or termination of any process on the owner's PC.
+            import gc
+            gc.collect()
+            design_status('ollama')
+            limits=budget("ollama",current)
+            enabled=control_api.ollama_enabled(current,STATE)
+            if not limits["proposals"] or not enabled or not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='discovery_needs'").fetchone():
+                return None,{"status":"resource_deferred" if not limits["proposals"] and enabled else "disabled_or_source_missing"}
+            used=0
+            try:
+                import titan_local_design
+                def before_request():
+                    nonlocal used
+                    latest=control_api.load(STATE) if (STATE/"factory-control.json").exists() else current
+                    if not control_api.ollama_enabled(latest,STATE):return False
+                    pending=db.execute("SELECT count(*) FROM innovation_needs WHERE status='review_required'").fetchone()[0]
+                    fresh=control_api.adaptive_budget(latest,control_api.resource_snapshot(STATE),pending,serial_ollama=True)
+                    if used>=fresh['limits']['proposals']:return False
+                    used+=1
+                    return True
+                ram=resource_decisions['ollama']['resources'].get('available_memory_bytes')
+                warm=not resource_decisions["ollama"]["resources"].get("windows",os.name=="nt") and type(ram) is int and ram>=6*control_api.GIB
+                outcome=titan_local_design.run(db,limit=limits['proposals'],model=os.environ.get('FLUX_LOCAL_MODEL','qwen3:4b'),should_continue=lambda:control_api.ollama_enabled(control_api.load(STATE),STATE),review_enabled=True,before_request=before_request,warm_model=warm)
+                return used,outcome
+            except Exception as e:
+                return used,{'status':'deferred','error':type(e).__name__}
+
+        early_result=None
+        early_used=None
+        # On Windows, try persisted work before catalogue scans and builds
+        # following a memory-deferred cycle. All existing memory/CPU gates,
+        # model, review, operator settings and request limits remain unchanged.
+        try:
+            deferred=json.loads((STATE/"titan-plan.json").read_text(encoding="utf8")).get("local_design",{}).get("status")=="resource_deferred"
+        except (OSError,ValueError,TypeError,AttributeError):
+            deferred=False
+        if deferred and control_api.ollama_enabled(settings,STATE) and db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='discovery_needs'").fetchone() and control_api.resource_snapshot(STATE).get("windows",os.name=="nt"):
+            early_used,early_result=local_design_attempt(settings)
+            # No model call was admitted: retry at the ordinary point
+            # after other work, in case available memory has recovered.
+            if early_used is None:
+                early_result=None
         priority_keys=[]
         for kind,contracts in [('rule',build_utilities.RULE_CONTRACTS),('aggregate',build_utilities.AGGREGATE_CONTRACTS),('integrity',build_utilities.INTEGRITY_CONTRACTS),('allocation',build_utilities.ALLOCATION_CONTRACTS),('curated',build_utilities.CURATED_WORKFLOW_CONTRACTS)]:
             for sku,contract in contracts.items():
@@ -1391,29 +1435,12 @@ def titan_plan(settings=None):
         import titan_unique,build_utilities
         report['functional_uniqueness']=titan_unique.audit(build_utilities.PROGRAMS)
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
-        design_status('ollama')
-        limits=budget("ollama",settings)
-        if limits["proposals"] and control_api.ollama_enabled(settings,STATE) and db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='discovery_needs'").fetchone():
-            try:
-                import titan_local_design
-                # Model requests are sequential; do not treat three serial requests as
-                # three resident models. Recheck real resources before every call.
-                used=0
-                def before_request():
-                    nonlocal used
-                    current=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
-                    if not control_api.ollama_enabled(current,STATE):return False
-                    pending=db.execute("SELECT count(*) FROM innovation_needs WHERE status='review_required'").fetchone()[0]
-                    fresh=control_api.adaptive_budget(current,control_api.resource_snapshot(STATE),pending,serial_ollama=True)
-                    if used>=fresh['limits']['proposals']:return False
-                    used+=1
-                    return True
-                ram=resource_decisions['ollama']['resources'].get('available_memory_bytes')
-                warm=os.name!="nt" and type(ram) is int and ram>=6*control_api.GIB
-                report['local_design']=titan_local_design.run(db,limit=limits['proposals'],model=os.environ.get('FLUX_LOCAL_MODEL','qwen3:4b'),should_continue=lambda:control_api.ollama_enabled(control_api.load(STATE),STATE),review_enabled=True,before_request=before_request,warm_model=warm)
-            except Exception as e:
-                report['local_design']={'status':'deferred','error':type(e).__name__}
-        else:report['local_design']={'status':'resource_deferred' if not limits["proposals"] and control_api.ollama_enabled(settings,STATE) else 'disabled_or_source_missing'}
+        # A previous memory deferral gets an additional early opportunity, never
+        # an additional inference: once a request starts, the cycle's slot is used.
+        if early_result is None or (early_used==0 and early_result.get("status") in (None,"resource_deferred")):
+            _,report["local_design"]=local_design_attempt(settings)
+        else:
+            report["local_design"]=early_result
         if report['local_design'].get('status')=='service_deferred':
             try:
                 current=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings

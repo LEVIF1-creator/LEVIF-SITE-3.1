@@ -843,7 +843,55 @@ class ControlTests(unittest.TestCase):
             with patch.object(control,"resource_snapshot",return_value=ample):
                 factory.titan_plan()
             self.assertEqual((root/"factory-control.json").read_bytes(),original)
-
+            # A previously deferred Windows cycle gets first use of RAM before
+            # catalogue processing. Later resource pressure cannot prevent that
+            # request or cause a second one.
+            windows=dict(ample,windows=True,cpu_busy_fraction=0.25,available_memory_bytes=7*control.GIB)
+            tight=dict(windows,available_memory_bytes=4*control.GIB)
+            order=[]
+            first=True
+            def snapshot(_):
+                return windows if first else tight
+            def fake_discover(*args,**kwargs):
+                nonlocal first
+                order.append("discovery")
+                first=False
+                return {"source_missing":True}
+            def early_model(*args,**kwargs):
+                order.append("model")
+                self.assertEqual(kwargs["limit"],1)
+                self.assertFalse(kwargs["warm_model"])
+                self.assertTrue(kwargs["before_request"]())
+                self.assertFalse(kwargs["before_request"]())
+                return {"proposal_requests":1}
+            model.reset_mock()
+            model.side_effect=early_model
+            with patch.object(control,"resource_snapshot",side_effect=snapshot),patch.object(titan_discovery,"discover",side_effect=fake_discover):
+                factory.titan_plan()
+            self.assertEqual(order,["model","discovery"])
+            model.assert_called_once()
+            self.assertEqual((root/"factory-control.json").read_bytes(),original)
+            # When neither sampling point has memory, there is no inference.
+            previous=json.loads((root/"titan-plan.json").read_text())
+            previous["local_design"]={"status":"resource_deferred"}
+            (root/"titan-plan.json").write_text(json.dumps(previous))
+            model.reset_mock()
+            with patch.object(control,"resource_snapshot",return_value=tight):
+                factory.titan_plan()
+            model.assert_not_called()
+            self.assertEqual(json.loads((root/"titan-plan.json").read_text())["local_design"]["status"],"resource_deferred")
+            # If RAM becomes available only after discovery, the ordinary
+            # inference point still works, with the original full model.
+            order.clear()
+            first=True
+            def late_snapshot(_):
+                return tight if first else windows
+            with patch.object(control,"resource_snapshot",side_effect=late_snapshot),patch.object(titan_discovery,"discover",side_effect=fake_discover):
+                factory.titan_plan()
+            self.assertEqual(order,["discovery","model"])
+            model.assert_called_once()
+            self.assertEqual(model.call_args.kwargs["model"],__import__("os").environ.get("FLUX_LOCAL_MODEL","qwen3:4b"))
+            self.assertEqual((root/"factory-control.json").read_bytes(),original)
 
 
     def test_fixture_http_retry_only_for_transient_windows_disconnect(self):
