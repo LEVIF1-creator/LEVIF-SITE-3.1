@@ -18,6 +18,8 @@ MAX_ARCHIVE=32*1024**2
 MAX_EXPANDED=350*1024**2
 MAX_MEMBERS=30000
 RETRY=300
+# Native lock/identity/recovery validated; runtime evidence still gates one safe cutover.
+HEADLESS_MIGRATION_READY=True
 CORE=("python.exe","pythonw.exe","python312.dll")
 def architecture():
     v=(os.environ.get("PROCESSOR_ARCHITEW6432") or platform.machine()).lower()
@@ -368,10 +370,13 @@ def schedule_idle_cutover(state,checkout,result,windows=None,memory_recycle=Fals
         if cycle.get("pid")!=os.getpid() or cycle.get("phase") not in ("cycle_finished","paused") or cycle.get("current_stage") is not None or not 0<=time.time()-float(cycle["updated_at"])<=90:return "not_idle"
         proof=json.loads((state/"runtime-isolation-status.json").read_text(encoding="utf-8-sig"))
         parent=proof.get("parent_runner")
-        if proof.get("runner")!="flux" or parent not in ("shared_flux_task","independent_flux_task") or not 0<=time.time()-float(proof.get("t",0))<=1800:return "awaiting_parent_proof"
+        if proof.get("runner")!="flux" or not 0<=time.time()-float(proof.get("t",0))<=1800:return "awaiting_parent_proof"
+        if parent=="headless_flux_task":return "not_required"
+        if parent not in ("shared_flux_task","independent_flux_task"):return "awaiting_parent_proof"
         cadence=parent=="independent_flux_task"
         fingerprint=None
         evidence=None
+        headless=None
         if memory_recycle:
             if not cadence:return "not_required"
             evidence=memory_recycle_evidence(state,cycle)
@@ -382,10 +387,24 @@ def schedule_idle_cutover(state,checkout,result,windows=None,memory_recycle=Fals
             if candidate is None:return "not_required"
             p=state/("python-memory-recycle.json" if memory_recycle else "python-cadence-cutover.json")
             fingerprint=candidate[1]
+        # Headless is considered only after the actual console cleanup failed and
+        # repeated memory deferral remains confirmed. Staging is private and inert.
+        if memory_recycle and HEADLESS_MIGRATION_READY:
+            try:
+                receipt=json.loads((state/"console-scrollback-status.json").read_text(encoding="utf-8-sig"))
+                if receipt.get("status")=="no_gain":
+                    import headless_runtime
+                    headless=headless_runtime.expected(state,exe,prepare=True)
+                    if headless:
+                        helper=Path(__file__).resolve().with_name("headless_migration.ps1")
+                        helper_hash=headless_runtime._hash(helper)
+                        rollback_hash=headless_runtime._hash(helper.with_name("headless_rollback.ps1"))
+                        p=state/"headless-cutover.json"
+            except (OSError,ValueError,TypeError,KeyError,AttributeError):headless=None
         prior=json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else {}
         if memory_recycle:
             # Even a failed/suspended watchdog must not lead to restart loops.
-            if prior.get("manufactured_count")==evidence["count"] and prior.get("status") in ("armed","restart_requested","restart_complete"):
+            if prior.get("manufactured_count")==evidence["count"] and prior.get("status") in ("armed","restart_requested","restart_complete","headless_restart_requested","headless_action_verified","headless_start_observed","headless_start_unconfirmed","headless_rolled_back","headless_deferred"):
                 return "memory_recycle_already_attempted"
             if type(prior.get("updated_at")) in (int,float) and time.time()-prior["updated_at"]<6*3600:return "cooldown"
         else:
@@ -405,6 +424,7 @@ def schedule_idle_cutover(state,checkout,result,windows=None,memory_recycle=Fals
         cfg={"state":str(state),"worker":os.getpid(),"scripts":candidates,"exe":str(exe),"cycle_at":float(cycle["updated_at"]),"guard_file":str(Path(__file__).resolve().with_name("watchdog_guard.ps1")),"allow_watch_enable":not cadence and cycle.get("phase")=="cycle_finished" and not cycle.get("invalid_control") and not cycle.get("paused"),"cadence":cadence,"fingerprint":fingerprint,"report_name":p.name,
              "memory":memory_recycle,"manufactured_count":evidence["count"] if evidence else None,
              "memory_reserve":evidence["reserve"] if evidence else None}
+        if headless:cfg.update(headless=True,headless_sha=headless["receipt_sha"],headless_helper_hash=helper_hash,headless_rollback_hash=rollback_hash)
         import base64
         encoded=base64.b64encode(json.dumps(cfg).encode()).decode()
         script=r'''
@@ -568,6 +588,7 @@ try {
    if ([int64]$osInfo.FreePhysicalMemory*1024 -ge [int64]$c.memory_reserve) {Save 'memory_already_recovered';exit 0}
   } catch {Save 'memory_measurement_unavailable';exit 0}
  }
+__HEADLESS__
  # This is the verified idle PowerShell FLUX task, not a worker or another project.
  Save 'restart_requested'
  try {Stop-ScheduledTask -TaskName 'LEVIF FLUX TITAN' -TaskPath '\' -ErrorAction Stop} catch {Save 'deferred_stop_refused';exit 0}
@@ -580,6 +601,14 @@ try {
  }
 } catch {if (!(Test-Path -LiteralPath $report) -or ((Get-Content -LiteralPath $report -Raw|ConvertFrom-Json).status -ne 'restart_requested')) {Save 'deferred'}}
 '''.replace("__CONFIG__",encoded)
+        script=script.replace("__HEADLESS__",r''' if ($c.headless) {
+  $hp=[IO.Path]::Combine([IO.Path]::GetDirectoryName($c.guard_file),'headless_migration.ps1')
+  if ((Get-FluxRunnerHash $hp) -ine $c.headless_helper_hash) {Save 'headless_deferred';exit 0}
+  . $hp
+  Invoke-FluxHeadlessMigration $c $runner $runnerPid $runnerCreated
+  exit 0
+ }
+''' if headless else "")
         system=Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe"
         if not system.is_file():return "deferred"
         env=clean_environment(True)
@@ -587,9 +616,11 @@ try {
         # removing executable statements or changing the parsed control flow.
         script="\n".join(line for line in script.splitlines() if not line.lstrip().startswith("#"))
         command=base64.b64encode(script.encode("utf-16le")).decode("ascii")
-        if len(command)>30000:return "deferred"
+        if len(command)>(32000 if headless else 30000):return "deferred"
+        args=[str(system),"-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-EncodedCommand",command]
+        if len(subprocess.list2cmdline(args))>=32767:return "deferred"
         control.atomic_json(p,{"status":"checking","updated_at":time.time(),"fingerprint":fingerprint,"manufactured_count":evidence["count"] if evidence else None})
-        child=subprocess.Popen([str(system),"-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-EncodedCommand",command],env=env,cwd=str(state),
+        child=subprocess.Popen(args,env=env,cwd=str(state),
              stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
              creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
         # Wait briefly for the helper to identify the real parent while we are alive.
@@ -602,4 +633,5 @@ try {
             time.sleep(.25)
         return "checking"
     except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError):return "deferred"
+
 

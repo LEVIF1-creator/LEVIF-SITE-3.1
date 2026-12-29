@@ -370,6 +370,14 @@ def runtime_isolation_check(data,desktop=None):
             "labieo_periodic_checked":False,"labieo_15m_tasks":0,"labieo_15m_recent":False,"labieo_15m_install":False,
             "labieo_sync_present":False,"labieo_sync_enabled":False,"labieo_sync_console":False,"labieo_15m_console":False}
     if os.name!="nt":return report
+    try:
+        receipt=data/"headless-cutover.json"
+        if receipt.is_file() and not receipt.is_symlink() and receipt.stat().st_size<=4096:
+            r=json.loads(receipt.read_text(encoding="utf-8-sig"))
+            value=r.get("status")
+            if value in {"checking","armed","headless_unverified","headless_cycle_busy","headless_task_changed","headless_not_idle","headless_active_worker","headless_memory_recovered","headless_restart_requested","headless_watchdog_race","headless_target_changed","headless_action_verified","headless_rolled_back","headless_deferred","headless_start_observed","headless_start_unconfirmed"}:
+                report["headless_cutover"]=value
+    except (OSError,ValueError,TypeError,AttributeError):pass
     exe=Path(sys.executable).resolve();candidate=exe.with_name("pythonw.exe")
     approved=(sys.version_info[:2]==(3,12) and report["runner"] in ("system","flux") and candidate.is_file()
               and candidate.resolve()==candidate and not candidate.is_symlink())
@@ -385,10 +393,16 @@ def runtime_isolation_check(data,desktop=None):
     cfg={"worker":os.getpid(),"state":str(data),"candidate":str(candidate) if private_candidate else "",
          "args":[{"args":k,"work":str(v.parent)} for k,v in expected.items()],
          "scripts":[str(data/"run-factory.ps1"),str(data/"run-factory-isolated.ps1")]}
+    import headless_runtime
+    headless=headless_runtime.expected(data,exe)
+    if headless:
+        headless["runner_args"]=subprocess.list2cmdline(["-NoProfile","-ExecutionPolicy","Bypass","-File",headless["runner"]])
+        cfg["headless"]=headless
     encoded=base64.b64encode(json.dumps(cfg).encode()).decode("ascii")
     ps=r'''
 $ErrorActionPreference='Stop'
 $cfg=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('__CONFIG__')) | ConvertFrom-Json
+__HEADLESS_GUARD__
 function Kind([string]$p) {
  if (!$p) {return 'unknown'}
  if ($p -match '(?i)(^|[\\/ ])c?labieo(?=[_\\/ .-]|$)') {return 'labieo'}
@@ -431,7 +445,13 @@ try {
    foreach ($file in $cfg.scripts) {
     if (([string]$q.CommandLine).IndexOf($file,[StringComparison]::OrdinalIgnoreCase) -ge 0) {
      $task=Get-ScheduledTask -TaskName 'LEVIF FLUX TITAN' -TaskPath '\' -ErrorAction Stop
-     if (@($task.Actions).Count -eq 1 -and ([string]$task.Actions[0].Arguments).Contains($file)) {
+     if ($cfg.headless -and !$foreign -and ($file -ieq $cfg.headless.runner) -and (Test-FluxHeadlessAction $task $cfg.headless)) {
+      $guiProc=Get-CimInstance Win32_Process -Filter ('ProcessId='+[int]$q.ParentProcessId) -OperationTimeoutSec 3 -ErrorAction Stop
+      $psExe=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+      if ($q.ExecutablePath -ieq $psExe -and ([string]$q.CommandLine).EndsWith((' '+$cfg.headless.runner_args),[StringComparison]::OrdinalIgnoreCase) -and
+          $guiProc -and $guiProc.ExecutablePath -ieq $cfg.headless.execute -and $guiProc.CreationDate -le $q.CreationDate -and
+          ([string]$guiProc.CommandLine).EndsWith((' '+$cfg.headless.arguments),[StringComparison]::Ordinal)) {$out.parent_runner='headless_flux_task'}
+     } elseif (@($task.Actions).Count -eq 1 -and ([IO.Path]::GetFileName([string]$task.Actions[0].Execute) -ieq 'powershell.exe') -and ([string]$task.Actions[0].Arguments).Contains($file)) {
       $out.parent_runner=if($foreign){'shared_flux_task'}else{'independent_flux_task'}
      }
     }
@@ -454,13 +474,17 @@ try {
  }
 } catch {}
 $out|ConvertTo-Json -Compress
-'''.replace("__CONFIG__",encoded)
+'''.replace("__CONFIG__",encoded).replace("__HEADLESS_GUARD__",headless_runtime.PS_GUARD if headless else "")
+    if headless:
+        # Preserve native command-line bound; comments do not affect PowerShell control flow.
+        ps='\n'.join(line for line in ps.splitlines() if not line.lstrip().startswith('#'))
     categories={"flux","system","labieo","riko","other","unknown"}
     try:
         system=Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe"
         if not system.is_file():return report
         env={k:os.environ[k] for k in ("SystemRoot","SystemDrive","WINDIR","LOCALAPPDATA","APPDATA","USERPROFILE","HOMEDRIVE","HOMEPATH","PROGRAMDATA","ProgramFiles","USERNAME","USERDOMAIN","PATH","PATHEXT","COMSPEC","TEMP","TMP") if k in os.environ}
         command=base64.b64encode(ps.encode("utf-16le")).decode("ascii")
+        if len(command)>32000:return report
         proc=subprocess.run([str(system),"-NoProfile","-NonInteractive","-EncodedCommand",command],
             capture_output=True,text=True,timeout=12,check=True,env=env,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
         result=json.loads(proc.stdout)
@@ -468,7 +492,7 @@ $out|ConvertTo-Json -Compress
             values=result.get(k)
             if isinstance(values,list):report[k]=sorted({v for v in values if isinstance(v,str) and v in categories})
         if result.get("terminal_default") in categories:report["terminal_default"]=result["terminal_default"]
-        if result.get("parent_runner") in {"shared_flux_task","independent_flux_task","unknown"}:report["parent_runner"]=result["parent_runner"]
+        if result.get("parent_runner") in {"shared_flux_task","independent_flux_task","headless_flux_task","unknown"}:report["parent_runner"]=result["parent_runner"]
         if result.get("cockpit_refresh") in {"not_required","replaced_old_cockpit","already_independent","deferred","ambiguous"}:report["cockpit_refresh"]=result["cockpit_refresh"]
     except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError):pass
     # Separate read-only probe: a LABIEO task with a 15-minute trigger may
@@ -619,14 +643,16 @@ try {
  $cfg=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($env:FLUX_OPERATOR_START))|ConvertFrom-Json
  $task=Get-ScheduledTask -TaskName 'LEVIF FLUX TITAN' -TaskPath '\' -ErrorAction SilentlyContinue
  if (!$task) {Write-Output 'task_missing';exit 0}
- if (@($task).Count -ne 1 -or @($task.Actions).Count -ne 1 -or [string]$task.Settings.MultipleInstances -ne 'IgnoreNew') {Write-Output 'task_identity_mismatch';exit 0}
+ if (@($task).Count -ne 1 -or @($task.Actions).Count -notin @(1,2) -or [string]$task.Settings.MultipleInstances -ne 'IgnoreNew') {Write-Output 'task_identity_mismatch';exit 0}
  $me=[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
  $u=[string]$task.Principal.UserId; $sid=if($u -match '^S-1-'){$u}else{([System.Security.Principal.NTAccount]::new($u)).Translate([System.Security.Principal.SecurityIdentifier]).Value}
  if ($me -ne $sid) {Write-Output 'task_identity_mismatch';exit 0}
  $a=$task.Actions[0];$runner=$null
- if ([IO.Path]::GetFileName($a.Execute) -ine 'powershell.exe') {Write-Output 'task_identity_mismatch';exit 0}
- foreach($file in $cfg.scripts){
-  if (([string]$a.Arguments).Trim() -ieq ('-NoProfile -ExecutionPolicy Bypass -File "'+$file+'"')){$runner=$file;break}
+ if ($cfg.headless -and (Test-FluxHeadlessAction $task $cfg.headless)) {$runner=$cfg.headless.runner}
+ elseif (@($task.Actions).Count -eq 1 -and [IO.Path]::GetFileName($a.Execute) -ieq 'powershell.exe') {
+  foreach($file in $cfg.scripts){
+   if (([string]$a.Arguments).Trim() -ieq ('-NoProfile -ExecutionPolicy Bypass -File "'+$file+'"')){$runner=$file;break}
+  }
  }
  if (!$runner -or !(Test-Path -LiteralPath $runner -PathType Leaf)) {Write-Output 'task_identity_mismatch';exit 0}
  if ($task.State -eq 'Running') {Write-Output 'already_running';exit 0}
@@ -659,10 +685,14 @@ def start_registered_factory(data):
     if not scripts:return "runner_unverified"
     import python_runtime
     env=python_runtime.clean_environment(True)
-    env["FLUX_OPERATOR_START"]=base64.b64encode(json.dumps({"data":str(data),"scripts":scripts,"exe":str(exe)}).encode()).decode("ascii")
+    import headless_runtime
+    headless=headless_runtime.expected(data,exe)
+    cfg={"data":str(data),"scripts":scripts,"exe":str(exe)}
+    if headless:cfg["headless"]=headless
+    env["FLUX_OPERATOR_START"]=base64.b64encode(json.dumps(cfg).encode()).decode("ascii")
     system=Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe"
     try:
-        proc=subprocess.run([str(system),"-NoProfile","-NonInteractive","-Command",_START_FACTORY_PS],env=env,capture_output=True,text=True,timeout=25,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+        proc=subprocess.run([str(system),"-NoProfile","-NonInteractive","-Command",(headless_runtime.PS_GUARD+_START_FACTORY_PS if headless else _START_FACTORY_PS)],env=env,capture_output=True,text=True,timeout=25,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
         result=proc.stdout.strip()
         return result if proc.returncode==0 and result in {"task_missing","task_identity_mismatch","already_running","task_not_ready","runner_unverified","worker_present","runner_busy","start_requested","scheduler_error"} else "scheduler_error"
     except (OSError,subprocess.SubprocessError):return "scheduler_error"
@@ -1198,4 +1228,5 @@ def main():
 
 if __name__=="__main__":
     main()
+
 
