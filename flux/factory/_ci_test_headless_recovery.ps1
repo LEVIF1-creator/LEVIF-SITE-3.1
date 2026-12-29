@@ -2,8 +2,8 @@
 param([Parameter(Mandatory=$true)][string]$Pythonw)
 $ErrorActionPreference='Stop'
 if($env:GITHUB_ACTIONS -ne 'true'){throw 'Disposable GitHub Actions runner required'}
-$gui=(Resolve-Path -LiteralPath $Pythonw).Path;$python=Join-Path ([IO.Path]::GetDirectoryName($gui)) 'python.exe'
-if([IO.Path]::GetFileName($gui) -ine 'pythonw.exe' -or !(Test-Path -LiteralPath $python -PathType Leaf)){throw 'Expected real GUI and console Python executables'}
+$sourceGui=(Resolve-Path -LiteralPath $Pythonw).Path;$sourcePython=Join-Path ([IO.Path]::GetDirectoryName($sourceGui)) 'python.exe'
+if([IO.Path]::GetFileName($sourceGui) -ine 'pythonw.exe' -or !(Test-Path -LiteralPath $sourcePython -PathType Leaf)){throw 'Expected real GUI and console Python executables'}
 $system=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $root=Join-Path ([IO.Path]::GetTempPath()) ('flux-headless-recovery-'+[Guid]::NewGuid().ToString('N'))
 $taskName='FLUX-HEADLESS-RECOVERY-FIXTURE-'+[Guid]::NewGuid().ToString('N')
@@ -11,7 +11,23 @@ $watchName=$taskName+'-WATCHDOG'
 New-Item -ItemType Directory -Path $root|Out-Null
 # Use the exact same canonical FullName checked by the production leaf guard.
 $root=(Get-Item -LiteralPath $root -ErrorAction Stop).FullName
+# Real stdlib and binaries, isolated from the hosted runtime and user packages.
+# Full stdlib is copied without site-packages; no downloads and no install.
+$private=Join-Path $root 'flux-python-native-fixture'
+New-Item -ItemType Directory -Path $private|Out-Null
+$sourceDir=[IO.Path]::GetDirectoryName($sourceGui)
+Get-ChildItem -LiteralPath $sourceDir -File|Where-Object {$_.Extension -in @('.exe','.dll','.zip','._pth')}|Copy-Item -Destination $private
+if(Test-Path -LiteralPath (Join-Path $sourceDir 'DLLs')){Copy-Item -LiteralPath (Join-Path $sourceDir 'DLLs') -Destination $private -Recurse}
+if(Test-Path -LiteralPath (Join-Path $sourceDir 'Lib')){
+ $destLib=Join-Path $private 'Lib';New-Item -ItemType Directory -Path $destLib|Out-Null
+ Get-ChildItem -LiteralPath (Join-Path $sourceDir 'Lib')|Where-Object {$_.Name -ne 'site-packages'}|Copy-Item -Destination $destLib -Recurse
+}
+$gui=Join-Path $private 'pythonw.exe';$python=Join-Path $private 'python.exe'
+& $python -E -s -S -B -c 'import ctypes, hashlib, subprocess, tempfile, json; assert hasattr(hashlib,"file_digest")'
+if($LASTEXITCODE -ne 0){throw 'Private fixture runtime dependency check failed'}
+
 [IO.File]::WriteAllText((Join-Path $root 'fixture.marker'),'DISPOSABLE-FLUX-RECOVERY-FIXTURE')
+(ConvertTo-SecureString 'disposable-flux-dpapi-proof' -AsPlainText -Force | ConvertFrom-SecureString) | Set-Content -LiteralPath (Join-Path $root 'fixture-credential.dpapi')
 foreach($name in @('cycle.lock','runner.lock')){[IO.File]::WriteAllText((Join-Path $root $name),'fixture-lock-sentinel')}
 $runner=Join-Path $root 'run-factory.ps1';$receipt=Join-Path $root 'flux-headless-receipt.json';$entry=Join-Path $root 'flux-headless-entry.py'
 @'
@@ -19,12 +35,19 @@ $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
 $lock=[IO.File]::Open((Join-Path $root 'runner.lock'),'Open','ReadWrite','None')
 try {
- if($env:FLUX_HEADLESS_RECOVERY_FIXTURE -eq 'true') {
+ $thisProcess=Get-CimInstance Win32_Process -Filter "ProcessId=$PID" -ErrorAction Stop
+ $parent=Get-CimInstance Win32_Process -Filter ("ProcessId="+[int]$thisProcess.ParentProcessId) -ErrorAction Stop
+ if($parent -and $parent.Name -ieq 'pythonw.exe' -and ([string]$parent.CommandLine).Contains((Join-Path $root 'flux-headless-entry.py'))) {
     Add-Type @"
 using System;using System.Runtime.InteropServices;
 public class FixtureConsole { [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow(); }
 "@
     if([FixtureConsole]::GetConsoleWindow() -ne [IntPtr]::Zero){exit 99}
+    # Verify the actual GUI-launched PS shares the user's CurrentUser DPAPI.
+    $secret=ConvertTo-SecureString ((Get-Content -LiteralPath (Join-Path $root 'fixture-credential.dpapi') -Raw).Trim())
+    if ([System.Net.NetworkCredential]::new('', $secret).Password -cne 'disposable-flux-dpapi-proof'){exit 97}
+    [IO.File]::WriteAllText((Join-Path $root 'fixture-dpapi-confirmed'),'yes')
+    Write-Output 'actual-headless-relay-proof'
     [IO.File]::WriteAllText((Join-Path $root 'headless-running'),'yes')
     $deadline=[DateTime]::UtcNow.AddSeconds(50)
     while(!(Test-Path -LiteralPath (Join-Path $root 'headless-release')) -and [DateTime]::UtcNow -lt $deadline){Start-Sleep -Milliseconds 100}
@@ -37,17 +60,8 @@ public class FixtureConsole { [DllImport("kernel32.dll")] public static extern I
 } finally {$lock.Dispose()}
 exit 0
 '@|Set-Content -LiteralPath $runner -Encoding UTF8
-@'
-import hashlib,os,subprocess,sys
-from pathlib import Path
-root=Path(__file__).parent
-if len(sys.argv)!=2 or hashlib.sha256((root/'flux-headless-receipt.json').read_bytes()).hexdigest()!=sys.argv[1]:raise SystemExit(91)
-ps=Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe'
-env=dict(os.environ,FLUX_HEADLESS_RECOVERY_FIXTURE='true')
-with (root/'fixture-headless.log').open('ab') as out:
- rc=subprocess.call([str(ps),'-NoProfile','-ExecutionPolicy','Bypass','-File',str(root/'run-factory.ps1')],env=env,stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.STDOUT,creationflags=subprocess.CREATE_NO_WINDOW)
-raise SystemExit(rc)
-'@|Set-Content -LiteralPath $entry -Encoding UTF8
+# Copy the real production launcher byte-for-byte, not a stand-in.
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'headless_entry.py') -Destination $entry
 function Sha([string]$p){return (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()}
 function StableSha($xml){$doc=[xml]$xml;$value=@($doc.Task.Principals.OuterXml,$doc.Task.Settings.OuterXml,$doc.Task.Triggers.OuterXml)-join "`n";$sha=[Security.Cryptography.SHA256]::Create();try{return [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($value))).Replace('-','').ToLowerInvariant()}finally{$sha.Dispose()}}
 function Assert-True([bool]$value,[string]$reason){if(!$value){throw $reason}}
@@ -63,7 +77,7 @@ function Fixture-Diagnostic {
   }
   $stage='unknown';$stagePath=Join-Path $root 'migration-fixture-stage.txt'
   if(Test-Path -LiteralPath $stagePath -PathType Leaf){$raw=Get-Content -LiteralPath $stagePath -Raw;if($raw -match '^[a-z_]{1,40}$'){$stage=$raw}}
-  $fixed=[ordered]@{status=$status;stage=$stage;task_state=[string]$t.State;action_count=@($t.Actions).Count;last_result=[int64]$info.LastTaskResult;legacy_marker=(Test-Path -LiteralPath (Join-Path $root 'legacy-running'));headless_marker=(Test-Path -LiteralPath (Join-Path $root 'headless-running'));recovery_receipt=(Test-Path -LiteralPath (Join-Path $root 'flux-headless-recovery.json'));cycle_lock_present=(Test-Path -LiteralPath (Join-Path $root 'cycle.lock'));runner_lock_present=(Test-Path -LiteralPath (Join-Path $root 'runner.lock'));backup_present=(@(Get-ChildItem -LiteralPath $root -Filter 'flux-headless-action-backup-*.xml' -File).Count -gt 0);headless_log_present=(Test-Path -LiteralPath (Join-Path $root 'fixture-headless.log'))}
+  $fixed=[ordered]@{status=$status;stage=$stage;task_state=[string]$t.State;action_count=@($t.Actions).Count;last_result=[int64]$info.LastTaskResult;legacy_marker=(Test-Path -LiteralPath (Join-Path $root 'legacy-running'));headless_marker=(Test-Path -LiteralPath (Join-Path $root 'headless-running'));recovery_receipt=(Test-Path -LiteralPath (Join-Path $root 'flux-headless-recovery.json'));cycle_lock_present=(Test-Path -LiteralPath (Join-Path $root 'cycle.lock'));runner_lock_present=(Test-Path -LiteralPath (Join-Path $root 'runner.lock'));backup_present=(@(Get-ChildItem -LiteralPath $root -Filter 'flux-headless-action-backup-*.xml' -File).Count -gt 0);headless_log_present=(@(Get-ChildItem -LiteralPath $root -Filter 'runner-headless-*.log' -File).Count -gt 0)}
   # Diagnose exact-leaf refusals without disclosing any path or hash.
   if($stage -in @('headless_receipt','headless_artifact_checks','rollback_template','locked_artifacts')){
    function LeafStatus([string]$path,[int]$limit){
@@ -139,10 +153,20 @@ try {
  Assert-True ((StableSha (Export-ScheduledTask -TaskName $taskName -TaskPath '\')) -ceq $stable) 'Stable task settings after migration'
  Assert-True ((Get-Content -LiteralPath (Join-Path $root 'migration-fixture-status.json') -Raw) -eq 'headless_start_observed') 'Actual migration startup observed'
  Assert-True ($null -eq (Get-CimInstance Win32_Process -Filter "ProcessId=$parentId" -OperationTimeoutSec 5 -ErrorAction Stop)) 'Old fixture process must actually be gone before migration'
+ $start=Get-Content -LiteralPath (Join-Path $root 'headless-start-status.json') -Raw|ConvertFrom-Json
+ Assert-True ($start.status -eq 'child_started' -and $start.receipt_sha -ceq (Sha $receipt)) 'Real launcher startup marker'
+ Assert-True ((Get-Content -LiteralPath (Join-Path $root 'fixture-dpapi-confirmed') -Raw) -ceq 'yes') 'Real GUI runner CurrentUser DPAPI'
+
  # Successful normal release must NOT restore old action.
  [IO.File]::WriteAllText((Join-Path $root 'headless-release'),'normal')
  Wait-Ready
  Assert-True (@((Get-ScheduledTask -TaskName $taskName -TaskPath '\').Actions).Count -eq 2) 'Normal exit must not rollback'
+ $start=Get-Content -LiteralPath (Join-Path $root 'headless-start-status.json') -Raw|ConvertFrom-Json
+ Assert-True ($start.status -eq 'child_exited' -and $start.receipt_sha -ceq (Sha $receipt)) 'Real launcher normal-exit marker'
+ $logs=@(Get-ChildItem -LiteralPath $root -Filter 'runner-headless-*.log' -File)
+ Assert-True ($logs.Count -gt 0 -and (@($logs|Where-Object {(Get-Content -LiteralPath $_.FullName -Raw).Contains('actual-headless-relay-proof')}).Count -gt 0)) 'Real bounded relay produced expected output'
+ Write-Output 'real headless_entry.py private runtime, native GUI, child markers, CurrentUser DPAPI, console absence and relay verified'
+
  # Simulate later deterministic invalid receipt with no migration helper alive.
  [IO.File]::WriteAllText($receipt,'invalid fixture receipt')
  # Race with actual cross-runtime protocol: hold cycle.lock, rollback cannot mutate.
