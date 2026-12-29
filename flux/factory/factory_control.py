@@ -205,6 +205,57 @@ def lower_worker_priority():
     except (OSError,AttributeError,ImportError):
         return False
 
+def observe_ollama_request(data):
+    """Sample available physical memory around an already admitted HTTP request.
+
+    Whole-system deltas, not Ollama private allocations. This monitor never
+    changes model, admission, request outcome, or resources. No polling of
+    processes, no extra requests, no persistent thread.
+    """
+    from contextlib import contextmanager
+    import threading
+    @contextmanager
+    def observe():
+        stopped=threading.Event()
+        initial=available_memory()
+        minimum=initial if type(initial) is int else None
+        count=0
+        def poll():
+            nonlocal minimum,count
+            while not stopped.wait(.25):
+                value=available_memory()
+                if type(value) is int and value>=0:
+                    minimum=value if minimum is None else min(minimum,value)
+                    count+=1
+        sampler=threading.Thread(target=poll,daemon=True)
+        started=False
+        try:
+            sampler.start()
+            started=True
+        except RuntimeError:
+            pass
+        status="returned"
+        start=time.monotonic()
+        try:
+            yield
+        except BaseException:
+            status="interrupted"
+            raise
+        finally:
+            stopped.set()
+            if started:sampler.join(timeout=1)
+            final=available_memory()
+            if type(final) is int and final>=0:
+                minimum=final if minimum is None else min(minimum,final)
+            try:
+                atomic_json(Path(data)/"ollama-memory-observation.json",
+                    {"updated_at":time.time(),"status":status,"before":initial,
+                     "minimum":minimum,"after":final,"samples":count,
+                     "elapsed_seconds":int(time.monotonic()-start)})
+            except (OSError,ValueError,TypeError):
+                pass
+    return observe
+
 def windows_pressure(resources):
     """A blocked sample never means a healthy machine. No work on sustained pressure."""
     if not resources.get("windows"):return None

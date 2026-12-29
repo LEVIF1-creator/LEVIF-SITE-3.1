@@ -310,6 +310,27 @@ def design_review_snapshot(state,now):
             proof=trial
     return proof
 
+def production_resource_snapshot(state,now):
+    """Independent encrypted envelope; no IDs, paths, prompts, process lists."""
+    plan=read(state,"titan-plan.json")
+    q=obj(plan.get("approved_queue_diagnostic"))
+    memory=read(state,"ollama-memory-observation.json")
+    proof={"v":1,"kind":"production_resource","t":int(now)}
+    if q:
+        decision=obj(obj(plan.get("resource_decisions")).get("queue_and_build"))
+        reasons=decision.get("reasons")
+        mask=sum(1<<i for i,k in enumerate(POWER_REASONS) if k in reasons) if isinstance(reasons,list) else None
+        proof["queue"]=[enum(q.get("stop"),("disabled","budget_zero","budget","gate","disk","no_claim")),
+            *[integer(q.get(k),1000) for k in ("batch","workers","due","claimable","retry_wait","review","running","attempted","built")],
+            mask,age(plan,"generated_at",now),q.get("sampled") if type(q.get("sampled")) is bool else None]
+    if memory and enum(memory.get("status"),("returned","interrupted")) is not None:
+        def coarse(value):
+            return min(64,value//(1024**3//4)) if type(value) is int and value>=0 else None
+        proof["memory"]=[memory["status"],*[coarse(memory.get(k)) for k in ("before","minimum","after")],
+            integer(memory.get("samples"),10000),integer(memory.get("elapsed_seconds"),3600),age(memory,"updated_at",now)]
+    if not q and "memory" not in proof:return None
+    return proof
+
 def catalogue_gap_snapshots(state,now,root=None):
     """Private, bounded public-catalogue index references only; no need text or IDs.
 
@@ -583,6 +604,10 @@ def tick(state, token):
         try:
             review_history=design_review_snapshot(state,now)
             if review_history is not None:envelope["design_review"]=encrypt(review_history)
+        except Exception:pass
+        try:
+            production_resource=production_resource_snapshot(state,now)
+            if production_resource is not None:envelope["production_resource"]=encrypt(production_resource)
         except Exception:pass
         # Exact references to public catalogue rows, separately encrypted and
         # bounded. No extra GitHub call or additional model inference.
