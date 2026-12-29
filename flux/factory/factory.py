@@ -1353,7 +1353,7 @@ def titan_plan(settings=None):
             design_status('ollama')
             enabled=control_api.ollama_enabled(current,STATE)
             model=os.environ.get('FLUX_LOCAL_MODEL','qwen3:4b')
-            reserve=control_api.local_ollama_reserve(model) if enabled else None
+            reserve=control_api.local_ollama_reserve(model,STATE) if enabled else None
             limits=budget("ollama",current,reserve)
             # Reclaim only our own scrollback when a proven Windows console
             # is the last safe opportunity; measure again before admitting work.
@@ -1369,7 +1369,7 @@ def titan_plan(settings=None):
                     latest=control_api.load(STATE) if (STATE/"factory-control.json").exists() else current
                     if not control_api.ollama_enabled(latest,STATE):return False
                     pending=db.execute("SELECT count(*) FROM innovation_needs WHERE status='review_required'").fetchone()[0]
-                    fresh_reserve=control_api.local_ollama_reserve(model)
+                    fresh_reserve=control_api.local_ollama_reserve(model,STATE)
                     fresh=control_api.adaptive_budget(latest,control_api.resource_snapshot(STATE),pending,serial_ollama=True,ollama_reserve_bytes=max(reserve or control_api.OLLAMA_DEFAULT_RESERVE,fresh_reserve))
                     resource_decisions["ollama"]=fresh
                     control_api.atomic_json(STATE/"resource-status.json",{"updated_at":time.time(),"stage":"ollama",**fresh})
@@ -1379,9 +1379,12 @@ def titan_plan(settings=None):
                 ram=resource_decisions['ollama']['resources'].get('available_memory_bytes')
                 warm=not resource_decisions["ollama"]["resources"].get("windows",os.name=="nt") and type(ram) is int and ram>=6*control_api.GIB
                 outcome=titan_local_design.run(db,limit=limits['proposals'],model=model,should_continue=lambda:control_api.ollama_enabled(control_api.load(STATE),STATE),review_enabled=True,before_request=before_request,warm_model=warm,request_context=control_api.observe_ollama_request(STATE) if os.name=="nt" else __import__("contextlib").nullcontext)
+                control_api.remember_ollama_outcome(STATE,used,outcome)
                 return used,outcome
             except Exception as e:
-                return used,{'status':'deferred','error':type(e).__name__}
+                outcome={'status':'deferred','error':type(e).__name__}
+                control_api.remember_ollama_outcome(STATE,used,outcome)
+                return used,outcome
 
         early_result=None
         early_used=None

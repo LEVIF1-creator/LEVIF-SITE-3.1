@@ -64,3 +64,53 @@ class ProductionResourceTests(unittest.TestCase):
             with patch.object(diag,"encrypt",side_effect=lambda p:{"schema":1,"ciphertext":p["kind"] if "kind" in p else "health"}),patch.object(diag,"publish") as pub,patch.object(diag.time,"time",return_value=1000):
                 self.assertTrue(diag.tick(root,"token"))
                 self.assertEqual(pub.call_args.args[0]["production_resource"]["ciphertext"],"production_resource")
+
+    def test_last_outcome_survives_deferred_cycles_and_is_private(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            with patch.object(control.time,"time",return_value=1000):
+                control.remember_ollama_outcome(root,1,{"proposal_requests":1,"proposal_no_fit":1,"review_requests":0,"prompt":"PRIVATE"})
+                control.remember_ollama_outcome(root,0,{"status":"resource_deferred"})
+            proof=diag.production_resource_snapshot(root,1001)
+            self.assertEqual(proof["outcome"],["completed",1,0,1,None,None,None,None,1,None,None,None,None,1])
+            self.assertNotIn("PRIVATE",json.dumps(proof))
+            self.assertIn("outcome",diag.production_resource_snapshot(root,2000))
+
+    def test_later_metadata_observes_first_and_first_empty_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            receipt=root/"ollama-memory-observation.json"
+            receipt.write_text(json.dumps({"updated_at":1000,"status":"returned","before":5*control.GIB,"minimum":2*control.GIB,"after":3*control.GIB}))
+            with patch.object(control.time,"time",return_value=1003),patch.object(control,"available_memory",return_value=3*control.GIB):
+                control.record_ollama_post_request(root,{"models":[{"name":"PRIVATE"}]})
+            with patch.object(control.time,"time",return_value=1010),patch.object(control,"available_memory",return_value=5*control.GIB):
+                control.record_ollama_post_request(root,{"models":[]})
+            with patch.object(control.time,"time",return_value=1019),patch.object(control,"available_memory",side_effect=AssertionError("not repeated")):
+                control.record_ollama_post_request(root,{"models":[]})
+            proof=diag.production_resource_snapshot(root,1020)
+            self.assertEqual(proof["recovery"],[[False,12,3],[True,20,10]])
+            self.assertNotIn("PRIVATE",json.dumps(proof))
+            self.assertLessEqual(len(zlib.compress(json.dumps(proof,separators=(",",":")).encode(),9)),446)
+            receipt.write_text(json.dumps({"updated_at":1020,"status":"returned"}))
+            self.assertNotIn("recovery",diag.production_resource_snapshot(root,1021))
+
+    def test_recovery_is_observational_only_and_stale_or_invalid_is_ignored(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            (root/"ollama-memory-observation.json").write_text(json.dumps({"updated_at":1000,"status":"interrupted"}))
+            with patch.object(control.time,"time",return_value=100000),patch.object(control,"available_memory",side_effect=AssertionError("stale")):
+                control.record_ollama_post_request(root,{"models":[]})
+                control.record_ollama_post_request(root,{"models":None})
+            self.assertFalse((root/"ollama-post-request.json").exists())
+
+    def test_combined_max_payload_with_last_result_and_recovery(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            (root/"titan-plan.json").write_text(json.dumps({"generated_at":999,"resource_decisions":{"queue_and_build":{"reasons":list(diag.POWER_REASONS)}},"approved_queue_diagnostic":dict(stop="no_claim",batch=50,workers=3,due=1000,claimable=1000,retry_wait=1000,review=1000,running=1000,attempted=1000,built=1000,sampled=True)}))
+            (root/"ollama-memory-observation.json").write_text(json.dumps(dict(updated_at=998,status="returned",before=16*control.GIB,minimum=2*control.GIB,after=4*control.GIB,samples=723,elapsed_seconds=181)))
+            (root/"ollama-post-request.json").write_text(json.dumps(dict(request_at=998,first={"t":999,"empty":False,"available":5*control.GIB},empty={"t":1000,"empty":True,"available":5*control.GIB})))
+            with patch.object(control.time,"time",return_value=999):
+                control.remember_ollama_outcome(root,10,dict(status="service_deferred",**{k:1000-i for i,k in enumerate(control.OLLAMA_OUTCOME_COUNTS)}))
+            proof=diag.production_resource_snapshot(root,1001)
+            self.assertTrue({"queue","memory","outcome","recovery"}<=set(proof))
+            self.assertLessEqual(len(zlib.compress(json.dumps(proof,separators=(",",":")).encode(),9)),446)
