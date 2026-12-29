@@ -1355,6 +1355,10 @@ def titan_plan(settings=None):
             model=os.environ.get('FLUX_LOCAL_MODEL','qwen3:4b')
             reserve=control_api.local_ollama_reserve(model) if enabled else None
             limits=budget("ollama",current,reserve)
+            # Reclaim only our own scrollback when a proven Windows console
+            # is the last safe opportunity; measure again before admitting work.
+            if enabled and not limits["proposals"] and db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='discovery_needs'").fetchone() and control_api.relieve_console_memory(STATE,resource_decisions["ollama"]):
+                limits=budget("ollama",current,reserve)
             if not limits["proposals"] or not enabled or not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='discovery_needs'").fetchone():
                 return None,{"status":"resource_deferred" if not limits["proposals"] and enabled else "disabled_or_source_missing"}
             used=0

@@ -305,6 +305,85 @@ def local_ollama_reserve(model):
     except (OSError,ValueError,TypeError,KeyError):
         return OLLAMA_DEFAULT_RESERVE
 
+def clear_own_console_scrollback():
+    """Clear only this client's console scrollback; never close a console or a file."""
+    if os.name!="nt" or os.environ.get("GITHUB_ACTIONS")=="true":return False
+    try:
+        import ctypes,sys,msvcrt
+        from ctypes import wintypes
+        if not sys.stdout.isatty():return False
+        # The handle belongs to this Python process, not a window search or
+        # process selected by name. Microsoft documents ED 3 as scrollback only.
+        handle=wintypes.HANDLE(msvcrt.get_osfhandle(sys.stdout.fileno()))
+        kernel=ctypes.windll.kernel32
+        kernel.GetConsoleMode.argtypes=[wintypes.HANDLE,ctypes.POINTER(wintypes.DWORD)]
+        kernel.SetConsoleMode.argtypes=[wintypes.HANDLE,wintypes.DWORD]
+        kernel.WriteConsoleW.argtypes=[wintypes.HANDLE,wintypes.LPCWSTR,wintypes.DWORD,ctypes.POINTER(wintypes.DWORD),wintypes.LPVOID]
+        mode=wintypes.DWORD()
+        if not kernel.GetConsoleMode(handle,ctypes.byref(mode)):return False
+        changed=mode.value|0x0001|0x0004
+        if changed!=mode.value and not kernel.SetConsoleMode(handle,changed):return False
+        try:
+            seq="\x1b[3J"
+            written=wintypes.DWORD()
+            return bool(kernel.WriteConsoleW(handle,seq,len(seq),ctypes.byref(written),None) and written.value==len(seq))
+        finally:
+            if changed!=mode.value:kernel.SetConsoleMode(handle,mode.value)
+    except (OSError,ValueError,TypeError,AttributeError,ImportError):
+        return False
+
+
+def relieve_console_memory(data,decision,windows=None,now=None):
+    """One bounded relief attempt on a proven independent FLUX console.
+
+    No RAM threshold change, model load, process termination or log deletion.
+    A successful escape does not prove memory was freed; always measure again.
+    Retry hourly only after a measured gain; stop on no gain or unsupported IO.
+    """
+    if not (os.name=="nt" if windows is None else windows) or os.environ.get("GITHUB_ACTIONS")=="true":return False
+    stamp=time.time() if now is None else now
+    data=Path(data)
+    receipt=data/"console-scrollback-status.json"
+    try:
+        reasons=decision["reasons"];reserve=decision["ollama_reserve_bytes"]
+        sample=decision["resources"];free=sample["available_memory_bytes"]
+        if (not sample.get("windows") or decision["limits"]["proposals"]!=0 or
+            not isinstance(reasons,list) or "windows_ollama_memory_reserve" not in reasons or
+            not set(reasons)<={"windows_ollama_memory_reserve","moderate_memory_pressure"} or
+            type(free) is not int or type(reserve) is not int or
+            not 3*GIB<=free<reserve<OLLAMA_DEFAULT_RESERVE or
+            not OLLAMA_MIN_RESERVE<=reserve):return False
+        def read_small(path,limit):
+            if path.is_symlink() or not path.is_file():raise ValueError("unverified local file")
+            with path.open("rb") as f:raw=f.read(limit+1)
+            if len(raw)>limit:raise ValueError("oversized local proof")
+            return json.loads(raw.decode("utf-8-sig"))
+        proof=read_small(data/"runtime-isolation-status.json",65536)
+        if proof.get("runner")!="flux" or proof.get("parent_runner")!="independent_flux_task" or not 0<=stamp-float(proof["t"])<=1800:return False
+        # Do not discard visual history unless an existing transcript is kept.
+        log=data/"runner.log"
+        if log.is_symlink() or not log.is_file() or log.stat().st_size<=0:return False
+        latest=load(data)
+        if not ollama_enabled(latest,data) or not enabled(latest,"innovation_evaluation"):return False
+        if receipt.exists():
+            prior=read_small(receipt,4096)
+            if prior.get("status")!="gain" or not 3600<=stamp-float(prior["updated_at"]):return False
+        before=available_memory()
+        if type(before) is not int or before<3*GIB:return False
+        if before>=reserve:return True
+        # Persist an attempt before writing the escape to avoid repeated
+        # attempts following interruption, power loss or unsupported consoles.
+        atomic_json(receipt,{"status":"attempting","updated_at":stamp,"before":before})
+        ok=clear_own_console_scrollback()
+        if ok:time.sleep(.4)
+        after=available_memory()
+        status="unsupported" if not ok else "gain" if type(after) is int and after-before>=GIB//4 else "no_gain"
+        atomic_json(receipt,{"status":status,"updated_at":stamp,"before":before,"after":after})
+        return ok
+    except (OSError,ValueError,TypeError,KeyError,AttributeError):
+        return False
+
+
 def adaptive_budget(settings,resources,pending_evaluations=0,serial_ollama=False,ollama_reserve_bytes=None):
     """Effective limits for this stage. Never write the operator's settings."""
     result={k:settings[k] for k in LIMITS}

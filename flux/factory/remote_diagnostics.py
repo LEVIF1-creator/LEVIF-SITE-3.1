@@ -276,6 +276,13 @@ def design_review_snapshot(state,now):
             "deferred_watchdog_disabled","deferred_watchdog_schedule","deferred_active_worker",
             "deferred_unverified_idle","deferred_stop_refused","deferred"))
         if status is not None:proof["memory_recycle"]=[status,age(recycle,"updated_at",now)]
+    relief=read(state,"console-scrollback-status.json")
+    status=enum(relief.get("status"),("attempting","unsupported","gain","no_gain"))
+    if status is not None:
+        quarter=1024**3//4
+        def coarse(value):
+            return min(24,value//quarter) if type(value) is int and value>=0 else None
+        console_relief=[status,coarse(relief.get("before")),coarse(relief.get("after")),age(relief,"updated_at",now)]
     if isinstance(totals,dict):
         statuses=obj(totals.get("statuses"));reasons=obj(totals.get("reasons"))
         proof.update(statuses=[integer(statuses.get(k,0)) for k in REVIEW_STATUSES],
@@ -297,6 +304,10 @@ def design_review_snapshot(state,now):
             trial=dict(proof,gap_counts=counts)
             if len(zlib.compress(json.dumps(trial,separators=(",",":"),allow_nan=False).encode(),9))<=446:
                 proof=trial
+    if status is not None:
+        trial=dict(proof,console_relief=console_relief)
+        if len(zlib.compress(json.dumps(trial,separators=(",",":"),allow_nan=False).encode(),9))<=446:
+            proof=trial
     return proof
 
 def catalogue_gap_snapshots(state,now,root=None):
