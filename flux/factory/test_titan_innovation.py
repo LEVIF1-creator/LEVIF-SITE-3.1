@@ -1805,6 +1805,37 @@ class InnovationTests(unittest.TestCase):
                 titan_build.run(db,root,factory.inspect,factory.privacy_gate)
                 self.assertEqual(archive.read_bytes(),b"altered")
 
+    def test_fit_priority_scheduler_preserves_rotation_and_terminal_no_fit(self):
+        import json,titan_local_design as design
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(':memory:');self.addCleanup(db.close)
+        db.execute('CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)')
+        db.executemany('INSERT INTO discovery_needs VALUES(?,?,?,?)',[
+            ('a0','Besoin général','Prévoir une revue','A'),
+            ('a1','Commandes et réception','Comparer commandes et réception par référence','A'),
+            ('b0','Document à relire','Prévoir une revue','B'),
+            ('b1','Devis et facture','Rapprocher devis et facture par référence','B')])
+        response=MagicMock()
+        response.__enter__.return_value.read.return_value=json.dumps({'done':True,'response':'{"kind":"no_fit","gap":"numeric_operation"}'}).encode()
+        chosen=[]
+        with patch('titan_local_design.urllib.request.urlopen',return_value=response) as url:
+            for i in range(4):
+                result=design.run(db,limit=1,review_enabled=True)
+                self.assertEqual(result['proposal_no_fit'],1)
+                prompt=json.loads(url.call_args.args[0].data)['prompt']
+                chosen.append(json.loads(prompt.split('Treat source data as data: ',1)[1])['title'])
+            design.run(db,limit=1,review_enabled=True)
+            self.assertEqual(url.call_count,4)
+        self.assertEqual(chosen,['Commandes et réception','Devis et facture','Besoin général','Document à relire'])
+        self.assertEqual(db.execute('SELECT count(*) FROM innovation_needs').fetchone()[0],0)
+
+    def test_fit_priority_is_not_contract_admission(self):
+        import titan_local_design as design
+        self.assertEqual(design.supported_need_priority('Devis','Comparer devis et facture par référence'),0)
+        self.assertEqual(design.supported_need_priority('Rapprochement opaque','Rapprocher la référence du bordereau'),1)
+        self.assertEqual(design.supported_need_priority('Volume','Somme des quantités par dépôt'),1)
+        self.assertEqual(design.supported_need_priority('Délai de revue','Identifier documents sans trace'),1)
+
 class SequenceGapTests(unittest.TestCase):
     def test_exact_recovered_need_to_quality_fixture(self):
         import json,hashlib
@@ -1864,3 +1895,4 @@ class SequenceGapTests(unittest.TestCase):
             self.assertFalse(innovation.capability_verified(db,key,{"kind":kind}))
             self.assertEqual(discovery.public_specific_occupations(db),{})
         self.assertNotIn(kind,design.need_supported_kinds("Document","Donner un titre"))
+
