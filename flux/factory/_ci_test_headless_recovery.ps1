@@ -9,6 +9,8 @@ $root=Join-Path ([IO.Path]::GetTempPath()) ('flux-headless-recovery-'+[Guid]::Ne
 $taskName='FLUX-HEADLESS-RECOVERY-FIXTURE-'+[Guid]::NewGuid().ToString('N')
 $watchName=$taskName+'-WATCHDOG'
 New-Item -ItemType Directory -Path $root|Out-Null
+# Use the exact same canonical FullName checked by the production leaf guard.
+$root=(Get-Item -LiteralPath $root -ErrorAction Stop).FullName
 [IO.File]::WriteAllText((Join-Path $root 'fixture.marker'),'DISPOSABLE-FLUX-RECOVERY-FIXTURE')
 foreach($name in @('cycle.lock','runner.lock')){[IO.File]::WriteAllText((Join-Path $root $name),'fixture-lock-sentinel')}
 $runner=Join-Path $root 'run-factory.ps1';$receipt=Join-Path $root 'flux-headless-receipt.json';$entry=Join-Path $root 'flux-headless-entry.py'
@@ -49,7 +51,23 @@ raise SystemExit(rc)
 function Sha([string]$p){return (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()}
 function StableSha($xml){$doc=[xml]$xml;$value=@($doc.Task.Principals.OuterXml,$doc.Task.Settings.OuterXml,$doc.Task.Triggers.OuterXml)-join "`n";$sha=[Security.Cryptography.SHA256]::Create();try{return [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($value))).Replace('-','').ToLowerInvariant()}finally{$sha.Dispose()}}
 function Assert-True([bool]$value,[string]$reason){if(!$value){throw $reason}}
-function Wait-File([string]$name,[int]$seconds=35){$end=[DateTime]::UtcNow.AddSeconds($seconds);while(!(Test-Path -LiteralPath (Join-Path $root $name))){if([DateTime]::UtcNow -gt $end){throw "fixture timeout $name"};Start-Sleep -Milliseconds 100}}
+function Fixture-Diagnostic {
+ # Fixed fields only; no XML, paths, command lines or captured script output.
+ try {
+  $t=Get-ScheduledTask -TaskName $taskName -TaskPath '\' -ErrorAction Stop
+  $info=Get-ScheduledTaskInfo -TaskName $taskName -TaskPath '\' -ErrorAction Stop
+  $status='missing';$statusPath=Join-Path $root 'migration-fixture-status.json'
+  if(Test-Path -LiteralPath $statusPath -PathType Leaf){
+   $raw=Get-Content -LiteralPath $statusPath -Raw
+   if($raw -in @('headless_unverified','headless_cycle_busy','headless_task_changed','headless_not_idle','headless_active_worker','headless_memory_recovered','headless_restart_requested','headless_watchdog_race','headless_target_changed','headless_action_verified','headless_rolled_back','headless_deferred','headless_start_observed','headless_start_unconfirmed')){$status=$raw}else{$status='other'}
+  }
+  $stage='unknown';$stagePath=Join-Path $root 'migration-fixture-stage.txt'
+  if(Test-Path -LiteralPath $stagePath -PathType Leaf){$raw=Get-Content -LiteralPath $stagePath -Raw;if($raw -match '^[a-z_]{1,40}$'){$stage=$raw}}
+  $fixed=[ordered]@{status=$status;stage=$stage;task_state=[string]$t.State;action_count=@($t.Actions).Count;last_result=[int64]$info.LastTaskResult;legacy_marker=(Test-Path -LiteralPath (Join-Path $root 'legacy-running'));headless_marker=(Test-Path -LiteralPath (Join-Path $root 'headless-running'));recovery_receipt=(Test-Path -LiteralPath (Join-Path $root 'flux-headless-recovery.json'));cycle_lock_present=(Test-Path -LiteralPath (Join-Path $root 'cycle.lock'));runner_lock_present=(Test-Path -LiteralPath (Join-Path $root 'runner.lock'));backup_present=(@(Get-ChildItem -LiteralPath $root -Filter 'flux-headless-action-backup-*.xml' -File).Count -gt 0);headless_log_present=(Test-Path -LiteralPath (Join-Path $root 'fixture-headless.log'))}
+  Write-Host ('headless recovery fixture diagnostic '+($fixed|ConvertTo-Json -Compress))
+ }catch{Write-Host 'headless recovery fixture diagnostic unavailable'}
+}
+function Wait-File([string]$name,[int]$seconds=35){$end=[DateTime]::UtcNow.AddSeconds($seconds);while(!(Test-Path -LiteralPath (Join-Path $root $name))){if([DateTime]::UtcNow -gt $end){Fixture-Diagnostic;throw "fixture timeout $name"};Start-Sleep -Milliseconds 100}}
 function Wait-Ready([int]$seconds=40){$end=[DateTime]::UtcNow.AddSeconds($seconds);while((Get-ScheduledTask -TaskName $taskName -TaskPath '\').State -ne 'Ready'){if([DateTime]::UtcNow -gt $end){throw 'fixture not Ready'};Start-Sleep -Milliseconds 100}}
 function Start-AndWait([string]$name){
  $prior=(Get-ScheduledTaskInfo -TaskName $name -TaskPath '\').LastRunTime
@@ -97,6 +115,9 @@ try {
  @{pid=$PID;phase='cycle_finished';updated_at=[DateTimeOffset]::UtcNow.ToUnixTimeSeconds();paused=$false;invalid_control=$false;current_stage=$null}|ConvertTo-Json -Compress|Set-Content -LiteralPath (Join-Path $root 'integrated-cycle.json') -Encoding UTF8
  $cfg=@{fixture=$true;task=$taskName;headless=$true;memory=$true;cadence=$true;state=$root;exe=$python;fingerprint=(Sha $runner);worker=$PID;memory_reserve=5637144576;headless_sha=(Sha $receipt);headless_rollback_hash=(Sha (Join-Path $PSScriptRoot 'headless_rollback.ps1'));guard_file=(Join-Path $PSScriptRoot 'watchdog_guard.ps1')}
  Invoke-FluxHeadlessMigration $cfg $runner $parentId $parent.CreationDate
+ Fixture-Diagnostic
+ $migrationStatus=if(Test-Path -LiteralPath (Join-Path $root 'migration-fixture-status.json')){Get-Content -LiteralPath (Join-Path $root 'migration-fixture-status.json') -Raw}else{'missing'}
+ if($migrationStatus -notin @('headless_start_observed','headless_start_unconfirmed','headless_action_verified')){throw 'migration fixture did not reach new action startup'}
  Wait-File 'headless-running'
  $newTask=Get-ScheduledTask -TaskName $taskName -TaskPath '\'
  Assert-True (@($newTask.Actions).Count -eq 2) 'Actual migration two actions'

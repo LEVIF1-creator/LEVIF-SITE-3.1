@@ -7,6 +7,7 @@ function Invoke-FluxHeadlessMigration($c,[string]$runner,[int]$runnerPid,$runner
    if ($env:GITHUB_ACTIONS -ne 'true' -or $c.task -notmatch '^FLUX-HEADLESS-RECOVERY-FIXTURE-[a-f0-9]{32}$' -or [IO.Path]::GetFileName([string]$c.state) -notmatch '^flux-headless-recovery-[a-f0-9]{32}$' -or (Get-Content -LiteralPath (Join-Path $c.state 'fixture.marker') -Raw) -ne 'DISPOSABLE-FLUX-RECOVERY-FIXTURE') {return}
    $taskName=[string]$c.task
  }
+ function FixtureStage([string]$s) {if($c.fixture){[IO.File]::WriteAllText((Join-Path $c.state 'migration-fixture-stage.txt'),$s)}}
  function Key-Action($a) {return @([string]$a.Execute,[string]$a.Arguments,[string]$a.WorkingDirectory) -join "`n"}
  function Key-Actions($actions) {return @($actions|ForEach-Object {Key-Action $_})-join "`n--`n"}
  function BytesSha([byte[]]$data) {$sha=[Security.Cryptography.SHA256]::Create();try{return [BitConverter]::ToString($sha.ComputeHash($data)).Replace('-','').ToLowerInvariant()}finally{$sha.Dispose()}}
@@ -51,39 +52,51 @@ public class FluxHeadlessDurableMove {
    try {$sha=[Security.Cryptography.SHA256]::Create();try{return [BitConverter]::ToString($sha.ComputeHash($s)).Replace('-','').ToLowerInvariant()}finally{$sha.Dispose()}}finally{$s.Dispose()}
  }
  try {
+   FixtureStage 'initial_identity'
    if (!$c.headless -or !$c.memory -or !$c.cadence -or $runner -ine (Join-Path $c.state 'run-factory.ps1')) {Save 'headless_unverified';return}
+   FixtureStage 'inspect_legacy'
    if ((Inspect-Task) -ine $runner) {Save 'headless_unverified';return}
+   FixtureStage 'legacy_metadata'
    $old=Get-ScheduledTask -TaskName $taskName -TaskPath $taskPath -ErrorAction Stop
    $savedAction=$old.Actions[0];$oldKey=Key-Action $savedAction
    if ([string]$old.Principal.LogonType -ne 'Interactive' -or ![string]::IsNullOrWhiteSpace([string]$savedAction.WorkingDirectory)) {Save 'headless_unverified';return}
+   FixtureStage 'legacy_xml'
    $xml=Export-ScheduledTask -TaskName $taskName -TaskPath $taskPath -ErrorAction Stop
    if ([string]::IsNullOrWhiteSpace($xml)){throw 'backup unavailable'}
    $stable=Stable-TaskXml $xml
    if ([string]::IsNullOrWhiteSpace($stable)) {throw 'task settings unverifiable'}
+   FixtureStage 'headless_receipt'
    $rec=Join-Path $c.state 'flux-headless-receipt.json';$entry=Join-Path $c.state 'flux-headless-entry.py'
    if ((Hash-LocalLeaf $rec 16384) -ine $c.headless_sha){throw 'receipt changed'}
-   $r=Get-Content -LiteralPath $rec -Raw | ConvertFrom-Json
+   FixtureStage 'headless_artifact_checks'
+   $r=Get-Content -LiteralPath $rec -Raw -Encoding UTF8 | ConvertFrom-Json
    $gui=Join-Path ([IO.Path]::GetDirectoryName([string]$c.exe)) 'pythonw.exe'
    if ($r.schema -ne 1 -or $r.state -ine $c.state -or $r.gui -ine $gui -or $r.python -ine $c.exe -or
        $r.runner_sha -ine $c.fingerprint -or (Hash-LocalLeaf $runner 65536) -ine $r.runner_sha -or
        (Hash-LocalLeaf $entry 65536) -ine $r.entry_sha -or (Hash-LocalLeaf $gui 33554432) -ine $r.gui_sha -or
        (Hash-LocalLeaf $c.exe 33554432) -ine $r.python_sha) {throw 'target identity changed'}
+   FixtureStage 'target_action'
    $targetArgs='-E -s -S -B "'+$entry+'" '+$c.headless_sha
    $params=@{Execute=$gui;Argument=$targetArgs}
    if (![string]::IsNullOrWhiteSpace([string]$savedAction.WorkingDirectory)) {$params.WorkingDirectory=[string]$savedAction.WorkingDirectory}
    $newAction=New-ScheduledTaskAction @params
+   FixtureStage 'rollback_template'
    $rollbackSource=Join-Path ([IO.Path]::GetDirectoryName($c.guard_file)) 'headless_rollback.ps1'
    if ((Hash-LocalLeaf $rollbackSource 65536) -ine $c.headless_rollback_hash){throw 'rollback template changed'}
    $rollbackTemplate=Get-Content -LiteralPath $rollbackSource -Raw -Encoding UTF8
    # This is the SAME byte lock used by factory.acquire_cycle_lock via msvcrt.
    # Open existing persistent lock only, never truncate/unlink/create.
+   FixtureStage 'cycle_lock'
    $cyclePath=Join-Path $c.state 'cycle.lock';Exact-LocalLeaf $cyclePath 1048576
    $cycleLock=[IO.File]::Open($cyclePath,[IO.FileMode]::Open,[IO.FileAccess]::ReadWrite,[IO.FileShare]::ReadWrite)
    try {$cycleLock.Lock(0,1)}catch{Save 'headless_cycle_busy';return}
+   FixtureStage 'locked_task_identity'
    if (!(Check-Task 'Running' $oldKey $stable)) {Save 'headless_task_changed';return}
    # Recheck parent PID/creation date, fresh completed cycle and user pause UNDER lock.
+   FixtureStage 'parent_identity'
    $p=Get-CimInstance Win32_Process -Filter "ProcessId=$runnerPid" -OperationTimeoutSec 5 -ErrorAction Stop
    if (!$p -or $p.CreationDate -ne $runnerCreated -or ([string]$p.CommandLine).IndexOf($runner,[StringComparison]::OrdinalIgnoreCase) -lt 0) {Save 'headless_task_changed';return}
+   FixtureStage 'idle_cycle'
    $finished=Get-Content -LiteralPath (Join-Path $c.state 'integrated-cycle.json') -Raw | ConvertFrom-Json
    $age=[DateTimeOffset]::UtcNow.ToUnixTimeSeconds()-[double]$finished.updated_at
    if ($finished.pid -ne $c.worker -or $finished.phase -ne 'cycle_finished' -or $finished.current_stage -or $finished.paused -or $finished.invalid_control -or $age -lt 0 -or $age -gt 90) {Save 'headless_not_idle';return}
@@ -92,11 +105,14 @@ public class FluxHeadlessDurableMove {
       $latestControl=Get-Content -LiteralPath $controlFile -Raw | ConvertFrom-Json
       if ($latestControl.paused -ne $false) {Save 'headless_not_idle';return}
    }
+   FixtureStage 'worker_absence'
    $workers=Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe' OR Name='py.exe' OR Name='pyw.exe'" -OperationTimeoutSec 5 -ErrorAction Stop
    if (@($workers|Where-Object {$_.CommandLine -match '(?i)[\\/]flux[\\/]factory[\\/](factory|isolated_cycle)\.py(?:["\s]|$)'}).Count -gt 0) {Save 'headless_active_worker';return}
+   FixtureStage 'memory_guard'
    $osInfo=Get-CimInstance Win32_OperatingSystem -Property FreePhysicalMemory -OperationTimeoutSec 5 -ErrorAction Stop
    if (!$osInfo -or $null -eq $osInfo.FreePhysicalMemory) {Save 'headless_deferred';return}
    if ([int64]$osInfo.FreePhysicalMemory*1024 -ge [int64]$c.memory_reserve) {Save 'headless_memory_recovered';return}
+   FixtureStage 'backup_xml'
    $backup=Join-Path $c.state ('flux-headless-action-backup-'+[Guid]::NewGuid().ToString('N')+'.xml')
    # Persist backup before mutation. No credentials in interactive task XML.
    $backupStream=[IO.File]::Open($backup,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
@@ -105,23 +121,29 @@ public class FluxHeadlessDurableMove {
    # Embedded fallback has no dependency on the GUI launcher or a separate script.
    $owner=[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
    $recovery=Join-Path $c.state 'flux-headless-recovery.json'
+   FixtureStage 'recovery_receipt'
    $recoveryData=[ordered]@{schema=1;state=[string]$c.state;task=$taskName;owner_sid=$owner;stable_sha=(BytesSha ([Text.Encoding]::UTF8.GetBytes($stable)));backup=$backup;backup_sha=(Hash-LocalLeaf $backup 1048576);old=@{execute=[string]$savedAction.Execute;arguments=[string]$savedAction.Arguments;work=[string]$savedAction.WorkingDirectory};first=@{execute=$gui;arguments=$targetArgs;work=''};gui=$gui;gui_sha=[string]$r.gui_sha;python=[string]$c.exe;python_sha=[string]$r.python_sha;runner_sha=[string]$r.runner_sha;receipt_sha=[string]$c.headless_sha;entry_sha=[string]$r.entry_sha;rollback_template_sha=[string]$c.headless_rollback_hash}
    $recoveryRaw=[Text.Encoding]::UTF8.GetBytes(($recoveryData|ConvertTo-Json -Depth 4 -Compress))
+   FixtureStage 'durable_recovery'
    Durable-NewFile $recovery $recoveryRaw
    $recoverySha=BytesSha $recoveryRaw
    $rollbackConfig=[ordered]@{state=[string]$c.state;task=$taskName;recovery_sha=$recoverySha}
    $encoded=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(($rollbackConfig|ConvertTo-Json -Compress)))
+   FixtureStage 'rollback_encoding'
    $rollbackCode=$rollbackTemplate.Replace('__RECOVERY_CONFIG__',$encoded)
    $rollbackArgs='-NoProfile -NonInteractive -EncodedCommand '+[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($rollbackCode))
    if($rollbackArgs.Length -gt 32000){throw 'rollback action exceeds Windows limit'}
    $system=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+   FixtureStage 'rollback_action'
    $rollbackAction=New-ScheduledTaskAction -Execute $system -Argument $rollbackArgs
    $newActions=@($newAction,$rollbackAction);$newKey=Key-Actions $newActions
    if (!(Check-Task 'Running' $oldKey $stable) -or (Inspect-Task) -ine $runner) {Save 'headless_task_changed';return}
+   FixtureStage 'idle_stop'
    Save 'headless_restart_requested'
    # Every production cycle is barred by cycleLock. Do not terminate any direct worker;
    # this stops only the verified idle task. A racing worker cannot acquire cycleLock.
    Stop-ScheduledTask -TaskName $taskName -TaskPath $taskPath -ErrorAction Stop
+   FixtureStage 'wait_ready'
    $deadline=[DateTime]::UtcNow.AddSeconds(12)
    do {
      $current=Get-ScheduledTask -TaskName $taskName -TaskPath $taskPath -ErrorAction Stop
@@ -130,17 +152,26 @@ public class FluxHeadlessDurableMove {
    } while ([DateTime]::UtcNow -lt $deadline)
    # If watchdog has already restarted old task, fail closed. No task action changed.
    if (!(Check-Task 'Ready' $oldKey $stable)) {Save 'headless_watchdog_race';return}
+   FixtureStage 'runner_lock'
    $runnerPath=Join-Path $c.state 'runner.lock';Exact-LocalLeaf $runnerPath 1048576
    try {$runnerLock=[IO.File]::Open($runnerPath,[IO.FileMode]::Open,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)}catch{Save 'headless_watchdog_race';return}
    # Both locks held: old/new scheduler start can't enter loop or production.
    if (!(Check-Task 'Ready' $oldKey $stable)) {Save 'headless_watchdog_race';return}
+   FixtureStage 'locked_artifacts'
    if ((Hash-LocalLeaf $recovery 65536) -ine $recoverySha -or (Hash-LocalLeaf $backup 1048576) -ine $recoveryData.backup_sha -or (Hash-LocalLeaf $rollbackSource 65536) -ine $c.headless_rollback_hash -or (Hash-LocalLeaf $rec 16384) -ine $c.headless_sha -or (Hash-LocalLeaf $entry 65536) -ine $r.entry_sha -or (Hash-LocalLeaf $runner 65536) -ine $r.runner_sha -or (Hash-LocalLeaf $gui 33554432) -ine $r.gui_sha -or (Hash-LocalLeaf $c.exe 33554432) -ine $r.python_sha) {Save 'headless_target_changed';return}
+   FixtureStage 'action_swap'
    Set-ScheduledTask -TaskName $taskName -TaskPath $taskPath -Action $newActions -ErrorAction Stop | Out-Null
    $changed=$true
+   FixtureStage 'action_readback'
    $after=Get-ScheduledTask -TaskName $taskName -TaskPath $taskPath -ErrorAction Stop
    if (@($after.Actions).Count -ne 2 -or (Key-Actions $after.Actions) -cne $newKey -or (Stable-TaskXml (Export-ScheduledTask -TaskName $taskName -TaskPath $taskPath -ErrorAction Stop)) -cne $stable) {throw 'action readback failed'}
    Save 'headless_action_verified'
  } catch {
+   if($c.fixture){
+     $kind=$_.Exception.GetType().Name
+     if($kind -notin @('IOException','UnauthorizedAccessException','ItemNotFoundException','RuntimeException','CimException','MethodInvocationException','ParameterBindingException','InvalidOperationException','ArgumentException','CmdletInvocationException')){$kind='OtherException'}
+     Write-Host ('headless recovery fixture caught '+$kind)
+   }
    if ($newActions -and $savedAction) {
      # Action call may apply before an exception; restore only OUR known action,
      # never overwrite a third-party task action, never restore during active cycle.
@@ -165,6 +196,7 @@ public class FluxHeadlessDurableMove {
  # then return promptly. If the task fails to start and becomes Ready, revert
  # only the exact attempted action under both locks; never stop a new cycle.
  if ($changed -and !$rolledBack) {
+   FixtureStage 'observe_start'
    $deadline=[DateTime]::UtcNow.AddSeconds(25)
    $observed=$false
    do {
