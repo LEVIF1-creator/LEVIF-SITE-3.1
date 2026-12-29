@@ -328,7 +328,25 @@ def production_resource_snapshot(state,now):
             return min(64,value//(1024**3//4)) if type(value) is int and value>=0 else None
         proof["memory"]=[memory["status"],*[coarse(memory.get(k)) for k in ("before","minimum","after")],
             integer(memory.get("samples"),10000),integer(memory.get("elapsed_seconds"),3600),age(memory,"updated_at",now)]
-    if not q and "memory" not in proof:return None
+    outcome=read(state,"ollama-last-outcome.json")
+    status=enum(outcome.get("status"),("completed","resource_deferred","service_deferred","paused","deferred"))
+    if status is not None and integer(outcome.get("admitted"),10) not in (None,0):
+        counts=obj(outcome.get("counts"))
+        proof["outcome"]=[status,outcome["admitted"],*[integer(counts.get(k),1000) for k in
+            ("review_requests","proposal_requests","accepted","duplicate","rejected","review_deferred",
+             "proposal_no_fit","proposal_invalid","proposal_rejected","proposal_seen","review_pending")],age(outcome,"updated_at",now)]
+    recovery=read(state,"ollama-post-request.json")
+    mark=recovery.get("request_at")
+    if type(mark) in (int,float) and mark==memory.get("updated_at") and "memory" in proof:
+        def sample(key):
+            value=obj(recovery.get(key))
+            t=value.get("t")
+            if type(t) not in (int,float) or not mark<=t<=now or type(value.get("empty")) is not bool:return None
+            return [value["empty"],coarse(value.get("available")),min(8640000,int(t-mark))]
+        first=sample("first");empty=sample("empty")
+        if first is not None:
+            proof["recovery"]=[first,empty if empty is not None and empty[0] else None]
+    if not q and "memory" not in proof and "outcome" not in proof:return None
     return proof
 
 def catalogue_gap_snapshots(state,now,root=None):

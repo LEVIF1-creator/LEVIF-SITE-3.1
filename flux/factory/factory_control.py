@@ -343,7 +343,54 @@ def estimate_ollama_reserve(model,tags,show,running):
     except (KeyError,TypeError,ValueError,AttributeError):
         return OLLAMA_DEFAULT_RESERVE
 
-def local_ollama_reserve(model):
+# Only status and bounded counts, never request/response content or identity.
+OLLAMA_OUTCOME_COUNTS=("review_requests","proposal_requests","accepted","duplicate","rejected",
+    "review_deferred","proposal_no_fit","proposal_invalid","proposal_rejected","proposal_seen","review_pending")
+OLLAMA_OUTCOME_STATUS=("completed","resource_deferred","service_deferred","paused","deferred")
+def remember_ollama_outcome(data,used,outcome):
+    """Retain the last admitted run independently of later deferred plans."""
+    if type(used) is not int or not 1<=used<=10:return
+    try:
+        if not isinstance(outcome,dict):outcome={}
+        status=outcome.get("status")
+        if status is None:status="completed" # returned by run, not a quality certificate
+        if status not in OLLAMA_OUTCOME_STATUS:status="deferred"
+        counters={k:v for k in OLLAMA_OUTCOME_COUNTS
+                  if type(v:=outcome.get(k)) is int and 0<=v<=1000}
+        atomic_json(Path(data)/"ollama-last-outcome.json",
+            {"updated_at":time.time(),"status":status,"admitted":used,"counts":counters})
+    except (OSError,ValueError,TypeError):
+        pass
+
+def record_ollama_post_request(data,running):
+    """Observe later existing /api/ps metadata; no query or unload of our own.
+    First sample, then first empty sample; never claim an exact unload instant.
+    Associate by the physical request receipt timestamp, omit model identity.
+    """
+    if data is None or not isinstance(running,dict) or not isinstance(running.get("models"),list):return
+    try:
+        root=Path(data);receipt=root/"ollama-memory-observation.json"
+        if receipt.is_symlink() or receipt.stat().st_size>4096:return
+        m=json.loads(receipt.read_text(encoding="utf8"))
+        stamp=m.get("updated_at");now=time.time()
+        if type(stamp) not in (int,float) or not 0<=now-stamp<=86400:return
+        path=root/"ollama-post-request.json"
+        old={}
+        try:
+            if not path.is_symlink() and path.stat().st_size<=4096:old=json.loads(path.read_text(encoding="utf8"))
+        except (OSError,ValueError,TypeError):pass
+        if not isinstance(old,dict) or old.get("request_at")!=stamp:old={"request_at":stamp}
+        empty=not running["models"]
+        if "first" in old and (not empty or "empty" in old):return
+        free=available_memory()
+        sample={"t":now,"empty":empty,"available":free}
+        if "first" not in old:old["first"]=sample
+        if empty:old["empty"]=sample
+        atomic_json(path,old)
+    except (OSError,ValueError,TypeError,AttributeError):
+        pass
+
+def local_ollama_reserve(model,data=None):
     """No change to the model, context, quantization or server settings."""
     if os.name!="nt" or os.environ.get("GITHUB_ACTIONS")=="true":
         return OLLAMA_DEFAULT_RESERVE
@@ -352,6 +399,7 @@ def local_ollama_reserve(model):
         tags=_ollama_metadata("tags")
         show=_ollama_metadata("show",{"model":model})
         running=_ollama_metadata("ps")
+        record_ollama_post_request(data,running)
         return estimate_ollama_reserve(model,tags,show,running)
     except (OSError,ValueError,TypeError,KeyError):
         return OLLAMA_DEFAULT_RESERVE
