@@ -48,3 +48,24 @@
   win.addEventListener("pageshow",()=>{suppressHover=false;close()});
   root.dataset.ready="1";root.hidden=false;
 })(document,window);
+
+/* CariCkat — dissuasion de copie des images publiques, sans bloquer le zoom. */
+(function protectPublicImages(doc){
+  "use strict";
+  if(doc.documentElement.dataset.ccImageProtection==="1")return;
+  doc.documentElement.dataset.ccImageProtection="1";
+  const selector='img, picture, canvas, svg image';
+  const isImage=target=>target instanceof Element && !!target.closest(selector) && !target.closest('[data-allow-download],a[download]');
+  const style=doc.createElement('style');
+  style.textContent='img:not([data-allow-download]),picture,canvas{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}';
+  doc.head.appendChild(style);
+  for(const type of ['contextmenu','dragstart','copy']){
+    doc.addEventListener(type,event=>{if(isImage(event.target))event.preventDefault()},true);
+  }
+  function mark(root){
+    if(root instanceof Element && root.matches('img') && isImage(root))root.draggable=false;
+    if(root.querySelectorAll)root.querySelectorAll('img').forEach(img=>{if(isImage(img))img.draggable=false});
+  }
+  mark(doc);
+  new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)mark(node)}).observe(doc.documentElement,{childList:true,subtree:true});
+})(document);
