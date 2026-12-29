@@ -127,6 +127,38 @@ def need_supported_kinds(title,benefit,feedback=()):
         if len(values)>=2:kinds.discard(kind)
     return kinds
 
+def supported_need_priority(title, benefit):
+    """Scheduling hint only: prefer explicit requirements for a buildable family.
+
+    This is not a validation decision. Generic arithmetic, audit and pipeline
+    remain available, but a vague legacy title no longer wins a profession's
+    next slot solely because its hash sorts first. Group and compose require
+    certified handles, so they do not earn priority just from lexical matches.
+    No change to model/schema, review, validation or terminal no-fit handling.
+    """
+    import re,unicodedata
+    kinds = need_supported_kinds(title, benefit)
+    plain = unicodedata.normalize("NFKD", " ".join(str(x or "") for x in (title, benefit)).casefold())
+    plain = "".join(c for c in plain if not unicodedata.combining(c))
+    if "histogram" in kinds:
+        return 0
+    # A mere word like rapprochement does not specify two datasets. Require
+    # separately identifiable data sources and an explicit comparison field.
+    if "reconcile" in kinds:
+        sources = set(re.findall(r"\b(commande|facture|devis|reception|livraison|registre|export|releve|inventaire|bordereau|paiement|journal|fichier|liste|scan|avis|bon)\w*\b", plain))
+        pair = len(sources) >= 2 or bool(re.search(r"\bdeux (?:sources|fichiers|registres|exports|listes|journaux)\b", plain))
+        field = bool(re.search(r"\b(?:reference|identifiant|code|montant|quantite|presence|devise|unite)\w*\b", plain))
+        if pair and field:
+            return 0
+    if "group_formula" in kinds:
+        # Avoid promoting the broad phrase 'par ligne' on its own: a business
+        # grouping and explicit data measures are required for this hint.
+        business_group=bool(re.search(r"\b(?:par|pour chaque) (?:groupe|categorie|canal|devise|depot|client|produit|article|univers|site|classe|periode|jour|mois|lot)\w*\b",plain))
+        measures=bool(re.search(r"\b(?:vente|cout|prix|marge|recette|stock|quantite|montant|tarif|duree|temps|consommation)\w*\b",plain))
+        if business_group and measures:
+            return 0
+    return 1
+
 NO_FIT_GAPS=("missing_data_contract","numeric_operation","temporal_logic","optimization","text_processing",
     "file_processing","state_transition","interactive_application","public_website","external_service","other")
 
@@ -511,6 +543,7 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
         concrete="CASE WHEN EXISTS (SELECT 1 FROM discovery_occupation_context c WHERE c.need_id=n.id) THEN 1 ELSE 0 END" if has_context else "0"
         db.create_function("flux_explicit_fiction",2,explicit_fiction,deterministic=True)
         db.create_function("flux_operational_priority",1,operational_priority,deterministic=True)
+        db.create_function("flux_supported_need_priority",2,supported_need_priority,deterministic=True)
         rows=db.execute(f"""WITH coverage AS (
             SELECT d.occupation,count(DISTINCT l.contract_id) AS covered
             FROM discovery_needs d JOIN discovery_contract_links l ON l.need_id=d.id
@@ -524,6 +557,7 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
             SELECT n.id,n.title,n.benefit,COALESCE(a.status,'new') AS previous_status,
                    n.occupation,COALESCE(a.attempts,0) AS attempts,
                    {concrete} AS broad,flux_operational_priority(n.id) AS operational,
+                   flux_supported_need_priority(n.title,n.benefit) AS fit_priority,
                    COALESCE(c.covered,0) AS covered,
                    COALESCE(e.attempts_made,0) AS occupation_attempts
             FROM discovery_needs n LEFT JOIN local_design_attempts a ON a.need_id=n.id
@@ -536,10 +570,10 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
                 WHERE l.need_id=n.id AND i.status IN ('design_approved','review_required','fixture_passed'))
             AND NOT EXISTS (SELECT 1 FROM ecc_design_reviews r WHERE r.need_id=n.id AND r.status='pending')
         ), ranked AS (
-            SELECT *,ROW_NUMBER() OVER (PARTITION BY occupation ORDER BY operational,broad,attempts,id) AS position FROM eligible
+            SELECT *,ROW_NUMBER() OVER (PARTITION BY occupation ORDER BY operational,broad,attempts,fit_priority,id) AS position FROM eligible
         )
         SELECT id,title,benefit,previous_status,occupation FROM ranked
-        ORDER BY operational,broad,position,occupation_attempts,covered,attempts,occupation,id LIMIT ?""",(int(time.time()),min(10,max(1,limit)))).fetchall()
+        ORDER BY operational,broad,position,occupation_attempts,covered,attempts,fit_priority,occupation,id LIMIT ?""",(int(time.time()),min(10,max(1,limit)))).fetchall()
     else:
         rows=db.execute(f"""WITH eligible AS (
             SELECT n.id,n.title,n.benefit,COALESCE(a.status,'new') AS previous_status,
@@ -836,4 +870,5 @@ def run(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabled=F
     reviewed["role_revision"]=ROLE_REVISION
     reviewed["commercial_approval"]=False
     return reviewed
+
 

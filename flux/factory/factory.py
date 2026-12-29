@@ -1200,6 +1200,8 @@ TITAN_INNOVATION_SHARDS={
         'test_titan_innovation.InnovationTests.test_reviewed_model_proposals_require_fit_and_complete_contract',
         'test_titan_innovation.InnovationTests.test_reviewed_proposals_prioritize_concrete_need_and_undercovered_job',
         'test_titan_innovation.InnovationTests.test_reviewed_single_request_cycles_rotate_occupations_after_restart',
+        'test_titan_innovation.InnovationTests.test_fit_priority_scheduler_preserves_rotation_and_terminal_no_fit',
+        'test_titan_innovation.InnovationTests.test_fit_priority_is_not_contract_admission',
         'test_titan_innovation.InnovationTests.test_sampled_equivalence_is_not_second_capability',
         'test_titan_innovation.InnovationTests.test_self_extension_formula_independent_review_and_real_manufacture',
         'test_titan_innovation.InnovationTests.test_stale_capability_is_revalidated_without_new_identity',
@@ -1779,3 +1781,4 @@ def main():
         # retry_state already applies bounded backoff.
         time.sleep(300)
 if __name__=="__main__":raise SystemExit(main())
+
