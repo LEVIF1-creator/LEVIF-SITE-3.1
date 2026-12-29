@@ -78,6 +78,49 @@ function Assert-Action($expected) {
  Assert-True ([string]$current.Principal.LogonType -eq 'Interactive') 'Logon type'
  Assert-True ([string]$current.Settings.MultipleInstances -eq 'IgnoreNew') 'Singleton'
 }
+# Native interop with the ACTUAL factory entry point. Production lock never touched.
+$pythonExe=Join-Path ([IO.Path]::GetDirectoryName($pythonwFull)) 'python.exe'
+$cyclePath=Join-Path $root 'cycle.lock'
+[IO.File]::WriteAllText($cyclePath,'fixture-lock-sentinel')
+$hashBefore=(Get-FileHash -LiteralPath $cyclePath -Algorithm SHA256).Hash
+$prevData=$env:FLUX_TITAN_DATA;$env:FLUX_TITAN_DATA=$root
+$cycleHandle=[IO.File]::Open($cyclePath,[IO.FileMode]::Open,[IO.FileAccess]::ReadWrite,[IO.FileShare]::ReadWrite)
+try {
+ $cycleHandle.Lock(0,1)
+ # This must return before any cycle, production or report write.
+ & $pythonExe -B (Join-Path $PSScriptRoot 'factory.py') --progressive
+ Assert-True ($LASTEXITCODE -eq 75) 'Windows FileStream.Lock did not exclude real factory worker'
+ Assert-True (!(Test-Path -LiteralPath (Join-Path $root 'integrated-cycle.json'))) 'Blocked worker wrote a cycle report'
+} finally {$cycleHandle.Dispose();$env:FLUX_TITAN_DATA=$prevData}
+Assert-True ((Get-FileHash -LiteralPath $cyclePath -Algorithm SHA256).Hash -eq $hashBefore) 'Persistent lock file changed'
+# Reverse direction: Python's msvcrt lock must block .NET acquisition.
+$holdCode=Join-Path $root 'hold-cycle.py'
+@'
+import os,sys,time
+from pathlib import Path
+sys.path.insert(0,sys.argv[1])
+from factory import acquire_cycle_lock
+root=Path(sys.argv[2])
+with acquire_cycle_lock(root):
+    (root/'python-lock-held').write_text('held')
+    end=time.monotonic()+15
+    while not (root/'python-lock-release').exists() and time.monotonic()<end:
+        time.sleep(.05)
+'@ | Set-Content -LiteralPath $holdCode -Encoding UTF8
+$holding=Start-Process -FilePath $pythonExe -ArgumentList ('-B "'+$holdCode+'" "'+$PSScriptRoot+'" "'+$root+'"') -PassThru -NoNewWindow
+try {
+ Wait-File 'python-lock-held'
+ $cycleHandle=[IO.File]::Open($cyclePath,[IO.FileMode]::Open,[IO.FileAccess]::ReadWrite,[IO.FileShare]::ReadWrite)
+ try {$blocked=$false;try{$cycleHandle.Lock(0,1)}catch{$blocked=$true};Assert-True $blocked 'Python msvcrt did not exclude FileStream.Lock'} finally {$cycleHandle.Dispose()}
+} finally {
+ [IO.File]::WriteAllText((Join-Path $root 'python-lock-release'),'release')
+ if (!$holding.WaitForExit(20000)) {throw 'Disposable lock fixture failed to exit'}
+}
+$cycleHandle=[IO.File]::Open($cyclePath,[IO.FileMode]::Open,[IO.FileAccess]::ReadWrite,[IO.FileShare]::ReadWrite)
+try {$cycleHandle.Lock(0,1)} finally {$cycleHandle.Dispose()}
+Assert-True ((Get-FileHash -LiteralPath $cyclePath -Algorithm SHA256).Hash -eq $hashBefore) 'Persistent lock changed after interop'
+Write-Output 'cross-runtime cycle lock verified, blocked real entry points return 75'
+
 try {
  Register-ScheduledTask -TaskName $taskName -TaskPath '\' -Action $oldAction -Principal $principal -Settings $settings | Out-Null
  Assert-Action $oldAction
@@ -120,3 +163,4 @@ try {
  if (Get-ScheduledTask -TaskName $taskName -TaskPath '\' -ErrorAction SilentlyContinue) { Wait-TaskReady; Unregister-ScheduledTask -TaskName $taskName -TaskPath '\' -Confirm:$false }
  # Keep fixture logs in temporary directory for investigation. No real data or credentials touched.
 }
+
