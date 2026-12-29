@@ -13,7 +13,7 @@ import python_runtime as p
 
 
 class HeadlessStageTests(unittest.TestCase):
-    def test_inert_by_default(self):self.assertFalse(p.HEADLESS_MIGRATION_READY)
+    def test_activation_enabled_after_native_validation(self):self.assertTrue(p.HEADLESS_MIGRATION_READY)
 
     def test_staged_exact_identity_and_no_overwrite(self):
         with tempfile.TemporaryDirectory() as td:

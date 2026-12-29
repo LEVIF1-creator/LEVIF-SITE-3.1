@@ -18,8 +18,8 @@ MAX_ARCHIVE=32*1024**2
 MAX_EXPANDED=350*1024**2
 MAX_MEMBERS=30000
 RETRY=300
-# Candidate remains inert until native lock/identity/power-cut recovery is proven.
-HEADLESS_MIGRATION_READY=False
+# Native lock/identity/recovery validated; runtime evidence still gates one safe cutover.
+HEADLESS_MIGRATION_READY=True
 CORE=("python.exe","pythonw.exe","python312.dll")
 def architecture():
     v=(os.environ.get("PROCESSOR_ARCHITEW6432") or platform.machine()).lower()
