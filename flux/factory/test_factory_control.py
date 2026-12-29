@@ -754,6 +754,75 @@ class ControlTests(unittest.TestCase):
         c["paused"]=True
         self.assertEqual(control.adaptive_budget(c,base,serial_ollama=True,ollama_reserve_bytes=estimate)["limits"]["proposals"],0)
 
+    def test_console_relief_keeps_logs_and_requests_recheck_only_after_attempt(self):
+        import os
+        gib=control.GIB
+        cfg=control.defaults()
+        cfg["ollama"]="on"
+        resources={"windows":True,"available_memory_bytes":18*gib//4,"cpu_count":8,
+                   "cpu_busy_fraction":0.1,"load_per_cpu":None,"disk_free_bytes":100*gib}
+        reserve=21*gib//4
+        decision=control.adaptive_budget(cfg,resources,serial_ollama=True,ollama_reserve_bytes=reserve)
+        with tempfile.TemporaryDirectory() as d,patch.dict(os.environ,{"GITHUB_ACTIONS":"false"}):
+            state=Path(d)
+            control.save(state,cfg)
+            log=state/"runner.log";log.write_text("persistent transcript")
+            proof=state/"runtime-isolation-status.json"
+            proof.write_text(json.dumps({"runner":"flux","parent_runner":"independent_flux_task","t":100}))
+            with patch.object(control,"clear_own_console_scrollback",return_value=True) as clear,patch.object(control,"available_memory",side_effect=[18*gib//4,22*gib//4]),patch.object(control.time,"sleep"):
+                self.assertTrue(control.relieve_console_memory(state,decision,windows=True,now=100))
+                self.assertFalse(control.relieve_console_memory(state,decision,windows=True,now=101))
+                clear.assert_called_once()
+            result=json.loads((state/"console-scrollback-status.json").read_text())
+            self.assertEqual(result["status"],"gain")
+            self.assertEqual(result["after"],22*gib//4)
+            self.assertEqual(log.read_text(),"persistent transcript")
+            self.assertEqual(control.adaptive_budget(cfg,resources,serial_ollama=True,ollama_reserve_bytes=reserve)["limits"]["proposals"],0)
+            self.assertEqual(control.adaptive_budget(cfg,dict(resources,available_memory_bytes=result["after"]),serial_ollama=True,ollama_reserve_bytes=reserve)["limits"]["proposals"],1)
+
+    def test_console_relief_never_clears_foreign_pause_or_other_blocker(self):
+        import os
+        gib=control.GIB
+        cfg=control.defaults();cfg["ollama"]="on"
+        resources={"windows":True,"available_memory_bytes":18*gib//4,"cpu_count":8,
+                   "cpu_busy_fraction":0.1,"load_per_cpu":None,"disk_free_bytes":100*gib}
+        reserve=21*gib//4
+        decision=control.adaptive_budget(cfg,resources,serial_ollama=True,ollama_reserve_bytes=reserve)
+        with tempfile.TemporaryDirectory() as d,patch.dict(os.environ,{"GITHUB_ACTIONS":"false"}),patch.object(control,"clear_own_console_scrollback") as clear:
+            state=Path(d);control.save(state,cfg)
+            proof=state/"runtime-isolation-status.json"
+            proof.write_text(json.dumps({"runner":"flux","parent_runner":"independent_flux_task","t":100}))
+            self.assertFalse(control.relieve_console_memory(state,decision,windows=True,now=100)) # no transcript
+            (state/"runner.log").write_text("persisted")
+            for parent in ("shared_flux_task","LABIEO","RIKO"):
+                proof.write_text(json.dumps({"runner":"flux","parent_runner":parent,"t":100}))
+                self.assertFalse(control.relieve_console_memory(state,decision,windows=True,now=100))
+            proof.write_text(json.dumps({"runner":"flux","parent_runner":"independent_flux_task","t":100}))
+            self.assertFalse(control.relieve_console_memory(state,decision,windows=True,now=1901))
+            self.assertFalse(control.relieve_console_memory(state,dict(decision,reasons=decision["reasons"]+["evaluation_backpressure"]),windows=True,now=100))
+            self.assertFalse(control.relieve_console_memory(state,dict(decision,ollama_reserve_bytes=6*gib),windows=True,now=100))
+            cfg["paused"]=True;control.save(state,cfg)
+            self.assertFalse(control.relieve_console_memory(state,decision,windows=True,now=100))
+            clear.assert_not_called()
+
+    def test_console_relief_stops_permanently_when_no_gain_or_unsupported(self):
+        import os
+        gib=control.GIB
+        cfg=control.defaults();cfg["ollama"]="on"
+        resources={"windows":True,"available_memory_bytes":18*gib//4,"cpu_count":8,
+                   "cpu_busy_fraction":0.1,"load_per_cpu":None,"disk_free_bytes":100*gib}
+        decision=control.adaptive_budget(cfg,resources,serial_ollama=True,ollama_reserve_bytes=21*gib//4)
+        for supported in (True,False):
+            with tempfile.TemporaryDirectory() as d,patch.dict(os.environ,{"GITHUB_ACTIONS":"false"}):
+                state=Path(d);control.save(state,cfg);(state/"runner.log").write_text("persisted")
+                proof=state/"runtime-isolation-status.json";proof.write_text(json.dumps({"runner":"flux","parent_runner":"independent_flux_task","t":100}))
+                with patch.object(control,"clear_own_console_scrollback",return_value=supported) as clear,patch.object(control,"available_memory",return_value=18*gib//4),patch.object(control.time,"sleep"):
+                    self.assertEqual(control.relieve_console_memory(state,decision,windows=True,now=100),supported)
+                    proof.write_text(json.dumps({"runner":"flux","parent_runner":"independent_flux_task","t":100000}))
+                    self.assertFalse(control.relieve_console_memory(state,decision,windows=True,now=100000))
+                    clear.assert_called_once()
+                self.assertEqual(json.loads((state/"console-scrollback-status.json").read_text())["status"],"no_gain" if supported else "unsupported")
+
     def test_windows_resource_safety(self):
         c=control.defaults()
         base={"windows":True,"available_memory_bytes":8*control.GIB,"cpu_count":8,
@@ -955,6 +1024,25 @@ class ControlTests(unittest.TestCase):
                 factory.titan_plan()
             model.assert_called_once()
             self.assertEqual((root/"factory-control.json").read_bytes(),original)
+            # Relief is not permission to infer: only a fresh safe sample is.
+            for recovered in (False,True):
+                previous=json.loads((root/"titan-plan.json").read_text())
+                previous["local_design"]={"status":"resource_deferred"}
+                (root/"titan-plan.json").write_text(json.dumps(previous))
+                model.reset_mock()
+                model.side_effect=admitted_model
+                relieved=False
+                def refreshed(_):
+                    return mid if relieved and recovered else tight
+                def relief(*args,**kwargs):
+                    nonlocal relieved
+                    relieved=True
+                    return True
+                with patch.object(control,"resource_snapshot",side_effect=refreshed),patch.object(control,"relieve_console_memory",side_effect=relief) as attempt,patch.object(control,"local_ollama_reserve",return_value=calibrated):
+                    factory.titan_plan()
+                self.assertGreaterEqual(attempt.call_count,1)
+                self.assertEqual(model.call_count,int(recovered))
+                self.assertEqual((root/"factory-control.json").read_bytes(),original)
 
 
     def test_fixture_http_retry_only_for_transient_windows_disconnect(self):
