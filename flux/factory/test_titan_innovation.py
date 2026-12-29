@@ -1486,7 +1486,15 @@ class InnovationTests(unittest.TestCase):
             r=MagicMock();r.__enter__.return_value.read.return_value=json.dumps({'done':True,'response':'{"kind":"no_fit"}'}).encode()
             with patch('titan_local_design.urllib.request.urlopen',return_value=r) as url:
                 check=iter([True,True,False])
-                out=design.run(db,limit=5,review_enabled=True,before_request=lambda:next(check),warm_model=False)
+                from contextlib import contextmanager
+                observations=[]
+                @contextmanager
+                def observe():
+                    observations.append("begin")
+                    try:yield
+                    finally:observations.append("end")
+                out=design.run(db,limit=5,review_enabled=True,before_request=lambda:next(check),warm_model=False,request_context=observe)
+                self.assertEqual(observations,["begin","end","begin","end"])
                 self.assertEqual(out['proposal_requests'],2)
                 self.assertEqual(out['proposal_no_fit'],2)
                 self.assertEqual(out['status'],'resource_deferred')

@@ -1378,7 +1378,7 @@ def titan_plan(settings=None):
                     return True
                 ram=resource_decisions['ollama']['resources'].get('available_memory_bytes')
                 warm=not resource_decisions["ollama"]["resources"].get("windows",os.name=="nt") and type(ram) is int and ram>=6*control_api.GIB
-                outcome=titan_local_design.run(db,limit=limits['proposals'],model=model,should_continue=lambda:control_api.ollama_enabled(control_api.load(STATE),STATE),review_enabled=True,before_request=before_request,warm_model=warm)
+                outcome=titan_local_design.run(db,limit=limits['proposals'],model=model,should_continue=lambda:control_api.ollama_enabled(control_api.load(STATE),STATE),review_enabled=True,before_request=before_request,warm_model=warm,request_context=control_api.observe_ollama_request(STATE) if os.name=="nt" else __import__("contextlib").nullcontext)
                 return used,outcome
             except Exception as e:
                 return used,{'status':'deferred','error':type(e).__name__}
@@ -1438,7 +1438,16 @@ def titan_plan(settings=None):
         def web_build_enabled():
             current=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
             return control_api.enabled(current,"web")
-        results=titan_build.run(db,STATE,inspect,privacy_gate,limit=limits["batch"],workers=limits["workers"],should_continue=build_enabled,app_enabled=app_build_enabled,web_enabled=web_build_enabled) if limits["batch"] and control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,"approved_build") else []
+        queue_diagnostic={"batch":limits["batch"],"workers":limits["workers"],
+                          "stop":"disabled" if not (control_api.enabled(settings,"design_and_build") and control_api.enabled(settings,"approved_build")) else "budget_zero",
+                          "attempted":0,"built":0}
+        results=titan_build.run(db,STATE,inspect,privacy_gate,limit=limits["batch"],workers=limits["workers"],should_continue=build_enabled,app_enabled=app_build_enabled,web_enabled=web_build_enabled,diagnostics=queue_diagnostic) if limits["batch"] and control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,"approved_build") else []
+        if queue_diagnostic["stop"] in ("disabled","budget_zero"):
+            try:
+                census=titan_queue.due_counts(db)
+                queue_diagnostic.update({k:v for k,v in census.items() if k!="claimable"})
+            except (ValueError,TypeError,sqlite3.Error):pass
+        report["approved_queue_diagnostic"]=queue_diagnostic
         report.update(titan_queue.metrics(db))
         report['last_batch']=results
         import titan_unique,build_utilities

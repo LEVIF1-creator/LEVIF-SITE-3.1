@@ -47,3 +47,26 @@ def finish(db,key,token,digest=None,error=None,retry_delay=0):
     return cur.rowcount==1
 def metrics(db):
     return {"target":TARGET,"tasks":dict(db.execute("SELECT state,count(*) FROM titan_tasks GROUP BY state")),"commercially_qualified":None}
+
+def due_counts(db,exclude_generators=(),now=None):
+    """Read-only bounded census: inspect up to 1000 indexed rows per state.
+
+    If a state is saturated, counts are lower bounds within the sample, not
+    the exact queue size. This does not touch the claim predicate or order.
+    """
+    now=time.time() if now is None else now
+    excluded=tuple(dict.fromkeys(exclude_generators))
+    predicate=(" AND COALESCE(CASE WHEN json_valid(spec) THEN json_extract(spec,'$.generator') END,'') NOT IN ("+",".join("?" for _ in excluded)+")") if excluded else ""
+    limited="(SELECT state,attempts,lease_until,retry_after,spec FROM titan_tasks WHERE state=? LIMIT 1000)"
+    def count(state,where="1",args=()):
+        return db.execute("SELECT count(*) FROM "+limited+" WHERE "+where,(state,*args)).fetchone()[0]
+    due="attempts<5 AND retry_after<=?"
+    expired=due+" AND lease_until<=?"
+    due_count=count("pending",due,(now,))+count("running",expired,(now,now))
+    claim_count=count("pending",due+predicate,(now,*excluded))+count("running",expired+predicate,(now,now,*excluded))
+    review=count("review")
+    sampled=any(count(state)==1000 for state in ("pending","running")) or review==1000
+    return {"due":min(1000,due_count),"claimable":min(1000,claim_count),
+            "retry_wait":count("pending","attempts<5 AND retry_after>?",(now,)),
+            "review":review,"running":count("running","lease_until>?",(now,)),
+            "sampled":sampled}

@@ -93,7 +93,7 @@ def reconcile_built(db,state,contracts,inspect,privacy_gate,limit=50,standalone_
         db.execute("INSERT OR REPLACE INTO artifact_recovery_cursor VALUES(1,?)",(rows[-1][0] if rows else "",))
     return {"checked":len(rows),"counts":dict(counts)}
 
-def run(db,state,inspect,privacy_gate,limit=10,workers=1,should_continue=lambda:True,app_enabled=lambda:True,web_enabled=lambda:True):
+def run(db,state,inspect,privacy_gate,limit=10,workers=1,should_continue=lambda:True,app_enabled=lambda:True,web_enabled=lambda:True,diagnostics=None):
     """Bounded workers inside the existing factory; SQLite stays on the owner thread."""
     from concurrent.futures import ThreadPoolExecutor
     state=Path(state)
@@ -180,20 +180,32 @@ def run(db,state,inspect,privacy_gate,limit=10,workers=1,should_continue=lambda:
         except Exception as exc:
             return None,type(exc).__name__
     results=[]
+    def exclusions():
+        enabled_node=bool(shutil.which("node"))
+        return tuple(m.GENERATOR for m in formats.MODULES.values()
+                     if not enabled_node or m.version() not in standalone_contracts or not format_enabled(m))
+    if diagnostics is not None:
+        try:diagnostics.update(titan_queue.due_counts(db,exclusions()))
+        except (ValueError,TypeError,titan_queue.sqlite3.Error):pass
+        diagnostics["stop"]="budget"
     workers=max(1,min(3,int(workers),os.cpu_count() or 1))
     budget=max(1,min(100,int(limit)))
     with ThreadPoolExecutor(max_workers=workers) as pool:
         while len(results)<budget and should_continue():
-            if shutil.disk_usage(state).free<2*1024**3:break
-            enabled_node=bool(shutil.which("node"))
-            exclusions=tuple(m.GENERATOR for m in formats.MODULES.values()
-                             if not enabled_node or m.version() not in standalone_contracts or not format_enabled(m))
-            tasks=titan_queue.claim(db,min(workers,budget-len(results)),exclude_generators=exclusions)
-            if not tasks:break
+            if shutil.disk_usage(state).free<2*1024**3:
+                if diagnostics is not None:diagnostics["stop"]="disk"
+                break
+            tasks=titan_queue.claim(db,min(workers,budget-len(results)),exclude_generators=exclusions())
+            if not tasks:
+                if diagnostics is not None:diagnostics["stop"]="no_claim"
+                break
             # At most one short wave is in flight. All claimed work has a lease.
             for task,(digest,error) in zip(tasks,pool.map(build_task,tasks)):
                 accepted=titan_queue.finish(db,task["id"],task["lease_token"],digest,error,retry_delay=300)
                 results.append({"id":task["id"],"built":bool(digest and accepted),"error":error})
+    if diagnostics is not None:
+        if len(results)<budget and diagnostics["stop"]=="budget":diagnostics["stop"]="gate"
+        diagnostics.update(attempted=len(results),built=sum(r["built"] for r in results))
     return results
 
 def run_experimental(db,state,inspect,privacy_gate,limit=5):

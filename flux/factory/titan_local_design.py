@@ -1,4 +1,5 @@
 """Optional local Ollama design proposals. Never execute model-generated code."""
+from contextlib import nullcontext
 import hashlib,json,urllib.request,time,os
 import titan_innovation
 import standalone_format as standalone
@@ -395,7 +396,7 @@ def compiler_review_context(spec):
             "fixture_output_preview":output_preview,"fixture_output_truncated":not full_fixture and len(expected)>4,
             "fixture_scope":"complete synthetic fixture" if full_fixture else "bounded excerpts; not a complete dataset; do not infer missing inputs from excerpts"}
 
-def review_pending(db,limit,model,should_continue,before_request=lambda:True):
+def review_pending(db,limit,model,should_continue,before_request=lambda:True,request_context=nullcontext):
     """Review persisted proposals before intake. An advisory pass never certifies code."""
     from titan_discovery import exact_sequence_source,exact_terminology_source,exact_capacity_source,exact_error_budget_source,exact_restore_evidence_source,exact_ticket_classifier_source,exact_price_grid_source,exact_complaint_queue_source,exact_channel_contribution_source,exact_rental_rotation_source,exact_recipe_cost_source
     now=time.time()
@@ -451,7 +452,7 @@ def review_pending(db,limit,model,should_continue,before_request=lambda:True):
             break
         result["review_requests"]+=1
         try:
-            with urllib.request.urlopen(req,timeout=180) as response:payload_raw=response.read(65537)
+            with request_context(), urllib.request.urlopen(req,timeout=180) as response:payload_raw=response.read(65537)
         except (OSError,TimeoutError) as exc:
             with db:db.execute("UPDATE ecc_design_reviews SET retry_after=? WHERE need_id=? AND proposal_sha256=?",(time.time()+300,key,digest))
             result.update(status="service_deferred",error=type(exc).__name__)
@@ -486,7 +487,7 @@ def review_pending(db,limit,model,should_continue,before_request=lambda:True):
         reason(verdict["reason"])
     return result
 
-def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabled=False,before_request=lambda:True,warm_model=True):
+def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabled=False,before_request=lambda:True,warm_model=True,request_context=nullcontext):
     titan_innovation.init(db)
     # Reconsider a previously accepted proposal only when every linked contract failed.
     # Preserve the old proposal, cap total attempts, and never retry a known good design.
@@ -674,7 +675,7 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
             break
         if review_enabled:result["proposal_requests"]+=1
         try:
-            with urllib.request.urlopen(req,timeout=180) as response:
+            with request_context(), urllib.request.urlopen(req,timeout=180) as response:
                 raw=response.read(65537)
         except (OSError,TimeoutError) as exc:
             # Service outages are not failed design attempts; preserve the queue.
@@ -784,7 +785,7 @@ def recover_exact_review_candidate(db):
     return 0
 
 
-def run(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabled=False,before_request=lambda:True,warm_model=True):
+def run(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabled=False,before_request=lambda:True,warm_model=True,request_context=nullcontext):
     db.execute("CREATE TABLE IF NOT EXISTS local_design_attempts(need_id TEXT PRIMARY KEY,status TEXT NOT NULL)")
     columns={row[1] for row in db.execute('PRAGMA table_info(local_design_attempts)')}
     if 'attempts' not in columns:db.execute('ALTER TABLE local_design_attempts ADD COLUMN attempts INTEGER NOT NULL DEFAULT 1')
@@ -810,15 +811,15 @@ def run(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabled=F
         for key,revision,status,attempts,retry in rows:
             db.execute("INSERT OR IGNORE INTO local_design_history VALUES(?,?,?,?,?)",(key,revision,status,attempts,retry))
             db.execute("UPDATE local_design_attempts SET design_revision=?,status='grammar_extended',attempts=0,retry_after=0 WHERE need_id=?",(DESIGN_REVISION,key))
-    if not review_enabled:return propose(db,limit,model,should_continue,before_request=before_request,warm_model=warm_model)
+    if not review_enabled:return propose(db,limit,model,should_continue,before_request=before_request,warm_model=warm_model,request_context=request_context)
     limit=min(10,max(1,limit))
     # Avoid spending a fresh planner request on an exact known match that
     # the planner previously declined. The independent reviewer still decides.
     if should_continue():recover_exact_review_candidate(db)
-    reviewed=review_pending(db,limit,model,should_continue,before_request=before_request)
+    reviewed=review_pending(db,limit,model,should_continue,before_request=before_request,request_context=request_context)
     remaining=limit-reviewed["review_requests"]
     if remaining>0 and not reviewed.get("status"):
-        proposed=propose(db,remaining,model,should_continue,review_enabled=True,before_request=before_request,warm_model=warm_model)
+        proposed=propose(db,remaining,model,should_continue,review_enabled=True,before_request=before_request,warm_model=warm_model,request_context=request_context)
         for k,v in proposed.items():
             reviewed[k]=reviewed.get(k,0)+v if type(v) is int else v
     # Cumulative history survives restarts and sampling across alternating cycles.
