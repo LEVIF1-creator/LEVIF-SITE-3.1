@@ -728,8 +728,9 @@ class ControlTests(unittest.TestCase):
              "qwen3.attention.key_length":128,"qwen3.attention.value_length":128}}
         empty={"models":[]}
         estimate=control.estimate_ollama_reserve("qwen3:4b",tags,show,empty)
-        self.assertEqual(estimate,11*gib//2)
-        self.assertGreaterEqual(estimate,tags["models"][0]["size"]+36*8*256*3072*2+5*gib//2)
+        self.assertEqual(estimate,4*gib)
+        larger=copy.deepcopy(tags);larger["models"][0]["size"]=3*gib
+        self.assertEqual(control.estimate_ollama_reserve("qwen3:4b",larger,show,empty),6*gib)
         for tag,metadata,ps,model in (
             ({},show,empty,"qwen3:4b"),(tags,{},empty,"qwen3:4b"),
             (tags,show,{"models":[{"name":"anything"}]},"qwen3:4b"),
@@ -996,6 +997,17 @@ class ControlTests(unittest.TestCase):
             model.assert_called_once()
             self.assertEqual(model.call_args.kwargs["model"],__import__("os").environ.get("FLUX_LOCAL_MODEL","qwen3:4b"))
             self.assertEqual((root/"factory-control.json").read_bytes(),original)
+            # Four GiB is sufficient for the operator-authorized cold Qwen3
+            # admission.  A fresh sample below four GiB still refuses it.
+            model.reset_mock()
+            model.side_effect=early_model
+            with patch.object(control,"resource_snapshot",return_value=tight),patch.object(control,"local_ollama_reserve",return_value=4*control.GIB):
+                factory.titan_plan()
+            model.assert_called_once()
+            model.reset_mock()
+            with patch.object(control,"resource_snapshot",return_value=dict(tight,available_memory_bytes=4*control.GIB-1)),patch.object(control,"local_ollama_reserve",return_value=4*control.GIB):
+                factory.titan_plan()
+            model.assert_not_called()
             # Later metadata loss must restore the conservative gate before
             # inference, not reuse an earlier relaxed estimate.
             calibrated=11*control.GIB//2
@@ -1180,3 +1192,4 @@ class ArchiveCacheIdentityTests(unittest.TestCase):
                 factory.cycle(publish=False);b=json.loads((state/'public-catalog.json').read_text())['products'][0];self.assertNotEqual(a['sha256'],b['sha256']);self.assertEqual(b['sha256'],hashlib.sha256(path.read_bytes()).hexdigest())
                 raw=path.read_bytes();offset=raw.rfind(b'PK\x05\x06');self.assertGreaterEqual(offset,0);path.write_bytes(raw[:offset]+b'BAD!'+raw[offset+4:]);os.utime(path,ns=(st.st_atime_ns,st.st_mtime_ns))
                 factory.cycle(publish=False);self.assertEqual(json.loads((state/'public-catalog.json').read_text())['products'],[]);self.assertEqual(path.stat().st_size,st.st_size)
+

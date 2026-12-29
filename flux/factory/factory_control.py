@@ -288,7 +288,9 @@ def resource_snapshot(data):
 # Keep the existing six-GiB default unless a specific, local model has
 # a complete footprint estimate. Never infer RAM usage just from a model name.
 OLLAMA_DEFAULT_RESERVE = 6 * GIB
-OLLAMA_MIN_RESERVE = 9 * GIB // 2
+OLLAMA_MIN_RESERVE = 4 * GIB
+# Operator-authorized admission threshold for the audited cold Qwen3 4B only.
+OLLAMA_OPERATOR_RESERVE = 4 * GIB
 
 def _ollama_metadata(endpoint, payload=None):
     """Bounded, local-only metadata requests; no inference or model loading."""
@@ -308,11 +310,12 @@ def _ollama_metadata(endpoint, payload=None):
     return result
 
 def estimate_ollama_reserve(model,tags,show,running):
-    """Conservative cold-load estimate for the audited Qwen3 4B configuration.
+    """Admission threshold for the audited cold Qwen3 4B configuration.
 
     The stored model size is not a measured working set. Count all weights,
     a full-precision 3072-token KV cache, runtime overhead and OS headroom.
-    Unknown metadata or a different resident model retains the original gate.
+    Only the bounded, audited Qwen3 configuration uses the operator-authorized
+    four-GiB threshold. Unknown/larger models retain the conservative gate.
     """
     import re
     try:
@@ -339,7 +342,11 @@ def estimate_ollama_reserve(model,tags,show,running):
         quarter=GIB//4
         required=size+kv+5*GIB//2
         rounded=((required+quarter-1)//quarter)*quarter
-        return min(OLLAMA_DEFAULT_RESERVE,max(OLLAMA_MIN_RESERVE,rounded))
+        # The existing footprint calculation still bounds eligibility.  Four GiB
+        # is the requested launch threshold, not a claim about peak RAM usage.
+        if rounded<=11*GIB//2:
+            return OLLAMA_OPERATOR_RESERVE
+        return min(OLLAMA_DEFAULT_RESERVE,max(9*GIB//2,rounded))
     except (KeyError,TypeError,ValueError,AttributeError):
         return OLLAMA_DEFAULT_RESERVE
 
@@ -560,3 +567,4 @@ def private_staging_root(state,root):
     if target.resolve()!=target or target.is_relative_to(root) or any((p/".git").exists() for p in (target,*target.parents)):
         raise ValueError("external private data required")
     return target,location
+
