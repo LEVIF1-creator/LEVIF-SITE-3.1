@@ -59,14 +59,22 @@ class HeadlessStageTests(unittest.TestCase):
     def test_native_guard_valid_and_rejects_mismatch(self):
         with tempfile.TemporaryDirectory() as td:
             state=Path(td).resolve();fields={}
-            for key,sha_key in [('execute','gui_sha'),('launcher','launcher_sha'),('receipt','receipt_sha'),('runner','runner_sha'),('python','python_sha')]:
+            for key,sha_key in [('execute','gui_sha'),('launcher','launcher_sha'),('receipt','receipt_sha'),('runner','runner_sha'),('python','python_sha'),('recovery','recovery_sha'),('backup','backup_sha')]:
                 f=state/key;f.write_bytes(key.encode());fields[key]=str(f);fields[sha_key]=hashlib.sha256(f.read_bytes()).hexdigest()
             fields['arguments']='-E -s -S -B "fixture" '+'a'*64
+            fields['second_execute']='powershell.exe'
+            fields['second_args_sha']=hashlib.sha256(b'fixture rollback args').hexdigest()
             src=state/'guard-fixture.ps1'
             fixture=r"""
 $h=ConvertFrom-Json $env:FLUX_HEADLESS_TEST
 $me=[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-$task=@{Actions=@(@{Execute=$h.execute;Arguments=$h.arguments;WorkingDirectory='' });Settings=@{MultipleInstances='IgnoreNew'};Principal=@{UserId=$me;LogonType='Interactive'}}
+$xmlText='<Task><Principals><Principal>fixture</Principal></Principals><Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy></Settings><Triggers><Trigger>fixture</Trigger></Triggers></Task>'
+function Export-ScheduledTask {param($TaskName,$TaskPath,$ErrorAction) $xmlText}
+$xml=[xml]$xmlText;$stable=@($xml.Task.Principals.OuterXml,$xml.Task.Settings.OuterXml,$xml.Task.Triggers.OuterXml)-join "`n"
+$sha=[Security.Cryptography.SHA256]::Create();try{$stableHash=[BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($stable))).Replace('-','').ToLowerInvariant()}finally{$sha.Dispose()}
+$h|Add-Member -NotePropertyName owner_sid -NotePropertyValue $me
+$h|Add-Member -NotePropertyName stable_sha -NotePropertyValue $stableHash
+$task=@{Actions=@(@{Execute=$h.execute;Arguments=$h.arguments;WorkingDirectory='' },@{Execute=$h.second_execute;Arguments='fixture rollback args';WorkingDirectory='' });Settings=@{MultipleInstances='IgnoreNew'};Principal=@{UserId=$me;LogonType='Interactive'}}
 if (!(Test-FluxHeadlessAction $task $h)){exit 1}
 $task.Actions[0].Arguments='wrong';if(Test-FluxHeadlessAction $task $h){exit 2};$task.Actions[0].Arguments=$h.arguments
 $task.Actions[0].Execute='python.exe';if(Test-FluxHeadlessAction $task $h){exit 3};$task.Actions[0].Execute=$h.execute
@@ -74,7 +82,8 @@ $task.Actions[0].WorkingDirectory='bad';if(Test-FluxHeadlessAction $task $h){exi
 $task.Principal.LogonType='Password';if(Test-FluxHeadlessAction $task $h){exit 5};$task.Principal.LogonType='Interactive'
 $task.Settings.MultipleInstances='Parallel';if(Test-FluxHeadlessAction $task $h){exit 6};$task.Settings.MultipleInstances='IgnoreNew'
 $task.Principal.UserId='S-1-5-18';if($me -ne 'S-1-5-18' -and (Test-FluxHeadlessAction $task $h)){exit 7};$task.Principal.UserId=$me
-$h.runner_sha='wrong';if(Test-FluxHeadlessAction $task $h){exit 8}
+$task.Actions[1].Arguments='wrong second';if(Test-FluxHeadlessAction $task $h){exit 8};$task.Actions[1].Arguments='fixture rollback args'
+$h.runner_sha='wrong';if(Test-FluxHeadlessAction $task $h){exit 9}
 exit 0
 """
             src.write_text(h.PS_GUARD+fixture,encoding='utf-8-sig')
@@ -83,8 +92,9 @@ exit 0
             self.assertEqual(result.returncode,0,result.stderr.decode(errors='replace'))
             migration=Path(__file__).with_name('headless_migration.ps1')
             parse=r"$t=$null;$e=$null;[System.Management.Automation.Language.Parser]::ParseFile($env:FLUX_MIGRATION_TEST,[ref]$t,[ref]$e)|Out-Null;if($e.Count){$e|Out-String;exit 1}"
-            env['FLUX_MIGRATION_TEST']=str(migration)
-            result=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',parse],env=env,capture_output=True,timeout=30)
-            self.assertEqual(result.returncode,0,result.stdout.decode(errors='replace'))
+            for script in (migration,migration.with_name('headless_rollback.ps1')):
+                env['FLUX_MIGRATION_TEST']=str(script)
+                result=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',parse],env=env,capture_output=True,timeout=30)
+                self.assertEqual(result.returncode,0,result.stdout.decode(errors='replace'))
 
 if __name__=='__main__':unittest.main()

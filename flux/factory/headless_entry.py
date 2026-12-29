@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import time
 
 MAX_LOG=16*1024**2
@@ -99,15 +100,37 @@ def relay_output(proc,state):
     return proc.wait()
 
 
+def startup_status(state,receipt_sha,status):
+    """Fixed local marker; absence or normal exit never authorizes rollback."""
+    path=state/'headless-start-status.json';tmp=None
+    try:
+        if path.exists() and (path.is_symlink() or path.resolve()!=path):return
+        data=json.dumps({'status':status,'receipt_sha':receipt_sha,'t':time.time()},separators=(',',':')).encode('utf-8')
+        fd,tmp=tempfile.mkstemp(prefix='.headless-status-',dir=state)
+        with os.fdopen(fd,'wb') as f:f.write(data);f.flush();os.fsync(f.fileno())
+        os.replace(tmp,path)
+    except OSError:pass
+    finally:
+        if tmp is not None:
+            try:Path(tmp).unlink(missing_ok=True)
+            except OSError:pass
+
+
 def main():
     if len(sys.argv)!=2:return 90
     try:state,args=checked_launch(sys.argv[1])
     except (OSError,ValueError,TypeError,KeyError,AttributeError):return 91
+    startup_status(state,sys.argv[1],"starting")
     try:
         proc=subprocess.Popen(args,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
                               creationflags=subprocess.CREATE_NO_WINDOW)
-    except OSError:return 92
+    except OSError:
+        startup_status(state,sys.argv[1],"start_failed")
+        return 92
+    startup_status(state,sys.argv[1],"child_started")
     # No timeout, terminate or kill on a real production process.
-    return relay_output(proc,state)
+    result=relay_output(proc,state)
+    startup_status(state,sys.argv[1],"child_exited")
+    return result
 
 if __name__=='__main__':raise SystemExit(main())

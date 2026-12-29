@@ -475,6 +475,9 @@ try {
 } catch {}
 $out|ConvertTo-Json -Compress
 '''.replace("__CONFIG__",encoded).replace("__HEADLESS_GUARD__",headless_runtime.PS_GUARD if headless else "")
+    if headless:
+        # Preserve native command-line bound; comments do not affect PowerShell control flow.
+        ps='\n'.join(line for line in ps.splitlines() if not line.lstrip().startswith('#'))
     categories={"flux","system","labieo","riko","other","unknown"}
     try:
         system=Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe"
@@ -640,13 +643,13 @@ try {
  $cfg=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($env:FLUX_OPERATOR_START))|ConvertFrom-Json
  $task=Get-ScheduledTask -TaskName 'LEVIF FLUX TITAN' -TaskPath '\' -ErrorAction SilentlyContinue
  if (!$task) {Write-Output 'task_missing';exit 0}
- if (@($task).Count -ne 1 -or @($task.Actions).Count -ne 1 -or [string]$task.Settings.MultipleInstances -ne 'IgnoreNew') {Write-Output 'task_identity_mismatch';exit 0}
+ if (@($task).Count -ne 1 -or @($task.Actions).Count -notin @(1,2) -or [string]$task.Settings.MultipleInstances -ne 'IgnoreNew') {Write-Output 'task_identity_mismatch';exit 0}
  $me=[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
  $u=[string]$task.Principal.UserId; $sid=if($u -match '^S-1-'){$u}else{([System.Security.Principal.NTAccount]::new($u)).Translate([System.Security.Principal.SecurityIdentifier]).Value}
  if ($me -ne $sid) {Write-Output 'task_identity_mismatch';exit 0}
  $a=$task.Actions[0];$runner=$null
  if ($cfg.headless -and (Test-FluxHeadlessAction $task $cfg.headless)) {$runner=$cfg.headless.runner}
- elseif ([IO.Path]::GetFileName($a.Execute) -ieq 'powershell.exe') {
+ elseif (@($task.Actions).Count -eq 1 -and [IO.Path]::GetFileName($a.Execute) -ieq 'powershell.exe') {
   foreach($file in $cfg.scripts){
    if (([string]$a.Arguments).Trim() -ieq ('-NoProfile -ExecutionPolicy Bypass -File "'+$file+'"')){$runner=$file;break}
   }

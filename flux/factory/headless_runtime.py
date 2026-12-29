@@ -1,5 +1,5 @@
 """Stage and recognize the exact FLUX headless action; no scheduler writes."""
-import ctypes,hashlib,json,os,subprocess,sys,tempfile
+import base64,ctypes,hashlib,json,os,re,subprocess,sys,tempfile
 from pathlib import Path
 import headless_entry as entry
 
@@ -55,21 +55,48 @@ def expected(state,exe,prepare=False):
         rec_sha=hashlib.sha256(data).hexdigest()
         if '"' in str(launcher):return None
         arguments='-E -s -S -B "'+str(launcher)+'" '+rec_sha
-        return {'execute':receipt['gui'],'arguments':arguments,'gui_sha':receipt['gui_sha'],'launcher':str(launcher),
+        target={'execute':receipt['gui'],'arguments':arguments,'gui_sha':receipt['gui_sha'],'launcher':str(launcher),
                 'launcher_sha':receipt['entry_sha'],'receipt':str(rec),'receipt_sha':rec_sha,
                 'runner':str(state/'run-factory.ps1'),'runner_sha':receipt['runner_sha'],'python':receipt['python'],'python_sha':receipt['python_sha']}
+        recovery=state/'flux-headless-recovery.json'
+        if recovery.exists():
+            raw=entry.local_file(recovery,65536).read_bytes();r=json.loads(raw);recovery_sha=hashlib.sha256(raw).hexdigest()
+            if r.get('schema')!=1 or r.get('state')!=str(state) or r.get('task')!='LEVIF FLUX TITAN':return None
+            if r.get('first')!={'execute':target['execute'],'arguments':target['arguments'],'work':''}:return None
+            for key,expected_value in {'gui':target['execute'],'gui_sha':target['gui_sha'],'python':target['python'],'python_sha':target['python_sha'],'runner_sha':target['runner_sha'],'entry_sha':target['launcher_sha'],'receipt_sha':target['receipt_sha']}.items():
+                if r.get(key)!=expected_value:return None
+            old=r['old'];old_args='-NoProfile -ExecutionPolicy Bypass -File "'+target['runner']+'"'
+            if Path(old['execute']).name.lower()!='powershell.exe' or old['arguments'].lower()!=old_args.lower() or old['work']!='':return None
+            backup=Path(r['backup']);template=Path(__file__).resolve().with_name('headless_rollback.ps1')
+            if backup.parent!=state or not re.fullmatch(r'flux-headless-action-backup-[a-f0-9]{32}\.xml',backup.name) or _hash(backup,1048576)!=r['backup_sha']:return None
+            if _hash(template)!=r['rollback_template_sha'] or not re.fullmatch(r'S-1-(?:[0-9]+-)*[0-9]+',r['owner_sid']) or not re.fullmatch(r'[a-f0-9]{64}',r['stable_sha']):return None
+            config={'state':str(state),'task':'LEVIF FLUX TITAN','recovery_sha':recovery_sha}
+            encoded=base64.b64encode(json.dumps(config,ensure_ascii=False,separators=(',',':')).encode('utf-8')).decode('ascii')
+            body=template.read_bytes().decode('utf-8-sig').replace('__RECOVERY_CONFIG__',encoded)
+            second='-NoProfile -NonInteractive -EncodedCommand '+base64.b64encode(body.encode('utf-16le')).decode('ascii')
+            if len(second)>32000:return None
+            system=Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe'
+            if not system.is_file():return None
+            target.update(second_execute=str(system),second_args_sha=hashlib.sha256(second.encode("utf-8")).hexdigest(),recovery=str(recovery),recovery_sha=recovery_sha,backup=str(backup),backup_sha=r['backup_sha'],owner_sid=r['owner_sid'],stable_sha=r['stable_sha'])
+        return target
     except (OSError,ValueError,TypeError,KeyError,AttributeError):return None
 
 # Included in existing PowerShell inspection commands only when a fully verified
 # staged identity exists. Hash/readback checks remain independent of task state.
 PS_GUARD=r'''
 function Test-FluxHeadlessAction($task,$h) {
- if (!$h -or @($task).Count -ne 1 -or @($task.Actions).Count -ne 1 -or [string]$task.Settings.MultipleInstances -ne 'IgnoreNew') {return $false}
+ if (!$h -or !$h.second_args_sha -or @($task).Count -ne 1 -or @($task.Actions).Count -ne 2 -or [string]$task.Settings.MultipleInstances -ne 'IgnoreNew') {return $false}
  try {
   $me=[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
   $u=[string]$task.Principal.UserId; $sid=if($u -match '^S-1-'){$u}else{([System.Security.Principal.NTAccount]::new($u)).Translate([System.Security.Principal.SecurityIdentifier]).Value}
-  if ($sid -ne $me -or [string]$task.Principal.LogonType -ne 'Interactive' -or ![string]::IsNullOrWhiteSpace([string]$task.Actions[0].WorkingDirectory) -or [string]$task.Actions[0].Execute -ine $h.execute -or ([string]$task.Actions[0].Arguments).Trim() -cne $h.arguments) {return $false}
-  foreach($check in @(@{p=$h.execute;s=$h.gui_sha;n=33554432},@{p=$h.launcher;s=$h.launcher_sha;n=65536},@{p=$h.receipt;s=$h.receipt_sha;n=16384},@{p=$h.runner;s=$h.runner_sha;n=65536},@{p=$h.python;s=$h.python_sha;n=33554432})) {
+  if ($sid -ne $me -or $sid -cne $h.owner_sid -or [string]$task.Principal.LogonType -ne 'Interactive' -or ![string]::IsNullOrWhiteSpace([string]$task.Actions[0].WorkingDirectory) -or [string]$task.Actions[0].Execute -ine $h.execute -or ([string]$task.Actions[0].Arguments).Trim() -cne $h.arguments -or [string]$task.Actions[1].Execute -ine $h.second_execute -or ([string]$task.Actions[1].Arguments).Length -gt 32000 -or ![string]::IsNullOrWhiteSpace([string]$task.Actions[1].WorkingDirectory)) {return $false}
+  $argSha=[Security.Cryptography.SHA256]::Create();try{$secondHash=[BitConverter]::ToString($argSha.ComputeHash([Text.Encoding]::UTF8.GetBytes([string]$task.Actions[1].Arguments))).Replace('-','').ToLowerInvariant()}finally{$argSha.Dispose()}
+  if ($secondHash -cne $h.second_args_sha){return $false}
+  $xml=[xml](Export-ScheduledTask -TaskName 'LEVIF FLUX TITAN' -TaskPath '\' -ErrorAction Stop)
+  $stable=@($xml.Task.Principals.OuterXml,$xml.Task.Settings.OuterXml,$xml.Task.Triggers.OuterXml)-join "`n"
+  $sha=[Security.Cryptography.SHA256]::Create();try{$stableHash=[BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($stable))).Replace('-','').ToLowerInvariant()}finally{$sha.Dispose()}
+  if ($stableHash -cne $h.stable_sha){return $false}
+  foreach($check in @(@{p=$h.execute;s=$h.gui_sha;n=33554432},@{p=$h.launcher;s=$h.launcher_sha;n=65536},@{p=$h.receipt;s=$h.receipt_sha;n=16384},@{p=$h.runner;s=$h.runner_sha;n=65536},@{p=$h.python;s=$h.python_sha;n=33554432},@{p=$h.recovery;s=$h.recovery_sha;n=65536},@{p=$h.backup;s=$h.backup_sha;n=1048576})) {
    $item=Get-Item -LiteralPath $check.p -ErrorAction Stop
    if ($item.PSIsContainer -or $item.FullName -ine $check.p -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $item.Length -gt $check.n) {return $false}
    $dir=$item.Directory

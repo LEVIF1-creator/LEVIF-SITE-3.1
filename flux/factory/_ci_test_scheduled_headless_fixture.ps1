@@ -164,3 +164,6 @@ try {
  # Keep fixture logs in temporary directory for investigation. No real data or credentials touched.
 }
 
+
+# Expected negative native child exit codes must not poison successful CI step.
+exit 0

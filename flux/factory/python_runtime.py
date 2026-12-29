@@ -398,6 +398,7 @@ def schedule_idle_cutover(state,checkout,result,windows=None,memory_recycle=Fals
                     if headless:
                         helper=Path(__file__).resolve().with_name("headless_migration.ps1")
                         helper_hash=headless_runtime._hash(helper)
+                        rollback_hash=headless_runtime._hash(helper.with_name("headless_rollback.ps1"))
                         p=state/"headless-cutover.json"
             except (OSError,ValueError,TypeError,KeyError,AttributeError):headless=None
         prior=json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else {}
@@ -423,7 +424,7 @@ def schedule_idle_cutover(state,checkout,result,windows=None,memory_recycle=Fals
         cfg={"state":str(state),"worker":os.getpid(),"scripts":candidates,"exe":str(exe),"cycle_at":float(cycle["updated_at"]),"guard_file":str(Path(__file__).resolve().with_name("watchdog_guard.ps1")),"allow_watch_enable":not cadence and cycle.get("phase")=="cycle_finished" and not cycle.get("invalid_control") and not cycle.get("paused"),"cadence":cadence,"fingerprint":fingerprint,"report_name":p.name,
              "memory":memory_recycle,"manufactured_count":evidence["count"] if evidence else None,
              "memory_reserve":evidence["reserve"] if evidence else None}
-        if headless:cfg.update(headless=True,headless_sha=headless["receipt_sha"],headless_helper_hash=helper_hash)
+        if headless:cfg.update(headless=True,headless_sha=headless["receipt_sha"],headless_helper_hash=helper_hash,headless_rollback_hash=rollback_hash)
         import base64
         encoded=base64.b64encode(json.dumps(cfg).encode()).decode()
         script=r'''

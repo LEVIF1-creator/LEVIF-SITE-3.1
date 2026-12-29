@@ -68,6 +68,7 @@ jobs:
           $pythonw = python -c "import pathlib,sys; print(pathlib.Path(sys.executable).with_name('pythonw.exe'))"
           ./_ci_test_scheduled_headless_fixture.ps1 -Pythonw $pythonw
           ./_ci_test_headless_fallback.ps1 -Pythonw $pythonw
+          ./_ci_test_headless_recovery.ps1 -Pythonw $pythonw
       - name: Validate actual local selftest gate and persistent checkpoint on Windows
         working-directory: flux/factory
         shell: pwsh

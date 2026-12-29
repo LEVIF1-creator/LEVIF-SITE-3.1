@@ -1,0 +1,164 @@
+# Real scheduler + actual migration/rollback templates; DISPOSABLE task and data only.
+param([Parameter(Mandatory=$true)][string]$Pythonw)
+$ErrorActionPreference='Stop'
+if($env:GITHUB_ACTIONS -ne 'true'){throw 'Disposable GitHub Actions runner required'}
+$gui=(Resolve-Path -LiteralPath $Pythonw).Path;$python=Join-Path ([IO.Path]::GetDirectoryName($gui)) 'python.exe'
+if([IO.Path]::GetFileName($gui) -ine 'pythonw.exe' -or !(Test-Path -LiteralPath $python -PathType Leaf)){throw 'Expected real GUI and console Python executables'}
+$system=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+$root=Join-Path ([IO.Path]::GetTempPath()) ('flux-headless-recovery-'+[Guid]::NewGuid().ToString('N'))
+$taskName='FLUX-HEADLESS-RECOVERY-FIXTURE-'+[Guid]::NewGuid().ToString('N')
+$watchName=$taskName+'-WATCHDOG'
+New-Item -ItemType Directory -Path $root|Out-Null
+[IO.File]::WriteAllText((Join-Path $root 'fixture.marker'),'DISPOSABLE-FLUX-RECOVERY-FIXTURE')
+foreach($name in @('cycle.lock','runner.lock')){[IO.File]::WriteAllText((Join-Path $root $name),'fixture-lock-sentinel')}
+$runner=Join-Path $root 'run-factory.ps1';$receipt=Join-Path $root 'flux-headless-receipt.json';$entry=Join-Path $root 'flux-headless-entry.py'
+@'
+$ErrorActionPreference='Stop'
+$root=$PSScriptRoot
+$lock=[IO.File]::Open((Join-Path $root 'runner.lock'),'Open','ReadWrite','None')
+try {
+ if($env:FLUX_HEADLESS_RECOVERY_FIXTURE -eq 'true') {
+    Add-Type @"
+using System;using System.Runtime.InteropServices;
+public class FixtureConsole { [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow(); }
+"@
+    if([FixtureConsole]::GetConsoleWindow() -ne [IntPtr]::Zero){exit 99}
+    [IO.File]::WriteAllText((Join-Path $root 'headless-running'),'yes')
+    $deadline=[DateTime]::UtcNow.AddSeconds(50)
+    while(!(Test-Path -LiteralPath (Join-Path $root 'headless-release')) -and [DateTime]::UtcNow -lt $deadline){Start-Sleep -Milliseconds 100}
+ } else {
+    [IO.File]::WriteAllText((Join-Path $root 'legacy-running'),[string]$PID)
+    if(Test-Path -LiteralPath (Join-Path $root 'legacy-release')){[IO.File]::WriteAllText((Join-Path $root 'legacy-recovered'),'yes');exit 0}
+    $deadline=[DateTime]::UtcNow.AddSeconds(70)
+    while(!(Test-Path -LiteralPath (Join-Path $root 'legacy-release')) -and [DateTime]::UtcNow -lt $deadline){Start-Sleep -Milliseconds 100}
+ }
+} finally {$lock.Dispose()}
+exit 0
+'@|Set-Content -LiteralPath $runner -Encoding UTF8
+@'
+import hashlib,os,subprocess,sys
+from pathlib import Path
+root=Path(__file__).parent
+if len(sys.argv)!=2 or hashlib.sha256((root/'flux-headless-receipt.json').read_bytes()).hexdigest()!=sys.argv[1]:raise SystemExit(91)
+ps=Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe'
+env=dict(os.environ,FLUX_HEADLESS_RECOVERY_FIXTURE='true')
+with (root/'fixture-headless.log').open('ab') as out:
+ rc=subprocess.call([str(ps),'-NoProfile','-ExecutionPolicy','Bypass','-File',str(root/'run-factory.ps1')],env=env,stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.STDOUT,creationflags=subprocess.CREATE_NO_WINDOW)
+raise SystemExit(rc)
+'@|Set-Content -LiteralPath $entry -Encoding UTF8
+function Sha([string]$p){return (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()}
+function StableSha($xml){$doc=[xml]$xml;$value=@($doc.Task.Principals.OuterXml,$doc.Task.Settings.OuterXml,$doc.Task.Triggers.OuterXml)-join "`n";$sha=[Security.Cryptography.SHA256]::Create();try{return [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($value))).Replace('-','').ToLowerInvariant()}finally{$sha.Dispose()}}
+function Assert-True([bool]$value,[string]$reason){if(!$value){throw $reason}}
+function Wait-File([string]$name,[int]$seconds=35){$end=[DateTime]::UtcNow.AddSeconds($seconds);while(!(Test-Path -LiteralPath (Join-Path $root $name))){if([DateTime]::UtcNow -gt $end){throw "fixture timeout $name"};Start-Sleep -Milliseconds 100}}
+function Wait-Ready([int]$seconds=40){$end=[DateTime]::UtcNow.AddSeconds($seconds);while((Get-ScheduledTask -TaskName $taskName -TaskPath '\').State -ne 'Ready'){if([DateTime]::UtcNow -gt $end){throw 'fixture not Ready'};Start-Sleep -Milliseconds 100}}
+function Start-AndWait([string]$name){
+ $prior=(Get-ScheduledTaskInfo -TaskName $name -TaskPath '\').LastRunTime
+ Start-Sleep -Seconds 2
+ Start-ScheduledTask -TaskName $name -TaskPath '\'
+ $end=[DateTime]::UtcNow.AddSeconds(35)
+ while((Get-ScheduledTaskInfo -TaskName $name -TaskPath '\').LastRunTime -le $prior){if([DateTime]::UtcNow -gt $end){throw 'fixture invocation unobserved'};Start-Sleep -Milliseconds 100}
+}
+$owner=[System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+$principal=New-ScheduledTaskPrincipal -UserId $owner -LogonType Interactive
+$settings=New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 3)
+$oldArgs='-NoProfile -ExecutionPolicy Bypass -File "'+$runner+'"'
+$oldAction=New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $oldArgs
+$watchCommand='if ((Get-ScheduledTask -TaskName '''+$taskName+''' -TaskPath ''\'').State -eq ''Ready'') { Start-ScheduledTask -TaskName '''+$taskName+''' -TaskPath ''\'' }'
+$watchAction=New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -NonInteractive -Command "'+$watchCommand+'"')
+$receiptData=[ordered]@{schema=1;state=$root;runner_sha=(Sha $runner);entry_sha=(Sha $entry);gui=$gui;gui_sha=(Sha $gui);python=$python;python_sha=(Sha $python)}
+[IO.File]::WriteAllText($receipt,($receiptData|ConvertTo-Json -Compress))
+$initialReceipt=[IO.File]::ReadAllBytes($receipt)
+$cycleHash=Sha (Join-Path $root 'cycle.lock');$runnerLockHash=Sha (Join-Path $root 'runner.lock')
+# Actual migration helper expects these already-confirmed callbacks from PR216.
+function Save([string]$s){[IO.File]::WriteAllText((Join-Path $root 'migration-fixture-status.json'),$s)}
+function Inspect-Task {
+ $task=Get-ScheduledTask -TaskName $taskName -TaskPath '\'
+ $watch=Get-ScheduledTask -TaskName $watchName -TaskPath '\'
+ if($task.State -ne 'Running' -or @($task.Actions).Count -ne 1 -or [string]$task.Actions[0].Arguments -cne $oldArgs -or [IO.Path]::GetFileName([string]$task.Actions[0].Execute) -ine 'powershell.exe' -or [string]$task.Settings.MultipleInstances -ne 'IgnoreNew' -or [string]$task.Principal.UserId -ne [string]$watch.Principal.UserId -or [string]$watch.Actions[0].Arguments -cne [string]$watchAction.Arguments){return $null}
+ return $runner
+}
+# Mock ONLY memory availability to exercise the low-memory migration path on CI.
+# Task Scheduler and process lookup remain native.
+function Get-CimInstance {
+ param($ClassName,$Filter,$Property,$OperationTimeoutSec,$ErrorAction)
+ if($ClassName -eq 'Win32_OperatingSystem'){return @{FreePhysicalMemory=3145728}}
+ return CimCmdlets\Get-CimInstance @PSBoundParameters
+}
+. (Join-Path $PSScriptRoot 'headless_migration.ps1')
+try {
+ Register-ScheduledTask -TaskName $taskName -TaskPath '\' -Action $oldAction -Principal $principal -Settings $settings|Out-Null
+ Register-ScheduledTask -TaskName $watchName -TaskPath '\' -Action $watchAction -Principal $principal -Settings $settings|Out-Null
+ $stable=StableSha (Export-ScheduledTask -TaskName $taskName -TaskPath '\')
+ Start-ScheduledTask -TaskName $taskName -TaskPath '\';Wait-File 'legacy-running'
+ $parentId=[int](Get-Content -LiteralPath (Join-Path $root 'legacy-running') -Raw)
+ $parent=Get-CimInstance Win32_Process -Filter "ProcessId=$parentId" -OperationTimeoutSec 5 -ErrorAction Stop
+ Assert-True ($parent -and ([string]$parent.CommandLine).Contains($runner)) 'Actual fixture parent'
+ # Idle fixture owns runner.lock, no actual factory worker exists.
+ @{pid=$PID;phase='cycle_finished';updated_at=[DateTimeOffset]::UtcNow.ToUnixTimeSeconds();paused=$false;invalid_control=$false;current_stage=$null}|ConvertTo-Json -Compress|Set-Content -LiteralPath (Join-Path $root 'integrated-cycle.json') -Encoding UTF8
+ $cfg=@{fixture=$true;task=$taskName;headless=$true;memory=$true;cadence=$true;state=$root;exe=$python;fingerprint=(Sha $runner);worker=$PID;memory_reserve=5637144576;headless_sha=(Sha $receipt);headless_rollback_hash=(Sha (Join-Path $PSScriptRoot 'headless_rollback.ps1'));guard_file=(Join-Path $PSScriptRoot 'watchdog_guard.ps1')}
+ Invoke-FluxHeadlessMigration $cfg $runner $parentId $parent.CreationDate
+ Wait-File 'headless-running'
+ $newTask=Get-ScheduledTask -TaskName $taskName -TaskPath '\'
+ Assert-True (@($newTask.Actions).Count -eq 2) 'Actual migration two actions'
+ Assert-True ((StableSha (Export-ScheduledTask -TaskName $taskName -TaskPath '\')) -ceq $stable) 'Stable task settings after migration'
+ Assert-True ((Get-Content -LiteralPath (Join-Path $root 'migration-fixture-status.json') -Raw) -eq 'headless_start_observed') 'Actual migration startup observed'
+ # Successful normal release must NOT restore old action.
+ [IO.File]::WriteAllText((Join-Path $root 'headless-release'),'normal')
+ Wait-Ready
+ Assert-True (@((Get-ScheduledTask -TaskName $taskName -TaskPath '\').Actions).Count -eq 2) 'Normal exit must not rollback'
+ # Simulate later deterministic invalid receipt with no migration helper alive.
+ [IO.File]::WriteAllText($receipt,'invalid fixture receipt')
+ # Race with actual cross-runtime protocol: hold cycle.lock, rollback cannot mutate.
+ $held=[IO.File]::Open((Join-Path $root 'cycle.lock'),[IO.FileMode]::Open,[IO.FileAccess]::ReadWrite,[IO.FileShare]::ReadWrite)
+ try {$held.Lock(0,1);Start-AndWait $taskName;Wait-Ready;Assert-True (@((Get-ScheduledTask -TaskName $taskName -TaskPath '\').Actions).Count -eq 2) 'Rollback while cycle lock held'}finally{$held.Dispose()}
+ # Same original watchdog retries the two-action task. Rollback action restores old action.
+ Start-AndWait $watchName
+ $end=[DateTime]::UtcNow.AddSeconds(35)
+ do {$t=Get-ScheduledTask -TaskName $taskName -TaskPath '\';if(@($t.Actions).Count -eq 1){break};Start-Sleep -Milliseconds 200}while([DateTime]::UtcNow -lt $end)
+ Assert-True (@($t.Actions).Count -eq 1 -and [string]$t.Actions[0].Arguments -ceq $oldArgs) 'Deterministic bad receipt did not restore old action'
+ Wait-Ready
+ Assert-True ((StableSha (Export-ScheduledTask -TaskName $taskName -TaskPath '\')) -ceq $stable) 'Stable settings after recovery'
+ Assert-True ((Sha (Join-Path $root 'cycle.lock')) -ceq $cycleHash -and (Sha (Join-Path $root 'runner.lock')) -ceq $runnerLockHash) 'Persistent lock data changed'
+ [IO.File]::WriteAllText((Join-Path $root 'legacy-release'),'recover')
+ Start-AndWait $watchName;Wait-File 'legacy-recovered';Wait-Ready
+ # Independent missing-executable scenario: re-stage only disposable fixture state.
+ # No migration helper alive; exact inline second action must recover via watchdog.
+ $recovery=Join-Path $root 'flux-headless-recovery.json'
+ $r=Get-Content -LiteralPath $recovery -Raw -Encoding UTF8|ConvertFrom-Json
+ [IO.File]::WriteAllBytes($receipt,$initialReceipt)
+ $missing=Join-Path $root 'missing-fixture-pythonw.exe';Copy-Item -LiteralPath $gui -Destination $missing
+ $r.gui=$missing;$r.gui_sha=Sha $missing;$r.first.execute=$missing
+ $first=New-ScheduledTaskAction -Execute $missing -Argument $r.first.arguments
+ $rollbackTemplate=Get-Content -LiteralPath (Join-Path $PSScriptRoot 'headless_rollback.ps1') -Raw -Encoding UTF8
+ function Stage-FixtureFallback($r) {
+   # This overwrite is ONLY of the disposable test receipt, never production logic.
+   [IO.File]::WriteAllText($recovery,($r|ConvertTo-Json -Depth 4 -Compress))
+   $rc=[ordered]@{state=$root;task=$taskName;recovery_sha=(Sha $recovery)}
+   $encoded=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(($rc|ConvertTo-Json -Compress)))
+   $rollbackArguments='-NoProfile -NonInteractive -EncodedCommand '+[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($rollbackTemplate.Replace('__RECOVERY_CONFIG__',$encoded)))
+   $second=New-ScheduledTaskAction -Execute $system -Argument $rollbackArguments
+   Set-ScheduledTask -TaskName $taskName -TaskPath '\' -Action @($first,$second)|Out-Null
+ }
+ # Wrong prior backup hash must not mutate even when GUI is deterministically missing.
+ $validBackup=$r.backup_sha;$r.backup_sha='0'*64;Stage-FixtureFallback $r
+ Remove-Item -LiteralPath $missing -Force # fixture-only copy created above
+ Start-AndWait $taskName;Wait-Ready
+ Assert-True (@((Get-ScheduledTask -TaskName $taskName -TaskPath '\').Actions).Count -eq 2) 'Ambiguous backup must never rollback'
+ # Register while the fixture copy exists, then remove it as in native sequence proof.
+ Copy-Item -LiteralPath $gui -Destination $missing
+ $r.backup_sha=$validBackup;Stage-FixtureFallback $r
+ Remove-Item -LiteralPath $missing -Force
+ Start-AndWait $watchName
+ $end=[DateTime]::UtcNow.AddSeconds(35)
+ do {$t=Get-ScheduledTask -TaskName $taskName -TaskPath '\';if(@($t.Actions).Count -eq 1){break};Start-Sleep -Milliseconds 200}while([DateTime]::UtcNow -lt $end)
+ Assert-True (@($t.Actions).Count -eq 1 -and [string]$t.Actions[0].Arguments -ceq $oldArgs) 'Missing executable did not restore old action'
+ Wait-Ready
+ Assert-True ((StableSha (Export-ScheduledTask -TaskName $taskName -TaskPath '\')) -ceq $stable) 'Stable settings after missing recovery'
+ Write-Output 'actual migration helper and inline rollback verified: normal exit retained two actions, held lock and wrong backup refused rollback, watchdog restored original after deterministic bad receipt and missing executable'
+
+} finally {
+ [IO.File]::WriteAllText((Join-Path $root 'legacy-release'),'cleanup');[IO.File]::WriteAllText((Join-Path $root 'headless-release'),'cleanup')
+ if(Get-ScheduledTask -TaskName $watchName -TaskPath '\' -ErrorAction SilentlyContinue){Unregister-ScheduledTask -TaskName $watchName -TaskPath '\' -Confirm:$false}
+ if(Get-ScheduledTask -TaskName $taskName -TaskPath '\' -ErrorAction SilentlyContinue){Wait-Ready 75;Unregister-ScheduledTask -TaskName $taskName -TaskPath '\' -Confirm:$false}
+}
+exit 0

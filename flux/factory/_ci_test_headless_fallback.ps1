@@ -55,3 +55,6 @@ try {
 } finally {
  if (Get-ScheduledTask -TaskName $taskName -TaskPath '\' -ErrorAction SilentlyContinue) {Unregister-ScheduledTask -TaskName $taskName -TaskPath '\' -Confirm:$false}
 }
+
+# Expected negative native child exit codes must not poison successful CI step.
+exit 0
