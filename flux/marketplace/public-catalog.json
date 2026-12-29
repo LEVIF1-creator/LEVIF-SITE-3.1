@@ -1366,6 +1366,19 @@
       "description": "Calcule un ordre optimal de petits lots de commandes sur une ressource unique, selon durées, délais et pénalités de retard déclarés. Édition Make : le moteur et ses exemples sont vérifiés hors ligne ; import et exécution dans Make restent à valider. Le module Make Code est soumis aux conditions et crédits du compte utilisateur. Aucun envoi ni connexion externe préconfigurés."
     },
     {
+      "sku": "FLUX-PY-INNOV-6702F2B3FE451EDA57A61B1449E4FB02B494632A667A52FCFB20830B4878F17F",
+      "title": "Coût matière exact par portion de recette",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "28a7ad57eb66b015045c12d0319c79cb180618ab7aedcb0a83ff5e09cbac3aee",
+      "occupation_codes": [
+        "G1402"
+      ],
+      "description": "Calculer le coût matière consommée par portion selon quantité nette, rendement de chaque ingrédient (points de base), prix déclaré en unités monétaires mineures pour une quantité de 1, 10, 100, 1000 ou 10000 de la même unité déclarée, nombre de portions et cible du coût par portion. Comparaison exacte par devise, arrondi demi supérieur à l’affichage uniquement. Prix absent, recette ou ingrédients manquants : revue nécessaire, aucun prix inventé. Au maximum 32 ingrédients par recette et devise. Aucun calcul de marge après autres charges, conseil nutritionnel, action sur stock ni commande."
+    },
+    {
       "sku": "FLUX-PY-INNOV-69E789EBB7ACF41E7269BB0D4A36DFCC46C4BBEA57D3EA40840E208B84638288",
       "title": "Rapprochement contrôlé de libellés de références fournisseurs",
       "brand": "LEVIF FLUX",
@@ -2172,6 +2185,19 @@
         "D1438"
       ],
       "description": "Recalcule la contribution après remise, frais et coûts directs pour comparer une promotion au seuil de marge défini. Ne modifie ni les prix ni les promotions."
+    },
+    {
+      "sku": "FLUX-PY-INNOV-EB311522A55897570A869475332F71A2FA3CDF3421170D1857DA69000877BF73",
+      "title": "Coût exact de rotation des locations",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "64fc13106e29a17a87e3a59d07f091c6d18f5ccf9092094c14186ae79c936696",
+      "occupation_codes": [
+        "D1234"
+      ],
+      "description": "Comparer les coûts de transport, remise en état et temps interne déclarés avec un plafond unique par rotation et devise. Entrées en unités monétaires mineures et minutes ; une ligne budget, et au moins une ligne de chaque catégorie, même à zéro. Temps interne = minutes × taux horaire déclaré / 60 ; coûts et écarts exacts en soixantièmes, arrondi demi supérieur à l’affichage seulement. Catégories manquantes : résultat incomplet, aucun coût supposé. Aucune conversion, décision de dépense ou action sur le stock."
     },
     {
       "sku": "FLUX-PY-INNOV-EC77FDF3C8425185FE16FE5C86C65E2C47E0D14CF59434AB30E29DDE48500EB6",
