@@ -64,7 +64,22 @@ function Fixture-Diagnostic {
   $stage='unknown';$stagePath=Join-Path $root 'migration-fixture-stage.txt'
   if(Test-Path -LiteralPath $stagePath -PathType Leaf){$raw=Get-Content -LiteralPath $stagePath -Raw;if($raw -match '^[a-z_]{1,40}$'){$stage=$raw}}
   $fixed=[ordered]@{status=$status;stage=$stage;task_state=[string]$t.State;action_count=@($t.Actions).Count;last_result=[int64]$info.LastTaskResult;legacy_marker=(Test-Path -LiteralPath (Join-Path $root 'legacy-running'));headless_marker=(Test-Path -LiteralPath (Join-Path $root 'headless-running'));recovery_receipt=(Test-Path -LiteralPath (Join-Path $root 'flux-headless-recovery.json'));cycle_lock_present=(Test-Path -LiteralPath (Join-Path $root 'cycle.lock'));runner_lock_present=(Test-Path -LiteralPath (Join-Path $root 'runner.lock'));backup_present=(@(Get-ChildItem -LiteralPath $root -Filter 'flux-headless-action-backup-*.xml' -File).Count -gt 0);headless_log_present=(Test-Path -LiteralPath (Join-Path $root 'fixture-headless.log'))}
-  Write-Host ('headless recovery fixture diagnostic '+($fixed|ConvertTo-Json -Compress))
+  # Diagnose exact-leaf refusals without disclosing any path or hash.
+  if($stage -in @('headless_receipt','headless_artifact_checks','rollback_template','locked_artifacts')){
+   function LeafStatus([string]$path,[int]$limit){
+    try{$f=Get-Item -LiteralPath $path -ErrorAction Stop;if($f.FullName -ine $path){return 'path_mismatch'};if($f.PSIsContainer -or $f.Length -gt $limit){return 'wrong_type_or_size'};if($f.Attributes -band [IO.FileAttributes]::ReparsePoint){return 'reparse'};$q=$f.Directory;while($q){if($q.Attributes -band [IO.FileAttributes]::ReparsePoint){return 'ancestor_reparse'};$q=$q.Parent};return 'ok'}catch [System.Management.Automation.ItemNotFoundException]{return 'missing'}catch{return 'unknown'}
+   }
+   $fixed['leaf_checks']=[ordered]@{receipt=(LeafStatus $receipt 16384);entry=(LeafStatus $entry 65536);runner=(LeafStatus $runner 65536);gui=(LeafStatus $gui 33554432);python=(LeafStatus $python 33554432);rollback_template=(LeafStatus (Join-Path $PSScriptRoot 'headless_rollback.ps1') 65536)}
+  }
+  # Distinguish stale scheduler state from a retained handle. This probe uses
+  # only fixture files and never alters their contents or stops processes.
+  if($stage -like 'runner_lock*'){
+   $oldPidPath=Join-Path $root 'legacy-running'
+   $fixed['old_process_present']=$false
+   if(Test-Path -LiteralPath $oldPidPath -PathType Leaf){$oldPid=[int](Get-Content -LiteralPath $oldPidPath -Raw);$fixed['old_process_present']=($null -ne (Get-CimInstance Win32_Process -Filter "ProcessId=$oldPid" -OperationTimeoutSec 5 -ErrorAction Stop))}
+   $probe=$null;try{$probe=[IO.File]::Open((Join-Path $root 'runner.lock'),[IO.FileMode]::Open,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None);$fixed['runner_lock_available']=$true}catch{$fixed['runner_lock_available']=$false}finally{if($probe){$probe.Dispose()}}
+  }
+  Write-Host ('headless recovery fixture diagnostic '+($fixed|ConvertTo-Json -Depth 3 -Compress))
  }catch{Write-Host 'headless recovery fixture diagnostic unavailable'}
 }
 function Wait-File([string]$name,[int]$seconds=35){$end=[DateTime]::UtcNow.AddSeconds($seconds);while(!(Test-Path -LiteralPath (Join-Path $root $name))){if([DateTime]::UtcNow -gt $end){Fixture-Diagnostic;throw "fixture timeout $name"};Start-Sleep -Milliseconds 100}}
@@ -123,6 +138,7 @@ try {
  Assert-True (@($newTask.Actions).Count -eq 2) 'Actual migration two actions'
  Assert-True ((StableSha (Export-ScheduledTask -TaskName $taskName -TaskPath '\')) -ceq $stable) 'Stable task settings after migration'
  Assert-True ((Get-Content -LiteralPath (Join-Path $root 'migration-fixture-status.json') -Raw) -eq 'headless_start_observed') 'Actual migration startup observed'
+ Assert-True ($null -eq (Get-CimInstance Win32_Process -Filter "ProcessId=$parentId" -OperationTimeoutSec 5 -ErrorAction Stop)) 'Old fixture process must actually be gone before migration'
  # Successful normal release must NOT restore old action.
  [IO.File]::WriteAllText((Join-Path $root 'headless-release'),'normal')
  Wait-Ready

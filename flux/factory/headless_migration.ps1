@@ -139,6 +139,10 @@ public class FluxHeadlessDurableMove {
    $newActions=@($newAction,$rollbackAction);$newKey=Key-Actions $newActions
    if (!(Check-Task 'Running' $oldKey $stable) -or (Inspect-Task) -ine $runner) {Save 'headless_task_changed';return}
    FixtureStage 'idle_stop'
+   # LastRunTime supplements process/lock checks: a new scheduler invocation
+   # after our idle stop must not be mistaken for the original invocation.
+   $oldRunTime=(Get-ScheduledTaskInfo -TaskName $taskName -TaskPath $taskPath -ErrorAction Stop).LastRunTime
+   if (!(Check-Task 'Running' $oldKey $stable)) {Save 'headless_task_changed';return}
    Save 'headless_restart_requested'
    # Every production cycle is barred by cycleLock. Do not terminate any direct worker;
    # this stops only the verified idle task. A racing worker cannot acquire cycleLock.
@@ -154,12 +158,41 @@ public class FluxHeadlessDurableMove {
    if (!(Check-Task 'Ready' $oldKey $stable)) {Save 'headless_watchdog_race';return}
    FixtureStage 'runner_lock'
    $runnerPath=Join-Path $c.state 'runner.lock';Exact-LocalLeaf $runnerPath 1048576
-   try {$runnerLock=[IO.File]::Open($runnerPath,[IO.FileMode]::Open,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)}catch{Save 'headless_watchdog_race';return}
+   # Scheduler Ready can precede termination of the old PowerShell process and
+   # release of its exclusive file handle. Keep the cycle barred throughout.
+   # Only retry this bounded interval if the exact original action is still Ready,
+   # no new invocation or runner is seen and no production worker is present.
+   function Check-IdleHandoff {
+     if (!(Check-Task 'Ready' $oldKey $stable) -or (Get-ScheduledTaskInfo -TaskName $taskName -TaskPath $taskPath -ErrorAction Stop).LastRunTime -ne $oldRunTime) {return 'changed'}
+     $ps=@(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -OperationTimeoutSec 5 -ErrorAction Stop|Where-Object {([string]$_.CommandLine).IndexOf($runner,[StringComparison]::OrdinalIgnoreCase) -ge 0})
+     if (@($ps|Where-Object {[int]$_.ProcessId -ne $runnerPid -or $_.CreationDate -ne $runnerCreated}).Count -gt 0) {return 'changed'}
+     $workers=Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe' OR Name='py.exe' OR Name='pyw.exe'" -OperationTimeoutSec 5 -ErrorAction Stop
+     if (@($workers|Where-Object {$_.CommandLine -match '(?i)[\\/]flux[\\/]factory[\\/](factory|isolated_cycle)\.py(?:["\s]|$)'}).Count -gt 0) {return 'changed'}
+     if ($ps.Count -gt 0) {return 'old_present'}
+     # Query the exact PID too: a reused PID or unreadable command line must
+     # not turn an ambiguous process into proof of its absence.
+     if (Get-CimInstance Win32_Process -Filter "ProcessId=$runnerPid" -OperationTimeoutSec 5 -ErrorAction Stop) {return 'changed'}
+     return 'clear'
+   }
+   $deadline=[DateTime]::UtcNow.AddSeconds(12)
+   $lockReason='old_present'
+   do {
+     $handoff=Check-IdleHandoff
+     if ($handoff -eq 'changed') {Save 'headless_watchdog_race';return}
+     $lockReason=$handoff
+     if ($handoff -eq 'clear') {
+       try {$runnerLock=[IO.File]::Open($runnerPath,[IO.FileMode]::Open,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)}catch [System.IO.IOException] {$lockReason='lock_busy'}
+       if ($runnerLock) {break}
+     }
+     Start-Sleep -Milliseconds 250
+   } while ([DateTime]::UtcNow -lt $deadline)
+   if (!$runnerLock) {FixtureStage ('runner_lock_'+$lockReason);Save 'headless_watchdog_race';return}
    # Both locks held: old/new scheduler start can't enter loop or production.
-   if (!(Check-Task 'Ready' $oldKey $stable)) {Save 'headless_watchdog_race';return}
+   if ((Check-IdleHandoff) -ne 'clear') {Save 'headless_watchdog_race';return}
    FixtureStage 'locked_artifacts'
    if ((Hash-LocalLeaf $recovery 65536) -ine $recoverySha -or (Hash-LocalLeaf $backup 1048576) -ine $recoveryData.backup_sha -or (Hash-LocalLeaf $rollbackSource 65536) -ine $c.headless_rollback_hash -or (Hash-LocalLeaf $rec 16384) -ine $c.headless_sha -or (Hash-LocalLeaf $entry 65536) -ine $r.entry_sha -or (Hash-LocalLeaf $runner 65536) -ine $r.runner_sha -or (Hash-LocalLeaf $gui 33554432) -ine $r.gui_sha -or (Hash-LocalLeaf $c.exe 33554432) -ine $r.python_sha) {Save 'headless_target_changed';return}
    FixtureStage 'action_swap'
+   if ((Check-IdleHandoff) -ne 'clear') {Save 'headless_watchdog_race';return}
    Set-ScheduledTask -TaskName $taskName -TaskPath $taskPath -Action $newActions -ErrorAction Stop | Out-Null
    $changed=$true
    FixtureStage 'action_readback'
