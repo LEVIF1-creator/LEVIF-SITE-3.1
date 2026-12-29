@@ -2265,6 +2265,19 @@
       "description": "Dimensionne les salles interchangeables nécessaires à un planning événementiel fixe en incluant préparation et remise en état. Propose une affectation sans chevauchement, le minimum exact, la pénurie de salles et l’heure du premier pic. Ne modifie aucune réservation."
     },
     {
+      "sku": "FLUX-PY-INNOV-F43A1A4C2ED74EA75CF446BBE77DA487F3DC77DB59DFB0B6F22B5055D1F33A22",
+      "title": "Contribution commerciale par canal et devise",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "a00a96bd54e17062992214a94a206dc82dfa544ca6fe9834dc309995494bbfe8",
+      "occupation_codes": [
+        "D1252"
+      ],
+      "description": "Une ligne par événement unique du même périmètre et de la même période. Montants signés en unités monétaires mineures (centimes pour EUR), net de remises et remboursements déjà déclarés, hors taxes, coûts directs et frais explicitement fournis. Une cellule vide de coût ou frais signifie inconnu et empêche le calcul de contribution du groupe ; zéro doit être explicite. Pour une annulation, saisir les contre-écritures signées cohérentes. Sépare les devises et canaux sans conversion, ne constitue ni bénéfice comptable ni conseil fiscal, ne modifie aucun paiement."
+    },
+    {
       "sku": "FLUX-PY-INNOV-F7C9D32B94D68884041A03F5880D5C0A241A85C076F971FAB7E13329F4483CB7",
       "title": "Analyse de concentration des volumes par prestataire",
       "brand": "LEVIF FLUX",
