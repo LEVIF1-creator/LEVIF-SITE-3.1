@@ -549,13 +549,6 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
         db.create_function("flux_explicit_fiction",2,explicit_fiction,deterministic=True)
         db.create_function("flux_operational_priority",1,operational_priority,deterministic=True)
         db.create_function("flux_supported_need_priority",2,supported_need_priority,deterministic=True)
-        # Reserve one request out of four for ordinary profession rotation.
-        # In the other slots, a concrete supported need wins across professions,
-        # not just within its own profession. The count survives restarts.
-        # This is a scheduling hint, never permission to bypass review.
-        focus_fit=(db.execute("SELECT COALESCE(sum(attempts),0) FROM local_design_attempts").fetchone()[0]%4)!=3
-        global_fit_order="fit_priority," if focus_fit else ""
-        rotation_tail="fit_priority,occupation" if focus_fit else "occupation,fit_priority"
         rows=db.execute(f"""WITH coverage AS (
             SELECT d.occupation,count(DISTINCT l.contract_id) AS covered
             FROM discovery_needs d JOIN discovery_contract_links l ON l.need_id=d.id
@@ -585,7 +578,7 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
             SELECT *,ROW_NUMBER() OVER (PARTITION BY occupation ORDER BY operational,broad,attempts,fit_priority,id) AS position FROM eligible
         )
         SELECT id,title,benefit,previous_status,occupation FROM ranked
-        ORDER BY operational,broad,position,{global_fit_order}occupation_attempts,covered,attempts,{rotation_tail},id LIMIT ?""",(int(time.time()),min(10,max(1,limit)))).fetchall()
+        ORDER BY operational,broad,position,occupation_attempts,covered,attempts,fit_priority,occupation,id LIMIT ?""",(int(time.time()),min(10,max(1,limit)))).fetchall()
     else:
         rows=db.execute(f"""WITH eligible AS (
             SELECT n.id,n.title,n.benefit,COALESCE(a.status,'new') AS previous_status,

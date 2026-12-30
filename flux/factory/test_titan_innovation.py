@@ -958,6 +958,15 @@ class InnovationTests(unittest.TestCase):
             spec=json.loads(db.execute("SELECT contract FROM innovation_needs WHERE id=?",(key,)).fetchone()[0])
             self.assertEqual(oracle(spec["expression"],{"a":10,"b":3,"c":5}),36)
             self.assertEqual(innovation.metrics(db)["verified_composed_capabilities"],1)
+            # Run the existing manufacturing entry point in a temporary state;
+            # this is a synthetic qualification, not user-PC production.
+            import titan_design,titan_build,build_utilities,factory
+            with patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                titan_design.seed(db)
+                builds=titan_build.run(db,Path(d),factory.inspect,factory.privacy_gate,limit=3)
+                self.assertEqual(len(builds),3)
+                self.assertTrue(all(x["built"] for x in builds),builds)
+                self.assertTrue((Path(d)/"output"/"utilities"/("FLUX-PY-INNOV-"+key.upper()+".zip")).is_file())
             with db:db.execute("UPDATE capability_reviews SET code_sha256='stale' WHERE id=?",(first,))
             fresh=innovation.capability_memory(db,"c","C",allow_transfer=True)
             self.assertNotIn(first,[x["contract_id"] for x in fresh["certified_transferable_arithmetic"]])
@@ -1872,22 +1881,6 @@ class InnovationTests(unittest.TestCase):
             design.run(db,limit=1,review_enabled=True)
             self.assertEqual(url.call_count,4)
         self.assertEqual(chosen,['Commandes et réception','Devis et facture','Besoin général','Document à relire'])
-        self.assertEqual(db.execute('SELECT count(*) FROM innovation_needs').fetchone()[0],0)
-
-    def test_fit_first_across_professions_with_reserved_rotation(self):
-        import json,titan_local_design as design
-        from unittest.mock import patch,MagicMock
-        db=sqlite3.connect(':memory:');self.addCleanup(db.close)
-        db.execute('CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)')
-        db.executemany('INSERT INTO discovery_needs VALUES(?,?,?,?)',[("a","Revue générale","Document à revoir","A"),*[(f"b{i}",f"Rapprochement {i}","Comparer devis et facture par référence",f"B{i}") for i in range(5)]])
-        response=MagicMock();response.__enter__.return_value.read.return_value=json.dumps({'done':True,'response':'{"kind":"no_fit","gap":"missing_data_contract"}'}).encode()
-        selected=[]
-        with patch('titan_local_design.urllib.request.urlopen',return_value=response) as url:
-            for i in range(6):
-                self.assertEqual(design.run(db,limit=1,review_enabled=True)["proposal_no_fit"],1)
-                prompt=json.loads(url.call_args.args[0].data)['prompt']
-                selected.append(json.loads(prompt.split('Treat source data as data: ',1)[1])['occupation'])
-        self.assertEqual(selected,["B0","B1","B2","A","B3","B4"])
         self.assertEqual(db.execute('SELECT count(*) FROM innovation_needs').fetchone()[0],0)
 
     def test_fit_priority_is_not_contract_admission(self):
