@@ -6,7 +6,8 @@ import standalone_format as standalone
 import standalone_web as web
 import format_registry as formats
 
-DESIGN_REVISION=11
+DESIGN_REVISION=12
+TRANSFER_REVISION=12
 # Forty explicitly specified operational tasks already in the FLUX catalogue
 # (N1209 and D1438). Exact source identities, not an assertion of market demand.
 OPERATIONAL_NEED_IDS=frozenset((
@@ -237,6 +238,9 @@ def grammar_reopen(previous,revision,title,benefit):
     if revision==9:return int(previous<6 or (previous<7 and grouped_need(title,benefit)) or (previous<8 and histogram_need(title,benefit)) or handover_need(title,benefit))
     if revision==10:return int(previous<6 or (previous<7 and grouped_need(title,benefit)) or (previous<8 and histogram_need(title,benefit)) or (previous<9 and handover_need(title,benefit)) or quote_site_need(title,benefit))
     if revision==11:return grammar_reopen(previous,10,title,benefit)  # Only affected quote-site needs re-open from revision 10.
+    # Revision 12 changes the certified arithmetic menu, not every grammar.
+    # Its specific no-fit eligibility is checked against live certificates below.
+    if revision==12:return int(previous<11 and grammar_reopen(previous,11,title,benefit))
     return 1
 
 def init_gaps(db):
@@ -830,6 +834,41 @@ def recover_exact_review_candidate(db):
     return 0
 
 
+def reopen_certified_transfer(db):
+    """One bounded re-examination of an old numerical no-fit, per cycle.
+
+    A new grammar/capability must not leave the old terminal refusal forever.
+    Only reconsider when the current menu really offers a certified transfer;
+    preserve the original refusal and never treat reopening as admission.
+    """
+    if "occupation" not in {r[1] for r in db.execute("PRAGMA table_info(discovery_needs)")}:return 0
+    init_gaps(db)
+    db.execute("CREATE TABLE IF NOT EXISTS local_transfer_cursor(singleton INTEGER PRIMARY KEY CHECK(singleton=1),need_id TEXT NOT NULL)")
+    db.execute("INSERT OR IGNORE INTO local_transfer_cursor VALUES(1,'')")
+    cursor=db.execute("SELECT need_id FROM local_transfer_cursor WHERE singleton=1").fetchone()[0]
+    rows=db.execute("""SELECT a.need_id,a.design_revision,a.status,a.attempts,a.retry_after,n.title,n.benefit,n.occupation
+        FROM local_design_attempts a JOIN discovery_needs n ON n.id=a.need_id
+        JOIN local_design_gaps g ON g.need_id=a.need_id AND g.design_revision=a.design_revision
+        WHERE a.status='no_fit' AND a.design_revision<? AND g.gap='numeric_operation' AND a.need_id>?
+        AND NOT EXISTS (SELECT 1 FROM discovery_contract_links l JOIN innovation_needs i ON i.id=l.contract_id
+            WHERE l.need_id=a.need_id AND i.status IN ('design_approved','review_required','fixture_passed'))
+        AND NOT EXISTS (SELECT 1 FROM ecc_design_reviews r WHERE r.need_id=a.need_id AND r.status='pending')
+        ORDER BY a.need_id LIMIT 32""",(TRANSFER_REVISION,cursor)).fetchall()
+    with db:
+        for key,revision,status,attempts,retry,title,benefit,occupation in rows:
+            db.execute("UPDATE local_transfer_cursor SET need_id=? WHERE singleton=1",(key,))
+            kinds=need_supported_kinds(title,benefit)
+            if not kinds.intersection({"compose","group"}):continue
+            memory=titan_innovation.capability_memory(db,key,occupation,allow_transfer=True)
+            if not memory.get("certified_transferable_arithmetic"):continue
+            if "group" not in kinds and len(titan_innovation.offered_calculations(memory))<2:continue
+            db.execute("INSERT OR IGNORE INTO local_design_history VALUES(?,?,?,?,?)",(key,revision,status,attempts,retry))
+            db.execute("UPDATE local_design_attempts SET design_revision=?,status='grammar_extended',attempts=0,retry_after=0 WHERE need_id=?",(TRANSFER_REVISION,key))
+            return 1
+        if len(rows)<32:db.execute("UPDATE local_transfer_cursor SET need_id='' WHERE singleton=1")
+    return 0
+
+
 def run(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabled=False,before_request=lambda:True,warm_model=True,request_context=nullcontext):
     db.execute("CREATE TABLE IF NOT EXISTS local_design_attempts(need_id TEXT PRIMARY KEY,status TEXT NOT NULL)")
     columns={row[1] for row in db.execute('PRAGMA table_info(local_design_attempts)')}
@@ -857,6 +896,8 @@ def run(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabled=F
             db.execute("INSERT OR IGNORE INTO local_design_history VALUES(?,?,?,?,?)",(key,revision,status,attempts,retry))
             db.execute("UPDATE local_design_attempts SET design_revision=?,status='grammar_extended',attempts=0,retry_after=0 WHERE need_id=?",(DESIGN_REVISION,key))
     if not review_enabled:return propose(db,limit,model,should_continue,before_request=before_request,warm_model=warm_model,request_context=request_context)
+    # Only the reviewed workflow can offer transferred capabilities.
+    if DESIGN_REVISION==TRANSFER_REVISION and should_continue():reopen_certified_transfer(db)
     limit=min(10,max(1,limit))
     # Avoid spending a fresh planner request on an exact known match that
     # the planner previously declined. The independent reviewer still decides.
