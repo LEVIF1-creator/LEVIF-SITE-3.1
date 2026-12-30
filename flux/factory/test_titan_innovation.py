@@ -919,6 +919,37 @@ class InnovationTests(unittest.TestCase):
             with db:db.execute("UPDATE capability_reviews SET code_sha256='stale' WHERE id=?",(key,))
             self.assertEqual(innovation.metrics(db)["verified_composed_capabilities"],0)
 
+    def test_transfer_reopening_is_bounded_and_preserves_unrelated_refusals(self):
+        import titan_local_design as design
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(":memory:");self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)")
+        db.executemany("INSERT INTO discovery_needs VALUES(?,?,?,?)",[
+            ("a","Calcul de marge","Calcul du coût moins les frais","A"),
+            ("b","Calcul de marge","Calcul du coût moins les frais","B"),
+            ("c","Calcul des charges","Calcul du montant net","C"),
+            ("d","Importer un rapport","Texte à archiver","D")])
+        # Initialize via the actual entry point without a model request.
+        design.run(db,limit=1,review_enabled=True,should_continue=lambda:False)
+        design.init_gaps(db)
+        with db:
+            db.executemany("INSERT INTO local_design_attempts VALUES(?,'no_fit',1,0,?)",[("a",11),("b",11),("c",11),("d",11)])
+            db.executemany("INSERT INTO local_design_gaps VALUES(?,11,?,0)",[("a","numeric_operation"),("b","numeric_operation"),("c","missing_data_contract"),("d","numeric_operation")])
+        # Stale/absent certificates cannot reopen anything; neither does one
+        # scalar handle supply a composition requiring two distinct identities.
+        with patch.object(innovation,"capability_memory",return_value={"certified_transferable_arithmetic":[{"handle":"c1"}]}):
+            self.assertEqual(design.reopen_certified_transfer(db),0)
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM local_design_history").fetchone()[0],0)
+        available={"certified_transferable_arithmetic":[{"handle":"c1"},{"handle":"c2"}]}
+        with patch.object(innovation,"capability_memory",return_value=available):
+            self.assertEqual(design.reopen_certified_transfer(db),1)
+            self.assertEqual(design.reopen_certified_transfer(db),1)
+            self.assertEqual(design.reopen_certified_transfer(db),0)
+        self.assertEqual(db.execute("SELECT need_id,status,design_revision FROM local_design_attempts ORDER BY need_id").fetchall(),[("a","grammar_extended",12),("b","grammar_extended",12),("c","no_fit",11),("d","no_fit",11)])
+        self.assertEqual(db.execute("SELECT need_id,status,design_revision FROM local_design_history ORDER BY need_id").fetchall(),[("a","no_fit",11),("b","no_fit",11)])
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM innovation_needs").fetchone()[0],0)
+        self.assertEqual(design.grammar_reopen(11,12,"Calcul de marge","Calcul du coût"),0)
+
     def test_cross_profession_arithmetic_transfer_requires_mapping_and_review(self):
         import json,titan_local_design as design
         from unittest.mock import patch,MagicMock
@@ -940,8 +971,20 @@ class InnovationTests(unittest.TestCase):
             memory=innovation.capability_memory(db,"c","C",allow_transfer=True)
             handles={item["contract_id"]:item["handle"] for item in memory["certified_transferable_arithmetic"]}
             proposal={"kind":"compose","composition":[{"capability":handles[first],"arguments":["a","b"]},{"capability":handles[second],"arguments":["s1","c"]}]}
+            # Simulate the real terminal refusal left by the former grammar.
+            with patch.object(design,"DESIGN_REVISION",11),patch("titan_local_design.urllib.request.urlopen",return_value=reply({"kind":"no_fit","gap":"numeric_operation"})):
+                self.assertEqual(design.run(db,limit=1,review_enabled=True)["proposal_no_fit"],1)
+            self.assertEqual(db.execute("SELECT status,design_revision FROM local_design_attempts WHERE need_id='c'").fetchone(),('no_fit',11))
+            original=db.execute("SELECT code_sha256,id FROM capability_reviews WHERE id IN (?,?)",(first,second)).fetchall()
+            with db:db.execute("UPDATE capability_reviews SET code_sha256='stale' WHERE id IN (?,?)",(first,second))
+            with patch("titan_local_design.urllib.request.urlopen") as url:
+                self.assertEqual(design.run(db,limit=1,review_enabled=True)["proposal_requests"],0)
+                url.assert_not_called()
+            self.assertEqual(db.execute("SELECT status,design_revision FROM local_design_attempts WHERE need_id='c'").fetchone(),('no_fit',11))
+            with db:db.executemany("UPDATE capability_reviews SET code_sha256=? WHERE id=?",original)
             with patch("titan_local_design.urllib.request.urlopen",return_value=reply(proposal)):
                 self.assertEqual(design.run(db,limit=1,review_enabled=True)["proposal_invalid"],1)
+            self.assertEqual(db.execute("SELECT design_revision,status,attempts FROM local_design_history WHERE need_id='c'").fetchall(),[(11,'no_fit',1)])
             self.assertEqual(db.execute("SELECT count(*) FROM ecc_design_reviews").fetchone()[0],0)
             with db:db.execute("UPDATE local_design_attempts SET retry_after=0 WHERE need_id='c'")
             proposal["role_mapping"]={"input_roles":["quantité disponible","quantité utilisée","prix unitaire"],"result_role":"coût majoré"}

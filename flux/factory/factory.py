@@ -1162,6 +1162,7 @@ TITAN_INNOVATION_SHARDS={
         'test_titan_innovation.InnovationTests.test_capability_review_rejects_bad_calculation_and_dead_input',
         'test_titan_innovation.InnovationTests.test_certified_capability_composition_lifecycle',
         'test_titan_innovation.InnovationTests.test_cross_profession_arithmetic_transfer_requires_mapping_and_review',
+        'test_titan_innovation.InnovationTests.test_transfer_reopening_is_bounded_and_preserves_unrelated_refusals',
         'test_titan_innovation.InnovationTests.test_composition_refuses_untrusted_and_disconnected_stages',
         'test_titan_innovation.InnovationTests.test_curated_allocation_enters_real_production_queue',
         'test_titan_innovation.InnovationTests.test_curated_unknown_workflow_rejected',
