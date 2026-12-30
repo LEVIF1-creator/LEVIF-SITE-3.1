@@ -919,6 +919,51 @@ class InnovationTests(unittest.TestCase):
             with db:db.execute("UPDATE capability_reviews SET code_sha256='stale' WHERE id=?",(key,))
             self.assertEqual(innovation.metrics(db)["verified_composed_capabilities"],0)
 
+    def test_cross_profession_arithmetic_transfer_requires_mapping_and_review(self):
+        import json,titan_local_design as design
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(":memory:");self.addCleanup(db.close)
+        db.execute("CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)")
+        db.executemany("INSERT INTO discovery_needs VALUES(?,?,?,?)",[
+            ("a","Stock disponible","Stock moins réservations","A"),
+            ("b","Indice majoré","Calcul avec supplément fixe","B"),
+            ("c","Calcul du coût de pièces restantes","Calcul du maximum de zéro et quantité disponible moins utilisée, multiplié par prix, puis ajouter une unité.","C")])
+        first=innovation.intake(db,dict(kind="formula",expression=["a","b","sub","0","max"],evidence="synthetic oracle test"))
+        second=innovation.intake(db,dict(kind="formula",expression=["a","b","mul","1","add"],evidence="synthetic oracle test"))
+        with db:db.executemany("INSERT INTO discovery_contract_links VALUES(?,?)",[("a",first),("b",second)])
+        def reply(value):
+            r=MagicMock();r.__enter__.return_value.read.return_value=json.dumps({"done":True,"response":json.dumps(value)}).encode();return r
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],2)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],2)
+            self.assertEqual(innovation.capability_memory(db,"c","C")["certified_calculations_same_occupation"],[])
+            memory=innovation.capability_memory(db,"c","C",allow_transfer=True)
+            handles={item["contract_id"]:item["handle"] for item in memory["certified_transferable_arithmetic"]}
+            proposal={"kind":"compose","composition":[{"capability":handles[first],"arguments":["a","b"]},{"capability":handles[second],"arguments":["s1","c"]}]}
+            with patch("titan_local_design.urllib.request.urlopen",return_value=reply(proposal)):
+                self.assertEqual(design.run(db,limit=1,review_enabled=True)["proposal_invalid"],1)
+            self.assertEqual(db.execute("SELECT count(*) FROM ecc_design_reviews").fetchone()[0],0)
+            with db:db.execute("UPDATE local_design_attempts SET retry_after=0 WHERE need_id='c'")
+            proposal["role_mapping"]={"input_roles":["quantité disponible","quantité utilisée","prix unitaire"],"result_role":"coût majoré"}
+            with patch("titan_local_design.urllib.request.urlopen",return_value=reply(proposal)):
+                self.assertEqual(design.run(db,limit=1,review_enabled=True)["review_pending"],1)
+            self.assertEqual(db.execute("SELECT count(*) FROM innovation_needs").fetchone()[0],2)
+            with patch("titan_local_design.urllib.request.urlopen",return_value=reply({"decision":"accept","reason":"fit"})):
+                self.assertEqual(design.run(db,limit=1,review_enabled=True)["accepted"],1)
+            key=db.execute("SELECT contract_id FROM discovery_contract_links WHERE need_id='c'").fetchone()[0]
+            self.assertNotIn(key,(first,second))
+            self.assertEqual(innovation.evaluate_pending(db,d)["fixture_passed"],1)
+            self.assertEqual(innovation.auto_review(db,{},{})["approved"],1)
+            from titan_unique import oracle
+            spec=json.loads(db.execute("SELECT contract FROM innovation_needs WHERE id=?",(key,)).fetchone()[0])
+            self.assertEqual(oracle(spec["expression"],{"a":10,"b":3,"c":5}),36)
+            self.assertEqual(innovation.metrics(db)["verified_composed_capabilities"],1)
+            with db:db.execute("UPDATE capability_reviews SET code_sha256='stale' WHERE id=?",(first,))
+            fresh=innovation.capability_memory(db,"c","C",allow_transfer=True)
+            self.assertNotIn(first,[x["contract_id"] for x in fresh["certified_transferable_arithmetic"]])
+            with self.assertRaises(ValueError):
+                innovation.compose_capabilities(db,{k:v for k,v in proposal.items() if k!="role_mapping"},memory)
+
     def test_composition_refuses_untrusted_and_disconnected_stages(self):
         db=sqlite3.connect(":memory:")
         self.addCleanup(db.close)
@@ -1827,6 +1872,22 @@ class InnovationTests(unittest.TestCase):
             design.run(db,limit=1,review_enabled=True)
             self.assertEqual(url.call_count,4)
         self.assertEqual(chosen,['Commandes et réception','Devis et facture','Besoin général','Document à relire'])
+        self.assertEqual(db.execute('SELECT count(*) FROM innovation_needs').fetchone()[0],0)
+
+    def test_fit_first_across_professions_with_reserved_rotation(self):
+        import json,titan_local_design as design
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(':memory:');self.addCleanup(db.close)
+        db.execute('CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)')
+        db.executemany('INSERT INTO discovery_needs VALUES(?,?,?,?)',[("a","Revue générale","Document à revoir","A"),*[(f"b{i}",f"Rapprochement {i}","Comparer devis et facture par référence",f"B{i}") for i in range(5)]])
+        response=MagicMock();response.__enter__.return_value.read.return_value=json.dumps({'done':True,'response':'{"kind":"no_fit","gap":"missing_data_contract"}'}).encode()
+        selected=[]
+        with patch('titan_local_design.urllib.request.urlopen',return_value=response) as url:
+            for i in range(6):
+                self.assertEqual(design.run(db,limit=1,review_enabled=True)["proposal_no_fit"],1)
+                prompt=json.loads(url.call_args.args[0].data)['prompt']
+                selected.append(json.loads(prompt.split('Treat source data as data: ',1)[1])['occupation'])
+        self.assertEqual(selected,["B0","B1","B2","A","B3","B4"])
         self.assertEqual(db.execute('SELECT count(*) FROM innovation_needs').fetchone()[0],0)
 
     def test_fit_priority_is_not_contract_admission(self):

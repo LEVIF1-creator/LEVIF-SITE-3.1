@@ -536,7 +536,7 @@ def public_titles(db):
     return titles
 
 
-def capability_memory(db,need_id,occupation=""):
+def capability_memory(db,need_id,occupation="",allow_transfer=False):
     """Read-only bounded context: certified calculations and prior rejection codes."""
     init(db)
     rejected=[]
@@ -555,14 +555,36 @@ def capability_memory(db,need_id,occupation=""):
             JOIN discovery_contract_links l ON l.need_id=n.id
             JOIN innovation_needs i ON i.id=l.contract_id
             JOIN capability_reviews r ON r.id=i.id
-            WHERE n.occupation=? AND i.status='design_approved'
+            WHERE n.occupation=? AND i.status='design_approved' AND i.contract LIKE '%"kind":"formula"%'
             ORDER BY i.id LIMIT 12""",(occupation,))
         for key,raw in rows:
             spec=json.loads(raw)
             if spec.get("kind")=="formula" and capability_verified(db,key,spec):
                 known.append({"expression":spec["expression"],"handle":"c"+str(len(known)+1),"contract_id":key})
             if len(known)>=3:break
-    return {"previous_rejections":rejected,"certified_calculations_same_occupation":known}
+    memory={"previous_rejections":rejected,"certified_calculations_same_occupation":known}
+    # Arithmetic is reusable across professions, not the original business
+    # meaning. Transfer only in reviewed mode, cap the combined menu at three,
+    # and keep provenance distinct. A current certificate is required again
+    # during expansion, and the flattened result gets its own full validation.
+    if allow_transfer and occupation and len(known)<3:
+        transferred=[]
+        seen={x["contract_id"] for x in known}
+        for key,raw in db.execute("""SELECT i.id,i.contract FROM innovation_needs i
+              JOIN capability_reviews r ON r.id=i.id
+              WHERE i.status='design_approved' AND i.contract LIKE '%"kind":"formula"%'
+              ORDER BY i.id LIMIT 24"""):
+            if key in seen:continue
+            spec=json.loads(raw)
+            if spec.get("kind")!="formula" or not capability_verified(db,key,spec):continue
+            transferred.append({"expression":spec["expression"],"handle":"c"+str(len(known)+len(transferred)+1),"contract_id":key})
+            if len(known)+len(transferred)>=3:break
+        if transferred:memory["certified_transferable_arithmetic"]=transferred
+    return memory
+
+
+def offered_calculations(memory):
+    return [*memory.get("certified_calculations_same_occupation",[]),*memory.get("certified_transferable_arithmetic",[])]
 
 
 def compose_capabilities(db,proposal,memory):
@@ -577,7 +599,7 @@ def compose_capabilities(db,proposal,memory):
         raise ValueError("invalid composition proposal")
     stages=proposal["composition"]
     if not isinstance(stages,list) or not 2<=len(stages)<=3:raise ValueError("invalid composition length")
-    available={item["handle"]:item["contract_id"] for item in memory.get("certified_calculations_same_occupation",[])}
+    available={item["handle"]:item["contract_id"] for item in offered_calculations(memory)}
     expanded={}
     trace=[]
     used=set()
@@ -626,7 +648,7 @@ def group_capability(db,proposal,memory):
         raise ValueError("invalid grouped proposal")
     handle=proposal["capability"]
     if not isinstance(handle,str):raise ValueError("invalid capability handle")
-    available={item["handle"]:item["contract_id"] for item in memory.get("certified_calculations_same_occupation",[])}
+    available={item["handle"]:item["contract_id"] for item in offered_calculations(memory)}
     if handle not in available:raise ValueError("unknown capability")
     key=available[handle]
     row=db.execute("SELECT contract FROM innovation_needs WHERE id=? AND status='design_approved'",(key,)).fetchone()

@@ -262,7 +262,7 @@ def gap_backlog(db):
     return {"advisory_only":True,"unresolved":sum(counts.values()),"gaps":counts}
 
 def reviewed_format(memory,kinds=None):
-    handles=[x["handle"] for x in memory.get("certified_calculations_same_occupation",[])
+    handles=[x["handle"] for x in titan_innovation.offered_calculations(memory)
              if x.get("handle") in ("c1","c2","c3")]
     def choice(values):return {"type":"string","enum":list(values)}
     def array(values,minimum,maximum):
@@ -283,11 +283,16 @@ def reviewed_format(memory,kinds=None):
     mapped={"input_roles":{"type":"array","items":role_text,"minItems":2,"maxItems":4},"result_role":role_text}
     alternatives.extend([branch("formula",expression=expression,role_mapping=obj(mapped)),
         branch("group_formula",expression=expression,reduction=choice(reductions),role_mapping=obj({**mapped,"group_role":role_text}))])
+    local_handles=[x["handle"] for x in memory.get("certified_calculations_same_occupation",[])]
+    if local_handles:
+        alternatives.append(branch("group",capability=choice(local_handles),reduction=choice(reductions)))
     if handles:
-        alternatives.append(branch("group",capability=choice(handles),reduction=choice(("sum","min","max","mean_floor"))))
-    if len(handles)>=2:
-        alternatives.append(branch("compose",composition={"type":"array","minItems":2,"maxItems":3,
-            "items":obj({"capability":choice(handles),"arguments":array(("a","b","c","d","0","1","100","10000","s1","s2"),2,4)})}))
+        alternatives.append(branch("group",capability=choice(handles),reduction=choice(reductions),role_mapping=obj({**mapped,"group_role":role_text})))
+    def chain(available):
+        return {"type":"array","minItems":2,"maxItems":3,
+            "items":obj({"capability":choice(available),"arguments":array(("a","b","c","d","0","1","100","10000","s1","s2"),2,4)})}
+    if len(local_handles)>=2:alternatives.append(branch("compose",composition=chain(local_handles)))
+    if len(handles)>=2:alternatives.append(branch("compose",composition=chain(handles),role_mapping=obj(mapped)))
     alternatives.append(branch("histogram"))
     alternatives.append(branch("sequence_gap"))
     alternatives.append(branch("terminology"))
@@ -544,6 +549,13 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
         db.create_function("flux_explicit_fiction",2,explicit_fiction,deterministic=True)
         db.create_function("flux_operational_priority",1,operational_priority,deterministic=True)
         db.create_function("flux_supported_need_priority",2,supported_need_priority,deterministic=True)
+        # Reserve one request out of four for ordinary profession rotation.
+        # In the other slots, a concrete supported need wins across professions,
+        # not just within its own profession. The count survives restarts.
+        # This is a scheduling hint, never permission to bypass review.
+        focus_fit=(db.execute("SELECT COALESCE(sum(attempts),0) FROM local_design_attempts").fetchone()[0]%4)!=3
+        global_fit_order="fit_priority," if focus_fit else ""
+        rotation_tail="fit_priority,occupation" if focus_fit else "occupation,fit_priority"
         rows=db.execute(f"""WITH coverage AS (
             SELECT d.occupation,count(DISTINCT l.contract_id) AS covered
             FROM discovery_needs d JOIN discovery_contract_links l ON l.need_id=d.id
@@ -573,7 +585,7 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
             SELECT *,ROW_NUMBER() OVER (PARTITION BY occupation ORDER BY operational,broad,attempts,fit_priority,id) AS position FROM eligible
         )
         SELECT id,title,benefit,previous_status,occupation FROM ranked
-        ORDER BY operational,broad,position,occupation_attempts,covered,attempts,fit_priority,occupation,id LIMIT ?""",(int(time.time()),min(10,max(1,limit)))).fetchall()
+        ORDER BY operational,broad,position,{global_fit_order}occupation_attempts,covered,attempts,{rotation_tail},id LIMIT ?""",(int(time.time()),min(10,max(1,limit)))).fetchall()
     else:
         rows=db.execute(f"""WITH eligible AS (
             SELECT n.id,n.title,n.benefit,COALESCE(a.status,'new') AS previous_status,
@@ -594,7 +606,9 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
         if not should_continue():
             result["status"]="paused"
             break
-        memory=titan_innovation.capability_memory(db,key,occupation)
+        # Only concrete numeric tasks may see cross-profession arithmetic.
+        kinds_for_transfer=need_supported_kinds(title,benefit) if review_enabled else set()
+        memory=titan_innovation.capability_memory(db,key,occupation,allow_transfer=bool(kinds_for_transfer & {"compose","group"}))
         reviewed_schema=reviewed_format(memory) if review_enabled else None
         prompt=((PLANNER_ROLE if review_enabled else "")+"Return one JSON object describing a useful CSV workflow, or {} if unsupported. "
           "Allowed kinds: rule (identifier,actual,threshold,operator), aggregate (identifier,actual,threshold), "
@@ -681,8 +695,8 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
               "reconcile":"Reconcile: two explicit paired sources, input side left/right,record_id and optionally amount_cents/reference. Output presence/amount/reference mismatches. Choose ordered checks presence,amount,reference. Not a generic threshold or planning engine.",
               "formula":"Formula: nonnegative integer inputs contiguous a,b,c,d; at least two inputs and two operations. Postfix tokens a,b,c,d,0,1,100,10000,add,sub,mul,floor_div,min,max; max 31 tokens. For formula prefer role_mapping with actual input and result meanings.",
               "group_formula":"Group_formula: a NEW row arithmetic expression with the same postfix grammar as formula, then explicitly reduce by group_id using sum/min/max/mean_floor. Only when both row calculation and aggregation are required, not just a simple group sum. Prefer role_mapping with input, result and grouping meanings.",
-              "group":"Group: aggregate an already certified scalar calculation using a listed handle and sum/min/max/mean_floor. No new scalar product is needed.",
-              "compose":"Compose: 2 or 3 listed scalar handles with valid input roles; each later stage uses previous result s1/s2; entries have capability and arguments.",
+              "group":"Group: aggregate a certified scalar handle and sum/min/max/mean_floor. Transferable arithmetic is not business evidence; for transferred handles role_mapping is mandatory (input roles, result_role, group_role).",
+              "compose":"Compose: 2 or 3 listed scalar handles with valid input roles; later stages use previous result s1/s2. For transferred arithmetic role_mapping is mandatory for the flattened formula; use only the explicit units and meanings of this need, not the original profession.",
               "histogram":"Histogram: explicitly declared group_id class upper-bound rows and unique measured record_id observations, nonnegative scaled integers. Exact counts and cumulative counts for each class, including empty classes and overflow. No invented measurements or automatic conformity decision.",
               "sequence_gap":"Sequence_gap: declared inclusive first/last integer indices per document group; observed indices. Reports contiguous absent expected intervals, duplicates and observations outside range. No interpretation of missing documents or legality. Supply actual bounds.",
               "terminology":"Terminology: explicit local glossary source phrases and approved target alternatives by concept plus paired source/target segment text for declared fr/en/de/es/it/pt/nl pair. Exact normalized token match, nonoverlapping counts and missing equivalents for review. Does not translate, judge language quality or infer equivalents.",
@@ -733,10 +747,14 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
                 if not isinstance(spec,dict) or spec.get("kind") not in allowed:raise ValueError("unsupported model proposal")
                 if review_enabled and not reviewed_shape(spec,reviewed_schema):raise ValueError("bad proposal fields")
                 if review_enabled and 'role_mapping' in spec and spec['role_mapping'] is None:raise ValueError('null role mapping')
-                mapping=validate_role_mapping(spec,spec.pop('role_mapping',None)) if review_enabled else None
+                mapping_raw=spec.pop('role_mapping',None) if review_enabled else None
+                transferred={x["handle"] for x in memory.get("certified_transferable_arithmetic",[])}
+                chosen_handles=({x.get("capability") for x in spec.get("composition",[]) if isinstance(x,dict)} if spec["kind"]=="compose" else {spec.get("capability")} if spec["kind"]=="group" else set())
+                if chosen_handles & transferred and mapping_raw is None:raise ValueError("transfer requires explicit role mapping")
                 trace=None
                 if spec["kind"]=="compose":spec,trace=titan_innovation.compose_capabilities(db,spec,memory)
                 elif spec["kind"]=="group":spec,trace=titan_innovation.group_capability(db,spec,memory)
+                mapping=validate_role_mapping(spec,mapping_raw) if review_enabled else None
                 if review_enabled:
                     context={"title":title,"benefit":benefit,"occupation":occupation,"profession_context":profession_context}
                     if mapping is not None:context['role_mapping']=mapping
