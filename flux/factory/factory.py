@@ -1203,6 +1203,7 @@ TITAN_INNOVATION_SHARDS={
         'test_titan_innovation.InnovationTests.test_reviewed_proposals_prioritize_concrete_need_and_undercovered_job',
         'test_titan_innovation.InnovationTests.test_reviewed_single_request_cycles_rotate_occupations_after_restart',
         'test_titan_innovation.InnovationTests.test_fit_priority_scheduler_preserves_rotation_and_terminal_no_fit',
+        'test_titan_innovation.InnovationTests.test_reopened_transfer_gets_bounded_real_planner_slot_and_builds',
         'test_titan_innovation.InnovationTests.test_fit_priority_is_not_contract_admission',
         'test_titan_innovation.InnovationTests.test_sampled_equivalence_is_not_second_capability',
         'test_titan_innovation.InnovationTests.test_self_extension_formula_independent_review_and_real_manufacture',
