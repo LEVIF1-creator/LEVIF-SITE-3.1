@@ -528,6 +528,42 @@ def review_pending(db,limit,model,should_continue,before_request=lambda:True,req
         reason(verdict["reason"])
     return result
 
+TRANSFER_PLANNER_INTERVAL=4
+
+def init_transfer_schedule(db):
+    db.execute("CREATE TABLE IF NOT EXISTS local_transfer_schedule(singleton INTEGER PRIMARY KEY CHECK(singleton=1), slot INTEGER NOT NULL CHECK(slot BETWEEN 0 AND 3))")
+    db.execute("INSERT OR IGNORE INTO local_transfer_schedule VALUES(1,0)")
+
+
+def transfer_planner_candidate(db,concrete):
+    """Reserve at most one existing planner slot for a genuinely reopened need.
+
+    Reopening is not useful if thousands of fresh occupations keep winning the
+    fairness sort. Preserve normal selection on the other three planner slots.
+    Recheck current certificates, links, fiction and pending review before use.
+    """
+    init_gaps(db)
+    rows=db.execute(f"""SELECT n.id,n.title,n.benefit,a.status,n.occupation
+        FROM local_design_attempts a JOIN discovery_needs n ON n.id=a.need_id
+        WHERE a.status='grammar_extended' AND a.design_revision=? AND a.attempts=0 AND a.retry_after<=?
+        AND EXISTS(SELECT 1 FROM local_design_history h JOIN local_design_gaps g
+           ON g.need_id=h.need_id AND g.design_revision=h.design_revision
+           WHERE h.need_id=a.need_id AND h.status='no_fit' AND g.gap='numeric_operation' AND h.design_revision<?)
+        AND ({concrete}=1 OR flux_operational_priority(n.id)=0 OR flux_explicit_fiction(n.title,n.benefit)=0)
+        AND NOT EXISTS(SELECT 1 FROM discovery_contract_links l JOIN innovation_needs i ON i.id=l.contract_id
+           WHERE l.need_id=n.id AND i.status IN ('design_approved','review_required','fixture_passed'))
+        AND NOT EXISTS(SELECT 1 FROM ecc_design_reviews r WHERE r.need_id=n.id AND r.status='pending')
+        ORDER BY n.id LIMIT 8""",(TRANSFER_REVISION,int(time.time()),TRANSFER_REVISION)).fetchall()
+    for key,title,benefit,status,occupation in rows:
+        kinds=need_supported_kinds(title,benefit)
+        if not kinds.intersection({'compose','group'}):continue
+        memory=titan_innovation.capability_memory(db,key,occupation,allow_transfer=True)
+        if not memory.get('certified_transferable_arithmetic'):continue
+        if 'group' not in kinds and len(titan_innovation.offered_calculations(memory))<2:continue
+        return (key,title,benefit,status,occupation)
+    return None
+
+
 def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabled=False,before_request=lambda:True,warm_model=True,request_context=nullcontext):
     titan_innovation.init(db)
     # Reconsider a previously accepted proposal only when every linked contract failed.
@@ -583,6 +619,12 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
         )
         SELECT id,title,benefit,previous_status,occupation FROM ranked
         ORDER BY operational,broad,position,occupation_attempts,covered,attempts,fit_priority,occupation,id LIMIT ?""",(int(time.time()),min(10,max(1,limit)))).fetchall()
+        if DESIGN_REVISION==TRANSFER_REVISION:
+            init_transfer_schedule(db)
+            if db.execute("SELECT slot FROM local_transfer_schedule WHERE singleton=1").fetchone()[0]==0:
+                reconsider=transfer_planner_candidate(db,concrete)
+                if reconsider is not None:
+                    rows=[reconsider,*[row for row in rows if row[0]!=reconsider[0]]][:min(10,max(1,limit))]
     else:
         rows=db.execute(f"""WITH eligible AS (
             SELECT n.id,n.title,n.benefit,COALESCE(a.status,'new') AS previous_status,
@@ -718,7 +760,11 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
         if not before_request():
             result["status"]="resource_deferred"
             break
-        if review_enabled:result["proposal_requests"]+=1
+        if review_enabled:
+            result["proposal_requests"]+=1
+            if DESIGN_REVISION==TRANSFER_REVISION and "occupation" in columns:
+                # Charge only a real admitted request, never a pause/deferral.
+                with db:db.execute("UPDATE local_transfer_schedule SET slot=(slot+1)%? WHERE singleton=1",(TRANSFER_PLANNER_INTERVAL,))
         try:
             with request_context(), urllib.request.urlopen(req,timeout=180) as response:
                 raw=response.read(65537)

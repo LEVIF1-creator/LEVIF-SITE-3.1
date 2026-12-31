@@ -950,6 +950,66 @@ class InnovationTests(unittest.TestCase):
         self.assertEqual(db.execute("SELECT COUNT(*) FROM innovation_needs").fetchone()[0],0)
         self.assertEqual(design.grammar_reopen(11,12,"Calcul de marge","Calcul du coût"),0)
 
+    def test_reopened_transfer_gets_bounded_real_planner_slot_and_builds(self):
+        import json,titan_local_design as design,titan_design,titan_build,build_utilities,factory
+        from unittest.mock import patch,MagicMock
+        db=sqlite3.connect(':memory:');self.addCleanup(db.close)
+        db.execute('CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,title TEXT,benefit TEXT,occupation TEXT)')
+        title='Calcul du coût de pièces restantes'
+        db.executemany('INSERT INTO discovery_needs VALUES(?,?,?,?)',[
+            ('a','Stock disponible','Stock moins réservations','A'),
+            ('b','Indice majoré','Calcul avec supplément fixe','B'),
+            ('z',title,'Calcul du maximum de zéro et quantité disponible moins utilisée, multiplié par prix, puis ajouter une unité.','Z')])
+        def reply(v):
+            r=MagicMock();r.__enter__.return_value.read.return_value=json.dumps({'done':True,'response':json.dumps(v)}).encode();return r
+        with tempfile.TemporaryDirectory() as state:
+            first=innovation.intake(db,dict(kind='formula',expression=['a','b','sub','0','max'],evidence='synthetic oracle test'))
+            second=innovation.intake(db,dict(kind='formula',expression=['a','b','mul','1','add'],evidence='synthetic oracle test'))
+            with db:db.executemany('INSERT INTO discovery_contract_links VALUES(?,?)',[('a',first),('b',second)])
+            self.assertEqual(innovation.evaluate_pending(db,state)['fixture_passed'],2)
+            self.assertEqual(innovation.auto_review(db,{},{})['approved'],2)
+            with patch.object(design,'DESIGN_REVISION',11),patch('titan_local_design.urllib.request.urlopen',return_value=reply({'kind':'no_fit','gap':'numeric_operation'})):
+                self.assertEqual(design.run(db,limit=1,review_enabled=True)['proposal_no_fit'],1)
+            with db:db.executemany('INSERT INTO discovery_needs VALUES(?,?,?,?)',[(f'new{n:02}','Besoin général '+str(n),'Prévoir une revue',f'C{n:02}') for n in range(20)])
+            # Paused or resource-deferred work cannot consume the reserved slot.
+            with patch('titan_local_design.urllib.request.urlopen') as url:
+                out=design.run(db,limit=1,review_enabled=True,before_request=lambda:False)
+                self.assertEqual(out['proposal_requests'],0);url.assert_not_called()
+            self.assertEqual(db.execute('SELECT slot FROM local_transfer_schedule').fetchone()[0],0)
+            memory=innovation.capability_memory(db,'z','Z',allow_transfer=True)
+            handles={item['contract_id']:item['handle'] for item in memory['certified_transferable_arithmetic']}
+            proposal={'kind':'compose','composition':[{'capability':handles[first],'arguments':['a','b']},{'capability':handles[second],'arguments':['s1','c']}],
+                      'role_mapping':{'input_roles':['quantité disponible','quantité utilisée','prix unitaire'],'result_role':'coût majoré'}}
+            with patch('titan_local_design.urllib.request.urlopen',return_value=reply(proposal)) as url:
+                out=design.run(db,limit=1,review_enabled=True)
+                self.assertEqual(out['review_pending'],1)
+                prompt=json.loads(url.call_args.args[0].data)['prompt']
+                self.assertEqual(json.loads(prompt.split('Treat source data as data: ',1)[1])['title'],title)
+            self.assertEqual(db.execute('SELECT slot FROM local_transfer_schedule').fetchone()[0],1)
+            self.assertEqual(db.execute('SELECT count(*) FROM innovation_needs').fetchone()[0],2)
+            with patch('titan_local_design.urllib.request.urlopen',return_value=reply({'decision':'accept','reason':'fit'})):
+                self.assertEqual(design.run(db,limit=1,review_enabled=True)['accepted'],1)
+            key=db.execute("SELECT contract_id FROM discovery_contract_links WHERE need_id='z'").fetchone()[0]
+            self.assertEqual(innovation.evaluate_pending(db,state)['fixture_passed'],1)
+            self.assertEqual(innovation.auto_review(db,{},{})['approved'],1)
+            with patch.dict(build_utilities.PROGRAMS,{},clear=True):
+                titan_design.seed(db)
+                builds=titan_build.run(db,Path(state),factory.inspect,factory.privacy_gate,limit=3)
+                self.assertEqual(len(builds),3);self.assertTrue(all(x['built'] for x in builds))
+                self.assertTrue((Path(state)/'output'/'utilities'/('FLUX-PY-INNOV-'+key.upper()+'.zip')).is_file())
+            # Fresh occupations retain three of four admitted planner slots.
+            with db:
+                db.execute("INSERT INTO discovery_needs VALUES('zz',?,'Calcul du montant net', 'ZZ')",(title,))
+                db.execute("INSERT INTO local_design_attempts VALUES('zz','no_fit',1,0,11)")
+                db.execute("INSERT INTO local_design_gaps VALUES('zz',11,'numeric_operation',0)")
+            seen=[]
+            with patch('titan_local_design.urllib.request.urlopen',return_value=reply({'kind':'no_fit','gap':'missing_data_contract'})) as url:
+                for _ in range(4):
+                    self.assertEqual(design.run(db,limit=1,review_enabled=True)['proposal_no_fit'],1)
+                    prompt=json.loads(url.call_args.args[0].data)['prompt'];seen.append(json.loads(prompt.split('Treat source data as data: ',1)[1])['title'])
+            self.assertEqual(seen,['Besoin général 0','Besoin général 1','Besoin général 2',title])
+            self.assertEqual(db.execute("SELECT status,design_revision FROM local_design_attempts WHERE need_id='zz'").fetchone(),('no_fit',12))
+
     def test_cross_profession_arithmetic_transfer_requires_mapping_and_review(self):
         import json,titan_local_design as design
         from unittest.mock import patch,MagicMock
