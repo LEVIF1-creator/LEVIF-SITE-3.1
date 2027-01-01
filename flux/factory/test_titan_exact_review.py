@@ -64,4 +64,40 @@ class ExactReviewTests(unittest.TestCase):
             design.review_pending(self.db,1,'qwen3:4b',lambda:True,before_request=lambda:False)
         self.assertEqual(len(requests),1);self.assertTrue(requests[0]['prompt'].startswith(design.REVIEWER_ROLE))
 
+
+    def test_exact_public_scope_blocks_all_modified_needs_before_model(self):
+        import urllib.request
+        checks=(discovery.PUBLIC_CAPACITY_NEED,discovery.PUBLIC_COMPLAINT_QUEUE_NEED,
+                discovery.PUBLIC_ERROR_BUDGET_NEED,discovery.PUBLIC_TICKET_CLASSIFIER_NEED)
+        mismatches=("Répartir un lot en fractions et attribuer des tâches à des personnes selon leur salaire.",
+                    "Classifier le texte libre des réclamations et envoyer les emails automatiquement.",
+                    "Prédire les futures pannes et désactiver les déploiements automatiquement.",
+                    "Classifier les tickets depuis images non étiquetées dans d'autres catégories.")
+        source=self.db
+        for row,bad in zip(checks,mismatches):
+            job,title,benefit,kind=row;key=hashlib.sha256(json.dumps([job,title,benefit],ensure_ascii=False).encode()).hexdigest()
+            context={'occupation':job,'title':title,'benefit':benefit};spec={'kind':kind}
+            with source:source.execute("INSERT INTO discovery_needs VALUES(?,?,?,?,?)",(key,job,title,benefit,sorted(discovery.PUBLIC_SEQUENCE_SOURCE_REVISIONS)[0]))
+            self.assertTrue(design.exact_registered_review(source,key,spec,context))
+            for changed in (dict(context,benefit=bad),dict(context,benefit=benefit+" "+bad),dict(context,occupation='wrong')):
+                self.assertFalse(design.exact_registered_review(source,key,spec,changed))
+                # A forged persisted snapshot cannot receive even the legacy reviewer.
+                self.assertTrue(design.stage_review(source,key,spec,[],changed))
+                with patch.object(urllib.request,'urlopen') as remote:
+                    result=design.review_pending(source,1,'qwen3:4b',lambda:True)
+                remote.assert_not_called();self.assertEqual(result['review_requests'],0)
+                self.assertEqual(result['review_reasons'],{'not_auto_manufacturable':1})
+                self.assertEqual(source.execute("SELECT count(*) FROM innovation_needs").fetchone()[0],0)
+                with source:source.execute("DELETE FROM ecc_design_reviews WHERE need_id=?",(key,))
+            with source:source.execute("UPDATE discovery_needs SET source_revision='wrong' WHERE id=?",(key,))
+            self.assertFalse(design.exact_registered_review(source,key,spec,context))
+            with source:source.execute("UPDATE discovery_needs SET source_revision=? WHERE id=?",(sorted(discovery.PUBLIC_SEQUENCE_SOURCE_REVISIONS)[0],key))
+            self.stage_reject(key,spec,context)
+            self.assertEqual(design.reopen_exact_review_mismatch(source),1)
+            self.assertEqual(source.execute("SELECT status FROM ecc_design_reviews WHERE need_id=?",(key,)).fetchone()[0],'pending')
+            with source:source.execute("UPDATE ecc_design_reviews SET status='reject',reason='need_mismatch' WHERE need_id=?",(key,))
+            self.assertEqual(design.reopen_exact_review_mismatch(source),0)
+        self.assertEqual(source.execute("SELECT count(*) FROM ecc_exact_review_rechecks").fetchone()[0],4)
+        self.assertEqual(source.execute("SELECT count(*) FROM innovation_needs").fetchone()[0],0)
+
 if __name__=='__main__':unittest.main()
