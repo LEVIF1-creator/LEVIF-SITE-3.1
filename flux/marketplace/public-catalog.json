@@ -698,6 +698,15 @@
       "sha256": "de5be41dc55e82666933723e2263ee37446c97c3ca093e2848fa6a3e0e887263"
     },
     {
+      "sku": "FLUX-PY-INNOV-00DFA2653E08A09CA3E659D6C9AB67E6197465631410F8340A1D1E6A2736A8B9",
+      "title": "Calcul composé — multiplication, soustraction",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "0c41b6c886cc1e054ed60c08091587ade6693762b27d5b3f31fae7f00316cbae"
+    },
+    {
       "sku": "FLUX-PY-INNOV-0220E5592CCB1DCEADB263FA449C5AC759C92C98DEBCAA06067FB4F8FCCC9021",
       "title": "Rapprochement commandes, réceptions et factures",
       "brand": "LEVIF FLUX",
