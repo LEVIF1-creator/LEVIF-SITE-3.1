@@ -1418,6 +1418,19 @@
       "description": "Rapproche lignes de devis et de commande : références, quantités, prix et devises. Signale les lignes absentes ou supplémentaires et chiffre les écarts comparables, sans modifier les dossiers."
     },
     {
+      "sku": "FLUX-PY-INNOV-6B6E463DD82A1B0798E31548A40E63C5EB2EDE746984F1BEE2138E80B0FCE260",
+      "title": "Suivi des réclamations ouvertes par file et échéance",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "cf08236f31abe10960357882f95216ed54c0e6055a4e822f0ba42f4a666e6db8",
+      "occupation_codes": [
+        "D1401"
+      ],
+      "description": "Analyse les réclamations déjà catégorisées par l’opérateur selon les files et délais déclarés. Calcule l’âge, l’échéance et le reste de temps, classe chaque file par échéance et signale les catégories non configurées pour revue humaine."
+    },
+    {
       "sku": "FLUX-PY-INNOV-6D38C5E48087A6FB71A2F685A860BD32562958FB6263D100839442EF4DDAB3BE",
       "title": "Cohérence des répétitions dans un lot de traduction",
       "brand": "LEVIF FLUX",
