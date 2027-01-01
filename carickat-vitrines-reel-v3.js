@@ -150,4 +150,4 @@ win.addEventListener("resize",()=>{hide();updateLayout()},{passive:true});
 win.addEventListener("scroll",()=>{updateLayout();if(rail.classList.contains("cc-rail-outside")&&!pinned)hide()},{passive:true});
 win.addEventListener("pageshow",()=>{hide();updateLayout()});
 }
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>initVitrineArtworkReel(document,window),{once:true});else initVitrineArtworkReel(document,window);
+if(document.readyState==="complete")initVitrineArtworkReel(document,window);else document.addEventListener("DOMContentLoaded",()=>initVitrineArtworkReel(document,window),{once:true});
