@@ -1546,6 +1546,15 @@
       "description": "Signale les champs obligatoires vides et les références absentes ou divergentes. Produit un rapport par identifiant à partir du CSV fourni."
     },
     {
+      "sku": "FLUX-PY-INNOV-7C3E955718D91340F615004E299C31B737FC7C4E14997FB3DE67CC55EDBDC874",
+      "title": "Calcul composé — addition, addition, soustraction",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "7dccd0a8020baf5b101b500ab264a4323f26e08871adf7c2659e59b32b504429"
+    },
+    {
       "sku": "FLUX-PY-INNOV-7CE5B56C72671DD656A0A52698AA7BFB9C2BD77A1852E8932E682D236F232FC3",
       "title": "Logistique — Calcul de réapprovisionnement net avec délai et multiple de lot",
       "brand": "LEVIF FLUX",
