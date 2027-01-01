@@ -1994,6 +1994,19 @@
       "description": "Liste les positions de stock positives sans mouvement récent ou sans date fiable selon le seuil d’inactivité choisi. Le stock reste inchangé."
     },
     {
+      "sku": "FLUX-PY-INNOV-C3EA53DF0324AD4CFB41B2785D1E76C391A5F7E98FE8320537BE8F33BEBF3E40",
+      "title": "Tri local des tickets d’affichage, de stocks et de documentation",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "aa76d0ba6bd8fbf3e19c0624309ee318d4d4ddef0ed4af92710a42f98818ee49",
+      "occupation_codes": [
+        "I1206"
+      ],
+      "description": "Apprend à partir de tickets d’exemple étiquetés pour suggérer une catégorie à de nouveaux tickets. Signale les cas ambigus ou insuffisamment connus et mesure les résultats sur des exemples de test indépendants."
+    },
+    {
       "sku": "FLUX-PY-INNOV-C81F603E19578A986A1263E1D77AD0631F686B3C762EC89F668F0F604D3EF065",
       "title": "Allocation des locations de groupe selon matériel et équipe",
       "brand": "LEVIF FLUX",
