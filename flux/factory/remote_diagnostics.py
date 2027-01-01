@@ -191,7 +191,7 @@ def snapshot(state, now=None):
     report={"v":1,"t":int(now),"cycle_age":age(cycle,"updated_at",now),
             "phase":enum(cycle.get("phase"),STATUS),"stage":enum(cycle.get("current_stage"),STAGES),
             "step":enum(design.get("step"),STEPS),"step_age":age(design,"updated_at",now),
-            "selftest":[enum(selftest.get("status"),STATUS),enum(selftest.get("active_suite"),("test_titan_queue","test_titan_intelligence","test_titan_innovation","test_titan_innovation_curated","test_titan_innovation_a","test_titan_innovation_b","test_titan_discovery","test_titan_objects")),integer(selftest.get("tests_run")),age(selftest,"updated_at",now)],
+            "selftest":[enum(selftest.get("status"),STATUS),enum(selftest.get("active_suite"),("test_titan_queue","test_titan_intelligence","test_titan_innovation","test_titan_innovation_curated","test_titan_innovation_a","test_titan_innovation_b","test_titan_discovery","test_titan_objects","test_titan_exact_review")),integer(selftest.get("tests_run")),age(selftest,"updated_at",now)],
             "stages":[[enum(obj(stages.get(s)).get("status"),STATUS),enum(obj(stages.get(s)).get("error"),ERRORS)] for s in STAGES],
             "flow_age":age(flow,"updated_at",now),"counts":[integer(counters.get(k)) for k in COUNTERS],
             "growth":[integer(delta.get(k)) for k in ("unique_skus","manufactured_products")],
