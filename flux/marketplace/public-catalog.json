@@ -1525,6 +1525,18 @@
       "description": "Calcule la largeur utilisée et restante par étagère ainsi que les dépassements des emplacements produits à partir des facings et dimensions saisis. Ne déplace pas les produits."
     },
     {
+      "sku": "FLUX-PY-INNOV-801D7DFFBE279AB4D60F314892C933DB32A10933A01364480E4A8B16FDD52E9C",
+      "title": "Distribution exacte des fréquences par classes",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "cf10971c268445698d50b4916daab8f9b91c2e6582a108d0bb5eefaf23aeff27",
+      "occupation_codes": [
+        "H1502"
+      ]
+    },
+    {
       "sku": "FLUX-PY-INNOV-814A706002EEA49EB57557CA41B08323E7AFB203E78429CA9B5AF84899E75941",
       "title": "Audit CSV — champ obligatoire, concordance des références, identifiant unique",
       "brand": "LEVIF FLUX",
