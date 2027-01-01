@@ -1288,6 +1288,15 @@
       "sha256": "7120b94b7fdffe62135ad163faf429a6cb621c97a439eb28a178d7bf37c77d7e"
     },
     {
+      "sku": "FLUX-PY-INNOV-5A4C9D2C8A23A27B8B794568A677F59987F5EC716E404B49B396C02955F4E46F",
+      "title": "Calcul composé — addition, soustraction",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "292360194cb96d16ecc825b3f6421570dbfead54a0b01dd81a8d631f6a7c499a"
+    },
+    {
       "sku": "FLUX-PY-INNOV-5EAEA0D60A2962183A5EA1C97F70ECF39505A323F3D3161F571ADA5AE785EE75",
       "title": "Recherche de segments validés dans une mémoire de traduction",
       "brand": "LEVIF FLUX",
