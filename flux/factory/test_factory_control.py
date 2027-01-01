@@ -161,7 +161,7 @@ class ControlTests(unittest.TestCase):
         self.assertEqual(len(wanted),len(set(wanted)))
         self.assertEqual(factory.TITAN_INNOVATION_SHARDS['test_titan_innovation_curated'],('test_titan_innovation.InnovationTests.test_curated_workflow_batch_and_restart',))
         self.assertNotIn('test_titan_innovation',factory.TITAN_SELFTEST_SUITES)
-        self.assertEqual(set(factory.TITAN_SELFTEST_SUITES)-set(factory.TITAN_INNOVATION_SHARDS),{'test_titan_queue','test_titan_intelligence','test_titan_discovery','test_titan_objects','test_titan_exact_review'})
+        self.assertEqual(set(factory.TITAN_SELFTEST_SUITES)-set(factory.TITAN_INNOVATION_SHARDS),{'test_titan_queue','test_titan_intelligence','test_titan_discovery','test_titan_objects','test_titan_exact_review','test_titan_literal_compare'})
 
     def test_innovation_shards_require_exact_count_and_resume_failed_shard(self):
         from types import SimpleNamespace

@@ -353,15 +353,19 @@ def review_digest(raw,mapping):
     bound=raw if mapping is None else raw+'\x00'+json.dumps(mapping,ensure_ascii=False,sort_keys=True,separators=(',',':'))
     return hashlib.sha256(bound.encode('utf8')).hexdigest()
 
-def stage_review(db,need_id,spec,trace,context):
+def stage_review(db,need_id,spec,trace,context,*,within_transaction=False):
     raw=canonical_candidate(spec)
     mapping=validate_role_mapping(spec,context.get('role_mapping'))
     digest=review_digest(raw,mapping)
-    with db:
+    def insert():
         cursor=db.execute("""INSERT OR IGNORE INTO ecc_design_reviews
             (need_id,proposal_sha256,contract,trace,context,status,role_revision)
             VALUES(?,?,?,?,?,'pending',?)""",(need_id,digest,raw,json.dumps(trace or []),json.dumps(context,ensure_ascii=False),ROLE_REVISION))
-    return cursor.rowcount==1
+        return cursor.rowcount==1
+    if within_transaction:
+        if not db.in_transaction:raise ValueError('review staging requires active transaction')
+        return insert()
+    with db:return insert()
 
 def accept_candidate(db,key,spec,trace):
     spec=dict(spec,evidence="Local model proposal from catalogue need "+key)
@@ -538,6 +542,8 @@ def review_pending(db,limit,model,should_continue,before_request=lambda:True,req
             if not isinstance(data,dict) or not isinstance(trace,list):raise ValueError("invalid review snapshot")
             mapping=validate_role_mapping(spec,data.get('role_mapping'))
             if review_digest(raw,mapping)!=digest:raise ValueError('review snapshot mismatch')
+            if literal_review_marked(db,key,digest) and not literal_review_matches(db,key,digest,raw,data):
+                raise ValueError('literal comparison source mismatch')
         except (ValueError,TypeError,KeyError):
             with db:
                 db.execute("UPDATE ecc_design_reviews SET status='rejected',reason='invalid_snapshot' WHERE need_id=? AND proposal_sha256=?",(key,digest))
@@ -998,6 +1004,98 @@ def reopen_certified_transfer(db):
     return 0
 
 
+LITERAL_COMPARISON_INTERVAL=4
+
+def init_literal_comparisons(db):
+    db.execute("""CREATE TABLE IF NOT EXISTS ecc_literal_comparison_attempts(
+        need_id TEXT PRIMARY KEY, proposal_sha256 TEXT NOT NULL, source_revision TEXT NOT NULL,
+        original_source_revision TEXT NOT NULL, prior_status TEXT NOT NULL, prior_attempts INTEGER NOT NULL, prior_retry_after REAL NOT NULL,
+        prior_local_revision INTEGER NOT NULL)""")
+    db.execute("""CREATE TABLE IF NOT EXISTS local_literal_schedule(singleton INTEGER PRIMARY KEY CHECK(singleton=1),
+        slot INTEGER NOT NULL CHECK(slot BETWEEN 0 AND 3))""")
+    db.execute("INSERT OR IGNORE INTO local_literal_schedule VALUES(1,0)")
+
+
+def literal_review_marked(db,key,digest):
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='ecc_literal_comparison_attempts'").fetchone():return False
+    # A missing or still-pending original snapshot cannot be replaced with a
+    # forged digest. A later normal proposal after a completed review is allowed.
+    return bool(db.execute("""SELECT 1 FROM ecc_literal_comparison_attempts e LEFT JOIN ecc_design_reviews r
+        ON r.need_id=e.need_id AND r.proposal_sha256=e.proposal_sha256
+        WHERE e.need_id=? AND (e.proposal_sha256=? OR r.status IS NULL OR r.status='pending')""",(key,digest)).fetchone())
+
+
+def literal_review_matches(db,key,digest,raw,context):
+    from titan_explicit_compare import public_candidates
+    marker=db.execute("SELECT source_revision,original_source_revision FROM ecc_literal_comparison_attempts WHERE need_id=? AND proposal_sha256=?",(key,digest)).fetchone()
+    source=public_candidates().get(key)
+    if marker is None or source is None:return False
+    job,title,benefit,revision,spec,mapping=source
+    row=db.execute("SELECT occupation,title,benefit,source_revision FROM discovery_needs WHERE id=?",(key,)).fetchone()
+    expected={'occupation':job,'title':title,'benefit':benefit,'role_mapping':mapping}
+    return bool(marker[0]==revision and row==(job,title,benefit,marker[1]) and context==expected
+                and raw==canonical_candidate(spec) and digest==review_digest(raw,validate_role_mapping(spec,mapping)))
+
+
+def recover_literal_comparison(db):
+    """One bounded literal proposal, independently reviewed like every other proposal.
+
+    This is not a curated workflow, approval, or a new product identity per need.
+    Exact public-source rows only; old no-fit snapshots and every review survive.
+    Reserve three of four clear review opportunities for the existing planner.
+    """
+    if not {'id','occupation','title','benefit','source_revision'}<={r[1] for r in db.execute('PRAGMA table_info(discovery_needs)')}:return 0
+    if db.execute("SELECT 1 FROM ecc_design_reviews WHERE status='pending' LIMIT 1").fetchone():return 0
+    from titan_explicit_compare import public_candidates
+    import re
+    with db:
+        init_literal_comparisons(db)
+        slot=db.execute("SELECT slot FROM local_literal_schedule WHERE singleton=1").fetchone()[0]
+        db.execute("UPDATE local_literal_schedule SET slot=(slot+1)%? WHERE singleton=1",(LITERAL_COMPARISON_INTERVAL,))
+    if slot!=0:return 0
+    rows=public_candidates()
+    if not rows:return 0
+    # Old terminal no-fits first, then genuinely fresh needs. A prior review,
+    # existing link, or earlier literal attempt is never replaced by this path.
+    eligible=[]
+    for key,source in rows.items():
+        job,title,benefit,revision,spec,mapping=source
+        row=db.execute("""SELECT n.occupation,n.title,n.benefit,n.source_revision,
+                a.status,a.attempts,a.retry_after,a.design_revision
+            FROM discovery_needs n LEFT JOIN local_design_attempts a ON a.need_id=n.id
+            WHERE n.id=? AND (a.status IS NULL OR a.status='no_fit')
+            AND NOT EXISTS(SELECT 1 FROM ecc_design_reviews r WHERE r.need_id=n.id)
+            AND NOT EXISTS(SELECT 1 FROM discovery_contract_links l WHERE l.need_id=n.id)
+            AND NOT EXISTS(SELECT 1 FROM ecc_literal_comparison_attempts e WHERE e.need_id=n.id)""",(key,)).fetchone()
+        # Discovery retains the first imported revision (INSERT OR IGNORE).
+        # Do not mistake that old hash for evidence of the current source.
+        # Rebind exact content/key against the actual current public file, and
+        # retain both hashes; the original row must not change before review.
+        if row is None or row[:3]!=(job,title,benefit) or not isinstance(row[3],str) or not re.fullmatch(r'[0-9a-f]{64}',row[3]):continue
+        raw=canonical_candidate(spec);contract=hashlib.sha256(raw.encode()).hexdigest()
+        if db.execute("SELECT 1 FROM innovation_needs WHERE id=?",(contract,)).fetchone():continue
+        eligible.append((row[4] is None,key,source,row,raw))
+    for _,key,source,row,raw in sorted(eligible,key=lambda x:(x[0],x[1])):
+        job,title,benefit,revision,spec,mapping=source
+        context={'occupation':job,'title':title,'benefit':benefit,'role_mapping':mapping}
+        digest=review_digest(raw,validate_role_mapping(spec,mapping))
+        old_status,attempts,retry,old_revision=row[4:]
+        with db:
+            cursor=db.execute("""INSERT OR IGNORE INTO ecc_literal_comparison_attempts VALUES(?,?,?,?,?,?,?,?)""",
+                (key,digest,revision,row[3],old_status or 'new',attempts or 0,retry or 0,old_revision or DESIGN_REVISION))
+            if cursor.rowcount!=1:continue
+            if not stage_review(db,key,spec,[],context,within_transaction=True):
+                db.execute("DELETE FROM ecc_literal_comparison_attempts WHERE need_id=? AND proposal_sha256=?",(key,digest))
+                continue
+            if old_status is not None:
+                db.execute("INSERT OR IGNORE INTO local_design_history VALUES(?,?,?,?,?)",(key,old_revision,old_status,attempts,retry))
+            db.execute("""INSERT INTO local_design_attempts(need_id,status,attempts,retry_after,design_revision)
+                VALUES(?,'review_pending',?,0,?) ON CONFLICT(need_id) DO UPDATE SET status='review_pending',retry_after=0""",
+                (key,max(1,attempts or 0),DESIGN_REVISION))
+        return 1
+    return 0
+
+
 def run(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabled=False,before_request=lambda:True,warm_model=True,request_context=nullcontext):
     db.execute("CREATE TABLE IF NOT EXISTS local_design_attempts(need_id TEXT PRIMARY KEY,status TEXT NOT NULL)")
     columns={row[1] for row in db.execute('PRAGMA table_info(local_design_attempts)')}
@@ -1033,6 +1131,7 @@ def run(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabled=F
     if should_continue():
         reopen_exact_review_mismatch(db)
         recover_exact_review_candidate(db)
+        recover_literal_comparison(db)
     reviewed=review_pending(db,limit,model,should_continue,before_request=before_request,request_context=request_context)
     remaining=limit-reviewed["review_requests"]
     if remaining>0 and not reviewed.get("status"):
