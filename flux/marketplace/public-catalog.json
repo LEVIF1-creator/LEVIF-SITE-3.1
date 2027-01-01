@@ -730,6 +730,19 @@
       "description": "Compare les dimensions en pixels et la taille d’impression à la densité minimale du dossier. Repère les images à contrôler sans modifier les fichiers."
     },
     {
+      "sku": "FLUX-PY-INNOV-07BAE861305FAE1BAA38AAE64DEC647A5928D5F3B05103A47AF37647F517E6D1",
+      "title": "Budget d’erreurs et disponibilité observée des services",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "1f94296b62eb33f5986aea46d8557cbb8d393a1d7d28e59f2a235580984e34f2",
+      "occupation_codes": [
+        "M1826"
+      ],
+      "description": "Compare les minutes d’indisponibilité observées au budget d’erreurs déduit d’un objectif déclaré. Évite de compter deux fois les incidents superposés et distingue les périodes non observées des périodes sans incident."
+    },
+    {
       "sku": "FLUX-PY-INNOV-082024805524F2E8C50EC0E20E16DDB5DC698A2215104CF89AE37867FB5AD98A",
       "title": "Planification de la ronde des comptages tournants",
       "brand": "LEVIF FLUX",
