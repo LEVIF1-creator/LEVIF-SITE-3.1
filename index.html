@@ -78,7 +78,25 @@ footer{color:#929292}
 @media(max-width:700px){.choice+.choice{border-left:0;border-top:1px solid #444}.choices{gap:0}.choice{padding:18px 12px}.choice strong{letter-spacing:-.045em}.choice .bottom{gap:10px}.choice .desc{line-height:1.45}}
 .choice:focus-visible{outline:2px solid #fff;outline-offset:-4px}
 
-.levif-orientation{position:relative;z-index:1;width:min(100% - 40px,900px);margin:18px auto 24px;padding-top:20px;border-top:1px solid #444;color:#c6c6c6;font-size:.88rem;line-height:1.6;text-align:left}.levif-orientation h2{font-size:1.05rem;color:#f5f5f5;font-weight:600;margin:0 0 8px}.levif-orientation p{margin:0 0 8px}.levif-orientation a{color:#fff;text-underline-offset:3px}</style>
+.levif-orientation{position:relative;z-index:1;width:min(100% - 40px,900px);margin:18px auto 24px;padding-top:20px;border-top:1px solid #444;color:#c6c6c6;font-size:.88rem;line-height:1.6;text-align:left}.levif-orientation h2{font-size:1.05rem;color:#f5f5f5;font-weight:600;margin:0 0 8px}.levif-orientation p{margin:0 0 8px}.levif-orientation a{color:#fff;text-underline-offset:3px}
+/* Portal V6 — translucent entrance, CariCkat's invitation */
+body{background:radial-gradient(ellipse at 12% 12%,#303034 0,transparent 52%),radial-gradient(ellipse at 87% 68%,#25282d 0,transparent 52%),#080808}
+.content{width:min(100%,1360px)}
+.choices{gap:clamp(14px,2vw,28px);border:0;align-items:stretch}
+.choice,.choice.digital{min-height:clamp(300px,40vh,460px);padding:clamp(22px,3vw,48px);border:1px solid #ffffff36;border-radius:26px;background:linear-gradient(145deg,#ffffff13,#ffffff05);box-shadow:0 20px 60px #0005,inset 0 1px 0 #ffffff13;gap:14px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.choice+.choice{border:1px solid #ffffff36}
+.choice:hover,.choice:focus-visible{background:linear-gradient(145deg,#ffffff20,#ffffff09);border-color:#ffffff75;box-shadow:0 24px 70px #0007;transform:translateY(-3px)}
+.choice .arrow{border:1px solid #ffffff55;border-radius:50%;background:#ffffff08}
+.choice .desc{max-width:unset}
+.mental-invitation{display:grid;gap:10px;max-width:35rem}
+.mental-invitation .mental-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.15em;color:#d0d0d3;font-weight:600}
+.mental-invitation .mental-question{font-family:Manrope,system-ui,sans-serif;font-size:clamp(1.25rem,2.1vw,2rem);font-weight:600;line-height:1.28;letter-spacing:-.035em;color:#fff}
+.mental-invitation .mental-answer{font-size:clamp(.9rem,1.15vw,1.05rem);line-height:1.55;color:#dedee1}
+.choice.artistic .desc{color:#fff;font-weight:600}
+@media(min-width:701px){.choices{grid-template-columns:1.2fr 1fr}.choice strong{font-size:clamp(2.4rem,4.3vw,4.4rem)}}
+@media(max-height:680px) and (min-width:701px){.choice,.choice.digital{min-height:285px;padding:22px;gap:10px}.mental-invitation{gap:7px}.mental-invitation .mental-question{font-size:clamp(1.15rem,2vw,1.7rem)}}
+@media(max-width:700px){.choices{grid-template-columns:1fr;gap:14px}.choice,.choice.digital{min-height:175px;padding:22px;border-radius:20px;gap:14px;backdrop-filter:none;-webkit-backdrop-filter:none}.choice.artistic{min-height:0}.mental-invitation{gap:9px}.mental-invitation .mental-question{font-size:1.35rem}.choice:hover,.choice:focus-visible{transform:none}}
+</style>
 <link rel="stylesheet" href="/site-transition.css?v=6"><script defer src="/site-transition.js?v=6"></script></head>
 <body>
 <header>LEVIF</header>
@@ -87,10 +105,15 @@ footer{color:#929292}
 <div class="eyebrow">Deux univers · une même signature</div>
 <h1>Choisis <em>ton univers.</em></h1>
 <nav class="choices" aria-label="Choisissez votre atelier">
-<a class="choice artistic" href="index-carickat.html?entree=visiteur" aria-label="Visiteur — Direction vers l’atelier artistique">
+<a class="choice artistic" href="index-carickat.html?entree=visiteur" aria-label="Visiteur — Entrer dans l’univers CariCkat">
 <small>01 / L'art et ses univers</small>
 <strong>Visiteur</strong>
-<span class="bottom"><span class="desc">Direction vers l’atelier artistique</span><span class="arrow" aria-hidden="true">↗</span></span>
+<div class="mental-invitation">
+<span class="mental-label">La visualisation mentale</span>
+<span class="mental-question">Seriez-vous capable de décrire votre visuel intérieur&nbsp;?</span>
+<span class="mental-answer">Je ne peux pas vous apporter cette réponse. En revanche, ce que je peux vous montrer, ce sont différents univers.</span>
+</div>
+<span class="bottom"><span class="desc">Entrer dans l’univers CariCkat</span><span class="arrow" aria-hidden="true">↗</span></span>
 </a>
 <a class="choice digital" href="index-yossy.html" aria-label="Créateur — Direction vers l’atelier digital">
 <small>02 / La création et ses outils</small>
