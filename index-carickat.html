@@ -921,18 +921,27 @@ document.addEventListener("DOMContentLoaded", () => {
 <script src="carickat-sidebar.js?v=1" defer></script>
 
 <style>
-#cc-visitor-welcome{box-sizing:border-box;width:min(560px,calc(100% - 32px));max-height:85dvh;padding:clamp(28px,6vw,58px);border:1px solid rgba(255,255,255,.85);border-radius:8px;background:rgba(255,255,255,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 20px 70px rgba(20,35,55,.24);color:#182b3c;text-align:center;overflow:auto}
+#cc-visitor-welcome{box-sizing:border-box;width:min(860px,calc(100% - 32px));max-height:88dvh;padding:clamp(24px,4.2vw,58px);border:1px solid rgba(255,255,255,.82);border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.68),rgba(255,255,255,.46));backdrop-filter:blur(19px);-webkit-backdrop-filter:blur(19px);box-shadow:0 24px 80px rgba(20,35,55,.25),inset 0 1px 0 rgba(255,255,255,.72);color:#182b3c;text-align:center;overflow:auto}
 #cc-visitor-welcome[open]{animation:cc-welcome-in .45s ease both}
-#cc-visitor-welcome::backdrop{background:rgba(18,30,44,.16)}
-#cc-visitor-welcome h2{font:400 clamp(26px,5vw,42px)/1.15 Georgia,serif;margin:12px 0 20px;color:inherit}
-#cc-visitor-welcome p{font:italic 400 clamp(18px,3vw,24px)/1.5 Georgia,serif;margin:0 0 28px;color:inherit}
-#cc-visitor-welcome button{font:inherit;color:inherit;background:rgba(255,255,255,.55);border:1px solid #182b3c55;border-radius:4px;padding:10px 24px;cursor:pointer}
+#cc-visitor-welcome::backdrop{background:rgba(18,30,44,.12)}
+#cc-visitor-welcome .cc-welcome-brand{font:400 clamp(18px,2.4vw,27px)/1.2 Georgia,serif;margin:0 0 18px;color:inherit}
+#cc-visitor-welcome .cc-welcome-label{font:600 .72rem/1.4 Inter,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;margin:0 0 12px;color:#29455b}
+#cc-visitor-welcome h2{font:400 clamp(27px,4vw,46px)/1.13 Georgia,serif;margin:0 auto 20px;max-width:680px;color:inherit;text-wrap:balance}
+#cc-visitor-welcome .cc-welcome-answer{font:400 clamp(16px,1.8vw,22px)/1.55 Georgia,serif;margin:0 auto 22px;max-width:640px;color:inherit}
+#cc-visitor-welcome .cc-welcome-motto{font:italic 400 clamp(15px,1.7vw,20px)/1.4 Georgia,serif;margin:0 0 24px;color:inherit}
+#cc-visitor-welcome button{font:600 clamp(15px,1.5vw,19px)/1.3 Inter,system-ui,sans-serif;color:inherit;background:rgba(255,255,255,.5);border:1px solid #182b3c55;border-radius:12px;padding:14px 28px;cursor:pointer;transition:background .2s}
+#cc-visitor-welcome button:hover{background:rgba(255,255,255,.85)}
+#cc-visitor-welcome button:focus-visible{outline:2px solid #182b3c;outline-offset:3px}
+@media(max-width:600px){#cc-visitor-welcome{width:calc(100% - 28px);padding:24px 20px;border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.8),rgba(255,255,255,.64))}#cc-visitor-welcome .cc-welcome-brand{margin-bottom:14px}#cc-visitor-welcome h2{margin-bottom:15px}#cc-visitor-welcome .cc-welcome-answer{margin-bottom:15px}#cc-visitor-welcome .cc-welcome-motto{margin-bottom:18px}#cc-visitor-welcome button{max-width:100%;padding:12px 18px}}
 @keyframes cc-welcome-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){#cc-visitor-welcome[open]{animation:none}}
+@media(prefers-reduced-motion:reduce){#cc-visitor-welcome[open]{animation:none}#cc-visitor-welcome button{transition:none}}
 </style>
-<dialog id="cc-visitor-welcome" aria-labelledby="cc-visitor-welcome-title">
-<h2 id="cc-visitor-welcome-title">Bienvenue chez LEVIF Peinture</h2>
-<p>Tout est possible, rien n’est impossible.</p>
+<dialog id="cc-visitor-welcome" aria-labelledby="cc-visitor-welcome-title" aria-describedby="cc-welcome-answer">
+<p class="cc-welcome-brand">Bienvenue chez LEVIF Peinture</p>
+<p class="cc-welcome-label">La visualisation mentale</p>
+<h2 id="cc-visitor-welcome-title">Seriez-vous capable de décrire votre visuel intérieur&nbsp;?</h2>
+<p class="cc-welcome-answer" id="cc-welcome-answer">Je ne peux pas vous apporter cette réponse.<br>En revanche, ce que je peux vous montrer, ce sont différents univers.</p>
+<p class="cc-welcome-motto">Tout est possible, rien n’est impossible.</p>
 <form method="dialog"><button autofocus>Entrer dans l’atelier</button></form>
 </dialog>
 <script>
