@@ -1222,7 +1222,7 @@ TITAN_INNOVATION_SHARDS={
         'test_titan_innovation.SequenceGapTests.test_exact_recovered_need_to_quality_fixture',
     ),
 }
-TITAN_SELFTEST_SUITES=("test_titan_queue","test_titan_intelligence",*TITAN_INNOVATION_SHARDS,"test_titan_discovery","test_titan_objects","test_titan_exact_review")
+TITAN_SELFTEST_SUITES=("test_titan_queue","test_titan_intelligence",*TITAN_INNOVATION_SHARDS,"test_titan_discovery","test_titan_objects","test_titan_exact_review","test_titan_literal_compare")
 
 def titan_selftest_targets(name):
     return TITAN_INNOVATION_SHARDS.get(name,(name,))
