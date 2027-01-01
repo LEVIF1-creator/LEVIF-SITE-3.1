@@ -28,7 +28,21 @@ for(const slot of document.querySelectorAll("[data-levif-trust]")){
  if(!Object.hasOwn(brands,brand)||!["home","gallery","shop","contact","support","offers","about","project"].includes(context))continue;
  const data=cfg.universes?.[brand];if(data?.enabled!==true)continue;
  const content=document.createDocumentFragment(),g=data.google;
- if(g?.approved===true&&g.brand===brand&&date(g.verifiedOn)){
+ // CariCkat: one discreet external review link, no duplicated Google review panel.
+ // Keep any independently approved references in their existing trust section.
+ if(brand==="carickat"&&g?.approved===true&&g.brand===brand&&date(g.verifiedOn)){
+  const review=google(g.reviewUrl,"review");
+  if(review){
+   const wrap=node("div",null,"cc-google-review-link");
+   wrap.style.cssText="display:flex;justify-content:center;align-items:center;margin:16px auto 22px;padding:0 12px;box-sizing:border-box;max-width:1120px";
+   const a=link("Laisser un avis sur Google",review);
+   a.setAttribute("aria-label","Laisser un avis sur Google pour LEVIF Art (nouvel onglet)");
+   a.title="Fiche Google officielle LEVIF Art";
+   a.style.cssText="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 18px;border:1px solid #c7d2df;border-radius:999px;background:rgba(255,255,255,.82);color:#173b79;font:600 .85rem/1.35 system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 12px #17243a14;text-align:center";
+   wrap.append(a);slot.after(wrap);
+  }
+ }
+ if(brand!=="carickat"&&g?.approved===true&&g.brand===brand&&date(g.verifiedOn)){
   const profile=google(g.profileUrl,"profile"),review=google(g.reviewUrl,"review");
   if(profile||review){
    const el=section("Avis Google"),rating=g.rating,count=g.reviewCount;
