@@ -1492,6 +1492,15 @@
       "description": "Analyse les durées observées jusqu’à la première défaillance, y compris les observations terminées sans défaillance. Produit une courbe de survie empirique, des quantiles et une moyenne restreinte à un horizon commun, signale les limites d’observation sans prescrire de maintenance."
     },
     {
+      "sku": "FLUX-PY-INNOV-7881B9680165D3449D85A53C7D76537AE20A7056DCAF5C7BECBD8A189CF29C3A",
+      "title": "Calcul composé — addition, soustraction, soustraction",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "36317408475775a920da09dd90a0e33d96db7e731af5fccbc4adfbd4a24d639e"
+    },
+    {
       "sku": "FLUX-PY-INNOV-79A8F46DEEDCE63268C2BF58335BDD989776F00926DB4BDD89F34D508734BE62",
       "title": "Planification exacte des lots selon capacités et habilitations déclarées",
       "brand": "LEVIF FLUX",
