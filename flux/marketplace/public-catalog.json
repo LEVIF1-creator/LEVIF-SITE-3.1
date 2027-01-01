@@ -980,6 +980,15 @@
       "description": "Calcule une référence de volume à partir des jours comparables sur seize semaines, en excluant les ruptures et événements atypiques déclarés. Ce repère n’est pas une prévision garantie."
     },
     {
+      "sku": "FLUX-PY-INNOV-23FF93C52AF565F4630E9CAFB4E14D7091B30BD6ECD70D185DFD0EC0200A18DC",
+      "title": "Calcul composé — addition, soustraction",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "b4b57f43df5138ab4a7b6a4065619206aea32127c0f4aca564f8d1e1462a3bb0"
+    },
+    {
       "sku": "FLUX-PY-INNOV-248F195FCCB256A3B98FC814EB5F00D7EAB789FA756DE95E85354CE73AFA8DA0",
       "title": "Répartition des échéances de facture",
       "brand": "LEVIF FLUX",
