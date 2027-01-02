@@ -13,6 +13,7 @@ def main():
     cfg['items'][0]['description']='</script><img src=x onerror=alert(1)>'
     with tempfile.TemporaryDirectory(prefix='titan-web-bench-') as name:
         root=Path(name).resolve();archive=w.build_zip(root/'catalogue.zip');digest=w.verify_zip(archive)
+        assert digest=="576d9d4da52fa47324b9a02db259b91cb13a9ab6b37dee487911cd1bbbcaa17a",digest
         print('Exact bench ZIP sha256',digest,flush=True)
         extracted=root/'site';extracted.mkdir()
         with zipfile.ZipFile(archive) as z:

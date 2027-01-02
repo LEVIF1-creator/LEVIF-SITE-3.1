@@ -136,9 +136,10 @@ def build_zip(output):
     import zipfile
     output=pathlib.Path(output);output.parent.mkdir(parents=True,exist_ok=True)
     members=package_members()
-    with zipfile.ZipFile(output,'x',zipfile.ZIP_DEFLATED) as z:
+    # Fixed ZIP metadata and uncompressed bytes: independent of OS and zlib.
+    with zipfile.ZipFile(output,'x',zipfile.ZIP_STORED) as z:
         for name,data in sorted(members.items()):
-            info=zipfile.ZipInfo(name,(2020,1,1,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;z.writestr(info,data)
+            info=zipfile.ZipInfo(name,(2020,1,1,0,0,0));info.compress_type=zipfile.ZIP_STORED;info.create_system=0;info.external_attr=0x20;z.writestr(info,data)
     return output
 def verify_zip(output):
     import zipfile
