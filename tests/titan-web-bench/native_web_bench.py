@@ -42,10 +42,10 @@ def main():
                     assert '</script><img' in literal
                     assert driver.script('return document.querySelectorAll("#items img").length')==0
                     select('category','Décoration');assert count()=='0 article(s) trouvé(s)' and driver.script('return !document.getElementById("empty").hidden')
-                    driver.click('reset');assert count()=='28 article(s) trouvé(s)'
+                    driver.click('reset-filters');b.wait_for(lambda:count()=='28 article(s) trouvé(s)','reset restored all records')
                     select('availability','available');assert count()=='14 article(s) trouvé(s)'
                     search('objet 02');assert driver.script('return [...document.querySelectorAll("#items h2")].map(x=>x.textContent)')==['Objet de test 02']
-                    view=driver.script('return {width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,height:document.getElementById("reset").getBoundingClientRect().height,network:performance.getEntriesByType("resource").filter(x=>/^https?:/.test(x.name)).length}')
+                    view=driver.script('return {width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,height:document.getElementById("reset-filters").getBoundingClientRect().height,network:performance.getEntriesByType("resource").filter(x=>/^https?:/.test(x.name)).length}')
                     assert view['scroll']<=view['width']+1 and view['height']>=44 and view['network']==0
                     if mobile:assert 370<=view['width']<=410,view
                     print('Native catalogue bench',version,'mobile',mobile,view,flush=True)
