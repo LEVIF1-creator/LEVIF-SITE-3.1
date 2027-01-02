@@ -1499,18 +1499,18 @@ def titan_plan(settings=None):
             report['discovery']=titan_discovery.discover(db,ROOT)
             report["occupation_discovery"]=titan_discovery.discover_occupations(db,ROOT)
             if control_api.enabled(settings,"web") and not control_api.stage_pressure(STATE):
-                import standalone_catalogue
-                try:
-                    report["web_catalogue_source"]=standalone_catalogue.admit(db,ROOT)
-                    if report["web_catalogue_source"].get("status")=="source_registered":priority_keys.append(standalone_catalogue.IDENTITY)
-                except (OSError,ValueError,TypeError,KeyError,sqlite3.Error) as e:
-                    report["web_catalogue_source"]={"status":"deferred","error":type(e).__name__}
-                import standalone_portfolio
-                try:
-                    report["web_portfolio_source"]=standalone_portfolio.admit(db,ROOT)
-                    if report["web_portfolio_source"].get("status")=="source_registered":priority_keys.append(standalone_portfolio.IDENTITY)
-                except (OSError,ValueError,TypeError,KeyError,sqlite3.Error) as e:
-                    report["web_portfolio_source"]={"status":"deferred","error":type(e).__name__}
+                # A trusted format declares its source adapter; discovery admits
+                # capabilities, never individual domain variants as products.
+                import format_registry
+                for kind in sorted(format_registry.SOURCE_ONLY_KINDS):
+                    if control_api.stage_pressure(STATE):break
+                    module=format_registry.module(kind)
+                    field="web_catalogue_source" if kind=="catalogue_browse" else "web_"+kind+"_source"
+                    try:
+                        report[field]=module.admit(db,ROOT)
+                        if report[field].get("status")=="source_registered":priority_keys.append(module.IDENTITY)
+                    except (OSError,ValueError,TypeError,KeyError,sqlite3.Error) as e:
+                        report[field]={"status":"deferred","error":type(e).__name__}
             # Official activity evidence is a distinct source and not an admission.
             # Do not add pressure to a constrained PC or interrupt existing production.
             if not control_api.stage_pressure(STATE):
