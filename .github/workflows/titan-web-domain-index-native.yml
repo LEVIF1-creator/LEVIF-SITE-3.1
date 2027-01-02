@@ -6,32 +6,21 @@ on:
 permissions:
   contents: read
 jobs:
-  source-manifest:
-    runs-on: ubuntu-latest
+  native-web-index:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          python - <<'PY'
-          import hashlib,json,pathlib
-          p=pathlib.Path('flux/titan-next')
-          read=lambda f:(p/f).read_bytes()
-          sha=lambda b:hashlib.sha256(b).hexdigest()
-          old=read('partition-manifest.json');m=json.loads(old)
-          raw=read('taxonomy.json');assert sha(raw)==m['taxonomy_sha256']=='21d7614ea0602e944199a7bba22d82f4d0b4ebf61803786bba4033a2bf450ce3'
-          expected={d['id']:d for d in json.loads(raw)['domains']};seen=set();parts=[];source=None
-          for item in m['partitions']:
-              data=read(item['file']);rows=json.loads(data)
-              assert len(rows)==item['domains']
-              parts.append(dict(file=item['file'],rows=len(rows),sha256=sha(data),bytes=len(data)))
-              for r in rows:
-                  assert r['id'] not in seen and expected[r['id']]==r
-                  seen.add(r['id'])
-                  if r['id']=='fleuriste':source=item['file']
-          assert seen==set(expected) and len(seen)==15214 and source
-          index={'schema':1,'legacy_manifest_sha256':sha(old),'taxonomy_sha256':sha(raw),'rows':len(seen),'parts':parts,'fleuriste_shard':source}
-          data=json.dumps(index,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()
-          print('PARENT_MANIFEST_SHA '+sha(data));print('PARENT_MANIFEST '+data.decode())
-          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Native migration, provenance and compatibility
+        working-directory: flux/factory
+        run: python -m unittest -v test_titan_web_domain_index test_standalone_catalogue test_titan_innovation.InnovationTests.test_autonomous_independent_quote_site_and_app_share_one_queue_not_one_function
