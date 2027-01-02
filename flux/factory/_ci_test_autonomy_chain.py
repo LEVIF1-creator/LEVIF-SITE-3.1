@@ -16,7 +16,8 @@ def main():
     ratio='FLUX-PY-INNOV-'+hashlib.sha256(design.canonical_candidate({'kind':r.KIND,'program':r.synthesize()}).encode()).hexdigest().upper()
     expected=(ratio,portfolio.SKU,catalogue.SKU);prior={};done=False;last_import=0
     for n in range(1,13):
-        report=factory.titan_plan(settings)
+        factory.titan_plan(settings)
+        report=json.loads((root/'titan-plan.json').read_text(encoding='utf8'))
         discovery=report.get('discovery',{})
         assert discovery.get('source_descriptions',0)>=10000 and discovery.get('processed',0)>=last_import,discovery
         last_import=discovery['processed'];archives={}
