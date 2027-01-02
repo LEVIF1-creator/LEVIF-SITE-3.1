@@ -32,15 +32,15 @@ class OfficialSources(unittest.TestCase):
   self.db.execute('CREATE TABLE local_design_history(need_id TEXT,design_revision INTEGER,status TEXT,attempts INTEGER,retry_after REAL,PRIMARY KEY(need_id,design_revision))');self.db.commit()
  def tearDown(self):self.db.close()
  def test_source_rows_share_single_budget_and_separate_registries(self):
-  before=(0,0,0,0)
+  before=(0,0,0,0,0)
   for x in self.progress:
-   after=(x['rome']['processed'],x['esco']['processed'],x['web_cpa']['processed'],x['onet']['processed']);self.assertLessEqual(sum(a-b for a,b in zip(after,before)),32);before=after
-  self.assertGreater(before[0],0);self.assertGreater(before[1],0);self.assertGreater(before[2],0);self.assertGreater(before[3],0)
+   after=(x['rome']['processed'],x['esco']['processed'],x['web_cpa']['processed'],x['onet']['processed'],x['crosswalk_context']['processed']);self.assertLessEqual(sum(a-b for a,b in zip(after,before)),32);before=after
+  self.assertGreater(before[0],0);self.assertGreater(before[1],0);self.assertGreater(before[2],0);self.assertGreater(before[3],0);self.assertGreater(before[4],0)
   self.assertEqual(self.db.execute('SELECT count(*) FROM discovery_needs').fetchone()[0],0);self.assertEqual(self.db.execute('SELECT count(*) FROM innovation_needs').fetchone()[0],0)
  def test_mid_cycle_pressure_defers_remaining_sources(self):
   old=(registry.metrics(self.db,esco.SOURCE_SHA)['processed'],web.metrics(self.db)['processed'])
-  values=iter([True,False,False,False]);x=p.sync_all(self.db,ROOT,should_continue=lambda:next(values))
-  self.assertEqual(x['esco']['status'],'resource_deferred');self.assertEqual(x['onet']['status'],'resource_deferred');self.assertEqual(x['web_cpa']['status'],'resource_deferred')
+  values=iter([True,False,False,False,False]);x=p.sync_all(self.db,ROOT,should_continue=lambda:next(values))
+  self.assertEqual(x['esco']['status'],'resource_deferred');self.assertEqual(x['onet']['status'],'resource_deferred');self.assertEqual(x['web_cpa']['status'],'resource_deferred');self.assertEqual(x['crosswalk_context']['status'],'resource_deferred')
   self.assertEqual((registry.metrics(self.db,esco.SOURCE_SHA)['processed'],web.metrics(self.db)['processed']),old)
  def test_resume_and_alternate_real_sources_under_existing_budget(self):
   a=p.queued_candidate(self.db);self.assertEqual(a[3],'rome_official');self.assertEqual(p.queued_candidate(self.db),a)

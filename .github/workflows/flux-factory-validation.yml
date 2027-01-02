@@ -30,6 +30,11 @@ jobs:
         run: |
           python flux/factory/factory.py --build
           python -c "import json,os,pathlib; p=pathlib.Path(os.environ['LOCALAPPDATA'])/'LEVIF/TITAN/production.json'; r=json.loads(p.read_text()); assert len(r)==4 and all(v['status']=='completed' for v in r.values()),r"
+      - name: Validate cold autonomous production from real sources
+        working-directory: flux/factory
+        env:
+          FLUX_TITAN_DATA: ${{ runner.temp }}/flux-autonomy-chain
+        run: python _ci_test_autonomy_chain.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -63,7 +68,7 @@ jobs:
         run: python -m unittest discover -s flux/factory -p 'test_factory_desktop.py'
       - name: Validate exact ZIP staging and local control on Windows
         working-directory: flux/factory
-        run: python -m unittest test_supervisor test_factory_control test_titan_queue test_titan_profession_evidence test_titan_official_sources test_titan_onet_sources test_titan_esco_evidence_registry test_esco_activity_filter test_titan_web_source_registry test_standalone_catalogue test_titan_web_domain_index test_titan_dataflow test_titan_typed_ratio test_titan_storage test_quality_budget test_remote_diagnostics test_node_runtime test_pilot_revision_encryption test_commerce_audit_diagnostic test_commerce_audit_fingerprint test_production_resource _ci_test_headless_contract test_headless_runtime
+        run: python -m unittest test_supervisor test_factory_control test_titan_queue test_titan_profession_evidence test_titan_official_sources test_titan_onet_sources test_titan_source_relations test_titan_capability_scheduler test_titan_esco_evidence_registry test_esco_activity_filter test_titan_web_source_registry test_standalone_catalogue test_standalone_portfolio test_catalog_partition test_titan_web_domain_index test_titan_dataflow test_titan_typed_ratio test_titan_storage test_titan_object_window test_quality_budget test_remote_diagnostics test_node_runtime test_pilot_revision_encryption test_commerce_audit_diagnostic test_commerce_audit_fingerprint test_production_resource _ci_test_headless_contract test_headless_runtime
       - name: Validate isolated no-console scheduled-task lifecycle on Windows
         working-directory: flux/factory
         shell: pwsh
@@ -83,7 +88,9 @@ jobs:
         run: python -m unittest test_titan_innovation.InnovationTests.test_self_extension_formula_independent_review_and_real_manufacture test_titan_innovation.InnovationTests.test_capability_review_rejects_bad_calculation_and_dead_input test_titan_innovation.InnovationTests.test_sampled_equivalence_is_not_second_capability test_titan_innovation.InnovationTests.test_grouped_capability_lifecycle test_titan_innovation.InnovationTests.test_grouped_capability_independent_reductions_and_tamper test_titan_innovation.InnovationTests.test_histogram_autonomous_research_to_exact_archive test_titan_innovation.InnovationTests.test_autonomous_independent_handover_app_queue_pause_proof_and_catalogue test_titan_innovation.InnovationTests.test_autonomous_independent_quote_site_and_app_share_one_queue_not_one_function
       - name: Validate exact native catalogue desktop and mobile in Chrome
         working-directory: flux/factory
-        run: python _ci_test_catalogue_browser.py
+        run: |
+          python _ci_test_catalogue_browser.py
+          python _ci_test_portfolio_browser.py
       - name: Validate isolated FLUX checkout on Windows
         working-directory: flux/factory
         run: python -m unittest test_runtime_isolation

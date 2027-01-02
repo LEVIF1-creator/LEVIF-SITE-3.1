@@ -271,7 +271,7 @@ def quality(p):
                     proof=format_module.verify(p)
                     app=format_module.GENERATOR=="standalone_app"
                     report.update(status="webapp_candidate_browser_review_required" if app else "site_candidate_browser_review_required",runtime_fixture_passed=False,
-                                  runtime_checks=format_module.CHECKS if format_module.KIND=="catalogue_browse" else ["exact_archive","local_csp","static_control_labels","independent_state_machine" if app else "independent_arithmetic_and_configuration","portable_backup_validation" if app else "unsubmitted_request_validation"],standalone_contract_verified=True,browser_ui_passed=False)
+                                  runtime_checks=format_module.CHECKS if format_module.KIND in formats.SOURCE_ONLY_KINDS else ["exact_archive","local_csp","static_control_labels","independent_state_machine" if app else "independent_arithmetic_and_configuration","portable_backup_validation" if app else "unsubmitted_request_validation"],standalone_contract_verified=True,browser_ui_passed=False)
                 elif admitted and proven:report.update(status="site_candidate_node_runtime_required")
         if p.parent.name=="static-sites" and p.stem.endswith("-SITE-V1"):
             import build_web
@@ -578,9 +578,6 @@ def cycle(publish=True):
         if format_module is not None:
             public[-1]["title"]=format_module.TITLE
             public[-1]["description"]=format_module.DESCRIPTION
-        if family=="Python" and sku in innovation_titles:
-            import titan_typed_ratio
-            if innovation_titles[sku]==titan_typed_ratio.TITLE:public[-1]["description"]=titan_typed_ratio.DESCRIPTION
         if family=="Make" and "exact_scenario_design" in record['variants'][0].get('technical_evidence',{}).get('runtime_checks',[]):
             base=sku.removesuffix('-MAKE-V1')
             if base in innovation_titles:public[-1]['title']=innovation_titles[base]+' — Make'
@@ -1303,7 +1300,7 @@ TITAN_INNOVATION_SHARDS={
         'test_titan_innovation.SequenceGapTests.test_exact_recovered_need_to_quality_fixture',
     ),
 }
-TITAN_SELFTEST_SUITES=("test_titan_queue","test_titan_intelligence",*TITAN_INNOVATION_SHARDS,"test_titan_discovery","test_titan_objects","test_titan_exact_review","test_titan_literal_compare","test_titan_profession_evidence","test_titan_official_sources","test_titan_onet_sources","test_titan_esco_evidence_registry","test_esco_activity_filter","test_titan_web_source_registry","test_standalone_catalogue","test_titan_dataflow","test_titan_typed_ratio","test_titan_storage","test_quality_budget")
+TITAN_SELFTEST_SUITES=("test_titan_queue","test_titan_intelligence",*TITAN_INNOVATION_SHARDS,"test_titan_discovery","test_titan_objects","test_titan_exact_review","test_titan_literal_compare","test_titan_profession_evidence","test_titan_official_sources","test_titan_onet_sources","test_titan_source_relations","test_titan_capability_scheduler","test_titan_esco_evidence_registry","test_esco_activity_filter","test_titan_web_source_registry","test_standalone_catalogue","test_standalone_portfolio","test_titan_dataflow","test_titan_typed_ratio","test_titan_storage","test_quality_budget")
 
 def titan_selftest_targets(name):
     return TITAN_INNOVATION_SHARDS.get(name,(name,))
@@ -1499,12 +1496,18 @@ def titan_plan(settings=None):
             report['discovery']=titan_discovery.discover(db,ROOT)
             report["occupation_discovery"]=titan_discovery.discover_occupations(db,ROOT)
             if control_api.enabled(settings,"web") and not control_api.stage_pressure(STATE):
-                import standalone_catalogue
-                try:
-                    report["web_catalogue_source"]=standalone_catalogue.admit(db,ROOT)
-                    if report["web_catalogue_source"].get("status")=="source_registered":priority_keys.append(standalone_catalogue.IDENTITY)
-                except (OSError,ValueError,TypeError,KeyError,sqlite3.Error) as e:
-                    report["web_catalogue_source"]={"status":"deferred","error":type(e).__name__}
+                # A trusted format declares its source adapter; discovery admits
+                # capabilities, never individual domain variants as products.
+                import format_registry
+                for kind in sorted(format_registry.SOURCE_ONLY_KINDS):
+                    if control_api.stage_pressure(STATE):break
+                    module=format_registry.module(kind)
+                    field="web_catalogue_source" if kind=="catalogue_browse" else "web_"+kind+"_source"
+                    try:
+                        report[field]=module.admit(db,ROOT)
+                        if report[field].get("status")=="source_registered":priority_keys.append(module.IDENTITY)
+                    except (OSError,ValueError,TypeError,KeyError,sqlite3.Error) as e:
+                        report[field]={"status":"deferred","error":type(e).__name__}
             # Official activity evidence is a distinct source and not an admission.
             # Do not add pressure to a constrained PC or interrupt existing production.
             if not control_api.stage_pressure(STATE):
@@ -1515,10 +1518,11 @@ def titan_plan(settings=None):
                     report["esco_activity_evidence"]=source_results["esco"]
                     report["onet_activity_evidence"]=source_results["onet"]
                     report["web_economic_context"]=source_results["web_cpa"]
+                    report["crosswalk_context"]=source_results["crosswalk_context"]
                 except (OSError,ValueError,TypeError,KeyError,sqlite3.Error) as e:
                     report["rome_activity_evidence"]={"status":"deferred","error":type(e).__name__}
             else:
-                for name in ("rome_activity_evidence","esco_activity_evidence","onet_activity_evidence","web_economic_context"):report[name]={"status":"resource_deferred"}
+                for name in ("rome_activity_evidence","esco_activity_evidence","onet_activity_evidence","web_economic_context","crosswalk_context"):report[name]={"status":"resource_deferred"}
             if not report['discovery'].get('source_missing') or not report["occupation_discovery"].get("source_missing"):
                 report["researched_discovery"]=titan_discovery.register_researched_needs(db)
                 report["autonomous_discovery"]=titan_discovery.register_autonomous_needs(db)
@@ -1666,13 +1670,12 @@ def titan_storage_audit():
     if not titan_selftest():return
     with closing(sqlite3.connect(STATE/"titan-storage.db",timeout=30)) as db:
         report=titan_storage.inventory(db,STATE/"output",limit=100)
-        def eligible():
-            for p in (STATE/"output").rglob("*.zip"):
-                try:
-                    with zipfile.ZipFile(p) as z: privacy_gate(z)
-                except Exception: continue
-                yield p
-        report["object_storage"]=titan_objects.ingest(db,eligible(),STATE/"titan-objects",limit=20)
+        def object_work_enabled():
+            settings=control_api.load(STATE)
+            return (control_api.enabled(settings,"storage") and not control_api.stage_pressure(STATE)
+                    and shutil.disk_usage(STATE).free>=2*1024**3)
+        report["object_storage"]=titan_objects.ingest_window(db,STATE/"output",STATE/"titan-objects",
+            privacy_gate,limit=20,should_continue=object_work_enabled)
     tmp=STATE/"titan-storage.tmp"
     tmp.write_text(json.dumps(report,indent=2),encoding="utf8")
     tmp.replace(STATE/"titan-storage.json")

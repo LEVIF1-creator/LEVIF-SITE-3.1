@@ -67,7 +67,7 @@ def operational_priority(need_id):
 # Only these closed, independently testable families can reach automatic manufacturing.
 PRODUCTION_KINDS=("pipeline","audit","reconcile","formula","compose","group")
 REVIEWED_KINDS=(*PRODUCTION_KINDS,"dataflow","group_formula","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue","channel_contribution","rental_rotation","recipe_cost",standalone.KIND,web.KIND)
-PRODUCTION_CANONICAL=frozenset(("pipeline","audit","reconcile","formula","group_formula","dataflow","typed_ratio","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue","channel_contribution","rental_rotation","recipe_cost",*formats.KINDS))-frozenset({"catalogue_browse"})
+PRODUCTION_CANONICAL=frozenset(("pipeline","audit","reconcile","formula","group_formula","dataflow","typed_ratio","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue","channel_contribution","rental_rotation","recipe_cost",*formats.KINDS))-formats.SOURCE_ONLY_KINDS
 
 # Adapted to declarative contracts from the existing ECC integration branch:
 # a73a25ae089b43aa59eb516204582224af13cb2d, upstream/agents/planner.md and
@@ -328,7 +328,7 @@ def reviewed_shape(spec,format_schema):
 
 def canonical_candidate(spec):
     kind=spec["kind"]
-    if kind=="catalogue_browse":raise ValueError("web catalogue requires independent source admission")
+    if kind in formats.SOURCE_ONLY_KINDS:raise ValueError("web capability requires independent source admission")
     fields={k:spec[k] for k in titan_innovation.FIELDS[kind]}
     if kind in ("formula","group_formula"):
         fields["expression"]=titan_innovation.canonical_formula(fields)
@@ -383,7 +383,7 @@ def stage_review(db,need_id,spec,trace,context,*,within_transaction=False):
     with db:return insert()
 
 def accept_candidate(db,key,spec,trace):
-    if spec.get("kind")=="catalogue_browse":raise ValueError("web catalogue requires independent source admission")
+    if spec.get("kind") in formats.SOURCE_ONLY_KINDS:raise ValueError("web capability requires independent source admission")
     spec=dict(spec,evidence=("Formal synthesis from catalogue need " if spec.get("kind") in ("dataflow","typed_ratio") else "Local model proposal from catalogue need ")+key)
     before=db.total_changes
     contract_id=titan_innovation.intake(db,spec)
@@ -777,6 +777,9 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
             init_transfer_schedule(db)
             if db.execute("SELECT slot FROM local_transfer_schedule WHERE singleton=1").fetchone()[0]==0:
                 reconsider=transfer_planner_candidate(db,concrete)
+                if reconsider is None:
+                    import titan_capability_scheduler as capability_scheduler
+                    reconsider=capability_scheduler.dynamic_candidate(db,concrete,official_exclusion,DESIGN_REVISION,need_supported_kinds,titan_innovation.capability_memory)
                 if reconsider is not None:
                     rows=[reconsider,*[row for row in rows if row[0]!=reconsider[0]]][:min(10,max(1,limit))]
         # One reserved ordinary planner slot for verified ROME activity evidence.
@@ -985,6 +988,9 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
             status="rejected"
             if review_enabled:result["proposal_invalid"]+=1
         with db:
+            if review_enabled and kinds_for_transfer.intersection({'compose','group'}):
+                import titan_capability_scheduler as capability_scheduler
+                capability_scheduler.record(db,key,memory)
             db.execute("""INSERT INTO local_design_attempts(need_id,status,attempts,retry_after,design_revision) VALUES(?,?,1,?,?)
                 ON CONFLICT(need_id) DO UPDATE SET status=excluded.status,attempts=local_design_attempts.attempts+1,retry_after=excluded.retry_after,design_revision=excluded.design_revision""",(key,status,int(time.time())+1800,DESIGN_REVISION))
             if status=="no_fit":
