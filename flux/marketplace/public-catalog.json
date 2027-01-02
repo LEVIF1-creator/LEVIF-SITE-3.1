@@ -2046,6 +2046,15 @@
       "description": "Propose une répartition des demandes par secteur et par capacité disponible, en priorisant les plus anciennes. Le CRM n’est pas modifié."
     },
     {
+      "sku": "FLUX-PY-INNOV-C1295E60691BC959FB051D35477FB36271E7E155E16BF0CC5CC9EBA949B98CC9",
+      "title": "Calcul composé des quantités tracées par groupe et unité",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "72041486dd08c049088e6c736c676ad45d97567953426e4f25c8fd0fd8041960"
+    },
+    {
       "sku": "FLUX-PY-INNOV-C14E4E8AB944C8D5402B72FC23156B9DD9BB32079758308D2B8E1EEF6A7780DD",
       "title": "Détection des conflits de rendez-vous",
       "brand": "LEVIF FLUX",
