@@ -56,6 +56,19 @@ class WebDomainIndexTests(unittest.TestCase):
                 side.unlink()
                 self.assertEqual(catalogue.source_snapshot(root),index.TAXONOMY_SHA)
 
+    def test_refuse_foreign_database_without_mutation(self):
+        with tempfile.TemporaryDirectory() as name:
+            folder=pathlib.Path(name).resolve();db=folder/'unrelated.db'
+            with closing(sqlite3.connect(db)) as sql:
+                with sql:sql.execute('create table unrelated(value text)')
+            before=db.read_bytes()
+            with self.assertRaises(ValueError):index.ingest(index.ROOT,db)
+            self.assertEqual(db.read_bytes(),before)
+            alias=folder/'alias'
+            alias.mkdir()
+            with self.assertRaises(ValueError):index.ingest(index.ROOT,alias/'..'/'new.db')
+            self.assertFalse((folder/'new.db').exists())
+
     def test_partition_corruption_never_commits_partial_rows(self):
         source,m=index.manifest()
         with tempfile.TemporaryDirectory() as name:
