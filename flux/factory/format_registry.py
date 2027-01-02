@@ -9,7 +9,7 @@ KINDS=frozenset(MODULES)
 GENERATORS=frozenset(m.GENERATOR for m in MODULES.values())
 SKUS={m.SKU:m for m in MODULES.values()}
 CASES={app.KIND:12,web.KIND:web.CASES,catalogue.KIND:catalogue.CASES,portfolio.KIND:portfolio.CASES}
-SOURCE_ONLY_KINDS=frozenset((catalogue.KIND,portfolio.KIND))
+SOURCE_ONLY_KINDS=frozenset(k for k,m in MODULES.items() if callable(getattr(m,'admit',None)) and callable(getattr(m,'source_verified',None)))
 
 def module(kind):
     return MODULES[kind]
