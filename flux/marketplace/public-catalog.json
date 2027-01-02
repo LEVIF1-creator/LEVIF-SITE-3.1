@@ -2379,7 +2379,10 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "198bf2d5ec5cba41b91511fcbbfc0f18607a2753438048343d5dbaf6a10efe17"
+      "sha256": "198bf2d5ec5cba41b91511fcbbfc0f18607a2753438048343d5dbaf6a10efe17",
+      "occupation_codes": [
+        "C1105"
+      ]
     },
     {
       "sku": "FLUX-PY-INNOV-EFFC7B44EFA904F8C090C0A6EEE51AAD7323B44131626252A6E770FAF6874ECA",
