@@ -8,3 +8,22 @@ SHA-256 fichier de données embarqué : 6ad8a0bfe80bae8e1b824a88ba713feb34510f50
 Le fichier gzip contient les définitions de 1 923 fiches et leurs 60 517 associations avec les savoir-faire (18 538 identifiants de compétences distincts). Les espaces sont normalisés ; aucun besoin de logiciel n'est inventé par la conversion. Il ne contient pas les domaines de sites, ni de données personnelles, ni de preuve d'intérêt commercial.
 Importer localement par tranches, ne jamais compter les activités comme logiciels ou inclure automatiquement une activité dans une production approuvée. Le filtre de sélection ne constitue qu'une priorité d'examen.
 Régénération reproductible hors ligne : archive officielle vérifiée, script build_rome_source.py puis build_rome_stream.py (lancer dans un dossier de préparation séparé). Conserver le registre/version historique et vérifier la nouvelle édition avant adoption ; aucun téléchargement automatique sur le PC pendant un cycle de production.
+
+ESCO v1.2.1 (European Commission), French source, occupation API access 2027-01-02.
+3,039 released occupations, 126,051 occupation/skill relationships, 13,475 distinct skill URIs.
+619 ISCO grouping nodes are excluded from occupation totals. Source activities are not requirements or products.
+Source API: https://ec.europa.eu/esco/api/resource/occupation and /resource/skill
+Complete source stream SHA256 9c721f1a79bc978f8cebd00148a8f8fd75db0e393d268b66dae8eb151f140249.
+Candidate skill definitions SHA256 c0171923296b10636b29b713ffdd353996d175909b52f47aefeb1c0eedd70a68.
+ESCO and ROME identifiers are separate. No inferred equivalence or market demand.
+
+CPA 2.2, Eurostat / European Union consolidated classification 10 May 2026, FR.
+Regulation (EU) 2024/3103 as corrected by 2026/880.
+5,824 hierarchy records, 3,354 terminal economic goods/services contexts ONLY.
+Source https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:02024R3103-20260510
+Source stream SHA256 0d5e8961d8698f56d66c8ea4fb8b5caf181aa084061132afaa6b1a8abd8202b7.
+Separate website context registry; these records are neither occupations nor site requirements.
+This service uses the ESCO classification of the European Commission.
+ESCO classification: https://esco.ec.europa.eu/ — reuse under Commission Decision 2011/833/EU; https://esco.ec.europa.eu/en/about-esco/faq.
+Adapted data representation: French labels/descriptions whitespace-normalised, selected released occupations and explicit links, candidate scheduling filters added by TITAN. Neither Commission endorsement nor original unmodified ESCO.
+CPA consolidated text attribution: European Union, 2026; extraction/normalisation by TITAN, including the noted 15.12. code correction. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/; https://eur-lex.europa.eu/content/legal-notice/legal-notice.html.

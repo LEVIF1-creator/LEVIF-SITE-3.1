@@ -271,7 +271,7 @@ def quality(p):
                     proof=format_module.verify(p)
                     app=format_module.GENERATOR=="standalone_app"
                     report.update(status="webapp_candidate_browser_review_required" if app else "site_candidate_browser_review_required",runtime_fixture_passed=False,
-                                  runtime_checks=["exact_archive","local_csp","static_control_labels","independent_state_machine" if app else "independent_arithmetic_and_configuration","portable_backup_validation" if app else "unsubmitted_request_validation"],standalone_contract_verified=True,browser_ui_passed=False)
+                                  runtime_checks=format_module.CHECKS if format_module.KIND=="catalogue_browse" else ["exact_archive","local_csp","static_control_labels","independent_state_machine" if app else "independent_arithmetic_and_configuration","portable_backup_validation" if app else "unsubmitted_request_validation"],standalone_contract_verified=True,browser_ui_passed=False)
                 elif admitted and proven:report.update(status="site_candidate_node_runtime_required")
         if p.parent.name=="static-sites" and p.stem.endswith("-SITE-V1"):
             import build_web
@@ -890,6 +890,12 @@ def stage_private_delivery(limit=20):
     }
     def source_allowed(p,status):
         directory,suffix,_=families[status]
+        if status=="site_candidate_browser_review_required":
+            import format_registry
+            module=format_registry.module_for_sku(p.stem)
+            if module is not None and module.DIRECTORY=="standalone-sites":
+                # Exact registered standalone site identity, not a legacy -SITE-V1 variant.
+                directory,suffix=module.DIRECTORY,None
         root=state/"output"/directory
         expected=root.resolve()
         return (expected==root and p.suffix.lower()==".zip" and (suffix is None or p.stem.endswith(suffix))
@@ -1294,7 +1300,7 @@ TITAN_INNOVATION_SHARDS={
         'test_titan_innovation.SequenceGapTests.test_exact_recovered_need_to_quality_fixture',
     ),
 }
-TITAN_SELFTEST_SUITES=("test_titan_queue","test_titan_intelligence",*TITAN_INNOVATION_SHARDS,"test_titan_discovery","test_titan_objects","test_titan_exact_review","test_titan_literal_compare","test_titan_profession_evidence","test_titan_dataflow","test_titan_storage","test_quality_budget")
+TITAN_SELFTEST_SUITES=("test_titan_queue","test_titan_intelligence",*TITAN_INNOVATION_SHARDS,"test_titan_discovery","test_titan_objects","test_titan_exact_review","test_titan_literal_compare","test_titan_profession_evidence","test_titan_official_sources","test_titan_esco_evidence_registry","test_esco_activity_filter","test_titan_web_source_registry","test_standalone_catalogue","test_titan_dataflow","test_titan_storage","test_quality_budget")
 
 def titan_selftest_targets(name):
     return TITAN_INNOVATION_SHARDS.get(name,(name,))
@@ -1489,15 +1495,26 @@ def titan_plan(settings=None):
         if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,"discovery"):
             report['discovery']=titan_discovery.discover(db,ROOT)
             report["occupation_discovery"]=titan_discovery.discover_occupations(db,ROOT)
+            if control_api.enabled(settings,"web") and not control_api.stage_pressure(STATE):
+                import standalone_catalogue
+                try:
+                    report["web_catalogue_source"]=standalone_catalogue.admit(db,ROOT)
+                    if report["web_catalogue_source"].get("status")=="source_registered":priority_keys.append(standalone_catalogue.IDENTITY)
+                except (OSError,ValueError,TypeError,KeyError,sqlite3.Error) as e:
+                    report["web_catalogue_source"]={"status":"deferred","error":type(e).__name__}
             # Official activity evidence is a distinct source and not an admission.
             # Do not add pressure to a constrained PC or interrupt existing production.
             if not control_api.stage_pressure(STATE):
                 import titan_profession_evidence
                 try:
-                    report["rome_activity_evidence"]=titan_profession_evidence.sync(db,ROOT)
+                    source_results=titan_profession_evidence.sync_all(db,ROOT,should_continue=lambda:not control_api.stage_pressure(STATE))
+                    report["rome_activity_evidence"]=source_results["rome"]
+                    report["esco_activity_evidence"]=source_results["esco"]
+                    report["web_economic_context"]=source_results["web_cpa"]
                 except (OSError,ValueError,TypeError,KeyError,sqlite3.Error) as e:
                     report["rome_activity_evidence"]={"status":"deferred","error":type(e).__name__}
-            else:report["rome_activity_evidence"]={"status":"resource_deferred"}
+            else:
+                for name in ("rome_activity_evidence","esco_activity_evidence","web_economic_context"):report[name]={"status":"resource_deferred"}
             if not report['discovery'].get('source_missing') or not report["occupation_discovery"].get("source_missing"):
                 report["researched_discovery"]=titan_discovery.register_researched_needs(db)
                 report["autonomous_discovery"]=titan_discovery.register_autonomous_needs(db)

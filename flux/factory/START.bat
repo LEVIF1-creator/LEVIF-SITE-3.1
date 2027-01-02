@@ -1,11 +1,8 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-for %%I in ("%~dp0..\..") do set "FLUX_TITAN_DATA=%%~fI\TITAN-DATA"
-set "TEMP=%FLUX_TITAN_DATA%\temp"
-set "TMP=%TEMP%"
-set PYTHONUTF8=1
-if not exist "%TEMP%" mkdir "%TEMP%"
-if not exist "%TEMP%" exit /b 1
-py -3.12 supervisor.py
+REM Do not create a second data directory or overwrite FLUX_TITAN_DATA.
+py -3.12 -E -s -S -B supervisor.py %*
+set "EXIT_CODE=%ERRORLEVEL%"
 pause
+exit /b %EXIT_CODE%

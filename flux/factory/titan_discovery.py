@@ -305,7 +305,8 @@ def route_contracts(db,limit=500):
     db.commit()
     priority_ids=tuple(SPECIFIC_ROUTES)
     placeholders=",".join("?" for _ in priority_ids)
-    remaining_clause=f"(r.need_id IS NULL OR r.revision<? OR (n.id IN ({placeholders}) AND r.revision<?))"
+    import titan_profession_evidence
+    remaining_clause=f"(r.need_id IS NULL OR r.revision<? OR (n.id IN ({placeholders}) AND r.revision<?)) {titan_profession_evidence.official_exclusion(db)}"
     remaining_args=(ROUTER_REVISION,*priority_ids,SPECIFIC_ROUTE_REVISION)
     rows=db.execute(f"""SELECT n.id,n.title,n.benefit FROM discovery_needs n
         LEFT JOIN discovery_routes r ON r.need_id=n.id
@@ -363,6 +364,16 @@ def public_specific_occupations(db):
             if occupation==job and spec=={"kind":kind} and contract==hashlib.sha256(raw.encode()).hexdigest() and titan_innovation.capability_verified(db,contract,spec):
                 import format_registry as formats
                 result.setdefault(formats.module(kind).SKU if kind in formats.KINDS else "FLUX-PY-INNOV-"+contract.upper(),set()).add(job)
+    # Formal dataflow products: exact source, affirmative independent proof and
+    # current verified technical certificate; no new SKU or inferred occupation.
+    import titan_dataflow_source
+    for contract,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved'"):
+        try:
+            spec=json.loads(raw)
+            if spec.get('kind')!='dataflow' or not titan_innovation.capability_verified(db,contract,spec):continue
+            codes=titan_dataflow_source.verified_source_contexts(db,contract,spec)
+            if codes:result.setdefault('FLUX-PY-INNOV-'+contract.upper(),set()).update(codes)
+        except (ValueError,TypeError,AttributeError,KeyError):continue
     return {sku:sorted(codes) for sku,codes in result.items()}
 
 

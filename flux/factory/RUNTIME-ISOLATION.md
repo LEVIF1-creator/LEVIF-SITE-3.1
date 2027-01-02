@@ -19,3 +19,11 @@ Le lanceur isolé actualise runner-status.json toutes les 15 secondes et signale
 Le raccourci historique peut continuer à lire les mêmes données mais reste lié à l'ancien checkout. Sa migration est distincte.
 
 La détection distingue désormais la durée de l'étape et l'âge de la dernière progression observée dans la conception ou la fabrication. Les rapports secondaires doivent correspondre au PID et à l'étape en cours. Un signal de blocage reste une suspicion, jamais une autorisation de tuer le moteur.
+
+## Démarrage manuel sécurisé (ancien START.bat)
+
+START.bat ne synchronise plus des fichiers Python individuels. Il utilise uniquement le runtime privé déjà attesté, vérifie le lanceur exact et délègue au planificateur existant. Il préserve le dossier de données, la pause, les jetons DPAPI et les tâches. En cas de dossier ambigu, préciser le chemin de l'installation avec `START.bat --data "D:\LEVIF-SITE-3.1-main\TITAN-DATA"`. Si le moteur ou le verrou est actif, aucun doublon. Une demande de démarrage n'est pas une preuve d'exécution.
+
+Installation réellement absente : ne pas lancer factory.py directement. Préparer d'abord le clone dédié avec les commandes ci-dessus; faire contrôler l'absence de tâche TITAN existante et le dossier de données auprès de l'opérateur. Le script historique install-restart.ps1 est une installation initiale pour ses chemins Windows explicites; ne jamais l'exécuter sur une installation existante. Faire qualifier le runtime privé et son lanceur avant le premier démarrage, puis contrôler le rapport. Aucun téléchargement, installation, basculement ou réparation implicite depuis START.
+
+La délégation stricte reconnaît le lanceur principal dont la preuve de révision/cadence est disponible, ainsi que l'action headless attestée. Un lanceur isolé dont la preuve exacte n'est pas connue est refusé; il reste pilotable par le cockpit déjà installé après recette native.

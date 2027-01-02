@@ -1,12 +1,13 @@
 """Trusted independent format contracts sharing TITAN's existing production queue."""
 import standalone_format as app
 import standalone_web as web
+import standalone_catalogue as catalogue
 
-MODULES={m.KIND:m for m in (app,web)}
+MODULES={m.KIND:m for m in (app,web,catalogue)}
 KINDS=frozenset(MODULES)
 GENERATORS=frozenset(m.GENERATOR for m in MODULES.values())
 SKUS={m.SKU:m for m in MODULES.values()}
-CASES={app.KIND:12,web.KIND:web.CASES}
+CASES={app.KIND:12,web.KIND:web.CASES,catalogue.KIND:catalogue.CASES}
 
 def module(kind):
     return MODULES[kind]
