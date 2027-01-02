@@ -1,0 +1,20 @@
+name: TITAN internal bounded storage fixture
+on:
+  push:
+    branches: [flux-titan-internal-storage-window-20270102]
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native bounded archive maintenance and integration
+        working-directory: flux/factory
+        run: python -m unittest -v test_titan_object_window test_titan_objects test_titan_storage test_factory_control test_production_resource test_remote_diagnostics test_cycle_lock_v19 test_worker_recovery

@@ -63,7 +63,7 @@ jobs:
         run: python -m unittest discover -s flux/factory -p 'test_factory_desktop.py'
       - name: Validate exact ZIP staging and local control on Windows
         working-directory: flux/factory
-        run: python -m unittest test_supervisor test_factory_control test_titan_queue test_titan_profession_evidence test_titan_official_sources test_titan_onet_sources test_titan_esco_evidence_registry test_esco_activity_filter test_titan_web_source_registry test_standalone_catalogue test_titan_web_domain_index test_titan_dataflow test_titan_typed_ratio test_titan_storage test_quality_budget test_remote_diagnostics test_node_runtime test_pilot_revision_encryption test_commerce_audit_diagnostic test_commerce_audit_fingerprint test_production_resource _ci_test_headless_contract test_headless_runtime
+        run: python -m unittest test_supervisor test_factory_control test_titan_queue test_titan_profession_evidence test_titan_official_sources test_titan_onet_sources test_titan_esco_evidence_registry test_esco_activity_filter test_titan_web_source_registry test_standalone_catalogue test_titan_web_domain_index test_titan_dataflow test_titan_typed_ratio test_titan_storage test_quality_budget test_titan_object_window test_remote_diagnostics test_node_runtime test_pilot_revision_encryption test_commerce_audit_diagnostic test_commerce_audit_fingerprint test_production_resource _ci_test_headless_contract test_headless_runtime
       - name: Validate isolated no-console scheduled-task lifecycle on Windows
         working-directory: flux/factory
         shell: pwsh

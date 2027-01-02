@@ -1666,13 +1666,12 @@ def titan_storage_audit():
     if not titan_selftest():return
     with closing(sqlite3.connect(STATE/"titan-storage.db",timeout=30)) as db:
         report=titan_storage.inventory(db,STATE/"output",limit=100)
-        def eligible():
-            for p in (STATE/"output").rglob("*.zip"):
-                try:
-                    with zipfile.ZipFile(p) as z: privacy_gate(z)
-                except Exception: continue
-                yield p
-        report["object_storage"]=titan_objects.ingest(db,eligible(),STATE/"titan-objects",limit=20)
+        def object_work_enabled():
+            settings=control_api.load(STATE)
+            return (control_api.enabled(settings,"storage") and not control_api.stage_pressure(STATE)
+                    and shutil.disk_usage(STATE).free>=2*1024**3)
+        report["object_storage"]=titan_objects.ingest_window(db,STATE/"output",STATE/"titan-objects",
+            privacy_gate,limit=20,should_continue=object_work_enabled)
     tmp=STATE/"titan-storage.tmp"
     tmp.write_text(json.dumps(report,indent=2),encoding="utf8")
     tmp.replace(STATE/"titan-storage.json")
