@@ -2370,6 +2370,15 @@
       "description": "Repère les pics de puissance moyenne sur des relevés d’énergie, à fenêtre glissante et résolution déclarées. Localise le premier pic, compare un seuil et signale les lacunes de données. Le résultat suppose une consommation constante dans chaque intervalle ; aucune mesure instantanée ni commande électrique."
     },
     {
+      "sku": "FLUX-PY-INNOV-EFEF69F8DCB861F17276BB691396BF6095B40598FC99134A279AE6679A341CD3",
+      "title": "Agrégation des valeurs tracées par groupe et unité",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "198bf2d5ec5cba41b91511fcbbfc0f18607a2753438048343d5dbaf6a10efe17"
+    },
+    {
       "sku": "FLUX-PY-INNOV-EFFC7B44EFA904F8C090C0A6EEE51AAD7323B44131626252A6E770FAF6874ECA",
       "title": "Contrôle du circuit de revue des campagnes par révision",
       "brand": "LEVIF FLUX",
