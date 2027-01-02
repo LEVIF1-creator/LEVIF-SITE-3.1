@@ -1,4 +1,5 @@
 import hashlib,json,sqlite3,tempfile,unittest,os
+from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 import factory
@@ -39,7 +40,7 @@ class QualityBudgetTests(unittest.TestCase):
         return p
 
     def stale(self):
-        with sqlite3.connect(self.root/"factory.db") as db:
+        with closing(sqlite3.connect(self.root/"factory.db")) as db, db:
             db.execute("UPDATE quality_cache SET policy='obsolete'")
         self.calls.clear()
 
@@ -67,7 +68,7 @@ class QualityBudgetTests(unittest.TestCase):
         self.assertEqual(len(factory.merge_public_feed(previous,self.feed())[0]["products"]),8)
         # All underlying ZIPs and all historical records are retained.
         self.assertTrue(all(p.exists() for p in old+new))
-        with sqlite3.connect(self.root/"factory.db") as db:
+        with closing(sqlite3.connect(self.root/"factory.db")) as db, db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM inventory").fetchone()[0],8)
             self.assertEqual(db.execute("SELECT COUNT(*) FROM inventory WHERE report LIKE '%runtime_fixture_passed%'").fetchone()[0],8)
 
