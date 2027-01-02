@@ -156,7 +156,7 @@ EDITOR_HTML='<main><h1>Créer mon portfolio local</h1><p>Chaque photo reste sur 
 
 def page(body,script,data=''):
     csp="default-src 'none'; script-src 'sha256-"+base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()+"'; style-src 'sha256-"+base64.b64encode(hashlib.sha256(STYLE.encode()).digest()).decode()+"'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"
-    return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="'+html.escape(csp,quote=True)+'"><title>Portfolio local</title><style>'+STYLE+'</style></head><body>'+body+data+'<script>'+script+'</script></body></html>'
+    return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="'+html.escape(csp,quote=False)+'"><title>Portfolio local</title><style>'+STYLE+'</style></head><body>'+body+data+'<script>'+script+'</script></body></html>'
 
 def viewer_template():
     return page(VIEW_HTML,VIEWER,'<script type="application/json" id="data">__FLUX_PORTFOLIO_DATA__</script>')
