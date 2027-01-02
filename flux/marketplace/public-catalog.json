@@ -2090,6 +2090,19 @@
       "description": "Liste les positions de stock positives sans mouvement récent ou sans date fiable selon le seuil d’inactivité choisi. Le stock reste inchangé."
     },
     {
+      "sku": "FLUX-PY-INNOV-C3A199D906373315292E4B4DBBC048D3E870FEAB8E19169BABFF831333BF3F08",
+      "title": "Mesure exacte de proportion de statuts déclarés par groupe",
+      "brand": "LEVIF FLUX",
+      "family": "Python",
+      "status": "fixture_tested",
+      "payment_enabled": false,
+      "sha256": "5033c18e86c86c791e6df8a750ab43ea4fad8f4c19f9afe10d7a6954021d93e4",
+      "occupation_codes": [
+        "D1502"
+      ],
+      "description": "Compte les observations connues et inconnues par groupe et unité, puis calcule la fraction exacte des statuts déclarés correspondants. Aucune classification ni décision automatique."
+    },
+    {
       "sku": "FLUX-PY-INNOV-C3EA53DF0324AD4CFB41B2785D1E76C391A5F7E98FE8320537BE8F33BEBF3E40",
       "title": "Tri local des tickets d’affichage, de stocks et de documentation",
       "brand": "LEVIF FLUX",
