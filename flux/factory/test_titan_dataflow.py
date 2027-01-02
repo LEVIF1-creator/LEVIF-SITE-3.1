@@ -45,6 +45,17 @@ class DataflowTests(unittest.TestCase):
    r=innovation.evaluate_pending(self.db,Path(d));self.assertEqual(r['fixture_passed'],1)
   r=innovation.auto_review(self.db,{},{});self.assertEqual(r['approved'],1);self.assertTrue(innovation.capability_verified(self.db,row[0],json.loads(row[1])))
   programs={};self.assertEqual(innovation.load_approved(self.db,programs),1);self.assertEqual(len(programs),1)
+ def test_public_metier_metadata_exact_source_and_certificate(self):
+  import titan_discovery as discovery
+  k=self.key('N1301');self.add(k);self.assertEqual(self.claim(),1)
+  self.assertEqual(design.review_pending(self.db,1,'formal-source-algebra-v1',lambda:True,formal_only=True)['accepted'],1)
+  key=self.db.execute('SELECT id FROM innovation_needs').fetchone()[0]
+  with tempfile.TemporaryDirectory() as d:self.assertEqual(innovation.evaluate_pending(self.db,Path(d))['fixture_passed'],1)
+  self.assertEqual(innovation.auto_review(self.db,{},{})['approved'],1)
+  sku='FLUX-PY-INNOV-'+key.upper()
+  self.assertEqual(discovery.public_specific_occupations(self.db),{sku:['N1301']})
+  self.db.execute("UPDATE discovery_needs SET benefit='tampered' WHERE id=?",(k,));self.db.commit()
+  self.assertEqual(discovery.public_specific_occupations(self.db),{})
  def test_tampered_mapping_or_program_refused_before_model(self):
   k=self.key('N1301');self.add(k);self.assertEqual(self.claim(),1)
   digest,raw,ctx=self.db.execute('SELECT proposal_sha256,contract,context FROM ecc_design_reviews').fetchone();data=json.loads(ctx);data['role_mapping']['trace_role']='invented'

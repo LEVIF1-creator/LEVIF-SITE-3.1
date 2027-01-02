@@ -124,14 +124,18 @@ def recover(db):
   return 1
  return 0
 
-def approved_source(db,key,spec):
+def verified_source_contexts(db,key,spec):
  """Link must retain a real matching source snapshot and affirmative ECC verdict."""
  import titan_local_design as design
  raw=design.canonical_candidate(spec)
  import titan_formal_review as formal
+ result=[]
  for need,digest,context,reviewer in db.execute('''SELECT l.need_id,r.proposal_sha256,r.context,r.reviewer_model FROM discovery_contract_links l JOIN ecc_design_reviews r ON r.need_id=l.need_id WHERE l.contract_id=? AND r.contract=? AND r.status='accept' AND r.reason='fit' ''',(key,raw)):
   try:
    snapshot=json.loads(context)
-   if reviewer==formal.VERSION and matches(db,need,digest,raw,snapshot) and formal.verified(db,need,digest,raw,snapshot):return True
+   if reviewer==formal.VERSION and matches(db,need,digest,raw,snapshot) and formal.verified(db,need,digest,raw,snapshot):result.append(snapshot["occupation"])
   except (ValueError,TypeError,KeyError):continue
- return False
+ return sorted(set(result))
+
+def approved_source(db,key,spec):
+ return bool(verified_source_contexts(db,key,spec))

@@ -67,7 +67,7 @@ def operational_priority(need_id):
 # Only these closed, independently testable families can reach automatic manufacturing.
 PRODUCTION_KINDS=("pipeline","audit","reconcile","formula","compose","group")
 REVIEWED_KINDS=(*PRODUCTION_KINDS,"dataflow","group_formula","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue","channel_contribution","rental_rotation","recipe_cost",standalone.KIND,web.KIND)
-PRODUCTION_CANONICAL=frozenset(("pipeline","audit","reconcile","formula","group_formula","dataflow","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue","channel_contribution","rental_rotation","recipe_cost",*formats.KINDS))
+PRODUCTION_CANONICAL=frozenset(("pipeline","audit","reconcile","formula","group_formula","dataflow","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue","channel_contribution","rental_rotation","recipe_cost",*formats.KINDS))-frozenset({"catalogue_browse"})
 
 # Adapted to declarative contracts from the existing ECC integration branch:
 # a73a25ae089b43aa59eb516204582224af13cb2d, upstream/agents/planner.md and
@@ -328,6 +328,7 @@ def reviewed_shape(spec,format_schema):
 
 def canonical_candidate(spec):
     kind=spec["kind"]
+    if kind=="catalogue_browse":raise ValueError("web catalogue requires independent source admission")
     fields={k:spec[k] for k in titan_innovation.FIELDS[kind]}
     if kind in ("formula","group_formula"):
         fields["expression"]=titan_innovation.canonical_formula(fields)
@@ -375,6 +376,7 @@ def stage_review(db,need_id,spec,trace,context,*,within_transaction=False):
     with db:return insert()
 
 def accept_candidate(db,key,spec,trace):
+    if spec.get("kind")=="catalogue_browse":raise ValueError("web catalogue requires independent source admission")
     spec=dict(spec,evidence=("Formal synthesis from catalogue need " if spec.get("kind")=="dataflow" else "Local model proposal from catalogue need ")+key)
     before=db.total_changes
     contract_id=titan_innovation.intake(db,spec)
@@ -396,6 +398,8 @@ def compact_need(context):
     evidence=role.get("activity_evidence")
     if isinstance(evidence,dict):
         result["profession_context"]["activity_evidence"]={"source":text(evidence.get("source"),80),"occupation_code":text(evidence.get("occupation_code"),16),"skill_code":evidence.get("skill_code"),"label":text(evidence.get("label"),260),"definition":text(evidence.get("definition"),260),"group":text(evidence.get("group"),100),"market_demand_verified":False}
+        if evidence.get("source")=="European Commission ESCO v1.2.1":
+            result["profession_context"]["activity_evidence"].update(occupation_uri=text(evidence.get("occupation_uri"),120),skill_uri=text(evidence.get("skill_uri"),120),relationship=text(evidence.get("relationship"),32),definition=text(evidence.get("definition"),650))
     return result
 
 def compiler_review_context(spec):
@@ -567,7 +571,7 @@ def review_pending(db,limit,model,should_continue,before_request=lambda:True,req
             if spec.get('kind')=='dataflow' or dataflow_source.marker_exists(db,key):
                 if not dataflow_source.matches(db,key,digest,raw,data):raise ValueError('dataflow source mismatch')
             import titan_profession_evidence as profession_evidence
-            if profession_evidence.is_official(db,key):
+            if profession_evidence.is_official(db,key) or (isinstance(data.get('profession_context'),dict) and isinstance(data['profession_context'].get('activity_evidence'),dict)):
                 exact=profession_evidence.source_context(db,key)
                 row=db.execute('SELECT occupation,title,benefit FROM discovery_needs WHERE id=?',(key,)).fetchone()
                 if exact is None or row is None or data.get('profession_context')!=exact or (data.get('occupation'),data.get('title'),data.get('benefit'))!=row:
@@ -724,8 +728,7 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
         db.create_function("flux_explicit_fiction",2,explicit_fiction,deterministic=True)
         db.create_function("flux_operational_priority",1,operational_priority,deterministic=True)
         db.create_function("flux_supported_need_priority",2,supported_need_priority,deterministic=True)
-        official_table=bool(db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='rome_activity_design'").fetchone())
-        official_exclusion="AND NOT EXISTS (SELECT 1 FROM rome_activity_design od WHERE od.need_id=n.id)" if official_table else ""
+        official_exclusion=profession_evidence.official_exclusion(db)
         rows=db.execute(f"""WITH coverage AS (
             SELECT d.occupation,count(DISTINCT l.contract_id) AS covered
             FROM discovery_needs d JOIN discovery_contract_links l ON l.need_id=d.id
@@ -775,12 +778,14 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
             if official is not None:
                 rows=[*rows[:official_position],official,*rows[official_position:]][:min(10,max(1,limit))]
     else:
+        official_exclusion=profession_evidence.official_exclusion(db)
         rows=db.execute(f"""WITH eligible AS (
             SELECT n.id,n.title,n.benefit,COALESCE(a.status,'new') AS previous_status,
                    {occupation} AS occupation,COALESCE(a.attempts,0) AS attempts,
                    ROW_NUMBER() OVER (PARTITION BY {occupation} ORDER BY COALESCE(a.attempts,0),n.id) AS position
             FROM discovery_needs n LEFT JOIN local_design_attempts a ON a.need_id=n.id
             WHERE (a.need_id IS NULL OR (a.status!='accepted' AND a.attempts<3 AND a.retry_after<=?))
+            {official_exclusion}
             AND NOT EXISTS (SELECT 1 FROM discovery_contract_links l
                 JOIN innovation_needs i ON i.id=l.contract_id
                 WHERE l.need_id=n.id AND i.status IN ('design_approved','review_required','fixture_passed'))
@@ -909,7 +914,8 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
               +json.dumps({**compact_need({"title":title,"benefit":benefit,"occupation":occupation,"profession_context":profession_context}),
               "previous_result":previous_status,"capability_memory":memory,"previous_advisory_rejections":feedback},ensure_ascii=False))
             if profession_evidence.is_official(db,key):
-                prompt=("Le texte ROME décrit une activité professionnelle, pas une spécification complète de logiciel. Ne propose qu'un contrat dont les opérations et les entrées sont réellement justifiées par cette activité; sinon no_fit. Ne crée aucune action réelle, variante ou donnée fictive. "+prompt)
+                source_label="ESCO" if profession_context and profession_context.get("activity_evidence",{}).get("source")=="European Commission ESCO v1.2.1" else "ROME"
+                prompt=(f"Le texte {source_label} décrit une activité professionnelle, pas une spécification complète de logiciel. Ne propose qu'un contrat dont les opérations et les entrées sont réellement justifiées par cette activité; sinon no_fit. Ne crée aucune action réelle, variante ou donnée fictive. "+prompt)
             if any(exact_registered_source(db,key,title,benefit,occupation,kind) for kind in offered if kind!="no_fit"):
                 prompt=EXACT_PLANNER_GUIDANCE+prompt[len(PLANNER_ROLE):]
         req=urllib.request.Request("http://127.0.0.1:11435/api/generate",data=json.dumps({"model":model,"prompt":prompt,"stream":False,"think":False,"keep_alive":"90s" if warm_model and index+1<len(rows) else 0,"format":reviewed_schema if review_enabled else {"type":"object","properties":{"kind":{"type":"string","enum":list(allowed)},"capability":{"type":"string","enum":["c1","c2","c3"]},"reduction":{"type":"string","enum":["sum","min","max","mean_floor"]},"composition":{"type":"array","minItems":2,"maxItems":3,"items":{"type":"object","properties":{"capability":{"type":"string","enum":["c1","c2","c3"]},"arguments":{"type":"array","minItems":2,"maxItems":4,"items":{"type":"string","enum":["a","b","c","d","0","1","100","10000","s1","s2"]}}},"required":["capability","arguments"],"additionalProperties":False}},"expression":{"type":"array","items":{"type":"string","enum":["a","b","c","d","0","1","100","10000","add","sub","mul","floor_div","min","max"]},"minItems":5,"maxItems":31},"checks":{"type":"array","items":{"type":"string","enum":["required","numeric_range","date_order","reference_match","unique","presence","amount","reference"]},"minItems":1,"maxItems":5},"stages":{"type":"array","items":{"type":"string","enum":["unique","aggregate","share","alert","rank"]},"minItems":2,"maxItems":5},"identifier":{"type":"string"},"actual":{"type":"string"},"threshold":{"type":"string"},"operator":{"type":"string","enum":["gt","lt","ge","le","eq"]},"required":{"type":"string"},"quantity":{"type":"string"},"unit":{"type":"string"},"declared":{"type":"string"},"resource":{"type":"string"},"available":{"type":"string"},"requested":{"type":"string"},"priority":{"type":"string"}},"additionalProperties":False},"options":{"temperature":0,"num_predict":768,"num_ctx":3072,"num_thread":max(1,min(4,(os.cpu_count() or 2)//2))}}).encode(),headers={"Content-Type":"application/json"})

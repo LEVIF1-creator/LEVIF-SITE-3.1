@@ -197,12 +197,15 @@ function Get-ScheduledTaskInfo {param($TaskName,$TaskPath) @{LastRunTime=(Get-Da
 
     @unittest.skipUnless(os.name=="nt","Real Windows PowerShell, mocked scheduler only")
     def test_start_guard_only_exact_ready_flux_task(self):
-        import subprocess,base64
+        import subprocess,base64,hashlib
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp).resolve();exe=root/"flux-python-test"/"python.exe";exe.parent.mkdir();exe.write_bytes(b"fixture")
             runner=root/"run-factory.ps1"
             runner.write_text("& "+desktop.ps_quote(exe)+" -E -s -S -B flux/factory/factory.py --progressive")
-            cfg=base64.b64encode(json.dumps({"data":str(root),"scripts":[str(runner)],"exe":str(exe)}).encode()).decode()
+            base={"data":str(root),"scripts":[str(runner)],"exe":str(exe)}
+            cfg=base64.b64encode(json.dumps(base).encode()).decode()
+            strict={**base,"strict":True,"runner_hashes":[{"path":str(runner),"sha256":hashlib.sha256(runner.read_bytes()).hexdigest()}]}
+            strict_cfg=base64.b64encode(json.dumps(strict).encode()).decode()
             fixture=r"""
 $me=[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $c=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($env:FLUX_OPERATOR_START))|ConvertFrom-Json
@@ -211,7 +214,9 @@ function Get-ScheduledTask {
  $state=if($env:FLUX_TEST_SCENARIO -eq 'running'){'Running'}elseif($env:FLUX_TEST_SCENARIO -eq 'disabled'){'Disabled'}else{'Ready'}
  $argsCorrect='-NoProfile -ExecutionPolicy Bypass -File "'+$c.scripts[0]+'"'
  if($env:FLUX_TEST_SCENARIO -eq 'wrong'){$argsCorrect+=' -Unexpected'}
- @{State=$state;Settings=@{MultipleInstances='IgnoreNew'};Principal=@{UserId=$me};Actions=@(@{Execute='powershell.exe';Arguments=$argsCorrect})}
+ $execute=if($env:FLUX_TEST_SCENARIO -eq 'spoofed_exe'){'D:\fake\powershell.exe'}else{'powershell.exe'}
+ $logon=if($env:FLUX_TEST_SCENARIO -eq 'wrong_logon'){'Password'}else{'Interactive'}
+ @{State=$state;Settings=@{MultipleInstances='IgnoreNew'};Principal=@{UserId=$me;LogonType=$logon};Actions=@(@{Execute=$execute;Arguments=$argsCorrect;WorkingDirectory=''})}
 }
 function Get-CimInstance {
  param($ClassName,$Filter,$OperationTimeoutSec,$ErrorAction)
@@ -227,6 +232,15 @@ function Start-ScheduledTask {
                 env=dict(os.environ,FLUX_OPERATOR_START=cfg,FLUX_TEST_SCENARIO=scenario)
                 proc=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File",str(source)],env=env,capture_output=True,text=True,timeout=20)
                 self.assertEqual(proc.stdout.strip(),expected,scenario)
+
+            for scenario,expected in (("ready","start_requested"),("running","already_running"),("wrong","task_identity_mismatch"),("spoofed_exe","task_identity_mismatch"),("wrong_logon","task_identity_mismatch"),("worker","worker_present")):
+                env=dict(os.environ,FLUX_OPERATOR_START=strict_cfg,FLUX_TEST_SCENARIO=scenario)
+                proc=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File",str(source)],env=env,capture_output=True,text=True,timeout=20)
+                self.assertEqual(proc.stdout.strip(),expected,scenario)
+            runner.write_text("changed after receipt")
+            env=dict(os.environ,FLUX_OPERATOR_START=strict_cfg,FLUX_TEST_SCENARIO="ready")
+            proc=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File",str(source)],env=env,capture_output=True,text=True,timeout=20)
+            self.assertEqual(proc.stdout.strip(),"runner_unverified")
 
     @unittest.skipUnless(os.name=="nt","Real Windows cockpit control buttons")
     def test_main_pause_and_start_buttons_write_real_local_settings(self):

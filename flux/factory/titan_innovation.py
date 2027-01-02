@@ -178,6 +178,7 @@ def capability_verified(db,key,spec,definition=None):
     if spec.get("kind") in formats.KINDS:
         kind=spec["kind"];format_module=formats.module(kind)
         if spec!=format_module.CONTRACT or key!=format_module.IDENTITY:return False
+        if kind=="catalogue_browse" and not format_module.source_verified(db):return False
         row=db.execute("SELECT validator,code_sha256,cases,valid_cases FROM capability_reviews WHERE id=?",(key,)).fetchone()
         cases=formats.CASES[kind]
         return bool(row and row[0]==format_module.VALIDATOR and row[1]==format_module.version() and row[2:]==(cases,cases))
@@ -238,7 +239,7 @@ def evaluate_pending(db,state,limit=10,priority_keys=()):
     # Existing certificates are immutable evidence. Revalidate a stale proof
     # rather than leaving its design silently approved but impossible to build.
     stale=[]
-    for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved' AND (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%' OR contract LIKE '%\"kind\":\"dataflow\"%' OR contract LIKE '%\"kind\":\"histogram\"%' OR contract LIKE '%\"kind\":\"sequence_gap\"%' OR contract LIKE '%\"kind\":\"terminology\"%' OR contract LIKE '%\"kind\":\"capacity_assignment\"%' OR contract LIKE '%\"kind\":\"error_budget\"%' OR contract LIKE '%\"kind\":\"restore_evidence\"%' OR contract LIKE '%\"kind\":\"ticket_classifier\"%' OR contract LIKE '%\"kind\":\"price_grid\"%' OR contract LIKE '%\"kind\":\"complaint_queue\"%' OR contract LIKE '%\"kind\":\"channel_contribution\"%' OR contract LIKE '%\"kind\":\"rental_rotation\"%' OR contract LIKE '%\"kind\":\"recipe_cost\"%' OR contract LIKE '%\"kind\":\"handover_app\"%' OR contract LIKE '%\"kind\":\"quote_site\"%') ORDER BY id"):
+    for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved' AND (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%' OR contract LIKE '%\"kind\":\"dataflow\"%' OR contract LIKE '%\"kind\":\"histogram\"%' OR contract LIKE '%\"kind\":\"sequence_gap\"%' OR contract LIKE '%\"kind\":\"terminology\"%' OR contract LIKE '%\"kind\":\"capacity_assignment\"%' OR contract LIKE '%\"kind\":\"error_budget\"%' OR contract LIKE '%\"kind\":\"restore_evidence\"%' OR contract LIKE '%\"kind\":\"ticket_classifier\"%' OR contract LIKE '%\"kind\":\"price_grid\"%' OR contract LIKE '%\"kind\":\"complaint_queue\"%' OR contract LIKE '%\"kind\":\"channel_contribution\"%' OR contract LIKE '%\"kind\":\"rental_rotation\"%' OR contract LIKE '%\"kind\":\"recipe_cost\"%' OR contract LIKE '%\"kind\":\"handover_app\"%' OR contract LIKE '%\"kind\":\"quote_site\"%' OR contract LIKE '%\"kind\":\"catalogue_browse\"%') ORDER BY id"):
         if not capability_verified(db,key,json.loads(raw)):
             stale.append(key)
             if len(stale)>=limit:break
@@ -247,7 +248,7 @@ def evaluate_pending(db,state,limit=10,priority_keys=()):
     eligible="status='review_required' AND NOT EXISTS (SELECT 1 FROM innovation_eval_retry r WHERE r.id=innovation_needs.id AND r.retry_after>?)"
     import shutil
     if not shutil.which("node"):
-        eligible+=" AND contract NOT LIKE '%\"kind\":\"handover_app\"%' AND contract NOT LIKE '%\"kind\":\"quote_site\"%'"
+        eligible+=" AND contract NOT LIKE '%\"kind\":\"handover_app\"%' AND contract NOT LIKE '%\"kind\":\"quote_site\"%' AND contract NOT LIKE '%\"kind\":\"catalogue_browse\"%'"
     # Trusted registry IDs get technical evaluation first, not automatic approval.
     rows=[]
     for key in dict.fromkeys(priority_keys):
@@ -340,8 +341,11 @@ def auto_review(db,curated_rules,curated_aggregates,limit=100,curated_integrity=
     # remain private prototypes; technical approval is never business approval.
     has_discovery=db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='discovery_needs'").fetchone()
     def linked_pipeline(key,raw):
-        if not has_discovery:return False
         spec=json.loads(raw)
+        if spec.get("kind")=="catalogue_browse":
+            import standalone_catalogue as catalogue
+            return key==catalogue.IDENTITY and catalogue.source_verified(db) and capability_verified(db,key,spec)
+        if not has_discovery:return False
         if spec.get("kind")=="dataflow":return capability_verified(db,key,spec)
         if spec.get("kind") not in ("pipeline","audit","reconcile","formula","group_formula","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue","channel_contribution","rental_rotation","recipe_cost",*formats.KINDS):return False
         try:
@@ -406,7 +410,7 @@ def auto_review(db,curated_rules,curated_aggregates,limit=100,curated_integrity=
             JOIN discovery_needs n ON n.id=l.need_id WHERE l.contract_id=? LIMIT 1""",(key,)).fetchone())
     if has_discovery:
         with db:
-            for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='business_review_pending' AND (contract LIKE '%\"kind\":\"pipeline\"%' OR contract LIKE '%\"kind\":\"audit\"%' OR contract LIKE '%\"kind\":\"reconcile\"%' OR (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%' OR contract LIKE '%\"kind\":\"dataflow\"%' OR contract LIKE '%\"kind\":\"histogram\"%' OR contract LIKE '%\"kind\":\"sequence_gap\"%' OR contract LIKE '%\"kind\":\"terminology\"%' OR contract LIKE '%\"kind\":\"capacity_assignment\"%' OR contract LIKE '%\"kind\":\"error_budget\"%' OR contract LIKE '%\"kind\":\"restore_evidence\"%' OR contract LIKE '%\"kind\":\"ticket_classifier\"%' OR contract LIKE '%\"kind\":\"price_grid\"%' OR contract LIKE '%\"kind\":\"complaint_queue\"%' OR contract LIKE '%\"kind\":\"channel_contribution\"%' OR contract LIKE '%\"kind\":\"rental_rotation\"%' OR contract LIKE '%\"kind\":\"recipe_cost\"%' OR contract LIKE '%\"kind\":\"handover_app\"%' OR contract LIKE '%\"kind\":\"quote_site\"%'))").fetchall():
+            for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='business_review_pending' AND (contract LIKE '%\"kind\":\"pipeline\"%' OR contract LIKE '%\"kind\":\"audit\"%' OR contract LIKE '%\"kind\":\"reconcile\"%' OR (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%' OR contract LIKE '%\"kind\":\"dataflow\"%' OR contract LIKE '%\"kind\":\"histogram\"%' OR contract LIKE '%\"kind\":\"sequence_gap\"%' OR contract LIKE '%\"kind\":\"terminology\"%' OR contract LIKE '%\"kind\":\"capacity_assignment\"%' OR contract LIKE '%\"kind\":\"error_budget\"%' OR contract LIKE '%\"kind\":\"restore_evidence\"%' OR contract LIKE '%\"kind\":\"ticket_classifier\"%' OR contract LIKE '%\"kind\":\"price_grid\"%' OR contract LIKE '%\"kind\":\"complaint_queue\"%' OR contract LIKE '%\"kind\":\"channel_contribution\"%' OR contract LIKE '%\"kind\":\"rental_rotation\"%' OR contract LIKE '%\"kind\":\"recipe_cost\"%' OR contract LIKE '%\"kind\":\"handover_app\"%' OR contract LIKE '%\"kind\":\"quote_site\"%' OR contract LIKE '%\"kind\":\"catalogue_browse\"%'))").fetchall():
                 if linked_pipeline(key,raw):
                     db.execute("UPDATE innovation_needs SET status='fixture_passed' WHERE id=?",(key,))
     rows=db.execute("SELECT id,contract FROM innovation_needs WHERE status='fixture_passed' ORDER BY id LIMIT ?",(min(1000,max(1,limit)),)).fetchall()

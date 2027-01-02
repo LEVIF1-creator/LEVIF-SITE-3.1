@@ -19,6 +19,9 @@
 const sku=new URLSearchParams(location.search).get('sku'),$=id=>document.getElementById(id);
 const APP="FLUX-APP-INNOV-6BE4DFBADC046EBC9AF9EC0A8577417EF9607692810BBA3B18FCFBFBDB0995CF";
 const WEB="FLUX-WEB-INNOV-97FE77F705E6090163630404AA85CB5BA8271814D8C6B1A51928349914C42EE6";
+const CATALOGUE='FLUX-WEB-INNOV-D18AB9FB17156D8DDC7FF7547D6DFC524E4495D67ECA491954856B96661D052B';
+const verifiedCatalogue=p=>p.sku===CATALOGUE&&p.sha256==='576d9d4da52fa47324b9a02db259b91cb13a9ab6b37dee487911cd1bbbcaa17a'&&p.status==='technical_candidate'&&p.family==='Web'&&p.payment_enabled===false;
+const catalogueWorkflow=[["Décompresser l’archive puis ouvrir CONFIGURER.html dans votre navigateur.","Modifier le JSON exemple : identité, 1 à 1 000 articles, catégories, descriptions et disponibilité déclarée. Vérifier et confirmer les données.","Exporter index.html et l’héberger. Vos visiteurs recherchent, filtrent et consultent le catalogue."],"Navigateur moderne, aucun serveur applicatif requis. Seul index.html est à héberger. Aucun formulaire transmis, commande, paiement ou suivi de stock en direct."];
 const HISTOGRAM='FLUX-PY-INNOV-801D7DFFBE279AB4D60F314892C933DB32A10933A01364480E4A8B16FDD52E9C';
 const verifiedHistogram=p=>p.sku===HISTOGRAM&&p.sha256==='cf10971c268445698d50b4916daab8f9b91c2e6582a108d0bb5eefaf23aeff27'&&p.status==='fixture_tested'&&p.family==='Python'&&p.payment_enabled===false;
 const histogramCopy='Répartit des mesures entières homogènes entre classes de valeurs aux bornes déclarées, compte les effectifs par classe et cumule ces effectifs par groupe. Les classes vides restent visibles. Ne décide pas de la conformité, ne calcule pas une densité et ne fait aucune extrapolation.';
@@ -46,6 +49,11 @@ function renderExample(p){
   const label=document.createElement('label'),input=document.createElement('input');input.type='number';input.min='0';input.max='1000';input.step='1';input.value='2';label.append('Quantité : ',input);box.append(label);
   const update=()=>{const n=Number(input.value);out.textContent=input.value!==''&&Number.isInteger(n)&&n>=0&&n<=1000?'Estimation indicative : '+new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(n*25):'Saisissez une quantité entière de 0 à 1 000.'};
   input.addEventListener('input',update);update();
+ }else if(verifiedCatalogue(p)){
+  $('example-intro').textContent='Catalogue fictif de trois articles. Recherchez par nom, sans distinction d’accent.';
+  const label=document.createElement('label'),input=document.createElement('input');input.type='search';input.maxLength=100;input.value='echantillon bleu';label.append('Recherche : ',input);box.append(label);
+  const articles=['Échantillon bleu','Échantillon rouge','Produit crème'];const norm=s=>s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
+  const update=()=>{const words=norm(input.value).split(/\s+/).filter(Boolean);const rows=articles.filter(a=>words.every(w=>norm(a).includes(w)));out.textContent=rows.length+' résultat(s) : '+(rows.join(' · ')||'Aucun article');};input.addEventListener('input',update);update();
  }else if(verifiedHistogram(p)){
   $('example-intro').textContent='Bornes fixes : 10, 20, 30. Saisissez des mesures entières séparées par une virgule.';
   const label=document.createElement('label'),input=document.createElement('input');input.type='text';input.maxLength=280;input.value='0,10,21,31';label.append('Mesures : ',input);box.append(label);
@@ -57,7 +65,7 @@ function render(p,checkout){
  if(!p||p.sku!==sku||typeof p.title!=='string')throw Error('Fiche invalide');
  $('title').textContent=p.title;document.title=p.title+' — FLUX';
  $('description').textContent=typeof p.description==='string'&&p.description.trim()?p.description:verifiedHistogram(p)?histogramCopy:'Les fonctionnalités détaillées de cette référence restent à confirmer avant achat.';
- const flow=verifiedHistogram(p)?histogramWorkflow:exact[p.sku]||workflows[p.family];
+ const flow=verifiedCatalogue(p)?catalogueWorkflow:verifiedHistogram(p)?histogramWorkflow:exact[p.sku]||workflows[p.family];
  if(flow){for(const step of flow[0]){const li=document.createElement('li');li.textContent=step;$('steps').append(li)}$('requirements').textContent=flow[1]}else $('requirements').textContent='Les modalités d’utilisation doivent être confirmées sur la documentation de la version.';
  addDetail('Référence',p.sku);addDetail('Technologie',p.family||'Non précisée');
  const occupation=p.occupation||(Array.isArray(p.occupation_codes)?p.occupation_codes.join(', '):'');

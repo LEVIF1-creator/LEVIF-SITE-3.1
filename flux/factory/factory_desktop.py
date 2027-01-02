@@ -648,13 +648,26 @@ try {
  $u=[string]$task.Principal.UserId; $sid=if($u -match '^S-1-'){$u}else{([System.Security.Principal.NTAccount]::new($u)).Translate([System.Security.Principal.SecurityIdentifier]).Value}
  if ($me -ne $sid) {Write-Output 'task_identity_mismatch';exit 0}
  $a=$task.Actions[0];$runner=$null
+ if ($cfg.strict -and ([string]$task.Principal.LogonType -ne 'Interactive' -or ![string]::IsNullOrWhiteSpace([string]$a.WorkingDirectory))) {Write-Output 'task_identity_mismatch';exit 0}
  if ($cfg.headless -and (Test-FluxHeadlessAction $task $cfg.headless)) {$runner=$cfg.headless.runner}
  elseif (@($task.Actions).Count -eq 1 -and [IO.Path]::GetFileName($a.Execute) -ieq 'powershell.exe') {
+  if ($cfg.strict -and [string]$a.Execute -ine 'powershell.exe' -and [string]$a.Execute -ine (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe')) {Write-Output 'task_identity_mismatch';exit 0}
   foreach($file in $cfg.scripts){
    if (([string]$a.Arguments).Trim() -ieq ('-NoProfile -ExecutionPolicy Bypass -File "'+$file+'"')){$runner=$file;break}
   }
  }
  if (!$runner -or !(Test-Path -LiteralPath $runner -PathType Leaf)) {Write-Output 'task_identity_mismatch';exit 0}
+ if ($cfg.strict) {
+  $item=Get-Item -LiteralPath $runner -ErrorAction Stop
+  if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint -or $item.FullName -ine $runner -or $item.Length -gt 65536) {Write-Output 'runner_unverified';exit 0}
+  $dir=$item.Directory
+  while($dir){if($dir.Attributes -band [IO.FileAttributes]::ReparsePoint){Write-Output 'runner_unverified';exit 0};$dir=$dir.Parent}
+  $receipt=@($cfg.runner_hashes|Where-Object {$_.path -ieq $runner})
+  if ($receipt.Count -ne 1) {Write-Output 'runner_unverified';exit 0}
+  $stream=[IO.File]::Open($runner,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+  try {$sha=[Security.Cryptography.SHA256]::Create();try{$actual=[BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','').ToLowerInvariant()}finally{$sha.Dispose()}}finally{$stream.Dispose()}
+  if ($actual -ine $receipt[0].sha256) {Write-Output 'runner_unverified';exit 0}
+ }
  if ($task.State -eq 'Running') {Write-Output 'already_running';exit 0}
  if ($task.State -ne 'Ready') {Write-Output 'task_not_ready';exit 0}
  if (!(Get-Content -LiteralPath $runner -Raw).Contains("& '"+$cfg.exe.Replace("'","''")+"' -E -s -S -B")) {Write-Output 'runner_unverified';exit 0}
@@ -668,26 +681,40 @@ try {
 } catch {Write-Output 'scheduler_error'}
 """
 
-def start_registered_factory(data):
+def start_registered_factory(data,strict=False):
     """Start only the existing exact, independently configured FLUX task."""
     if os.name!="nt":return "not_windows"
     if other_project_runtime() or other_project_runtime(source=data) or runtime_category(sys.executable)!="flux":return "runtime_unverified"
     data=Path(data).resolve();exe=Path(sys.executable).resolve().with_name("python.exe")
     if not exe.is_file() or "flux-python-" not in str(exe).lower():return "runtime_unverified"
     scripts=[]
+    runner_hashes=[]
+    import hashlib
     for name in ("run-factory.ps1","run-factory-isolated.ps1"):
         path=data/name
         try:
             if path.is_symlink() or path.resolve()!=path or not path.is_file() or path.stat().st_size>65536:continue
-            raw=path.read_text(encoding="utf-8-sig")
-            if "$env:FLUX_TITAN_DATA = "+ps_quote(data) in raw and "runner.lock" in raw and "& "+ps_quote(exe)+" -E -s -S -B" in raw:scripts.append(str(path))
+            content=path.read_bytes();raw=content.decode("utf-8-sig")
+            if "$env:FLUX_TITAN_DATA = "+ps_quote(data) in raw and "runner.lock" in raw and "& "+ps_quote(exe)+" -E -s -S -B" in raw:
+                scripts.append(str(path))
+                runner_hashes.append({"path":str(path),"sha256":hashlib.sha256(content).hexdigest()})
         except (OSError,ValueError):continue
     if not scripts:return "runner_unverified"
     import python_runtime
     env=python_runtime.clean_environment(True)
     import headless_runtime
     headless=headless_runtime.expected(data,exe)
+    if strict:
+        # Legacy START may delegate only to the exact previously qualified
+        # main runner (or headless receipt), not a fragment-matching script.
+        proof=python_runtime.cadence_candidate(data,exe)
+        allowed=str(proof[0]) if proof else (headless["runner"] if headless else None)
+        expected_hash=proof[1] if proof else (headless["runner_sha"] if headless else None)
+        runner_hashes=[row for row in runner_hashes if row["path"]==allowed and row["sha256"]==expected_hash]
+        scripts=[row["path"] for row in runner_hashes]
+        if not scripts:return "runner_unverified"
     cfg={"data":str(data),"scripts":scripts,"exe":str(exe)}
+    if strict:cfg.update(strict=True,runner_hashes=runner_hashes)
     if headless:cfg["headless"]=headless
     env["FLUX_OPERATOR_START"]=base64.b64encode(json.dumps(cfg).encode()).decode("ascii")
     system=Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe"
