@@ -19,7 +19,7 @@
  for(const c of [...observed].sort((a,b)=>label(a).localeCompare(label(b),"fr")||a.localeCompare(b))){
  const option=document.createElement("option");option.value=c;option.textContent=label(c)+" ("+c+")";occupation.append(option);}
  const matches=(p,q,technology,profession)=>(!technology||normalize(p.family)===normalize(technology))&&
- (!profession||codes(p).includes(profession))&&normalize([p.title,p.sku,...codes(p).flatMap(c=>[c,label(c)])].join(" ")).includes(q);
+ (!profession||codes(p).includes(profession))&&normalize([p.title,p.sku,p.description,...codes(p).flatMap(c=>[c,label(c)])].join(" ")).includes(q);
  let offset=0;
  const previous=document.createElement("button"),more=document.createElement("button");previous.type=more.type="button";previous.textContent="Page précédente";more.textContent="Page suivante";results.after(previous,more);
  function render(items){results.replaceChildren();for(const p of items){const a=document.createElement("article"),h=document.createElement("h3"),d=document.createElement("p");h.textContent=p.title;d.textContent=[p.sku,p.family||"Technologie non renseignée",...codes(p).map(label),"LEVIF FLUX"].join(" · ");const availability=document.createElement("p");availability.textContent=p.payment_enabled===true?"Consulter les modalités d’achat":"Bientôt disponible";const link=document.createElement("a");link.href="produit.html?sku="+encodeURIComponent(p.sku);link.textContent="Découvrir la fiche";a.append(h,d,availability,link);results.append(a);}}

@@ -19,6 +19,10 @@
 const sku=new URLSearchParams(location.search).get('sku'),$=id=>document.getElementById(id);
 const APP="FLUX-APP-INNOV-6BE4DFBADC046EBC9AF9EC0A8577417EF9607692810BBA3B18FCFBFBDB0995CF";
 const WEB="FLUX-WEB-INNOV-97FE77F705E6090163630404AA85CB5BA8271814D8C6B1A51928349914C42EE6";
+const HISTOGRAM='FLUX-PY-INNOV-801D7DFFBE279AB4D60F314892C933DB32A10933A01364480E4A8B16FDD52E9C';
+const verifiedHistogram=p=>p.sku===HISTOGRAM&&p.sha256==='cf10971c268445698d50b4916daab8f9b91c2e6582a108d0bb5eefaf23aeff27'&&p.status==='fixture_tested'&&p.family==='Python'&&p.payment_enabled===false;
+const histogramCopy='Répartit des mesures entières homogènes entre classes de valeurs aux bornes déclarées, compte les effectifs par classe et cumule ces effectifs par groupe. Les classes vides restent visibles. Ne décide pas de la conformité, ne calcule pas une densité et ne fait aucune extrapolation.';
+const histogramWorkflow=[["Préparer le CSV fourni : une ligne bound par borne entière supérieure et distincte pour chaque groupe.","Ajouter les lignes observation : une valeur entière non négative par mesure, un identifiant unique dans le groupe et une unité constante.","Exécuter le programme, lire les effectifs et les effectifs cumulés, dont les classes vides et la dernière classe de dépassement."],"Programme Python hors ligne. Respecter le modèle CSV kind,group_id,record_id,value et les prérequis de la version livrée. Les bornes de sortie sont ouvertes à gauche et fermées à droite (sauf la première classe [0,borne] et la classe de dépassement)."];
 const workflows={
  Python:[["Lire les prérequis et ouvrir le programme.","Préparer les données selon le modèle fourni avec la version.","Exécuter le traitement et contrôler le résultat."],"Programme Python : vérifier le système d’exploitation, la version de Python et les dépendances indiquées dans le guide du produit."],
  Make:[["Vérifier les services et comptes nécessaires.","Importer le scénario dans votre espace Make, puis configurer vos propres connexions.","Tester sur un exemple avant toute exécution réelle."],"Un compte Make et les connexions nécessaires peuvent être requis. L’utilisation réelle peut consommer des crédits ; ceux-ci ne sont pas inclus."],
@@ -42,14 +46,18 @@ function renderExample(p){
   const label=document.createElement('label'),input=document.createElement('input');input.type='number';input.min='0';input.max='1000';input.step='1';input.value='2';label.append('Quantité : ',input);box.append(label);
   const update=()=>{const n=Number(input.value);out.textContent=input.value!==''&&Number.isInteger(n)&&n>=0&&n<=1000?'Estimation indicative : '+new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(n*25):'Saisissez une quantité entière de 0 à 1 000.'};
   input.addEventListener('input',update);update();
+ }else if(verifiedHistogram(p)){
+  $('example-intro').textContent='Bornes fixes : 10, 20, 30. Saisissez des mesures entières séparées par une virgule.';
+  const label=document.createElement('label'),input=document.createElement('input');input.type='text';input.maxLength=280;input.value='0,10,21,31';label.append('Mesures : ',input);box.append(label);
+  const update=()=>{const values=input.value.split(',').map(x=>x.trim());if(values.length>20||values.some(v=>!/^\d{1,13}$/.test(v)||Number(v)>10**12)){out.textContent='Saisissez 1 à 20 entiers de 0 à 1 000 000 000 000.';return;}const counts=[0,0,0,0];for(const v of values){const n=Number(v);counts[n<=10?0:n<=20?1:n<=30?2:3]++;}let total=0;const labels=['[0,10]','(10,20]','(20,30]','>30'];out.textContent=labels.map((v,i)=>{total+=counts[i];return v+' : '+counts[i]+' (cumul '+total+')';}).join(' · ');};input.addEventListener('input',update);update();
  }else return;
  $('example').hidden=false;
 }
 function render(p,checkout){
  if(!p||p.sku!==sku||typeof p.title!=='string')throw Error('Fiche invalide');
  $('title').textContent=p.title;document.title=p.title+' — FLUX';
- $('description').textContent=typeof p.description==='string'&&p.description.trim()?p.description:'Les fonctionnalités détaillées de cette référence restent à confirmer avant achat.';
- const flow=exact[p.sku]||workflows[p.family];
+ $('description').textContent=typeof p.description==='string'&&p.description.trim()?p.description:verifiedHistogram(p)?histogramCopy:'Les fonctionnalités détaillées de cette référence restent à confirmer avant achat.';
+ const flow=verifiedHistogram(p)?histogramWorkflow:exact[p.sku]||workflows[p.family];
  if(flow){for(const step of flow[0]){const li=document.createElement('li');li.textContent=step;$('steps').append(li)}$('requirements').textContent=flow[1]}else $('requirements').textContent='Les modalités d’utilisation doivent être confirmées sur la documentation de la version.';
  addDetail('Référence',p.sku);addDetail('Technologie',p.family||'Non précisée');
  const occupation=p.occupation||(Array.isArray(p.occupation_codes)?p.occupation_codes.join(', '):'');

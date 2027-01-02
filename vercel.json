@@ -269,6 +269,11 @@
       "source": "/flux/factory/:path*",
       "destination": "/flux/",
       "permanent": false
+    },
+    {
+      "source": "/flux/marketplace/staging/:path*",
+      "destination": "/flux/marketplace/",
+      "permanent": false
     }
   ]
 }

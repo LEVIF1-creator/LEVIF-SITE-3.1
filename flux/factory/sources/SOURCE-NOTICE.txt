@@ -1,0 +1,10 @@
+ROME 4.0, France Travail — version 63, publiée le 10 décembre 2026.
+Réutilisation sous Licence Ouverte (data.gouv.fr, licence fr-lo).
+Jeu de données : https://www.data.gouv.fr/datasets/repertoire-operationnel-des-metiers-et-des-emplois-rome
+Archive officielle : https://api.francetravail.fr/api-nomenclatureemploi/v1/open-data/json
+SHA-256 archive : bc6e114ee411cd80d158aec9de2b31897cb752a1c4d71ca0aa8e75c54ee7eb9e
+SHA-256 snapshot normalisé : b9d9c916fc23452d5a3688541de73de4fdb82386d8a4c8fcdf06be71580cf404
+SHA-256 fichier de données embarqué : 6ad8a0bfe80bae8e1b824a88ba713feb34510f507e5353a402f22e6c73eb8839
+Le fichier gzip contient les définitions de 1 923 fiches et leurs 60 517 associations avec les savoir-faire (18 538 identifiants de compétences distincts). Les espaces sont normalisés ; aucun besoin de logiciel n'est inventé par la conversion. Il ne contient pas les domaines de sites, ni de données personnelles, ni de preuve d'intérêt commercial.
+Importer localement par tranches, ne jamais compter les activités comme logiciels ou inclure automatiquement une activité dans une production approuvée. Le filtre de sélection ne constitue qu'une priorité d'examen.
+Régénération reproductible hors ligne : archive officielle vérifiée, script build_rome_source.py puis build_rome_stream.py (lancer dans un dossier de préparation séparé). Conserver le registre/version historique et vérifier la nouvelle édition avant adoption ; aucun téléchargement automatique sur le PC pendant un cycle de production.
