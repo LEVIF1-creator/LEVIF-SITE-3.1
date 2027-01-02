@@ -17,16 +17,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Reproduce original read guard and collect exact evidence
-        working-directory: flux/factory
-        continue-on-error: true
-        run: python -m unittest -v test_standalone_catalogue
-      - name: Canonicalize disposable temporary directories only
-        working-directory: flux/factory
-        shell: pwsh
-        run: |
-          python -c "from pathlib import Path; p=Path('test_standalone_catalogue.py'); s=p.read_text(); s=s.replace('root=Path(d)','root=Path(d).resolve()').replace('state=Path(d)','state=Path(d).resolve()').replace('sqlite3.connect(Path(d)/','sqlite3.connect(Path(d).resolve()/'); p.write_text(s,encoding='utf8')"
-          git diff -- test_standalone_catalogue.py
       - name: Native Windows exact integration and quote regression
         working-directory: flux/factory
         run: python -m unittest -v test_standalone_catalogue test_titan_innovation.InnovationTests.test_autonomous_independent_quote_site_and_app_share_one_queue_not_one_function
