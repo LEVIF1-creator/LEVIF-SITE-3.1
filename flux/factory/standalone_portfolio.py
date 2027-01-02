@@ -50,12 +50,17 @@ def admit(db,root):
     if key!=IDENTITY:raise ValueError('portfolio identity')
     return {'status':'source_registered','coverage':'portfolio_component_only','market_demand_verified':False}
 
+def stored_zlib(raw):
+    # Deterministic stored DEFLATE block, independent of zlib compressor version.
+    if len(raw)>65535:raise ValueError('sample too large')
+    return b'\x78\x01\x01'+struct.pack('<HH',len(raw),65535-len(raw))+raw+struct.pack('>I',zlib.adler32(raw)&0xffffffff)
+
 def draw_png(rgb):
     """Small geometric sample created here, not a third-party photograph."""
     def part(tag,raw):
         return struct.pack('>I',len(raw))+tag+raw+struct.pack('>I',zlib.crc32(tag+raw)&0xffffffff)
     width,height=32,24
-    return b'\x89PNG\r\n\x1a\n'+part(b'IHDR',struct.pack('>IIBBBBB',width,height,8,2,0,0,0))+part(b'IDAT',zlib.compress((b'\x00'+bytes(rgb)*width)*height))+part(b'IEND',b'')
+    return b'\x89PNG\r\n\x1a\n'+part(b'IHDR',struct.pack('>IIBBBBB',width,height,8,2,0,0,0))+part(b'IDAT',stored_zlib((b'\x00'+bytes(rgb)*width)*height))+part(b'IEND',b'')
 
 def sample_image(title,alt,caption,rgb):
     return {'title':title,'alt':alt,'caption':caption,'src':'data:image/png;base64,'+base64.b64encode(draw_png(rgb)).decode()}
@@ -72,7 +77,7 @@ const FP=(()=>{
   if(!m||m[2].length%4!==0)throw Error('Image raster locale invalide.');
   const bytes=atob(m[2]);
   if(btoa(bytes)!==m[2]||bytes.length>900000)throw Error('Image trop lourde ou invalide.');
-  if(m[1]==='png'&&!(bytes.startsWith('\x89PNG\r\n\x1a\n')&&bytes.slice(-8,-4)==='IEND')||m[1]==='jpeg'&&!(bytes.startsWith('\xff\\xd8\xff')&&bytes.endsWith('\xff\\xd9')))throw Error('Signature image invalide.');
+  if(m[1]==='png'&&!(bytes.startsWith('\x89PNG\r\n\x1a\n')&&bytes.slice(-8,-4)==='IEND')||m[1]==='jpeg'&&!(bytes.startsWith('\xff\xd8\xff')&&bytes.endsWith('\xff\xd9')))throw Error('Signature image invalide.');
   return p;
  }
  function config(c){
