@@ -17,7 +17,13 @@ class PortfolioIntegration(unittest.TestCase):
             with self.assertRaises(ValueError):design.accept_candidate(db,'arbitrary',p.CONTRACT,[])
             self.assertNotEqual(p.IDENTITY,c.IDENTITY);self.assertNotEqual(p.IDENTITY,quote.IDENTITY)
             self.assertNotEqual(p.task_spec(),c.task_spec())
-            self.assertEqual(db.execute('select count(*) from web_component_sources').fetchone()[0],1)
+            links=db.execute('select domain_id,source_web,contract_id from web_capability_links').fetchall()
+            self.assertTrue({'photographe','menuisier'}<=set(x[0] for x in links))
+            self.assertEqual({x[2] for x in links},{p.IDENTITY})
+            self.assertEqual(p.admit(db,factory.ROOT)['linked_domains'],len(links))
+            self.assertEqual(db.execute('select count(*) from innovation_needs').fetchone()[0],1)
+            db.execute("update web_capability_links set row_sha='bad' where domain_id='photographe'");db.commit()
+            self.assertFalse(p.source_verified(db))
 
     @unittest.skipUnless(shutil.which('node'),'Node runtime unavailable')
     def test_native_pipeline_distinct_two_sites_and_no_duplicate(self):
