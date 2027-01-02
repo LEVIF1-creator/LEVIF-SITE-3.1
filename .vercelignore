@@ -48,3 +48,8 @@
 /flux/industrial/inventory-current.json
 /flux/marketplace/stripe-reconciliation-2026-12-17.json
 /flux/programme/AUDIT-20261219.md
+# Préparation interne et schémas de migration : conservés dans Git, pas publiés.
+/flux/marketplace/staging/
+/flux/marketplace/.env.example
+/flux/marketplace/schema.sql
+/flux/marketplace/vercel/*.sql

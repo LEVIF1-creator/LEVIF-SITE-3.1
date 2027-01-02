@@ -18,6 +18,7 @@ async function render(products,{names=true}={}){
  return {nodes,requests};
 }
 const p=(sku,title='Contrôle',family='Python',occupation_codes=[])=>({sku,title,family,occupation_codes,status:'fixture_tested',payment_enabled:false});
+test('besoin exact searchable from description without inventing metadata',async()=>{const {nodes}=await render([{...p('FLUX-REAL-1','Stocks'),description:'Calcule les échéances'},p('FLUX-REAL-2','Stocks')]);nodes['titan-query'].value='echeances';nodes['titan-query'].events.input();assert.equal(nodes['titan-results'].children.length,1);assert.match(nodes['titan-results'].children[0].children[1].textContent,/FLUX-REAL-1/);});
 test('exact factory occupation metadata connects catalogue filter without multiplying SKU',async()=>{
  const {nodes,requests}=await render([p('FLUX-1','Stock','Python',['D1438','D1438','PRIVATE']),p('FLUX-2','Panier','Python',['D1438']),p('FLUX-3','Arrivage','Python',['N1209']),p('FLUX-4','Historique'),p('FLUX-2','Duplicate','Python',['D1438'])]);
  assert.equal(requests.length,3);

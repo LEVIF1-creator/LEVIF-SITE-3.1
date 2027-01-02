@@ -404,8 +404,11 @@ def cycle(publish=True):
             db.execute('alter table quality_cache add column identity text')
         policy=hashlib.sha256(Path(__file__).read_bytes()+Path(__file__).with_name("build_utilities.py").read_bytes()+Path(__file__).with_name("build_apps.py").read_bytes()+Path(__file__).with_name("build_make.py").read_bytes()+Path(__file__).with_name("build_web.py").read_bytes()+str(shutil.which("node") or "").encode("utf8")).hexdigest()
         cached={p:(size,mtime,version,identity) for p,size,mtime,version,identity in db.execute("select path,size,mtime_ns,policy,identity from quality_cache")}
-        valid={p for p,r,updated in db.execute("select path,report,updated from inventory") if json.loads(r).get("status")!="rejected" and time.time()-updated<7*86400}
+        past={p:(json.loads(r),updated) for p,r,updated in db.execute("select path,report,updated from inventory")}
+        valid={p for p,(r,updated) in past.items() if r.get("status")!="rejected" and time.time()-updated<7*86400}
         pending={}
+        current={}
+        paths=list(dict.fromkeys(paths))
         # Include admission state in cache identity per innovation archive, not
         # globally. A stale certificate invalidates the old positive report.
         import build_utilities
@@ -424,28 +427,96 @@ def cycle(publish=True):
             try:
                 identity=archive_identity(p)
                 signature=(identity[2],identity[3],archive_policy(p),json.dumps(identity,separators=(',',':')))
-                if str(p) not in valid or cached.get(str(p))!=signature: pending[p]=signature
+                if str(p) not in valid or cached.get(str(p))!=signature:
+                    pending[p]=signature
+                else:
+                    current[str(p)]=past[str(p)][0]
             except (OSError,ValueError,TypeError,RuntimeError) as exc:
                 # Never reuse an earlier positive report when this archive is unreadable.
+                report={'status':'rejected','error':type(exc).__name__}
                 db.execute("delete from quality_cache where path=?",(str(p),))
-                db.execute("insert or replace into inventory values(?,?,?)",(str(p),json.dumps({'status':'rejected','error':type(exc).__name__}),time.time()))
-        with concurrent.futures.ThreadPoolExecutor(max_workers=min(8,max(1,(os.cpu_count() or 2)//2))) as pool:
-            jobs={pool.submit(quality,p):p for p in pending}
-            for job in concurrent.futures.as_completed(jobs):
-                p=jobs[job]
-                try:
-                    report=job.result()
-                    identity=archive_identity(p)
-                    if (identity[2],identity[3],archive_policy(p),json.dumps(identity,separators=(',',':')))!=pending[p]: raise ValueError("archive changed during verification")
-                    db.execute("insert or replace into quality_cache(path,size,mtime_ns,policy,identity) values(?,?,?,?,?)",(str(p),*pending[p]))
-                except Exception as e:
-                    report={"status":"rejected","error":str(e)}
-                    db.execute("delete from quality_cache where path=?",(str(p),))
                 db.execute("insert or replace into inventory values(?,?,?)",(str(p),json.dumps(report),time.time()))
+                current[str(p)]=report
+        # A revision/policy change can invalidate the entire historic stock.
+        # Admit only a short adaptive wave at a time; don't schedule hundreds
+        # of ZIP checks before learning about pause or resource pressure.
+        # Unseen newly generated products get 3 of 4 slots when both queues
+        # have work. The fourth remains available even with batch=1.
+        from collections import deque
+        new=deque(sorted((p for p in pending if str(p) not in past and p.is_relative_to(STATE/"output")),
+                         key=lambda p:(pending[p][1],str(p))))
+        new_set=set(new)
+        history=deque(sorted((p for p in pending if p not in new_set),
+                              key=lambda p:(past.get(str(p),({},0))[1],str(p))))
+        db.execute("create table if not exists quality_cursor(slot integer primary key, next_turn integer not null)")
+        turn_row=db.execute("select next_turn from quality_cursor where slot=1").fetchone()
+        turn=int(turn_row[0])%4 if turn_row else 0
+        attempts=0
+        successful=0
+        stop_reason="completed"
+        cycle_budget=None
+        while new or history:
+            settings=control_api.load(STATE)
+            if not control_api.enabled(settings,"inventory_and_publication"):
+                stop_reason="operator_pause";break
+            try:
+                pressure=control_api.stage_pressure(STATE)
+                if pressure:
+                    stop_reason=pressure;break
+                # The inventory module is independently switchable. Reuse
+                # the shared resource budget without treating a disabled
+                # design engine as a pause of this explicitly enabled stage.
+                effective={**settings,"modules":{**settings["modules"],"design_and_build":True}}
+                decision=control_api.adaptive_budget(effective,control_api.resource_snapshot(STATE))
+            except (OSError,ValueError,TypeError):
+                stop_reason="resource_measurement_unavailable";break
+            limits=decision["limits"]
+            if cycle_budget is None:cycle_budget=limits["batch"]
+            remaining=min(cycle_budget,limits["batch"])-attempts
+            if remaining<=0:
+                stop_reason="resource_budget" if not limits["batch"] else "batch_budget"
+                break
+            wave=[]
+            for _ in range(min(limits["workers"],remaining)):
+                if new and history:
+                    chosen=history if turn==3 else new
+                    turn=(turn+1)%4
+                elif new: chosen=new
+                elif history: chosen=history
+                else:break
+                wave.append(chosen.popleft())
+            # Exactly this wave is submitted. The next wave needs a fresh
+            # pause/pressure check; no process is killed mid-qualification.
+            with concurrent.futures.ThreadPoolExecutor(max_workers=len(wave)) as pool:
+                jobs={pool.submit(quality,p):p for p in wave}
+                for job in concurrent.futures.as_completed(jobs):
+                    p=jobs[job]
+                    try:
+                        report=job.result()
+                        identity=archive_identity(p)
+                        if (identity[2],identity[3],archive_policy(p),json.dumps(identity,separators=(',',':')))!=pending[p]:
+                            raise ValueError("archive changed during verification")
+                        db.execute("insert or replace into quality_cache(path,size,mtime_ns,policy,identity) values(?,?,?,?,?)",(str(p),*pending[p]))
+                        if report.get("status")!="rejected":successful+=1
+                    except Exception as e:
+                        report={"status":"rejected","error":str(e)}
+                        db.execute("delete from quality_cache where path=?",(str(p),))
+                    db.execute("insert or replace into inventory values(?,?,?)",(str(p),json.dumps(report),time.time()))
+                    current[str(p)]=report
+                    attempts+=1
+            db.execute("insert or replace into quality_cursor values(1,?)",(turn,))
+            db.commit()
         db.commit()
-        rows=db.execute("select path,report from inventory").fetchall()
-        rows=[(p,r) for p,r in rows if Path(p).is_file()]
-    result={"discovered":len(paths),"inventory":[{"path":p,**json.loads(r)} for p,r in rows],"functional_candidates":sum(json.loads(r).get("runtime_fixture_passed",False) for p,r in rows),"commercially_qualified":0}
+        # Deferred paths keep their historical DB record but cannot contribute
+        # an old positive result to current proof, staging, or publication.
+        waiting=list(new)+list(history)
+        blocked_skus={p.stem for p in waiting}
+        qualification={"archive_paths_discovered":len(paths),"attempted":attempts,"successful":successful,"pending_new":len(new),
+                       "pending_review":len(history),"stop_reason":stop_reason,
+                       "budget":cycle_budget,"blocked_skus":len(blocked_skus)}
+        rows=[(p,json.dumps(r)) for p,r in current.items() if Path(p).is_file() and Path(p).stem not in blocked_skus]
+        rows.extend((str(p),json.dumps({"status":"qualification_deferred"})) for p in waiting)
+    result={"discovered":len(paths),"qualification":qualification,"inventory":[{"path":p,**json.loads(r)} for p,r in rows],"functional_candidates":sum(json.loads(r).get("runtime_fixture_passed",False) for p,r in rows),"commercially_qualified":0}
     tmp=STATE/"report.tmp";tmp.write_text(json.dumps(result,indent=2),encoding="utf8");tmp.replace(STATE/"report.json")
     registry={}
     for entry in result["inventory"]:
@@ -520,12 +591,12 @@ def cycle(publish=True):
     except (OSError,ValueError,TypeError,AttributeError):pass
     from profession_next_workflows import exact_metadata,enrich
     metadata=exact_metadata()
-    public=[enrich(p,metadata) for p in public]
+    public=[enrich(p,metadata) for p in public if p["sku"] not in blocked_skus]
     export={"schema":1,"products":public}
     tmp=STATE/"public-catalog.tmp"
     tmp.write_text(json.dumps(export,ensure_ascii=False,indent=2),encoding="utf8")
     tmp.replace(STATE/"public-catalog.json")
-    publication={"updated_at":time.time(),"eligible_metadata":len(public),"payment_enabled":False}
+    publication={"updated_at":time.time(),"eligible_metadata":len(public),"payment_enabled":False,"qualification_pending":len(waiting)}
     if not publish or not control_api.enabled(control_api.load(STATE),"publication"):
         publication["status"]="paused"
     elif not os.environ.get("FLUX_CATALOG_TOKEN"):
@@ -542,7 +613,8 @@ def cycle(publish=True):
     # One independent product-level acceptance pass, never a parallel factory.
     try:
         import pilot_qualification
-        pilot_qualification.qualify_one_product(STATE,control_api.load(STATE))
+        if not waiting and stop_reason=="completed" and not control_api.stage_pressure(STATE):
+            pilot_qualification.qualify_one_product(STATE,control_api.load(STATE))
     except Exception as exc:
         print(json.dumps({"product_qualification":"deferred","error":type(exc).__name__}),flush=True)
 
@@ -552,7 +624,7 @@ def cycle(publish=True):
         tables={r[0] for r in db.execute("select name from sqlite_master where type='table'")}
         jobs=[{"family":f,"fingerprint":fp,"status":st,"detail":json.loads(d)} for f,fp,st,d in db.execute("select family,fingerprint,status,detail from production_jobs")] if "production_jobs" in tables else []
     from collections import Counter
-    metrics={"timestamp":time.time(),"unique_skus":catalog["unique_skus"],"unique_archives":catalog["unique_archives"],"status_counts":dict(Counter(r["status"] for r in catalog["products"])),"functional_candidates":sum(r["status"]=="functional_candidate_business_review_required" for r in catalog["products"]),"webapp_editions":sum(r["status"]=="webapp_candidate_browser_review_required" and r["sku"] not in formats.SKUS for r in catalog["products"]),"standalone_app_candidates":sum(r["status"]=="webapp_candidate_browser_review_required" and r["sku"] in formats.SKUS for r in catalog["products"]),"analysis_apps":sum(r["status"]=="analysis_app_candidate_browser_review_required" for r in catalog["products"]),"make_editions":sum(r["status"]=="make_candidate_import_review_required" for r in catalog["products"]),"static_sites":sum(r["status"]=="site_candidate_browser_review_required" and r["sku"] not in formats.SKUS for r in catalog["products"]),"standalone_site_candidates":sum(r["status"]=="site_candidate_browser_review_required" and r["sku"] in formats.SKUS for r in catalog["products"]),"commercially_qualified":0,"disk_free_bytes":shutil.disk_usage(STATE).free,"jobs":jobs}
+    metrics={"timestamp":time.time(),"qualification":qualification,"unique_skus":catalog["unique_skus"],"unique_archives":catalog["unique_archives"],"status_counts":dict(Counter(r["status"] for r in catalog["products"])),"functional_candidates":sum(r["status"]=="functional_candidate_business_review_required" for r in catalog["products"]),"webapp_editions":sum(r["status"]=="webapp_candidate_browser_review_required" and r["sku"] not in formats.SKUS for r in catalog["products"]),"standalone_app_candidates":sum(r["status"]=="webapp_candidate_browser_review_required" and r["sku"] in formats.SKUS for r in catalog["products"]),"analysis_apps":sum(r["status"]=="analysis_app_candidate_browser_review_required" for r in catalog["products"]),"make_editions":sum(r["status"]=="make_candidate_import_review_required" for r in catalog["products"]),"static_sites":sum(r["status"]=="site_candidate_browser_review_required" and r["sku"] not in formats.SKUS for r in catalog["products"]),"standalone_site_candidates":sum(r["status"]=="site_candidate_browser_review_required" and r["sku"] in formats.SKUS for r in catalog["products"]),"commercially_qualified":0,"disk_free_bytes":shutil.disk_usage(STATE).free,"jobs":jobs}
     tmp=STATE/"metrics.tmp"
     tmp.write_text(json.dumps(metrics,ensure_ascii=False,indent=2),encoding="utf8")
     tmp.replace(STATE/"metrics.json")
@@ -1222,7 +1294,7 @@ TITAN_INNOVATION_SHARDS={
         'test_titan_innovation.SequenceGapTests.test_exact_recovered_need_to_quality_fixture',
     ),
 }
-TITAN_SELFTEST_SUITES=("test_titan_queue","test_titan_intelligence",*TITAN_INNOVATION_SHARDS,"test_titan_discovery","test_titan_objects","test_titan_exact_review","test_titan_literal_compare")
+TITAN_SELFTEST_SUITES=("test_titan_queue","test_titan_intelligence",*TITAN_INNOVATION_SHARDS,"test_titan_discovery","test_titan_objects","test_titan_exact_review","test_titan_literal_compare","test_titan_profession_evidence","test_titan_dataflow","test_titan_storage","test_quality_budget")
 
 def titan_selftest_targets(name):
     return TITAN_INNOVATION_SHARDS.get(name,(name,))
@@ -1417,6 +1489,15 @@ def titan_plan(settings=None):
         if control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,"discovery"):
             report['discovery']=titan_discovery.discover(db,ROOT)
             report["occupation_discovery"]=titan_discovery.discover_occupations(db,ROOT)
+            # Official activity evidence is a distinct source and not an admission.
+            # Do not add pressure to a constrained PC or interrupt existing production.
+            if not control_api.stage_pressure(STATE):
+                import titan_profession_evidence
+                try:
+                    report["rome_activity_evidence"]=titan_profession_evidence.sync(db,ROOT)
+                except (OSError,ValueError,TypeError,KeyError,sqlite3.Error) as e:
+                    report["rome_activity_evidence"]={"status":"deferred","error":type(e).__name__}
+            else:report["rome_activity_evidence"]={"status":"resource_deferred"}
             if not report['discovery'].get('source_missing') or not report["occupation_discovery"].get("source_missing"):
                 report["researched_discovery"]=titan_discovery.register_researched_needs(db)
                 report["autonomous_discovery"]=titan_discovery.register_autonomous_needs(db)
@@ -1424,6 +1505,25 @@ def titan_plan(settings=None):
                 report['deterministic_routing']=titan_discovery.route_contracts(db)
                 report['design_backlog']=titan_discovery.design_backlog(db)
         else:report['discovery']={'status':'paused'}
+        settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
+        # A fully formal source contract needs no model allocation. Give it a
+        # bounded independent review slot under the ordinary CPU/RAM budget.
+        # Never lower resource thresholds, skip the review, or interfere with
+        # pending model reviews; it can progress while Ollama is deferred.
+        formal_limits=budget("formal_design",settings)
+        if formal_limits["batch"] and control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,'discovery') and control_api.enabled(settings,'innovation_evaluation') and not control_api.stage_pressure(STATE):
+            import titan_dataflow_source,titan_local_design
+            def formal_continue():
+                current=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
+                return control_api.enabled(current,'design_and_build') and control_api.enabled(current,'discovery') and control_api.enabled(current,'innovation_evaluation') and not control_api.stage_pressure(STATE)
+            if formal_continue():
+                try:
+                    staged=titan_dataflow_source.recover(db)
+                    formal=titan_local_design.review_pending(db,1,'formal-source-algebra-v1',formal_continue,formal_only=True)
+                    report['formal_design']={'staged':staged,**formal}
+                except (OSError,ValueError,TypeError,KeyError,sqlite3.Error) as e:
+                    report['formal_design']={'status':'deferred','error':type(e).__name__}
+        else:report['formal_design']={'status':'resource_deferred_or_paused'}
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         design_status("innovation_evaluation")
         limits=budget("innovation_evaluation",settings)
@@ -1463,7 +1563,7 @@ def titan_plan(settings=None):
         settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
         # A previous memory deferral gets an additional early opportunity, never
         # an additional inference: once a request starts, the cycle's slot is used.
-        if early_result is None or (early_used==0 and early_result.get("status") in (None,"resource_deferred")):
+        if early_result is None or (early_used==0 and not early_result.get("formal_reviews",0) and early_result.get("status") in (None,"resource_deferred")):
             _,report["local_design"]=local_design_attempt(settings)
         else:
             report["local_design"]=early_result
@@ -1684,6 +1784,10 @@ def integrated_cycle():
         pressure=control_api.stage_pressure(STATE)
         if pressure:
             stages[name]={"status":"paused","reason":pressure}
+            report_cycle(None,"between_stages",settings)
+            continue
+        if name=="sales_preparation" and stages.get("inventory_and_publication",{}).get("status")!="returned":
+            stages[name]={"status":"paused","reason":"awaiting_current_inventory"}
             report_cycle(None,"between_stages",settings)
             continue
         started=time.time()
