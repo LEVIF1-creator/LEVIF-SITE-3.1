@@ -578,6 +578,9 @@ def cycle(publish=True):
         if format_module is not None:
             public[-1]["title"]=format_module.TITLE
             public[-1]["description"]=format_module.DESCRIPTION
+        if family=="Python" and sku in innovation_titles:
+            import titan_typed_ratio
+            if innovation_titles[sku]==titan_typed_ratio.TITLE:public[-1]["description"]=titan_typed_ratio.DESCRIPTION
         if family=="Make" and "exact_scenario_design" in record['variants'][0].get('technical_evidence',{}).get('runtime_checks',[]):
             base=sku.removesuffix('-MAKE-V1')
             if base in innovation_titles:public[-1]['title']=innovation_titles[base]+' — Make'
@@ -1300,7 +1303,7 @@ TITAN_INNOVATION_SHARDS={
         'test_titan_innovation.SequenceGapTests.test_exact_recovered_need_to_quality_fixture',
     ),
 }
-TITAN_SELFTEST_SUITES=("test_titan_queue","test_titan_intelligence",*TITAN_INNOVATION_SHARDS,"test_titan_discovery","test_titan_objects","test_titan_exact_review","test_titan_literal_compare","test_titan_profession_evidence","test_titan_official_sources","test_titan_esco_evidence_registry","test_esco_activity_filter","test_titan_web_source_registry","test_standalone_catalogue","test_titan_dataflow","test_titan_storage","test_quality_budget")
+TITAN_SELFTEST_SUITES=("test_titan_queue","test_titan_intelligence",*TITAN_INNOVATION_SHARDS,"test_titan_discovery","test_titan_objects","test_titan_exact_review","test_titan_literal_compare","test_titan_profession_evidence","test_titan_official_sources","test_titan_onet_sources","test_titan_esco_evidence_registry","test_esco_activity_filter","test_titan_web_source_registry","test_standalone_catalogue","test_titan_dataflow","test_titan_typed_ratio","test_titan_storage","test_quality_budget")
 
 def titan_selftest_targets(name):
     return TITAN_INNOVATION_SHARDS.get(name,(name,))
@@ -1510,11 +1513,12 @@ def titan_plan(settings=None):
                     source_results=titan_profession_evidence.sync_all(db,ROOT,should_continue=lambda:not control_api.stage_pressure(STATE))
                     report["rome_activity_evidence"]=source_results["rome"]
                     report["esco_activity_evidence"]=source_results["esco"]
+                    report["onet_activity_evidence"]=source_results["onet"]
                     report["web_economic_context"]=source_results["web_cpa"]
                 except (OSError,ValueError,TypeError,KeyError,sqlite3.Error) as e:
                     report["rome_activity_evidence"]={"status":"deferred","error":type(e).__name__}
             else:
-                for name in ("rome_activity_evidence","esco_activity_evidence","web_economic_context"):report[name]={"status":"resource_deferred"}
+                for name in ("rome_activity_evidence","esco_activity_evidence","onet_activity_evidence","web_economic_context"):report[name]={"status":"resource_deferred"}
             if not report['discovery'].get('source_missing') or not report["occupation_discovery"].get("source_missing"):
                 report["researched_discovery"]=titan_discovery.register_researched_needs(db)
                 report["autonomous_discovery"]=titan_discovery.register_autonomous_needs(db)
@@ -1529,13 +1533,14 @@ def titan_plan(settings=None):
         # pending model reviews; it can progress while Ollama is deferred.
         formal_limits=budget("formal_design",settings)
         if formal_limits["batch"] and control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,'discovery') and control_api.enabled(settings,'innovation_evaluation') and not control_api.stage_pressure(STATE):
-            import titan_dataflow_source,titan_local_design
+            import titan_dataflow_source,titan_typed_ratio_source,titan_local_design
             def formal_continue():
                 current=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
                 return control_api.enabled(current,'design_and_build') and control_api.enabled(current,'discovery') and control_api.enabled(current,'innovation_evaluation') and not control_api.stage_pressure(STATE)
             if formal_continue():
                 try:
                     staged=titan_dataflow_source.recover(db)
+                    if not staged and formal_continue():staged=titan_typed_ratio_source.recover(db)
                     formal=titan_local_design.review_pending(db,1,'formal-source-algebra-v1',formal_continue,formal_only=True)
                     report['formal_design']={'staged':staged,**formal}
                 except (OSError,ValueError,TypeError,KeyError,sqlite3.Error) as e:
@@ -1554,6 +1559,10 @@ def titan_plan(settings=None):
         if limits["batch"] and control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,'approved_build'):titan_design.seed(db)
         import titan_build,titan_queue
         titan_queue.init(db)
+        recovery_settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
+        report["interrupted_claim_recovery"]=(titan_queue.recover_interrupted(db)
+            if limits["batch"] and control_api.enabled(recovery_settings,"design_and_build") and control_api.enabled(recovery_settings,"approved_build")
+            else {"requeued":0,"review":0,"deferred":True})
         def build_enabled():
             current=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
             return control_api.enabled(current,"design_and_build") and control_api.enabled(current,"approved_build") and not control_api.stage_pressure(STATE)
@@ -1886,8 +1895,8 @@ def main():
         # Closing releases the OS lock, also after exceptions or process termination.
         with lock:
             if args.progressive:
-                import remote_diagnostics
-                with remote_diagnostics.monitor(STATE):
+                import remote_diagnostics,titan_queue
+                with titan_queue.cycle_owner(STATE,lock),remote_diagnostics.monitor(STATE):
                     result=integrated_cycle()
             else:
                 if args.build: manufacture()

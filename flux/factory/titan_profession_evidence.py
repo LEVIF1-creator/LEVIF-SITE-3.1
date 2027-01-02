@@ -196,34 +196,38 @@ def sync_all(db,root,should_continue=lambda:True):
  import titan_esco_admission as esco
  import titan_esco_evidence_registry as esco_registry
  import titan_web_source_registry as web_registry
+ import titan_onet_evidence_registry as onet_registry
  sources=Path(root)/'flux/factory/sources'
  result={}
  def safely(name,callback):
   if not should_continue():result[name]={'status':'resource_deferred'};return
   try:result[name]=callback()
   except (OSError,ValueError,TypeError,KeyError,sqlite3.Error) as exc:result[name]={'status':'deferred','error':type(exc).__name__}
- # At most 32 source rows even with all three streams active.
- safely('rome',lambda:sync(db,root,limit=16))
+ # At most 32 source profiles across all four streams, including alias batches.
+ safely('rome',lambda:sync(db,root,limit=12))
  rome_used=result['rome'].get('new_occupations',0)
  old_esco=db.execute('SELECT position FROM esco_cursor WHERE revision=?',(esco.SOURCE_SHA,)).fetchone() if db.execute("SELECT 1 FROM sqlite_master WHERE name='esco_cursor'").fetchone() else None
  prior_esco=old_esco[0] if old_esco else 0
- safely('esco',lambda:esco_registry.sync(db,sources/'esco121-fr-activities.jsonl.gz',esco.SOURCE_SHA,esco.SOURCE_COUNTS,limit=28-rome_used))
+ safely('esco',lambda:esco_registry.sync(db,sources/'esco121-fr-activities.jsonl.gz',esco.SOURCE_SHA,esco.SOURCE_COUNTS,limit=20-rome_used))
  esco_used=max(0,result['esco'].get('processed',prior_esco)-prior_esco)
- safely('web_cpa',lambda:web_registry.sync(db,sources/'cpa22-fr-economic-context.jsonl.gz',limit=32-rome_used-esco_used))
+ safely('onet',lambda:onet_registry.sync_next(db,root,limit=28-rome_used-esco_used))
+ onet_used=result['onet'].get('new_profiles',0)
+ safely('web_cpa',lambda:web_registry.sync(db,sources/'cpa22-fr-economic-context.jsonl.gz',limit=32-rome_used-esco_used-onet_used))
  return result
 
 def official_exclusion(db):
  """No official activity enters the normal heuristic or unreviewed route."""
  parts=[]
  if 'source_revision' in {x[1] for x in db.execute('PRAGMA table_info(discovery_needs)')}:
-  parts.append("AND COALESCE(n.source_revision,'') NOT LIKE 'rome63:%' AND COALESCE(n.source_revision,'') NOT LIKE 'esco121:%'")
- for table in ('rome_activity_design','esco_activity_design'):
+  parts.append("AND COALESCE(n.source_revision,'') NOT LIKE 'rome63:%' AND COALESCE(n.source_revision,'') NOT LIKE 'esco121:%' AND COALESCE(n.source_revision,'') NOT LIKE 'onet31.1:%'")
+ for table in ('rome_activity_design','esco_activity_design','onet_activity_design'):
   if db.execute('SELECT 1 FROM sqlite_master WHERE name=?',(table,)).fetchone():parts.append(f'AND NOT EXISTS (SELECT 1 FROM {table} od WHERE od.need_id=n.id)')
  return ' '.join(parts)
 
 def is_official(db,key):
  import titan_esco_admission as esco
- if is_rome_official(db,key) or esco.is_official(db,key):return True
+ import titan_onet_admission as onet
+ if is_rome_official(db,key) or esco.is_official(db,key) or onet.is_official(db,key):return True
  if 'source_revision' in {x[1] for x in db.execute('PRAGMA table_info(discovery_needs)')}:
   row=db.execute('SELECT source_revision FROM discovery_needs WHERE id=?',(key,)).fetchone()
   return bool(row and isinstance(row[0],str) and row[0].startswith('rome63:'))
@@ -231,7 +235,9 @@ def is_official(db,key):
 
 def source_context(db,key):
  import titan_esco_admission as esco
+ import titan_onet_admission as onet
  try:
+  if onet.is_official(db,key):return onet.source_context(db,key,onet.SOURCE_PATH)
   if esco.is_official(db,key):return esco.source_context(db,key,esco.SOURCE_PATH)
   return rome_source_context(db,key)
  except (OSError,ValueError,TypeError,KeyError,sqlite3.Error):return None
@@ -241,8 +247,14 @@ def source_turn(db):
  db.execute("INSERT OR IGNORE INTO official_source_turn VALUES(1,'rome')")
  return db.execute('SELECT next_source FROM official_source_turn WHERE singleton=1').fetchone()[0]
 
+def onet_due(db):
+ db.execute('CREATE TABLE IF NOT EXISTS official_onet_slot(singleton INTEGER PRIMARY KEY CHECK(singleton=1),other_attempts INTEGER NOT NULL CHECK(other_attempts BETWEEN 0 AND 2))')
+ db.execute('INSERT OR IGNORE INTO official_onet_slot VALUES(1,0)')
+ return db.execute('SELECT other_attempts FROM official_onet_slot WHERE singleton=1').fetchone()[0]>=2
+
 def queued_candidate(db):
  import titan_esco_admission as esco
+ import titan_onet_admission as onet
  # Resume a queued source first (including an interrupted original ROME task).
  # An invalid/tampered queue can never be sent but cannot starve the other stream.
  def queued(table):
@@ -253,18 +265,31 @@ def queued_candidate(db):
   except (OSError,ValueError,TypeError,KeyError,sqlite3.Error):return None
  preferred=source_turn(db)
  ordered=['rome','esco'] if preferred=='rome' else ['esco','rome']
+ # Preserve the old alternating ROME/ESCO slot and give O*NET at most
+ # one ordinary opportunity after two attempts. If others exhausted, use idle.
+ ordered=(['onet']+ordered) if onet_due(db) else (ordered+['onet'])
+ def onet_candidate():
+  try:return onet.queued_candidate(db,onet.SOURCE_PATH)
+  except (OSError,ValueError,TypeError,KeyError,sqlite3.Error):return None
  existing=[kind for kind in ordered if queued(kind+'_activity_design')]
  for kind in existing+[kind for kind in ordered if kind not in existing]:
-  row=rome_queued_candidate(db) if kind=='rome' else esco_candidate()
+  row=rome_queued_candidate(db) if kind=='rome' else esco_candidate() if kind=='esco' else onet_candidate()
   if row is not None:return row
  return None
 
 def mark_attempt(db,key):
  import titan_esco_admission as esco
+ import titan_onet_admission as onet
+ if onet.is_official(db,key):
+  onet.mark_attempt(db,key);onet_due(db)
+  with db:db.execute("UPDATE official_onet_slot SET other_attempts=0 WHERE singleton=1")
+  return
  if esco.is_official(db,key):
   esco.mark_attempt(db,key);target='rome'
  elif is_rome_official(db,key):
   mark_rome_attempt(db,key);target='esco'
  else:return
- source_turn(db)
- with db:db.execute('UPDATE official_source_turn SET next_source=? WHERE singleton=1',(target,))
+ source_turn(db);onet_due(db)
+ with db:
+  db.execute('UPDATE official_source_turn SET next_source=? WHERE singleton=1',(target,))
+  db.execute('UPDATE official_onet_slot SET other_attempts=min(other_attempts+1,2) WHERE singleton=1')
