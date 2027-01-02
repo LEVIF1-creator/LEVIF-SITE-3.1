@@ -42,6 +42,8 @@ class CatalogueIntegration(unittest.TestCase):
             self.assertTrue(titan_build.run(db,root,factory.inspect,factory.privacy_gate)[0]['built'])
             archive=root/'output'/c.DIRECTORY/(c.SKU+'.zip')
             self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(),'576d9d4da52fa47324b9a02db259b91cb13a9ab6b37dee487911cd1bbbcaa17a')
+            import standalone_format as standalone
+            print('DIAG raw=',repr(str(archive.absolute())),'resolved=',repr(str(archive.resolve())), 'raw_equal=',archive.resolve()==archive.absolute(),'hash=',hashlib.sha256(archive.read_bytes()).hexdigest(),'size=',archive.stat().st_size,'guard_raw=',standalone.current_digest(archive),'guard_canonical=',standalone.current_digest(archive.resolve()),'source=',c.source_snapshot(),'verified=',c.verified_identity(db),'queue=',db.execute("select state,artifact_sha256 from titan_tasks").fetchall(),flush=True)
             self.assertEqual(i.metrics(db,root,{})['manufactured_standalone_sites'],1)
             self.assertEqual(titan_build.run(db,root,factory.inspect,factory.privacy_gate),[])
             # Local cycle exercises stock qualification and public metadata, without publishing.
@@ -101,6 +103,8 @@ let m=render(p);assert.match(m.steps.children[0].textContent,/CONFIGURER/);asser
             archive=state/'output'/c.DIRECTORY/(c.SKU+'.zip')
             self.assertTrue(archive.exists())
             with closing(sqlite3.connect(state/'titan-queue.db')) as db:
+                import standalone_format as standalone
+                print('DIAG raw=',repr(str(archive.absolute())),'resolved=',repr(str(archive.resolve())), 'raw_equal=',archive.resolve()==archive.absolute(),'hash=',hashlib.sha256(archive.read_bytes()).hexdigest(),'size=',archive.stat().st_size,'guard_raw=',standalone.current_digest(archive),'guard_canonical=',standalone.current_digest(archive.resolve()),'source=',c.source_snapshot(),'verified=',c.verified_identity(db),'queue=',db.execute("select state,artifact_sha256 from titan_tasks").fetchall(),flush=True)
                 self.assertEqual(i.metrics(db,state,{})['manufactured_standalone_sites'],1)
                 self.assertEqual(db.execute('select count(*) from titan_tasks where state="built"').fetchone()[0],1)
             digest=hashlib.sha256(archive.read_bytes()).hexdigest()
