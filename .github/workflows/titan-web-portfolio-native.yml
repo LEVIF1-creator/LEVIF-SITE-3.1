@@ -1,0 +1,25 @@
+name: TITAN portfolio native isolated
+on:
+  push:
+    branches: [flux-titan-internal-web-portfolio-20270102]
+    paths: ['.github/workflows/titan-web-portfolio-native.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: flux/factory
+        run: |
+          python - <<'PY'
+          import titan_web_domain_index as w
+          p,m=w.manifest()
+          for part in m['parts']:
+              for d in w.rows(p,part):
+                  if d['id']=='photographe':
+                      print('PHOTO_SHARD',part['file'],'SHA',w.digest(w.canonical(d)),'ROW',w.canonical(d).decode())
+          PY
