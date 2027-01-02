@@ -2112,7 +2112,8 @@
         "M1505",
         "M1619",
         "M1801",
-        "M1805"
+        "M1805",
+        "M1830"
       ],
       "description": "Compte les observations connues et inconnues par groupe et unité, puis calcule la fraction exacte des statuts déclarés correspondants. Aucune classification ni décision automatique."
     },
