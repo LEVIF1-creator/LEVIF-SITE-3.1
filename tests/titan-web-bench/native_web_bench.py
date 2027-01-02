@@ -1,6 +1,6 @@
 """One disposable browser proof of the lab capability, not a factory release."""
 from pathlib import Path
-import copy,os,sys,socket,tempfile,subprocess
+import copy,os,sys,socket,tempfile,subprocess,json
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'flux'/'factory'))
 import browser_acceptance as b
 import web_catalogue_contract as w
@@ -12,7 +12,7 @@ def main():
     cfg['items'] += [{'id':f'X{i:02}','name':f'Objet de test {i:02}','category':'Décoration','description':'Échantillon fictif','availability':'available' if i%2==0 else 'unknown'} for i in range(25)]
     cfg['items'][0]['description']='</script><img src=x onerror=alert(1)>'
     with tempfile.TemporaryDirectory(prefix='titan-web-bench-') as name:
-        root=Path(name).resolve();page=w.write_site(cfg,root/'index.html')
+        root=Path(name).resolve();editor=root/'CONFIGURER.html';editor.write_text(w.compile_configurator(),encoding='utf8');page=None
         with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
         proc=subprocess.Popen([path,'--port='+str(port),'--allowed-ips=127.0.0.1'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         driver=b.Driver(f'http://127.0.0.1:{port}')
@@ -31,6 +31,18 @@ def main():
                 d=root/('mobile' if mobile else 'desktop');d.mkdir()
                 version=driver.start(d,mobile)
                 try:
+                    if not mobile:
+                        driver.goto(editor.as_uri())
+                        driver.click('build-site')
+                        assert 'Invalide' in driver.script('return document.getElementById("status").textContent')
+                        def put_config(value):
+                            driver.script('const el=document.getElementById("config");el.value=arguments[0];el.dispatchEvent(new Event("input",{bubbles:true}))',value)
+                        put_config(json.dumps(dict(cfg,items=cfg['items']+[cfg['items'][0]]),ensure_ascii=False))
+                        driver.click('verify');assert 'Invalide' in driver.script('return document.getElementById("status").textContent')
+                        put_config(json.dumps(cfg,ensure_ascii=False));driver.click('verify');assert '28 article(s)' in driver.script('return document.getElementById("status").textContent')
+                        driver.click('confirm');driver.click('build-site')
+                        page=d/'index.html';b.wait_for(lambda:page.is_file() and page.stat().st_size>0,'complete generated catalogue file')
+                    assert page is not None
                     driver.goto(page.as_uri());b.wait_for(lambda:count()=='28 article(s) trouvé(s)','all cards')
                     assert cards()==12
                     driver.click('next');b.wait_for(lambda:'Page 2 / 3' in driver.script('return document.getElementById("page").textContent'),'page 2')

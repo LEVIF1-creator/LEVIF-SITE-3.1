@@ -77,3 +77,46 @@ if __name__=="__main__":
     ap=argparse.ArgumentParser();ap.add_argument("config",type=pathlib.Path);ap.add_argument("output",type=pathlib.Path);a=ap.parse_args()
     if a.config.stat().st_size>1_000_000:raise SystemExit("Configuration trop volumineuse")
     write_site(json.loads(a.config.read_bytes()),a.output)
+
+# Buyer-side configuration is packaging of the SAME visitor capability, not a
+# separate product identity. File export only; no external store or checkout.
+CONFIG_JS=r"""'use strict';
+const $=id=>document.getElementById(id);
+const keys=(o,k)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===k.length&&k.every(x=>Object.hasOwn(o,x));
+const text=(s,n,empty=false)=>typeof s==='string'&&s.length<=n&&s===s.trim()&&(empty||s.length>0)&&!/[\u0000-\u001f\u007f]/.test(s);
+function normalize(raw){
+ if(typeof raw!=='string'||new TextEncoder().encode(raw).length>1000000)throw Error('Configuration trop volumineuse.');
+ const c=JSON.parse(raw);
+ if(!keys(c,['schema','draft','brand','items'])||c.schema!==1||typeof c.draft!=='boolean'||!text(c.brand,80)||!Array.isArray(c.items)||c.items.length<1||c.items.length>1000)throw Error('Configuration invalide.');
+ const seen=new Set();
+ for(const r of c.items){
+  if(!keys(r,['id','name','category','description','availability'])||typeof r.id!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,47}$/.test(r.id)||seen.has(r.id)||!text(r.name,100)||!text(r.category,60)||!text(r.description,500,true)||!['available','unavailable','unknown'].includes(r.availability))throw Error('Article invalide ou dupliqué.');
+  seen.add(r.id);
+ }
+ return c;
+}
+function download(name,data,type){const u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+function checked(){if(!$('confirm').checked)throw Error('Confirmez votre identité et les informations déclarées.');const c=normalize($('config').value);if(/^exemple fictif/i.test(c.brand))throw Error('Remplacez l’identité fictive.');return {...c,draft:false};}
+$('config').value=JSON.stringify(JSON.parse($('example-data').textContent),null,2);
+$('config').addEventListener('input',()=>{$('confirm').checked=false;$('status').textContent='Configuration modifiée. Vérifiez puis confirmez.';});
+$('verify').addEventListener('click',()=>{try{const c=normalize($('config').value);$('status').textContent=c.items.length+' article(s) valide(s).';}catch(e){$('status').textContent='Invalide : '+e.message;}});
+$('export-config').addEventListener('click',()=>{try{const c=normalize($('config').value);download('catalogue-config.json',JSON.stringify(c,null,2),'application/json');$('status').textContent='Configuration locale exportée.';}catch(e){$('status').textContent='Invalide : '+e.message;}});
+$('build-site').addEventListener('click',()=>{try{
+ const c=checked();const marker='__FLUX_'+'CATALOGUE_DATA__';
+ const base=new TextDecoder().decode(Uint8Array.from(atob('__TEMPLATE_BASE64__'),x=>x.charCodeAt(0)));
+ if(base.split(marker).length!==2)throw Error('Modèle invalide.');
+ const raw=JSON.stringify(c).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
+ download('index.html',base.replace(marker,()=>raw),'text/html;charset=utf-8');$('status').textContent='Site exporté. Vérifiez-le avant hébergement.';
+ }catch(e){$('status').textContent='Invalide : '+e.message;}});
+"""
+def compile_configurator():
+    import base64
+    marker='__FLUX_CATALOGUE_DATA__'
+    html_site=compile_site(DEF)
+    raw=json.dumps(DEF,ensure_ascii=False).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
+    if html_site.count(raw)!=1:raise ValueError("configuration marker mismatch")
+    template=html_site.replace(raw,marker,1)
+    script=CONFIG_JS.replace('__TEMPLATE_BASE64__',base64.b64encode(template.encode()).decode())
+    digest=base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+    csp="default-src 'none'; script-src 'sha256-"+digest+"'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'"
+    return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="{html.escape(csp,quote=True)}"><title>Configuration de votre catalogue</title><style>{STYLE}textarea{{width:100%;height:380px;padding:12px;font-family:monospace;font-size:14px}}.bar{{display:flex;flex-wrap:wrap;gap:8px}}</style></head><body><main><h1>Configurer mon catalogue</h1><p>Modifiez la configuration fictive. Les données restent sur votre appareil. Le site exporté ne transmet ni commande ni paiement ; la disponibilité est déclarée, non synchronisée.</p><label for="config">Configuration JSON (exemple modifiable)</label><textarea id="config" spellcheck="false"></textarea><p><label><input id="confirm" type="checkbox">Je confirme l'identité et les informations réelles de mon catalogue.</label></p><div class="bar"><button id="verify" type="button">Vérifier</button><button id="export-config" type="button">Sauvegarder JSON</button><button id="build-site" type="button">Créer mon index.html</button></div><p id="status" role="status" aria-live="polite"></p></main><script type="application/json" id="example-data">{raw}</script><script>{script}</script></body></html>"""
