@@ -20,3 +20,6 @@ jobs:
       - name: Native Windows exact integration and quote regression
         working-directory: flux/factory
         run: python -m unittest -v test_standalone_catalogue test_titan_innovation.InnovationTests.test_autonomous_independent_quote_site_and_app_share_one_queue_not_one_function
+      - name: Native Chrome exact integrated catalogue desktop and mobile
+        working-directory: flux/factory
+        run: python _ci_test_catalogue_browser.py
