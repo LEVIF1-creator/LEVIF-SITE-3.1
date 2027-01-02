@@ -2,12 +2,14 @@
 import standalone_format as app
 import standalone_web as web
 import standalone_catalogue as catalogue
+import standalone_portfolio as portfolio
 
-MODULES={m.KIND:m for m in (app,web,catalogue)}
+MODULES={m.KIND:m for m in (app,web,catalogue,portfolio)}
 KINDS=frozenset(MODULES)
 GENERATORS=frozenset(m.GENERATOR for m in MODULES.values())
 SKUS={m.SKU:m for m in MODULES.values()}
-CASES={app.KIND:12,web.KIND:web.CASES,catalogue.KIND:catalogue.CASES}
+CASES={app.KIND:12,web.KIND:web.CASES,catalogue.KIND:catalogue.CASES,portfolio.KIND:portfolio.CASES}
+SOURCE_ONLY_KINDS=frozenset(k for k,m in MODULES.items() if callable(getattr(m,'admit',None)) and callable(getattr(m,'source_verified',None)))
 
 def module(kind):
     return MODULES[kind]

@@ -543,6 +543,10 @@ def exact_metadata():
         # Preserve a previously reviewed description if the workflow is already present.
         default='Allocation de ressources — request id' if workflow=='DYNAMIC-ALLOCATION' else workflow.replace('-',' ').capitalize()
         result.setdefault(profile['sku'],(title,desc,default,profile['archive_sha256']))
+    from titan_innovation import exact_compiler_metadata
+    for sku,copy in exact_compiler_metadata().items():
+        if sku in result and result[sku]!=copy:raise ValueError('conflicting exact compiler metadata')
+        result[sku]=copy
     return result
 
 MAKE_LEGACY_COPY='Édition Make du calcul métier FLUX. Le moteur et ses exemples sont vérifiés hors ligne ; import et exécution dans Make restent à valider. Aucun envoi ni connexion externe préconfigurés.'

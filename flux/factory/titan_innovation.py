@@ -18,6 +18,28 @@ FIELDS={**{kind:() for kind in formats.KINDS},'dataflow':('program',),'typed_rat
 def compiler_for(kind):
     return formats.compiler(kind) if kind in formats.KINDS else COMPILERS[kind]
 
+def exact_compiler_metadata():
+    """Validated metadata providers on trusted compiler modules, not a SKU list.
+
+    Future compiler updates can declare canonical copy once; factory, merge,
+    partition and migration consume exactly the same identity and description.
+    No model-supplied text, title matching, market or commercial admission.
+    """
+    import sys
+    result={}
+    modules={getattr(c,'__module__','') for c in COMPILERS.values()}
+    for module_name in sorted(modules):
+        provider=getattr(sys.modules.get(module_name),'public_metadata_contracts',None)
+        if provider is None:continue
+        for spec,title,description in provider():
+            if not isinstance(spec,dict) or spec.get('kind') not in COMPILERS or getattr(COMPILERS[spec['kind']],'__module__','')!=module_name or set(spec)!={'kind',*FIELDS[spec['kind']]}:raise ValueError('invalid compiler copy contract')
+            if not all(isinstance(v,str) and v.strip()==v and 0<len(v)<=500 and not any(ord(ch)<32 for ch in v) for v in (title,description)):raise ValueError('invalid compiler copy')
+            raw=json.dumps(spec,sort_keys=True,separators=(',',':'))
+            sku='FLUX-PY-INNOV-'+hashlib.sha256(raw.encode()).hexdigest().upper()
+            if sku in result:raise ValueError('duplicate compiler copy')
+            result[sku]=(title,description,title)
+    return result
+
 def init(db):
     db.execute("""CREATE TABLE IF NOT EXISTS innovation_needs(
     id TEXT PRIMARY KEY, contract TEXT NOT NULL, evidence TEXT NOT NULL,
@@ -190,7 +212,7 @@ def capability_verified(db,key,spec,definition=None):
     if spec.get("kind") in formats.KINDS:
         kind=spec["kind"];format_module=formats.module(kind)
         if spec!=format_module.CONTRACT or key!=format_module.IDENTITY:return False
-        if kind=="catalogue_browse" and not format_module.source_verified(db):return False
+        if kind in formats.SOURCE_ONLY_KINDS and not format_module.source_verified(db):return False
         row=db.execute("SELECT validator,code_sha256,cases,valid_cases FROM capability_reviews WHERE id=?",(key,)).fetchone()
         cases=formats.CASES[kind]
         return bool(row and row[0]==format_module.VALIDATOR and row[1]==format_module.version() and row[2:]==(cases,cases))
@@ -251,7 +273,7 @@ def evaluate_pending(db,state,limit=10,priority_keys=()):
     # Existing certificates are immutable evidence. Revalidate a stale proof
     # rather than leaving its design silently approved but impossible to build.
     stale=[]
-    for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved' AND (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%' OR contract LIKE '%\"kind\":\"dataflow\"%' OR contract LIKE '%\"kind\":\"typed_ratio\"%' OR contract LIKE '%\"kind\":\"histogram\"%' OR contract LIKE '%\"kind\":\"sequence_gap\"%' OR contract LIKE '%\"kind\":\"terminology\"%' OR contract LIKE '%\"kind\":\"capacity_assignment\"%' OR contract LIKE '%\"kind\":\"error_budget\"%' OR contract LIKE '%\"kind\":\"restore_evidence\"%' OR contract LIKE '%\"kind\":\"ticket_classifier\"%' OR contract LIKE '%\"kind\":\"price_grid\"%' OR contract LIKE '%\"kind\":\"complaint_queue\"%' OR contract LIKE '%\"kind\":\"channel_contribution\"%' OR contract LIKE '%\"kind\":\"rental_rotation\"%' OR contract LIKE '%\"kind\":\"recipe_cost\"%' OR contract LIKE '%\"kind\":\"handover_app\"%' OR contract LIKE '%\"kind\":\"quote_site\"%' OR contract LIKE '%\"kind\":\"catalogue_browse\"%') ORDER BY id"):
+    for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved' AND (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%' OR contract LIKE '%\"kind\":\"dataflow\"%' OR contract LIKE '%\"kind\":\"typed_ratio\"%' OR contract LIKE '%\"kind\":\"histogram\"%' OR contract LIKE '%\"kind\":\"sequence_gap\"%' OR contract LIKE '%\"kind\":\"terminology\"%' OR contract LIKE '%\"kind\":\"capacity_assignment\"%' OR contract LIKE '%\"kind\":\"error_budget\"%' OR contract LIKE '%\"kind\":\"restore_evidence\"%' OR contract LIKE '%\"kind\":\"ticket_classifier\"%' OR contract LIKE '%\"kind\":\"price_grid\"%' OR contract LIKE '%\"kind\":\"complaint_queue\"%' OR contract LIKE '%\"kind\":\"channel_contribution\"%' OR contract LIKE '%\"kind\":\"rental_rotation\"%' OR contract LIKE '%\"kind\":\"recipe_cost\"%' OR contract LIKE '%\"kind\":\"handover_app\"%' OR contract LIKE '%\"kind\":\"quote_site\"%' OR contract LIKE '%\"kind\":\"catalogue_browse\"%' OR contract LIKE '%\"kind\":\"photo_portfolio\"%') ORDER BY id"):
         if not capability_verified(db,key,json.loads(raw)):
             stale.append(key)
             if len(stale)>=limit:break
@@ -260,7 +282,7 @@ def evaluate_pending(db,state,limit=10,priority_keys=()):
     eligible="status='review_required' AND NOT EXISTS (SELECT 1 FROM innovation_eval_retry r WHERE r.id=innovation_needs.id AND r.retry_after>?)"
     import shutil
     if not shutil.which("node"):
-        eligible+=" AND contract NOT LIKE '%\"kind\":\"handover_app\"%' AND contract NOT LIKE '%\"kind\":\"quote_site\"%' AND contract NOT LIKE '%\"kind\":\"catalogue_browse\"%'"
+        eligible+=" AND contract NOT LIKE '%\"kind\":\"handover_app\"%' AND contract NOT LIKE '%\"kind\":\"quote_site\"%' AND contract NOT LIKE '%\"kind\":\"catalogue_browse\"%' AND contract NOT LIKE '%\"kind\":\"photo_portfolio\"%'"
     # Trusted registry IDs get technical evaluation first, not automatic approval.
     rows=[]
     for key in dict.fromkeys(priority_keys):
@@ -354,9 +376,9 @@ def auto_review(db,curated_rules,curated_aggregates,limit=100,curated_integrity=
     has_discovery=db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='discovery_needs'").fetchone()
     def linked_pipeline(key,raw):
         spec=json.loads(raw)
-        if spec.get("kind")=="catalogue_browse":
-            import standalone_catalogue as catalogue
-            return key==catalogue.IDENTITY and catalogue.source_verified(db) and capability_verified(db,key,spec)
+        if spec.get("kind") in formats.SOURCE_ONLY_KINDS:
+            module=formats.module(spec["kind"])
+            return key==module.IDENTITY and module.source_verified(db) and capability_verified(db,key,spec)
         if not has_discovery:return False
         if spec.get("kind") in ("dataflow","typed_ratio"):return capability_verified(db,key,spec)
         if spec.get("kind") not in ("pipeline","audit","reconcile","formula","group_formula","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue","channel_contribution","rental_rotation","recipe_cost",*formats.KINDS):return False
@@ -422,7 +444,7 @@ def auto_review(db,curated_rules,curated_aggregates,limit=100,curated_integrity=
             JOIN discovery_needs n ON n.id=l.need_id WHERE l.contract_id=? LIMIT 1""",(key,)).fetchone())
     if has_discovery:
         with db:
-            for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='business_review_pending' AND (contract LIKE '%\"kind\":\"pipeline\"%' OR contract LIKE '%\"kind\":\"audit\"%' OR contract LIKE '%\"kind\":\"reconcile\"%' OR (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%' OR contract LIKE '%\"kind\":\"dataflow\"%' OR contract LIKE '%\"kind\":\"typed_ratio\"%' OR contract LIKE '%\"kind\":\"histogram\"%' OR contract LIKE '%\"kind\":\"sequence_gap\"%' OR contract LIKE '%\"kind\":\"terminology\"%' OR contract LIKE '%\"kind\":\"capacity_assignment\"%' OR contract LIKE '%\"kind\":\"error_budget\"%' OR contract LIKE '%\"kind\":\"restore_evidence\"%' OR contract LIKE '%\"kind\":\"ticket_classifier\"%' OR contract LIKE '%\"kind\":\"price_grid\"%' OR contract LIKE '%\"kind\":\"complaint_queue\"%' OR contract LIKE '%\"kind\":\"channel_contribution\"%' OR contract LIKE '%\"kind\":\"rental_rotation\"%' OR contract LIKE '%\"kind\":\"recipe_cost\"%' OR contract LIKE '%\"kind\":\"handover_app\"%' OR contract LIKE '%\"kind\":\"quote_site\"%' OR contract LIKE '%\"kind\":\"catalogue_browse\"%'))").fetchall():
+            for key,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='business_review_pending' AND (contract LIKE '%\"kind\":\"pipeline\"%' OR contract LIKE '%\"kind\":\"audit\"%' OR contract LIKE '%\"kind\":\"reconcile\"%' OR (contract LIKE '%\"kind\":\"formula\"%' OR contract LIKE '%\"kind\":\"group_formula\"%' OR contract LIKE '%\"kind\":\"dataflow\"%' OR contract LIKE '%\"kind\":\"typed_ratio\"%' OR contract LIKE '%\"kind\":\"histogram\"%' OR contract LIKE '%\"kind\":\"sequence_gap\"%' OR contract LIKE '%\"kind\":\"terminology\"%' OR contract LIKE '%\"kind\":\"capacity_assignment\"%' OR contract LIKE '%\"kind\":\"error_budget\"%' OR contract LIKE '%\"kind\":\"restore_evidence\"%' OR contract LIKE '%\"kind\":\"ticket_classifier\"%' OR contract LIKE '%\"kind\":\"price_grid\"%' OR contract LIKE '%\"kind\":\"complaint_queue\"%' OR contract LIKE '%\"kind\":\"channel_contribution\"%' OR contract LIKE '%\"kind\":\"rental_rotation\"%' OR contract LIKE '%\"kind\":\"recipe_cost\"%' OR contract LIKE '%\"kind\":\"handover_app\"%' OR contract LIKE '%\"kind\":\"quote_site\"%' OR contract LIKE '%\"kind\":\"catalogue_browse\"%' OR contract LIKE '%\"kind\":\"photo_portfolio\"%'))").fetchall():
                 if linked_pipeline(key,raw):
                     db.execute("UPDATE innovation_needs SET status='fixture_passed' WHERE id=?",(key,))
     rows=db.execute("SELECT id,contract FROM innovation_needs WHERE status='fixture_passed' ORDER BY id LIMIT ?",(min(1000,max(1,limit)),)).fetchall()
@@ -590,38 +612,10 @@ def capability_memory(db,need_id,occupation="",allow_transfer=False):
         item={"expression":failed["expression"],"reason":reason}
         if failed.get("kind")=="group_formula":item["reduction"]=failed["reduction"]
         rejected.append(item)
-    known=[]
-    columns={r[1] for r in db.execute("PRAGMA table_info(discovery_needs)")}
-    if occupation and "occupation" in columns:
-        rows=db.execute("""SELECT DISTINCT i.id,i.contract FROM discovery_needs n
-            JOIN discovery_contract_links l ON l.need_id=n.id
-            JOIN innovation_needs i ON i.id=l.contract_id
-            JOIN capability_reviews r ON r.id=i.id
-            WHERE n.occupation=? AND i.status='design_approved' AND i.contract LIKE '%"kind":"formula"%'
-            ORDER BY i.id LIMIT 12""",(occupation,))
-        for key,raw in rows:
-            spec=json.loads(raw)
-            if spec.get("kind")=="formula" and capability_verified(db,key,spec):
-                known.append({"expression":spec["expression"],"handle":"c"+str(len(known)+1),"contract_id":key})
-            if len(known)>=3:break
+    import titan_capability_scheduler as scheduler
+    known,transferred=scheduler.menu(db,need_id,occupation,allow_transfer,capability_verified)
     memory={"previous_rejections":rejected,"certified_calculations_same_occupation":known}
-    # Arithmetic is reusable across professions, not the original business
-    # meaning. Transfer only in reviewed mode, cap the combined menu at three,
-    # and keep provenance distinct. A current certificate is required again
-    # during expansion, and the flattened result gets its own full validation.
-    if allow_transfer and occupation and len(known)<3:
-        transferred=[]
-        seen={x["contract_id"] for x in known}
-        for key,raw in db.execute("""SELECT i.id,i.contract FROM innovation_needs i
-              JOIN capability_reviews r ON r.id=i.id
-              WHERE i.status='design_approved' AND i.contract LIKE '%"kind":"formula"%'
-              ORDER BY i.id LIMIT 24"""):
-            if key in seen:continue
-            spec=json.loads(raw)
-            if spec.get("kind")!="formula" or not capability_verified(db,key,spec):continue
-            transferred.append({"expression":spec["expression"],"handle":"c"+str(len(known)+len(transferred)+1),"contract_id":key})
-            if len(known)+len(transferred)>=3:break
-        if transferred:memory["certified_transferable_arithmetic"]=transferred
+    if transferred:memory["certified_transferable_arithmetic"]=transferred
     return memory
 
 

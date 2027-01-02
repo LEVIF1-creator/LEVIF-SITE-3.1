@@ -197,13 +197,14 @@ def sync_all(db,root,should_continue=lambda:True):
  import titan_esco_evidence_registry as esco_registry
  import titan_web_source_registry as web_registry
  import titan_onet_evidence_registry as onet_registry
+ import titan_source_relations as relations
  sources=Path(root)/'flux/factory/sources'
  result={}
  def safely(name,callback):
   if not should_continue():result[name]={'status':'resource_deferred'};return
   try:result[name]=callback()
   except (OSError,ValueError,TypeError,KeyError,sqlite3.Error) as exc:result[name]={'status':'deferred','error':type(exc).__name__}
- # At most 32 source profiles across all four streams, including alias batches.
+ # At most 32 source records across all streams, including alias batches and crosswalk context.
  safely('rome',lambda:sync(db,root,limit=12))
  rome_used=result['rome'].get('new_occupations',0)
  old_esco=db.execute('SELECT position FROM esco_cursor WHERE revision=?',(esco.SOURCE_SHA,)).fetchone() if db.execute("SELECT 1 FROM sqlite_master WHERE name='esco_cursor'").fetchone() else None
@@ -212,7 +213,20 @@ def sync_all(db,root,should_continue=lambda:True):
  esco_used=max(0,result['esco'].get('processed',prior_esco)-prior_esco)
  safely('onet',lambda:onet_registry.sync_next(db,root,limit=28-rome_used-esco_used))
  onet_used=result['onet'].get('new_profiles',0)
- safely('web_cpa',lambda:web_registry.sync(db,sources/'cpa22-fr-economic-context.jsonl.gz',limit=32-rome_used-esco_used-onet_used))
+ available=32-rome_used-esco_used-onet_used
+ # Two context-only relations in the ordinary source budget, with unused CPA
+ # slots redistributed after the independent economic classification completes.
+ relations_done=bool(db.execute("SELECT 1 FROM sqlite_master WHERE name='relationship_cursors'").fetchone() and db.execute('SELECT count(*) FROM relationship_cursors WHERE complete=1').fetchone()[0]==2)
+ reserve=0 if relations_done else min(2,max(0,available-1))
+ old_web=db.execute('SELECT position FROM web_cpa_cursor WHERE source_revision=?',(web_registry.SOURCE_SHA,)).fetchone() if db.execute("SELECT 1 FROM sqlite_master WHERE name='web_cpa_cursor'").fetchone() else None
+ prior_web=old_web[0] if old_web else 0
+ safely('web_cpa',lambda:web_registry.sync(db,sources/'cpa22-fr-economic-context.jsonl.gz',limit=available-reserve))
+ web_used=max(0,result['web_cpa'].get('processed',prior_web)-prior_web)
+ if relations_done:
+  result['crosswalk_context']=relations.metrics(db)
+ elif available>web_used:
+  safely('crosswalk_context',lambda:relations.sync_next(db,root,limit=available-web_used))
+ else:result['crosswalk_context']={'status':'budget_deferred'}
  return result
 
 def official_exclusion(db):

@@ -16,7 +16,18 @@ def prove(raw,context):
   group,event='zone de revue','dossier de revue déclaré clôturé'
  elif job=='I1325' and title==['proportion','de','dossiers','classés','par','portefeuille'] and benefit==['calculer','le','taux','de','statuts','administratifs','déclarés','classés','sans','valider','le','contenu']:
   group,event='portefeuille administratif déclaré','dossier déclaré classé'
- else:raise ValueError('source semantics outside binary measure grammar')
+ else:
+  # Independent token proof, no job identifiers or call to admission parser.
+  # Preserve earlier certificates above, then prove a full literal grammatical
+  # clause and a mutually consistent aggregation group and classification event.
+  if len(title)<6 or title[:3]!=['proportion','de','dossiers'] or title.count('classés')!=1:raise ValueError('unknown classified measure')
+  at=title.index('classés');qualifier=title[3:at];group_words=title[at+2:]
+  if not 1<=len(group_words)<=5 or title[at+1:at+2]!=['par'] or qualifier and (qualifier[0]!='de' or not 2<=len(qualifier)<=6):raise ValueError('unknown group or dossier role')
+  if benefit[:7] not in (['calculer','la','part','des','statuts','déclarés','classés'],['calcule','la','part','des','statuts','déclarés','classés']):raise ValueError('unknown benefit literal')
+  tails=([],['sans','agir','sur','un','dossier'],['sans','agir','sur','les','dossiers'],['sans','modifier','ni','valider','un','dossier'],['sans','créer','ni','modifier','de','statut'],['aucun','contrôle','de','contenu','ni','modification','de','statut'],['aucun','suivi','individuel','ni','modification'],['sans','interagir','avec','des','équipements'])
+  if benefit[7:] not in tails:raise ValueError('ambiguous condition')
+  group='groupe déclaré : '+' '.join(group_words);event='dossier'+(' '+' '.join(qualifier) if qualifier else '')+' déclaré classé'
+  if max(len(group),len(event))>80:raise ValueError('unbounded role')
  expected_mapping={'input_roles':[event],'result_role':'proportion exacte des statuts déclarés connus','group_role':group,'unit_role':'unité identique déclarée','trace_role':'statut explicitement observé'}
  x=json.loads(raw);p=x.get('program',{})
  if set(x)!={'kind','program'} or x['kind']!='typed_ratio' or set(p)!={'schema','algebra','domains'} or p['schema']!=1 or p['domains']!={'a':'binary_declared'}:raise ValueError('typed proof schema')

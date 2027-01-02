@@ -193,7 +193,8 @@ class PartitionTests(unittest.TestCase):
         from profession_next_workflows import exact_metadata,enrich,LEGACY_CUSTOMER_COPY
         metadata=exact_metadata()
         from build_utilities import PROFESSION_WORKFLOW_GUIDES
-        self.assertEqual(len(metadata),len(PROFESSION_WORKFLOW_GUIDES)+len(LEGACY_CUSTOMER_COPY)+11)
+        from titan_innovation import exact_compiler_metadata
+        self.assertEqual(len(metadata),len(PROFESSION_WORKFLOW_GUIDES)+len(LEGACY_CUSTOMER_COPY)+11+len(exact_compiler_metadata()))
         sku='FLUX-PY-INNOV-34FDCAA5AA2A849E655DD2CA8501DF7F233DB8066AC7F506A28F4045FA2C81E9'
         self.assertIn(sku,metadata)
         row={'sku':sku,'title':'Logistics fefo lot allocation','brand':'LEVIF FLUX','family':'Python','status':'fixture_tested','payment_enabled':False,'sha256':'a'*64,'price_cents':3900,'occupation_codes':['N1209'],'technical_evidence':{'runtime_ms':15}}
@@ -223,7 +224,8 @@ class PartitionTests(unittest.TestCase):
         curated={'FLUX-PY-INNOV-'+hashlib.sha256(json.dumps({'kind':'curated','workflow':name},sort_keys=True,separators=(',',':')).encode()).hexdigest().upper() for name in PROFESSION_WORKFLOW_GUIDES}
         historical={legacy.PROFILES[name]['sku'] for name in LEGACY_CUSTOMER_COPY}
         sequence={"FLUX-PY-INNOV-"+hashlib.sha256(json.dumps({"kind":"sequence_gap"},sort_keys=True,separators=(",",":")).encode()).hexdigest().upper()}
-        self.assertEqual(set(metadata),curated|historical|sequence|{"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"terminology"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"capacity_assignment"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"error_budget"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"restore_evidence"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"ticket_classifier"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"price_grid"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"complaint_queue"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"channel_contribution"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"rental_rotation"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"recipe_cost"}').hexdigest().upper()})
+        from titan_innovation import exact_compiler_metadata
+        self.assertEqual(set(metadata),curated|historical|sequence|set(exact_compiler_metadata())|{"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"terminology"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"capacity_assignment"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"error_budget"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"restore_evidence"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"ticket_classifier"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"price_grid"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"complaint_queue"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"channel_contribution"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"rental_rotation"}').hexdigest().upper(),"FLUX-PY-INNOV-"+hashlib.sha256(b'{"kind":"recipe_cost"}').hexdigest().upper()})
         self.assertEqual(len(historical),28)
         for name in LEGACY_CUSTOMER_COPY:
             profile=legacy.PROFILES[name];sku=profile['sku'];title,desc,default,digest=metadata[sku]
@@ -241,6 +243,19 @@ class PartitionTests(unittest.TestCase):
         enriched=enrich(row,metadata);remote=Remote([row]);cp.publish_partitioned(remote,export([enriched]),factory.merge_public_feed)
         self.assertEqual(remote.rows()[0]['description'],desc)
         with self.assertRaises(cp.PartitionError):cp.publish_partitioned(remote,export([{**enriched,'sha256':'b'*64}]),factory.merge_public_feed)
+
+    def test_canonical_compiler_metadata_partition_replay_and_spoof_refusal(self):
+        from profession_next_workflows import exact_metadata,enrich
+        from titan_innovation import exact_compiler_metadata
+        import titan_typed_ratio as r,titan_local_design as design
+        sku='FLUX-PY-INNOV-'+cp.digest(design.canonical_candidate({'kind':r.KIND,'program':r.synthesize()}).encode()).upper()
+        metadata=exact_metadata();self.assertEqual(exact_compiler_metadata()[sku],(r.TITLE,r.DESCRIPTION,r.TITLE))
+        row=p(1,sku=sku,title=r.TITLE,occupation_codes=['D1414','D1502','I1325'])
+        expected={**row,'description':r.DESCRIPTION};self.assertEqual(enrich(row,metadata),expected)
+        remote=Remote([expected]);cp.publish_partitioned(remote,export([expected]),factory.merge_public_feed);self.assertEqual(remote.rows(),[expected])
+        for bad in [{**expected,'description':'Unverified claim'},{**expected,'sku':'FLUX-PY-INNOV-'+'A'*64},{**expected,'status':'technical_candidate'},{**expected,'payment_enabled':True}]:
+            with self.assertRaises(cp.PartitionError):cp.publish_partitioned(remote,export([bad]),factory.merge_public_feed)
+        self.assertEqual(remote.rows(),[expected])
 
     def test_exact_sequence_copy_preserves_identity_and_qualification_boundary(self):
         from profession_next_workflows import exact_metadata,enrich

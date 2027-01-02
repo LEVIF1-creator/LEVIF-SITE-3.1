@@ -22,6 +22,12 @@ def canonical_program(program):
     p=algebra.canonical_program(program['algebra'])
     if p!=expected_algebra():raise ValueError('typed ratio outside reviewed compiler scope')
     return {'schema':1,'algebra':p,'domains':{'a':'binary_declared'}}
+def public_metadata_contracts():
+    """The trusted compiler declares copy by its canonical functional contract.
+    Publication never relies on the title or occupation to identify a product.
+    """
+    return [({'kind':KIND,'program':canonical_program({'schema':1,'algebra':expected_algebra(),'domains':{'a':'binary_declared'}})},TITLE,DESCRIPTION)]
+
 def examples(seed,groups):
     """Independent task oracle: count explicit states and reduce ratio exactly."""
     rng=random.Random(seed);rows=[];expected=[]

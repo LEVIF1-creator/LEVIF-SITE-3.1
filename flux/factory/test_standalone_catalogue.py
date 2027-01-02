@@ -88,6 +88,8 @@ let m=render(p);assert.match(m.steps.children[0].textContent,/CONFIGURER/);asser
             state=Path(d).resolve()
             stack.enter_context(patch.object(factory,'STATE',state))
             stack.enter_context(patch.object(factory,'titan_selftest',return_value=True))
+            import standalone_portfolio
+            stack.enter_context(patch.object(standalone_portfolio,'admit',return_value={'status':'separate_portfolio_test'}))
             stack.enter_context(patch.object(control,'resource_snapshot',return_value={'available_memory_bytes':8*control.GIB,'disk_free_bytes':15*control.GIB,'cpu_count':4,'load_per_cpu':0.0}))
             for name in ('RULE_CONTRACTS','AGGREGATE_CONTRACTS','INTEGRITY_CONTRACTS','ALLOCATION_CONTRACTS','CURATED_WORKFLOW_CONTRACTS','PROGRAMS'):
                 stack.enter_context(patch.object(build_utilities,name,{}))

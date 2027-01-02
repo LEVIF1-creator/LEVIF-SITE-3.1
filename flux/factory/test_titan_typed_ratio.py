@@ -8,7 +8,7 @@ import titan_local_design as design,titan_innovation as i,titan_discovery as dis
 class TypedRatioTests(unittest.TestCase):
  def setUp(self):
   self.db=sqlite3.connect(':memory:');i.init(self.db);design.ensure_attempt_tables(self.db)
-  self.db.execute('CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,occupation TEXT,title TEXT,benefit TEXT,source_revision TEXT)');self.db.commit();self.sources=s.source_rows()
+  self.db.execute('CREATE TABLE discovery_needs(id TEXT PRIMARY KEY,occupation TEXT,title TEXT,benefit TEXT,source_revision TEXT)');self.db.commit();self.all_sources=s.source_rows();self.sources={k:v for k,v in self.all_sources.items() if v[:3] in {(j,t,b) for j,t,b,_,_ in s.REQUIREMENTS}}
  def tearDown(self):self.db.close()
  def add(self,key=None):
   with self.db:
@@ -40,6 +40,22 @@ class TypedRatioTests(unittest.TestCase):
    self.assertEqual(i.metrics(self.db,root,build_utilities.PROGRAMS)['manufactured_products'],1)
    self.assertEqual(i.public_titles(self.db)[sku],r.TITLE)
    with zipfile.ZipFile(archive) as z:self.assertIn('statut cible',z.read('GUIDE-FR.txt').decode('utf8'));self.assertIn('launcher.py',z.namelist())
+ def test_generic_source_grammar_independent_of_profession_and_no_variant(self):
+  spec={'kind':r.KIND,'program':r.synthesize()};raw=design.canonical_candidate(spec);key=hashlib.sha256(raw.encode()).hexdigest()
+  extra={k:v for k,v in self.all_sources.items() if k not in self.sources};self.assertGreaterEqual(len(extra),15)
+  for job,t,b,rev,m in extra.values():self.assertEqual(formal.prove(raw,{'occupation':job,'title':t,'benefit':b,'role_mapping':m})['version'],formal.VERSION)
+  # Retain exact old product proof; subsequent generic discoveries link one
+  # existing functional identity and never create a new product per occupation.
+  self.add();self.assertEqual(s.recover(self.db),1);self.assertEqual(self.review()['accepted'],1)
+  for need,source in list(sorted(extra.items()))[:4]:
+   with self.db:self.db.execute('INSERT INTO discovery_needs VALUES(?,?,?,?,?)',(need,*source[:4]))
+  for _ in range(6):
+   self.assertEqual(s.recover(self.db),1);self.assertEqual(self.review()['duplicate'],1)
+  self.assertEqual(self.db.execute('SELECT count(*) FROM innovation_needs').fetchone()[0],1)
+  self.assertEqual(self.db.execute('SELECT count(*) FROM discovery_contract_links WHERE contract_id=?',(key,)).fetchone()[0],7)
+  self.assertIsNone(s.general_roles('Proportion de dossiers classés par canal','Calculer la part des statuts déclarés clos par canal'))
+  self.assertIsNone(s.general_roles('Proportion de dossiers classés par canal','Calculer la part des statuts déclarés classés parmi les fiches fictives'))
+  self.assertIsNone(s.general_roles('Proportion de dossiers classés par canal','Calculer la part des statuts déclarés classés puis modifier les dossiers'))
  def test_tampered_snapshot_no_review_or_admission(self):
   self.add();self.assertEqual(s.recover(self.db),1);need,raw,ctx=self.db.execute('SELECT need_id,contract,context FROM ecc_design_reviews').fetchone();data=json.loads(ctx);data['role_mapping']['trace_role']='invented';changed=design.review_digest(raw,design.validate_role_mapping(json.loads(raw),data['role_mapping']));self.db.execute('UPDATE ecc_design_reviews SET proposal_sha256=?,context=?',(changed,json.dumps(data,ensure_ascii=False)));self.db.commit()
   self.assertEqual(self.review()['review_reasons'],{'invalid_snapshot':1});self.assertEqual(self.db.execute('SELECT count(*) FROM innovation_needs').fetchone()[0],0)
