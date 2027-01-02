@@ -20,6 +20,6 @@ jobs:
           p,m=w.manifest()
           for part in m['parts']:
               for d in w.rows(p,part):
-                  if d['id']=='photographe':
-                      print('PHOTO_SHARD',part['file'],'SHA',w.digest(w.canonical(d)),'ROW',w.canonical(d).decode())
+                  if d.get('source')!='derived-web-use-case' and d.get('web','').casefold().startswith('portfolio'):
+                      print('PORTFOLIO_SHARD',part['file'],'SHA',w.digest(w.canonical(d)),'ROW',w.canonical(d).decode())
           PY
