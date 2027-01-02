@@ -21,6 +21,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Native migration, provenance and compatibility
+      - name: Native migration, private DB guard, provenance and compatibility
         working-directory: flux/factory
         run: python -m unittest -v test_titan_web_domain_index test_standalone_catalogue test_titan_innovation.InnovationTests.test_autonomous_independent_quote_site_and_app_share_one_queue_not_one_function
