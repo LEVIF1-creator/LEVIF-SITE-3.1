@@ -1,6 +1,6 @@
 """One disposable browser proof of the lab capability, not a factory release."""
 from pathlib import Path
-import copy,os,sys,socket,tempfile,subprocess,json
+import copy,os,sys,socket,tempfile,subprocess,json,zipfile
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'flux'/'factory'))
 import browser_acceptance as b
 import web_catalogue_contract as w
@@ -12,14 +12,21 @@ def main():
     cfg['items'] += [{'id':f'X{i:02}','name':f'Objet de test {i:02}','category':'Décoration','description':'Échantillon fictif','availability':'available' if i%2==0 else 'unknown'} for i in range(25)]
     cfg['items'][0]['description']='</script><img src=x onerror=alert(1)>'
     with tempfile.TemporaryDirectory(prefix='titan-web-bench-') as name:
-        root=Path(name).resolve();editor=root/'CONFIGURER.html';editor.write_text(w.compile_configurator(),encoding='utf8');page=None
+        root=Path(name).resolve();archive=w.build_zip(root/'catalogue.zip');digest=w.verify_zip(archive)
+        print('Exact bench ZIP sha256',digest,flush=True)
+        extracted=root/'site';extracted.mkdir()
+        with zipfile.ZipFile(archive) as z:
+            assert sorted(z.namelist())==sorted(w.package_members());z.extractall(extracted)
+        editor=extracted/'CONFIGURER.html';page=None
+        from standalone_format import audit_markup
+        assert audit_markup(editor.read_bytes());assert audit_markup(w.compile_site(w.DEF).encode('utf8'))
         with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
         proc=subprocess.Popen([path,'--port='+str(port),'--allowed-ips=127.0.0.1'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         driver=b.Driver(f'http://127.0.0.1:{port}')
         def ready():
             try:return driver.call('GET','/status').get('ready')
             except OSError:return False
-        def count():return driver.script('return document.getElementById("count").textContent')
+        def count():return driver.script('return document.getElementById("status").textContent')
         def cards():return driver.script('return document.querySelectorAll("#items article").length')
         def select(name,value):
             driver.script('const el=document.getElementById(arguments[0]);el.value=arguments[1];el.dispatchEvent(new Event("input",{bubbles:true}))',name,value)

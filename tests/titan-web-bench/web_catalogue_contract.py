@@ -54,7 +54,7 @@ for(const c of [...new Set(rows.map(r=>r.category))].sort()){const o=document.cr
 let page=0, size=12;
 function selection(){const words=norm($('search').value).split(/\s+/).filter(Boolean);return rows.filter(r=>(!$('category').value||r.category===$('category').value)&&(!$('availability').value||r.availability===$('availability').value)&&words.every(w=>norm([r.name,r.description,r.category].join(' ')).includes(w)));}
 function render(reset=false){if(reset)page=0;const filtered=selection();const total=filtered.length;page=Math.max(0,Math.min(page,Math.max(0,Math.ceil(total/size)-1)));$('items').replaceChildren();for(const r of filtered.slice(page*size,(page+1)*size)){const li=document.createElement('li'),a=document.createElement('article'),h=document.createElement('h2'),tag=document.createElement('p'),d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('p');h.textContent=r.name;tag.textContent=r.category+' · '+labels[r.availability];s.textContent='Détails';p.textContent=r.description||'Aucune description renseignée.';d.append(s,p);a.append(h,tag,d);li.append(a);$('items').append(li);}
-$('count').textContent=total+' article(s) trouvé(s)';$('empty').hidden=total!==0;$('page').textContent=total?'Page '+(page+1)+' / '+Math.ceil(total/size):'Aucun résultat';$('prev').disabled=page===0;$('next').disabled=(page+1)*size>=total;}
+$('status').textContent=total+' article(s) trouvé(s)';$('empty').hidden=total!==0;$('page').textContent=total?'Page '+(page+1)+' / '+Math.ceil(total/size):'Aucun résultat';$('prev').disabled=page===0;$('next').disabled=(page+1)*size>=total;}
 for(const id of ['search','category','availability'])$(id).addEventListener('input',()=>render(true));
 $('form').addEventListener('submit',e=>{e.preventDefault();render(true)});
 $('reset-filters').addEventListener('click',()=>{$('form').reset();render(true)});
@@ -66,8 +66,9 @@ def compile_site(c):
     # CSP hash permits only the known compiler script; no network or dynamic code.
     import base64
     digest=base64.b64encode(hashlib.sha256(JS.encode()).digest()).decode()
-    csp="default-src 'none'; script-src 'sha256-"+digest+"'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'"
-    return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="{html.escape(csp,quote=True)}"><title>Catalogue local</title><style>{STYLE}</style></head><body><header><h1 id="brand"></h1><p id="draft" hidden>Exemple fictif à configurer avant publication.</p><p class="note">Informations déclarées par le professionnel, sans commande ni paiement. La disponibilité n'est pas actualisée en direct.</p></header><main><form id="form"><label>Recherche<input id="search" type="search" maxlength="100"></label><label>Catégorie<select id="category"><option value="">Toutes</option></select></label><label>Disponibilité<select id="availability"><option value="">Toutes</option><option value="available">Disponible</option><option value="unavailable">Indisponible</option><option value="unknown">Non renseignée</option></select></label><button id="reset-filters" type="button">Réinitialiser</button></form><p id="count" role="status" aria-live="polite"></p><p id="empty" hidden>Aucun article ne correspond à la recherche.</p><ul id="items"></ul><nav aria-label="Pagination"><button id="prev" type="button">Précédent</button><span id="page"></span><button id="next" type="button">Suivant</button></nav></main><script type="application/json" id="catalog">{raw}</script><script>{JS}</script></body></html>"""
+    style_digest=base64.b64encode(hashlib.sha256(STYLE.encode()).digest()).decode()
+    csp="default-src 'none'; script-src 'sha256-"+digest+"'; style-src 'sha256-"+style_digest+"'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'"
+    return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="{html.escape(csp,quote=False)}"><title>Catalogue local</title><style>{STYLE}</style></head><body><header><h1 id="brand"></h1><p id="draft" hidden>Exemple fictif à configurer avant publication.</p><p class="note">Informations déclarées par le professionnel, sans commande ni paiement. La disponibilité n'est pas actualisée en direct.</p></header><main><form id="form"><label>Recherche<input id="search" type="search" maxlength="100"></label><label>Catégorie<select id="category"><option value="">Toutes</option></select></label><label>Disponibilité<select id="availability"><option value="">Toutes</option><option value="available">Disponible</option><option value="unavailable">Indisponible</option><option value="unknown">Non renseignée</option></select></label><button id="reset-filters" type="button">Réinitialiser</button></form><p id="status" role="status" aria-live="polite"></p><p id="empty" hidden>Aucun article ne correspond à la recherche.</p><ul id="items"></ul><nav aria-label="Pagination"><button id="prev" type="button">Précédent</button><span id="page"></span><button id="next" type="button">Suivant</button></nav></main><script type="application/json" id="catalog">{raw}</script><script>{JS}</script></body></html>"""
 def write_site(config,output):
     output=pathlib.Path(output);output.parent.mkdir(parents=True,exist_ok=True)
     with output.open("x",encoding="utf-8") as f:f.write(compile_site(config))
@@ -118,5 +119,30 @@ def compile_configurator():
     template=html_site.replace(raw,marker,1)
     script=CONFIG_JS.replace('__TEMPLATE_BASE64__',base64.b64encode(template.encode()).decode())
     digest=base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
-    csp="default-src 'none'; script-src 'sha256-"+digest+"'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'"
-    return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="{html.escape(csp,quote=True)}"><title>Configuration de votre catalogue</title><style>{STYLE}textarea{{width:100%;height:380px;padding:12px;font-family:monospace;font-size:14px}}.bar{{display:flex;flex-wrap:wrap;gap:8px}}</style></head><body><main><h1>Configurer mon catalogue</h1><p>Modifiez la configuration fictive. Les données restent sur votre appareil. Le site exporté ne transmet ni commande ni paiement ; la disponibilité est déclarée, non synchronisée.</p><label for="config">Configuration JSON (exemple modifiable)</label><textarea id="config" spellcheck="false"></textarea><p><label><input id="confirm" type="checkbox">Je confirme l'identité et les informations réelles de mon catalogue.</label></p><div class="bar"><button id="verify" type="button">Vérifier</button><button id="export-config" type="button">Sauvegarder JSON</button><button id="build-site" type="button">Créer mon index.html</button></div><p id="status" role="status" aria-live="polite"></p></main><script type="application/json" id="example-data">{raw}</script><script>{script}</script></body></html>"""
+    style=STYLE+"textarea{width:100%;height:380px;padding:12px;font-family:monospace;font-size:14px}.bar{display:flex;flex-wrap:wrap;gap:8px}"
+    style_digest=base64.b64encode(hashlib.sha256(style.encode()).digest()).decode()
+    csp="default-src 'none'; script-src 'sha256-"+digest+"'; style-src 'sha256-"+style_digest+"'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'"
+    return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="{html.escape(csp,quote=False)}"><title>Configuration de votre catalogue</title><style>{style}</style></head><body><main><h1>Configurer mon catalogue</h1><p>Modifiez la configuration fictive. Les données restent sur votre appareil. Le site exporté ne transmet ni commande ni paiement ; la disponibilité est déclarée, non synchronisée.</p><label for="config">Configuration JSON (exemple modifiable)</label><textarea id="config" spellcheck="false"></textarea><p><label><input id="confirm" type="checkbox">Je confirme l'identité et les informations réelles de mon catalogue.</label></p><div class="bar"><button id="verify" type="button">Vérifier</button><button id="export-config" type="button">Sauvegarder JSON</button><button id="build-site" type="button">Créer mon index.html</button></div><p id="status" role="status" aria-live="polite"></p></main><script type="application/json" id="example-data">{raw}</script><script>{script}</script></body></html>"""
+
+def package_members():
+    guide=("LEVIF FLUX — Catalogue consultable configurable\n"
+           "Décompressez l’archive. Ouvrez CONFIGURER.html ou START.bat. Modifiez le JSON exemple : identité, 1 à 1000 articles, catégorie, description et disponibilité déclarée. "
+           "Les identifiants doivent être uniques. Vérifiez, confirmez les données et générez index.html. "
+           "Seul l’index.html exporté doit être hébergé. La configuration et le configurateur restent locaux. "
+           "Le visiteur peut rechercher, filtrer, parcourir les résultats et consulter les détails. Aucune commande, paiement, formulaire transmis ni connexion à un stock réel. "
+           "Exemple fictif, validation métier et commerciale à compléter ; aucun hébergement inclus.\n")
+    return {'index.html':compile_site(DEF).encode('utf-8'),'CONFIGURER.html':compile_configurator().encode('utf-8'),'GUIDE-FR.txt':guide.encode('utf-8'),'CONFIG-EXEMPLE.json':json.dumps(DEF,ensure_ascii=False,indent=2).encode('utf-8'),'START.bat':b'@echo off\r\nstart "" "%~dp0CONFIGURER.html"\r\n'}
+def build_zip(output):
+    import zipfile
+    output=pathlib.Path(output);output.parent.mkdir(parents=True,exist_ok=True)
+    members=package_members()
+    with zipfile.ZipFile(output,'x',zipfile.ZIP_DEFLATED) as z:
+        for name,data in sorted(members.items()):
+            info=zipfile.ZipInfo(name,(2020,1,1,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;z.writestr(info,data)
+    return output
+def verify_zip(output):
+    import zipfile
+    members=package_members()
+    with zipfile.ZipFile(output) as z:
+        if sorted(z.namelist())!=sorted(members) or any(z.read(k)!=v for k,v in members.items()) or z.testzip():raise ValueError('archive mismatch')
+    return hashlib.sha256(pathlib.Path(output).read_bytes()).hexdigest()
