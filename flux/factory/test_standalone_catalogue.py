@@ -8,7 +8,7 @@ class CatalogueIntegration(unittest.TestCase):
     def test_source_receipt_requires_real_row_and_blocks_llm(self):
         import titan_local_design as design
         with tempfile.TemporaryDirectory() as d,closing(sqlite3.connect(':memory:')) as db:
-            root=Path(d)
+            root=Path(d).resolve()
             self.assertEqual(c.admit(db,factory.ROOT)['status'],'source_registered')
             self.assertFalse(c.source_verified(db,root))
             self.assertEqual(c.admit(db,root)['status'],'source_missing')
@@ -17,7 +17,7 @@ class CatalogueIntegration(unittest.TestCase):
             with self.assertRaises(ValueError):design.accept_candidate(db,'fake-job',c.CONTRACT,[])
             # Exact reviewed row remains valid after an additive revision.
             source=root/'flux/titan-next/taxonomy.json';source.parent.mkdir(parents=True)
-            doc=json.loads((factory.ROOT/'flux/titan-next/taxonomy.json').read_text())
+            doc=json.loads((factory.ROOT/'flux/titan-next/taxonomy.json').read_text(encoding="utf-8"))
             doc['domains'].append({'id':'new-source-row'})
             source.write_text(json.dumps(doc),encoding='utf8')
             self.assertTrue(c.source_verified(db,root))
@@ -28,8 +28,8 @@ class CatalogueIntegration(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("node"),"Node runtime unavailable")
     def test_exact_source_queue_no_duplicate_and_no_quote_dependency(self):
-        with tempfile.TemporaryDirectory() as d,patch.object(build_utilities,'PROGRAMS',{}),closing(sqlite3.connect(Path(d)/'titan-queue.db')) as db:
-            root=Path(d)
+        with tempfile.TemporaryDirectory() as d,patch.object(build_utilities,'PROGRAMS',{}),closing(sqlite3.connect(Path(d).resolve()/'titan-queue.db')) as db:
+            root=Path(d).resolve()
             self.assertEqual(c.admit(db,root)['status'],'source_missing')
             self.assertEqual(c.admit(db,factory.ROOT)['status'],'source_registered')
             self.assertEqual(c.admit(db,factory.ROOT)['status'],'source_registered')
@@ -42,20 +42,18 @@ class CatalogueIntegration(unittest.TestCase):
             self.assertTrue(titan_build.run(db,root,factory.inspect,factory.privacy_gate)[0]['built'])
             archive=root/'output'/c.DIRECTORY/(c.SKU+'.zip')
             self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(),'576d9d4da52fa47324b9a02db259b91cb13a9ab6b37dee487911cd1bbbcaa17a')
-            import standalone_format as standalone
-            print('DIAG raw=',repr(str(archive.absolute())),'resolved=',repr(str(archive.resolve())), 'raw_equal=',archive.resolve()==archive.absolute(),'hash=',hashlib.sha256(archive.read_bytes()).hexdigest(),'size=',archive.stat().st_size,'guard_raw=',standalone.current_digest(archive),'guard_canonical=',standalone.current_digest(archive.resolve()),'source=',c.source_snapshot(),'verified=',c.verified_identity(db),'queue=',db.execute("select state,artifact_sha256 from titan_tasks").fetchall(),flush=True)
             self.assertEqual(i.metrics(db,root,{})['manufactured_standalone_sites'],1)
             self.assertEqual(titan_build.run(db,root,factory.inspect,factory.privacy_gate),[])
             # Local cycle exercises stock qualification and public metadata, without publishing.
             import pilot_qualification
             with patch.object(factory,'STATE',root),patch.object(factory,'discover',return_value=[]),patch.object(pilot_qualification,'qualify_one_product'),patch.object(control,'resource_snapshot',return_value={'available_memory_bytes':4*control.GIB,'disk_free_bytes':10*control.GIB,'cpu_count':4,'load_per_cpu':0.1}):
                 factory.cycle(publish=False)
-            feed=json.loads((root/'public-catalog.json').read_text())
+            feed=json.loads((root/'public-catalog.json').read_text(encoding="utf-8"))
             row=next(p for p in feed['products'] if p['sku']==c.SKU)
             self.assertEqual((row['family'],row['status'],row['payment_enabled'],row['description']),('Web','technical_candidate',False,c.DESCRIPTION))
             self.assertNotIn('occupation_codes',row)
             self.assertEqual(row['sha256'],hashlib.sha256(archive.read_bytes()).hexdigest())
-            self.assertEqual(json.loads((root/'publication-status.json').read_text())['status'],'paused')
+            self.assertEqual(json.loads((root/'publication-status.json').read_text(encoding="utf-8"))['status'],'paused')
             with patch.object(factory,'STATE',root),patch.object(control,'private_staging_root',return_value=(root/'commerce-staging','disposable_test_directory')):
                 stage=factory.stage_private_delivery()
             self.assertTrue(stage['items'],stage)
@@ -87,7 +85,7 @@ let m=render(p);assert.match(m.steps.children[0].textContent,/CONFIGURER/);asser
     @unittest.skipUnless(shutil.which("node"),"Node runtime unavailable")
     def test_real_titan_plan_admission_and_build(self):
         with tempfile.TemporaryDirectory() as d,ExitStack() as stack:
-            state=Path(d)
+            state=Path(d).resolve()
             stack.enter_context(patch.object(factory,'STATE',state))
             stack.enter_context(patch.object(factory,'titan_selftest',return_value=True))
             stack.enter_context(patch.object(control,'resource_snapshot',return_value={'available_memory_bytes':8*control.GIB,'disk_free_bytes':15*control.GIB,'cpu_count':4,'load_per_cpu':0.0}))
@@ -103,8 +101,6 @@ let m=render(p);assert.match(m.steps.children[0].textContent,/CONFIGURER/);asser
             archive=state/'output'/c.DIRECTORY/(c.SKU+'.zip')
             self.assertTrue(archive.exists())
             with closing(sqlite3.connect(state/'titan-queue.db')) as db:
-                import standalone_format as standalone
-                print('DIAG raw=',repr(str(archive.absolute())),'resolved=',repr(str(archive.resolve())), 'raw_equal=',archive.resolve()==archive.absolute(),'hash=',hashlib.sha256(archive.read_bytes()).hexdigest(),'size=',archive.stat().st_size,'guard_raw=',standalone.current_digest(archive),'guard_canonical=',standalone.current_digest(archive.resolve()),'source=',c.source_snapshot(),'verified=',c.verified_identity(db),'queue=',db.execute("select state,artifact_sha256 from titan_tasks").fetchall(),flush=True)
                 self.assertEqual(i.metrics(db,state,{})['manufactured_standalone_sites'],1)
                 self.assertEqual(db.execute('select count(*) from titan_tasks where state="built"').fetchone()[0],1)
             digest=hashlib.sha256(archive.read_bytes()).hexdigest()
