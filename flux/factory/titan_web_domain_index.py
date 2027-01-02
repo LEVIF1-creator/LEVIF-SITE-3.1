@@ -74,9 +74,21 @@ def ingest(root,dbpath,stop_after=None):
     No products table and no modification to legacy site/index.
     """
     source,m=manifest(root)
-    dbpath=pathlib.Path(dbpath).resolve()
-    if source in dbpath.parents or pathlib.Path(root).resolve() in dbpath.parents:raise ValueError('private index must be outside repository')
+    import os
+    dbpath=pathlib.Path(dbpath).absolute()
+    if dbpath.resolve()!=dbpath or dbpath.is_symlink() or source in dbpath.parents or pathlib.Path(root).resolve() in dbpath.parents:raise ValueError('private index must be canonical and outside repository')
+    # Never adopt or write into an unrelated existing SQLite database.
+    created=False
+    try:
+        fd=os.open(dbpath,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+        os.close(fd);created=True
+    except FileExistsError:pass
+    if not dbpath.is_file() or dbpath.is_symlink():raise ValueError('unsafe private index path')
     with closing(sqlite3.connect(dbpath)) as db:
+        if not created:
+            try:prior=db.execute('select hash from snapshot').fetchall()
+            except sqlite3.Error as exc:raise ValueError('unrecognized existing database') from exc
+            if prior!=[(MANIFEST_SHA,)]:raise ValueError('different snapshot: keep prior index and create generation')
         db.execute('pragma journal_mode=WAL')
         db.execute('pragma synchronous=FULL')
         db.execute('pragma cache_size=-4096')
@@ -127,3 +139,12 @@ def legacy_query(dbpath,q='',after='',limit=30):
         else:data=db.execute('select payload from domains where id>? order by id limit ?',(after,limit+1)).fetchall()
         items=[json.loads(r[0]) for r in data[:limit]]
         return {'items':[dict(d,status='Bientôt disponible',gammes=('Essentiel','Signature','Prestige')) for d in items],'next':items[-1]['id'] if len(data)>limit else None}
+
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--root',type=pathlib.Path,default=ROOT)
+    parser.add_argument('--db',type=pathlib.Path,required=True,help='Dedicated private SQLite file outside repository')
+    parser.add_argument('--build',action='store_true',required=True)
+    args=parser.parse_args()
+    print(json.dumps(ingest(args.root,args.db),ensure_ascii=False))
