@@ -197,7 +197,7 @@ function Get-ScheduledTaskInfo {param($TaskName,$TaskPath) @{LastRunTime=(Get-Da
 
     @unittest.skipUnless(os.name=="nt","Real Windows PowerShell, mocked scheduler only")
     def test_start_guard_only_exact_ready_flux_task(self):
-        import subprocess,base64,hashlib
+        import subprocess,base64,hashlib,python_runtime
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp).resolve();exe=root/"flux-python-test"/"python.exe";exe.parent.mkdir();exe.write_bytes(b"fixture")
             runner=root/"run-factory.ps1"
@@ -229,16 +229,16 @@ function Start-ScheduledTask {
 """
             source=root/"start-fixture.ps1";source.write_text(fixture+"\n"+desktop._START_FACTORY_PS,encoding="utf-8-sig")
             for scenario,expected in (("ready","start_requested"),("running","already_running"),("disabled","task_not_ready"),("wrong","task_identity_mismatch"),("worker","worker_present")):
-                env=dict(os.environ,FLUX_OPERATOR_START=cfg,FLUX_TEST_SCENARIO=scenario)
+                env=dict(python_runtime.clean_environment(True),FLUX_OPERATOR_START=cfg,FLUX_TEST_SCENARIO=scenario)
                 proc=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File",str(source)],env=env,capture_output=True,text=True,timeout=20)
                 self.assertEqual(proc.stdout.strip(),expected,scenario)
 
             for scenario,expected in (("ready","start_requested"),("running","already_running"),("wrong","task_identity_mismatch"),("spoofed_exe","task_identity_mismatch"),("wrong_logon","task_identity_mismatch"),("worker","worker_present")):
-                env=dict(os.environ,FLUX_OPERATOR_START=strict_cfg,FLUX_TEST_SCENARIO=scenario)
+                env=dict(python_runtime.clean_environment(True),FLUX_OPERATOR_START=strict_cfg,FLUX_TEST_SCENARIO=scenario)
                 proc=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File",str(source)],env=env,capture_output=True,text=True,timeout=20)
                 self.assertEqual(proc.stdout.strip(),expected,scenario)
             runner.write_text("changed after receipt")
-            env=dict(os.environ,FLUX_OPERATOR_START=strict_cfg,FLUX_TEST_SCENARIO="ready")
+            env=dict(python_runtime.clean_environment(True),FLUX_OPERATOR_START=strict_cfg,FLUX_TEST_SCENARIO="ready")
             proc=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File",str(source)],env=env,capture_output=True,text=True,timeout=20)
             self.assertEqual(proc.stdout.strip(),"runner_unverified")
 
