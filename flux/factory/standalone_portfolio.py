@@ -18,37 +18,58 @@ OUTPUTS=['configured_index_html','embedded_reencoded_photo','accessible_photo_vi
 CHECKS=['exact_archive','local_csp','static_control_labels','required_alt','raster_only','bounded_images','no_duplicate_photo','rights_confirmation','navigation_boundary','keyboard_navigation','image_expansion','literal_caption']
 CASES=12
 SOURCE_SHA=source_index.TAXONOMY_SHA
-SOURCE_ROW_SHA='005a3b30d69b03a13367aa9e2fc47705478f195abeac87e88e920a85d27d4582'
-SOURCE_SHARD='partitions/15-ac8c41c82efc09c6.json'
-SOURCE_ROW=('photographe','Portfolio, réservations et prestations',SOURCE_SHA,'portfolio_component_only',IDENTITY,SOURCE_ROW_SHA)
 DEFAULT_ROOT=pathlib.Path(__file__).resolve().parents[2]
+COVERAGE='portfolio_component_only'
 
-def source_snapshot(root=DEFAULT_ROOT):
-    try:
-        p,m=source_index.manifest(root)
-        shard=next(d for d in m['parts'] if d['file']==SOURCE_SHARD)
-        found=[r for r in source_index.rows(p,shard) if r.get('id')=='photographe']
-        if len(found)==1 and source_index.digest(source_index.canonical(found[0]))==SOURCE_ROW_SHA:return m['taxonomy_sha256']
-    except (OSError,ValueError,TypeError,KeyError,StopIteration):pass
-    return None
+def compatible(row):
+    # A parent explicitly describing a portfolio is evidence for presenting
+    # images only. No inference from job name, no booking/prestation coverage.
+    return row.get('source')!='derived-web-use-case' and isinstance(row.get('web'),str) and row['web'].casefold().startswith('portfolio')
+
+def candidate_links(root=DEFAULT_ROOT):
+    path,m=source_index.manifest(root)
+    for part in m['parts']:
+        for row in source_index.rows(path,part):
+            if compatible(row):
+                yield (KIND,row['id'],source_index.MANIFEST_SHA,part['file'],source_index.digest(source_index.canonical(row)),row['web'],COVERAGE,IDENTITY)
 
 def source_verified(db,root=DEFAULT_ROOT):
     import sqlite3
-    try:return db.execute('select * from web_component_sources where domain_id=?',('photographe',)).fetchone()==SOURCE_ROW and source_snapshot(root)==SOURCE_SHA
-    except sqlite3.Error:return False
+    try:
+        path,m=source_index.manifest(root)
+        parts={part['file']:part for part in m['parts']}
+        links=db.execute('SELECT kind,domain_id,manifest_sha,shard,row_sha,source_web,coverage,contract_id FROM web_capability_links WHERE kind=?',(KIND,)).fetchall()
+        if not links:return False
+        for kind,domain,manifest_sha,shard,row_sha,description,coverage,contract in links:
+            if manifest_sha!=source_index.MANIFEST_SHA or coverage!=COVERAGE or contract!=IDENTITY or shard not in parts:return False
+            matches=[r for r in source_index.rows(path,parts[shard]) if r.get('id')==domain]
+            if len(matches)!=1 or not compatible(matches[0]) or description!=matches[0]['web'] or source_index.digest(source_index.canonical(matches[0]))!=row_sha:return False
+        return True
+    except (sqlite3.Error,OSError,ValueError,TypeError,KeyError):return False
 
 def admit(db,root):
     import titan_innovation
-    if source_snapshot(root)!=SOURCE_SHA:return {'status':'source_review_required'}
     titan_innovation.init(db)
     with db:
-        db.execute('CREATE TABLE IF NOT EXISTS web_component_sources(domain_id TEXT PRIMARY KEY, source_web TEXT, source_sha256 TEXT, coverage TEXT, contract_id TEXT, row_sha256 TEXT)')
-        existing=db.execute('SELECT * FROM web_component_sources WHERE domain_id=?',('photographe',)).fetchone()
-        if existing and existing!=SOURCE_ROW:return {'status':'source_conflict'}
-        db.execute('INSERT OR IGNORE INTO web_component_sources VALUES(?,?,?,?,?,?)',SOURCE_ROW)
-    key=titan_innovation.intake(db,{'kind':KIND,'evidence':'Photographe exact reviewed source row: portfolio component only; France Travail photography career profile confirms portfolio presentation; no booking or market demand verified.'})
+        db.execute('CREATE TABLE IF NOT EXISTS web_capability_links(kind TEXT NOT NULL,domain_id TEXT NOT NULL,manifest_sha TEXT NOT NULL,shard TEXT NOT NULL,row_sha TEXT NOT NULL,source_web TEXT NOT NULL,coverage TEXT NOT NULL,contract_id TEXT NOT NULL,PRIMARY KEY(kind,domain_id))')
+        db.execute('CREATE TABLE IF NOT EXISTS web_capability_scan(kind TEXT PRIMARY KEY,manifest_sha TEXT NOT NULL)')
+    try:
+        scan=db.execute('select manifest_sha from web_capability_scan where kind=?',(KIND,)).fetchone()
+        if scan!=(source_index.MANIFEST_SHA,):
+            with db:
+                links=list(candidate_links(root))
+                if not links:return {'status':'no_explicit_portfolio_need'}
+                for link in links:
+                    existing=db.execute('select * from web_capability_links where kind=? and domain_id=?',link[:2]).fetchone()
+                    if existing and existing!=link:raise ValueError('source link conflict')
+                    db.execute('insert or ignore into web_capability_links values(?,?,?,?,?,?,?,?)',link)
+                db.execute('insert or replace into web_capability_scan values(?,?)',(KIND,source_index.MANIFEST_SHA))
+        if not source_verified(db,root):return {'status':'source_review_required'}
+    except (OSError,ValueError,TypeError,KeyError):return {'status':'source_review_required'}
+    key=titan_innovation.intake(db,{'kind':KIND,'evidence':'Explicit portfolio wording of reviewed parent source records; reusable image presentation only; no reservations, prices or market demand verified.'})
     if key!=IDENTITY:raise ValueError('portfolio identity')
-    return {'status':'source_registered','coverage':'portfolio_component_only','market_demand_verified':False}
+    count=db.execute('select count(*) from web_capability_links where kind=?',(KIND,)).fetchone()[0]
+    return {'status':'source_registered','coverage':COVERAGE,'linked_domains':count,'independent_contracts':1,'market_demand_verified':False}
 
 def stored_zlib(raw):
     # Deterministic stored DEFLATE block, independent of zlib compressor version.
