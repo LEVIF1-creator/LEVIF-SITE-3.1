@@ -663,7 +663,10 @@ try {
   $dir=$item.Directory
   while($dir){if($dir.Attributes -band [IO.FileAttributes]::ReparsePoint){Write-Output 'runner_unverified';exit 0};$dir=$dir.Parent}
   $receipt=@($cfg.runner_hashes|Where-Object {$_.path -ieq $runner})
-  if ($receipt.Count -ne 1 -or (Get-FileHash -LiteralPath $runner -Algorithm SHA256).Hash -ine $receipt[0].sha256) {Write-Output 'runner_unverified';exit 0}
+  if ($receipt.Count -ne 1) {Write-Output 'runner_unverified';exit 0}
+  $stream=[IO.File]::Open($runner,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+  try {$sha=[Security.Cryptography.SHA256]::Create();try{$actual=[BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','').ToLowerInvariant()}finally{$sha.Dispose()}}finally{$stream.Dispose()}
+  if ($actual -ine $receipt[0].sha256) {Write-Output 'runner_unverified';exit 0}
  }
  if ($task.State -eq 'Running') {Write-Output 'already_running';exit 0}
  if ($task.State -ne 'Ready') {Write-Output 'task_not_ready';exit 0}
