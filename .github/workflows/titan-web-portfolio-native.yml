@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Native portfolio source, queue, archive, and legacy regressions
+      - name: Native generic source adapter, portfolio queue, archive and existing regressions
         working-directory: flux/factory
         run: python -m unittest -v test_standalone_portfolio test_standalone_catalogue test_titan_web_domain_index test_titan_innovation.InnovationTests.test_autonomous_independent_quote_site_and_app_share_one_queue_not_one_function test_catalog_partition
       - name: Native portfolio Chrome desktop and mobile
