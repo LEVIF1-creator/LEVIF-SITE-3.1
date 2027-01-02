@@ -1554,6 +1554,10 @@ def titan_plan(settings=None):
         if limits["batch"] and control_api.enabled(settings,'design_and_build') and control_api.enabled(settings,'approved_build'):titan_design.seed(db)
         import titan_build,titan_queue
         titan_queue.init(db)
+        recovery_settings=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
+        report["interrupted_claim_recovery"]=(titan_queue.recover_interrupted(db)
+            if limits["batch"] and control_api.enabled(recovery_settings,"design_and_build") and control_api.enabled(recovery_settings,"approved_build")
+            else {"requeued":0,"review":0,"deferred":True})
         def build_enabled():
             current=control_api.load(STATE) if (STATE/"factory-control.json").exists() else settings
             return control_api.enabled(current,"design_and_build") and control_api.enabled(current,"approved_build") and not control_api.stage_pressure(STATE)
@@ -1886,8 +1890,8 @@ def main():
         # Closing releases the OS lock, also after exceptions or process termination.
         with lock:
             if args.progressive:
-                import remote_diagnostics
-                with remote_diagnostics.monitor(STATE):
+                import remote_diagnostics,titan_queue
+                with titan_queue.cycle_owner(STATE,lock),remote_diagnostics.monitor(STATE):
                     result=integrated_cycle()
             else:
                 if args.build: manufacture()

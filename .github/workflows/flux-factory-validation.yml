@@ -53,7 +53,7 @@ jobs:
           node-version: '22'
       - name: Validate encrypted staging and local key handling on Windows
         working-directory: flux/factory
-        run: python -m unittest test_encrypted_bridge_v15 test_archive_key_windows test_encrypted_release_v17 test_archive_safety_v18 test_catalog_capacity_v18 test_cycle_lock_v19
+        run: python -m unittest test_encrypted_bridge_v15 test_archive_key_windows test_encrypted_release_v17 test_archive_safety_v18 test_catalog_capacity_v18 test_cycle_lock_v19 test_worker_recovery
       - name: Validate independent pinned FLUX Python runtime and Tk
         working-directory: flux/factory
         env:

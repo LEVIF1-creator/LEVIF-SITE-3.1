@@ -195,7 +195,7 @@ def run(db,state,inspect,privacy_gate,limit=10,workers=1,should_continue=lambda:
             if shutil.disk_usage(state).free<2*1024**3:
                 if diagnostics is not None:diagnostics["stop"]="disk"
                 break
-            tasks=titan_queue.claim(db,min(workers,budget-len(results)),exclude_generators=exclusions())
+            tasks=titan_queue.claim(db,min(workers,budget-len(results)),exclude_generators=exclusions(),thread_owned=True)
             if not tasks:
                 if diagnostics is not None:diagnostics["stop"]="no_claim"
                 break

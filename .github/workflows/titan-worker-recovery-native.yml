@@ -1,0 +1,17 @@
+name: TITAN internal crash recovery fixture
+on:
+  push:
+    branches: [flux-titan-internal-worker-recovery-20270102]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native process crash, surviving verifier and locks
+        working-directory: flux/factory
+        run: python -m unittest -v test_worker_recovery test_titan_queue test_cycle_lock_v19 test_runtime_isolation test_headless_runtime test_production_resource test_isolated_cycle test_archive_safety_v18
