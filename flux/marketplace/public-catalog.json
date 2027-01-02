@@ -2052,7 +2052,10 @@
       "family": "Python",
       "status": "fixture_tested",
       "payment_enabled": false,
-      "sha256": "72041486dd08c049088e6c736c676ad45d97567953426e4f25c8fd0fd8041960"
+      "sha256": "72041486dd08c049088e6c736c676ad45d97567953426e4f25c8fd0fd8041960",
+      "occupation_codes": [
+        "N1301"
+      ]
     },
     {
       "sku": "FLUX-PY-INNOV-C14E4E8AB944C8D5402B72FC23156B9DD9BB32079758308D2B8E1EEF6A7780DD",
@@ -2992,6 +2995,16 @@
         "D1401"
       ],
       "description": "Configurer localement une vitrine et les prestations à prix indicatifs, puis produire un index.html autonome à héberger chez le client. Les visiteurs ajustent les quantités, obtiennent le calcul exact en centimes et téléchargent une demande d’estimation non transmise. Sans commande, paiement, formulaire envoyé ni calcul fiscal ; la validation des tarifs et du devis reste au professionnel."
+    },
+    {
+      "sku": "FLUX-WEB-INNOV-D18AB9FB17156D8DDC7FF7547D6DFC524E4495D67ECA491954856B96661D052B",
+      "title": "Site de catalogue consultable et filtrable",
+      "brand": "LEVIF FLUX",
+      "family": "Web",
+      "status": "technical_candidate",
+      "payment_enabled": false,
+      "sha256": "576d9d4da52fa47324b9a02db259b91cb13a9ab6b37dee487911cd1bbbcaa17a",
+      "description": "Configurer un catalogue local puis générer un site autonome : recherche, filtres, pagination et détails de produits déclarés. Aucun paiement, commande, transmission ni synchronisation de stock."
     },
     {
       "sku": "FLUX-ZONES-EXPEDITION-V1",
