@@ -14,9 +14,9 @@ jobs:
           python-version: '3.12'
       - name: Synthetic native PowerShell diagnostic
         working-directory: flux/factory
-        shell: bash
+        shell: pwsh
         run: |
-          python - <<'PY'
+          @'
           from pathlib import Path
           import unittest
           import factory_desktop as desktop
@@ -29,4 +29,5 @@ jobs:
               suite=unittest.defaultTestLoader.loadTestsFromName(name)
               outcomes.append(unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())
           raise SystemExit(0 if all(outcomes) else 1)
-          PY
+          '@ | python -
+          exit $LASTEXITCODE
