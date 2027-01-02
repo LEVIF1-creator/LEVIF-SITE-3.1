@@ -20,6 +20,17 @@ jobs:
           from pathlib import Path
           import unittest
           import factory_desktop as desktop
+          fixture=Path("test_factory_desktop.py")
+          source=fixture.read_text(encoding="utf-8")
+          source=source.replace("import subprocess,base64,hashlib,python_runtime","import subprocess,base64,hashlib").replace("dict(python_runtime.clean_environment(True),FLUX_OPERATOR_START=","dict(os.environ,FLUX_OPERATOR_START=")
+          fixture.write_text(source,encoding="utf-8")
+          old="  if ($receipt.Count -ne 1 -or (Get-FileHash -LiteralPath $runner -Algorithm SHA256).Hash -ine $receipt[0].sha256) {Write-Output 'runner_unverified';exit 0}"
+          new="""  if ($receipt.Count -ne 1) {Write-Output 'runner_unverified';exit 0}
+            $stream=[IO.File]::Open($runner,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+            try {$sha=[Security.Cryptography.SHA256]::Create();try{$actual=[BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','').ToLowerInvariant()}finally{$sha.Dispose()}}finally{$stream.Dispose()}
+            if ($actual -ine $receipt[0].sha256) {Write-Output 'runner_unverified';exit 0}"""
+          assert old in desktop._START_FACTORY_PS
+          desktop._START_FACTORY_PS=desktop._START_FACTORY_PS.replace(old,new,1)
           # Only enrich synthetic fixture output, not deployed code.
           desktop._START_FACTORY_PS=desktop._START_FACTORY_PS.replace("} catch {Write-Output 'scheduler_error'}", "} catch {Write-Output ('scheduler_error '+$_.Exception.GetType().FullName+' '+$_.Exception.Message);Write-Output $_.ScriptStackTrace}")
           names=["test_factory_desktop","test_factory_desktop.RunnerHealthTest.test_start_guard_only_exact_ready_flux_task","test_factory_desktop.RunnerHealthTest.test_start_guard_only_exact_ready_flux_task"]
