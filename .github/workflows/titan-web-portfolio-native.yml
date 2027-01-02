@@ -6,20 +6,24 @@ on:
 permissions:
   contents: read
 jobs:
-  source:
-    runs-on: ubuntu-latest
+  native-web:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - working-directory: flux/factory
-        run: |
-          python - <<'PY'
-          import titan_web_domain_index as w
-          p,m=w.manifest()
-          for part in m['parts']:
-              for d in w.rows(p,part):
-                  if d.get('source')!='derived-web-use-case' and d.get('web','').casefold().startswith('portfolio'):
-                      print('PORTFOLIO_SHARD',part['file'],'SHA',w.digest(w.canonical(d)),'ROW',w.canonical(d).decode())
-          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Native portfolio source, queue, archive, and legacy regressions
+        working-directory: flux/factory
+        run: python -m unittest -v test_standalone_portfolio test_standalone_catalogue test_titan_web_domain_index test_titan_innovation.InnovationTests.test_autonomous_independent_quote_site_and_app_share_one_queue_not_one_function test_catalog_partition
+      - name: Native portfolio Chrome desktop and mobile
+        working-directory: flux/factory
+        run: python _ci_test_portfolio_browser.py
