@@ -271,7 +271,7 @@ def quality(p):
                     proof=format_module.verify(p)
                     app=format_module.GENERATOR=="standalone_app"
                     report.update(status="webapp_candidate_browser_review_required" if app else "site_candidate_browser_review_required",runtime_fixture_passed=False,
-                                  runtime_checks=format_module.CHECKS if format_module.KIND=="catalogue_browse" else ["exact_archive","local_csp","static_control_labels","independent_state_machine" if app else "independent_arithmetic_and_configuration","portable_backup_validation" if app else "unsubmitted_request_validation"],standalone_contract_verified=True,browser_ui_passed=False)
+                                  runtime_checks=format_module.CHECKS if format_module.KIND in formats.SOURCE_ONLY_KINDS else ["exact_archive","local_csp","static_control_labels","independent_state_machine" if app else "independent_arithmetic_and_configuration","portable_backup_validation" if app else "unsubmitted_request_validation"],standalone_contract_verified=True,browser_ui_passed=False)
                 elif admitted and proven:report.update(status="site_candidate_node_runtime_required")
         if p.parent.name=="static-sites" and p.stem.endswith("-SITE-V1"):
             import build_web
@@ -1505,6 +1505,12 @@ def titan_plan(settings=None):
                     if report["web_catalogue_source"].get("status")=="source_registered":priority_keys.append(standalone_catalogue.IDENTITY)
                 except (OSError,ValueError,TypeError,KeyError,sqlite3.Error) as e:
                     report["web_catalogue_source"]={"status":"deferred","error":type(e).__name__}
+                import standalone_portfolio
+                try:
+                    report["web_portfolio_source"]=standalone_portfolio.admit(db,ROOT)
+                    if report["web_portfolio_source"].get("status")=="source_registered":priority_keys.append(standalone_portfolio.IDENTITY)
+                except (OSError,ValueError,TypeError,KeyError,sqlite3.Error) as e:
+                    report["web_portfolio_source"]={"status":"deferred","error":type(e).__name__}
             # Official activity evidence is a distinct source and not an admission.
             # Do not add pressure to a constrained PC or interrupt existing production.
             if not control_api.stage_pressure(STATE):
