@@ -67,7 +67,7 @@ def operational_priority(need_id):
 # Only these closed, independently testable families can reach automatic manufacturing.
 PRODUCTION_KINDS=("pipeline","audit","reconcile","formula","compose","group")
 REVIEWED_KINDS=(*PRODUCTION_KINDS,"dataflow","group_formula","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue","channel_contribution","rental_rotation","recipe_cost",standalone.KIND,web.KIND)
-PRODUCTION_CANONICAL=frozenset(("pipeline","audit","reconcile","formula","group_formula","dataflow","typed_ratio","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue","channel_contribution","rental_rotation","recipe_cost",*formats.KINDS))-frozenset({"catalogue_browse"})
+PRODUCTION_CANONICAL=frozenset(("pipeline","audit","reconcile","formula","group_formula","dataflow","typed_ratio","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue","channel_contribution","rental_rotation","recipe_cost",*formats.KINDS))-formats.SOURCE_ONLY_KINDS
 
 # Adapted to declarative contracts from the existing ECC integration branch:
 # a73a25ae089b43aa59eb516204582224af13cb2d, upstream/agents/planner.md and
@@ -328,7 +328,7 @@ def reviewed_shape(spec,format_schema):
 
 def canonical_candidate(spec):
     kind=spec["kind"]
-    if kind=="catalogue_browse":raise ValueError("web catalogue requires independent source admission")
+    if kind in formats.SOURCE_ONLY_KINDS:raise ValueError("web capability requires independent source admission")
     fields={k:spec[k] for k in titan_innovation.FIELDS[kind]}
     if kind in ("formula","group_formula"):
         fields["expression"]=titan_innovation.canonical_formula(fields)
@@ -383,7 +383,7 @@ def stage_review(db,need_id,spec,trace,context,*,within_transaction=False):
     with db:return insert()
 
 def accept_candidate(db,key,spec,trace):
-    if spec.get("kind")=="catalogue_browse":raise ValueError("web catalogue requires independent source admission")
+    if spec.get("kind") in formats.SOURCE_ONLY_KINDS:raise ValueError("web capability requires independent source admission")
     spec=dict(spec,evidence=("Formal synthesis from catalogue need " if spec.get("kind") in ("dataflow","typed_ratio") else "Local model proposal from catalogue need ")+key)
     before=db.total_changes
     contract_id=titan_innovation.intake(db,spec)
