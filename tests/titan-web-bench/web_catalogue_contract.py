@@ -1,0 +1,79 @@
+"""Isolated test of a reusable, typed and source-bound static web capability.
+
+No market demand, commercial approval, domain coverage, or production is claimed.
+All configurations share one canonical functional identity.
+"""
+import hashlib,json,re,pathlib,html
+CONTRACT={"schema":1,"capability":"catalogue_browse","input":"declared_catalogue","functions":["search_normalized_text","filter_category","filter_declared_availability","paginate_stable","show_details"],"network":False,"checkout":False}
+IDENTITY=hashlib.sha256(json.dumps(CONTRACT,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+DEF={"schema":1,"draft":True,"brand":"EXEMPLE FICTIF – catalogue","items":[{"id":"P1","name":"Échantillon bleu","category":"Accessoires","description":"Description de démonstration.","availability":"available"},{"id":"P2","name":"Échantillon rouge","category":"Accessoires","description":"Description de démonstration.","availability":"unavailable"},{"id":"P3","name":"Produit crème","category":"Décoration","description":"Description de démonstration.","availability":"unknown"}]}
+IDENT=re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,47}')
+def text(v,n,empty=False):
+    if not isinstance(v,str) or len(v)>n or v!=v.strip() or (not empty and not v) or any(ord(c)<32 or ord(c)==127 for c in v):raise ValueError("Texte invalide")
+    return v
+def validate(c):
+    if not isinstance(c,dict) or set(c)!={"schema","draft","brand","items"} or type(c["schema"]) is not int or c["schema"]!=1 or type(c["draft"]) is not bool:raise ValueError("Configuration invalide")
+    text(c["brand"],80)
+    if not c["draft"] and c["brand"].casefold().startswith("exemple fictif"):raise ValueError("Identité fictive non publiable")
+    if not isinstance(c["items"],list) or not 1<=len(c["items"])<=1000:raise ValueError("1 à 1000 articles attendus")
+    seen=set()
+    for r in c["items"]:
+        if not isinstance(r,dict) or set(r)!={"id","name","category","description","availability"} or not isinstance(r["id"],str) or not IDENT.fullmatch(r["id"]) or r["id"] in seen:raise ValueError("Identifiant invalide ou dupliqué")
+        seen.add(r["id"]);text(r["name"],100);text(r["category"],60);text(r["description"],500,True)
+        if r["availability"] not in ("available","unavailable","unknown"):raise ValueError("Disponibilité non déclarée")
+    if len(json.dumps(c,ensure_ascii=False).encode())>1_000_000:raise ValueError("Taille catalogue limitée")
+    return c
+def source_candidates(taxonomy):
+    """Only explicit parent service evidence. No generic 'location'→property rule."""
+    path=pathlib.Path(taxonomy)
+    if path.is_symlink() or not path.is_file() or path.stat().st_size>8_000_000:raise ValueError("Source invalide")
+    raw=path.read_bytes();sha=hashlib.sha256(raw).hexdigest()
+    if sha!="21d7614ea0602e944199a7bba22d82f4d0b4ebf61803786bba4033a2bf450ce3":raise ValueError("Snapshot à revoir avant adoption")
+    data=json.loads(raw)
+    if data["version"]!=2 or len(data["domains"])!=15214:raise ValueError("Source inattendue")
+    rows=data["domains"];out=[]
+    # Restrict to explicit affirmations in a parent contract, never auto-promote
+    # a derivative keyword match, including 'location audio'→property.
+    approved=re.compile(r"(?:Catalogue (?:floral et commandes|formations et inscriptions)|Site professionnel : Vente à distance sur catalogue (?:général|spécialisé))")
+    for r in rows:
+        if r.get("source")=="derived-web-use-case":continue
+        if not isinstance(r.get("web"),str) or not approved.fullmatch(r["web"]):continue
+        # Partial compatibility, not a fully satisfied business need.
+        out.append({"domain_id":r["id"],"source_web":r["web"],"source_sha256":sha,"source_code":r.get("source_code"),"contract":IDENTITY,"coverage":"browse_component_only","market_demand_verified":False})
+    return out
+STYLE="""*{box-sizing:border-box}body{font-family:system-ui,sans-serif;max-width:1000px;margin:auto;padding:16px;background:#fff;color:#152136}header{border-bottom:1px solid #c7d4e5}h1{font-size:clamp(1.7rem,5vw,2.4rem)}form{display:flex;flex-wrap:wrap;gap:12px;padding:12px 0}label{display:flex;flex-direction:column;gap:6px;min-width:140px}input,select,button{padding:10px;font:inherit;border:1px solid #607188;border-radius:6px;min-height:44px}button{background:#e8eef9;color:#142a4f;cursor:pointer}button:disabled{opacity:.5}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #bc6900}#items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:12px;list-style:none;padding:0}article{border:1px solid #b4c0d0;border-radius:12px;padding:16px;overflow-wrap:anywhere}summary{cursor:pointer;min-height:44px;padding:10px 0}nav{display:flex;gap:12px;align-items:center}#draft{background:#ffefb0;padding:10px}.note{font-size:.9rem;color:#35455a}"""
+JS=r"""'use strict';
+const cfg=JSON.parse(document.getElementById('catalog').textContent);
+const $=id=>document.getElementById(id);
+const norm=s=>s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
+const labels={available:'Disponible (déclaré)',unavailable:'Indisponible (déclaré)',unknown:'Disponibilité non renseignée'};
+const rows=cfg.items.slice().sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+$('brand').textContent=cfg.brand;
+$('draft').hidden=!cfg.draft;
+for(const c of [...new Set(rows.map(r=>r.category))].sort()){const o=document.createElement('option');o.value=c;o.textContent=c;$('category').append(o);}
+let page=0, size=12;
+function selection(){const words=norm($('search').value).split(/\s+/).filter(Boolean);return rows.filter(r=>(!$('category').value||r.category===$('category').value)&&(!$('availability').value||r.availability===$('availability').value)&&words.every(w=>norm([r.name,r.description,r.category].join(' ')).includes(w)));}
+function render(reset=false){if(reset)page=0;const filtered=selection();const total=filtered.length;page=Math.max(0,Math.min(page,Math.max(0,Math.ceil(total/size)-1)));$('items').replaceChildren();for(const r of filtered.slice(page*size,(page+1)*size)){const li=document.createElement('li'),a=document.createElement('article'),h=document.createElement('h2'),tag=document.createElement('p'),d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('p');h.textContent=r.name;tag.textContent=r.category+' · '+labels[r.availability];s.textContent='Détails';p.textContent=r.description||'Aucune description renseignée.';d.append(s,p);a.append(h,tag,d);li.append(a);$('items').append(li);}
+$('count').textContent=total+' article(s) trouvé(s)';$('empty').hidden=total!==0;$('page').textContent=total?'Page '+(page+1)+' / '+Math.ceil(total/size):'Aucun résultat';$('prev').disabled=page===0;$('next').disabled=(page+1)*size>=total;}
+for(const id of ['search','category','availability'])$(id).addEventListener('input',()=>render(true));
+$('form').addEventListener('submit',e=>{e.preventDefault();render(true)});
+$('reset').addEventListener('click',()=>{$('form').reset();render(true)});
+$('prev').addEventListener('click',()=>{page--;render()});$('next').addEventListener('click',()=>{page++;render()});render();
+"""
+def compile_site(c):
+    validate(c)
+    raw=json.dumps(c,ensure_ascii=False).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
+    # CSP hash permits only the known compiler script; no network or dynamic code.
+    import base64
+    digest=base64.b64encode(hashlib.sha256(JS.encode()).digest()).decode()
+    csp="default-src 'none'; script-src 'sha256-"+digest+"'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'"
+    return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="{html.escape(csp,quote=True)}"><title>Catalogue local</title><style>{STYLE}</style></head><body><header><h1 id="brand"></h1><p id="draft" hidden>Exemple fictif à configurer avant publication.</p><p class="note">Informations déclarées par le professionnel, sans commande ni paiement. La disponibilité n'est pas actualisée en direct.</p></header><main><form id="form"><label>Recherche<input id="search" type="search" maxlength="100"></label><label>Catégorie<select id="category"><option value="">Toutes</option></select></label><label>Disponibilité<select id="availability"><option value="">Toutes</option><option value="available">Disponible</option><option value="unavailable">Indisponible</option><option value="unknown">Non renseignée</option></select></label><button id="reset" type="button">Réinitialiser</button></form><p id="count" role="status" aria-live="polite"></p><p id="empty" hidden>Aucun article ne correspond à la recherche.</p><ul id="items"></ul><nav aria-label="Pagination"><button id="prev" type="button">Précédent</button><span id="page"></span><button id="next" type="button">Suivant</button></nav></main><script type="application/json" id="catalog">{raw}</script><script>{JS}</script></body></html>"""
+def write_site(config,output):
+    output=pathlib.Path(output);output.parent.mkdir(parents=True,exist_ok=True)
+    with output.open("x",encoding="utf-8") as f:f.write(compile_site(config))
+    return output
+if __name__=="__main__":
+    import argparse
+    ap=argparse.ArgumentParser();ap.add_argument("config",type=pathlib.Path);ap.add_argument("output",type=pathlib.Path);a=ap.parse_args()
+    if a.config.stat().st_size>1_000_000:raise SystemExit("Configuration trop volumineuse")
+    write_site(json.loads(a.config.read_bytes()),a.output)

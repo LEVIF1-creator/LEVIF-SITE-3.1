@@ -1,0 +1,20 @@
+name: TITAN isolated web capability bench
+on:
+  push:
+    branches: [titan-web-bench-native-20270102]
+    paths:
+      - 'tests/titan-web-bench/**'
+      - '.github/workflows/titan-web-bench-native.yml'
+permissions:
+  contents: read
+jobs:
+  native-browser:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate isolated catalogue browser desktop and mobile
+        run: python tests/titan-web-bench/native_web_bench.py

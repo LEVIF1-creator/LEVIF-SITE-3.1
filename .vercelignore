@@ -53,3 +53,6 @@
 /flux/marketplace/.env.example
 /flux/marketplace/schema.sql
 /flux/marketplace/vercel/*.sql
+
+# Private experimental browser fixtures: excluded from deployment.
+/tests/titan-web-bench/
