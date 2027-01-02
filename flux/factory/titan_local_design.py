@@ -67,7 +67,7 @@ def operational_priority(need_id):
 # Only these closed, independently testable families can reach automatic manufacturing.
 PRODUCTION_KINDS=("pipeline","audit","reconcile","formula","compose","group")
 REVIEWED_KINDS=(*PRODUCTION_KINDS,"dataflow","group_formula","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue","channel_contribution","rental_rotation","recipe_cost",standalone.KIND,web.KIND)
-PRODUCTION_CANONICAL=frozenset(("pipeline","audit","reconcile","formula","group_formula","dataflow","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue","channel_contribution","rental_rotation","recipe_cost",*formats.KINDS))-frozenset({"catalogue_browse"})
+PRODUCTION_CANONICAL=frozenset(("pipeline","audit","reconcile","formula","group_formula","dataflow","typed_ratio","histogram","sequence_gap","terminology","capacity_assignment","error_budget","restore_evidence","ticket_classifier","price_grid","complaint_queue","channel_contribution","rental_rotation","recipe_cost",*formats.KINDS))-frozenset({"catalogue_browse"})
 
 # Adapted to declarative contracts from the existing ECC integration branch:
 # a73a25ae089b43aa59eb516204582224af13cb2d, upstream/agents/planner.md and
@@ -335,13 +335,19 @@ def canonical_candidate(spec):
     if kind=="dataflow":
         from titan_dataflow import canonical_program
         fields["program"]=canonical_program(fields["program"])
+    if kind=="typed_ratio":
+        from titan_typed_ratio import canonical_program
+        fields["program"]=canonical_program(fields["program"])
     titan_innovation.compiler_for(kind)(fields)
     return json.dumps({"kind":kind,**fields},sort_keys=True,separators=(",",":"))
 
 def validate_role_mapping(spec,mapping):
     if mapping is None:return None
-    if spec.get('kind') not in ('formula','group_formula','dataflow') or not isinstance(mapping,dict):raise ValueError('invalid role mapping')
-    if spec['kind']=='dataflow':
+    if spec.get('kind') not in ('formula','group_formula','dataflow','typed_ratio') or not isinstance(mapping,dict):raise ValueError('invalid role mapping')
+    if spec['kind']=='typed_ratio':
+        from titan_typed_ratio import canonical_program
+        roles=canonical_program(spec['program'])['algebra']['fields'];keys={'input_roles','result_role','group_role','unit_role','trace_role'}
+    elif spec['kind']=='dataflow':
         from titan_dataflow import canonical_program
         roles=canonical_program(spec['program'])['fields'];keys={'input_roles','result_role','group_role','unit_role','trace_role'}
     else:
@@ -353,6 +359,7 @@ def validate_role_mapping(spec,mapping):
         return v
     values=[label(v) for v in mapping['input_roles']]
     if len(set(v.casefold() for v in values))!=len(values):raise ValueError('duplicate input role labels')
+    if spec['kind']=='typed_ratio':return {'input_roles':values,**{k:label(mapping[k]) for k in ('result_role','group_role','unit_role','trace_role')}}
     return {'input_roles':values,'result_role':label(mapping['result_role']),**({'group_role':label(mapping['group_role'])} if 'group_role' in keys else {})}
 
 def review_digest(raw,mapping):
@@ -377,7 +384,7 @@ def stage_review(db,need_id,spec,trace,context,*,within_transaction=False):
 
 def accept_candidate(db,key,spec,trace):
     if spec.get("kind")=="catalogue_browse":raise ValueError("web catalogue requires independent source admission")
-    spec=dict(spec,evidence=("Formal synthesis from catalogue need " if spec.get("kind")=="dataflow" else "Local model proposal from catalogue need ")+key)
+    spec=dict(spec,evidence=("Formal synthesis from catalogue need " if spec.get("kind") in ("dataflow","typed_ratio") else "Local model proposal from catalogue need ")+key)
     before=db.total_changes
     contract_id=titan_innovation.intake(db,spec)
     status="accepted" if db.total_changes>before else "duplicate"
@@ -398,6 +405,8 @@ def compact_need(context):
     evidence=role.get("activity_evidence")
     if isinstance(evidence,dict):
         result["profession_context"]["activity_evidence"]={"source":text(evidence.get("source"),80),"occupation_code":text(evidence.get("occupation_code"),16),"skill_code":evidence.get("skill_code"),"label":text(evidence.get("label"),260),"definition":text(evidence.get("definition"),260),"group":text(evidence.get("group"),100),"market_demand_verified":False}
+        if evidence.get("source")=="O*NET 31.1 USDOL/ETA":
+            result["profession_context"]["activity_evidence"].update(occupation_code=text(evidence.get("occupation_code"),40),task_id=text(evidence.get("task_id"),32),language="en",definition=text(evidence.get("definition"),650))
         if evidence.get("source")=="European Commission ESCO v1.2.1":
             result["profession_context"]["activity_evidence"].update(occupation_uri=text(evidence.get("occupation_uri"),120),skill_uri=text(evidence.get("skill_uri"),120),relationship=text(evidence.get("relationship"),32),definition=text(evidence.get("definition"),650))
     return result
@@ -547,7 +556,7 @@ def review_pending(db,limit,model,should_continue,before_request=lambda:True,req
     """Review persisted proposals before intake. An advisory pass never certifies code."""
     from titan_discovery import exact_sequence_source,exact_terminology_source,exact_capacity_source,exact_error_budget_source,exact_restore_evidence_source,exact_ticket_classifier_source,exact_price_grid_source,exact_complaint_queue_source,exact_channel_contribution_source,exact_rental_rotation_source,exact_recipe_cost_source
     now=time.time()
-    scope=" AND contract LIKE '%\"kind\":\"dataflow\"%'" if formal_only else ""
+    scope=" AND (contract LIKE '%\"kind\":\"dataflow\"%' OR contract LIKE '%\"kind\":\"typed_ratio\"%')" if formal_only else ""
     rows=db.execute("""SELECT need_id,proposal_sha256,contract,trace,context,attempts,role_revision
         FROM ecc_design_reviews WHERE status='pending' AND retry_after<=?"""+scope+" ORDER BY retry_after,need_id,proposal_sha256 LIMIT ?",(now,limit)).fetchall()
     result={"accepted":0,"duplicate":0,"rejected":0,"review_requests":0,"review_deferred":0,"review_reasons":{},"review_candidates":len(rows)}
@@ -570,6 +579,9 @@ def review_pending(db,limit,model,should_continue,before_request=lambda:True,req
             import titan_dataflow_source as dataflow_source
             if spec.get('kind')=='dataflow' or dataflow_source.marker_exists(db,key):
                 if not dataflow_source.matches(db,key,digest,raw,data):raise ValueError('dataflow source mismatch')
+            import titan_typed_ratio_source as typed_source
+            if spec.get('kind')=='typed_ratio' or typed_source.marker_exists(db,key):
+                if not typed_source.matches(db,key,digest,raw,data):raise ValueError('typed ratio source mismatch')
             import titan_profession_evidence as profession_evidence
             if profession_evidence.is_official(db,key) or (isinstance(data.get('profession_context'),dict) and isinstance(data['profession_context'].get('activity_evidence'),dict)):
                 exact=profession_evidence.source_context(db,key)
@@ -592,12 +604,13 @@ def review_pending(db,limit,model,should_continue,before_request=lambda:True,req
             result["rejected"]+=1
             reason("not_auto_manufacturable")
             continue
-        if spec.get('kind')=='dataflow':
+        if spec.get('kind') in ('dataflow','typed_ratio'):
             # Exact literal tasks use an independent symbolic proof rather than
             # an unreliable natural-language verdict. This is a distinct review
             # gate, not a bypass: source binding, algebra, certificate and the
             # later differential technical verification must all pass.
-            import titan_formal_review as formal
+            if spec.get('kind')=='typed_ratio':import titan_typed_ratio_review as formal
+            else:import titan_formal_review as formal
             try:
                 with db:formal.record(db,key,digest,raw,data)
             except (ValueError,TypeError,KeyError):
@@ -914,7 +927,8 @@ def propose(db,limit=3,model="qwen3:4b",should_continue=lambda:True,review_enabl
               +json.dumps({**compact_need({"title":title,"benefit":benefit,"occupation":occupation,"profession_context":profession_context}),
               "previous_result":previous_status,"capability_memory":memory,"previous_advisory_rejections":feedback},ensure_ascii=False))
             if profession_evidence.is_official(db,key):
-                source_label="ESCO" if profession_context and profession_context.get("activity_evidence",{}).get("source")=="European Commission ESCO v1.2.1" else "ROME"
+                source_name=profession_context.get("activity_evidence",{}).get("source","") if profession_context else ""
+                source_label="ESCO" if source_name=="European Commission ESCO v1.2.1" else "O*NET" if source_name=="O*NET 31.1 USDOL/ETA" else "ROME"
                 prompt=(f"Le texte {source_label} décrit une activité professionnelle, pas une spécification complète de logiciel. Ne propose qu'un contrat dont les opérations et les entrées sont réellement justifiées par cette activité; sinon no_fit. Ne crée aucune action réelle, variante ou donnée fictive. "+prompt)
             if any(exact_registered_source(db,key,title,benefit,occupation,kind) for kind in offered if kind!="no_fit"):
                 prompt=EXACT_PLANNER_GUIDANCE+prompt[len(PLANNER_ROLE):]

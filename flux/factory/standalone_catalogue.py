@@ -179,6 +179,12 @@ def source_snapshot(root=DEFAULT_ROOT):
     require the exact reviewed row once per content digest, within a RAM bound.
     """
     global _VERIFIED_SOURCE_DIGEST
+    # Current reviewed site partitions are an independent exact source. Older
+    # installs/fixtures without a manifest retain the original monolithic path.
+    sidecar=pathlib.Path(root)/'flux/titan-next/web-domain-manifest-v1.json'
+    if sidecar.exists() or sidecar.is_symlink():
+        import titan_web_domain_index
+        return titan_web_domain_index.source_snapshot(root)
     path=pathlib.Path(root)/'flux/titan-next/taxonomy.json'
     try:
         if path.is_symlink() or not path.is_file() or not 0<path.stat().st_size<=16_000_000:return None

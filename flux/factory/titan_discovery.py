@@ -366,12 +366,12 @@ def public_specific_occupations(db):
                 result.setdefault(formats.module(kind).SKU if kind in formats.KINDS else "FLUX-PY-INNOV-"+contract.upper(),set()).add(job)
     # Formal dataflow products: exact source, affirmative independent proof and
     # current verified technical certificate; no new SKU or inferred occupation.
-    import titan_dataflow_source
+    import titan_dataflow_source,titan_typed_ratio_source
     for contract,raw in db.execute("SELECT id,contract FROM innovation_needs WHERE status='design_approved'"):
         try:
             spec=json.loads(raw)
-            if spec.get('kind')!='dataflow' or not titan_innovation.capability_verified(db,contract,spec):continue
-            codes=titan_dataflow_source.verified_source_contexts(db,contract,spec)
+            if spec.get('kind') not in ('dataflow','typed_ratio') or not titan_innovation.capability_verified(db,contract,spec):continue
+            codes=(titan_dataflow_source if spec['kind']=='dataflow' else titan_typed_ratio_source).verified_source_contexts(db,contract,spec)
             if codes:result.setdefault('FLUX-PY-INNOV-'+contract.upper(),set()).update(codes)
         except (ValueError,TypeError,AttributeError,KeyError):continue
     return {sku:sorted(codes) for sku,codes in result.items()}

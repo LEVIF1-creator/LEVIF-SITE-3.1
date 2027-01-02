@@ -32,21 +32,21 @@ class OfficialSources(unittest.TestCase):
   self.db.execute('CREATE TABLE local_design_history(need_id TEXT,design_revision INTEGER,status TEXT,attempts INTEGER,retry_after REAL,PRIMARY KEY(need_id,design_revision))');self.db.commit()
  def tearDown(self):self.db.close()
  def test_source_rows_share_single_budget_and_separate_registries(self):
-  before=(0,0,0)
+  before=(0,0,0,0)
   for x in self.progress:
-   after=(x['rome']['processed'],x['esco']['processed'],x['web_cpa']['processed']);self.assertLessEqual(sum(a-b for a,b in zip(after,before)),32);before=after
-  self.assertGreater(before[0],0);self.assertGreater(before[1],0);self.assertGreater(before[2],0)
+   after=(x['rome']['processed'],x['esco']['processed'],x['web_cpa']['processed'],x['onet']['processed']);self.assertLessEqual(sum(a-b for a,b in zip(after,before)),32);before=after
+  self.assertGreater(before[0],0);self.assertGreater(before[1],0);self.assertGreater(before[2],0);self.assertGreater(before[3],0)
   self.assertEqual(self.db.execute('SELECT count(*) FROM discovery_needs').fetchone()[0],0);self.assertEqual(self.db.execute('SELECT count(*) FROM innovation_needs').fetchone()[0],0)
  def test_mid_cycle_pressure_defers_remaining_sources(self):
   old=(registry.metrics(self.db,esco.SOURCE_SHA)['processed'],web.metrics(self.db)['processed'])
-  values=iter([True,False,False]);x=p.sync_all(self.db,ROOT,should_continue=lambda:next(values))
-  self.assertEqual(x['esco']['status'],'resource_deferred');self.assertEqual(x['web_cpa']['status'],'resource_deferred')
+  values=iter([True,False,False,False]);x=p.sync_all(self.db,ROOT,should_continue=lambda:next(values))
+  self.assertEqual(x['esco']['status'],'resource_deferred');self.assertEqual(x['onet']['status'],'resource_deferred');self.assertEqual(x['web_cpa']['status'],'resource_deferred')
   self.assertEqual((registry.metrics(self.db,esco.SOURCE_SHA)['processed'],web.metrics(self.db)['processed']),old)
  def test_resume_and_alternate_real_sources_under_existing_budget(self):
   a=p.queued_candidate(self.db);self.assertEqual(a[3],'rome_official');self.assertEqual(p.queued_candidate(self.db),a)
   p.mark_attempt(self.db,a[0]);b=p.queued_candidate(self.db);self.assertEqual(b[3],'esco_official');self.assertNotEqual(a[0],b[0]);self.assertEqual(p.queued_candidate(self.db),b)
   ctx=p.source_context(self.db,b[0]);self.assertIsNotNone(ctx);self.assertEqual(ctx['activity_evidence']['definition'],b[2]);self.assertTrue(b[4].startswith('http://data.europa.eu/esco/occupation/'))
-  p.mark_attempt(self.db,b[0]);c=p.queued_candidate(self.db);self.assertEqual(c[3],'rome_official');self.assertNotEqual(c[0],a[0])
+  p.mark_attempt(self.db,b[0]);c=p.queued_candidate(self.db);self.assertEqual(c[3],'onet_official');self.assertNotEqual(c[0],a[0]);p.mark_attempt(self.db,c[0]);fourth=p.queued_candidate(self.db);self.assertEqual(fourth[3],'rome_official');self.assertNotEqual(fourth[0],a[0])
   self.assertEqual(self.db.execute('SELECT count(*) FROM innovation_needs').fetchone()[0],0)
  def test_rome_source_membership_not_just_consistent_database(self):
   row=p.queued_candidate(self.db);self.assertEqual(row[3],'rome_official');self.assertIsNotNone(p.source_context(self.db,row[0]))
