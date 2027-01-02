@@ -22,6 +22,11 @@ jobs:
           import factory_desktop as desktop
           # Only enrich synthetic fixture output, not deployed code.
           desktop._START_FACTORY_PS=desktop._START_FACTORY_PS.replace("} catch {Write-Output 'scheduler_error'}", "} catch {Write-Output ('scheduler_error '+$_.Exception.GetType().FullName+' '+$_.Exception.Message);Write-Output $_.ScriptStackTrace}")
-          suite=unittest.defaultTestLoader.loadTestsFromName("test_factory_desktop.RunnerHealthTest.test_start_guard_only_exact_ready_flux_task")
-          raise SystemExit(0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1)
+          names=["test_factory_desktop","test_factory_desktop.RunnerHealthTest.test_start_guard_only_exact_ready_flux_task","test_factory_desktop.RunnerHealthTest.test_start_guard_only_exact_ready_flux_task"]
+          outcomes=[]
+          for name in names:
+              print("SYNTHETIC TEST:", name, flush=True)
+              suite=unittest.defaultTestLoader.loadTestsFromName(name)
+              outcomes.append(unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())
+          raise SystemExit(0 if all(outcomes) else 1)
           PY
